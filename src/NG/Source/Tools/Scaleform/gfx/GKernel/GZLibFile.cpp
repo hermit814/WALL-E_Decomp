@@ -1,125 +1,314 @@
-// GZLibFile.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GFunctions.h"
+#include "GMemory.h"
+#include "GDebug.h"
+#include "GZlibFile.h"
+#include "zlib.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+// State of the decoder. The last kilobyte that has been unpacked is kept to be able to go back a little.
+class GZLibFileImpl : public GNewOverrideBase {
+public:
+    enum { BacktrackBufferSize = 1024, DataBufferSize = 4096 };
 
+    GPtr<GFile> pIn;
+    z_stream ZStream;
+    int InitialStreamPos;
+    int LogicalStreamPos;
+    bool AtEofFlag;
+    int ErrorCode;
+    int UserPos;
+    int BacktrackTail;
+    int BacktrackSize;
+    UByte BacktrackBuffer[BacktrackBufferSize];
+    UByte DataBuffer[DataBufferSize];
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_1_8504 { char pad[12]; virtual void f0(); virtual char * f1(); };
-struct VObj_C_14_0600 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(int, int); };
-struct VObj_C_4_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
-struct VObj_C_6_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
+    GZLibFileImpl(GFile *pin) {
+        pIn = pin;
+        InitialStreamPos = pIn->Tell();
+        LogicalStreamPos = 0;
+        AtEofFlag = false;
+        ErrorCode = 0;
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+        ZStream.zalloc = 0;
+        ZStream.zfree = 0;
+        ZStream.opaque = 0;
+        ZStream.next_in = 0;
+        ZStream.avail_in = 0;
+        ZStream.next_out = 0;
+        ZStream.avail_out = 0;
 
-// 0x805D5590, size 0x154, TODO: __ct__9GZLibFileFP5GFile
-// 0x805D56F0, size 0x110, TODO: __dt__9GZLibFileFv
-// 0x805D5800, size 0x28, line 367
-char *GZLibFile::GetFilePath() {
-    if (this->pImpl) {
-        GFile *t1 = this->pImpl->pIn.pObject;
-        return ((VObj_C_1_8504 *)t1)->f1();
+        int err = inflateInit(&ZStream);
+        if (err != Z_OK) {
+            ErrorCode = 1;
+            return;
+        }
+
+        BacktrackSize = 0;
+        BacktrackTail = 0;
+        UserPos = 0;
     }
-    return 0;
+
+    // Starts again at the beginning
+    void Reset() {
+        ErrorCode = 0;
+        AtEofFlag = false;
+        int err = inflateReset(&ZStream);
+        if (err != Z_OK) {
+            ErrorCode = 1;
+            return;
+        }
+
+        ZStream.next_in = 0;
+        ZStream.avail_in = 0;
+        ZStream.next_out = 0;
+        ZStream.avail_out = 0;
+
+        pIn->Seek(InitialStreamPos);
+        LogicalStreamPos = 0;
+        BacktrackSize = 0;
+        BacktrackTail = 0;
+        UserPos = 0;
+    }
+
+    int InflateFromStream(void *pdest, int bytes) {
+        if (ErrorCode) return 0;
+
+        ZStream.next_out = (UByte *)pdest;
+        ZStream.avail_out = bytes;
+
+        while (1) {
+            if (ZStream.avail_in == 0) {
+                int newBytes = pIn->Read(DataBuffer, DataBufferSize);
+                if (newBytes == 0) break;
+                ZStream.next_in = DataBuffer;
+                ZStream.avail_in = newBytes;
+            }
+
+            int err = inflate(&ZStream, Z_SYNC_FLUSH);
+            if (err == Z_STREAM_END) {
+                AtEofFlag = true;
+                break;
+            }
+            if (err != Z_OK) {
+                ErrorCode = 1;
+                break;
+            }
+            if (ZStream.avail_out == 0) break;
+        }
+
+        int bytesRead = bytes - ZStream.avail_out;
+        LogicalStreamPos += bytesRead;
+        return bytesRead;
+    }
+
+    int Inflate(void *pdest, int bytes) {
+        int totalRead = 0, readBytes;
+        UByte *pdata = (UByte *)pdest;
+
+        // The first part may still be in the backtrack buffer
+        if (UserPos < LogicalStreamPos) {
+            int backtrackBytes = LogicalStreamPos - UserPos;
+            readBytes = backtrackBytes > bytes ? bytes : backtrackBytes;
+            int remaining = readBytes;
+
+            if (backtrackBytes > BacktrackTail) {
+                int offset = BacktrackSize - (backtrackBytes - BacktrackTail);
+                int chunk = BacktrackSize - offset;
+                if (chunk > readBytes) chunk = readBytes;
+                memcpy(pdata, BacktrackBuffer + offset, chunk);
+                remaining = readBytes - chunk;
+                backtrackBytes -= chunk;
+                pdata += chunk;
+            }
+            if (remaining > 0) {
+                memcpy(pdata, BacktrackBuffer + (BacktrackTail - backtrackBytes), remaining);
+                pdata += remaining;
+            }
+            UserPos += readBytes;
+            bytes -= readBytes;
+            totalRead += readBytes;
+        }
+
+        if (bytes > 0) {
+            readBytes = InflateFromStream(pdata, bytes);
+
+            if (readBytes >= BacktrackBufferSize) {
+                BacktrackTail = BacktrackBufferSize;
+                BacktrackSize = BacktrackBufferSize;
+                memcpy(BacktrackBuffer, pdata + (readBytes - BacktrackSize), BacktrackBufferSize);
+            } else if (readBytes > 0) {
+                int space = BacktrackBufferSize - BacktrackTail;
+                int chunk = space < readBytes ? space : readBytes;
+                if (chunk > 0) {
+                    memcpy(BacktrackBuffer + BacktrackTail, pdata, chunk);
+                    BacktrackTail += chunk;
+                    pdata += chunk;
+                }
+                if (readBytes > chunk) {
+                    BacktrackTail = readBytes - chunk;
+                    memcpy(BacktrackBuffer, pdata, BacktrackTail);
+                }
+                if (BacktrackSize < BacktrackBufferSize) {
+                    BacktrackSize += readBytes;
+                    if (BacktrackSize > BacktrackBufferSize) BacktrackSize = BacktrackBufferSize;
+                }
+            }
+            UserPos = LogicalStreamPos;
+            totalRead += readBytes;
+        }
+        return totalRead;
+    }
+
+    // The other file continues behind the data that has been used
+    void RewindUnusedBytes() {
+        if (ZStream.avail_in > 0) {
+            int pos = pIn->Tell();
+            int rewoundPos = pos - ZStream.avail_in;
+            pIn->Seek(rewoundPos);
+        }
+    }
+
+    void SetPosition(int offset) {
+        if (offset < LogicalStreamPos) {
+            if (offset >= LogicalStreamPos - BacktrackSize) {
+                UserPos = offset;
+                return;
+            }
+            Reset();
+        } else if (offset > LogicalStreamPos) {
+            UserPos = LogicalStreamPos;
+        }
+
+        // Read up to the new position
+        while (UserPos < offset) {
+            UByte temp[DataBufferSize];
+            int toRead = offset - UserPos;
+            int readNow = toRead < DataBufferSize ? toRead : DataBufferSize;
+            int bytesRead = Inflate(temp, readNow);
+            if (bytesRead == 0) break;
+        }
+    }
+};
+
+GZLibFile::GZLibFile(GFile *psourceFile) {
+    pImpl = 0;
+    if (psourceFile && psourceFile->IsValid()) pImpl = new GZLibFileImpl(psourceFile);
 }
 
-// 0x805D5830, size 0x14, line 373
+GZLibFile::~GZLibFile() {
+    if (pImpl) {
+        pImpl->RewindUnusedBytes();
+        inflateEnd(&pImpl->ZStream);
+        delete pImpl;
+    }
+}
+
+const char *GZLibFile::GetFilePath() {
+    return pImpl ? pImpl->pIn->GetFilePath() : 0;
+}
+
 bool GZLibFile::IsValid() {
-    return this->pImpl != 0;
+    return pImpl != 0;
 }
 
-// 0x805D5850, size 0x1C, line 379
 int GZLibFile::Tell() {
-    if (this->pImpl) {
-        return this->pImpl->UserPos;
-    }
-    return -1;
+    if (!pImpl) return -1;
+    return pImpl->UserPos;
 }
 
-// 0x805D5870, size 0x34, line 384
-long long GZLibFile::LTell() {
-    return (long long)((VObj_C_4_005A *)this)->f4();
+SInt64 GZLibFile::LTell() {
+    return Tell();
 }
 
-// 0x805D58B0, size 0xA0, line 388
 int GZLibFile::GetLength() {
-    int t1;
-    if (!this->pImpl) {
-        return 0;
-    }
-    if (this->pImpl->ErrorCode) {
-        return 0;
-    }
-    int oldPos = this->pImpl->UserPos;
-    t1 = this->Seek(0, 2);
-    this->Seek(oldPos, 0);
-    return t1;
+    if (!pImpl) return 0;
+    if (pImpl->ErrorCode) return 0;
+
+    int oldPos = pImpl->UserPos;
+    int endPos = SeekToEnd();
+    Seek(oldPos);
+    return endPos;
 }
 
-// 0x805D5950, size 0x34, line 401
-long long GZLibFile::LGetLength() {
-    return (long long)((VObj_C_6_005A *)this)->f6();
+SInt64 GZLibFile::LGetLength() {
+    return GetLength();
 }
 
-// 0x805D5990, size 0x1C, line 407
 int GZLibFile::GetErrorCode() {
-    if (this->pImpl) {
-        return this->pImpl->ErrorCode;
-    }
+    return pImpl ? pImpl->ErrorCode : 0;
+}
+
+int GZLibFile::Write(const UByte *pbuffer, int numBytes) {
+    GFC_DEBUG_WARNING(1, "GZLibFile::Write not supported");
     return 0;
 }
 
-// 0x805D59B0, size 0x8, line 416
-int GZLibFile::Write(const unsigned char *a0, int a1) {
-    return 0;
+int GZLibFile::Read(UByte *pbuffer, int numBytes) {
+    if (!pImpl) return -1;
+    return pImpl->Inflate(pbuffer, numBytes);
 }
 
-// 0x805D59C0, size 0x270, TODO: Read__9GZLibFileFPUci
-// 0x805D5C30, size 0x14, line 430
-int GZLibFile::SkipBytes(int a0) {
-    return ((VObj_C_14_0600 *)this)->f14(a0, 1);
+int GZLibFile::SkipBytes(int numBytes) {
+    return Seek(numBytes, Seek_Cur);
 }
 
-// 0x805D5C50, size 0xA0, line 435
 int GZLibFile::BytesAvailable() {
-    if (!this->pImpl) {
-        return 0;
-    }
-    if (this->pImpl->ErrorCode) {
-        return 0;
-    }
-    int oldPos = this->pImpl->UserPos;
-    int t1 = this->Seek(0, 2);
-    this->Seek(oldPos, 0);
-    return t1 - oldPos;
+    if (!pImpl) return 0;
+    if (pImpl->ErrorCode) return 0;
+
+    int oldPos = pImpl->UserPos;
+    int endPos = SeekToEnd();
+    Seek(oldPos);
+    return endPos - oldPos;
 }
 
-// 0x805D5CF0, size 0x8, line 449
 bool GZLibFile::Flush() {
     return true;
 }
 
-// 0x805D5D00, size 0x5E8, TODO: Seek__9GZLibFileFii
-// 0x805D62F0, size 0x3C, line 493
-long long GZLibFile::LSeek(long long a0, int a1) {
-    return (long long)((VObj_C_14_0600 *)this)->f14((unsigned int)a0, a1);
+int GZLibFile::Seek(int offset, int origin) {
+    if (!pImpl) return -1;
+    if (pImpl->ErrorCode) return pImpl->UserPos;
+
+    switch (origin) {
+    case Seek_Cur:
+        offset += pImpl->UserPos;
+    case Seek_Set:
+    seekSet:
+        pImpl->SetPosition(offset);
+        break;
+
+    case Seek_End:
+        pImpl->SetPosition(0x7FFFFFFF);
+        if (offset) {
+            offset += pImpl->UserPos;
+            goto seekSet;
+        }
+        break;
+    }
+    return pImpl->UserPos;
 }
 
-// 0x805D6330, size 0x8, line 500
-bool GZLibFile::ChangeSize(int a0) {
+SInt64 GZLibFile::LSeek(SInt64 offset, int origin) {
+    return Seek((int)offset, origin);
+}
+
+bool GZLibFile::ChangeSize(int newSize) {
+    GFC_DEBUG_WARNING(1, "GZLibFile::ChangeSize not supported");
     return false;
 }
 
-// 0x805D6340, size 0x8, line 506
-int GZLibFile::CopyFromStream(GFile *a0, int a1) {
+int GZLibFile::CopyFromStream(GFile *pstream, int byteSize) {
+    GFC_DEBUG_WARNING(1, "GZLibFile::CopyFromStream not supported");
     return 0;
 }
 
-// 0x805D6350, size 0x100, TODO: Close__9GZLibFileFv
-// 0x805D6450, size 0x8, line 48
-bool GZLibFile::IsWritable() {
-    return false;
+bool GZLibFile::Close() {
+    if (!pImpl) return false;
+
+    pImpl->RewindUnusedBytes();
+    int err = inflateEnd(&pImpl->ZStream);
+    pImpl->pIn->Close();
+    delete pImpl;
+    pImpl = 0;
+    return err == Z_OK;
 }

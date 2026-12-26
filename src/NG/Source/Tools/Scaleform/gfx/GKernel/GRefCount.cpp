@@ -1,105 +1,69 @@
-// GRefCount.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GRefCount.h"
+#include "GAtomic.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+// Objects on the stack or inside of others are not counted
+static void AddRef_Null(GRefCountBaseImpl *prefCount) {}
+static void Release_Null(GRefCountBaseImpl *prefCount, UInt flags) {}
 
+GRefCountImpl RefCountImpl_Null = { AddRef_Null, Release_Null };
 
-// Functions and globals defined in other units, or later in this one
-extern GRefCountImpl RefCountImpl_Normal;
-extern GRefCountImpl RefCountImpl_Null;
-extern GRefCountImpl RefCountImpl_ThreadSafe;
-extern "C" int __vt__17GRefCountBaseImpl[];
-#ifdef NON_MATCHING
-struct VObj_C_0_E8EA { char pad[12]; virtual void f0(int); };
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x805D2460, size 0x4, line 34
-void AddRef_Null(GRefCountBaseImpl *a0) {
+static void AddRef_Normal(GRefCountBaseImpl *prefCount) {
+    prefCount->RefCount++;
 }
 
-// 0x805D2470, size 0x4, line 38
-void Release_Null(GRefCountBaseImpl *a0, unsigned int a1) {
+static void Release_Normal(GRefCountBaseImpl *prefCount, UInt flags) {
+    prefCount->RefCount--;
+    if (prefCount->RefCount == 0) delete prefCount;
 }
 
-// 0x805D2480, size 0x10, line 51
-void AddRef_Normal(GRefCountBaseImpl *a0) {
-    a0->RefCount++;
+GRefCountImpl RefCountImpl_Normal = { AddRef_Normal, Release_Normal };
+
+static void AddRef_ThreadSafe(GRefCountBaseImpl *prefCount) {
+    GAtomicOps<int>::ExchangeAdd_NoSync(&prefCount->RefCount, 1);
 }
 
-#ifdef NON_MATCHING
-// 0x805D2490, size 0x38, line 55. Compiles, but does not match the original code.
-void Release_Normal(GRefCountBaseImpl *a0, unsigned int a1) {
-    a0->RefCount--;
-    if (a0->RefCount) {
-        return;
-    }
-    if (!a0) {
-        return;
-    }
-    ((VObj_C_0_E8EA *)a0)->f0(1);
+static void Release_ThreadSafe(GRefCountBaseImpl *prefCount, UInt flags) {
+    if (GAtomicOps<int>::ExchangeAdd_NoSync(&prefCount->RefCount, -1) - 1 == 0) delete prefCount;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805D24D0, size 0x14, line 72. Compiles, but does not match the original code.
-void AddRef_ThreadSafe(GRefCountBaseImpl *a0) {
-    GAtomic_ExchangeAdd((unsigned long *)a0, 1);
-}
-#endif
+GRefCountImpl RefCountImpl_ThreadSafe = { AddRef_ThreadSafe, Release_ThreadSafe };
 
-#ifdef NON_MATCHING
-// 0x805D24F0, size 0x38, line 76. Compiles, but does not match the original code.
-void Release_ThreadSafe(GRefCountBaseImpl *a0, unsigned int a1) {
-    if (GAtomic_ExchangeAdd((unsigned long *)a0, 0xffffffff) - 1) {
-        return;
-    }
-    if (!a0) {
-        return;
-    }
-    delete a0;
-}
-#endif
-
-// 0x805D2530, size 0x5C, line 94
 GRefCountBaseImpl::GRefCountBaseImpl() {
-    this->pWeakProxy = 0;
-    if ((unsigned int)this->RefCount == 0x56471e89 && (unsigned int)(int)this->pRefCountImpl == 0x9fe1234a) {
-        this->RefCount = 1;
-        this->pRefCountImpl = &RefCountImpl_Normal;
-        return;
+    pWeakProxy = 0;
+    // operator new leaves a mark
+    if (RefCount == 0x56471E89 && pRefCountImpl == (GRefCountImpl *)0x9FE1234A) {
+        RefCount = 1;
+        pRefCountImpl = &RefCountImpl_Normal;
+    } else {
+        RefCount = 0;
+        pRefCountImpl = &RefCountImpl_Null;
     }
-    this->RefCount = 0;
-    this->pRefCountImpl = &RefCountImpl_Null;
 }
 
-// 0x805D2590, size 0x88, line 126
 GRefCountBaseImpl::~GRefCountBaseImpl() {
-    if (this->pWeakProxy) {
-        this->pWeakProxy->Alive = false;
-        this->pWeakProxy->Release();
+    if (pWeakProxy) {
+        pWeakProxy->NotifyObjectDied();
+        pWeakProxy->Release();
     }
 }
 
-// 0x805D2620, size 0x54, line 143
-bool GRefCountBaseImpl::SetRefCountMode(unsigned int a0) {
-    if (this->pRefCountImpl == &RefCountImpl_Null) {
-        return false;
-    }
-    switch (a0) {
-    case 0:
-        this->pRefCountImpl = &RefCountImpl_Normal;
+bool GRefCountBaseImpl::SetRefCountMode(UInt flags) {
+    if (pRefCountImpl == &RefCountImpl_Null) return false;
+    switch (flags) {
+    case RefCount_ThreadUnsafe:
+        pRefCountImpl = &RefCountImpl_Normal;
         return true;
-    case 1:
-        this->pRefCountImpl = &RefCountImpl_ThreadSafe;
+    case RefCount_ThreadSafe:
+        pRefCountImpl = &RefCountImpl_ThreadSafe;
         return true;
-    default:
-        return false;
     }
+    return false;
 }
 
-// 0x805D2680, size 0x74, TODO: CreateWeakProxy__17GRefCountBaseImplCFv
+GWeakPtrProxy *GRefCountBaseImpl::CreateWeakProxy() const {
+    if (!pWeakProxy) {
+        if ((pWeakProxy = new GWeakPtrProxy) == 0) return 0;
+    }
+    pWeakProxy->AddRef();
+    return pWeakProxy;
+}

@@ -1,457 +1,526 @@
-// wiiax.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "rad.h"
+#include "bink.h"
+#include "ax.h"
 
+S32 OSDisableInterrupts(void);
+S32 OSRestoreInterrupts(S32 level);
+void DCFlushRange(void *addr, U32 nBytes);
+U8 SCGetSoundMode(void);
+F64 pow(F64 x, F64 y);
+void *memset(void *dest, int v, U32 n);
+void *memcpy(void *dest, const void *src, U32 n);
 
-// Functions and globals defined in other units, or later in this one
-int SetStreamVolumePan(void *a0, int a1, int a2, int a3);
-void set_both_state(void *a0, int a1);
-void set_rate_volume_and_pan(void *a0);
-void start_secondary(void *a0);
-void start_streaming(void *a0);
-void stop_secondary(void *a0);
-void AXSetVoiceState(void *, int);
-int GoodGetCurrentPosition(void *);
-int RADTimerRead(void);
-extern int mono_output;
-double pow(double, double);
-#ifdef NON_MATCHING
-void clear(void *a0, int a1, int a2);
-void set_addrs(void *a0, int a1);
-void AXFreeVoice(void *);
-void AXSetVoiceAddr(void *, void *);
-void DCFlushRange(void *, unsigned long);
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
-int Open(void *, int, int, int, int, void *);
-unsigned char SCGetSoundMode(void);
-extern int aram;
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-extern int numopen;
-#endif
+#define OSCachedToPhysical(p) ((U32)((U8 *)(p) - 0x80000000))
 
-#ifdef NON_MATCHING
-// 0x806A0754, size 0x70. Compiles, but does not match the original code.
-int SetStreamVolumePan(void *a0, int a1, int a2, int a3) {
-    memset(((char *)a0 + 0x3c), 0, 48);
-    int t1 = *(int *)((char *)a0 + 0x1c);
-    *(unsigned short *)((char *)a0 + 0x3c) = a2;
-    int t2 = t1 | 274;
-    *(unsigned short *)((char *)a0 + 0x40) = a3;
-    *(unsigned short *)((char *)a0 + 0x92) = a1;
-    *(unsigned short *)((char *)a0 + 0x94) = 0;
-    *(int *)((char *)a0 + 0x34) = 3;
-    *(int *)((char *)a0 + 0x1c) = t2;
-    return 3;
+typedef void *(*AUDIOARAMALLOC)(U32 num_bytes);
+typedef void (*AUDIOARAMFREE)(void *ptr);
+
+typedef struct AUDIOARAM {
+    AUDIOARAMALLOC alloc;
+    AUDIOARAMFREE free;
+} AUDIOARAM;
+
+/* one stream of the sound hardware, one voice for each channel */
+typedef struct WIISTREAM {
+    AXVPB *voices[2];
+    U8 *buffers[2];
+    U32 physical[2];
+    U32 buffer_size;
+    U32 channel_size;
+    U32 chunk_size;
+    U32 freq;
+    S32 volume;
+    S32 left;
+    S32 right;
+    S32 playing;
+    S32 paused;
+    U32 write_pos;
+    U32 open_bytes;
+    U32 prime_bytes;
+    U32 last_pos;
+    U32 full_bytes;
+    U32 last_time;
+    U32 buffer_ms;
+} WIISTREAM;
+
+#define SD(bs) ((WIISTREAM *)(bs)->snddata)
+
+static S32 numopen;
+static S32 mono_output;
+static AUDIOARAM aram;
+
+static void SetStreamVolumePan(AXVPB *voice, S32 volume, S32 left, S32 right) {
+    AXPBMIX *mix = &voice->pb.mix;
+
+    memset(mix, 0, sizeof(AXPBMIX));
+    mix->vL = left;
+    mix->vR = right;
+    voice->pb.ve.currentVolume = volume;
+    voice->pb.ve.currentDelta = 0;
+    voice->pb.mixerCtrl = AX_PB_MIXCTRL_L | AX_PB_MIXCTRL_R;
+    voice->sync |= AX_SYNC_USER_MIXCTRL | AX_SYNC_USER_MIX | AX_SYNC_USER_VE;
 }
-#endif
 
-// 0x806A07C4, size 0xB0
-void set_rate_volume_and_pan(void *a0) {
-    int v1;
-    int v2;
-    int v3;
-    int v4;
+static void set_rate_volume_and_pan(BINKSND *bs) {
+    S32 ll, lr, rl, rr;
+
     if (mono_output) {
-        v1 = 32768;
-        v2 = v1;
-        v3 = v1;
-        v4 = v1;
+        lr = rr = ll = rl = 32768;
     } else {
-        v1 = 0;
-        v2 = *(int *)((char *)a0 + 0xa8);
-        if (*(int *)((char *)a0 + 0x78) == 1) {
-            v4 = *(int *)((char *)a0 + 0xac);
+        rl = 0;
+        ll = SD(bs)->left;
+        if (bs->chans == 1) {
+            lr = SD(bs)->right;
         } else {
-            v4 = 0;
+            lr = 0;
         }
-        v3 = *(int *)((char *)a0 + 0xac);
+        rr = SD(bs)->right;
     }
-    if (*(int *)((char *)a0 + 0x7c)) {
-        SetStreamVolumePan((void *)*(int *)((char *)a0 + 0x7c), *(int *)((char *)a0 + 0xa4), v2, v4);
+    if (SD(bs)->voices[0]) {
+        SetStreamVolumePan(SD(bs)->voices[0], SD(bs)->volume, ll, lr);
     }
-    if (*(int *)((char *)a0 + 0x80)) {
-        SetStreamVolumePan((void *)*(int *)((char *)a0 + 0x80), *(int *)((char *)a0 + 0xa4), v1, v3);
+    if (SD(bs)->voices[1]) {
+        SetStreamVolumePan(SD(bs)->voices[1], SD(bs)->volume, rl, rr);
     }
 }
 
-#ifdef NON_MATCHING
-// 0x806A0874, size 0x13C. Compiles, but does not match the original code.
-void clear(void *a0, int a1, int a2) {
-    unsigned int v1 = a2;
-    if ((unsigned int)(a2 + a1) > *(int *)((char *)a0 + 0x18)) {
-        v1 = *(int *)((char *)a0 + 0x18) - a1;
+static void clear(WIISTREAM *s, U32 pos, U32 len) {
+    U32 amt;
+
+    amt = len;
+    if ((len + pos) > s->buffer_size) {
+        amt = s->buffer_size - pos;
     }
-    if (*(int *)((char *)a0 + 0x4)) {
-        memset((void *)(*(int *)((char *)a0 + 0x8) + ((unsigned int)a1 >> 1)), 0, (unsigned int)v1 >> 1);
-        DCFlushRange((void *)(*(int *)((char *)a0 + 0x8) + ((unsigned int)a1 >> 1)), (unsigned int)v1 >> 1);
-        memset((void *)(*(int *)((char *)a0 + 0xc) + ((unsigned int)a1 >> 1)), 0, (unsigned int)v1 >> 1);
-        DCFlushRange((void *)(*(int *)((char *)a0 + 0xc) + ((unsigned int)a1 >> 1)), (unsigned int)v1 >> 1);
-        if (v1 < a2) {
-            memset((void *)*(int *)((char *)a0 + 0x8), 0, (a2 - v1) >> 1);
-            DCFlushRange((void *)*(int *)((char *)a0 + 0x8), (a2 - v1) >> 1);
-            memset((void *)*(int *)((char *)a0 + 0xc), 0, (a2 - v1) >> 1);
-            DCFlushRange((void *)*(int *)((char *)a0 + 0xc), (a2 - v1) >> 1);
+
+    if (s->voices[1]) {
+        U32 half;
+
+        pos /= 2;
+        half = amt / 2;
+        memset(s->buffers[0] + pos, 0, half);
+        DCFlushRange(s->buffers[0] + pos, half);
+        memset(s->buffers[1] + pos, 0, half);
+        DCFlushRange(s->buffers[1] + pos, half);
+        if (amt < len) {
+            amt = (len - amt) / 2;
+            memset(s->buffers[0], 0, amt);
+            DCFlushRange(s->buffers[0], amt);
+            memset(s->buffers[1], 0, amt);
+            DCFlushRange(s->buffers[1], amt);
         }
     } else {
-        memset((void *)(*(int *)((char *)a0 + 0x8) + a1), 0, v1);
-        DCFlushRange((void *)(*(int *)((char *)a0 + 0x8) + a1), v1);
-        if (v1 < a2) {
-            memset((void *)*(int *)((char *)a0 + 0x8), 0, a2 - v1);
-            DCFlushRange((void *)*(int *)((char *)a0 + 0x8), a2 - v1);
+        memset(s->buffers[0] + pos, 0, amt);
+        DCFlushRange(s->buffers[0] + pos, amt);
+        if (amt < len) {
+            amt = len - amt;
+            memset(s->buffers[0], 0, amt);
+            DCFlushRange(s->buffers[0], amt);
         }
     }
 }
-#endif
 
-// 0x806A09B0, size 0x5C
-#pragma dont_inline on
-void set_both_state(void *a0, int a1) {
-    if (*(int *)a0) {
-        AXSetVoiceState((void *)*(int *)a0, a1);
+static void set_both_state(WIISTREAM *s, U32 state) {
+    if (s->voices[0]) {
+        AXSetVoiceState(s->voices[0], state);
     }
-    if (*(int *)((char *)a0 + 0x4)) {
-        AXSetVoiceState((void *)*(int *)((char *)a0 + 0x4), a1);
+    if (s->voices[1]) {
+        AXSetVoiceState(s->voices[1], state);
     }
 }
-#pragma dont_inline reset
 
-// 0x806A0A0C, size 0x38
-#pragma dont_inline on
-void start_secondary(void *a0) {
-    set_both_state(a0, 1);
-    *(int *)((char *)a0 + 0x38) = 0;
-}
-#pragma dont_inline reset
-
-// 0x806A0A44, size 0x14
-int get_pos(int a0) {
-    return *(unsigned short *)((char *)a0 + 0xa4) + (*(unsigned short *)((char *)a0 + 0xa2) << 16);
+static void start_secondary(WIISTREAM *s) {
+    set_both_state(s, AX_PB_STATE_RUN);
+    s->paused = 0;
 }
 
-// 0x806A0A58, size 0x74, TODO: GoodGetCurrentPosition
-// 0x806A0ACC, size 0x48
-#pragma dont_inline on
-void start_streaming(void *a0) {
-    *(int *)((char *)a0 + 0x34) = 1;
-    start_secondary(a0);
-    *(int *)((char *)a0 + 0x48) = GoodGetCurrentPosition(a0);
-    *(int *)((char *)a0 + 0x50) = RADTimerRead();
+static U32 get_pos(AXVPB *voice) {
+    return voice->pb.addr.currentAddressLo + (voice->pb.addr.currentAddressHi << 16);
 }
-#pragma dont_inline reset
 
-// 0x806A0B14, size 0x38
-#pragma dont_inline on
-void stop_secondary(void *a0) {
-    set_both_state(a0, 0);
-    *(int *)((char *)a0 + 0x38) = 1;
+static U32 GoodGetCurrentPosition(WIISTREAM *s) {
+    U32 first;
+    U32 last;
+
+    do {
+        first = get_pos(s->voices[0]);
+        get_pos(s->voices[0]);
+        last = get_pos(s->voices[0]);
+    } while ((last - first) >= 1024);
+
+    last = (last * 2) - s->physical[0];
+    if (s->voices[1]) {
+        last *= 2;
+    }
+    return last;
 }
-#pragma dont_inline reset
 
-#ifdef NON_MATCHING
-// 0x806A0B4C, size 0x24C. Compiles, but does not match the original code.
-void try_a_mix(void *a0) {
-    if ((unsigned int)*(int *)((char *)a0 + 0x40) > *(int *)((char *)a0 + 0x54)) {
-        int v1;
-        if ((unsigned int)*(int *)((char *)a0 + 0xbc) > *(int *)((char *)a0 + 0x40)) {
-            v1 = *(int *)((char *)a0 + 0x40);
-        } else {
-            v1 = *(int *)((char *)a0 + 0xbc);
+static void start_streaming(WIISTREAM *s) {
+    s->playing = 1;
+    start_secondary(s);
+    s->last_pos = GoodGetCurrentPosition(s);
+    s->last_time = RADTimerRead();
+}
+
+static void stop_secondary(WIISTREAM *s) {
+    set_both_state(s, AX_PB_STATE_STOP);
+    s->paused = 1;
+}
+
+static void try_a_mix(BINKSND *bs) {
+    U8 *src;
+    U32 amt;
+    S32 level;
+
+    if (bs->sndamt > bs->BestSizeIn16) {
+        amt = SD(bs)->open_bytes;
+        if (amt > bs->sndamt) {
+            amt = bs->sndamt;
         }
-        int t1 = *(int *)((char *)a0 + 0xb8);
-        int v2;
-        if ((unsigned int)(v1 + t1) > *(int *)((char *)a0 + 0x94)) {
-            v2 = *(int *)((char *)a0 + 0x94) - t1;
-        } else {
-            v2 = v1;
+        if ((amt + SD(bs)->write_pos) > SD(bs)->buffer_size) {
+            amt = SD(bs)->buffer_size - SD(bs)->write_pos;
         }
-        int t2 = *(int *)((char *)a0 + 0x38);
-        int v3;
-        if ((unsigned int)(t2 + v2) > *(int *)((char *)a0 + 0x30)) {
-            v3 = *(int *)((char *)a0 + 0x30) - t2;
-        } else {
-            v3 = v2;
+        src = bs->sndreadpos;
+        if ((src + amt) > bs->sndend) {
+            amt = bs->sndend - src;
         }
-        unsigned int v22;
-        if (*(int *)((char *)a0 + 0x78) != 1) {
-            unsigned int t3 = (unsigned int)v3 >> 2;
-            unsigned int t4 = (unsigned int)*(int *)((char *)a0 + 0xb8) >> 1;
-            unsigned int t5 = *(int *)((char *)a0 + 0x84) + t4;
-            unsigned int t6 = *(int *)((char *)a0 + 0x88) + t4;
-            unsigned int v19;
-            int v20;
-            unsigned int v21;
-            if (t3) {
-                unsigned int t7 = t3 >> 3;
-                unsigned int v16;
-                int v17;
-                unsigned int v18;
-                if (t7) {
-                    unsigned int v4 = t6;
-                    int v5 = t2;
-                    unsigned int v6 = t5;
-                    for (int i8 = 0; i8 < t7; i8++) {
-                        *(unsigned short *)v6 = *(unsigned short *)v5;
-                        *(unsigned short *)v4 = *(unsigned short *)((char *)v5 + 0x2);
-                        *(unsigned short *)((char *)v6 + 0x2) = *(unsigned short *)((char *)v5 + 0x4);
-                        *(unsigned short *)((char *)v4 + 0x2) = *(unsigned short *)((char *)v5 + 0x6);
-                        *(unsigned short *)((char *)v6 + 0x4) = *(unsigned short *)((char *)v5 + 0x8);
-                        *(unsigned short *)((char *)v4 + 0x4) = *(unsigned short *)((char *)v5 + 0xa);
-                        *(unsigned short *)((char *)v6 + 0x6) = *(unsigned short *)((char *)v5 + 0xc);
-                        *(unsigned short *)((char *)v4 + 0x6) = *(unsigned short *)((char *)v5 + 0xe);
-                        *(unsigned short *)((char *)v6 + 0x8) = *(unsigned short *)((char *)v5 + 0x10);
-                        *(unsigned short *)((char *)v4 + 0x8) = *(unsigned short *)((char *)v5 + 0x12);
-                        *(unsigned short *)((char *)v6 + 0xa) = *(unsigned short *)((char *)v5 + 0x14);
-                        *(unsigned short *)((char *)v4 + 0xa) = *(unsigned short *)((char *)v5 + 0x16);
-                        *(unsigned short *)((char *)v6 + 0xc) = *(unsigned short *)((char *)v5 + 0x18);
-                        *(unsigned short *)((char *)v4 + 0xc) = *(unsigned short *)((char *)v5 + 0x1a);
-                        *(unsigned short *)((char *)v6 + 0xe) = *(unsigned short *)((char *)v5 + 0x1c);
-                        *(unsigned short *)((char *)v4 + 0xe) = *(unsigned short *)((char *)v5 + 0x1e);
-                        v4 += 16;
-                        v5 += 32;
-                        v6 += 16;
-                    }
-                    unsigned int t9 = t3 & 7;
-                    unsigned int v10;
-                    int v11;
-                    unsigned int v12;
-                    if (t9) {
-                        unsigned int v7 = v4;
-                        int v8 = v5;
-                        unsigned int v9 = v6;
-                        for (int i10 = 0; i10 < t9; i10++) {
-                            *(unsigned short *)v9 = *(unsigned short *)v8;
-                            *(unsigned short *)v7 = *(unsigned short *)((char *)v8 + 0x2);
-                            v7 += 2;
-                            v8 += 4;
-                            v9 += 2;
-                        }
-                        v10 = v7;
-                        v11 = v8;
-                        v12 = v9;
-                    } else {
-                        v10 = v4;
-                        v11 = v5;
-                        v12 = v6;
-                    }
-                    v16 = v10;
-                    v17 = v11;
-                    v18 = v12;
-                } else {
-                    unsigned int v13 = t6;
-                    int v14 = t2;
-                    unsigned int v15 = t5;
-                    for (int i11 = 0; i11 < t3; i11++) {
-                        *(unsigned short *)v15 = *(unsigned short *)v14;
-                        *(unsigned short *)v13 = *(unsigned short *)((char *)v14 + 0x2);
-                        v13 += 2;
-                        v14 += 4;
-                        v15 += 2;
-                    }
-                    v16 = v13;
-                    v17 = v14;
-                    v18 = v15;
-                }
-                v19 = v16;
-                v20 = v17;
-                v21 = v18;
-            } else {
-                v19 = t6;
-                v20 = t2;
-                v21 = t5;
+
+        if (bs->chans != 1) {
+            U16 *l;
+            U16 *r;
+            U16 *left;
+            U16 *right;
+            U32 cnt;
+
+            left = (U16 *)(SD(bs)->buffers[0] + (SD(bs)->write_pos / 2));
+            right = (U16 *)(SD(bs)->buffers[1] + (SD(bs)->write_pos / 2));
+            l = left;
+            r = right;
+            cnt = amt / 4;
+            while (cnt) {
+                *l++ = ((U16 *)src)[0];
+                *r++ = ((U16 *)src)[1];
+                src += 4;
+                --cnt;
             }
-            unsigned int t12 = v21 - t5;
-            DCFlushRange((void *)t5, ((t12 >> 31) + t12) & 0xfffffffe);
-            unsigned int t13 = v19 - t6;
-            DCFlushRange((void *)t6, ((t13 >> 31) + t13) & 0xfffffffe);
-            v22 = v20;
+            DCFlushRange(left, (l - left) * 2);
+            DCFlushRange(right, (r - right) * 2);
         } else {
-            int t14 = *(int *)((char *)a0 + 0x84) + t1;
-            memcpy((void *)t14, (const void *)t2, v3);
-            DCFlushRange((void *)t14, v3);
-            int t15 = t2 + (v3 & 0xfffffffe);
-            v22 = t15;
+            U8 *dest;
+
+            dest = SD(bs)->buffers[0] + SD(bs)->write_pos;
+            memcpy(dest, src, amt);
+            DCFlushRange(dest, amt);
+            src = (U8 *)((U16 *)src + (amt / 2));
         }
-        int t16 = OSDisableInterrupts();
-        *(int *)((char *)a0 + 0x40) = *(int *)((char *)a0 + 0x40) - v3;
-        OSRestoreInterrupts(t16);
-        int v23;
-        if (v22 >= *(int *)((char *)a0 + 0x30)) {
-            v23 = *(int *)((char *)a0 + 0x2c);
-        } else {
-            v23 = v22;
+
+        level = OSDisableInterrupts();
+        bs->sndamt -= amt;
+        OSRestoreInterrupts(level);
+
+        if (src >= bs->sndend) {
+            src = bs->sndbuf;
         }
-        int t17 = *(int *)((char *)a0 + 0x94);
-        int t18 = *(int *)((char *)a0 + 0xb8) + v3;
-        *(int *)((char *)a0 + 0x38) = v23;
-        *(int *)((char *)a0 + 0xb8) = t18;
-        if ((unsigned int)t18 >= t17) {
-            *(int *)((char *)a0 + 0xb8) = t18 - t17;
+        bs->sndreadpos = src;
+
+        SD(bs)->write_pos += amt;
+        if (SD(bs)->write_pos >= SD(bs)->buffer_size) {
+            SD(bs)->write_pos -= SD(bs)->buffer_size;
         }
-        int t19 = *(int *)((char *)a0 + 0xb0);
-        int t20 = *(int *)((char *)a0 + 0xbc) - v3;
-        *(int *)((char *)a0 + 0xbc) = t20;
-        if (!t19 && !t20 && !*(int *)((char *)a0 + 0xb4)) {
-            start_streaming(((char *)a0 + 0x7c));
+        SD(bs)->open_bytes -= amt;
+
+        if (SD(bs)->playing == 0 && SD(bs)->open_bytes == 0 && SD(bs)->paused == 0) {
+            start_streaming(SD(bs));
         }
     }
 }
-#endif
 
-// 0x806A0D98, size 0x170, TODO: Ready
-// 0x806A0F08, size 0x8
-int Lock(void) {
+static S32 Ready(BINKSND *bs) {
+    U32 pos;
+    U32 time;
+    U32 amt;
+
+    if (SD(bs)->paused || bs->OnOff == 0) {
+        return 0;
+    }
+
+    if (SD(bs)->playing == 0) {
+        try_a_mix(bs);
+        return 0;
+    }
+
+    pos = SD(bs)->last_pos;
+    time = RADTimerRead();
+    if ((time - SD(bs)->last_time) > 12) {
+    again:
+        pos = GoodGetCurrentPosition(SD(bs));
+        time = RADTimerRead();
+        SD(bs)->last_pos = pos;
+        if ((time - SD(bs)->last_time) >= SD(bs)->buffer_ms) {
+            SD(bs)->last_time = time;
+            goto dropped;
+        }
+        SD(bs)->last_time = time;
+    }
+
+    if (pos < SD(bs)->write_pos) {
+        amt = (pos + SD(bs)->buffer_size) - SD(bs)->write_pos;
+    } else {
+        amt = pos - SD(bs)->write_pos;
+    }
+    amt = (amt < 1024) ? 0 : ((amt - 1024) & ~3);
+
+    if (amt >= SD(bs)->chunk_size || (SD(bs)->open_bytes && amt)) {
+        if (amt >= SD(bs)->full_bytes) {
+        dropped:
+            bs->SoundDroppedOut = 1;
+            clear(SD(bs), SD(bs)->write_pos, SD(bs)->chunk_size * 2);
+            SD(bs)->write_pos += SD(bs)->chunk_size * 2;
+            if (SD(bs)->write_pos >= SD(bs)->buffer_size) {
+                SD(bs)->write_pos -= SD(bs)->buffer_size;
+            }
+            goto again;
+        }
+        SD(bs)->open_bytes = amt;
+        try_a_mix(bs);
+    }
     return 0;
 }
 
-// 0x806A0F10, size 0x8
-int Unlock(void) {
+static S32 Lock(BINKSND *bs, U8 **addr, U32 *len) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x806A0F18, size 0x10C. Compiles, but does not match the original code.
-void set_addrs(void *a0, int a1) {
-    int tmp1[4];
-    *(unsigned short *)tmp1 = 1;
-    *(unsigned short *)((char *)tmp1 + 0x2) = 10;
-    unsigned int t1 = (unsigned int)*(int *)((char *)a0 + 0x10) >> 1;
-    unsigned int t2 = ((unsigned int)(*(int *)((char *)a0 + 0x10) + *(int *)((char *)a0 + 0x1c)) >> 1) - 1;
-    unsigned int v2;
-    if (a1) {
-        v2 = t1;
-    } else {
-        v2 = *(int *)((char *)*(void **)a0 + 0xa2);
+static S32 Unlock(BINKSND *bs, U32 filled) {
+    return 0;
+}
+
+static void set_addrs(WIISTREAM *s, S32 reset) {
+    AXPBADDR addr;
+    U32 start;
+    U32 end;
+    U32 cur;
+
+    addr.loopFlag = AXPBADDR_LOOP_ON;
+    addr.format = AX_PB_FORMAT_PCM16;
+
+    start = s->physical[0] / 2;
+    end = ((s->physical[0] + s->channel_size) / 2) - 1;
+    cur = (reset) ? start : *(U32 *)&s->voices[0]->pb.addr.currentAddressHi;
+    addr.loopAddressHi = start >> 16;
+    addr.loopAddressLo = start;
+    addr.endAddressHi = end >> 16;
+    addr.endAddressLo = end;
+    addr.currentAddressHi = cur >> 16;
+    addr.currentAddressLo = cur;
+    AXSetVoiceAddr(s->voices[0], &addr);
+
+    if (s->voices[1]) {
+        start = s->physical[1] / 2;
+        end = ((s->physical[1] + s->channel_size) / 2) - 1;
+        cur = (reset) ? start : *(U32 *)&s->voices[1]->pb.addr.currentAddressHi;
+        addr.loopAddressHi = start >> 16;
+        addr.loopAddressLo = start;
+        addr.endAddressHi = end >> 16;
+        addr.endAddressLo = end;
+        addr.currentAddressHi = cur >> 16;
+        addr.currentAddressLo = cur;
+        AXSetVoiceAddr(s->voices[1], &addr);
     }
-    *(unsigned short *)((char *)tmp1 + 0x4) = t1 >> 16;
-    *(unsigned short *)((char *)tmp1 + 0x6) = t1;
-    *(unsigned short *)((char *)tmp1 + 0x8) = t2 >> 16;
-    *(unsigned short *)((char *)tmp1 + 0xa) = t2;
-    *(unsigned short *)((char *)tmp1 + 0xc) = v2 >> 16;
-    *(unsigned short *)((char *)tmp1 + 0xe) = v2;
-    AXSetVoiceAddr(*(int *)a0, (int)tmp1);
-    void *t3 = *(void **)((char *)a0 + 0x4);
-    if (t3) {
-        unsigned int t4 = (unsigned int)*(int *)((char *)a0 + 0x14) >> 1;
-        unsigned int t5 = ((unsigned int)(*(int *)((char *)a0 + 0x14) + *(int *)((char *)a0 + 0x1c)) >> 1) - 1;
-        unsigned int v3;
-        if (a1) {
-            v3 = t4;
-        } else {
-            v3 = *(int *)((char *)t3 + 0xa2);
+}
+
+static void Volume(BINKSND *bs, S32 volume) {
+    F32 v;
+
+    if (volume < 0) {
+        volume = 0;
+    }
+    if (volume > 32767) {
+        volume = 32767;
+    }
+    v = (F32)pow((F32)volume, 5.0f / 3.0f);
+    SD(bs)->volume = (S32)(v * 0.0009765824f);
+    set_rate_volume_and_pan(bs);
+}
+
+static void Pan(BINKSND *bs, S32 pan) {
+    F32 p;
+    F32 v;
+
+    if (pan < 0) {
+        pan = 0;
+    }
+    if (pan > 65536) {
+        pan = 65536;
+    }
+    p = (F32)pan / 65536.0f;
+    v = (F32)pow(1.0f - p, 0.3f);
+    SD(bs)->left = (S32)(v * 32768.0f);
+    v = (F32)pow(p, 0.3f);
+    SD(bs)->right = (S32)(v * 32768.0f);
+    set_rate_volume_and_pan(bs);
+}
+
+static S32 SetOnOff(BINKSND *bs, S32 status) {
+    if (status && bs->OnOff == 0) {
+        SD(bs)->playing = 0;
+        bs->OnOff = 1;
+        SD(bs)->write_pos = 0;
+        SD(bs)->open_bytes = SD(bs)->prime_bytes;
+    } else if (status == 0 && bs->OnOff) {
+        set_both_state(SD(bs), AX_PB_STATE_STOP);
+        set_addrs(SD(bs), 1);
+        clear(SD(bs), 0, SD(bs)->buffer_size);
+        bs->OnOff = 0;
+    }
+    return bs->OnOff;
+}
+
+static S32 Pause(BINKSND *bs, S32 status) {
+    if (status) {
+        if (SD(bs)->playing) {
+            stop_secondary(SD(bs));
         }
-        *(unsigned short *)((char *)tmp1 + 0x4) = t4 >> 16;
-        *(unsigned short *)((char *)tmp1 + 0x6) = t4;
-        *(unsigned short *)((char *)tmp1 + 0x8) = t5 >> 16;
-        *(unsigned short *)((char *)tmp1 + 0xa) = t5;
-        *(unsigned short *)((char *)tmp1 + 0xc) = v3 >> 16;
-        *(unsigned short *)((char *)tmp1 + 0xe) = v3;
-        AXSetVoiceAddr(*(int *)((char *)a0 + 0x4), (int)tmp1);
-    }
-}
-#endif
-
-// 0x806A1024, size 0x88
-void Volume(void *a0, int a1) {
-    if (a1 < 0) {
-        a1 = 0;
-    }
-    if (a1 > 32767) {
-        a1 = 32767;
-    }
-    *(int *)((char *)a0 + 0xa4) = (int)(0.0009765824f * (float)pow((float)a1, 1.6666666269302368));
-    set_rate_volume_and_pan(a0);
-}
-
-// 0x806A10AC, size 0xD4
-void Pan(void *a0, int a1) {
-    if (a1 < 0) {
-        a1 = 0;
-    }
-    if (a1 > 0x10000) {
-        a1 = 0x10000;
-    }
-    float t1 = (float)a1 / 65536.0f;
-    float t2 = 1.0f - t1;
-    *(int *)((char *)a0 + 0xa8) = (int)(32768.0f * (float)pow(t2, 0.30000001192092896));
-    *(int *)((char *)a0 + 0xac) = (int)(32768.0f * (float)pow(t1, 0.30000001192092896));
-    set_rate_volume_and_pan(a0);
-}
-
-#ifdef NON_MATCHING
-// 0x806A1180, size 0xA4. Compiles, but does not match the original code.
-void SetOnOff(void *a0, int a1) {
-    if (a1 && !*(int *)((char *)a0 + 0x64)) {
-        *(int *)((char *)a0 + 0xb0) = 0;
-        *(int *)((char *)a0 + 0x64) = 1;
-        *(int *)((char *)a0 + 0xb8) = 0;
-        *(int *)((char *)a0 + 0xbc) = *(int *)((char *)a0 + 0xc0);
-    } else if (!a1 && *(int *)((char *)a0 + 0x64)) {
-        set_both_state((void *)((char *)a0 + 0x7c), 0);
-        set_addrs((void *)((char *)a0 + 0x7c), 1);
-        clear((void *)((char *)a0 + 0x7c), 0, *(int *)((char *)a0 + 0x94));
-        *(int *)((char *)a0 + 0x64) = 0;
-    }
-}
-#endif
-
-// 0x806A1224, size 0x90
-int Pause(void *a0, int a1) {
-    void *v1;
-    if (a1) {
-        if (*(int *)((char *)a0 + 0xb0)) {
-            stop_secondary(((char *)a0 + 0x7c));
-        }
-        *(int *)((char *)a0 + 0xb4) = 1;
-        v1 = ((char *)a0 + 0xb4);
+        SD(bs)->paused = 1;
     } else {
-        if (!*(int *)((char *)a0 + 0xb0)) {
-            if (!*(int *)((char *)a0 + 0xbc)) {
-                start_streaming(((char *)a0 + 0x7c));
+        if (SD(bs)->playing == 0) {
+            if (SD(bs)->open_bytes == 0) {
+                start_streaming(SD(bs));
             }
         } else {
-            start_secondary(((char *)a0 + 0x7c));
+            start_secondary(SD(bs));
         }
-        *(int *)((char *)a0 + 0xb4) = 0;
-        v1 = ((char *)a0 + 0xb4);
+        SD(bs)->paused = 0;
     }
-    return *(int *)v1;
+    return SD(bs)->paused;
 }
 
-#ifdef NON_MATCHING
-// 0x806A12B4, size 0x90. Compiles, but does not match the original code.
-void Close(void *a0) {
-    if (*(int *)((char *)a0 + 0x7c)) {
-        *(int *)((char *)a0 + 0xb4) = 1;
-        set_both_state(((char *)a0 + 0x7c), 0);
-        if (*(int *)((char *)a0 + 0x7c)) {
-            AXFreeVoice(*(int *)((char *)a0 + 0x7c));
+static void Close(BINKSND *bs) {
+    if (SD(bs)->voices[0]) {
+        SD(bs)->paused = 1;
+        set_both_state(SD(bs), AX_PB_STATE_STOP);
+        if (SD(bs)->voices[0]) {
+            AXFreeVoice(SD(bs)->voices[0]);
         }
-        if (*(int *)((char *)a0 + 0x80)) {
-            AXFreeVoice(*(int *)((char *)a0 + 0x80));
+        if (SD(bs)->voices[1]) {
+            AXFreeVoice(SD(bs)->voices[1]);
         }
-        ((void (*)(int))(&aram)[1])(*(int *)((char *)a0 + 0x84));
-        numopen = numopen - 1;
-        *(int *)((char *)a0 + 0x7c) = 0;
+        aram.free(SD(bs)->buffers[0]);
+        --numopen;
+        SD(bs)->voices[0] = 0;
     }
 }
-#endif
 
-// 0x806A1344, size 0x398, TODO: Open
-#ifdef NON_MATCHING
-// 0x806A16DC, size 0x64. Compiles, but does not match the original code.
-int BinkOpenAX(void *a0) {
-    if (!a0) {
-        aram = 0;
-        (&aram)[1] = 0;
+static S32 Open(BINKSND *bs, U32 freq, S32 bits, S32 chans, U32 flags, HBINK bink) {
+    U32 i;
+    U32 prime;
+    U32 bytes;
+
+    if (aram.alloc == 0) {
+        return 0;
+    }
+
+    memset(bs, 0, sizeof(BINKSND));
+    bs->SoundDroppedOut = 0;
+    bs->freq = freq;
+    bs->bits = 16;
+    bs->chans = chans;
+
+    SD(bs)->voices[0] = AXAcquireVoice(AX_PRIORITY_NODROP, 0, 0);
+    if (SD(bs)->voices[0] == 0) {
+        return 0;
+    }
+    if (bs->chans != 1) {
+        SD(bs)->voices[1] = AXAcquireVoice(AX_PRIORITY_NODROP, 0, 0);
+        if (SD(bs)->voices[1] == 0) {
+            AXFreeVoice(SD(bs)->voices[0]);
+            return 0;
+        }
+    }
+
+    SD(bs)->freq = freq;
+    bytes = bs->chans * (bs->freq * 2);
+    SD(bs)->buffer_size = (((bytes * 600) / 1000) + 1023) & ~1023;
+    SD(bs)->chunk_size = (((bytes * 50) / 1000) + 255) & ~255;
+    SD(bs)->full_bytes = (SD(bs)->buffer_size * 90) / 100;
+    SD(bs)->buffer_ms = 540;
+    bs->Latency = 0;
+
+    if (bink->FrameRate && bink->FrameRateDiv) {
+        U64 p;
+        p = (U64)bytes * bink->FrameRateDiv;
+        prime = (U32)((p * bink->Frames) / bink->FrameRate);
     } else {
-        int t1 = *(int *)((char *)a0 + 0x4);
-        aram = *(int *)a0;
-        (&aram)[1] = t1;
+        prime = SD(bs)->chunk_size;
     }
-    if (!SCGetSoundMode()) {
+
+    if (chans != 1) {
+        SD(bs)->channel_size = SD(bs)->buffer_size / 2;
+    } else {
+        SD(bs)->channel_size = SD(bs)->buffer_size;
+    }
+
+    SD(bs)->buffers[0] = (U8 *)aram.alloc(SD(bs)->buffer_size);
+    SD(bs)->buffers[1] = SD(bs)->buffers[0] + SD(bs)->channel_size;
+    SD(bs)->physical[0] = OSCachedToPhysical(SD(bs)->buffers[0]);
+    SD(bs)->physical[1] = SD(bs)->physical[0] + SD(bs)->channel_size;
+    bs->BestSizeIn16 = SD(bs)->chunk_size;
+
+    SD(bs)->volume = 32767;
+    SD(bs)->left = 26616;
+    SD(bs)->right = 26616;
+    set_rate_volume_and_pan(bs);
+    set_addrs(SD(bs), 1);
+
+    for (i = 0; i < bs->chans; i++) {
+        AXPBADPCM adpcm;
+        AXPBSRC src;
+
+        memset(&adpcm, 0, sizeof(adpcm));
+        adpcm.gain = 2048;
+        src.ratioHi = 1;
+        src.ratioLo = 0;
+        src.currentAddressFrac = 0;
+        src.last_samples[0] = 0;
+        src.last_samples[1] = 0;
+        src.last_samples[2] = 0;
+        src.last_samples[3] = 0;
+        AXSetVoiceSrcType(SD(bs)->voices[i], AX_SRC_TYPE_LINEAR);
+        AXSetVoiceSrc(SD(bs)->voices[i], &src);
+        AXSetVoiceSrcRatio(SD(bs)->voices[i], (F32)((F64)bs->freq / 32028.666666666668));
+        AXSetVoiceAdpcm(SD(bs)->voices[i], &adpcm);
+    }
+
+    clear(SD(bs), 0, SD(bs)->buffer_size);
+
+    SD(bs)->write_pos = 0;
+    SD(bs)->playing = 0;
+    SD(bs)->prime_bytes = (prime < SD(bs)->buffer_size) ? prime : SD(bs)->buffer_size;
+    SD(bs)->open_bytes = SD(bs)->prime_bytes;
+    SD(bs)->paused = 0;
+    bs->OnOff = 1;
+
+    bs->Ready = Ready;
+    bs->Lock = Lock;
+    bs->Unlock = Unlock;
+    bs->Volume = Volume;
+    bs->Pan = Pan;
+    bs->Pause = Pause;
+    bs->SetOnOff = SetOnOff;
+    bs->Close = Close;
+
+    ++numopen;
+    return 1;
+}
+
+BINKSNDOPEN BinkOpenAX(U32 param) {
+    if (param == 0) {
+        aram.alloc = 0;
+        aram.free = 0;
+    } else {
+        aram = *(AUDIOARAM *)param;
+    }
+    if (SCGetSoundMode() == 0) {
         mono_output = 1;
     }
-    return (int)Open;
+    return Open;
 }
-#endif

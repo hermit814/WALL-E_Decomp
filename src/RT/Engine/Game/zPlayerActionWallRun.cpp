@@ -157,35 +157,31 @@ void zPlayerActionWallRunJump::AddTransitionsFrom(xAnimTable *a0, const char *a1
     zPlayerAction::AddActionTransition(a0, a1, "WallRunJumpRight01", zPlayerActionWallRunJump::anStartRightCheck, a2, a3, a4, a5, a6, a7);
 }
 
-#ifdef NON_MATCHING
-// 0x8020C4F0, size 0x14C, line 257. Compiles, but does not match the original code.
+// 0x8020C4F0, size 0x14C, line 257
 void zPlayerActionWallRunJump::Begin() {
-int d__ __attribute__((aligned(16))); (void)d__;
+    float t2;
+    int d__ __attribute__((aligned(16)));
     xMat3x3 playerMat;
-    zPlayer *t1 = this->player;
-    *((int *)&playerMat) = *(int *)t1->frame;
-    *(int *)((char *)&playerMat + 0x4) = *(int *)((char *)t1->frame + 0x4);
-    *(int *)((char *)&playerMat + 0x8) = *(int *)((char *)t1->frame + 0x8);
-    playerMat.flags = t1->frame->mat.flags;
-    *(int *)((char *)&playerMat + 0x10) = *(int *)((char *)t1->frame + 0x10);
-    *(int *)((char *)&playerMat + 0x14) = *(int *)((char *)t1->frame + 0x14);
-    *(int *)((char *)&playerMat + 0x18) = *(int *)((char *)t1->frame + 0x18);
-    playerMat.pad1 = t1->frame->mat.pad1;
-    *(int *)((char *)&playerMat + 0x20) = *(int *)((char *)t1->frame + 0x20);
-    *(int *)((char *)&playerMat + 0x24) = *(int *)((char *)t1->frame + 0x24);
-    *(int *)((char *)&playerMat + 0x28) = *(int *)((char *)t1->frame + 0x28);
-    playerMat.pad2 = t1->frame->mat.pad2;
-    if (xEntGetAnimFlags(t1) & 16384) {
-        float t2 = -playerMat.right.y;
-        float t3 = -playerMat.right.z;
+    *(int *)&playerMat = *(int *)this->player->frame;
+    *(int *)((char *)&playerMat + 0x4) = *(int *)((char *)this->player->frame + 0x4);
+    *(int *)((char *)&playerMat + 0x8) = *(int *)((char *)this->player->frame + 0x8);
+    xEntFrame *t1 = this->player->frame;
+    playerMat.flags = t1->mat.flags;
+    *(int *)((char *)&playerMat + 0x10) = *(int *)((char *)t1 + 0x10);
+    *(int *)((char *)&playerMat + 0x14) = *(int *)((char *)t1 + 0x14);
+    *(int *)((char *)&playerMat + 0x18) = *(int *)((char *)t1 + 0x18);
+    playerMat.pad1 = t1->mat.pad1;
+    *(int *)((char *)&playerMat + 0x20) = *(int *)((char *)t1 + 0x20);
+    *(int *)((char *)&playerMat + 0x24) = *(int *)((char *)t1 + 0x24);
+    *(int *)((char *)&playerMat + 0x28) = *(int *)((char *)t1 + 0x28);
+    playerMat.pad2 = t1->mat.pad2;
+    if (xEntGetAnimFlags(this->player) & 16384) {
         playerMat.right.x = -playerMat.right.x;
-        playerMat.right.y = t2;
-        playerMat.right.z = t3;
+        playerMat.right.y = t2 = -playerMat.right.y;
+        playerMat.right.z = -playerMat.right.z;
     }
-    float t4 = zPlayerActionWallRunNS::JUMP_VEL.z;
-    xEntFrame *t5 = this->player->frame;
-    t5->vel.x = playerMat.at.x * t4 + (playerMat.right.x * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.x * zPlayerActionWallRunNS::JUMP_VEL.y);
-    t5->vel.y = playerMat.at.y * t4 + (playerMat.right.y * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.y * zPlayerActionWallRunNS::JUMP_VEL.y);
-    t5->vel.z = playerMat.at.z * t4 + (playerMat.right.z * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.z * zPlayerActionWallRunNS::JUMP_VEL.y);
+    t1 = this->player->frame;
+    t1->vel.x = t2 = playerMat.at.x * zPlayerActionWallRunNS::JUMP_VEL.z + (playerMat.right.x * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.x * zPlayerActionWallRunNS::JUMP_VEL.y);
+    t1->vel.y = playerMat.at.y * zPlayerActionWallRunNS::JUMP_VEL.z + (playerMat.right.y * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.y * zPlayerActionWallRunNS::JUMP_VEL.y);
+    t1->vel.z = playerMat.at.z * zPlayerActionWallRunNS::JUMP_VEL.z + (playerMat.right.z * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.z * zPlayerActionWallRunNS::JUMP_VEL.y);
 }
-#endif

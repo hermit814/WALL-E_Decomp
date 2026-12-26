@@ -1,65 +1,74 @@
-#ifdef NON_MATCHING
-// 0x80099C60, size 0x340, line 44. Compiles, but does not match the original code.
+// 0x80099C60, size 0x340, line 44
+static inline float *UpdatePosition_inl1(unsigned int p6999) {
+    return (float *)(0x1c + (char *)p6999);
+}
+static inline float *UpdatePosition_inl2(const unsigned int p7342) {
+    return (float *)(0x2c + (char *)p7342);
+}
+static inline float UpdatePosition_inl3(char *p7505, float p7506) {
+    return *(float *)(p7505 + 0x20);
+}
 void zCameraCurve::Follower::UpdatePosition(float playerU) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    float v2;
+    float p551;
+    float p373;
+    float *p934;
+    unsigned int p742;
+    float *p3620;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
+    float p550;
     float v1;
     float t7;
+    float v2;
     float t4;
-    float t5;
-    float t8;
     float t9;
+    float t5;
     float t14;
     float t16;
     float t18;
     float t20;
     float t22;
-    float t24;
-    float t26;
     float v4;
-    float v5;
+    float v11;
     float v7;
+    float v5;
     float v8;
     float v10;
-    float v11;
     float v13;
     float v14;
     float v16;
     float v17;
     float v19;
     float v20;
-    float v22;
     float v23;
     float v25;
     float v26;
     float v28;
-    zCameraCurve *t1;
     float v3;
     unsigned int t10;
     float t12;
+    zCameraCurve *t1;
     float v6;
-    float t13;
     float v9;
     float t15;
     float v12;
-    float t17;
     float v15;
-    float t19;
-    float v18;
+    float t17;
     float t21;
+    float t25;
     float v21;
     float t23;
     float v24;
-    float t25;
     float v27;
     unsigned int t11;
-    unsigned int t3;
-    zCameraCurve *t6;
     int t2;
-    this->mInfo.mCurveU[0] = playerU;
+    unsigned int t3;
+    zCameraCurve::BeadInfo &p7341 = this->mInfo;
+    p7341.mCurveU[0] = playerU;
     t1 = this->mCurves;
     t2 = t1->FindBeadPlayerU(playerU);
-    t3 = this->mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + t2 * 40;
+    Pointer32<unsigned long long *> *p6653 = &this->mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data;
+    t3 = (&this->mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data)->_p + t2 * 40;
     if (playerU < 1.0f) {
         v1 = playerU;
     } else {
@@ -75,169 +84,134 @@ int d__ __attribute__((aligned(16))); (void)d__;
         }
         v3 = v2;
     }
-    t4 = *(float *)((char *)t3 + 0x28) - *(float *)t3;
-    if (0.0f == t4) {
+    if (0.0f == (float)(t4 = *(float *)(0x28 + (char *)t3) - *(float *)t3)) {
         v4 = 0.0f;
     } else {
-        v4 = (v3 - *(float *)t3) / t4;
+        float *const  p2763 = (float *)t3;
+        float *p4251 = (float *)t3;
+        v4 = (v3 - *p4251) / t4;
     }
-    t5 = *(float *)((char *)t3 + 0x4);
-    t6 = this->mCurves;
-    t7 = *(float *)((char *)t3 + 0x2c) - t5;
-    this->mInfo.mBeadIndex = t2;
-    this->mInfo.mBeadIndexFrac = v4;
-    t8 = v4 * t7 + t5;
-    this->mInfo.mCurveU[1] = t8;
-    t6->mCurve[1].evaluate(t8, this->mInfo.mCurvePos[1]);
+    const float p1878 = *UpdatePosition_inl2(t3);
+    p373 = p551 = *(float *)((char *)t3 + 0x4);
+    t1 = this->mCurves;
+    p7341.mBeadIndex = t2;
+    t7 = p1878 - p551;
+    p7341.mBeadIndexFrac = v4;
+    p7341.mCurveU[1] = p551 += v4 * t7;
+    ((const zCameraCurve *)t1)->mCurve[1].evaluate(p551, *(p7341.mCurvePos + 1));
+    t9 = (float)((const zCameraCurve::Follower *)this)->mInfo.mBeadIndexFrac;
     this->mValidPlayerPathPos = false;
-    t9 = this->mInfo.mBeadIndexFrac;
-    t10 = this->mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + this->mInfo.mBeadIndex * 40;
-    t11 = this->mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + (this->mInfo.mBeadIndex + 1) * 40;
-    t12 = *(float *)((char *)t11 + 0x14);
+    t10 = (&this->mCurves->mAsset->NumCurvesData.TwoCurve)->BeadValues.data._p + (p742 = p7341.mBeadIndex) * 40;
+    unsigned int p4398 = (p742 + 1) * 40 + (&this->mCurves->mAsset->NumCurvesData.TwoCurve)->BeadValues.data._p;
+    t12 = *(float *)((char *)p4398 + 0x14);
+    t11 = p4398;
     if (0.0f == *(float *)((char *)t10 + 0x14)) {
         v5 = 1.0f;
     } else {
         v5 = *(float *)((char *)t10 + 0x14);
     }
-    if (0.0f == t12) {
-        v6 = 1.0f;
-    } else {
-        v6 = t12;
-    }
-    if (v5 == v6) {
-        v7 = v5;
-    } else {
-        v7 = t9 * (v6 - v5) + v5;
-    }
-    this->mInfo.mDistanceScale = v7;
-    t13 = *(float *)((char *)t11 + 0x8);
-    t14 = this->mInfo.mBeadIndexFrac;
-    if (0.0f == *(float *)((char *)t10 + 0x8)) {
+    v6 = !(0.0f != t12) ? 1.0f : t12;
+    v7 = v5 == v6 ? v5 : t9 * (v6 - v5) + v5;
+    p7341.mDistanceScale = v7;
+    p550 = *(float *)((char *)p4398 + 0x8);
+    t14 = p7341.mBeadIndexFrac;
+    v8 = *(float *)(0x8 + (char *)t10);
+    float p4250 = *(float *)((char *)t10 + 0x8);
+    if (p4250 == 0.0f) {
         v8 = 0.0f;
-    } else {
-        v8 = *(float *)((char *)t10 + 0x8);
     }
-    if (0.0f == t13) {
+    v9 = p550;
+    if (0.0f == v9) {
         v9 = 0.0f;
-    } else {
-        v9 = t13;
     }
     if (v8 == v9) {
         v10 = v8;
     } else {
         v10 = t14 * (v9 - v8) + v8;
     }
-    this->mInfo.mLeadOffset = v10;
-    t15 = *(float *)((char *)t11 + 0x1c);
-    t16 = this->mInfo.mBeadIndexFrac;
-    if (0.0f == *(float *)((char *)t10 + 0x1c)) {
+    p7341.mLeadOffset = v10;
+    t15 = (double)*(float *)((char *)p4398 + 0x1c);
+    t16 = (double)p7341.mBeadIndexFrac;
+    v11 = *UpdatePosition_inl1(t10);
+    float *p8069 = (float *)((char *)t10 + 28U);
+    if (*p8069 == 0.0f) {
         v11 = 0.0f;
-    } else {
-        v11 = *(float *)((char *)t10 + 0x1c);
     }
+    v12 = t15;
     if (0.0f == t15) {
         v12 = 0.0f;
-    } else {
-        v12 = t15;
     }
     if (v11 == v12) {
         v13 = v11;
     } else {
         v13 = t16 * (v12 - v11) + v11;
     }
-    this->mInfo.mYOffset = v13;
-    t17 = *(float *)((char *)t11 + 0x18);
-    t18 = this->mInfo.mBeadIndexFrac;
-    if (0.0f == *(float *)((char *)t10 + 0x18)) {
+    p7341.mYOffset = v13;
+    t15 = *(float *)((char *)p4398 + 0x18);
+    t18 = p7341.mBeadIndexFrac;
+    v14 = *(p934 = (float *)((char *)t10 + 0x18));
+    if (*p934 == 0.0f) {
         v14 = 0.0f;
-    } else {
-        v14 = *(float *)((char *)t10 + 0x18);
     }
-    if (0.0f == t17) {
+    v15 = t15;
+    if (0.0f == t15) {
         v15 = 0.0f;
-    } else {
-        v15 = t17;
     }
-    if (v14 == v15) {
-        v16 = v14;
-    } else {
-        v16 = t18 * (v15 - v14) + v14;
-    }
-    this->mInfo.mPitchOffset = v16;
-    t19 = *(float *)((char *)t11 + 0x24);
-    t20 = this->mInfo.mBeadIndexFrac;
+    v16 = v14 == v15 ? v14 : (v15 - v14) * t18 + v14;
+    p7341.mPitchOffset = v16;
+    const float t19 = *(const float *)((char *)t11 + 0x24);
+    t20 = p7341.mBeadIndexFrac;
     if (0.0f == *(float *)((char *)t10 + 0x24)) {
         v17 = -20.0f;
     } else {
         v17 = *(float *)((char *)t10 + 0x24);
     }
     if (0.0f == t19) {
-        v18 = -20.0f;
+        float p7973 = -20.0f;
+        v12 = p7973;
     } else {
-        v18 = t19;
+        v12 = t19;
     }
-    if (v17 == v18) {
+    if (v17 == v12) {
         v19 = v17;
     } else {
-        v19 = t20 * (v18 - v17) + v17;
+        v19 = t20 * (v12 - v17) + v17;
     }
-    this->mInfo.mTargetMarginAngle = v19;
-    t21 = *(float *)((char *)t11 + 0x20);
-    t22 = this->mInfo.mBeadIndexFrac;
+    p7341.mTargetMarginAngle = v19;
+    t21 = UpdatePosition_inl3((char *)t11, t21);
+    t22 = p7341.mBeadIndexFrac;
     if (0.0f == *(float *)((char *)t10 + 0x20)) {
         v20 = 2.0f;
     } else {
-        v20 = *(float *)((char *)t10 + 0x20);
+        p3620 = (float *)((char *)t10 + 0x20);
+        v20 = *p3620;
     }
     if (0.0f == t21) {
         v21 = 2.0f;
     } else {
         v21 = t21;
     }
-    if (v20 == v21) {
-        v22 = v20;
-    } else {
-        v22 = t22 * (v21 - v20) + v20;
-    }
-    this->mInfo.mTargetRadius = v22;
-    t23 = *(float *)((char *)t11 + 0xc);
-    t24 = this->mInfo.mBeadIndexFrac;
-    if (0.0f == *(float *)((char *)t10 + 0xc)) {
-        v23 = 1.0f;
-    } else {
-        v23 = *(float *)((char *)t10 + 0xc);
-    }
-    if (0.0f == t23) {
-        v24 = 1.0f;
-    } else {
-        v24 = t23;
-    }
-    if (v23 == v24) {
-        v25 = v23;
-    } else {
-        v25 = t24 * (v24 - v23) + v23;
-    }
-    this->mInfo.mNearWallScale = v25;
+    p7341.mTargetRadius = p373 = v20 == v21 ? v20 : t22 * (v21 - v20) + v20;
+    t23 = *(float *)(0xc + (char *)t11);
+    t16 = p7341.mBeadIndexFrac;
+    v23 = !(0.0f != *(float *)((char *)t10 + 0xc)) ? 1.0f : *(float *)((char *)t10 + 0xc);
+    v24 = 0.0f == t23 ? 1.0f : (float)t23;
+    p7341.mNearWallScale = v25 = v23 == v24 ? v23 : v23 + t16 * (v24 - v23);
     t25 = *(float *)((char *)t11 + 0x10);
-    t26 = this->mInfo.mBeadIndexFrac;
+    t16 = p7341.mBeadIndexFrac;
+    v26 = *(float *)((char *)t10 + 0x10);
     if (0.0f == *(float *)((char *)t10 + 0x10)) {
         v26 = 1.0f;
-    } else {
-        v26 = *(float *)((char *)t10 + 0x10);
     }
-    if (0.0f == t25) {
-        v27 = 1.0f;
-    } else {
-        v27 = t25;
-    }
+    float p8367 = 0.0f;
+    v27 = p8367 == t25 ? 1.0f : t25;
     if (v26 == v27) {
         v28 = v26;
     } else {
-        v28 = t26 * (v27 - v26) + v26;
+        v28 = t16 * (v27 - v26) + v26;
     }
-    this->mInfo.mFarWallScale = v28;
+    p7341.mFarWallScale = v28;
 }
-#endif
 
 // 0x80099FB0, size 0x5C, line 105
 zCameraCurve::BeadInfo *zCameraCurve::Follower::InterpBeadInfo(bool a0) {

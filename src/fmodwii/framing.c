@@ -1,525 +1,474 @@
-// framing.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#define OGG_FILE "framing.c"
+#include "ogg.h"
 
+int ogg_page_version(ogg_page *og) { return (int)(og->header[4]); }
 
-// Functions and globals defined in other units, or later in this one
-int _packetout(void *a0, void *a1, int a2);
-int ogg_stream_reset(void *a0);
-void *FMOD_Memory_allocC(int, int, int);
-void FMOD_Memory_freeC(int, int, int);
-int FMOD_Memory_reallocC(int, int, int, int);
-extern int crc_lookup[];
-void *memmove(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-void ogg_page_checksum_set(void *a0);
-int ogg_page_granulepos(void *a0);
-int ogg_page_pageno(void *a0);
-int ogg_page_serialno(void *a0);
-typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
-int memchr(int, int, int);
-int memcmp(const void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-#endif
+int ogg_page_continued(ogg_page *og) { return (int)(og->header[5] & 0x01); }
 
-// 0x80691810, size 0x10
-int ogg_page_continued(int a0) {
-    return *(unsigned char *)((char *)*(int *)a0 + 0x5) & 1;
+int ogg_page_bos(ogg_page *og) { return (int)(og->header[5] & 0x02); }
+
+int ogg_page_eos(ogg_page *og) { return (int)(og->header[5] & 0x04); }
+
+ogg_int64_t ogg_page_granulepos(ogg_page *og) {
+    unsigned char *page = og->header;
+    ogg_int64_t granulepos = page[13] & (0xff);
+    granulepos = (granulepos << 8) | (page[12] & 0xff);
+    granulepos = (granulepos << 8) | (page[11] & 0xff);
+    granulepos = (granulepos << 8) | (page[10] & 0xff);
+    granulepos = (granulepos << 8) | (page[9] & 0xff);
+    granulepos = (granulepos << 8) | (page[8] & 0xff);
+    granulepos = (granulepos << 8) | (page[7] & 0xff);
+    granulepos = (granulepos << 8) | (page[6] & 0xff);
+    return granulepos;
 }
 
-// 0x80691820, size 0x10
-int ogg_page_bos(int a0) {
-    return *(unsigned char *)((char *)*(int *)a0 + 0x5) & 2;
+int ogg_page_serialno(ogg_page *og) {
+    return og->header[14] | (og->header[15] << 8) | (og->header[16] << 16) | (og->header[17] << 24);
 }
 
-// 0x80691830, size 0x10
-int ogg_page_eos(int a0) {
-    return *(unsigned char *)((char *)*(int *)a0 + 0x5) & 4;
+int ogg_page_pageno(ogg_page *og) {
+    return og->header[18] | (og->header[19] << 8) | (og->header[20] << 16) | (og->header[21] << 24);
 }
 
-#ifdef NON_MATCHING
-// 0x80691840, size 0xB8. Compiles, but does not match the original code.
-int ogg_page_granulepos(void *a0) {
-    return __rlwimi((__rlwimi((__rlwimi((__rlwimi((__rlwimi((__rlwimi((__rlwimi((*(unsigned char *)((char *)*(void **)a0 + 0xd) >> 31) << 8, *(unsigned char *)((char *)*(void **)a0 + 0xd), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0xc) >> 31)) << 8, (*(unsigned char *)((char *)*(void **)a0 + 0xc) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xd) & 0xff) << 8), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0xb) >> 31)) << 8, (*(unsigned char *)((char *)*(void **)a0 + 0xb) & 0xff0000ff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xc) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xd) & 0xff) << 8)) & 0xffff) << 8), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0xa) >> 31)) << 8, (*(unsigned char *)((char *)*(void **)a0 + 0xa) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xb) & 0xff0000ff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xc) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xd) & 0xff) << 8)) & 0xffff) << 8)) & 0xffffff) << 8), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0x9) >> 31)) << 8, (*(unsigned char *)((char *)*(void **)a0 + 0x9) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xa) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xb) & 0xff0000ff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xc) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xd) & 0xff) << 8)) & 0xffff) << 8)) & 0xffffff) << 8)) & 0xffffff) << 8), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0x8) >> 31)) << 8, (*(unsigned char *)((char *)*(void **)a0 + 0x8) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0x9) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xa) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xb) & 0xff0000ff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xc) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xd) & 0xff) << 8)) & 0xffff) << 8)) & 0xffffff) << 8)) & 0xffffff) << 8)) & 0xffffff) << 8), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0x7) >> 31)) << 8, (*(unsigned char *)((char *)*(void **)a0 + 0x7) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0x8) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0x9) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xa) & 0xff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xb) & 0xff0000ff) | ((((*(unsigned char *)((char *)*(void **)a0 + 0xc) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xd) & 0xff) << 8)) & 0xffff) << 8)) & 0xffffff) << 8)) & 0xffffff) << 8)) & 0xffffff) << 8)) & 0xffffff) << 8), 8, 24, 31) | (*(unsigned char *)((char *)*(void **)a0 + 0x6) >> 31);
-}
-#endif
+static const ogg_uint32_t crc_lookup[256] = {
+    0x00000000, 0x04c11db7, 0x09823b6e, 0x0d4326d9, 0x130476dc, 0x17c56b6b,
+    0x1a864db2, 0x1e475005, 0x2608edb8, 0x22c9f00f, 0x2f8ad6d6, 0x2b4bcb61,
+    0x350c9b64, 0x31cd86d3, 0x3c8ea00a, 0x384fbdbd, 0x4c11db70, 0x48d0c6c7,
+    0x4593e01e, 0x4152fda9, 0x5f15adac, 0x5bd4b01b, 0x569796c2, 0x52568b75,
+    0x6a1936c8, 0x6ed82b7f, 0x639b0da6, 0x675a1011, 0x791d4014, 0x7ddc5da3,
+    0x709f7b7a, 0x745e66cd, 0x9823b6e0, 0x9ce2ab57, 0x91a18d8e, 0x95609039,
+    0x8b27c03c, 0x8fe6dd8b, 0x82a5fb52, 0x8664e6e5, 0xbe2b5b58, 0xbaea46ef,
+    0xb7a96036, 0xb3687d81, 0xad2f2d84, 0xa9ee3033, 0xa4ad16ea, 0xa06c0b5d,
+    0xd4326d90, 0xd0f37027, 0xddb056fe, 0xd9714b49, 0xc7361b4c, 0xc3f706fb,
+    0xceb42022, 0xca753d95, 0xf23a8028, 0xf6fb9d9f, 0xfbb8bb46, 0xff79a6f1,
+    0xe13ef6f4, 0xe5ffeb43, 0xe8bccd9a, 0xec7dd02d, 0x34867077, 0x30476dc0,
+    0x3d044b19, 0x39c556ae, 0x278206ab, 0x23431b1c, 0x2e003dc5, 0x2ac12072,
+    0x128e9dcf, 0x164f8078, 0x1b0ca6a1, 0x1fcdbb16, 0x018aeb13, 0x054bf6a4,
+    0x0808d07d, 0x0cc9cdca, 0x7897ab07, 0x7c56b6b0, 0x71159069, 0x75d48dde,
+    0x6b93dddb, 0x6f52c06c, 0x6211e6b5, 0x66d0fb02, 0x5e9f46bf, 0x5a5e5b08,
+    0x571d7dd1, 0x53dc6066, 0x4d9b3063, 0x495a2dd4, 0x44190b0d, 0x40d816ba,
+    0xaca5c697, 0xa864db20, 0xa527fdf9, 0xa1e6e04e, 0xbfa1b04b, 0xbb60adfc,
+    0xb6238b25, 0xb2e29692, 0x8aad2b2f, 0x8e6c3698, 0x832f1041, 0x87ee0df6,
+    0x99a95df3, 0x9d684044, 0x902b669d, 0x94ea7b2a, 0xe0b41de7, 0xe4750050,
+    0xe9362689, 0xedf73b3e, 0xf3b06b3b, 0xf771768c, 0xfa325055, 0xfef34de2,
+    0xc6bcf05f, 0xc27dede8, 0xcf3ecb31, 0xcbffd686, 0xd5b88683, 0xd1799b34,
+    0xdc3abded, 0xd8fba05a, 0x690ce0ee, 0x6dcdfd59, 0x608edb80, 0x644fc637,
+    0x7a089632, 0x7ec98b85, 0x738aad5c, 0x774bb0eb, 0x4f040d56, 0x4bc510e1,
+    0x46863638, 0x42472b8f, 0x5c007b8a, 0x58c1663d, 0x558240e4, 0x51435d53,
+    0x251d3b9e, 0x21dc2629, 0x2c9f00f0, 0x285e1d47, 0x36194d42, 0x32d850f5,
+    0x3f9b762c, 0x3b5a6b9b, 0x0315d626, 0x07d4cb91, 0x0a97ed48, 0x0e56f0ff,
+    0x1011a0fa, 0x14d0bd4d, 0x19939b94, 0x1d528623, 0xf12f560e, 0xf5ee4bb9,
+    0xf8ad6d60, 0xfc6c70d7, 0xe22b20d2, 0xe6ea3d65, 0xeba91bbc, 0xef68060b,
+    0xd727bbb6, 0xd3e6a601, 0xdea580d8, 0xda649d6f, 0xc423cd6a, 0xc0e2d0dd,
+    0xcda1f604, 0xc960ebb3, 0xbd3e8d7e, 0xb9ff90c9, 0xb4bcb610, 0xb07daba7,
+    0xae3afba2, 0xaafbe615, 0xa7b8c0cc, 0xa379dd7b, 0x9b3660c6, 0x9ff77d71,
+    0x92b45ba8, 0x9675461f, 0x8832161a, 0x8cf30bad, 0x81b02d74, 0x857130c3,
+    0x5d8a9099, 0x594b8d2e, 0x5408abf7, 0x50c9b640, 0x4e8ee645, 0x4a4ffbf2,
+    0x470cdd2b, 0x43cdc09c, 0x7b827d21, 0x7f436096, 0x7200464f, 0x76c15bf8,
+    0x68860bfd, 0x6c47164a, 0x61043093, 0x65c52d24, 0x119b4be9, 0x155a565e,
+    0x18197087, 0x1cd86d30, 0x029f3d35, 0x065e2082, 0x0b1d065b, 0x0fdc1bec,
+    0x3793a651, 0x3352bbe6, 0x3e119d3f, 0x3ad08088, 0x2497d08d, 0x2056cd3a,
+    0x2d15ebe3, 0x29d4f654, 0xc5a92679, 0xc1683bce, 0xcc2b1d17, 0xc8ea00a0,
+    0xd6ad50a5, 0xd26c4d12, 0xdf2f6bcb, 0xdbee767c, 0xe3a1cbc1, 0xe760d676,
+    0xea23f0af, 0xeee2ed18, 0xf0a5bd1d, 0xf464a0aa, 0xf9278673, 0xfde69bc4,
+    0x89b8fd09, 0x8d79e0be, 0x803ac667, 0x84fbdbd0, 0x9abc8bd5, 0x9e7d9662,
+    0x933eb0bb, 0x97ffad0c, 0xafb010b1, 0xab710d06, 0xa6322bdf, 0xa2f33668,
+    0xbcb4666d, 0xb8757bda, 0xb5365d03, 0xb1f740b4,
+};
 
-#ifdef NON_MATCHING
-// 0x80691900, size 0x24. Compiles, but does not match the original code.
-int ogg_page_serialno(void *a0) {
-    return (((((*(unsigned char *)((char *)*(void **)a0 + 0xe) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0xf) & 0xff) << 8)) & 0xff00ffff) | ((*(unsigned char *)((char *)*(void **)a0 + 0x10) & 0xff) << 16)) & 0xffffff) | ((*(unsigned char *)((char *)*(void **)a0 + 0x11) & 0xff) << 24);
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80691930, size 0x24. Compiles, but does not match the original code.
-int ogg_page_pageno(void *a0) {
-    return (((((*(unsigned char *)((char *)*(void **)a0 + 0x12) & 0xffff00ff) | ((*(unsigned char *)((char *)*(void **)a0 + 0x13) & 0xff) << 8)) & 0xff00ffff) | ((*(unsigned char *)((char *)*(void **)a0 + 0x14) & 0xff) << 16)) & 0xffffff) | ((*(unsigned char *)((char *)*(void **)a0 + 0x15) & 0xff) << 24);
-}
-#endif
-
-// 0x80691960, size 0xDC
-int ogg_stream_init(void *a0, int a1) {
-    if (a0) {
-        memset(a0, 0, 360);
-        *(int *)((char *)a0 + 0x4) = 4352;
-        void *t1 = FMOD_Memory_allocC(4352, (int)"framing.c", 170);
-        *(void **)a0 = t1;
-        if (!t1) {
+int ogg_stream_init(ogg_stream_state *os, int serialno) {
+    if (os) {
+        memset(os, 0, sizeof(*os));
+        os->body_storage = 4352;
+        os->body_data = _ogg_malloc(4352, 170);
+        if (!os->body_data) {
             return -1;
         }
-        *(int *)((char *)a0 + 0x18) = 64;
-        void *t2 = FMOD_Memory_allocC(256, (int)"framing.c", 177);
-        *(void **)((char *)a0 + 0x10) = t2;
-        if (!t2) {
+        os->lacing_storage = 64;
+        os->lacing_vals = _ogg_malloc(256, 177);
+        if (!os->lacing_vals) {
             return -1;
         }
-        int t3 = *(int *)((char *)a0 + 0x18) << 3;
-        void *t4 = FMOD_Memory_allocC(t3, (int)"framing.c", 183);
-        *(void **)((char *)a0 + 0x14) = t4;
-        if (!t4) {
+        os->granule_vals = _ogg_malloc(os->lacing_storage * sizeof(*os->granule_vals), 183);
+        if (!os->granule_vals) {
             return -1;
         }
-        *(int *)((char *)a0 + 0x150) = a1;
+        os->serialno = serialno;
         return 0;
     }
     return -1;
 }
 
-// 0x80691A40, size 0x98
-int ogg_stream_clear(int a0) {
-    if (a0) {
-        if (*(int *)a0) {
-            FMOD_Memory_freeC(*(int *)a0, (int)"framing.c", 199);
-        }
-        if (*(int *)((char *)a0 + 0x10)) {
-            FMOD_Memory_freeC(*(int *)((char *)a0 + 0x10), (int)"framing.c", 200);
-        }
-        if (*(int *)((char *)a0 + 0x14)) {
-            FMOD_Memory_freeC(*(int *)((char *)a0 + 0x14), (int)"framing.c", 201);
-        }
-        memset((void *)a0, 0, 360);
+int ogg_stream_clear(ogg_stream_state *os) {
+    if (os) {
+        if (os->body_data) _ogg_free(os->body_data, 199);
+        if (os->lacing_vals) _ogg_free(os->lacing_vals, 200);
+        if (os->granule_vals) _ogg_free(os->granule_vals, 201);
+        memset(os, 0, sizeof(*os));
     }
     return 0;
 }
 
-// 0x80691AE0, size 0xE4
-void ogg_page_checksum_set(void *a0) {
-    if (a0) {
-        int v1 = 0;
-        void **t1 = (void **)a0;
-        *(unsigned char *)((char *)*t1 + 0x16) = 0;
-        *(unsigned char *)((char *)*t1 + 0x18) = *(unsigned char *)((char *)*t1 + 0x17) = 0;
-        *(unsigned char *)((char *)*t1 + 0x19) = 0;
-        int v2 = 0;
-        for (int i1 = 0; i1 < *(int *)((char *)a0 + 0x4); i1++) {
-            v1 = v1 << 8 ^ crc_lookup[(unsigned int)v1 >> 24 ^ (*(unsigned char **)a0)[v2]];
-            v2++;
-        }
-        int v3 = v1;
-        v2 = 0;
-        for (v1 = 0; v1 < *(int *)((char *)a0 + 0xc); v1++) {
-            v3 = v3 << 8 ^ crc_lookup[(unsigned int)v3 >> 24 ^ (*(unsigned char **)((char *)a0 + 0x8))[v2]];
-            v2++;
-        }
-        *(unsigned char *)((char *)*t1 + 0x16) = v3;
-        *(unsigned char *)((char *)*t1 + 0x17) = v3 >> 8 & 255;
-        *(unsigned char *)((char *)*t1 + 0x18) = v3 >> 16 & 255;
-        *(unsigned char *)((char *)*t1 + 0x19) = (unsigned int)v3 >> 24;
+static void _os_body_expand(ogg_stream_state *os, int needed) {
+    if (os->body_storage <= os->body_fill + needed) {
+        os->body_storage += (needed + 1024);
+        os->body_data = _ogg_realloc(os->body_data, os->body_storage * sizeof(*os->body_data), 222);
     }
 }
 
-// 0x80691BD0, size 0x34
-int ogg_sync_init(int a0) {
-    if (a0) {
-        memset((void *)a0, 0, 28);
+static void _os_lacing_expand(ogg_stream_state *os, int needed) {
+    if (os->lacing_storage <= os->lacing_fill + needed) {
+        os->lacing_storage += (needed + 32);
+        os->lacing_vals = _ogg_realloc(os->lacing_vals, os->lacing_storage * sizeof(*os->lacing_vals), 229);
+        os->granule_vals = _ogg_realloc(os->granule_vals, os->lacing_storage * sizeof(*os->granule_vals), 230);
+    }
+}
+
+void ogg_page_checksum_set(ogg_page *og) {
+    if (og) {
+        ogg_uint32_t crc_reg = 0;
+        int i;
+
+        /* safety; needed for API behavior, but not framing code */
+        og->header[22] = 0;
+        og->header[23] = 0;
+        og->header[24] = 0;
+        og->header[25] = 0;
+
+        for (i = 0; i < og->header_len; i++) crc_reg = (crc_reg << 8) ^ crc_lookup[((crc_reg >> 24) & 0xff) ^ og->header[i]];
+        for (i = 0; i < og->body_len; i++) crc_reg = (crc_reg << 8) ^ crc_lookup[((crc_reg >> 24) & 0xff) ^ og->body[i]];
+
+        og->header[22] = (unsigned char)(crc_reg & 0xff);
+        og->header[23] = (unsigned char)((crc_reg >> 8) & 0xff);
+        og->header[24] = (unsigned char)((crc_reg >> 16) & 0xff);
+        og->header[25] = (unsigned char)((crc_reg >> 24) & 0xff);
+    }
+}
+
+int ogg_sync_init(ogg_sync_state *oy) {
+    if (oy) {
+        memset(oy, 0, sizeof(*oy));
     }
     return 0;
 }
 
-// 0x80691C10, size 0x68
-int ogg_sync_clear(int a0) {
-    if (a0) {
-        if (*(int *)a0) {
-            FMOD_Memory_freeC(*(int *)a0, (int)"framing.c", 433);
-        }
-        if (a0) {
-            memset((void *)a0, 0, 28);
-        }
+int ogg_sync_clear(ogg_sync_state *oy) {
+    if (oy) {
+        if (oy->data) _ogg_free(oy->data, 433);
+        ogg_sync_init(oy);
     }
     return 0;
 }
 
-// 0x80691C80, size 0xD0
-int ogg_sync_buffer(void *a0, int a1) {
-    int t1 = *(int *)((char *)a0 + 0xc);
-    if (t1) {
-        int t2 = *(int *)((char *)a0 + 0x8) - t1;
-        *(int *)((char *)a0 + 0x8) = t2;
-        if (t2 > 0) {
-            memmove((void *)*(int *)a0, (const void *)(*(int *)a0 + t1), t2);
-        }
-        *(int *)((char *)a0 + 0xc) = 0;
+char *ogg_sync_buffer(ogg_sync_state *oy, int size) {
+    /* first, clear out any space that has been previously returned */
+    if (oy->returned) {
+        oy->fill -= oy->returned;
+        if (oy->fill > 0) memmove(oy->data, oy->data + oy->returned, oy->fill);
+        oy->returned = 0;
     }
-    if (a1 > *(int *)((char *)a0 + 0x4) - *(int *)((char *)a0 + 0x8)) {
-        int t3 = *(int *)a0;
-        int t4 = a1 + *(int *)((char *)a0 + 0x8) + 16;
-        if (t3) {
-            *(int *)a0 = FMOD_Memory_reallocC(t3, t4, (int)"framing.c", 462);
-        } else {
-            *(void **)a0 = FMOD_Memory_allocC(t4, (int)"framing.c", 464);
-        }
-        *(int *)((char *)a0 + 0x4) = t4;
+
+    if (size > oy->storage - oy->fill) {
+        /* We need to extend the internal buffer */
+        int newsize = size + oy->fill + 16;
+
+        if (oy->data)
+            oy->data = _ogg_realloc(oy->data, newsize, 462);
+        else
+            oy->data = _ogg_malloc(newsize, 464);
+        oy->storage = newsize;
     }
-    return *(int *)a0 + *(int *)((char *)a0 + 0x8);
+
+    /* expose a segment at least as large as requested at the fill mark */
+    return (char *)oy->data + oy->fill;
 }
 
-// 0x80691D50, size 0x28
-int ogg_sync_wrote(int a0, int a1) {
-    int t1 = *(int *)((char *)a0 + 0x8) + a1;
-    if (t1 > *(int *)((char *)a0 + 0x4)) {
-        return -1;
-    } else {
-        *(int *)((char *)a0 + 0x8) = t1;
-        return 0;
-    }
+int ogg_sync_wrote(ogg_sync_state *oy, int bytes) {
+    if (oy->fill + bytes > oy->storage) return -1;
+    oy->fill += bytes;
+    return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80691D80, size 0x1F8. Compiles, but does not match the original code.
-int ogg_sync_pageseek(void *a0, void *a1) {
-    int tmp1;
-    int tmp2[5];
-    int t1 = *(int *)((char *)a0 + 0xc);
-    int t2 = *(int *)a0 + t1;
-    int t3 = *(int *)((char *)a0 + 0x8) - t1;
-    if (!*(int *)((char *)a0 + 0x14)) {
-        if (t3 < 27) {
-            return 0;
-        }
-        if (!memcmp((const void *)t2, "OggS", 4)) {
-            int t4 = *(unsigned char *)((char *)t2 + 0x1a) + 27;
-            if (t3 < t4) {
-                return 0;
-            }
-            for (int v3 = 0; v3 < *(unsigned char *)((char *)t2 + 0x1a); v3++) {
-                *(int *)((char *)a0 + 0x18) += *(unsigned char *)((char *)(t2 + v3) + 0x1b);
-            }
-            *(int *)((char *)a0 + 0x14) = t4;
-            if (*(int *)((char *)a0 + 0x18) + *(int *)((char *)a0 + 0x14) > t3) {
-                return 0;
-            }
-            memcpy(&tmp1, (const void *)(t2 + 22), 4);
-            memset((void *)(t2 + 22), 0, 4);
-            tmp2[0] = t2;
-            tmp2[1] = *(int *)((char *)a0 + 0x14);
-            tmp2[2] = t2 + *(int *)((char *)a0 + 0x14);
-            tmp2[3] = *(int *)((char *)a0 + 0x18);
-            ogg_page_checksum_set(tmp2);
-            int t5 = t2 + 22;
-            if (!memcmp(&tmp1, (const void *)t5, 4)) {
-                int t6 = *(int *)a0 + *(int *)((char *)a0 + 0xc);
-                if (a1) {
-                    *(int *)a1 = t6;
-                    *(int *)((char *)a1 + 0x4) = *(int *)((char *)a0 + 0x14);
-                    *(int *)((char *)a1 + 0x8) = t6 + *(int *)((char *)a0 + 0x14);
-                    *(int *)((char *)a1 + 0xc) = *(int *)((char *)a0 + 0x18);
-                    int t7 = *(int *)((char *)a0 + 0x14);
-                    int t8 = *(int *)((char *)a0 + 0x18);
-                    *(int *)((char *)a0 + 0x10) = 0;
-                    *(int *)((char *)a0 + 0xc) += t7 + t8;
-                    *(int *)((char *)a0 + 0x14) = 0;
-                    *(int *)((char *)a0 + 0x18) = 0;
-                    return t7 + t8;
-                }
-                int t9 = *(int *)((char *)a0 + 0x14);
-                int t10 = *(int *)((char *)a0 + 0x18);
-                int t11 = *(int *)((char *)a0 + 0xc);
-                *(int *)((char *)a0 + 0x10) = 0;
-                *(int *)((char *)a0 + 0xc) += t9 + t10;
-                *(int *)((char *)a0 + 0x14) = 0;
-                *(int *)((char *)a0 + 0x18) = 0;
-                return t9 + t10;
-            }
-            memcpy((void *)(t2 + 22), &tmp1, 4);
-        }
-    } else {
-        int t12 = *(int *)((char *)a0 + 0x18);
-        int t13 = *(int *)((char *)a0 + 0x14);
-        if (t12 + t13 > t3) {
-            return 0;
-        }
-        memcpy(&tmp1, (const void *)(t2 + 22), 4);
-        memset((void *)(t2 + 22), 0, 4);
-        tmp2[0] = t2;
-        int t14 = *(int *)((char *)a0 + 0x14);
-        tmp2[1] = t14;
-        tmp2[2] = t2 + t14;
-        int t15 = *(int *)((char *)a0 + 0x18);
-        tmp2[3] = t15;
-        ogg_page_checksum_set(tmp2);
-        int t16 = t2 + 22;
-        if (!memcmp(&tmp1, (const void *)t16, 4)) {
-            int t17 = *(int *)((char *)a0 + 0xc);
-            int t18 = *(int *)a0 + t17;
-            if (a1) {
-                *(int *)a1 = t18;
-                int t19 = *(int *)((char *)a0 + 0x14);
-                *(int *)((char *)a1 + 0x4) = t19;
-                int t20 = *(int *)((char *)a0 + 0x14);
-                *(int *)((char *)a1 + 0x8) = t18 + t20;
-                int t21 = *(int *)((char *)a0 + 0x18);
-                *(int *)((char *)a1 + 0xc) = t21;
-                int t22 = *(int *)((char *)a0 + 0x14);
-                int t23 = *(int *)((char *)a0 + 0x18);
-                int t24 = *(int *)((char *)a0 + 0xc);
-                *(int *)((char *)a0 + 0x10) = 0;
-                *(int *)((char *)a0 + 0xc) += t22 + t23;
-                *(int *)((char *)a0 + 0x14) = 0;
-                *(int *)((char *)a0 + 0x18) = 0;
-                return t22 + t23;
-            }
-            int t25 = *(int *)((char *)a0 + 0x14);
-            int t26 = *(int *)((char *)a0 + 0x18);
-            int t27 = *(int *)((char *)a0 + 0xc);
-            *(int *)((char *)a0 + 0x10) = 0;
-            *(int *)((char *)a0 + 0xc) += t25 + t26;
-            *(int *)((char *)a0 + 0x14) = 0;
-            *(int *)((char *)a0 + 0x18) = 0;
-            return t25 + t26;
-        }
-        memcpy((void *)(t2 + 22), &tmp1, 4);
-    }
-    *(int *)((char *)a0 + 0x14) = 0;
-    int t28 = t2 + 1;
-    int t29 = t3 - 1;
-    *(int *)((char *)a0 + 0x18) = 0;
-    int t30 = memchr(t28, 79, t29);
-    int v4 = t30;
-    if (!t30) {
-        v4 = *(int *)a0 + *(int *)((char *)a0 + 0x8);
-    }
-    *(int *)((char *)a0 + 0xc) = v4 - *(int *)a0;
-    return -(v4 - t2);
-}
-#endif
+int ogg_sync_pageseek(ogg_sync_state *oy, ogg_page *og) {
+    unsigned char *page = oy->data + oy->returned;
+    unsigned char *next;
+    int bytes = oy->fill - oy->returned;
 
-#ifdef NON_MATCHING
-// 0x80691F80, size 0x3D4. Compiles, but does not match the original code.
-int ogg_stream_pagein(void *a0, void *a1) {
-    void *t1 = *(void **)a1;
-    int v1 = *(int *)((char *)a1 + 0x8);
-    int v2 = *(int *)((char *)a1 + 0xc);
-    int v3 = 0;
-    unsigned char t2 = *(unsigned char *)((char *)t1 + 0x4);
-    int t3 = *(unsigned char *)((char *)t1 + 0x5) & 1;
-    int v4 = *(unsigned char *)((char *)t1 + 0x5) & 2;
-    int t4 = *(unsigned char *)((char *)t1 + 0x5) & 4;
-    ogg_page_granulepos(a1);
-    int t5 = ogg_page_serialno(a1);
-    int t6 = ogg_page_pageno(a1);
-    unsigned char t7 = *(unsigned char *)((char *)t1 + 0x1a);
-    int t8 = *(int *)((char *)a0 + 0x24);
-    if (*(int *)((char *)a0 + 0xc)) {
-        int t9 = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + 0x8) -= *(int *)((char *)a0 + 0xc);
-        if (*(int *)((char *)a0 + 0x8)) {
-            memmove((void *)*(int *)a0, (const void *)(*(int *)a0 + *(int *)((char *)a0 + 0xc)), *(int *)((char *)a0 + 0x8));
-        }
-        *(int *)((char *)a0 + 0xc) = 0;
+    if (oy->headerbytes == 0) {
+        int headerbytes, i;
+        if (bytes < 27) return 0; /* not enough for a header */
+
+        /* verify capture pattern */
+        if (memcmp(page, "OggS", 4)) goto sync_fail;
+
+        headerbytes = page[26] + 27;
+        if (bytes < headerbytes) return 0; /* not enough for header + seg table */
+
+        /* count up body length in the segment table */
+        for (i = 0; i < page[26]; i++) oy->bodybytes += page[27 + i];
+        oy->headerbytes = headerbytes;
     }
-    if (t8) {
-        int t10 = *(int *)((char *)a0 + 0x1c) - t8;
-        if (t10) {
-            memmove((void *)*(int *)((char *)a0 + 0x10), (const void *)(*(int *)((char *)a0 + 0x10) + (t8 << 2)), t10 << 2);
-            memmove((void *)*(int *)((char *)a0 + 0x14), (const void *)(*(int *)((char *)a0 + 0x14) + (t8 << 3)), (*(int *)((char *)a0 + 0x1c) - t8) << 3);
-        }
-        *(int *)((char *)a0 + 0x1c) -= t8;
-        *(int *)((char *)a0 + 0x20) -= t8;
-        *(int *)((char *)a0 + 0x24) = 0;
-    }
-    if (t5 != *(int *)((char *)a0 + 0x150)) {
-        return -1;
-    }
-    if (t2 > 0) {
-        return -1;
-    }
-    int t11 = *(int *)((char *)a0 + 0x18);
-    if (t11 <= t7 + *(int *)((char *)a0 + 0x1c) + 1) {
-        *(int *)((char *)a0 + 0x18) = t7 + t11 + 33;
-        *(int *)((char *)a0 + 0x10) = FMOD_Memory_reallocC(*(int *)((char *)a0 + 0x10), (t7 + t11 + 33) << 2, (int)"framing.c", 229);
-        *(int *)((char *)a0 + 0x14) = FMOD_Memory_reallocC(*(int *)((char *)a0 + 0x14), *(int *)((char *)a0 + 0x18) << 3, (int)"framing.c", 230);
-    }
-    if (t6 != *(int *)((char *)a0 + 0x154)) {
-        for (int v6 = *(int *)((char *)a0 + 0x20); v6 < *(int *)((char *)a0 + 0x1c); v6++) {
-            *(int *)((char *)a0 + 0x8) -= (unsigned char)(*(int **)((char *)a0 + 0x10))[v6];
-        }
-        *(int *)((char *)a0 + 0x1c) = *(int *)((char *)a0 + 0x20);
-        if (*(int *)((char *)a0 + 0x154) != -1) {
-            int t12 = *(int *)((char *)a0 + 0x20) + 1;
-            (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x20)] = 1024;
-            *(int *)((char *)a0 + 0x1c) = t12;
-            (*(int *)((char *)a0 + 0x20))++;
+
+    if (oy->bodybytes + oy->headerbytes > bytes) return 0;
+
+    /* The whole test page is buffered.  Verify the checksum */
+    {
+        /* Grab the checksum bytes, set the header field to zero */
+        char chksum[4];
+        ogg_page log;
+
+        memcpy(chksum, page + 22, 4);
+        memset(page + 22, 0, 4);
+
+        /* set up a temp page struct and recompute the checksum */
+        log.header = page;
+        log.header_len = oy->headerbytes;
+        log.body = page + oy->headerbytes;
+        log.body_len = oy->bodybytes;
+        ogg_page_checksum_set(&log);
+
+        /* Compare */
+        if (memcmp(chksum, page + 22, 4)) {
+            /* D'oh.  Mismatch! Corrupt page (or miscapture and not a page at all) */
+            /* replace the computed checksum with the one actually read in */
+            memcpy(page + 22, chksum, 4);
+
+            /* Bad checksum. Lose sync */
+            goto sync_fail;
         }
     }
-    if (t3) {
-        if (*(int *)((char *)a0 + 0x1c) < 1 || (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x1c) - 1] == 1024) {
-            v4 = 0;
-            int i;
-            for (i = 0; i < t7; i++) {
-                v1 += *(unsigned char *)((char *)t1 + v3 + 0x1b);
-                v2 -= *(unsigned char *)((char *)t1 + v3 + 0x1b);
-                if ((int)*(unsigned char *)((char *)t1 + v3 + 0x1b) < 255) {
-                    v3++;
+
+    /* yes, have a whole page all ready to go */
+    {
+        unsigned char *page = oy->data + oy->returned;
+        int bytes;
+
+        if (og) {
+            og->header = page;
+            og->header_len = oy->headerbytes;
+            og->body = page + oy->headerbytes;
+            og->body_len = oy->bodybytes;
+        }
+
+        oy->unsynced = 0;
+        oy->returned += (bytes = oy->headerbytes + oy->bodybytes);
+        oy->headerbytes = 0;
+        oy->bodybytes = 0;
+        return bytes;
+    }
+
+sync_fail:
+    oy->headerbytes = 0;
+    oy->bodybytes = 0;
+
+    /* search for possible capture */
+    next = memchr(page + 1, 'O', bytes - 1);
+    if (!next) next = oy->data + oy->fill;
+
+    oy->returned = next - oy->data;
+    return -(next - page);
+}
+
+int ogg_stream_pagein(ogg_stream_state *os, ogg_page *og) {
+    unsigned char *header = og->header;
+    unsigned char *body = og->body;
+    int bodysize = og->body_len;
+    int segptr = 0;
+
+    int version = ogg_page_version(og);
+    int continued = ogg_page_continued(og);
+    int bos = ogg_page_bos(og);
+    int eos = ogg_page_eos(og);
+    int granulepos = ogg_page_granulepos(og);
+    int serialno = ogg_page_serialno(og);
+    int pageno = ogg_page_pageno(og);
+    int segments = header[26];
+
+    /* clean up 'returned data' */
+    {
+        int lr = os->lacing_returned;
+        int br = os->body_returned;
+
+        /* body data */
+        if (br) {
+            os->body_fill -= br;
+            if (os->body_fill) memmove(os->body_data, os->body_data + br, os->body_fill);
+            os->body_returned = 0;
+        }
+
+        if (lr) {
+            /* segment table */
+            if (os->lacing_fill - lr) {
+                memmove(os->lacing_vals, os->lacing_vals + lr, (os->lacing_fill - lr) * sizeof(*os->lacing_vals));
+                memmove(os->granule_vals, os->granule_vals + lr, (os->lacing_fill - lr) * sizeof(*os->granule_vals));
+            }
+            os->lacing_fill -= lr;
+            os->lacing_packet -= lr;
+            os->lacing_returned = 0;
+        }
+    }
+
+    /* check the serial number */
+    if (serialno != os->serialno) return -1;
+    if (version > 0) return -1;
+
+    _os_lacing_expand(os, segments + 1);
+
+    /* are we in sequence? */
+    if (pageno != os->pageno) {
+        int i;
+
+        /* unroll previous partial packet (if any) */
+        for (i = os->lacing_packet; i < os->lacing_fill; i++) os->body_fill -= os->lacing_vals[i] & 0xff;
+        os->lacing_fill = os->lacing_packet;
+
+        /* make a note of dropped data in segment table */
+        if (os->pageno != -1) {
+            os->lacing_vals[os->lacing_fill++] = 0x400;
+            os->lacing_packet++;
+        }
+    }
+
+    /* are we a 'continued packet' page?  If so, we may need to skip some segments */
+    if (continued) {
+        if (os->lacing_fill < 1 || os->lacing_vals[os->lacing_fill - 1] == 0x400) {
+            bos = 0;
+            for (; segptr < segments; segptr++) {
+                int val = header[27 + segptr];
+                body += val;
+                bodysize -= val;
+                if (val < 255) {
+                    segptr++;
                     break;
                 }
-                v3++;
             }
         }
     }
-    if (v2) {
-        int t13 = *(int *)((char *)a0 + 0x4);
-        if (t13 <= *(int *)((char *)a0 + 0x8) + v2) {
-            *(int *)a0 = FMOD_Memory_reallocC(*(int *)a0, v2 + t13 + 1024, (int)"framing.c", 222);
-            *(int *)((char *)a0 + 0x4) = v2 + t13 + 1024;
-        }
-        memcpy((void *)(*(int *)a0 + *(int *)((char *)a0 + 0x8)), (const void *)v1, v2);
-        *(int *)((char *)a0 + 0x8) += v2;
-    }
-    int v7 = -1;
-    int i1;
-    for (i1 = 0; i1 < t7 - v3; i1++) {
-        unsigned char t14 = *(unsigned char *)((char *)t1 + v3 + 0x1b);
-        (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x1c)] = t14;
-        int t15 = *(int *)((char *)a0 + 0x14) + (*(int *)((char *)a0 + 0x1c) << 3);
-        *(int *)t15 = -1;
-        *(int *)((char *)t15 + 0x4) = -1;
-        if (v4) {
-            v4 = 0;
-            (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x1c)] = (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x1c)] | 256;
-        }
-        if ((int)t14 < 255) {
-            v7 = *(int *)((char *)a0 + 0x1c);
-        }
-        int t16 = *(int *)((char *)a0 + 0x1c);
-        v3++;
-        (*(int *)((char *)a0 + 0x1c))++;
-        if ((int)t14 < 255) {
-            *(int *)((char *)a0 + 0x20) = *(int *)((char *)a0 + 0x1c);
-        }
-    }
-    int v5;
-    if (v7 != -1) {
-        int t17 = *(int *)((char *)a0 + 0x14) + (v7 << 3);
-        *(int *)t17 = v5 >> 31;
-        *(int *)((char *)t17 + 0x4) = v5;
-    }
-    if (t4) {
-        *(int *)((char *)a0 + 0x148) = 1;
-        if (*(int *)((char *)a0 + 0x1c) > 0) {
-            (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x1c) - 1] = (*(int **)((char *)a0 + 0x10))[*(int *)((char *)a0 + 0x1c) - 1] | 512;
-        }
-    }
-    *(int *)((char *)a0 + 0x154) = t6 + 1;
-    return 0;
-}
-#endif
 
-// 0x80692360, size 0x20
-int ogg_sync_reset(int a0) {
-    *(int *)((char *)a0 + 0x8) = 0;
-    *(int *)((char *)a0 + 0xc) = 0;
-    *(int *)((char *)a0 + 0x10) = 0;
-    *(int *)((char *)a0 + 0x14) = 0;
-    *(int *)((char *)a0 + 0x18) = 0;
+    if (bodysize) {
+        _os_body_expand(os, bodysize);
+        memcpy(os->body_data + os->body_fill, body, bodysize);
+        os->body_fill += bodysize;
+    }
+
+    {
+        int saved = -1;
+        while (segptr < segments) {
+            int val = header[27 + segptr];
+            os->lacing_vals[os->lacing_fill] = val;
+            os->granule_vals[os->lacing_fill] = -1;
+
+            if (bos) {
+                os->lacing_vals[os->lacing_fill] |= 0x100;
+                bos = 0;
+            }
+
+            if (val < 255) saved = os->lacing_fill;
+
+            os->lacing_fill++;
+            segptr++;
+
+            if (val < 255) os->lacing_packet = os->lacing_fill;
+        }
+
+        /* set the granulepos on the last granuleval of last full packet */
+        if (saved != -1) {
+            os->granule_vals[saved] = granulepos;
+        }
+    }
+
+    if (eos) {
+        os->e_o_s = 1;
+        if (os->lacing_fill > 0) os->lacing_vals[os->lacing_fill - 1] |= 0x200;
+    }
+
+    os->pageno = pageno + 1;
+
     return 0;
 }
 
-// 0x80692380, size 0x44
-int ogg_stream_reset(void *a0) {
-    *(int *)((char *)a0 + 0x8) = 0;
-    *(int *)((char *)a0 + 0xc) = 0;
-    *(int *)((char *)a0 + 0x1c) = 0;
-    *(int *)((char *)a0 + 0x20) = 0;
-    *(int *)((char *)a0 + 0x24) = 0;
-    *(int *)((char *)a0 + 0x144) = 0;
-    *(int *)((char *)a0 + 0x148) = 0;
-    *(int *)((char *)a0 + 0x14c) = 0;
-    *(int *)((char *)a0 + 0x154) = -1;
-    *(int *)((char *)a0 + 0x15c) = 0;
-    *(int *)((char *)a0 + 0x158) = 0;
-    *(int *)((char *)a0 + 0x164) = 0;
-    *(int *)((char *)a0 + 0x160) = 0;
+int ogg_sync_reset(ogg_sync_state *oy) {
+    oy->fill = 0;
+    oy->returned = 0;
+    oy->unsynced = 0;
+    oy->headerbytes = 0;
+    oy->bodybytes = 0;
     return 0;
 }
 
-// 0x806923D0, size 0x40
-int ogg_stream_reset_serialno(void *a0, int a1) {
-    ogg_stream_reset(a0);
-    *(int *)((char *)a0 + 0x150) = a1;
+int ogg_stream_reset(ogg_stream_state *os) {
+    os->body_fill = 0;
+    os->body_returned = 0;
+
+    os->lacing_fill = 0;
+    os->lacing_packet = 0;
+    os->lacing_returned = 0;
+
+    os->header_fill = 0;
+
+    os->e_o_s = 0;
+    os->b_o_s = 0;
+    os->pageno = -1;
+    os->packetno = 0;
+    os->granulepos = 0;
+
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80692410, size 0x148. Compiles, but does not match the original code.
-int _packetout(void *a0, void *a1, int a2) {
-    int t1 = *(int *)((char *)a0 + 0x24);
-    if (*(int *)((char *)a0 + 0x20) <= t1) {
-        return 0;
-    }
-    void *t2 = *(void **)((char *)a0 + 0x10);
-    if (((int *)t2)[t1] & 1024) {
-        (*(int *)((char *)a0 + 0x24))++;
-        *(int *)((char *)a0 + 0x15c) = (unsigned int)(*(unsigned long long *)((char *)a0 + 0x158) + 0x1ULL);
-        *(int *)((char *)a0 + 0x158) = (unsigned int)(*(unsigned long long *)((char *)a0 + 0x158) + 0x1ULL >> 32);
+int ogg_stream_reset_serialno(ogg_stream_state *os, int serialno) {
+    ogg_stream_reset(os);
+    os->serialno = serialno;
+    return 0;
+}
+
+static int _packetout(ogg_stream_state *os, ogg_packet *op, int adv) {
+    /* The last part of decode. We have the stream broken into packet segments. Now we need to group them into packets (or return the out of sync markers) */
+    int ptr = os->lacing_returned;
+
+    if (os->lacing_packet <= ptr) return 0;
+
+    if (os->lacing_vals[ptr] & 0x400) {
+        /* we need to tell the codec there's a gap; it might need to handle previous packet dependencies. */
+        os->lacing_returned++;
+        os->packetno++;
         return -1;
     }
-    if (!a1 && !a2) {
-        return 1;
-    }
-    int v1 = ((int *)t2)[t1] & 512;
-    unsigned char v2 = (unsigned char)((int *)t2)[t1];
-    int v3 = t1;
-    int v4 = t1 << 2;
-    unsigned char v5 = (unsigned char)((int *)t2)[t1];
-    while (v5 == 255) {
-        int t3 = v4 + 4;
-        int t4 = v3 + 1;
-        unsigned char t5 = (unsigned char)*(int *)((char *)t2 + t3);
-        if (*(int *)((char *)t2 + t3) & 512) {
-            v1 = 512;
+
+    if (!op && !adv) return 1; /* just using peek as an inexpensive way to ask if there's a whole packet waiting */
+
+    /* Gather the whole packet. We'll have no holes or a partial packet */
+    {
+        int size = os->lacing_vals[ptr] & 0xff;
+        int bytes = size;
+        int eos = os->lacing_vals[ptr] & 0x200; /* last packet of the stream? */
+        int bos = os->lacing_vals[ptr] & 0x100; /* first packet of the stream? */
+
+        while (size == 255) {
+            int val = os->lacing_vals[++ptr];
+            size = val & 0xff;
+            if (val & 0x200) eos = 0x200;
+            bytes += size;
         }
-        v2 += t5;
-        v3 = t4;
-        v5 = t5;
-        v4 = t3;
-    }
-    if (a1) {
-        *(int *)((char *)a1 + 0xc) = v1;
-        *(int *)((char *)a1 + 0x8) = ((int *)t2)[t1] & 256;
-        *(int *)a1 = *(int *)a0 + *(int *)((char *)a0 + 0xc);
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a0 + 0x15c);
-        *(int *)((char *)a1 + 0x18) = *(int *)((char *)a0 + 0x158);
-        *(int *)((char *)a1 + 0x14) = (*(xS8_7376 **)((char *)a0 + 0x14))[v3].x4;
-        *(int *)((char *)a1 + 0x10) = (*(xS8_7376 **)((char *)a0 + 0x14))[v3].x0;
-        *(int *)((char *)a1 + 0x4) = v2;
-    }
-    if (a2) {
-        *(int *)((char *)a0 + 0xc) += v2;
-        *(int *)((char *)a0 + 0x24) = v3 + 1;
-        *(int *)((char *)a0 + 0x15c) = (unsigned int)(*(unsigned long long *)((char *)a0 + 0x158) + 0x1ULL);
-        *(int *)((char *)a0 + 0x158) = (unsigned int)(*(unsigned long long *)((char *)a0 + 0x158) + 0x1ULL >> 32);
+
+        if (op) {
+            op->e_o_s = eos;
+            op->b_o_s = bos;
+            op->packet = os->body_data + os->body_returned;
+            op->packetno = os->packetno;
+            op->granulepos = os->granule_vals[ptr];
+            op->bytes = bytes;
+        }
+
+        if (adv) {
+            os->body_returned += bytes;
+            os->lacing_returned = ptr + 1;
+            os->packetno++;
+        }
     }
     return 1;
 }
-#endif
 
-// 0x80692560, size 0x8
-int ogg_stream_packetout(int a0, int a1) {
-    return _packetout((void *)a0, (void *)a1, 1);
-}
+int ogg_stream_packetout(ogg_stream_state *os, ogg_packet *op) { return _packetout(os, op, 1); }
 
-// 0x80692570, size 0x8
-int ogg_stream_packetpeek(int a0, int a1) {
-    return _packetout((void *)a0, (void *)a1, 0);
-}
+int ogg_stream_packetpeek(ogg_stream_state *os, ogg_packet *op) { return _packetout(os, op, 0); }

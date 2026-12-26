@@ -53,38 +53,57 @@ int xCamSupportPath::polar_subdivide(const xCamCoordPolar &a0, const xCamCoordPo
     return t3;
 }
 
-#ifdef NON_MATCHING
-// 0x80021530, size 0x264, line 103. Compiles, but does not match the original code.
-void xCamSupportPath::prune(int a0, int a1) {
-    int i0 = (a0 + this->front) & (this->max_size - 1);
-    int i1 = i0 + 1;
+// 0x80021530, size 0x264, line 103
+static inline int prune_inl1(xCamSupportPath *p162) {
+    return p162->max_size + -1;
+}
+static inline int prune_inl2(int p1324, xCamSupportPath *p1325) {
+    int i0 = p1324 & prune_inl1(p1325);
+    return i0;
+}
+static inline int prune_inl3(int p1561) {
+    p1561++;
+    return p1561;
+}
+void xCamSupportPath::prune(int a0, const int a1) {
+    const int p312 = a0 + this->front;
+    int i0 = prune_inl2(p312, this);
+    int i1 = 1 + i0;
     int i2 = i0 + 2;
-    int end_i2 = i0 + ((this->front + this->used - i0) & (this->max_size - 1));
-    while (i2 < end_i2) {
-        xCamSupportPath::path_node *A = &this->path[i0 & (this->max_size - 1)];
-        xCamSupportPath::path_node *B = &this->path[i1 & (this->max_size - 1)];
-        xCamSupportPath::path_node *C = &this->path[i2 & (this->max_size - 1)];
-        float dy = B->loc.y - A->loc.y;
-        float dx = this->path[i1 & (this->max_size - 1)].loc.x - A->loc.x;
-        float dz = B->loc.z - A->loc.z;
+    int p1628 = this->front;
+    const int p1323 = i0 + (p1628 + this->used - i0 & prune_inl1(this));
+    while (!(i2 >= p1323)) {
+        xCamSupportPath::path_node *p2153 = &this->path[i0 & prune_inl1(this)];
+        xCamSupportPath::path_node *A = p2153;
+        xCamSupportPath::path_node *const  B = &this->path[i1 & prune_inl1(this)];
+        xCamSupportPath::path_node *C = &this->path[i2 & prune_inl1(this)];
+        float p957 = this->path[i1 & prune_inl1(this)].loc.x;
+        xVec3 &p1403 = A->loc;
+        xVec3 &p934 = p1403;
+        float dx = p957 - p1403.x;
+        float dy = ((const xCamSupportPath::path_node *)B)->loc.y - p1403.y;
+        float p232 = B->loc.z - p934.z;
+        const xCamSupportPath::path_node *p2176 = (const xCamSupportPath::path_node *)B;
         float ABmag = dx * dx + dy * dy;
-        float v1 = Math::sqrt(dz * dz + ABmag);
-        dz = C->loc.z - B->loc.z;
-        float BCmag = (C->loc.x - B->loc.x) * (C->loc.x - B->loc.x) + (C->loc.y - B->loc.y) * (C->loc.y - B->loc.y);
-        dz = Math::sqrt(dz * dz + BCmag);
-        if (v1 + dz <= this->cfg.min_segment_dist) {
-            xVec3Copy((xVec3 *)B, (const xVec3 *)C);
-            this->used--;
+        float v1 = Math::sqrt((float)(B->loc.z - p1403.z) * (float)(B->loc.z - p1403.z) + (dx * dx + dy * dy));
+        float p881 = ((const xCamSupportPath::path_node *)C)->loc.x;
+        const float p709 = p881 - B->loc.x;
+        float p935 = (float)C->loc.z - ((const xCamSupportPath::path_node *)B)->loc.z;
+        float p806 = C->loc.y - B->loc.y;
+        const float p1841 = p709 * p709 + p806 * p806;
+        if (v1 + (p935 = Math::sqrt(p935 * p935 + (p709 * p709 + p806 * p806))) <= this->cfg.min_segment_dist) {
+            *B = *C;
+            const int p757 = this->used - 1;
+            this->used = this->used - 1;
             this->dist = -1.0f;
         } else {
-            i1++;
-            i0++;
-            xVec3Copy((xVec3 *)&this->path[i1 & (this->max_size - 1)], (const xVec3 *)C);
+            i1 += 1;
+            i0 = prune_inl3(i0);
+            this->path[i1 & prune_inl1(this)] = *C;
         }
         i2++;
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800217A0, size 0x480, line 157. Compiles, but does not match the original code.

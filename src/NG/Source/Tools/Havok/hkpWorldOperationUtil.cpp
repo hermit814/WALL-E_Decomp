@@ -12,13 +12,17 @@ void pool_seed_hkpWorldOperationUtil_0(volatile float *f, volatile double *d) {
 }
 // Functions and globals defined in other units, or later in this one
 extern "C" int internalMergeTwoIslands__21hkpWorldOperationUtilFP8hkpWorldP19hkpSimulationIslandP19hkpSimulationIsland(hkpWorld *a0, hkpSimulationIsland *a1, hkpSimulationIsland *a2);
+extern "C" void mergeIslands__21hkpWorldOperationUtilFP8hkpWorldP9hkpEntityP9hkpEntity(hkpWorld *a0, hkpEntity *a1, hkpEntity *a2);
 extern "C" void removeIslandFromDirtyList__21hkpWorldOperationUtilFP8hkpWorldP19hkpSimulationIsland(hkpWorld *a1, hkpSimulationIsland *a2);
 extern "C" void removeIsland__21hkpWorldOperationUtilFP8hkpWorldP19hkpSimulationIsland(hkpWorld *a1, hkpSimulationIsland *a2);
 extern "C" void splitSimulationIsland__21hkpWorldOperationUtilFP8hkpWorldP19hkpSimulationIsland(hkpWorld *a0, hkpSimulationIsland *a1);
 struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_4_75F4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int *); };
 struct VObj_0_5_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(int); };
 struct VObj_0_6_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(void *); };
 struct VObj_0_7_C4B5 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpTypedBroadPhaseHandle *, int *); };
+extern "C" void addAction__19hkpSimulationIslandFP9hkpAction(hkpSimulationIsland *, hkpAction *);
+namespace hkpWorldOperationUtil { void addActionsToEntitysIsland(hkpWorld *, hkpEntity *, hkArray<hkpAction *> &); }
 extern "C" void addConstraint__22hkpWorldConstraintUtilFP8hkpWorldP21hkpConstraintInstance(hkpWorld *, hkpConstraintInstance *);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" void checkDeterminism__8hkpWorldFv(void);
@@ -38,19 +42,15 @@ namespace hkAlgorithm { template<class T0> void swap(unsigned int &, unsigned in
 #ifdef NON_MATCHING
 extern "C" void internalActivateIsland__21hkpWorldOperationUtilFP8hkpWorldP19hkpSimulationIsland(hkpWorld *a0, hkpSimulationIsland *a1);
 extern "C" void internalDeactivateIsland__21hkpWorldOperationUtilFP8hkpWorldP19hkpSimulationIsland(hkpWorld *a0, hkpSimulationIsland *a1);
-extern "C" void mergeIslands__21hkpWorldOperationUtilFP8hkpWorldP9hkpEntityP9hkpEntity(hkpWorld *a0, hkpEntity *a1, hkpEntity *a2);
 extern "C" hkBool worldOperationUtil_less_hkSimulationIslandPtr__FPC19hkpSimulationIslandPC19hkpSimulationIsland(const hkpSimulationIsland *a1, const hkpSimulationIsland *a2);
 typedef struct xS8_2f23 { int x0; void *x4; } xS8_2f23;
 struct VObj_0_11_634F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(int *, hkVector4 *, int, hkVector4 *, hkVector4 *); };
-struct VObj_0_4_75F4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int *); };
 struct VObj_0_4_5749 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(hkpTypedBroadPhaseHandle *, hkVector4 *, int *); };
 struct VObj_0_5_937C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(hkpTypedBroadPhaseHandle *, hkVector4 *, hkVector4 *); };
 struct VObj_0_6_C343 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(hkAabb *); };
 extern "C" void *__ct__19hkpSimulationIslandFP8hkpWorld(hkpSimulationIsland *, hkpWorld *);
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" void _reserve__11hkArrayUtilFPvii(void *, int, int);
-extern "C" void addAction__19hkpSimulationIslandFP9hkpAction(hkpSimulationIsland *, hkpAction *);
-namespace hkpWorldOperationUtil { void addActionsToEntitysIsland(hkpWorld *, hkpEntity *, hkArray<hkpAction *> &); }
 extern "C" int addPairs__28hkpTypedBroadPhaseDispatcherCFP28hkpTypedBroadPhaseHandlePairiPC29hkpCollidableCollidableFilter(hkpTypedBroadPhaseDispatcher *, void *, int, const hkpCollidableCollidableFilter *);
 extern "C" void entityBatchRecalcAabb__16hkEntityAabbUtilFPC17hkpCollisionInputPCP9hkpEntityi(const hkpCollisionInput *, hkpEntity *const *, int);
 extern "C" void fireIslandActivated__20hkpWorldCallbackUtilFP8hkpWorldP19hkpSimulationIsland(hkpWorld *, hkpSimulationIsland *);
@@ -362,45 +362,59 @@ extern "C" int isFixed__19hkpSimulationIslandCFv(hkpSimulationIsland *a0) {
 // 0x803E51F8, size 0x4D4, TODO: removeAttachedActionsFromDynamicIsland__21hkpWorldOperationUtilFP8hkpWorldP9hkpEntityR20hkArray<P9hkpAction>
 // 0x803E56CC, size 0x1C, hkInplaceArray<..>::constructor: instance of a class template, emitted by instances_hkpWorldOperationUtil below
 // 0x803E56E8, size 0x340, hkInplaceArray<..>::destructor: instance of a class template, emitted by instances_hkpWorldOperationUtil below
-#ifdef NON_MATCHING
-// 0x803E5A28, size 0x534, hkpWorldOperationUtil::addActionsToEntitysIsland. Compiles, but does not match the original code.
+// 0x803E5A28, size 0x534, hkpWorldOperationUtil::addActionsToEntitysIsland
+static inline unsigned int addActionsToEntitysIsland_inl1(hkpEntity *const t2) {
+    return (unsigned int)t2;
+}
 void hkpWorldOperationUtil::addActionsToEntitysIsland(hkpWorld *a0, hkpEntity *a1, hkArray<hkpAction *> &a2) {
     hkpSimulationIsland *t1 = a1->m_simulationIsland;
     hkInplaceArray<int, 16> tmp1;
-    for (int v3 = 0; v3 < a2.m_size; v3++) {
-        hkpSimulationIsland *t2 = a0->m_fixedIsland;
+    int v3 = 0;
+    for (; v3 < a2.m_size; v3 += 1) {
         hkpAction *t3 = a2.m_data[v3];
-        if (t1 != t2) {
+        if (t1 != ((const hkpWorld *)a0)->m_fixedIsland) {
             addAction__19hkpSimulationIslandFP9hkpAction(t1, t3);
             hkRemoveReference((const void *)t3);
             tmp1.m_size = 0;
             ((VObj_0_4_75F4 *)t3)->f4((int *)&tmp1);
-            for (int v4 = 0; v4 < tmp1.m_size; v4++) {
-                int v5 = 0;
-                if (!((signed char)((__cntlzw(*(unsigned char *)((char *)tmp1.m_data[v4] + 0xd8) - 7) >> 5) & 255) != 0) && (unsigned int)tmp1.m_data[v4] != (unsigned int)a1) {
-                    v5 = 1;
-                }
-                if (v5) {
-                    int v6 = 0;
-                    int v7 = 0;
-                    if (!((signed char)((__cntlzw(*(unsigned char *)((char *)tmp1.m_data[v4] + 0xd8) - 7) >> 5) & 255) != 0) && !((signed char)((__cntlzw(a1->m_motion.m_type.m_storage - 7) >> 5) & 255) != 0)) {
-                        v7 = 1;
+            int t4 = 0;
+            for (; t4 < tmp1.m_size; t4++) {
+                bool v5 = 0;
+                int t5 = !!(signed char)(__cntlzw(*(unsigned char *)((char *)*(tmp1.m_data + t4) + 0xd8) - 7) >> 5 & 255);
+                if (!t5) {
+                    if (!((unsigned int)tmp1.m_data[t4] == addActionsToEntitysIsland_inl1(a1))) {
+                        v5 = 1;
                     }
-                    if (v7 && (unsigned int)*(int *)((char *)tmp1.m_data[v4] + 0xb8) != (unsigned int)a1->m_simulationIsland) {
+                }
+                if (!(bool)v5) {
+                    continue;
+                }
+                unsigned int v6 = 0;
+                int v7 = 0;
+                unsigned int t6 = *(t4 + tmp1.m_data);
+                t5 = *(tmp1.m_data + t4);
+                signed char t7 = (signed char)(signed char)(__cntlzw(*(unsigned char *)(char *const)(char *const)((char *)t5 + 0xd8) + -7) >> 5 & 255);
+                if (!(t5 = (bool)!(0 == t7)) && 0 >= !(false == (signed char)(__cntlzw(a1->m_motion.m_type.m_storage - 7) >> 5 & 255))) {
+                    v7 = 1;
+                }
+                if (v7) {
+                    hkpSimulationIsland *t8 = ((const hkpEntity *)a1)->m_simulationIsland;
+                    unsigned int t9 = (unsigned int)*(int *)((char *)(int)t6 + 0xb8);
+                    if (!!(t9 != (unsigned int)t8)) {
                         v6 = 1;
                     }
-                    if (v6) {
-                        mergeIslands__21hkpWorldOperationUtilFP8hkpWorldP9hkpEntityP9hkpEntity((hkpWorld *)*(int *)((char *)tmp1.m_data[v4] + 0x8), (hkpEntity *)tmp1.m_data[v4], a1);
-                    }
                 }
+                if (!v6) {
+                    continue;
+                }
+                mergeIslands__21hkpWorldOperationUtilFP8hkpWorldP9hkpEntityP9hkpEntity((hkpWorld *)*(int *)(0x8 + (char *)t6), (hkpEntity *)(int)t6, a1);
             }
         } else {
-            addAction__19hkpSimulationIslandFP9hkpAction(t2, t3);
+            addAction__19hkpSimulationIslandFP9hkpAction(((const hkpWorld *)a0)->m_fixedIsland, t3);
             hkRemoveReference((const void *)t3);
         }
     }
 }
-#endif
 
 // 0x803E5F5C, size 0xC, hkArray<..>::clear: instance of a class template, emitted by instances_hkpWorldOperationUtil below
 // 0x803E5F68, size 0x8, hkArray<..>::getSize: instance of a class template, emitted by instances_hkpWorldOperationUtil below
@@ -481,18 +495,12 @@ extern "C" int getEntities__19hkpSimulationIslandCFv(hkpSimulationIsland *self) 
     return (int)&self->m_entities;
 }
 
-#ifdef NON_MATCHING
-// 0x803E78CC, size 0x20, hkConstraintInternal::getConstraintInfo. Compiles, but does not match the original code.
-extern "C" void getConstraintInfo__20hkConstraintInternalCFR17hkpConstraintInfo(hkConstraintInternal *a0, hkpConstraintInfo *a1) {
-    unsigned short t1 = a0->m_sizeOfSchemas;
-    unsigned short t2 = a0->m_numSolverResults;
-    unsigned short t3 = a0->m_numSolverElemTemps;
-    a1->m_maxSizeOfSchema = t1;
-    a1->m_sizeOfSchemas = t1;
-    a1->m_numSolverResults = t2;
-    a1->m_numSolverElemTemps = t3;
+// 0x803E78CC, size 0x20, hkConstraintInternal::getConstraintInfo
+extern "C" void getConstraintInfo__20hkConstraintInternalCFR17hkpConstraintInfo(const hkConstraintInternal *a0, hkpConstraintInfo *a1) {
+    a1->m_sizeOfSchemas = a1->m_maxSizeOfSchema = a0->m_sizeOfSchemas;
+    a1->m_numSolverResults = a0->m_numSolverResults;
+    a1->m_numSolverElemTemps = a0->m_numSolverElemTemps;
 }
-#endif
 
 // 0x803E78EC, size 0x74, hkpConstraintOwner::subConstraintInfo
 extern "C" void subConstraintInfo__18hkpConstraintOwnerFP21hkpConstraintInstanceR17hkpConstraintInfo(hkpConstraintOwner *a0, hkpConstraintInstance *a1, hkpConstraintInfo *a2) {

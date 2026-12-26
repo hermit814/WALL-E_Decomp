@@ -1,211 +1,318 @@
-// GThreads_wii.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GThreads.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+extern "C" {
+typedef SInt64 OSTime;
+typedef struct OSContext OSContext;
+typedef struct OSAlarm OSAlarm;
+typedef void (*OSAlarmHandler)(OSAlarm *alarm, OSContext *context);
 
+typedef struct OSCond {
+    OSThreadQueue queue;
+} OSCond;
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int OSTryLockMutex(OSMutex *);
-extern "C" void *__dt__18GWaitConditionImplFv(void *, int);
-extern "C" void *__dt__9GWaitableFv(void *, int);
-extern "C" int __vt__6GMutex[];
-#ifdef NON_MATCHING
-extern "C" void OSInitMutex(OSMutex *);
-extern "C" void OSLockMutex(OSMutex *);
-extern "C" int __vt__35GMutex_AreadyLockedAcquireInterface[];
-#endif
+struct OSAlarm {
+    OSAlarmHandler handler;
+    UInt32 tag;
+    OSTime fire;
+    OSAlarm *prev;
+    OSAlarm *next;
+    OSTime period;
+    OSTime start;
+    void *userData;
+};
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+OSTime OSGetTime(void);
+void OSSetPeriodicAlarm(OSAlarm *alarm, OSTime start, OSTime period, OSAlarmHandler handler);
+void OSCancelAlarm(OSAlarm *alarm);
 
-// 0x805D6460, size 0x8, line 60
+void OSInitCond(OSCond *cond);
+void OSWaitCond(OSCond *cond, OSMutex *mutex);
+void OSSignalCond(OSCond *cond);
+}
+
+#define OS_BUS_CLOCK (*(UInt32 *)0x800000F8)
+#define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
+#define OSSecondsToTicks(sec) ((sec) * OS_TIMER_CLOCK)
+#define OSMicrosecondsToTicks(usec) (((usec) * (OS_TIMER_CLOCK / 125000)) / 8)
+
+#define OSSetAlarmUserData(alarm, data) ((alarm)->userData = (data))
+#define OSGetAlarmUserData(alarm) ((alarm)->userData)
+
+// Takes a mutex that belongs to the thread already
+class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface {
+public:
+    GMutex *pMutex;
+
+    GMutex_AreadyLockedAcquireInterface() { pMutex = 0; }
+
+    // Lives as long as the mutex
+    virtual void AddRef() {}
+    virtual void Release(UInt flags = 0) {}
+    virtual bool SetRefCountMode(UInt flags) { return true; }
+
+    virtual bool CanAcquire();
+    virtual bool TryAcquire();
+    virtual bool TryAcquireCommit();
+    virtual bool TryAcquireCancel();
+};
+
 bool GMutex_AreadyLockedAcquireInterface::CanAcquire() {
     return true;
 }
 
-// 0x805D6470, size 0x14, line 61
 bool GMutex_AreadyLockedAcquireInterface::TryAcquire() {
-    GMutex *t1 = this->pMutex;
-    return t1->TryAcquire();
+    return pMutex->TryAcquire();
 }
 
-// 0x805D6490, size 0x14, line 62
 bool GMutex_AreadyLockedAcquireInterface::TryAcquireCommit() {
-    GMutex *t1 = this->pMutex;
-    return t1->TryAcquireCommit();
+    return pMutex->TryAcquireCommit();
 }
 
-// 0x805D64B0, size 0x14, line 63
 bool GMutex_AreadyLockedAcquireInterface::TryAcquireCancel() {
-    GMutex *t1 = this->pMutex;
-    return t1->TryAcquireCancel();
+    return pMutex->TryAcquireCancel();
 }
 
-// 0x805D6510, size 0xCC, TODO: Unlock__10GMutexImplFP6GMutex
-// 0x805D65E0, size 0x8C, line 153
-bool GMutexImpl::IsLockedByAnotherThread(GMutex *pmutex) {
-    if (!(int)this->LockCount) {
+class GMutexImpl : public GNewOverrideBase {
+    friend class GMutex;
+    friend class GWaitConditionImpl;
+
+    OSMutex Mutex;
+    bool Recursive;
+    UInt LockCount;
+    GMutex_AreadyLockedAcquireInterface AreadyLockedAcquire;
+
+public:
+    GMutexImpl(GMutex *pmutex, bool recursive);
+    ~GMutexImpl();
+
+    void Lock() {
+        OSLockMutex(&Mutex);
+        LockCount++;
+    }
+    bool TryLock() {
+        if (OSTryLockMutex(&Mutex)) {
+            LockCount++;
+            return true;
+        }
         return false;
     }
-    int v1;
-    if (OSTryLockMutex((OSMutex *)this)) {
-        v1 = 1;
-        this->LockCount++;
-    } else {
-        v1 = 0;
-    }
-    if (!v1) {
-        return true;
-    }
-    this->Unlock(pmutex);
+    void Unlock(GMutex *pmutex);
+    bool IsLockedByAnotherThread(GMutex *pmutex);
+    bool IsSignaled() const { return LockCount == 0; }
+    GAcquireInterface *GetAcquireInterface(GMutex *pmutex);
+};
+
+GMutexImpl::GMutexImpl(GMutex *pmutex, bool recursive) {
+    AreadyLockedAcquire.pMutex = pmutex;
+    Recursive = recursive;
+    LockCount = 0;
+    OSInitMutex(&Mutex);
+}
+
+GMutexImpl::~GMutexImpl() {}
+
+void GMutexImpl::Unlock(GMutex *pmutex) {
+    UInt lockCount;
+    LockCount--;
+    lockCount = LockCount;
+
+    GWaitable::CallableHandlers handlers;
+    pmutex->GetCallableHandlers(&handlers);
+    OSUnlockMutex(&Mutex);
+
+    if (lockCount == 0) handlers.CallWaitHandlers();
+}
+
+bool GMutexImpl::IsLockedByAnotherThread(GMutex *pmutex) {
+    if (LockCount == 0) return false;
+    if (!TryLock()) return true;
+    Unlock(pmutex);
     return false;
 }
 
-#ifdef NON_MATCHING
-// 0x805D6670, size 0x64, line 173. Compiles, but does not match the original code.
-static inline GAcquireInterface *GetAcquireInterface_inl1(char *t1, char *t2, GMutex *t3) {
-    if (t3) {
-        t2 = (char *)t3;
-    }
-    return t3;
-}
 GAcquireInterface *GMutexImpl::GetAcquireInterface(GMutex *pmutex) {
-    char *t4;
-    if ((int)this->LockCount && !this->IsLockedByAnotherThread(pmutex)) {
-        return &this->AreadyLockedAcquire;
-    }
-    return GetAcquireInterface_inl1(t4 + 0x14, t4, pmutex);
+    if (LockCount && !IsLockedByAnotherThread(pmutex)) return &AreadyLockedAcquire;
+    return pmutex;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805D66E0, size 0x94, line 186. Compiles, but does not match the original code.
-GMutex::GMutex(bool recursive, bool a1) : GWaitable(a1) {
-    void *t1 = GMemory::Alloc(40);
-    if (t1) {
-        *(GMutex **)((char *)t1 + 0x24) = this;
-        *(bool *)((char *)t1 + 0x18) = recursive;
-        *(int *)((char *)t1 + 0x1c) = 0;
-        OSInitMutex((OSMutex *)t1);
-    }
-    this->pImpl = (GMutexImpl *)t1;
+GMutex::GMutex(bool recursive, bool multiWait) : GWaitable(multiWait) {
+    pImpl = new GMutexImpl(this, recursive);
 }
-#endif
 
-// 0x805D6780, size 0x84, line 193
 GMutex::~GMutex() {
-    if (this->pImpl) {
-        GASValue::operator delete(this->pImpl);
-    }
+    delete pImpl;
 }
 
-#ifdef NON_MATCHING
-// 0x805D6810, size 0x3C, line 199. Compiles, but does not match the original code.
 void GMutex::Lock() {
-    GMutexImpl *t1 = this->pImpl;
-    OSLockMutex((int)t1);
-    t1->LockCount++;
+    pImpl->Lock();
 }
-#endif
 
-// 0x805D6850, size 0xC, line 207
+bool GMutex::TryLock() {
+    return pImpl->TryLock();
+}
+
 void GMutex::Unlock() {
-    this->pImpl->Unlock(this);
+    pImpl->Unlock(this);
 }
 
-#ifdef NON_MATCHING
-// 0x805D6860, size 0xC, line 211. Compiles, but does not match the original code.
 bool GMutex::IsLockedByAnotherThread() {
-    GMutexImpl *t1 = this->pImpl;
-    return t1->IsLockedByAnotherThread(this);
+    return pImpl->IsLockedByAnotherThread(this);
 }
-#endif
 
-// 0x805D6870, size 0x14, line 215
 bool GMutex::IsSignaled() const {
-    return this->pImpl->LockCount == 0;
+    return pImpl->IsSignaled();
 }
 
-#ifdef NON_MATCHING
-// 0x805D6890, size 0xC, line 220. Compiles, but does not match the original code.
 GAcquireInterface *GMutex::GetAcquireInterface() {
-    GMutexImpl *t1 = this->pImpl;
-    return t1->GetAcquireInterface(this);
+    return pImpl->GetAcquireInterface(this);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805D68A0, size 0x28, line 226. Compiles, but does not match the original code.
 bool GMutex::CanAcquire() {
-    return this->IsLockedByAnotherThread() == 0;
+    return !IsLockedByAnotherThread();
 }
-#endif
 
-// 0x805D68D0, size 0x50, line 230
 bool GMutex::TryAcquire() {
-    GMutexImpl *t1 = this->pImpl;
-    if (OSTryLockMutex((OSMutex *)t1)) {
-        t1->LockCount++;
-        return true;
-    }
-    return false;
+    return TryLock();
 }
 
-// 0x805D6920, size 0x8, line 234
 bool GMutex::TryAcquireCommit() {
     return true;
 }
 
-#ifdef NON_MATCHING
-// 0x805D6930, size 0x24, line 239. Compiles, but does not match the original code.
 bool GMutex::TryAcquireCancel() {
-    this->Unlock();
+    Unlock();
     return true;
 }
-#endif
 
-// 0x805D6960, size 0xF0, line 281
-GWaitConditionImpl::~GWaitConditionImpl() {
-    unsigned int i = 0;
-    for (; i < this->WaitAlarms.Size; i++) {
-        GASValue::operator delete(this->WaitAlarms.Buffer[i]);
+// NotifyVar is 0 while nothing happened, 1 or 2 for a signal and otherwise the alarm that has run out
+class GWaitConditionImpl : public GNewOverrideBase {
+    OSMutex Mutex;
+    OSCond Condv;
+    GAtomicInt<UInt32> Waiters;
+    GAtomicInt<UInt32> NotifyVar;
+    std::garray<OSAlarm *> WaitAlarms;
+
+public:
+    GWaitConditionImpl() : Waiters(0), NotifyVar(0) {
+        OSInitMutex(&Mutex);
+        OSInitCond(&Condv);
     }
+    ~GWaitConditionImpl();
+
+    static void AlarmHandler(OSAlarm *alarm, OSContext *context);
+
+    bool Wait(GMutex *pmutex, UInt delay);
+    void NotifyAll();
+};
+
+GWaitConditionImpl::~GWaitConditionImpl() {
+    for (UInt i = 0; i < WaitAlarms.size(); i++) GFREE(WaitAlarms[i]);
 }
 
-// 0x805D6A50, size 0x74, TODO: AlarmHandler__18GWaitConditionImplFP7OSAlarmP9OSContext
-// 0x805D6AD0, size 0x4A8, TODO: Wait__18GWaitConditionImplFP6GMutexUi
-// 0x805D6F80, size 0x78, TODO: __ct__14GWaitConditionFv
-// 0x805D7000, size 0x5C, line 426
+void GWaitConditionImpl::AlarmHandler(OSAlarm *alarm, OSContext *context) {
+    GWaitConditionImpl *pImpl = (GWaitConditionImpl *)OSGetAlarmUserData(alarm);
+
+    __sync();
+    __isync();
+    if (pImpl->Mutex.count) return;
+    if (pImpl->NotifyVar.CompareAndSet_Sync(0, (UInt32)alarm)) OSSignalCond(&pImpl->Condv);
+}
+
+bool GWaitConditionImpl::Wait(GMutex *pmutex, UInt delay) {
+    bool result = true;
+    UInt lockCount = pmutex->pImpl->LockCount;
+
+    // The mutex must be locked
+    if (lockCount == 0) return false;
+
+    OSLockMutex(&Mutex);
+
+    if (pmutex->pImpl->Recursive) {
+        pmutex->pImpl->LockCount = 0;
+        for (UInt i = 0; i < lockCount; i++) OSUnlockMutex(&pmutex->pImpl->Mutex);
+        pmutex->CallWaitHandlers();
+    } else {
+        pmutex->pImpl->LockCount = 0;
+        OSUnlockMutex(&pmutex->pImpl->Mutex);
+        pmutex->CallWaitHandlers();
+    }
+
+    Waiters++;
+
+    OSAlarm *pwa = 0;
+    UInt wai = (UInt)-1;
+    int a;
+
+    if (delay != GFC_WAIT_INFINITE) {
+        pwa = (OSAlarm *)GALLOC(sizeof(OSAlarm));
+        wai = WaitAlarms.size();
+        memset(pwa, 0, sizeof(OSAlarm));
+        OSSetAlarmUserData(pwa, this);
+        OSSetPeriodicAlarm(pwa, OSGetTime() + OSSecondsToTicks(delay), OSMicrosecondsToTicks(20), AlarmHandler);
+        WaitAlarms.push_back(pwa);
+    }
+
+    do {
+        a = -1;
+        OSWaitCond(&Condv, &Mutex);
+
+        UInt32 nv = NotifyVar.Load_Acquire();
+        if (nv > 2) {
+            OSAlarm *palarm = (OSAlarm *)nv;
+            for (UInt i = 0; i < WaitAlarms.size(); i++)
+                if (palarm == WaitAlarms[i]) a = i;
+        } else if (nv == 1) {
+            NotifyVar = 0;
+            a = -2;
+        } else if (nv == 2) {
+            a = -2;
+        }
+    } while (a >= -1 && a != wai);
+
+    result = (a == -2);
+
+    if (pwa) {
+        if (!result) NotifyVar = 0;
+        OSCancelAlarm(pwa);
+    }
+
+    Waiters--;
+    if (Waiters == 0) {
+        for (UInt i = 0; i < WaitAlarms.size(); i++) {
+            OSCancelAlarm(WaitAlarms[i]);
+            GFREE(WaitAlarms[i]);
+        }
+        WaitAlarms.clear();
+        NotifyVar = 0;
+    }
+
+    OSUnlockMutex(&Mutex);
+
+    // Take the mutex again
+    for (UInt i = 0; i < lockCount; i++) pmutex->pImpl->Lock();
+
+    return result;
+}
+
+void GWaitConditionImpl::NotifyAll() {
+    OSLockMutex(&Mutex);
+    while (!NotifyVar.CompareAndSet_Sync(0, 2)) {}
+    OSSignalCond(&Condv);
+    OSUnlockMutex(&Mutex);
+}
+
+GWaitCondition::GWaitCondition() {
+    pImpl = new GWaitConditionImpl;
+}
+
 GWaitCondition::~GWaitCondition() {
-    __dt__18GWaitConditionImplFv(this->pImpl, 1);
+    delete pImpl;
 }
 
-// 0x805D7060, size 0x8, line 431
-bool GWaitCondition::Wait(GMutex *a0, unsigned int a1) {
-    GWaitConditionImpl *t1 = this->pImpl;
-    return t1->Wait(a0, a1);
+bool GWaitCondition::Wait(GMutex *pmutex, UInt delay) {
+    return pImpl->Wait(pmutex, delay);
 }
 
-// 0x805D7070, size 0x94, TODO: NotifyAll__14GWaitConditionFv
-// 0x805D7110, size 0x4, line 53
-void GMutex_AreadyLockedAcquireInterface::AddRef() {
+void GWaitCondition::NotifyAll() {
+    pImpl->NotifyAll();
 }
-
-// 0x805D7120, size 0x4, line 54
-void GMutex_AreadyLockedAcquireInterface::Release(unsigned int a0) {
-}
-
-// 0x805D7130, size 0x8, line 55
-bool GMutex_AreadyLockedAcquireInterface::SetRefCountMode(unsigned int a0) {
-    return true;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x805D64D0, size 0x40
-#pragma dont_inline on
-void emit_1(GMutex_AreadyLockedAcquireInterface *p) { p->GMutex_AreadyLockedAcquireInterface::~GMutex_AreadyLockedAcquireInterface(); }
-#pragma dont_inline reset
-void flush_1() {}

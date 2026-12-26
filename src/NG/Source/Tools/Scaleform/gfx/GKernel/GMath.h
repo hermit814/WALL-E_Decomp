@@ -1,7 +1,14 @@
-// 0x804698D0, size 0x18, line 60
-int gfchop(float a0) {
-    return (int)a0;
-}
+#ifndef INC_GMATH_H
+#define INC_GMATH_H
 
-// 0x804698F0, size 0x2C, line 66
-// TODO: float glog2f(float)
+#include "math_api.h"
+
+inline int gfchop(float f) { return (int)f; }
+inline float glog2f(float f) { return logf(f) / 0.6931471805599453f; }
+inline float gfrnd(float f) { return f + 0.5f; }
+inline float gflerp(float a, float b, float f) { return (b - a) * f + a; }
+inline bool gfinite(float x) { return !((*(unsigned int *)&x & 0x7F800000) == 0x7F800000); }
+
+#define GFC_MATH_PI 3.14159265358979323846
+
+#endif

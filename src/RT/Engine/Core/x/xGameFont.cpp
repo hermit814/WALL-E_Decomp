@@ -1799,31 +1799,57 @@ static inline void bound_line_l3(xtextbox::layout *self, xtextbox::jot_line &a0)
     }
     a0.page_break = v10;
 }
+static inline char *bound_line_l1_2(xtextbox::layout *self, char *v3_h1, unsigned long i_h1) {
+    jot_block *v1;
+    unsigned long v2;
+    for (v1 = self->first_jot_block, v2 = i_h1; v1 && v2 >= 16; v1 = v1->next_block, v2 -= 16) {
+    }
+    v3_h1 = v1 ? (char *)v1 + v2 * 56 : 0;
+    return v3_h1;
+}
+static inline char *bound_line_l2_2(xtextbox::layout *self_h2, char *v6_h2, unsigned long i_2_h2) {
+    jot_block *v4;
+    unsigned long v5;
+    for (v4 = self_h2->first_jot_block, v5 = i_2_h2; v4 && v5 >= 16; v4 = v4->next_block, v5 -= 16) {
+    }
+    v6_h2 = v4 ? (char *)v4 + v5 * 56 : 0;
+    return v6_h2;
+}
+static inline void bound_line_l3_2(xtextbox::layout *self_h3, xtextbox::jot_line &a0_h3) {
+    bool v10 = !(a0_h3.first < a0_h3.last);
+    if (v10 == 0) {
+        jot_block *v7;
+        unsigned int v8;
+        for (v7 = self_h3->first_jot_block, v8 = a0_h3.last - 1; v7 && v8 >= 16; v7 = v7->next_block, v8 -= 16) {
+        }
+        v10 = (v7 ? (char *)v7 + v8 * 56 : 0)[9] >> 5 & 1;
+    } else {
+        v10 = a0_h3.first < a0_h3.last;
+    }
+    a0_h3.page_break = v10;
+}
 void xtextbox::layout::bound_line(xtextbox::jot_line &a0) {
     unsigned long i = a0.first;
-    ((xVec3 *)&a0.bounds.w)->operator=(0.0f);
+    ((xVec3 *) &a0.bounds.w)-> operator=(0.0f);
     char *v3;
     for (; i != a0.last; i++) {
-        v3 = bound_line_l1(this, v3, i);
-        if (!((v3[8] >> 6) & 1) && -(*(float *)((char *)v3 + 0x14)) > a0.baseline) {
-            a0.baseline = -(*(float *)((char *)v3 + 0x14));
+        if (!((v3 = bound_line_l1_2(this, v3, i))[8] >> 6 & 1) && -*(float *)((char *)v3 + 0x14) > a0.baseline) {
+            a0.baseline = -*(float *)((char *)v3 + 0x14);
         }
     }
-    unsigned long i_2 = a0.first;
-    float total_height;
-    char *v6;
-    for (; i_2 != a0.last; i_2++) {
-        v6 = bound_line_l2(this, v6, i_2);
-        if (!((v6[8] >> 6) & 1)) {
-            *(float *)((char *)v6 + 0x10) = a0.bounds.w;
-            a0.bounds.w += *(float *)((char *)v6 + 0x18);
-            total_height = *(float *)((char *)v6 + 0x1c) + (a0.baseline + *(float *)((char *)v6 + 0x14));
-            if (total_height > a0.bounds.h) {
-                a0.bounds.h = total_height;
+    i = a0.first;
+    for (; i != a0.last; i++) {
+        v3 = bound_line_l2_2(this, v3, i);
+        if (!(v3[8] >> 6 & 1)) {
+            *(float *)((char *)v3 + 0x10) = a0.bounds.w;
+            a0.bounds.w += *(float *)((char *)v3 + 0x18);
+            float t1 = *(float *)((char *)v3 + 0x1c) + (a0.baseline + *(float *)((char *)v3 + 0x14));
+            if (t1 > a0.bounds.h) {
+                a0.bounds.h = t1;
             }
         }
     }
-    bound_line_l3(this, a0);
+    bound_line_l3_2(this, a0);
 }
 #endif
 

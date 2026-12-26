@@ -337,14 +337,17 @@ static void CloseCallbackFromReloadError(s32 result, NANDCommandBlock *block) {
 }
 
 static BOOL GetU16(const u8 *p, const u8 *end, u32 *v) {
+    u32 t;
     if (p + 2 > end) {
         return FALSE;
     }
-    *v = (p[0] << 8) | p[1];
+    t = p[0];
+    t = (t << 8) | p[1];
+    *v = t;
     return TRUE;
 }
 
-// 0x8032AA3C, size 0x24C. Does not match the original code yet.
+// 0x8032AA3C, size 0x24C
 static u32 ParseConfBuf(u8 *conf, u32 size) {
     u32 off;
     u16 *q;

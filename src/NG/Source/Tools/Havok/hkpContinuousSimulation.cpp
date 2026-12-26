@@ -43,6 +43,7 @@ void pool_seed_strings_0() {
 // Functions and globals defined in other units, or later in this one
 extern "C" void removeToiEventsOfEntity__23hkpContinuousSimulationFP9hkpEntity(void *a0, hkpEntity *a1);
 typedef struct xE64 { char b[64]; } xE64;
+typedef struct xS112_03ec { float x0; char p4[108]; } xS112_03ec;
 struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_1_B756 { virtual void f0(); virtual void f1(char *, int, void *); };
 struct VObj_0_2_24A0 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, int, int, int); };
@@ -61,7 +62,6 @@ extern "C" void resetCollisionInformationForEntities__13hkpSimulationFPP9hkpEnti
 #ifdef NON_MATCHING
 extern "C" void collideEntitiesNarrowPhaseContinuous__23hkpContinuousSimulationFPP9hkpEntityiRC24hkpProcessCollisionInput(void *a0, hkpEntity **a1, int a2, const hkpProcessCollisionInput *a3);
 typedef struct xE112 { char b[112]; } xE112;
-typedef struct xS112_03ec { float x0; char p4[108]; } xS112_03ec;
 typedef struct xS112_979c { float x0; int x4; int x8; float xc; int x10; char p14[12]; __vec2x32float__ x20; __vec2x32float__ x28; __vec2x32float__ x30; __vec2x32float__ x38; int x40; int x44; int x48; int x4c; int x50; int x54; int x58; int x5c; int x60; int x64; int x68; int x6c; } xS112_979c;
 typedef struct xS112_e7dd { float x0; int x4; int x8; float xc; int x10; char p14[44]; int x40; int x44; int x48; int x4c; int x50; int x54; int x58; int x5c; int x60; int x64; int x68; int x6c; } xS112_e7dd;
 struct VObj_0_15_6E22 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(hkpEntity **, int, hkpProcessCollisionInput *); };
@@ -398,15 +398,18 @@ extern "C" void removeCollisionInformationForAgent__23hkpContinuousSimulationFP1
 extern "C" void assertThereIsNoCollisionInformationForAgent__23hkpContinuousSimulationFP15hkpAgentNnEntry(void *self, hkpAgentNnEntry *a1) {
 }
 
-#ifdef NON_MATCHING
-// 0x8040C0B4, size 0x3C, hkpContinuousSimulation::warpTime. Compiles, but does not match the original code.
+// 0x8040C0B4, size 0x3C, hkpContinuousSimulation::warpTime
+static inline int warpTime__23hkpContinuousSimulationFf_inl1(int t2) {
+    t2++;
+    return t2;
+}
 extern "C" void warpTime__23hkpContinuousSimulationFf(void *a0, float a1) {
     void *t1 = *(void **)((char *)*(void **)((char *)a0 + 0xc) + 0x8);
-    for (int v1 = 0; v1 < *(int *)((char *)t1 + 0x34); v1++) {
-        (*(xS112_03ec **)((char *)t1 + 0x30))[v1].x0 = (*(xS112_03ec **)((char *)t1 + 0x30))[v1].x0 + a1;
+    for (int v1 = 0; v1 >= *(int *)((char *)t1 + 0x34) == 0; v1 = warpTime__23hkpContinuousSimulationFf_inl1(v1)) {
+        xS112_03ec &t3 = (*(xS112_03ec **)((char *)t1 + 0x30))[v1];
+        t3.x0 = (float)t3.x0 + a1;
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8040C0F0, size 0x49C, hkpContinuousSimulation::collideInternal. Compiles, but does not match the original code.

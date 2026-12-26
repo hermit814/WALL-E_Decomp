@@ -25,7 +25,7 @@ void pool_seed_strings_0() {
 struct VObj_0_12_0838 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(const hkVector4 *, void *); };
 #ifdef NON_MATCHING
 extern "C" int checkTriangleBoundaries__6hkpGskFRC9hkVector4P9hkVector4Q26hkpGsk12SupportTypes(void *a0, const hkVector4 *a1, hkVector4 *a2, int a3);
-extern "C" void exitAndExportCacheImpl__6hkpGskCFR11hkpGskCache(void *a0, hkpGskCache *a1);
+extern "C" void exitAndExportCacheImpl__6hkpGskCFR11hkpGskCache(const void *a0, hkpGskCache *a1);
 inline __vec2x32float__ ps_merge00(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
 inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
 inline __vec2x32float__ ps_merge01(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge01 r, a, b } return r; }
@@ -283,31 +283,33 @@ extern "C" float hkGskCalcSupportDistSquared__FRC9hkVector4RC9hkVector4RC9hkVect
 }
 
 // 0x8042620C, size 0x8, hkPadSpu<..>::val: instance of a class template, emitted by instances_hkpGsk below
-#ifdef NON_MATCHING
-// 0x80426214, size 0x138, hkpGsk::exitAndExportCacheImpl. Compiles, but does not match the original code.
-extern "C" void exitAndExportCacheImpl__6hkpGskCFR11hkpGskCache(void *a0, hkpGskCache *a1) {
-    a1->m_dimA = *(int *)a0;
-    unsigned short v1 = (unsigned short)*(int *)((char *)a0 + 0x2c);
-    a1->m_dimB = *(int *)((char *)a0 + 0x4);
-    if (*(int *)a0 >= 2) {
+// 0x80426214, size 0x138, hkpGsk::exitAndExportCacheImpl
+extern "C" void exitAndExportCacheImpl__6hkpGskCFR11hkpGskCache(const void *a0, hkpGskCache *a1) {
+    int *t1 = (int *)a0;
+    unsigned short v7;
+    a1->m_dimA = *t1;
+    int *t2 = (int *)((char *)a0 - -4);
+    a1->m_dimB = *t2;
+    unsigned short v1 = *(int *)((char *)a0 + 0x2c);
+    if (*t1 >= 2) {
         int v2 = 0;
-        unsigned short v3 = (unsigned short)*(int *)((char *)a0 + 0x3c);
-        if (v3 > (unsigned int)v1) {
-            unsigned short v4 = v3;
+        unsigned short v3 = *(int *)((char *)a0 + 0x3c);
+        if (v3 > v1) {
+            v7 = v3;
             v3 = v1;
-            v1 = v4;
             v2 = 1;
+            v1 = v7;
         }
-        if (*(int *)a0 > 2) {
-            unsigned short v5 = (unsigned short)*(int *)((char *)a0 + 0x4c);
-            if (v5 > (unsigned int)v1) {
+        if (*t1 > 2) {
+            unsigned short v5 = *(int *)((char *)a0 + 0x4c);
+            if (v5 > v1) {
                 unsigned short v6 = v5;
                 v5 = v1;
                 v1 = v6;
-                v2++;
+                ++v2;
             }
             if (v2 == 1) {
-                unsigned short v7 = v5;
+                v7 = v5;
                 v5 = v3;
                 v3 = v7;
             }
@@ -316,36 +318,35 @@ extern "C" void exitAndExportCacheImpl__6hkpGskCFR11hkpGskCache(void *a0, hkpGsk
         a1->m_vertices[1] = v3;
     }
     a1->m_vertices[0] = v1;
-    unsigned short v8 = (unsigned short)*(int *)((char *)a0 + 0xec);
-    if (*(int *)((char *)a0 + 0x4) >= 2) {
+    unsigned short v8 = *(int *)((char *)a0 + 0xec);
+    if (*t2 >= 2) {
         int v9 = 0;
-        unsigned short v10 = (unsigned short)*(int *)((char *)a0 + 0xfc);
-        if (v10 > (unsigned int)v8) {
-            unsigned short v11 = v10;
+        unsigned short v10 = *(int *)((char *)a0 + 0xfc);
+        if (v10 > v8) {
+            v7 = v10;
             v10 = v8;
-            v8 = v11;
+            v8 = v7;
             v9 = 1;
         }
-        if (*(int *)((char *)a0 + 0x4) > 2) {
-            unsigned short v12 = (unsigned short)*(int *)((char *)a0 + 0x10c);
-            if (v12 > (unsigned int)v8) {
+        if (*t2 > 2) {
+            unsigned short v12 = *(int *)((char *)a0 + 0x10c);
+            if (v12 > v8) {
                 unsigned short v13 = v12;
                 v12 = v8;
                 v8 = v13;
                 v9++;
             }
             if (v9 == 1) {
-                unsigned short v14 = v12;
+                v7 = v12;
                 v12 = v10;
-                v10 = v14;
+                v10 = v7;
             }
-            a1->m_vertices[*(int *)a0 + 2] = v12;
+            a1->m_vertices[*t1 + 2] = v12;
         }
-        a1->m_vertices[*(int *)a0 + 1] = v10;
+        a1->m_vertices[*t1 + 1] = v10;
     }
-    a1->m_vertices[*(int *)a0] = v8;
+    a1->m_vertices[*t1] = v8;
 }
-#endif
 
 // 0x8042634C, size 0x84, hkpGsk::convertFeatureToClosestDistance
 extern "C" void convertFeatureToClosestDistance__6hkpGskFRC9hkVector4R9hkpGskOut(hkpGsk *self, const hkVector4 &sep, hkpGskOut &out) {

@@ -1,635 +1,545 @@
-// GFile_sys.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GTypes.h"
+#include "GFunctions.h"
+#include "GMemory.h"
+#include "GDebug.h"
+#include "GFile.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
-
-
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_1_8504 { char pad[12]; virtual void f0(); virtual char * f1(); };
-struct VObj_C_10_5F8D { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(unsigned char *, int); };
-struct VObj_C_11_E2EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual int f11(int); };
-struct VObj_C_12_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual int f12(); };
-struct VObj_C_14_0600 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(int, int); };
-struct VObj_C_14_C6DC { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(int, int); };
-struct VObj_C_17_E573 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual int f17(GFile *, int); };
-struct VObj_C_18_A1C4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual bool f18(); };
-struct VObj_C_18_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
-struct VObj_C_2_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual int f2(); };
-struct VObj_C_4_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
-struct VObj_C_6_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
-struct VObj_C_8_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
-struct VObj_C_9_D113 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(const unsigned char *, int); };
-extern "C" void *__ct__17GRefCountBaseImplFv(void *);
-extern "C" int __vt__13GUnopenedFile[];
-extern "C" int errno;
-extern "C" int fflush(void *);
-extern "C" unsigned long fread(void *, unsigned long, unsigned long, void *);
-extern "C" long ftell(void *);
-extern "C" unsigned long fwrite(const void *, unsigned long, unsigned long, void *);
-#ifdef NON_MATCHING
-extern "C" int fclose(void *);
-extern "C" int fseek(void *, long, int);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x805CC590, size 0x158, TODO: __ct__9GFILEFileFPCcii
-// 0x805CC6F0, size 0x8, line 240
-char *GFILEFile::GetFilePath() {
-    return this->pFileName;
+extern "C" {
+typedef struct _FILE FILE;
+extern int errno;
+FILE *fopen(const char *, const char *);
+int fclose(FILE *);
+int fflush(FILE *);
+int fseek(FILE *, long, int);
+long ftell(FILE *);
+void rewind(FILE *);
+size_t fread(void *, size_t, size_t, FILE *);
+size_t fwrite(const void *, size_t, size_t, FILE *);
 }
 
-// 0x805CC700, size 0x8, line 247
+enum { EPERM = 1, ENOENT = 2, EACCES = 13, ENOSPC = 28 };
+enum { SEEK_SET = 0, SEEK_CUR = 1, SEEK_END = 2 };
+
+// File that could not be opened, or has been closed
+class GUnopenedFile : public GFile {
+public:
+    GUnopenedFile() {}
+    virtual ~GUnopenedFile() {}
+
+    virtual const char *GetFilePath() { return 0; }
+
+    virtual bool IsValid() { return false; }
+    virtual bool IsWritable() { return false; }
+
+    virtual int Tell() { return 0; }
+    virtual SInt64 LTell() { return 0; }
+    virtual int GetLength() { return 0; }
+    virtual SInt64 LGetLength() { return 0; }
+
+    virtual int GetErrorCode() { return Error_FileNotFound; }
+
+    virtual int Write(const UByte *pbuffer, int numBytes) { return -1; }
+    virtual int Read(UByte *pbuffer, int numBytes) { return -1; }
+    virtual int SkipBytes(int numBytes) { return 0; }
+    virtual int BytesAvailable() { return 0; }
+    virtual bool Flush() { return false; }
+    virtual int Seek(int offset, int origin) { return -1; }
+    virtual SInt64 LSeek(SInt64 offset, int origin) { return -1; }
+
+    virtual bool ChangeSize(int newSize) { return false; }
+    virtual int CopyFromStream(GFile *pstream, int byteSize) { return -1; }
+    virtual bool Close() { return false; }
+    virtual bool CloseCancel() { return false; }
+};
+
+// File of the C library
+class GFILEFile : public GFile {
+protected:
+    enum { LastOp_None = 0, LastOp_Read = 1, LastOp_Write = 2 };
+
+    char *pFileName;
+    bool Opened;
+    FILE *fs;
+    int OpenFlags;
+    int ErrorCode;
+    int LastOp;
+
+public:
+    GFILEFile(const char *pfileName, int flags, int mode);
+    virtual ~GFILEFile() {
+        if (Opened) Close();
+        if (pFileName) GFREE(pFileName);
+    }
+
+    virtual const char *GetFilePath();
+    virtual bool IsValid();
+    virtual bool IsWritable();
+    virtual int Tell();
+    virtual SInt64 LTell();
+    virtual int GetLength();
+    virtual SInt64 LGetLength();
+    virtual int GetErrorCode();
+    virtual int Write(const UByte *pbuffer, int numBytes);
+    virtual int Read(UByte *pbuffer, int numBytes);
+    virtual int SkipBytes(int numBytes);
+    virtual int BytesAvailable();
+    virtual bool Flush();
+    virtual int Seek(int offset, int origin = Seek_Set);
+    virtual SInt64 LSeek(SInt64 offset, int origin = Seek_Set);
+    virtual bool ChangeSize(int newSize);
+    virtual int CopyFromStream(GFile *pstream, int byteSize);
+    virtual bool Close();
+};
+
+// Error code for the last failed call of the C library
+static int GFC_error() {
+    if (errno == ENOENT) return GFileConstants::Error_FileNotFound;
+    if (errno == EACCES || errno == EPERM) return GFileConstants::Error_Access;
+    if (errno == ENOSPC) return GFileConstants::Error_DiskFull;
+    return GFileConstants::Error_IOError;
+}
+
+GFILEFile::GFILEFile(const char *pfileName, int flags, int mode) {
+    int nameLength = strlen(pfileName);
+    pFileName = (char *)GALLOC(nameLength + 1);
+    memcpy(pFileName, pfileName, nameLength + 1);
+    OpenFlags = flags;
+
+    const char *omode = "rb";
+    if (flags & Open_Truncate) {
+        if (flags & Open_Read) omode = "w+b";
+        else omode = "wb";
+    } else if (flags & Open_Create) {
+        if (flags & Open_Read) omode = "a+b";
+        else omode = "ab";
+    } else if (flags & Open_Write) {
+        omode = "r+b";
+    }
+
+    fs = fopen(pFileName, omode);
+    if (fs) rewind(fs);
+    Opened = (fs != 0);
+    if (!Opened) ErrorCode = GFC_error();
+    else ErrorCode = 0;
+    LastOp = LastOp_None;
+}
+
+const char *GFILEFile::GetFilePath() {
+    return pFileName;
+}
+
 bool GFILEFile::IsValid() {
-    return this->Opened;
+    return Opened;
 }
 
-// 0x805CC710, size 0x60, line 251
 bool GFILEFile::IsWritable() {
-    int v1 = 0;
-    if (((VObj_C_2_005A *)this)->f2() && this->OpenFlags & 2) {
-        v1 = 1;
-    }
-    return v1;
+    return IsValid() && (OpenFlags & Open_Write);
 }
 
-// 0x805CC770, size 0x78, line 263
 int GFILEFile::Tell() {
-    long t2 = ftell(this->fs);
-    if (t2 < 0) {
-        int v2;
-        if (errno == 2) {
-            v2 = 4097;
-        } else {
-            int v1;
-            if (errno == 13 || errno == 1) {
-                v1 = 4098;
-            } else {
-                v1 = (errno == 28) + 4099;
-            }
-            v2 = v1;
-        }
-        this->ErrorCode = v2;
-    }
-    return t2;
+    int pos = ftell(fs);
+    if (pos < 0) ErrorCode = GFC_error();
+    return pos;
 }
 
-#ifdef NON_MATCHING
-// 0x805CC7F0, size 0x80, line 271. Compiles, but does not match the original code.
-long long GFILEFile::LTell() {
-    _FILE *t1 = this->fs;
-    long t2 = ftell(t1);
-    if (t2 < 0) {
-        int v2;
-        int v1;
-        if (errno == 2) {
-            v1 = 4097;
-            v2 = v1;
-        } else {
-            switch (errno) {
-            default: {
-                v1 = (errno == 28) + 4099;
-                break;
-            }
-            }
-        }
-        this->ErrorCode = v2;
-    }
-    return (long long)t2;
+SInt64 GFILEFile::LTell() {
+    int pos = ftell(fs);
+    if (pos < 0) ErrorCode = GFC_error();
+    return pos;
 }
-#endif
 
-// 0x805CC870, size 0xB0, line 279
 int GFILEFile::GetLength() {
-    int t1 = ((VObj_C_4_005A *)this)->f4();
-    int pos = t1;
-    if (t1 >= 0) {
-        ((VObj_C_14_C6DC *)this)->f14(0, 2);
-        int size = ((VObj_C_4_005A *)this)->f4();
-        ((VObj_C_14_C6DC *)this)->f14(pos, 0);
+    int pos = Tell();
+    if (pos >= 0) {
+        SeekToEnd();
+        int size = Tell();
+        Seek(pos);
         return size;
     }
     return -1;
 }
 
-// 0x805CC920, size 0x34, line 291
-long long GFILEFile::LGetLength() {
-    return (long long)((VObj_C_6_005A *)this)->f6();
+SInt64 GFILEFile::LGetLength() {
+    return GetLength();
 }
 
-// 0x805CC960, size 0x8, line 296
 int GFILEFile::GetErrorCode() {
-    return this->ErrorCode;
+    return ErrorCode;
 }
 
-// 0x805CC970, size 0xC0, line 302
-int GFILEFile::Write(const unsigned char *pbuffer, int numBytes) {
-    if (this->LastOp && this->LastOp != 2) {
-        fflush(this->fs);
-    }
-    this->LastOp = 2;
-    unsigned long t2 = fwrite(pbuffer, 1, numBytes, this->fs);
-    if ((int)t2 < numBytes) {
-        int v2;
-        if (errno == 2) {
-            v2 = 4097;
-        } else {
-            int v1;
-            if (errno == 13 || errno == 1) {
-                v1 = 4098;
-            } else {
-                v1 = (errno == 28) + 4099;
-            }
-            v2 = v1;
-        }
-        this->ErrorCode = v2;
-    }
-    return t2;
+int GFILEFile::Write(const UByte *pbuffer, int numBytes) {
+    if (LastOp && LastOp != LastOp_Write) fflush(fs);
+    LastOp = LastOp_Write;
+    int written = fwrite(pbuffer, 1, numBytes, fs);
+    if (written < numBytes) ErrorCode = GFC_error();
+    return written;
 }
 
-// 0x805CCA30, size 0xC0, line 313
-int GFILEFile::Read(unsigned char *pbuffer, int numBytes) {
-    if (this->LastOp && this->LastOp != 1) {
-        fflush(this->fs);
-    }
-    this->LastOp = 1;
-    unsigned long t2 = fread(pbuffer, 1, numBytes, this->fs);
-    if ((int)t2 < numBytes) {
-        int v2;
-        if (errno == 2) {
-            v2 = 4097;
-        } else {
-            int v1;
-            if (errno == 13 || errno == 1) {
-                v1 = 4098;
-            } else {
-                v1 = (errno == 28) + 4099;
-            }
-            v2 = v1;
-        }
-        this->ErrorCode = v2;
-    }
-    return t2;
+int GFILEFile::Read(UByte *pbuffer, int numBytes) {
+    if (LastOp && LastOp != LastOp_Read) fflush(fs);
+    LastOp = LastOp_Read;
+    int read = fread(pbuffer, 1, numBytes, fs);
+    if (read < numBytes) ErrorCode = GFC_error();
+    return read;
 }
 
-// 0x805CCAF0, size 0xA8, TODO: SkipBytes__9GFILEFileFi
-// 0x805CCBA0, size 0xE0, TODO: BytesAvailable__9GFILEFileFv
-// 0x805CCC80, size 0x2C, line 360
+int GFILEFile::SkipBytes(int numBytes) {
+    SInt64 pos = LTell();
+    SInt64 newPos = LSeek(numBytes, Seek_Cur);
+    if (pos == -1 || newPos == -1) return -1;
+    return (int)(newPos - (int)pos);
+}
+
+int GFILEFile::BytesAvailable() {
+    SInt64 pos = LTell();
+    SInt64 endPos = LGetLength();
+    if (pos == -1 || endPos == -1) {
+        ErrorCode = GFC_error();
+        return 0;
+    }
+    ErrorCode = 0;
+    return (int)(endPos - (int)pos);
+}
+
 bool GFILEFile::Flush() {
-    return fflush(this->fs) == 0;
+    return !fflush(fs);
 }
 
-#ifdef NON_MATCHING
-// 0x805CCCB0, size 0xE0, line 365. Compiles, but does not match the original code.
-int GFILEFile::Seek(int offset, int a1) {
+int GFILEFile::Seek(int offset, int origin) {
     int newOrigin = 0;
-    if (a1) {
-        if (a1 != 1) {
-            newOrigin = a1 != 2 ? newOrigin : 2;
-        } else {
-            newOrigin = 1;
-        }
-    } else {
-        newOrigin = 0;
+    switch (origin) {
+    case Seek_Set: newOrigin = SEEK_SET; break;
+    case Seek_Cur: newOrigin = SEEK_CUR; break;
+    case Seek_End: newOrigin = SEEK_END; break;
     }
-    if (!newOrigin) {
-        if (offset == this->Tell()) {
-            return this->Tell();
-        }
-    }
-    if (fseek(this->fs, offset, newOrigin)) {
-        return -1;
-    }
-    return this->Tell();
-}
-#endif
 
-// 0x805CCD90, size 0x3C, line 383
-long long GFILEFile::LSeek(long long a0, int a1) {
-    return (long long)((VObj_C_14_0600 *)this)->f14((unsigned int)a0, a1);
+    if (newOrigin == SEEK_SET && offset == Tell()) return Tell();
+    if (fseek(fs, offset, newOrigin)) return -1;
+    return Tell();
 }
 
-// 0x805CCDD0, size 0x10, line 388
-bool GFILEFile::ChangeSize(int a0) {
-    this->ErrorCode = 4099;
+SInt64 GFILEFile::LSeek(SInt64 offset, int origin) {
+    return Seek((int)offset, origin);
+}
+
+bool GFILEFile::ChangeSize(int newSize) {
+    GFC_DEBUG_WARNING(1, "GFile::ChangeSize is not supported");
+    ErrorCode = Error_IOError;
     return false;
 }
 
-#ifdef NON_MATCHING
-// 0x805CCDE0, size 0xC4, line 396. Compiles, but does not match the original code.
 int GFILEFile::CopyFromStream(GFile *pstream, int byteSize) {
-    unsigned char buff[16384];
-    int v1 = byteSize;
+    UByte buff[0x4000];
     int count = 0;
-    while (v1) {
-        bool v2;
-        if (v1 > 16384) {
-            v2 = v1 > 16384;
-        } else {
-            v2 = v1;
-        }
-        int t1 = pstream->Read(buff, v2);
-        int szWritten;
-        if (t1 > 0) {
-            szWritten = this->Write(buff, t1);
-        } else {
-            szWritten = 0;
-        }
-        int t3 = count + szWritten;
-        int t4 = v1 - szWritten;
-        if (szWritten < v2) {
-            v1 = t4;
-            count = t3;
-            break;
-        }
-        v1 = v1;
-        count = count;
+    int szRequest, szRead, szWritten;
+
+    while (byteSize) {
+        szRequest = (byteSize > int(sizeof(buff))) ? int(sizeof(buff)) < byteSize : byteSize;
+
+        szRead = pstream->Read(buff, szRequest);
+        szWritten = 0;
+        if (szRead > 0) szWritten = Write(buff, szRead);
+
+        count += szWritten;
+        byteSize -= szWritten;
+        if (szWritten < szRequest) break;
     }
     return count;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805CCEB0, size 0x98, line 420. Compiles, but does not match the original code.
 bool GFILEFile::Close() {
-    _FILE *t1 = this->fs;
-    if (!(fclose(t1) == 0)) {
-        bool v1;
-        if (errno == 2) {
-            v1 = 4097;
-        } else {
-            bool closeRet;
-            if (errno != 13 && errno != 1) {
-                closeRet = (errno == 28) + 4099;
-            } else {
-                closeRet = 4098;
-            }
-            v1 = closeRet;
-        }
-        this->ErrorCode = v1;
+    bool closeRet = !fclose(fs);
+    if (!closeRet) {
+        ErrorCode = GFC_error();
         return false;
-    } else {
-        this->Opened = false;
-        this->fs = 0;
-        this->ErrorCode = 0;
-        return true;
+    }
+    Opened = false;
+    fs = 0;
+    ErrorCode = 0;
+    return true;
+}
+
+GBufferedFile::GBufferedFile() : GDelegatedFile() {
+    pBuffer = (UByte *)GALLOC_ALIGN(BufferSize, 32);
+    BufferMode = NoBuffer;
+    FilePos = 0;
+    Pos = 0;
+    DataSize = 0;
+}
+
+GBufferedFile::GBufferedFile(GFile *pfile) : GDelegatedFile(pfile) {
+    pBuffer = (UByte *)GALLOC_ALIGN(BufferSize, 32);
+    BufferMode = NoBuffer;
+    FilePos = pfile->LTell();
+}
+
+GBufferedFile::~GBufferedFile() {
+    if (pFile) FlushBuffer();
+    if (pBuffer) GFREE_ALIGN(pBuffer);
+}
+
+inline bool GBufferedFile::SetBufferMode(BufferModeType mode) {
+    if (!pBuffer) return false;
+
+    if (mode != BufferMode) FlushBuffer();
+
+    if (mode == WriteBuffer && (!pFile || !pFile->IsWritable())) return false;
+
+    BufferMode = mode;
+    Pos = 0;
+    DataSize = 0;
+    return true;
+}
+
+void GBufferedFile::FlushBuffer() {
+    switch (BufferMode) {
+    case WriteBuffer:
+        FilePos += pFile->Write(pBuffer, Pos);
+        Pos = 0;
+        break;
+
+    case ReadBuffer:
+        // Go back to where the caller is
+        if ((int)(DataSize - Pos) > 0) FilePos = pFile->LSeek(-(int)(DataSize - Pos), Seek_Cur);
+        DataSize = 0;
+        Pos = 0;
+        break;
+
+    default: break;
     }
 }
-#endif
 
-// 0x805CCFE0, size 0xAC, TODO: __ct__13GBufferedFileFP5GFile
-// 0x805CD090, size 0xC4, TODO: __dt__13GBufferedFileFv
-// 0x805CD160, size 0xC8, TODO: FlushBuffer__13GBufferedFileFv
-// 0x805CD230, size 0xA8, TODO: Tell__13GBufferedFileFv
-// 0x805CD2E0, size 0xC8, TODO: LTell__13GBufferedFileFv
-// 0x805CD3B0, size 0x88, line 669
-int GBufferedFile::GetLength() {
-    GFile *t1 = this->pFile.pObject;
-    int t2 = ((VObj_C_6_005A *)t1)->f6();
-    int len = t2;
-    if (t2 != -1 && this->BufferMode == 2) {
-        GFile *t3 = this->pFile.pObject;
-        int currPos = this->Pos + ((VObj_C_4_005A *)t3)->f4();
-        if (currPos > len) {
-            len = currPos;
+inline void GBufferedFile::LoadBuffer() {
+    if (BufferMode == ReadBuffer) {
+        int sz = pFile->Read(pBuffer, BufferSize);
+        DataSize = sz < 0 ? 0 : (UInt)sz;
+        Pos = 0;
+        FilePos += DataSize;
+    }
+}
+
+int GBufferedFile::Tell() {
+    if (BufferMode == ReadBuffer) return (int)(FilePos - DataSize + Pos);
+
+    int pos = pFile->Tell();
+    if (pos != -1) {
+        switch (BufferMode) {
+        case ReadBuffer: pos -= (DataSize - Pos); break;
+        case WriteBuffer: pos += Pos; break;
+        default: break;
         }
+    }
+    return pos;
+}
+
+SInt64 GBufferedFile::LTell() {
+    if (BufferMode == ReadBuffer) return FilePos - DataSize + Pos;
+
+    SInt64 pos = pFile->LTell();
+    if (pos != -1) {
+        switch (BufferMode) {
+        case ReadBuffer: pos -= (DataSize - Pos); break;
+        case WriteBuffer: pos += Pos; break;
+        default: break;
+        }
+    }
+    return pos;
+}
+
+int GBufferedFile::GetLength() {
+    int len = pFile->GetLength();
+    // The file gets longer with the data in the buffer
+    if (len != -1 && BufferMode == WriteBuffer) {
+        int currPos = pFile->Tell() + Pos;
+        if (currPos > len) len = currPos;
     }
     return len;
 }
 
-#ifdef NON_MATCHING
-// 0x805CD440, size 0xC4, line 681. Compiles, but does not match the original code.
-long long GBufferedFile::LGetLength() {
-    GFile *t1 = this->pFile.pObject;
-    long long t2 = t1->LGetLength();
-    long long v3 = t2;
-    if (t2 != 0xffffffffffffffffULL && this->BufferMode == 2) {
-        if (v3 < (long long)((unsigned long long)this->Pos + this->pFile.pObject->LTell())) {
-            v3 = (unsigned long long)this->Pos + this->pFile.pObject->LTell();
+SInt64 GBufferedFile::LGetLength() {
+    SInt64 len = pFile->LGetLength();
+    if (len != -1 && BufferMode == WriteBuffer) {
+        SInt64 currPos = pFile->LTell() + Pos;
+        if (currPos > len) len = currPos;
+    }
+    return len;
+}
+
+int GBufferedFile::Write(const UByte *psourceBuffer, int numBytes) {
+    if (BufferMode == WriteBuffer || SetBufferMode(WriteBuffer)) {
+        if (BufferSize - (int)Pos < numBytes) {
+            FlushBuffer();
+            // Large blocks go straight to the file
+            if (numBytes > BufferTolerance) {
+                int sz = pFile->Write(psourceBuffer, numBytes);
+                if (sz > 0) FilePos += sz;
+                return sz;
+            }
+        }
+        memcpy(pBuffer + Pos, psourceBuffer, numBytes);
+        Pos += numBytes;
+        return numBytes;
+    }
+
+    int sz = pFile->Write(psourceBuffer, numBytes);
+    if (sz > 0) FilePos += sz;
+    return sz;
+}
+
+int GBufferedFile::Read(UByte *pdestBuffer, int numBytes) {
+    if (BufferMode == ReadBuffer || SetBufferMode(ReadBuffer)) {
+        int totalRead = 0;
+
+        while (numBytes > 0) {
+            if ((int)(DataSize - Pos) >= numBytes) {
+                memcpy(pdestBuffer, pBuffer + Pos, numBytes);
+                Pos += numBytes;
+                return totalRead + numBytes;
+            }
+
+            int readBytes = (int)(DataSize - Pos);
+            memcpy(pdestBuffer, pBuffer + Pos, readBytes);
+            numBytes -= readBytes;
+            pdestBuffer += readBytes;
+            Pos = DataSize;
+            totalRead += readBytes;
+
+            LoadBuffer();
+            if (FilePos >= (UInt64)GetLength() && Pos == DataSize) return totalRead;
+        }
+        return totalRead;
+    }
+
+    int sz = pFile->Read(pdestBuffer, numBytes);
+    if (sz > 0) FilePos += sz;
+    return sz;
+}
+
+int GBufferedFile::SkipBytes(int numBytes) {
+    int skippedBytes = 0;
+
+    if (BufferMode == ReadBuffer) {
+        skippedBytes = ((int)DataSize - (int)Pos >= numBytes) ? numBytes : (DataSize - Pos);
+        Pos += skippedBytes;
+        numBytes -= skippedBytes;
+    }
+
+    if (numBytes) {
+        numBytes = pFile->SkipBytes(numBytes);
+        if (numBytes != -1) {
+            skippedBytes += numBytes;
+            FilePos += numBytes;
+        } else if (skippedBytes <= 0) {
+            skippedBytes = -1;
         }
     }
-    return v3;
+    return skippedBytes;
 }
-#endif
 
-// 0x805CD510, size 0x258, TODO: Write__13GBufferedFileFPCUci
-// 0x805CD770, size 0x218, TODO: Read__13GBufferedFileFPUci
-// 0x805CD990, size 0xC0, TODO: SkipBytes__13GBufferedFileFi
-// 0x805CDA50, size 0x78, line 845
 int GBufferedFile::BytesAvailable() {
-    int available = ((VObj_C_12_005A *)(&this->pFile)->pObject)->f12();
-    switch (this->BufferMode) {
-    case (BufferModeType)1:
-        available += this->DataSize - this->Pos;
+    int available = pFile->BytesAvailable();
+    switch (BufferMode) {
+    case ReadBuffer: available += DataSize - Pos; break;
+    case WriteBuffer:
+        available -= Pos;
+        if (available < 0) available = 0;
         break;
-    case (BufferModeType)2:
-        available -= this->Pos;
-        if (available < 0) {
-            available = 0;
-        }
-        break;
+    default: break;
     }
     return available;
 }
 
-// 0x805CDAD0, size 0xDC, TODO: Flush__13GBufferedFileFv
-// 0x805CDBB0, size 0x1B4, TODO: Seek__13GBufferedFileFii
-// 0x805CDD70, size 0x1EC, TODO: LSeek__13GBufferedFileFxi
-// 0x805CDF60, size 0xEC, TODO: ChangeSize__13GBufferedFileFi
-#ifdef NON_MATCHING
-// 0x805CE050, size 0xC4, line 914. Compiles, but does not match the original code.
+bool GBufferedFile::Flush() {
+    FlushBuffer();
+    return pFile->Flush();
+}
+
+int GBufferedFile::Seek(int offset, int origin) {
+    // Stay in the buffer if possible
+    if (origin == Seek_Cur && offset + Pos < DataSize) {
+        Pos += offset;
+        return (int)(FilePos - DataSize + Pos);
+    }
+    if (origin == Seek_Set && (UInt)offset >= FilePos - DataSize && (UInt)offset < FilePos) {
+        Pos = (UInt)(offset - FilePos + DataSize);
+        return (int)(FilePos - DataSize + Pos);
+    }
+
+    FlushBuffer();
+    FilePos = pFile->Seek(offset, origin);
+    return (int)FilePos;
+}
+
+SInt64 GBufferedFile::LSeek(SInt64 offset, int origin) {
+    if (origin == Seek_Cur && offset + Pos < (SInt64)DataSize) {
+        Pos += (UInt)offset;
+        return FilePos - DataSize + Pos;
+    }
+    if (origin == Seek_Set && offset >= (SInt64)(FilePos - DataSize) && offset < (SInt64)FilePos) {
+        Pos = (UInt)(offset - FilePos + DataSize);
+        return FilePos - DataSize + Pos;
+    }
+
+    FlushBuffer();
+    FilePos = pFile->LSeek(offset, origin);
+    return FilePos;
+}
+
+bool GBufferedFile::ChangeSize(int newSize) {
+    FlushBuffer();
+    return pFile->ChangeSize(newSize);
+}
+
 int GBufferedFile::CopyFromStream(GFile *pstream, int byteSize) {
-    unsigned char buff[16384];
-    int v1 = byteSize;
+    UByte buff[0x4000];
     int count = 0;
-    while (v1) {
-        bool v2;
-        if (v1 > 16384) {
-            v2 = v1 > 16384;
-        } else {
-            v2 = v1;
-        }
-        int t1 = pstream->Read(buff, v2);
-        int szWritten;
-        if (t1 > 0) {
-            szWritten = this->Write(buff, t1);
-        } else {
-            szWritten = 0;
-        }
-        int t3 = count + szWritten;
-        int t4 = v1 - szWritten;
-        if (szWritten < v2) {
-            v1 = t4;
-            count = t3;
-            break;
-        }
-        v1 = v1;
-        count = count;
+    int szRequest, szRead, szWritten;
+
+    while (byteSize) {
+        szRequest = (byteSize > int(sizeof(buff))) ? int(sizeof(buff)) < byteSize : byteSize;
+
+        szRead = pstream->Read(buff, szRequest);
+        szWritten = 0;
+        if (szRead > 0) szWritten = Write(buff, szRead);
+
+        count += szWritten;
+        byteSize -= szWritten;
+        if (szWritten < szRequest) break;
     }
     return count;
 }
-#endif
 
-// 0x805CE120, size 0x9C, TODO: Close__13GBufferedFileFv
-// 0x805CE1C0, size 0x154, TODO: __ct__8GSysFileFPCcii
-// 0x805CE320, size 0x8, line 1007
-bool GSysFile::GetFileStat(GFileStat *a0, const char *a1) {
+bool GBufferedFile::Close() {
+    switch (BufferMode) {
+    case WriteBuffer: FlushBuffer(); break;
+    case ReadBuffer: BufferMode = NoBuffer; break;
+    default: break;
+    }
+    return pFile->Close();
+}
+
+GSysFile::GSysFile(const char *ppath, int flags, int mode) : GDelegatedFile(0) {
+    pFile = *new GFILEFile(ppath, flags, mode);
+    if (pFile && !pFile->IsValid()) pFile = *new GUnopenedFile;
+}
+
+bool GSysFile::GetFileStat(GFileStat *pfileStat, const char *ppath) {
     return false;
 }
 
-// 0x805CE330, size 0x24, line 1058
 int GSysFile::GetErrorCode() {
-    GFile *t1 = this->pFile.pObject;
-    if (t1) {
-        return ((VObj_C_8_005A *)t1)->f8();
-    }
-    return 4097;
+    return pFile ? pFile->GetErrorCode() : Error_FileNotFound;
 }
 
-// 0x805CE360, size 0x54, line 1065
 bool GSysFile::IsValid() {
-    GFile *t1 = this->pFile.pObject;
-    return (t1 && ((VObj_C_2_005A *)t1)->f2());
+    return pFile && pFile->IsValid();
 }
 
-// 0x805CE3C0, size 0xD4, line 1069
 bool GSysFile::Close() {
-    if (this->IsValid()) {
-        ((VObj_C_18_663C *)this->pFile.pObject)->f18();
-        void *t1 = GRefCountBaseImpl::operator new(16);
-        if (t1) {
-            __ct__17GRefCountBaseImplFv(t1);
-            *(int *)((char *)t1 + 0xc) = (int)__vt__13GUnopenedFile;
-        }
-        this->pFile.operator=(*(GFile *)t1);
+    if (IsValid()) {
+        pFile->Close();
+        pFile = *new GUnopenedFile;
         return true;
     }
     return false;
 }
-
-// 0x805CE540, size 0x14, line 333
-bool GDelegatedFile::Close() {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_18_A1C4 *)t1)->f18();
-}
-
-// 0x805CE560, size 0x54, line 300
-bool GDelegatedFile::IsValid() {
-    GFile *t1 = this->pFile.pObject;
-    return (t1 && ((VObj_C_2_005A *)t1)->f2());
-}
-
-// 0x805CE5C0, size 0x14, line 312
-int GDelegatedFile::GetErrorCode() {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_8_005A *)t1)->f8();
-}
-
-// 0x805CE5E0, size 0x14, line 297
-char *GDelegatedFile::GetFilePath() {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_1_8504 *)t1)->f1();
-}
-
-// 0x805CE600, size 0x14, line 301
-bool GDelegatedFile::IsWritable() {
-    GFile *t1 = this->pFile.pObject;
-    return t1->IsWritable();
-}
-
-// 0x805CE620, size 0x14, line 304
-int GDelegatedFile::Tell() {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_4_005A *)t1)->f4();
-}
-
-// 0x805CE640, size 0x14, line 305
-long long GDelegatedFile::LTell() {
-    GFile *t1 = this->pFile.pObject;
-    return t1->LTell();
-}
-
-// 0x805CE660, size 0x14, line 307
-int GDelegatedFile::GetLength() {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_6_005A *)t1)->f6();
-}
-
-// 0x805CE680, size 0x14, line 308
-long long GDelegatedFile::LGetLength() {
-    GFile *t1 = this->pFile.pObject;
-    return t1->LGetLength();
-}
-
-// 0x805CE6A0, size 0x14, line 315
-int GDelegatedFile::Write(const unsigned char *a0, int a1) {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_9_D113 *)t1)->f9(a0, a1);
-}
-
-// 0x805CE6C0, size 0x14, line 316
-int GDelegatedFile::Read(unsigned char *a0, int a1) {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_10_5F8D *)t1)->f10(a0, a1);
-}
-
-// 0x805CE6E0, size 0x14, line 318
-int GDelegatedFile::SkipBytes(int a0) {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_11_E2EA *)t1)->f11(a0);
-}
-
-// 0x805CE700, size 0x14, line 320
-int GDelegatedFile::BytesAvailable() {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_12_005A *)t1)->f12();
-}
-
-// 0x805CE720, size 0x14, line 322
-bool GDelegatedFile::Flush() {
-    GFile *t1 = this->pFile.pObject;
-    return t1->Flush();
-}
-
-// 0x805CE740, size 0x14, line 325
-int GDelegatedFile::Seek(int a0, int a1) {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_14_0600 *)t1)->f14(a0, a1);
-}
-
-// 0x805CE760, size 0x14, line 326
-long long GDelegatedFile::LSeek(long long a0, int a1) {
-    GFile *t1 = this->pFile.pObject;
-    return t1->LSeek(a0, a1);
-}
-
-// 0x805CE780, size 0x14, line 329
-bool GDelegatedFile::ChangeSize(int a0) {
-    GFile *t1 = this->pFile.pObject;
-    return t1->ChangeSize(a0);
-}
-
-// 0x805CE7A0, size 0x14, line 330
-int GDelegatedFile::CopyFromStream(GFile *a0, int a1) {
-    GFile *t1 = this->pFile.pObject;
-    return ((VObj_C_17_E573 *)t1)->f17(a0, a1);
-}
-
-// 0x805CE820, size 0x8, line 68
-char *GUnopenedFile::GetFilePath() {
-    return 0;
-}
-
-// 0x805CE830, size 0x8, line 71
-bool GUnopenedFile::IsValid() {
-    return false;
-}
-
-// 0x805CE840, size 0x8, line 72
-bool GUnopenedFile::IsWritable() {
-    return false;
-}
-
-// 0x805CE850, size 0x8, line 75
-int GUnopenedFile::Tell() {
-    return 0;
-}
-
-// 0x805CE860, size 0xC, line 76
-long long GUnopenedFile::LTell() {
-    return 0x0ULL;
-}
-
-// 0x805CE870, size 0x8, line 77
-int GUnopenedFile::GetLength() {
-    return 0;
-}
-
-// 0x805CE880, size 0xC, line 78
-long long GUnopenedFile::LGetLength() {
-    return 0x0ULL;
-}
-
-// 0x805CE890, size 0x8, line 81
-int GUnopenedFile::GetErrorCode() {
-    return 4097;
-}
-
-// 0x805CE8A0, size 0x8, line 84
-int GUnopenedFile::Write(const unsigned char *a0, int a1) {
-    return -1;
-}
-
-// 0x805CE8B0, size 0x8, line 85
-int GUnopenedFile::Read(unsigned char *a0, int a1) {
-    return -1;
-}
-
-// 0x805CE8C0, size 0x8, line 86
-int GUnopenedFile::SkipBytes(int a0) {
-    return 0;
-}
-
-// 0x805CE8D0, size 0x8, line 87
-int GUnopenedFile::BytesAvailable() {
-    return 0;
-}
-
-// 0x805CE8E0, size 0x8, line 88
-bool GUnopenedFile::Flush() {
-    return false;
-}
-
-// 0x805CE8F0, size 0x8, line 89
-int GUnopenedFile::Seek(int a0, int a1) {
-    return -1;
-}
-
-// 0x805CE900, size 0xC, line 90
-long long GUnopenedFile::LSeek(long long a0, int a1) {
-    return 0xffffffffffffffffULL;
-}
-
-// 0x805CE910, size 0x8, line 92
-bool GUnopenedFile::ChangeSize(int a0) {
-    return false;
-}
-
-// 0x805CE920, size 0x8, line 93
-int GUnopenedFile::CopyFromStream(GFile *a0, int a1) {
-    return -1;
-}
-
-// 0x805CE930, size 0x8, line 94
-bool GUnopenedFile::Close() {
-    return false;
-}
-
-// 0x805CE940, size 0x8, line 95
-bool GUnopenedFile::CloseCancel() {
-    return false;
-}
-
-// 0x805CE950, size 0xA0, TODO: __dt__9GFILEFileFv
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x805CCF50, size 0x90
-#pragma dont_inline on
-void emit_1(GDelegatedFile *p) { p->GDelegatedFile::~GDelegatedFile(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x805CE4A0, size 0x94
-#pragma dont_inline on
-void emit_2(GSysFile *p) { p->GSysFile::~GSysFile(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x805CE7C0, size 0x60
-#pragma dont_inline on
-void emit_3(GUnopenedFile *p) { p->GUnopenedFile::~GUnopenedFile(); }
-#pragma dont_inline reset
-void flush_3() {}

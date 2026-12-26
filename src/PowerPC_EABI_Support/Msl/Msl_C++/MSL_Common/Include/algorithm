@@ -85,43 +85,8 @@ int d__ __attribute__((aligned(16))); (void)d__;
 // TODO: void std::__sort132<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
 //   locals: bool b1; bool b2
 
-#ifdef NON_MATCHING
-// 0x802589F4, size 0xB4, line 3573. Compiles, but does not match the original code.
-template<> void std::__sort132<std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &, Graphics::ProjectShadowView::CacheSort *>(Graphics::ProjectShadowView::CacheSort *a0, Graphics::ProjectShadowView::CacheSort *a1, Graphics::ProjectShadowView::CacheSort *a2, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &a3) {
-    Graphics::ProjectShadowView::ShadowCache *t1 = ((const Graphics::ProjectShadowView::CacheSort *)a0)->cache;
-    unsigned short t2 = t1->dirtyPriority;
-    Graphics::ProjectShadowView::ShadowCache *t3 = ((const Graphics::ProjectShadowView::CacheSort *)a1)->cache;
-    unsigned short t4 = t3->dirtyPriority;
-    bool b1 = __cntlzw((unsigned int)(t2 - a2->cache->dirtyPriority) >> 31);
-    unsigned int t5 = b1 >> 5;
-    bool b2 = (unsigned int)(a2->cache->dirtyPriority - t4) >> 31 == 0;
-    if (t5) {
-        if (b2) {
-            return;
-        }
-    }
-    if (!t5 && !b2) {
-        Graphics::ProjectShadowView::ShadowCache *t6 = a0->cache;
-        a0->cache = a1->cache;
-        a1->cache = t6;
-        return;
-    }
-    if ((unsigned int)(t2 - t4) >> 31) {
-        Graphics::ProjectShadowView::ShadowCache *t7 = a0->cache;
-        a0->cache = a1->cache;
-        a1->cache = t7;
-    }
-    if (t5) {
-        Graphics::ProjectShadowView::ShadowCache *t8 = a1->cache;
-        a1->cache = a2->cache;
-        a2->cache = t8;
-        return;
-    }
-    Graphics::ProjectShadowView::ShadowCache *t9 = a0->cache;
-    a0->cache = a2->cache;
-    a2->cache = t9;
-}
-#endif
+// 0x802589F4, size 0xB4, line 3573
+// std::__sort132<std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &, Graphics::ProjectShadowView::CacheSort *>(Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &): template instance, see the end of WAD01.cpp
 
 // 0x80253AA0, size 0x344, line 3603
 // TODO: void std::__selection_sort<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)

@@ -1,328 +1,319 @@
-// GFxASString.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxASString.cpp - strings of ActionScript, every text exists only once per manager
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxASString.h"
 
+// ***** GASString
 
-// Functions and globals defined in other units, or later in this one
-namespace GUTF8Util { void EncodeChar(char *, long *, unsigned long); }
-namespace GUTF8Util { long GetLength(const char *, long); }
-extern "C" void *__ct__9GFxStringFv(void *);
-extern "C" unsigned long strlen(const char *);
-#ifdef NON_MATCHING
-extern "C" void *__ct__9GFxStringFPCc(void *, void *);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x8048D7F0, size 0x28, line 30
-unsigned long GASString::HashFunction(const char *a0, unsigned long a1) {
-    return GFxString::BernsteinHashFunctionCIS(a0, a1, 5381) & 0xffffff;
+UPInt GASString::HashFunction(const char *pchar, UPInt length) {
+    return GFxString::BernsteinHashFunctionCIS(pchar, length) & Flag_HashMask;
 }
 
-// 0x8048D820, size 0x70, line 42
-unsigned int GASString::GetLength() const {
-    unsigned int t1 = this->pNode->Size;
-    unsigned int length;
-    if (this->pNode->HashFlags & 0x10000000) {
-        length = t1;
-        return length;
-    }
-    char *t2 = this->pNode->pData;
-    length = GUTF8Util::GetLength(t2, t1);
-    if (length == t1) {
-        this->pNode->HashFlags |= 0x10000000;
-    }
+UInt GASString::GetLength() const {
+    UInt size = pNode->Size;
+    if (pNode->HashFlags & Flag_LengthIsSize) return size;
+
+    UInt length = (UInt)GUTF8Util::GetLength(GetBuffer(), size);
+    if (length == size) pNode->HashFlags |= Flag_LengthIsSize;
     return length;
 }
 
-// 0x8048D890, size 0x70, TODO: GetCharAt__9GASStringCFUi
-// 0x8048D900, size 0x74, line 83
-GASString GASString::AppendChar(unsigned long a0) {
+UInt32 GASString::GetCharAt(UInt index) const {
+    if (pNode->HashFlags & Flag_LengthIsSize) return operator[](index);
+
+    int i = (int)index;
+    const char *buf = pNode->pData;
+    UInt32 c;
+    do {
+        c = GUTF8Util::DecodeNextChar(&buf);
+        i--;
+        if (c == 0) return c;
+    } while (i >= 0);
+    return c;
+}
+
+GASString GASString::AppendChar(UInt32 ch) {
     char buff[8];
-    long index;
-    index = 0;
-    GUTF8Util::EncodeChar(buff, &index, a0);
-    long t1 = index;
-    GASStringManager *t2 = this->pNode->pManager;
-    char *t3 = this->pNode->pData;
-    unsigned int t4 = this->pNode->Size;
-    return GASString((GASStringNode *)(t2->CreateStringNode(t3, t4, buff, t1)));
+    SPInt index = 0;
+    GUTF8Util::EncodeChar(buff, &index, ch);
+    return GASString(GetManager()->CreateStringNode(ToCStr(), GetSize(), buff, index));
 }
 
-// 0x8048D980, size 0xC4, TODO: Substring__9GASStringCFii
-#ifdef NON_MATCHING
-// 0x8048DA50, size 0xBC, line 152. Compiles, but does not match the original code.
+GASString GASString::Substring(int start, int end) const {
+    GASSERT(start <= end);
+    if (start == end) return GetManager()->CreateEmptyString();
+
+    int index = 0;
+    const char *p = ToCStr();
+    const char *start_pointer = p;
+    const char *end_pointer = p;
+
+    for (;;) {
+        if (index == start) start_pointer = p;
+        UInt32 c = GUTF8Util::DecodeNextChar(&p);
+        index++;
+        if (index == end) {
+            end_pointer = p;
+            break;
+        }
+        if (c == 0) {
+            if (index < end) end_pointer = p;
+            break;
+        }
+    }
+    if (end_pointer < start_pointer) end_pointer = start_pointer;
+    return GetManager()->CreateString(start_pointer, end_pointer - start_pointer);
+}
+
 GASString GASString::ToUpper() const {
-    GFxString tmp1(this->pNode->pData);
-    GFxString str = tmp1.ToUpper();
-    return this->pNode->pManager->CreateString(str.pData->Data, str.pData->Size & 0x7fffffff);
+    GFxString str = GFxString(ToCStr()).ToUpper();
+    return GetManager()->CreateString(str, str.GetSize());
 }
-#endif
 
-// 0x8048DB10, size 0x78, line 158
 GASString GASString::ToLower() const {
-    this->pNode->ResolveLowercase();
-    GASStringNode *v1;
-    if (this->pNode->pLower) {
-        v1 = this->pNode->pLower;
-    } else {
-        v1 = &this->pNode->pManager->EmptyStringNode;
-    }
-    return GASString((GASStringNode *)(v1));
+    pNode->ResolveLowercase();
+    return GASString(pNode->pLower ? pNode->pLower : pNode->pManager->GetEmptyStringNode());
 }
 
-// 0x8048DB90, size 0x7C, line 167
-void GASString::operator=(const char *pstr) {
-    unsigned long t1 = strlen(pstr);
-    GASStringManager *t2 = this->pNode->pManager;
-    GASStringNode *t3 = t2->CreateStringNode(pstr, t1);
-    t3->RefCount = t3->RefCount + 1;
-    GASStringNode *t4 = this->pNode;
-    int t5 = t4->RefCount - 1;
-    t4->RefCount = t5;
-    if (!t5) {
-        t4->ReleaseNode();
-    }
-    this->pNode = t3;
+void GASString::operator=(const char *pstr) { AssignNode(pNode->pManager->CreateStringNode(pstr, gfc_strlen(pstr))); }
+
+GASString GASString::operator+(const GASString &str) const {
+    return GASString(GetManager()->CreateStringNode(ToCStr(), GetSize(), str.ToCStr(), str.GetSize()));
 }
 
-// 0x8048DC10, size 0x58, line 188
-GASString GASString::operator+(const GASString &a0) const {
-    char *t1 = a0.pNode->pData;
-    GASStringManager *t2 = this->pNode->pManager;
-    char *t3 = this->pNode->pData;
-    unsigned int t4 = this->pNode->Size;
-    unsigned int t5 = a0.pNode->Size;
-    return GASString((GASStringNode *)(t2->CreateStringNode(t3, t4, t1, t5)));
-}
+// ***** GASStringNode
 
-#ifdef NON_MATCHING
-// 0x8048DC70, size 0xC8, line 200. Compiles, but does not match the original code.
 void GASStringNode::ResolveLowercase_Impl() {
-    GFxString str;
-    {
-        GFxString tmp1(this->pData);
-        str = tmp1.ToLower();
-    }
-    GASStringManager *t1 = this->pManager;
-    GASStringNode *t2 = t1->CreateStringNode(str.pData->Data);
-    if (t2 != &this->pManager->EmptyStringNode) {
-        this->pLower = t2;
-        if (t2 != this) {
-            t2->RefCount++;
-        }
+    GFxString str = GFxString(pData).ToLower();
+    GASStringNode *pnode = pManager->CreateStringNode(str);
+    if (pnode != pManager->GetEmptyStringNode()) {
+        pLower = pnode;
+        if (pLower != this) pLower->AddRef();
     }
 }
-#endif
 
-// 0x8048DD40, size 0x504, TODO: ReleaseNode__13GASStringNodeFv
-// 0x8048E380, size 0xB8, TODO: __ct__16GASStringManagerFv
-// 0x8048EA40, size 0x24, TODO: logf
-// 0x8048EAC0, size 0x264, TODO: __dt__16GASStringManagerFv
-// 0x8048ED30, size 0x9C, line 310
+void GASStringNode::ReleaseNode() {
+    GASSERT(RefCount == 0);
+    if (pLower != this && pLower) pLower->Release();
+    pManager->StringSet.remove(this);
+    pManager->FreeStringNode(this);
+}
+
+// ***** GASStringManager
+
+GASStringManager::GASStringManager() {
+    pStringNodePages = 0;
+    pFreeStringNodes = 0;
+    pFreeTextBuffers = 0;
+    pTextBufferPages = 0;
+
+    // The empty string is always there
+    EmptyStringNode.RefCount = 1;
+    EmptyStringNode.Size = 0;
+    EmptyStringNode.HashFlags = GASString::HashFunction("", 0) | GASString::Flag_ConstData | GASString::Flag_Builtin;
+    EmptyStringNode.pData = "";
+    EmptyStringNode.pManager = this;
+    EmptyStringNode.pLower = &EmptyStringNode;
+    StringSet.add(&EmptyStringNode);
+}
+
+GASStringManager::~GASStringManager() {
+    GFxString leakReport;
+    UInt ileaks = 0;
+
+    // Strings that are still there were not released
+    while (pStringNodePages) {
+        StringNodePage *ppage = pStringNodePages;
+        pStringNodePages = ppage->pNext;
+
+        for (UInt i = 0; i < StringNodePage::StringNodeCount; i++) {
+            if (ppage->Nodes[i].pData) {
+                if (ileaks < 16) {
+                    leakReport += ileaks ? ", '" : "'";
+                    leakReport += ppage->Nodes[i].pData;
+                    leakReport += "'";
+                }
+                ileaks++;
+
+                if ((ppage->Nodes[i].HashFlags & GASString::Flag_ConstData) == 0)
+                    FreeTextBuffer(const_cast<char *>(ppage->Nodes[i].pData), ppage->Nodes[i].Size);
+            }
+        }
+        GFREE(ppage);
+    }
+
+    while (pTextBufferPages) {
+        void *pmem = pTextBufferPages->pMem;
+        pTextBufferPages = pTextBufferPages->pNext;
+        GFREE(pmem);
+    }
+
+    if (ileaks && pLog) {
+        pLog->LogScriptError("ActionScript Memory leaks in movie '%s', including %d string nodes\n", FileName.ToCStr(), ileaks);
+        pLog->LogScriptError("Leaked string content: %s\n", leakReport.ToCStr());
+    }
+}
+
 void GASStringManager::SetLeakReportLog(GFxLog *plog, const char *pfilename) {
-    if (plog) {
-        plog->pRefCountImpl->pAddRef(plog);
-    }
-    if (this->pLog.pObject) {
-        this->pLog.pObject->pRefCountImpl->pRelease(this->pLog.pObject, 0);
-    }
-    this->pLog.pObject = plog;
-    const char *v1;
-    if (pfilename) {
-        v1 = pfilename;
-    } else {
-        v1 = "";
-    }
-    this->FileName.operator=(v1);
+    pLog = plog;
+    FileName = pfilename ? pfilename : "";
 }
 
-#ifdef NON_MATCHING
-// 0x8048EDD0, size 0x1D4, line 316. Compiles, but does not match the original code.
 void GASStringManager::AllocateStringNodes() {
-    StringNodePage *ppage = (StringNodePage *)GMemory::Alloc(3052);
+    GCOMPILER_ASSERT(sizeof(StringNodePage) <= 4096);
+    StringNodePage *ppage = (StringNodePage *)GALLOC(sizeof(StringNodePage));
+
     if (ppage) {
-        ppage->pNext = this->pStringNodePages;
-        this->pStringNodePages = ppage;
-        unsigned int i = 0;
-        GASStringNode *pnode;
-        int i1;
-        for (i1 = 0; i1 < 15; i1++) {
-            pnode = (GASStringNode *)(((char *)ppage + i1 * 192) + 24);
-            *(int *)((char *)ppage + i1 * 192) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0x18) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0x30) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0x48) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0x60) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0x78) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0x90) = 0;
-            *(int *)((char *)ppage + i1 * 192 + 0xa8) = 0;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x4) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x1c) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x34) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x4c) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x64) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x7c) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0x94) = this;
-            *(GASStringManager **)((char *)ppage + i1 * 192 + 0xac) = this;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x8) = this->pFreeStringNodes;
-            i += 8;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x20) = this->pFreeStringNodes;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x38) = this->pFreeStringNodes;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x50) = this->pFreeStringNodes;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x68) = this->pFreeStringNodes;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x80) = this->pFreeStringNodes;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0x98) = this->pFreeStringNodes;
-            *(GASStringNode **)((char *)ppage + i1 * 192 + 0xb0) = this->pFreeStringNodes;
-            this->pFreeStringNodes = (GASStringNode *)((char *)ppage + i1 * 192);
-            this->pFreeStringNodes = pnode;
-            this->pFreeStringNodes = (GASStringNode *)(((char *)ppage + i1 * 192) + 48);
-            this->pFreeStringNodes = (GASStringNode *)(((char *)ppage + i1 * 192) + 72);
-            this->pFreeStringNodes = (GASStringNode *)(((char *)ppage + i1 * 192) + 96);
-            this->pFreeStringNodes = (GASStringNode *)(((char *)ppage + i1 * 192) + 120);
-            this->pFreeStringNodes = (GASStringNode *)(((char *)ppage + i1 * 192) + 144);
-            this->pFreeStringNodes = (GASStringNode *)(((char *)ppage + i1 * 192) + 168);
+        ppage->pNext = pStringNodePages;
+        pStringNodePages = ppage;
+
+        for (UInt i = 0; i < StringNodePage::StringNodeCount; i++) {
+            GASStringNode *pnode = &ppage->Nodes[i];
+            pnode->pData = 0;
+            pnode->pManager = this;
+            pnode->pNextAlloc = pFreeStringNodes;
+            pFreeStringNodes = pnode;
         }
-        ppage->Nodes[i].pData = 0;
-        *(int *)((char *)&ppage->Nodes[i] + 0x18) = 0;
-        *(int *)((char *)&ppage->Nodes[i] + 0x30) = 0;
-        *(int *)((char *)&ppage->Nodes[i] + 0x48) = 0;
-        *(int *)((char *)&ppage->Nodes[i] + 0x60) = 0;
-        *(int *)((char *)&ppage->Nodes[i] + 0x78) = 0;
-        *(int *)((char *)&ppage->Nodes[i] + 0x90) = 0;
-        ppage->Nodes[i].pManager = this;
-        *(GASStringManager **)((char *)&ppage->Nodes[i] + 0x1c) = this;
-        *(GASStringManager **)((char *)&ppage->Nodes[i] + 0x34) = this;
-        *(GASStringManager **)((char *)&ppage->Nodes[i] + 0x4c) = this;
-        *(GASStringManager **)((char *)&ppage->Nodes[i] + 0x64) = this;
-        *(GASStringManager **)((char *)&ppage->Nodes[i] + 0x7c) = this;
-        *(GASStringManager **)((char *)&ppage->Nodes[i] + 0x94) = this;
-        ppage->Nodes[i].pLower = this->pFreeStringNodes;
-        *(GASStringNode **)((char *)&ppage->Nodes[i] + 0x20) = this->pFreeStringNodes;
-        *(GASStringNode **)((char *)&ppage->Nodes[i] + 0x38) = this->pFreeStringNodes;
-        *(GASStringNode **)((char *)&ppage->Nodes[i] + 0x50) = this->pFreeStringNodes;
-        *(GASStringNode **)((char *)&ppage->Nodes[i] + 0x68) = this->pFreeStringNodes;
-        *(GASStringNode **)((char *)&ppage->Nodes[i] + 0x80) = this->pFreeStringNodes;
-        *(GASStringNode **)((char *)&ppage->Nodes[i] + 0x98) = this->pFreeStringNodes;
-        this->pFreeStringNodes = (GASStringNode *)((char *)ppage + i * 24);
-        this->pFreeStringNodes = (GASStringNode *)((char *)&ppage->Nodes[i] + 0x18);
-        this->pFreeStringNodes = (GASStringNode *)((char *)&ppage->Nodes[i] + 0x30);
-        this->pFreeStringNodes = (GASStringNode *)((char *)&ppage->Nodes[i] + 0x48);
-        this->pFreeStringNodes = (GASStringNode *)((char *)&ppage->Nodes[i] + 0x60);
-        this->pFreeStringNodes = (GASStringNode *)((char *)&ppage->Nodes[i] + 0x78);
-        this->pFreeStringNodes = (GASStringNode *)((char *)&ppage->Nodes[i] + 0x90);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8048EFB0, size 0xBC, line 345. Compiles, but does not match the original code.
 void GASStringManager::AllocateTextBuffers() {
-    void *t1 = GMemory::Alloc(2032);
-    if ((unsigned int)((char *)t1 + 0x7) & 0xfffffff8) {
-        *(void **)((char *)((unsigned int)((char *)t1 + 0x7) & 0xfffffff8) + 0x7e4) = t1;
-        *(TextPage **)((char *)((unsigned int)((char *)t1 + 0x7) & 0xfffffff8) + 0x7e0) = this->pTextBufferPages;
-        this->pTextBufferPages = (TextPage *)((unsigned int)((char *)t1 + 0x7) & 0xfffffff8);
-        unsigned int i;
-        int v1 = (unsigned int)((char *)t1 + 0x7) & 0xfffffff8;
-        for (i = 0; i < 21; i++) {
-            *(Entry__v2 **)v1 = this->pFreeTextBuffers;
-            *(int *)((char *)v1 + 0xc) = v1;
-            *(int *)((char *)v1 + 0x18) = v1 + 12;
-            *(int *)((char *)v1 + 0x24) = v1 + 24;
-            *(int *)((char *)v1 + 0x30) = v1 + 36;
-            *(int *)((char *)v1 + 0x3c) = v1 + 48;
-            *(int *)((char *)v1 + 0x48) = v1 + 60;
-            *(int *)((char *)v1 + 0x54) = v1 + 72;
-            this->pFreeTextBuffers = (Entry__v2 *)v1;
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 12);
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 24);
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 36);
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 48);
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 60);
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 72);
-            this->pFreeTextBuffers = (Entry__v2 *)(v1 + 84);
-            v1 += 96;
+    GCOMPILER_ASSERT(sizeof(TextPage) <= 4096);
+    // The buffers are aligned to 8 bytes
+    void *pp = GALLOC(sizeof(TextPage) + 8);
+    TextPage *ppage = (TextPage *)(((UPInt)pp + 7) & ~7);
+
+    if (ppage) {
+        ppage->pMem = pp;
+        ppage->pNext = pTextBufferPages;
+        pTextBufferPages = ppage;
+
+        for (UInt i = 0; i < TextPage::BuffCount; i++) {
+            TextPage::Entry *pe = &ppage->Entries[i];
+            pe->pNextAlloc = pFreeTextBuffers;
+            pFreeTextBuffers = pe;
         }
     }
 }
-#endif
 
-// 0x8048F070, size 0x24, line 395
-void GASStringManager::FreeTextBuffer(char *a0, unsigned long a1) {
-    if (a1 < 12) {
-        ((Entry__v2 *)a0)->pNextAlloc = this->pFreeTextBuffers;
-        this->pFreeTextBuffers = (Entry__v2 *)a0;
-        return;
+char *GASStringManager::AllocTextBuffer(UPInt length) {
+    if (length < TextPage::BuffSize) {
+        if (!pFreeTextBuffers) AllocateTextBuffers();
+        char *pbuff = 0;
+        if (pFreeTextBuffers) {
+            pbuff = pFreeTextBuffers->Buff;
+            pFreeTextBuffers = pFreeTextBuffers->pNextAlloc;
+        }
+        return pbuff;
     }
-    GMemory::Free(a0);
+    return (char *)GALLOC(length + 1);
 }
 
-// 0x8048F0A0, size 0x1FC, TODO: CreateConstStringNode__16GASStringManagerFPCcUlUl
-// 0x8048F2A0, size 0x29C, TODO: CreateStringNode__16GASStringManagerFPCcUl
-// 0x8048F540, size 0x5C, line 499
+void GASStringManager::FreeTextBuffer(char *pbuffer, UPInt length) {
+    if (length < TextPage::BuffSize) {
+        TextPage::Entry *pentry = (TextPage::Entry *)pbuffer;
+        pentry->pNextAlloc = pFreeTextBuffers;
+        pFreeTextBuffers = pentry;
+    } else {
+        GFREE(pbuffer);
+    }
+}
+
+char *GASStringManager::AllocTextBuffer(const char *pbuffer, UPInt length) {
+    char *pbuff = AllocTextBuffer(length);
+    if (pbuff) {
+        memcpy(pbuff, pbuffer, length);
+        pbuff[length] = 0;
+    }
+    return pbuff;
+}
+
+bool operator==(GASStringNode *pnode, const GASStringKey &str) {
+    if (pnode->Size != str.Length) return false;
+    return strncmp(pnode->pData, str.pStr, str.Length) == 0;
+}
+
+GASStringNode *GASStringManager::CreateConstStringNode(const char *pstr, UPInt length, UPInt stringFlags) {
+    GASStringNode *pnode;
+    UPInt hashCode = GASString::HashFunction(pstr, length);
+    GASStringKey key(pstr, hashCode, length);
+
+    if (StringSet.get_alt(key, &pnode)) {
+        pnode->HashFlags |= stringFlags;
+        return pnode;
+    }
+
+    if ((pnode = AllocStringNode()) != 0) {
+        pnode->RefCount = 0;
+        pnode->Size = length;
+        pnode->pData = pstr;
+        pnode->HashFlags = hashCode | stringFlags | GASString::Flag_ConstData;
+        pnode->pLower = 0;
+        StringSet.add(pnode);
+        return pnode;
+    }
+    return GetEmptyStringNode();
+}
+
+GASStringNode *GASStringManager::CreateStringNode(const char *pstr, UPInt length) {
+    GASStringNode *pnode;
+    UPInt hashCode = GASString::HashFunction(pstr, length);
+    GASStringKey key(pstr, hashCode, length);
+
+    if (StringSet.get_alt(key, &pnode)) return pnode;
+
+    if ((pnode = AllocStringNode()) != 0) {
+        pnode->pData = AllocTextBuffer(pstr, length);
+        if (pnode->pData) {
+            pnode->RefCount = 0;
+            pnode->Size = length;
+            pnode->HashFlags = hashCode;
+            pnode->pLower = 0;
+            StringSet.add(pnode);
+            return pnode;
+        }
+        FreeStringNode(pnode);
+    }
+    return GetEmptyStringNode();
+}
+
 GASStringNode *GASStringManager::CreateStringNode(const char *pstr) {
-    if (pstr) {
-        unsigned long t1 = strlen(pstr);
-        GASStringNode *t2 = this->CreateStringNode(pstr, t1);
-        return t2;
-    }
-    return &this->EmptyStringNode;
+    if (pstr) return CreateStringNode(pstr, gfc_strlen(pstr));
+    return GetEmptyStringNode();
 }
 
-// 0x8048F5A0, size 0x94, line 507
 GASStringNode *GASStringManager::CreateStringNode(const wchar_t *pwstr) {
     GFxString strBuff;
-    strBuff.operator=(pwstr);
-    pwstr = (const wchar_t *)this->CreateStringNode(strBuff.pData->Data, strBuff.pData->Size & 0x7fffffff);
-    return (GASStringNode *)pwstr;
+    strBuff = pwstr;
+    return CreateStringNode(strBuff.ToCStr(), strBuff.GetSize());
 }
 
-// 0x8048F640, size 0x2B0, TODO: CreateStringNode__16GASStringManagerFPCcUlPCcUl
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+GASStringNode *GASStringManager::CreateStringNode(const char *pstr1, UPInt l1, const char *pstr2, UPInt l2) {
+    GASStringNode *pnode;
+    UPInt length = l1 + l2;
+    char *pbuffer = AllocTextBuffer(length);
 
-// 0x8048E250, size 0xC
-#pragma dont_inline on
-void emit_1(const GASStringNodeHashFunc<GASStringNode *> *p, GASStringNode *const &a0) { p->GASStringNodeHashFunc<GASStringNode *>::operator()(a0); }
-#pragma dont_inline reset
-void flush_1() {}
+    if (pbuffer) {
+        if (l1) memcpy(pbuffer, pstr1, l1);
+        if (l2) memcpy(pbuffer + l1, pstr2, l2);
+        pbuffer[length] = 0;
 
-// 0x8048E260, size 0x118
-#pragma dont_inline on
-void emit_2(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, GASStringNode *const &a0) { p->remove_alt<GASStringNode *>(a0); }
-#pragma dont_inline reset
-void flush_2() {}
+        UPInt hashCode = GASString::HashFunction(pbuffer, length);
+        GASStringKey key(pbuffer, hashCode, length);
+        if (StringSet.get_alt(key, &pnode)) {
+            FreeTextBuffer(pbuffer, length);
+            return pnode;
+        }
 
-// 0x8048E440, size 0x564
-#pragma dont_inline on
-void emit_3(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, GASStringNode *const &a0, unsigned long a1) { p->add<GASStringNode *>(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8048E9B0, size 0x84
-#pragma dont_inline on
-void emit_4(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p) { p->std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > >::clear(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8048EA70, size 0xC
-#pragma dont_inline on
-void emit_5(std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > *p) { p->std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> >::clear(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8048EA80, size 0x14
-#pragma dont_inline on
-void emit_6(const std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > *p) { p->std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> >::is_empty(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8048EAA0, size 0x14
-#pragma dont_inline on
-void emit_7(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, unsigned long a0) { p->std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > >::E(a0); }
-#pragma dont_inline reset
-void flush_7() {}
+        if ((pnode = AllocStringNode()) != 0) {
+            pnode->RefCount = 0;
+            pnode->Size = length;
+            pnode->pData = pbuffer;
+            pnode->HashFlags = hashCode;
+            pnode->pLower = 0;
+            StringSet.add(pnode);
+            return pnode;
+        }
+        FreeTextBuffer(pbuffer, length);
+    }
+    return GetEmptyStringNode();
+}

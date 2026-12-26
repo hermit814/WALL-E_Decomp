@@ -2630,34 +2630,52 @@ void zCamFollow::update_rest(float dt, const zCamTarget **a1, int a2, const xVec
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800A09C0, size 0xA8, line 1794. Compiles, but does not match the original code.
+// 0x800A09C0, size 0xA8, line 1794
+static inline float post_process_inl1() {
+    return -1.7f;
+}
+static inline void post_process_inl2(float p497, float p498, float p499, Graphics::Viewport::MoBlurSettings &p500) {
+    p500.enabled = 1;
+    p500.blurAmt = p497;
+    p500.zoomAmt = p499;
+    p500.blurCenter.Assign(0.0f, 0.0f);
+    p500.blurMaskScale = p498;
+}
+static inline void post_process_inl3(float &p1027, float &p1028, float &p1029, float p1030) {
+    float p240;
+    p240 = 0.0f;
+    p1027 = p1030 * p240 + 0.5f;
+    p1029 = p1030 * p240 + p1029;
+    p1028 = 4.0f + p1030 * post_process_inl1();
+}
+static inline float post_process_inl4(const zCamRestConfig &p1980) {
+    return p1980.dOffset;
+}
 void zCamFollow::post_process(const zCamBasis &a0, const xVec3 &a1, const zCamRestConfig &a2) {
     Graphics::Viewport::MoBlurSettings settings;
     float blur_scale;
+    float p1556 = post_process_inl4(a2);
+    float p1133 = p1556;
     float blur_factor;
+    const float p813 = p1556;
+    float p66 = p813;
     float blur_zoom;
-    if (a2.dOffset >= 0.0f) {
-        blur_zoom = 1.0f;
-        if (a2.dOffset >= blur_zoom) {
+    if (p813 >= 0.0f) {
+        float p1557 = 1.0f;
+        if (p813 >= (blur_zoom = p1557)) {
             blur_factor = 0.5f;
             blur_scale = 2.3f;
         } else {
-            blur_factor = a2.dOffset * 0.0f + 0.5f;
-            blur_zoom = a2.dOffset * 0.0f + blur_zoom;
-            blur_scale = a2.dOffset * -1.7f + 4.0f;
+            post_process_inl3(blur_factor, blur_scale, blur_zoom, p66);
         }
-        settings.enabled = true;
-        settings.blurAmt = blur_factor;
-        settings.zoomAmt = blur_zoom;
-        settings.blurCenter.Assign(0.0f, 0.0f);
-        settings.blurMaskScale = blur_scale;
+        post_process_inl2(blur_factor, blur_scale, blur_zoom, settings);
     } else {
         settings.enabled = false;
     }
-    zViewportGet3DViewport(this->viewportIndex)->AmendMoBlurSettings(settings);
+    const zCamFollow *p2276 = (const zCamFollow *)this;
+    Graphics::Viewport *p496 = zViewportGet3DViewport(p2276->viewportIndex);
+    p496->AmendMoBlurSettings(settings);
 }
-#endif
 
 // 0x800A0A70, size 0x18, line 1831
 float zCamFollow::getCurrentDefaultHeight() {

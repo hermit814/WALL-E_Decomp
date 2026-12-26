@@ -8,10 +8,10 @@
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
-extern "C" void collapseTree__11hkUnionFindFv(void *a0);
+extern "C" void collapseTree__11hkUnionFindFv(const void *a0);
+typedef struct xE4 { char b[4]; } xE4;
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 #ifdef NON_MATCHING
-typedef struct xE4 { char b[4]; } xE4;
 struct VObj_0_5_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(int); };
 struct VObj_0_6_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(void *); };
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
@@ -88,24 +88,18 @@ extern "C" void addEdge__11hkUnionFindFii(void *a0, int a1, int a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80359DE0, size 0x58, hkUnionFind::collapseTree. Compiles, but does not match the original code.
-extern "C" void collapseTree__11hkUnionFindFv(void *a0) {
-    int t1 = *(int *)((char *)a0 + 0x4);
-    void *t2 = *(void **)*(void **)a0;
-    void *v1 = t2;
-    while (v1 != ((char *)&((xE4 *)t2)[t1])) {
-        int t3 = *(int *)v1;
-        if (t3 >= 0) {
-            int v2 = t3;
-            while (((int *)*(void **)*(void **)a0)[*(int *)v1] >= 0) {
-                *(int *)v1 = v2;
+// 0x80359DE0, size 0x58, hkUnionFind::collapseTree
+extern "C" void collapseTree__11hkUnionFindFv(const void *a0) {
+    void **t1 = (void **)a0;
+    void *v1 = *(void **)*t1;
+    for (xE4 *t2 = (xE4 *)v1 + *(int *)((char *)a0 + 0x4); v1 != (void *)(char *)t2; v1 = (void *)((char *)v1 + 0x4)) {
+        int *t3 = (int *)v1;
+        if (*t3 >= 0) {
+            for (; ((int *)*(void **)*t1)[*t3] >= 0; *t3 = ((int *)*(void **)*t1)[*t3]) {
             }
         }
-        v1 = ((char *)v1 + 0x4);
     }
 }
-#endif
 
 // 0x80359E38, size 0xC4, hkUnionFind::assignGroups
 void hkUnionFind::assignGroups(hkArray<int> &a0) {

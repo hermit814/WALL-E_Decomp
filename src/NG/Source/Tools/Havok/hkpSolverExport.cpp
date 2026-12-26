@@ -11,6 +11,7 @@ void pool_seed_hkpSolverExport_0(volatile float *f, volatile double *d) {
     *f = 0.99f; *f = 1.5f; *d = 4503601774854144.0;
 }
 // Functions and globals defined in other units, or later in this one
+typedef struct xE48 { char b[48]; } xE48;
 extern "C" void exportImpulsesAndRhs__14hkSolverExportFRC13hkpSolverInfoPC17hkpSolverElemTempPC17hkpJacobianSchemaPC22hkpVelocityAccumulator(const hkpSolverInfo *, void *, void *, void *);
 namespace hkMath { template<class T0> float max2(float, float); }
 namespace hkMath { template<class T0> float min2(float, float); }
@@ -18,7 +19,6 @@ extern "C" int s_schemaNumSolverElemTemps__17hkpJacobianSchema[];
 extern "C" int s_schemaSize__17hkpJacobianSchema[];
 #ifdef NON_MATCHING
 typedef struct xE16 { char b[16]; } xE16;
-typedef struct xE48 { char b[48]; } xE48;
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 #endif
 
@@ -166,12 +166,13 @@ extern "C" int getJacobians__33hkpJacobianStiffSpringChainSchemaFP17hkpJacobianS
     return (int)((char *)self + 0x10);
 }
 
-#ifdef NON_MATCHING
-// 0x803AF770, size 0x24, hkpJacobianStiffSpringChainSchema::getAccumulatorOffsetsBase. Compiles, but does not match the original code.
-extern "C" int getAccumulatorOffsetsBase__33hkpJacobianStiffSpringChainSchemaFv(void *a0) {
-    return (int)((char *)&((xE48 *)a0)[*(unsigned short *)a0]) + (*(unsigned short *)a0 * 12) + (*(unsigned short *)a0 << 2) + 20;
+// 0x803AF770, size 0x24, hkpJacobianStiffSpringChainSchema::getAccumulatorOffsetsBase
+static inline unsigned short *getAccumulatorOffsetsBase__33hkpJacobianStiffSpringChainSchemaFv_inl1(void *t1) {
+    return (unsigned short *)t1;
 }
-#endif
+extern "C" int getAccumulatorOffsetsBase__33hkpJacobianStiffSpringChainSchemaFv(void *a0) {
+    return (int)(char *)((xE48 *)a0 + *(unsigned short *)a0) + 20 + *(unsigned short *)a0 * 12 + (*getAccumulatorOffsetsBase__33hkpJacobianStiffSpringChainSchemaFv_inl1(a0) << 2);
+}
 
 // 0x803AF794, size 0xC, hkpVelocityAccumulatorOffset::getAccumulator
 extern "C" int getAccumulator__28hkpVelocityAccumulatorOffsetFPC22hkpVelocityAccumulator(void *a0, void *a1) {

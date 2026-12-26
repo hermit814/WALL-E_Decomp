@@ -439,51 +439,31 @@ void zCamSpline::pre_update(xScene &a0) {
 void zCamSpline::post_update(xScene &a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800A8350, size 0x10C, line 96. Compiles, but does not match the original code.
+// 0x800A8350, size 0x10C, line 96
 void zCamSpline::UpdateFloorMount(float dt) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    float t7;
     float t5;
-    int t1;
-    zCam *t2;
-    float t3;
-    float t4;
-    float t6;
-    float t8;
-    double t9;
-    float t10;
-    float t11;
-    float t12;
-    float t13;
-    t1 = this->viewportIndex;
-    t2 = zViewportGetCamera(t1);
-    t3 = this->mMountY.mVelocity;
-    t4 = this->mMountY.mVelocitySaveMax;
-    t5 = t2->blendedFloorMount.mResult.y - this->mMountY.mCurrent;
-    this->mMountY.mGoal = t2->blendedFloorMount.mResult.y;
-    if (fabsf(t3) > t4) {
-        this->mMountY.mVelocitySaveMax = fabsf(t3);
+    zCam *t2 = zViewportGetCamera(this->viewportIndex);
+    xSpringyF32 *t3 = &this->mMountY;
+    float t4 = t2->blendedFloorMount.mResult.y - t3->mCurrent;
+    t3->mGoal = t2->blendedFloorMount.mResult.y;
+    if (fabsf(t3->mVelocity) > t3->mVelocitySaveMax) {
+        t3->mVelocitySaveMax = fabsf(t3->mVelocity);
     }
-    t6 = this->mMountY.mVelocityMax;
-    if (0.0f != t6 && fabsf(this->mMountY.mVelocity) > t6) {
-        if (this->mMountY.mVelocity < 0.0f) {
-            this->mMountY.mVelocity = -t6;
+    if (t3->mVelocityMax != 0.0f && fabsf(t3->mVelocity) > t3->mVelocityMax) {
+        if (t3->mVelocity < 0.0f) {
+            t3->mVelocity = -t3->mVelocityMax;
         } else {
-            this->mMountY.mVelocity = t6;
+            t3->mVelocity = t3->mVelocityMax;
         }
     }
-    t7 = this->mMountY.mResponse;
-    t8 = -t7 * dt;
-    t9 = exp(t8);
-    t10 = (float)t9;
-    t11 = t7 * t5 + this->mMountY.mVelocity;
-    t12 = t10 * (t11 * dt + t5);
-    t13 = t11 * t10 - t7 * t12;
-    this->mMountY.mCurrent = this->mMountY.mGoal - t12;
-    this->mMountY.mVelocity = t13;
+    t5 = t3->mResponse;
+    float t8 = (float)exp(-t5 * dt);
+    float t9 = t5 * t4 + t3->mVelocity;
+    float t10 = t8 * (t9 * dt + t4);
+    float t6 = t9 * t8 - t5 * t10;
+    t3->mCurrent = t10 = t3->mGoal - t10;
+    t3->mVelocity = t6;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800A8460, size 0x198, line 205. Compiles, but does not match the original code.

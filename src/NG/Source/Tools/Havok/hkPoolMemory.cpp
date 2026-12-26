@@ -31,30 +31,18 @@ struct VObj_0_13_663C { virtual void f0(); virtual void f1(); virtual void f2();
 struct VObj_0_3_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(int, int); };
 extern "C" void *__ct__8hkMemoryFv(hkMemory *);
 extern "C" int __vt__12hkPoolMemory[];
+extern "C" int getAllocatedSize__8hkMemoryFi(hkMemory *, int);
 extern "C" int hkSystemMalloc[];
 extern "C" int printf__9hkOstreamFPCce(void *, const char *, ...);
 #ifdef NON_MATCHING
 typedef struct xE16 { char b[16]; } xE16;
-extern "C" int getAllocatedSize__8hkMemoryFi(hkMemory *, int);
 extern "C" int hkSystemFree[];
 #endif
 
-#ifdef NON_MATCHING
-// 0x8035209C, size 0x4C, hkPoolMemory::getAllocatedSize. Compiles, but does not match the original code.
+// 0x8035209C, size 0x4C, hkPoolMemory::getAllocatedSize
 extern "C" int getAllocatedSize__12hkPoolMemoryFi(void *a0, int a1) {
-    if (a1 <= 8192) {
-        char v1;
-        if (a1 <= 512) {
-            v1 = *(char *)((char *)a0 + a1 + 0xab8);
-        } else {
-            v1 = *(int *)((char *)&((xE4 *)a0)[(a1 - 1) >> 10] + 0xcbc);
-        }
-        return *(int *)((char *)&((xE4 *)a0)[v1] + 0xa74);
-    } else {
-        return getAllocatedSize__8hkMemoryFi((hkMemory *)a0, a1);
-    }
+    return a1 <= 8192 ? *(int *)((char *)((xE4 *)a0 + (a1 <= 512 ? *(char *)((char *)a0 + a1 + 0xab8) : *(int *)((char *)((xE4 *)a0 + (a1 - 1 >> 10)) + 0xcbc))) + 0xa74) : getAllocatedSize__8hkMemoryFi((hkMemory *)a0, a1);
 }
-#endif
 
 // 0x803520E8, size 0x334, hkPoolMemory::constructor
 hkPoolMemory::hkPoolMemory() : m_a20(0), m_a24(0), m_a28(0) {
@@ -246,30 +234,24 @@ extern "C" void printStatistics__12hkPoolMemoryFP9hkOstream(void *a0, void *a1) 
 // 0x8035295C, size 0x510, TODO: allocateChunk__12hkPoolMemoryFi15HK_MEMORY_CLASS
 // 0x80352E6C, size 0x498, TODO: allocateChunkBatch__12hkPoolMemoryFPPvii
 // 0x80353304, size 0x94, TODO: deallocateChunk__12hkPoolMemoryFPvi15HK_MEMORY_CLASS
-#ifdef NON_MATCHING
-// 0x80353398, size 0x88, hkPoolMemory::deallocateChunkBatch. Compiles, but does not match the original code.
-extern "C" void deallocateChunkBatch__12hkPoolMemoryFPPvii(void *a0, void **a1, int a2, int a3) {
-    char v1;
-    if (a3 <= 512) {
-        v1 = *(char *)((char *)a0 + a3 + 0xab8);
-    } else {
-        v1 = *(int *)((char *)&((xE4 *)a0)[(a3 - 1) >> 10] + 0xcbc);
-    }
+// 0x80353398, size 0x88, hkPoolMemory::deallocateChunkBatch
+extern "C" void deallocateChunkBatch__12hkPoolMemoryFPPvii(void *a0, void **a1, int a2, short a3) {
+    xE4 *t3 = (xE4 *)a0;
+    int v1 = a3 <= 512 ? *(char *)((char *)a0 + a3 + 0xab8) : *(int *)((char *)(t3 + (a3 - 1 >> 10)) + 0xcbc);
+    int t1 = *(int *)((char *)(t3 + v1) + 0xa74);
     int v2 = 0;
-    int t1 = *(int *)((char *)&((xE4 *)a0)[v1] + 0xa74);
-    int i;
-    for (i = 0; i < a2; i++) {
-        void *t2 = a1[i];
-        if (t2) {
+    char *t4 = (char *)(t3 + v1);
+    for (v1 = 0; v1 < a2; v1++) {
+        void *t2 = a1[v1];
+        if (a1[v1]) {
+            (*(int *)(t4 + 0xcdc))--;
+            *(int *)t2 = *(int *)(t4 + 0xa30);
+            *(void **)(t4 + 0xa30) = t2;
             v2 += t1;
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0xcdc) = *(int *)((char *)&((xE4 *)a0)[v1] + 0xcdc) - 1;
-            *(int *)t2 = *(int *)((char *)&((xE4 *)a0)[v1] + 0xa30);
-            *(void **)((char *)&((xE4 *)a0)[v1] + 0xa30) = t2;
         }
     }
     *(int *)((char *)a0 + 0xd38) -= v2;
 }
-#endif
 
 // 0x80353420, size 0x70, hkPoolMemory::preAllocateRuntimeBlock
 extern "C" void preAllocateRuntimeBlock__12hkPoolMemoryFi15HK_MEMORY_CLASS(void *a0, int a1, int a2) {

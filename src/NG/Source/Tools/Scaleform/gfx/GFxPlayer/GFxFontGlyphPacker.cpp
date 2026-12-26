@@ -1,243 +1,309 @@
-// GFxFontGlyphPacker.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxFontGlyphPacker.cpp - draws the glyphs of fonts into textures before they are used
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxFontGlyphPacker.h"
+#include "GCompoundShape.h"
+#include "GFxFontResource.h"
+#include "GFxShape.h"
+#include "GImage.h"
+#include "GRasterizer.h"
+#include "GRectPacker.h"
+#include "GStd.h"
 
+class GFxFontGlyphPacker {
+    // Glyphs with the same shape are drawn once
+    struct GlyphGeometryKey {
+        const GFxFontResource *pFont;
+        const GFxShapeCharacterDef *pShape;
+        UPInt Hash;
 
-// Functions and globals defined in other units, or later in this one
+        GlyphGeometryKey() : pFont(0), pShape(0), Hash(0) {}
+        GlyphGeometryKey(const GFxFontResource *pfont, const GFxShapeCharacterDef *pshape, UPInt hash) : pFont(pfont), pShape(pshape), Hash(hash) {}
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+        UPInt operator()(const GlyphGeometryKey &key) const { return ((UPInt)key.pFont) ^ ((((UPInt)key.pFont) >> 6) ^ key.Hash); }
+        bool operator==(const GlyphGeometryKey &key) const { return pFont == key.pFont && pShape->IsEqualGeometry(*key.pShape); }
+    };
 
-// 0x804BE720, size 0xAC, TODO: __dt__Q23std599ghash_set<Q23std96ghash_node<Q218GFxFontGlyphPacker16GlyphGeometryKey,Ui,Q218GFxFontGlyphPacker16GlyphGeometryKey>,Q33std96ghash_nod...
-// 0x804BE7D0, size 0x49C, line 48
-GFxFontGlyphPacker::~GFxFontGlyphPacker() {
+    struct GlyphInfo {
+        GFxFontResource *pFont;
+        UInt GlyphIndex;
+        UInt GlyphReuse;
+        UInt TextureIdx;
+        GRect<SInt> PixBounds;
+        GPoint<SInt> PixOrigin;
+
+        GlyphInfo() {}
+    };
+
+    GFxFontPackParams *pFontPackParams;
+    GFxFontPackParams::TextureConfig PackTextureConfig;
+    GFxResourceId *pTextureIdGen;
+    GPtr<GFxImageCreator> pImageCreator;
+    GPtr<GFxRenderConfig> pRenderConfig;
+    GPtr<GFxLog> pLog;
+    GRectPacker Packer;
+    GRasterizer Rasterizer;
+    GCompoundShape CompoundShape;
+    std::ghash<GlyphGeometryKey, UInt, GlyphGeometryKey> GlyphGeometryHash;
+
+public:
+    GFxFontGlyphPacker(GFxFontPackParams *pparams, GFxImageCreator *pimageCreator, GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen);
+    ~GFxFontGlyphPacker();
+
+    void GenerateFontBitmaps(const std::garray<GFxFontResource *> &fonts);
+
+private:
+    void generateGlyphInfo(std::garray<GlyphInfo> *glyphs, GFxFontResource *f);
+    UInt packGlyphRects(std::garray<GlyphInfo> *glyphs, UInt start, UInt end, UInt texIdx);
+    UInt packGlyphRects(std::garray<GlyphInfo> *glyphs);
+    void rasterizeGlyph(GImage *texImage, GlyphInfo *gi);
+    void generateTextures(std::garray<GlyphInfo> *glyphs, UInt numTextures);
+};
+
+GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *pparams, GFxImageCreator *pimageCreator, GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen)
+    : pFontPackParams(pparams), pTextureIdGen(ptextureIdGen), pImageCreator(pimageCreator), pRenderConfig(prenderConfig), pLog(plog) {
+    if (pFontPackParams) pFontPackParams->GetTextureConfig(&PackTextureConfig);
+    Packer.SetWidth(PackTextureConfig.TextureWidth);
+    Packer.SetHeight(PackTextureConfig.TextureHeight);
 }
 
-// 0x804BEC70, size 0x724, TODO: generateGlyphInfo__18GFxFontGlyphPackerFPQ23std40garray<Q218GFxFontGlyphPacker9GlyphInfo>P15GFxFontResource
-// 0x804C0D90, size 0x8, line 86
-unsigned int GFxFont::GetGlyphShapeCount() const {
-    return 0;
-}
+GFxFontGlyphPacker::~GFxFontGlyphPacker() {}
 
-// 0x804C0DA0, size 0x320, TODO: packGlyphRects__18GFxFontGlyphPackerFPQ23std40garray<Q218GFxFontGlyphPacker9GlyphInfo>UiUiUi
-#ifdef NON_MATCHING
-// 0x804C10C0, size 0x140, line 189. Compiles, but does not match the original code.
-void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GFxFontGlyphPacker::GlyphInfo *gi) {
-    GFxFont *t1 = gi->pFont->pFont.pObject;
-    unsigned int t2 = gi->GlyphIndex;
-    GFxShapeCharacterDef *t3 = t1->GetGlyphShape(t2);
-    if (t3) {
-        t3->MakeCompoundShape(&this->CompoundShape, 0.5f * (GFxFontPackParams::GlyphBoundBox / (float)this->PackTextureConfig.NominalSize));
-        this->Rasterizer.Reset();
-        this->Rasterizer.AddShape(this->CompoundShape, (float)this->PackTextureConfig.NominalSize / GFxFontPackParams::GlyphBoundBox, -1);
-        if (this->Rasterizer.SortCells()) {
-            unsigned int h = this->Rasterizer.MaxY - this->Rasterizer.MinY + 1;
-            int t4 = gi->PixBounds.Top + this->PackTextureConfig.PadPixels;
-            int x = gi->PixBounds.Left + this->PackTextureConfig.PadPixels;
-            unsigned int i = 0;
-            int v1;
-            for (v1 = t4; i < h; v1++, i++) {
-                this->Rasterizer.SweepScanline(i, &(&texImage->pData[x])[texImage->Pitch * v1], 1);
+// Size of the glyphs of one font in pixels
+void GFxFontGlyphPacker::generateGlyphInfo(std::garray<GlyphInfo> *glyphs, GFxFontResource *f) {
+    if (f->GetGlyphShapeCount() == 0) return;
+
+    GPtr<GFxTextureGlyphData> pgd = *new GFxTextureGlyphData(f->GetGlyphShapeCount());
+    pgd->SetTextureConfig(PackTextureConfig);
+    f->SetTextureGlyphData(pgd);
+
+    Float glyphToPix = Float(PackTextureConfig.NominalSize) / GFxFontPackParams::GlyphBoundBox;
+    UInt i;
+    UInt n = f->GetGlyphShapeCount();
+
+    for (i = 0; i < n; ++i) {
+        GFxTextureGlyph &tg = pgd->GetTextureGlyph(i);
+        if (!tg.HasImageResource()) {
+            GFxShapeCharacterDef *sh = f->GetGlyphShape(i);
+            if (sh) {
+                GRectF glyphBounds;
+                sh->ComputeBound(&glyphBounds);
+
+                if (glyphBounds.Width() > 0 && glyphBounds.Height() > 0) {
+                    GlyphInfo gi;
+                    gi.PixBounds.Left = int(floorf(glyphBounds.Left * glyphToPix)) - PackTextureConfig.PadPixels;
+                    gi.PixBounds.Top = int(floorf(glyphBounds.Top * glyphToPix)) - PackTextureConfig.PadPixels;
+                    gi.PixBounds.Right = int(ceilf(glyphBounds.Right * glyphToPix)) + PackTextureConfig.PadPixels;
+                    gi.PixBounds.Bottom = int(ceilf(glyphBounds.Bottom * glyphToPix)) + PackTextureConfig.PadPixels;
+                    if (gi.PixBounds.Width() > 0 && gi.PixBounds.Height() > 0) {
+                        gi.pFont = f;
+                        gi.GlyphIndex = i;
+                        gi.GlyphReuse = ~0u;
+                        gi.TextureIdx = ~0u;
+                        gi.PixOrigin.x = 0;
+                        gi.PixOrigin.y = 0;
+                        GlyphGeometryKey key(f, sh, sh->ComputeGeometryHash());
+
+                        const UInt *pglyphIdx = GlyphGeometryHash.get(key);
+                        if (pglyphIdx) {
+                            gi.GlyphReuse = *pglyphIdx;
+                        } else {
+                            UInt glyphIdx = (UInt)glyphs->size();
+                            GlyphGeometryHash.add(key, glyphIdx);
+                        }
+
+                        glyphs->push_back(gi);
+                    }
+                }
             }
         }
     }
 }
-#endif
 
-// 0x804C1200, size 0x568, TODO: generateTextures__18GFxFontGlyphPackerFPQ23std40garray<Q218GFxFontGlyphPacker9GlyphInfo>Ui
-// 0x804C1770, size 0x334, TODO: GenerateFontBitmaps__18GFxFontGlyphPackerFRCQ23std26garray<P15GFxFontResource>
-// 0x804C1AB0, size 0x1B8, TODO: GFx_GenerateFontBitmaps__FP17GFxFontPackParamsRCQ23std26garray<P15GFxFontResource>P15GFxImageCreatorP15GFxRenderConfigP6GFxLogP13GFxResourceId
-#ifdef NON_MATCHING
-// 0x804C1C70, size 0x44, line 458. Compiles, but does not match the original code.
-float GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource *a0) {
-    int v1 = 48;
-    if (this->SType) {
-        v1 = *(int *)((char *)this->SType + 0x10);
+// Places the glyphs on textures; returns the number of the next texture
+UInt GFxFontGlyphPacker::packGlyphRects(std::garray<GlyphInfo> *glyphs, UInt start, UInt end, UInt texIdx) {
+    UInt i, j, w, h;
+
+    Packer.RemoveAll();
+
+    for (i = start; i < end; ++i) {
+        GlyphInfo &gi = (*glyphs)[i];
+        if (gi.GlyphReuse == ~0u) {
+            w = gi.PixBounds.Right - gi.PixBounds.Left;
+            h = gi.PixBounds.Bottom - gi.PixBounds.Top;
+            Packer.AddRect(w, h, i);
+        }
     }
-    return 0.6666667f * (float)v1;
+
+    Packer.Pack();
+
+    for (i = 0; i < Packer.GetNumPacks(); ++i) {
+        const GRectPacker::PackType &pack = Packer.GetPack(i);
+
+        for (j = 0; j < pack.NumRects; ++j) {
+            const GRectPacker::RectType &rect = Packer.GetRect(pack, j);
+            GlyphInfo &gi = (*glyphs)[rect.Id];
+            w = gi.PixBounds.Right - gi.PixBounds.Left;
+            h = gi.PixBounds.Bottom - gi.PixBounds.Top;
+            gi.PixOrigin.x = rect.x - gi.PixBounds.Left;
+            gi.PixOrigin.y = rect.y - gi.PixBounds.Top;
+            gi.PixBounds.Left = rect.x;
+            gi.PixBounds.Top = rect.y;
+            gi.PixBounds.Right = rect.x + w;
+            gi.PixBounds.Bottom = rect.y + h;
+            gi.TextureIdx = texIdx + i;
+        }
+    }
+    return texIdx + Packer.GetNumPacks();
 }
-#endif
 
-// 0x804C1CC0, size 0x108, TODO: __dt__19GFxTextureGlyphDataFv
-// 0x804C1E70, size 0x68, line 119
-GFxResourceKey GFxImageResource::GetKey() {
-    return GFxResourceKey(this->Key);
+UInt GFxFontGlyphPacker::packGlyphRects(std::garray<GlyphInfo> *glyphs) {
+    UInt texIdx = 0;
+
+    if (pFontPackParams->GetUseSeparateTextures()) {
+        // Every font has textures of its own
+        UInt start = 0;
+        UInt i;
+        for (i = 1; i < glyphs->size(); ++i) {
+            if ((*glyphs)[i - 1].pFont != (*glyphs)[i].pFont) {
+                texIdx = packGlyphRects(glyphs, start, i, texIdx);
+                start = i;
+            }
+        }
+        return packGlyphRects(glyphs, start, (UInt)glyphs->size(), texIdx);
+    }
+    return packGlyphRects(glyphs, 0, (UInt)glyphs->size(), 0);
 }
 
-// 0x804C1EE0, size 0xC, line 120
-unsigned int GFxImageResource::GetResourceTypeCode() const {
-    return *(int *)((char *)this + 0x18) | 256;
+void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi) {
+    GFxShapeCharacterDef *shape = gi->pFont->GetGlyphShape(gi->GlyphIndex);
+    if (shape) {
+        shape->MakeCompoundShape(&CompoundShape, 0.5f * (GFxFontPackParams::GlyphBoundBox / Float(PackTextureConfig.NominalSize)));
+
+        Rasterizer.Reset();
+        Rasterizer.AddShape(CompoundShape, Float(PackTextureConfig.NominalSize) / GFxFontPackParams::GlyphBoundBox);
+
+        if (Rasterizer.SortCells()) {
+            UInt h = Rasterizer.GetMaxY() - Rasterizer.GetMinY() + 1;
+            int x = gi->PixBounds.Left + PackTextureConfig.PadPixels;
+            int y = gi->PixBounds.Top + PackTextureConfig.PadPixels;
+
+            for (UInt i = 0; i < h; ++i) Rasterizer.SweepScanline(i, texImage->GetScanline(y + i) + x, 1);
+        }
+    }
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+void GFxFontGlyphPacker::generateTextures(std::garray<GlyphInfo> *glyphs, UInt numTextures) {
+    UInt i, j;
 
-// 0x804BF3A0, size 0x70
-#pragma dont_inline on
-void emit_1(GFxResourcePtr<GFxImageResource> *p) { p->GFxResourcePtr<GFxImageResource>::~GFxResourcePtr(); }
-#pragma dont_inline reset
-void flush_1() {}
+    for (i = 0; i < numTextures; ++i) {
+        // A texture can be smaller than the others when it isn't full
+        UInt maxWidth = 0;
+        UInt maxHeight = 0;
+        for (j = 0; j < glyphs->size(); ++j) {
+            const GlyphInfo &gi = (*glyphs)[j];
+            if (gi.TextureIdx == i) {
+                if (gi.PixBounds.Right > (SInt)maxWidth) maxWidth = gi.PixBounds.Right;
+                if (gi.PixBounds.Bottom > (SInt)maxHeight) maxHeight = gi.PixBounds.Bottom;
+            }
+        }
 
-// 0x804BF410, size 0x6C
-#pragma dont_inline on
-void emit_2(GFxResourceHandle *p) { p->GFxResourceHandle::~GFxResourceHandle(); }
-#pragma dont_inline reset
-void flush_2() {}
+        UInt texWidth = PackTextureConfig.TextureWidth;
+        UInt texHeight = PackTextureConfig.TextureHeight;
+        if (maxWidth <= texWidth / 2) {
+            texWidth = 1;
+            while (texWidth < maxWidth) texWidth <<= 1;
+        }
+        if (maxHeight <= texHeight / 2) {
+            texHeight = 1;
+            while (texHeight < maxHeight) texHeight <<= 1;
+        }
 
-// 0x804BF480, size 0xD8
-#pragma dont_inline on
-void emit_3(std::ghash_set<std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >, std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >::node_hashf, std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >::node_althashf, std::ghashset_entry<std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >, std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >, std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >::node_hashf, std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >::node_althashf, std::ghashset_entry<std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >, std::ghash_node<GFxResourceId, GFxResourcePtr<GFxImageResource>, std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_3() {}
+        GImage *pimage = new GImage(GImage::Image_A_8, texWidth, texHeight);
+        memset(pimage->pData, 0, texWidth * texHeight);
 
-// 0x804BF560, size 0xE4
-#pragma dont_inline on
-void emit_4(std::garray_base<GFxTextureGlyph, std::garray<GFxTextureGlyph> > *p) { p->std::garray_base<GFxTextureGlyph, std::garray<GFxTextureGlyph> >::~garray_base(); }
-#pragma dont_inline reset
-void flush_4() {}
+        for (j = 0; j < glyphs->size(); ++j) {
+            GlyphInfo &gi = (*glyphs)[j];
+            if (gi.TextureIdx == i) rasterizeGlyph(pimage, &gi);
+        }
 
-// 0x804BF650, size 0x1B4
-#pragma dont_inline on
-void emit_5(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref &a0) { p->add<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref>(a0); }
-#pragma dont_inline reset
-void flush_5() {}
+        Float pixToU = 1.0f / Float(pimage->Width);
+        Float pixToV = 1.0f / Float(pimage->Height);
 
-// 0x804BF810, size 0x4
-#pragma dont_inline on
-void emit_6(std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_6() {}
+        GFxResourceId textureId = pTextureIdGen->GenerateNextId();
+        GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_FontTexture, pRenderConfig);
+        GPtr<GImageInfoBase> pimageInfo = *pImageCreator->CreateImage(icreateInfo);
+        GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo, GFxResource::Use_FontTexture);
+        pimage->Release();
 
-// 0x804BF820, size 0x2C
-#pragma dont_inline on
-void emit_7(std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref &a0) { p->std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::operator=(a0); }
-#pragma dont_inline reset
-void flush_7() {}
+        for (j = 0; j < glyphs->size(); ++j) {
+            GlyphInfo gi = (*glyphs)[j];
 
-// 0x804BF850, size 0x2C
-#pragma dont_inline on
-void emit_8(std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_8() {}
+            if (gi.GlyphReuse != ~0u) {
+                const GlyphInfo &gi2 = (*glyphs)[gi.GlyphReuse];
+                gi.TextureIdx = gi2.TextureIdx;
+                gi.PixBounds = gi2.PixBounds;
+                gi.PixOrigin = gi2.PixOrigin;
+            }
 
-// 0x804BF880, size 0x1C
-#pragma dont_inline on
-void emit_9(const std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_9() {}
+            if (gi.TextureIdx == i) {
+                GPtr<GFxTextureGlyph> ptg = *new GFxTextureGlyph();
+                ptg->SetImageResource(pimageRes);
+                ptg->UvBounds.Left = Float(gi.PixBounds.Left) * pixToU;
+                ptg->UvBounds.Top = Float(gi.PixBounds.Top) * pixToV;
+                ptg->UvBounds.Right = Float(gi.PixBounds.Right) * pixToU;
+                ptg->UvBounds.Bottom = Float(gi.PixBounds.Bottom) * pixToV;
+                ptg->UvOrigin.x = Float(gi.PixOrigin.x) * pixToU;
+                ptg->UvOrigin.y = Float(gi.PixOrigin.y) * pixToV;
 
-// 0x804BF8A0, size 0x28
-#pragma dont_inline on
-void emit_10(std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_10() {}
+                GFxTextureGlyphData *pgd = gi.pFont->GetTextureGlyphData();
+                ptg->SetImageResource(pimageRes);
+                pgd->AddTextureGlyph(gi.GlyphIndex, *ptg);
+                pgd->AddTexture(textureId, pimageRes);
+            }
+        }
+    }
+}
 
-// 0x804BF8D0, size 0x2C
-#pragma dont_inline on
-void emit_11(std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref &a0) { ::new (p) std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>(a0); }
-#pragma dont_inline reset
-void flush_11() {}
+void GFxFontGlyphPacker::GenerateFontBitmaps(const std::garray<GFxFontResource *> &fonts) {
+    UInt i;
+    UInt totalNumGlyphs = 0;
 
-// 0x804BF900, size 0x14
-#pragma dont_inline on
-void emit_12(const std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_12() {}
+    // Large fonts (like those with Chinese characters) are left to the dynamic cache
+    for (i = 0; i < fonts.size(); ++i) {
+        if (fonts[i]->GetTextureGlyphData() == 0) {
+            if (pFontPackParams->GetGlyphCountLimit() == 0 || (int)fonts[i]->GetGlyphShapeCount() <= pFontPackParams->GetGlyphCountLimit())
+                totalNumGlyphs += fonts[i]->GetGlyphShapeCount();
+        }
+    }
 
-// 0x804BF920, size 0x14
-#pragma dont_inline on
-void emit_13(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_13() {}
+    std::garray<GlyphInfo> glyphInfo;
+    glyphInfo.reserve(totalNumGlyphs);
+    GlyphGeometryHash.clear();
 
-// 0x804BF940, size 0x7D4
-#pragma dont_inline on
-void emit_14(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_14() {}
+    for (i = 0; i < fonts.size(); ++i) {
+        if (fonts[i]->GetTextureGlyphData() == 0) {
+            if (pFontPackParams->GetGlyphCountLimit() == 0 || (int)fonts[i]->GetGlyphShapeCount() <= pFontPackParams->GetGlyphCountLimit()) generateGlyphInfo(&glyphInfo, fonts[i]);
+        }
+    }
 
-// 0x804C0120, size 0x18
-#pragma dont_inline on
-void emit_15(const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> &a0) { p->std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_15() {}
+    UInt numTextures = packGlyphRects(&glyphInfo);
+    generateTextures(&glyphInfo, numTextures);
+}
 
-// 0x804C0140, size 0x24
-#pragma dont_inline on
-void emit_16(std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> &a0) { ::new (p) std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>(a0); }
-#pragma dont_inline reset
-void flush_16() {}
+void GFx_GenerateFontBitmaps(GFxFontPackParams *pparams, const std::garray<GFxFontResource *> &fonts, GFxImageCreator *pimageCreator, GFxRenderConfig *prenderConfig, GFxLog *plog,
+                             GFxResourceId *ptextureIdGen) {
+    if (pparams && pimageCreator) {
+        GFxFontGlyphPacker packer(pparams, pimageCreator, prenderConfig, plog, ptextureIdGen);
+        packer.GenerateFontBitmaps(fonts);
+    }
+}
 
-// 0x804C0170, size 0x63C
-#pragma dont_inline on
-void emit_17(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_17() {}
+// Glyphs of fonts are in a box of this size
+const Float GFxFontPackParams::GlyphBoundBox = 1536.0f;
 
-// 0x804C07B0, size 0x18
-#pragma dont_inline on
-void emit_18(const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> *p) { p->std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::get_hash(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804C07D0, size 0x1C
-#pragma dont_inline on
-void emit_19(GFxFontGlyphPacker::GlyphGeometryKey *p, const GFxFontGlyphPacker::GlyphGeometryKey &a0) { ::new (p) GFxFontGlyphPacker::GlyphGeometryKey(a0); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x804C07F0, size 0xC
-#pragma dont_inline on
-void emit_20(std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804C0800, size 0x408
-#pragma dont_inline on
-void emit_21(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p, const std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> &a0) { p->add<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey> >(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x804C0C10, size 0xC
-#pragma dont_inline on
-void emit_22(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x804C0C20, size 0x84
-#pragma dont_inline on
-void emit_23(std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>, std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x804C0CB0, size 0x18
-#pragma dont_inline on
-void emit_24(const GFxFontGlyphPacker::GlyphGeometryKey *p, const GFxFontGlyphPacker::GlyphGeometryKey &a0) { p->GFxFontGlyphPacker::GlyphGeometryKey::operator()(a0); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x804C0CD0, size 0x14
-#pragma dont_inline on
-void emit_25(GFxFontGlyphPacker::GlyphGeometryKey *p) { ::new (p) GFxFontGlyphPacker::GlyphGeometryKey(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x804C0CF0, size 0xC
-#pragma dont_inline on
-void emit_26(std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref *p, const GFxFontGlyphPacker::GlyphGeometryKey &a0, const unsigned int &a1) { ::new (p) std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, unsigned int, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x804C0D00, size 0x8C
-#pragma dont_inline on
-void emit_27(GFxTextureGlyph *p) { p->GFxTextureGlyph::~GFxTextureGlyph(); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x804C1DD0, size 0xA0
-#pragma dont_inline on
-void emit_28(GFxImageResource *p) { p->GFxImageResource::~GFxImageResource(); }
-#pragma dont_inline reset
-void flush_28() {}
+// Height of glyphs that are not blurred
+Float GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource *pfont) {
+    TextureConfig packTextureConfig;
+    pfont->GetTextureConfig(&packTextureConfig);
+    return Float(packTextureConfig.NominalSize) * (2.0f / 3.0f);
+}

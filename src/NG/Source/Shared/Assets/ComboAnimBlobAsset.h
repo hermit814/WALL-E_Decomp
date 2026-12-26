@@ -23,28 +23,33 @@ void World::RefQuat3_DecompressStride4(float *out, const short *a1) {
     out[(bit1 ^ bit0) ^ 3] = in3;
 }
 
-#ifdef NON_MATCHING
-// 0x8007C690, size 0x284, line 64. Compiles, but does not match the original code.
+// 0x8007C690, size 0x284, line 64
 void World::RefQuat_Lerp(float *o, const float *a, const float *b, float t, bool a4) {
+    float abdot;
+    float t1;
+    float t3;
+    float bsphmul;
+    float t2;
+    float p2197 = a[1];
+    abdot = a[3] * b[3] + (a[2] * b[2] + (*a * *b + p2197 * b[1]));
+    bsphmul = 1.0f;
     float one_sintheta;
-    float bsph;
-    float asph;
-    float theta = b[2];
-    float abdot = a[3] * b[3] + (a[2] * theta + (*a * *b + a[1] * b[1]));
-    float bsphmul = 1.0f;
     if (abdot < 0.0f) {
         abdot = -abdot;
         bsphmul = -bsphmul;
     }
-    if (a4 || abdot >= 0.9999f) {
-        asph = 1.0f - t;
-        bsph = t * bsphmul;
-        *o = *a * asph + *b * bsph;
-        o[1] = a[1] * asph + b[1] * bsph;
-        o[2] = a[2] * asph + b[2] * bsph;
-        abdot = a[3] * asph + b[3] * bsph;
-        o[3] = abdot;
-        float magsqr = abdot * abdot + ((a[2] * asph + b[2] * bsph) * (a[2] * asph + b[2] * bsph) + ((*a * asph + *b * bsph) * (*a * asph + *b * bsph) + (a[1] * asph + b[1] * bsph) * (a[1] * asph + b[1] * bsph)));
+    float bsph;
+    if (!(!a4 && !(abdot >= 0.9999f))) {
+        float p280;
+        t1 = t * bsphmul;
+        t3 = 1.0f - t;
+        *o = *a * t3 + *b * (bsph = t * bsphmul);
+        p280 = bsph;
+        float p993 = p280;
+        o[1] = a[1] * t3 + b[1] * p993;
+        o[2] = a[2] * t3 + b[2] * p993;
+        o[3] = abdot = a[3] * t3 + b[3] * p993;
+        float magsqr = abdot * abdot + (o[2] * o[2] + ((*a * t3 + *b * p993) * (*a * t3 + *b * p993) + (a[1] * t3 + b[1] * p993) * (a[1] * t3 + b[true] * p993)));
         if (magsqr > 1e-06f) {
             magsqr = xrsqrt(magsqr);
         } else {
@@ -55,19 +60,17 @@ void World::RefQuat_Lerp(float *o, const float *a, const float *b, float t, bool
         o[2] *= magsqr;
         o[3] *= magsqr;
         return;
+    } else {
+        one_sintheta = 1.0f / xsin(t1 = (float)acos(abdot));
+        bsph = one_sintheta * (float)sin(t2 = (1.0f - t) * t1);
+        t2 = (double)(t * t1);
+        t3 = bsphmul * (one_sintheta * sinf(t2));
+        *o = *a * bsph + *b * t3;
+        o[1] = a[1] * bsph + b[1] * t3;
+        o[2] = a[2] * bsph + b[2] * t3;
+        o[3] = a[3] * bsph + b[3] * t3;
     }
-    float t1 = (float)acos(abdot);
-    one_sintheta = 1.0f / xsin(t1);
-    float t2 = (1.0f - t) * t1;
-    float t3 = one_sintheta * xsin(t2);
-    float t4 = t * t1;
-    asph = bsphmul * (one_sintheta * xsin(t4));
-    *o = *a * t3 + *b * asph;
-    o[1] = a[1] * t3 + b[1] * asph;
-    o[2] = a[2] * t3 + b[2] * asph;
-    o[3] = a[3] * t3 + b[3] * asph;
 }
-#endif
 
 // 0x80079640, size 0x2E98, line 440
 // TODO: void World::ComboAnimBlobAssetV2::SegmentHeader::RefEval(unsigned int, float, float *, float *, float *, unsigned short, int, int)

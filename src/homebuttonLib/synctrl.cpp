@@ -1,186 +1,160 @@
-// synctrl.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "hbmsyn.h"
 
+f32 __HBMSYNn128[128] = {
+    0.0f, 0.007813f, 0.015625f, 0.023438f, 0.03125f, 0.039063f, 0.046875f, 0.054688f,
+    0.0625f, 0.070313f, 0.078125f, 0.085938f, 0.09375f, 0.101563f, 0.109375f, 0.117188f,
+    0.125f, 0.132813f, 0.140625f, 0.148438f, 0.15625f, 0.164063f, 0.171875f, 0.179688f,
+    0.1875f, 0.195313f, 0.203125f, 0.210938f, 0.21875f, 0.226563f, 0.234375f, 0.242188f,
+    0.25f, 0.257813f, 0.265625f, 0.273438f, 0.28125f, 0.289063f, 0.296875f, 0.304688f,
+    0.3125f, 0.320313f, 0.328125f, 0.335938f, 0.34375f, 0.351563f, 0.359375f, 0.367188f,
+    0.375f, 0.382813f, 0.390625f, 0.398438f, 0.40625f, 0.414063f, 0.421875f, 0.429688f,
+    0.4375f, 0.445313f, 0.453125f, 0.460938f, 0.46875f, 0.476563f, 0.484375f, 0.492188f,
+    0.5f, 0.507813f, 0.515625f, 0.523438f, 0.53125f, 0.539063f, 0.546875f, 0.554688f,
+    0.5625f, 0.570313f, 0.578125f, 0.585938f, 0.59375f, 0.601563f, 0.609375f, 0.617188f,
+    0.625f, 0.632813f, 0.640625f, 0.648438f, 0.65625f, 0.664063f, 0.671875f, 0.679688f,
+    0.6875f, 0.695313f, 0.703125f, 0.710938f, 0.71875f, 0.726563f, 0.734375f, 0.742188f,
+    0.75f, 0.757813f, 0.765625f, 0.773438f, 0.78125f, 0.789063f, 0.796875f, 0.804688f,
+    0.8125f, 0.820313f, 0.828125f, 0.835938f, 0.84375f, 0.851563f, 0.859375f, 0.867188f,
+    0.875f, 0.882813f, 0.890625f, 0.898438f, 0.90625f, 0.914063f, 0.921875f, 0.929688f,
+    0.9375f, 0.945313f, 0.953125f, 0.960938f, 0.96875f, 0.976563f, 0.984375f, 0.992188f,
+};
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void __HBMSYNMidiIn__FP11HBMSYNSYNTHPUc(void *a0, unsigned char *a1);
-extern "C" void __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc(void *a0, unsigned char a1, unsigned char a2, unsigned char a3);
-typedef struct xE4 { char b[4]; } xE4;
-typedef struct xE512 { char b[512]; } xE512;
-extern "C" void __HBMSYNSetVoiceToRelease(void *);
-extern "C" int __HBMSYNVolumeAttenuation[];
-#ifdef NON_MATCHING
-extern "C" int AXAcquireVoice(int, int, int);
-extern "C" void AXFreeVoice(void *);
-extern "C" int HBMAllocIndex(int);
-extern "C" void HBMFreeIndex(int);
-extern "C" void HBMMIXInitChannel(void *, int, int, int, int);
-extern "C" void HBMMIXReleaseChannel(void *);
-extern "C" void __HBMSYNClearVoiceReferences(void *);
-extern "C" int __HBMSYNGetVoiceFader(void *);
-extern "C" int __HBMSYNGetVoiceInput(void *);
-extern "C" void __HBMSYNSetupPan(void *);
-extern "C" float __HBMSYNSetupPitch(void *);
-extern "C" void __HBMSYNSetupSample(void *);
-extern "C" void __HBMSYNSetupSrc(void *);
-extern "C" void __HBMSYNSetupVolume(void *);
-extern "C" void __HBMSYNSetupVolumeEnvelope(void *);
-extern "C" int __HBMSYNVoice[];
-#endif
+extern "C" {
 
-#ifdef NON_MATCHING
-// 0x806069D4, size 0xDC. Compiles, but does not match the original code.
-extern "C" int __HBMSYNResetAllControllers(void *a0) {
-    int t1 = __HBMSYNVolumeAttenuation[0];
-    int t2 = __HBMSYNVolumeAttenuation[100];
-    int v1 = 0;
-    for (int i3 = 0; i3 < 2; i3++) {
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x28) = *(int *)((char *)a0 + 0x8);
-        unsigned char t4 = (unsigned char)v1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x6c) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xec) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xac) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x2c) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x70) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xed) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xb0) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x30) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x74) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xee) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xb4) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x34) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x78) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xef) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xb8) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x38) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x7c) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xf0) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xbc) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x3c) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x80) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xf1) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xc0) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x40) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x84) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xf2) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xc4) = t1;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x44) = *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0x88) = t2;
-        *(unsigned char *)((char *)a0 + t4 + 0xf3) = 64;
-        *(int *)((char *)a0 + (v1 & 255) * 4 + 0xc8) = t1;
-        v1 += 8;
+// Does not match the original code yet.
+void __HBMSYNResetAllControllers(HBMSYNSYNTH *synth) {
+    s32 volAttn;
+    s32 auxAAttn;
+    u8 channel;
+    auxAAttn = __HBMSYNVolumeAttenuation[0];
+    volAttn = __HBMSYNVolumeAttenuation[100];
+    for (channel = 0; channel < 16; channel++) {
+        synth->inst[channel] = synth->melodic;
+        synth->volAttn[channel] = volAttn;
+        synth->pan[channel] = 64;
+        synth->auxAAttn[channel] = auxAAttn;
     }
-    return (int)a0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80606AB0, size 0x22C, __HBMSYNNoteOn. Compiles, but does not match the original code.
-extern "C" void __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc(void *a0, unsigned char a1, unsigned char a2, unsigned char a3) {
-    if (a3) {
-        int t1 = *(int *)((char *)(((char *)a0 + (a1 & 255) * 512) + 1032) + (a2 & 255) * 4);
-        if (t1) {
-            __HBMSYNSetVoiceToRelease((void *)t1);
-            *(int *)((char *)(((char *)a0 + (a1 & 255) * 512) + 1032) + (a2 & 255) * 4) = 0;
+}  // extern "C"
+
+static inline int __HBMSYNSetupRegion(HBMSYNVOICE *voice) {
+    HBMSYNSYNTH *synth = voice->synth;
+    u16 regionIndex = synth->inst[voice->channel]->keyRegion[voice->keyNum];
+    if (regionIndex == 0xFFFF) {
+        return 0;
+    }
+    voice->region = &synth->region[regionIndex];
+    voice->art = &synth->art[voice->region->articulationIndex];
+    voice->sample = &synth->sample[voice->region->sampleIndex];
+    voice->adpcm = &synth->adpcm[voice->sample->adpcmIndex];
+    return 1;
+}
+
+static inline void __HBMSYNNoteOff(HBMSYNSYNTH *synth, u8 channel, u8 keyNum) {
+    HBMSYNVOICE *voice = synth->voice[channel][keyNum];
+    if (voice) {
+        __HBMSYNSetVoiceToRelease(voice);
+        synth->voice[channel][keyNum] = NULL;
+    }
+}
+
+static void __HBMSYNNoteOn(HBMSYNSYNTH *synth, u8 channel, u8 keyNum, u8 keyVel) {
+    AXVPB *axvpb;
+    int index;
+    HBMSYNVOICE *voice;
+    if (keyVel) {
+        if (synth->voice[channel][keyNum]) {
+            __HBMSYNSetVoiceToRelease(synth->voice[channel][keyNum]);
+            synth->voice[channel][keyNum] = NULL;
         }
-        int t2 = AXAcquireVoice(31, (int)__HBMSYNClearVoiceReferences, (int)a0);
-        if (t2) {
-            int t3 = *(int *)((char *)t2 + 0x18);
-            int t4 = HBMAllocIndex(t3);
-            if (t4 >= 0) {
-                int t5 = __HBMSYNVoice[0] + t4 * 76;
-                *(int *)((char *)t5 + 0x4) = t2;
-                *(void **)((char *)t5 + 0x8) = a0;
-                *(unsigned char *)((char *)t5 + 0xc) = a1;
-                *(unsigned char *)((char *)t5 + 0xd) = a2;
-                *(unsigned char *)((char *)t5 + 0xe) = a3;
-                unsigned short t6 = *(unsigned short *)((char *)*(void **)((char *)a0 + (a1 & 255) * 4 + 0x28) + (a2 & 255) * 2);
-                int v1;
-                if (t6 == 65535) {
-                    v1 = 0;
+        axvpb = AXAcquireVoice(31, __HBMSYNClearVoiceReferences, (u32)synth);
+        if (axvpb) {
+            index = HBMAllocIndex(axvpb->index);
+            if (index >= 0) {
+                voice = &__HBMSYNVoice[index];
+                voice->axvpb = axvpb;
+                voice->synth = synth;
+                voice->channel = channel;
+                voice->keyNum = keyNum;
+                voice->keyVel = keyVel;
+                if (__HBMSYNSetupRegion(voice)) {
+                    synth->voice[channel][keyNum] = voice;
+                    synth->notes++;
+                    __HBMSYNSetupPitch(voice);
+                    __HBMSYNSetupVolume(voice);
+                    __HBMSYNSetupPan(voice);
+                    __HBMSYNSetupVolumeEnvelope(voice);
+                    HBMMIXInitChannel(axvpb, __HBMSYNGetVoiceInput(voice), synth->auxAAttn[channel] >> 16, synth->pan[channel], __HBMSYNGetVoiceFader(voice));
+                    __HBMSYNSetupSample(voice);
+                    __HBMSYNSetupSrc(voice);
+                    axvpb->pb.state = 1;
+                    axvpb->sync |= 4;
                 } else {
-                    v1 = 1;
-                    *(int *)((char *)t5 + 0x10) = *(int *)((char *)a0 + 0xc) + t6 * 24;
-                    *(int *)((char *)t5 + 0x14) = *(int *)((char *)a0 + 0x10) + *(int *)((char *)(*(int *)((char *)a0 + 0xc) + t6 * 24) + 0x10) * 80;
-                    *(int *)((char *)t5 + 0x18) = *(int *)((char *)a0 + 0x14) + (*(int *)((char *)(*(int *)((char *)a0 + 0xc) + t6 * 24) + 0x14) << 4);
-                    *(int *)((char *)t5 + 0x1c) = *(int *)((char *)a0 + 0x18) + *(unsigned short *)((char *)(*(int *)((char *)a0 + 0x14) + (*(int *)((char *)(*(int *)((char *)a0 + 0xc) + t6 * 24) + 0x14) << 4)) + 0xc) * 46;
-                }
-                if (v1) {
-                    *(int *)((char *)(((char *)a0 + (a1 & 255) * 512) + 1032) + (a2 & 255) * 4) = t5;
-                    (*(int *)((char *)a0 + 0x404))++;
-                    __HBMSYNSetupPitch((void *)t5);
-                    __HBMSYNSetupVolume((void *)t5);
-                    __HBMSYNSetupPan((void *)t5);
-                    __HBMSYNSetupVolumeEnvelope((void *)t5);
-                    int t7 = __HBMSYNGetVoiceFader((void *)t5);
-                    HBMMIXInitChannel((void *)t2, __HBMSYNGetVoiceInput((void *)t5), *(int *)((char *)a0 + (a1 & 255) * 4 + 0xac) >> 16, *(unsigned char *)((char *)a0 + a1 + 0xec), t7);
-                    __HBMSYNSetupSample((void *)t5);
-                    __HBMSYNSetupSrc((void *)t5);
-                    *(unsigned short *)((char *)t2 + 0x38) = 1;
-                    *(int *)((char *)t2 + 0x1c) |= 4;
-                } else {
-                    *(int *)((char *)t5 + 0x8) = 0;
-                    HBMMIXReleaseChannel((void *)t2);
-                    HBMFreeIndex(t4);
-                    AXFreeVoice(t2);
+                    voice->synth = NULL;
+                    HBMMIXReleaseChannel(axvpb);
+                    HBMFreeIndex(index);
+                    AXFreeVoice(axvpb);
                 }
             } else {
-                AXFreeVoice(t2);
+                AXFreeVoice(axvpb);
             }
         }
     } else {
-        int t8 = (int)((char *)a0 + (a1 & 255) * 512) + ((a2 & 255) << 2);
-        int t9 = *(int *)((char *)t8 + 0x408);
-        if (t9) {
-            __HBMSYNSetVoiceToRelease((void *)t9);
-            *(int *)((char *)t8 + 0x408) = 0;
-        }
+        __HBMSYNNoteOff(synth, channel, keyNum);
     }
 }
-#endif
 
-// 0x80606CDC, size 0x128, __HBMSYNMidiIn
-extern "C" void __HBMSYNMidiIn__FP11HBMSYNSYNTHPUc(void *a0, unsigned char *a1) {
-    unsigned char t1 = a1[1];
-    int t2 = *a1 & 15;
-    switch (*a1 >> 4) {
+static inline void __HBMSYNController(HBMSYNSYNTH *synth, u8 channel, u8 function, u8 value) {
+    switch (function) {
+    case 7:
+        synth->volAttn[channel] = __HBMSYNVolumeAttenuation[value];
+        break;
+    case 10:
+        synth->pan[channel] = value;
+        break;
+    case 91:
+        synth->auxAAttn[channel] = __HBMSYNVolumeAttenuation[value];
+        break;
+    }
+}
+
+static void __HBMSYNMidiIn(HBMSYNSYNTH *synth, u8 *input) {
+    u8 status = input[0];
+    u8 channel = status & 0xF;
+    u8 data = input[1];
+    ASSERT(synth);
+    ASSERT(input);
+    ASSERT(channel < 16);
+    switch (status >> 4) {
     case 8:
-        xE512 *t3 = (xE512 *)a0;
-        if (*(int *)((char *)((int)(char *)(t3 + (t2 & 255)) + (t1 & 255) * 4) - -1032)) {
-            __HBMSYNSetVoiceToRelease((void *)*(int *)((char *)((int)(char *)(t3 + (t2 & 255)) + (t1 & 255) * 4) + 0x408));
-            *(int *)((char *)((int)(char *)(t3 + (t2 & 255)) + (t1 & 255) * 4) + 0x408) = 0;
-        }
+        __HBMSYNNoteOff(synth, channel, data);
         break;
     case 9:
-        __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc(a0, t2, t1, a1[2]);
+        __HBMSYNNoteOn(synth, channel, data, input[2]);
+        break;
+    case 10:
         break;
     case 11:
-        unsigned char t4 = a1[2];
-        switch (t1) {
-        case 7:
-            *(int *)((char *)((xE4 *)a0 + (t2 & 255)) + 0x6c) = __HBMSYNVolumeAttenuation[t4 & 255];
-            break;
-        case 10:
-            *(unsigned char *)((char *)a0 + t2 + 0xec) = t4;
-            break;
-        case 91:
-            *(int *)((char *)((xE4 *)a0 + (t2 & 255)) + 0xac) = __HBMSYNVolumeAttenuation[t4 & 255];
-            break;
-        }
+        __HBMSYNController(synth, channel, data, input[2]);
         break;
     case 12:
-        *(int *)((char *)((xE4 *)a0 + (t2 & 255)) + 0x28) = *(int *)((char *)a0 + 0x8) + ((t1 & 255) << 8);
+        synth->inst[channel] = &synth->melodic[data];
         break;
     }
 }
 
-// 0x80606E04, size 0x68
-extern "C" void __HBMSYNRunInputBufferEvents(int a0) {
-    int v1 = a0 + 252;
-    while (*(int *)((char *)a0 + 0x400)) {
-        __HBMSYNMidiIn__FP11HBMSYNSYNTHPUc((void *)a0, (unsigned char *)v1);
-        *(int *)((char *)a0 + 0x400) = *(int *)((char *)a0 + 0x400) - 1;
-        v1 += 3;
+extern "C" {
+
+void __HBMSYNRunInputBufferEvents(HBMSYNSYNTH *synth) {
+    u8 *input = &synth->inputBuffer[0][0];
+    while (synth->inputCounter) {
+        __HBMSYNMidiIn(synth, input);
+        input += 3;
+        synth->inputCounter--;
     }
-    *(int *)((char *)a0 + 0x3fc) = a0 + 252;
+    synth->input = &synth->inputBuffer[0][0];
 }
+
+}  // extern "C"

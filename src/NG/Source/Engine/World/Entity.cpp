@@ -58,14 +58,14 @@ void EntityPoolFreeCB(Memory::AbstractAllocator *a0, void *mem, unsigned long a2
 }
 }
 
-#ifdef NON_MATCHING
-// 0x802BC87C, size 0x3C, line 80. Compiles, but does not match the original code.
+// 0x802BC87C, size 0x3C, line 80
 unsigned int World::EntityHandleBase::GetEntityTypeID() const {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     if (*(int *)((char *)this + 0x8) > 0) {
         return *(int *)*(int *)((char *)this + 0x4);
     } else {
-        return *(int *)((char *)*(int *)&World::WorldPrivate::schemas.pool[*(int *)*(int *)((char *)this + 0x4)] + 0x4);
+        int t1 = *(int *)*(int *)((char *)this + 0x4);
+        return *(int *)((char *)*(int *)(World::WorldPrivate::schemas.pool + t1) + 0x4);
     }
 }
-#endif

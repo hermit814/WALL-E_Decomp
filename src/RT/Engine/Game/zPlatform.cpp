@@ -897,30 +897,35 @@ void zPlatform_Move(xEnt *a0, xScene *a1, float a2, xEntFrame *a3) {
     xEntDriveUpdate((xEntDrive *)((char *)a0 + 0x18c), a1, a2);
 }
 
-#ifdef NON_MATCHING
-// 0x8016A9C0, size 0xD8, line 1526. Compiles, but does not match the original code.
+// 0x8016A9C0, size 0xD8, line 1526
+static inline float zPlatform_Shake_inl1(float t3) {
+    return -t3;
+}
+static inline float zPlatform_Shake_inl2() {
+    float t4 = 1.0f;
+    return t4;
+}
 void zPlatform_Shake(zPlatform *a0, float a1, float a2, float a3) {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
     xFFXShakeState *t1 = xFFXShakeAlloc();
     if (t1) {
         xFFX *t2 = xFFXAlloc();
-        if (!t2) {
+        if (t2 == 0) {
             xFFXShakeFree(t1);
         } else {
-            t1->disp.x = 0.0f;
-            t1->disp.y = -a2;
-            t1->disp.z = 0.0f;
-            t1->dur = 1.0f;
-            t1->alpha = -7.0f / 1.0f;
+            float t4 = zPlatform_Shake_inl2();
+            float t5 = 0.0f;
+            t1->disp.assign(0.0f, zPlatform_Shake_inl1(a2), t5);
+            t1->dur = t4;
+            t1->alpha = (0 - 7.0f) / t4;
             t1->freq = a3;
-            t1->tmr = 0.0f;
+            t1->tmr = t5;
             t2->doEffect = xFFXShakeUpdateEnt;
             t2->fdata = t1;
             xFFXAddEffect(a0, t2);
         }
     }
 }
-#endif
 
 // 0x8016AAA0, size 0x1B4, line 1610
 static inline void Fix__(xMat4x3 *m) {

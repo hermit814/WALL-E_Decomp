@@ -1,48 +1,69 @@
-// fmod_dsp_soundcard.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_dsp_soundcard.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int alloc__Q24FMOD4DSPIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(void *, void *);
-extern "C" int calloc__Q24FMOD7MemPoolFiPCciUi(FMOD::MemPool *, int, const char *, int, unsigned int);
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" void release__Q24FMOD9DSPFilterFb(void *, bool);
-extern "C" int updateTreeLevel__Q24FMOD4DSPIFi(void *, int);
+#define FMOD_FILE "fmod_dsp_soundcard.cpp"
 
-// 0x8063DA30, size 0xC0, FMOD::DSPSoundCard::alloc
-extern "C" int alloc__Q24FMOD12DSPSoundCardFPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(void *a0, void *a1) {
-    int t1 = alloc__Q24FMOD4DSPIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(a0, a1);
-    if (t1) {
-        return t1;
+namespace FMOD {
+
+FMOD_RESULT DSPSoundCard::alloc(FMOD_DSP_DESCRIPTION_EX *description) {
+    FMOD_RESULT result;
+
+    result = DSPI::alloc(description);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)a1 + 0x68) == 5) {
-        *(int *)((char *)a0 + 0x108) = 0;
+
+    if (description->mFormat == FMOD_SOUND_FORMAT_PCMFLOAT) {
+        mMixBuffer = 0;
     } else {
-        int t2 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-        int t3 = (*(int *)((char *)*(void **)((char *)a0 + 0xc) + 0x4cc) * *(int *)((char *)a1 + 0x24) << 2) + 16;
-        int t4 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t2, t3, "fmod_dsp_soundcard.cpp", 47, 0);
-        *(int *)((char *)a0 + 0x10c) = t4;
-        if (!t4) {
-            return 42;
+        mMixBufferMemory = FMOD_Memory_Calloc(mSystem->mDSPBlockSize * description->channels * sizeof(float) + 16, 47);
+        if (!mMixBufferMemory) {
+            return FMOD_ERR_MEMORY;
         }
-        *(int *)((char *)a0 + 0x108) = (t4 + 15) & 0xfffffff0;
+
+        mMixBuffer = (float *)FMOD_ALIGNPOINTER((unsigned int)mMixBufferMemory, 16);
     }
-    updateTreeLevel__Q24FMOD4DSPIFi(a0, 0);
-    return 0;
+
+    updateTreeLevel(0);
+
+    return FMOD_OK;
 }
 
-// 0x8063DAF0, size 0x78, FMOD::DSPSoundCard::release
-extern "C" void release__Q24FMOD12DSPSoundCardFb(void *self, bool a1) {
-    if (*(int *)((char *)self + 0x10c)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x10c), "fmod_dsp_soundcard.cpp", 83, 0);
-        *(int *)((char *)self + 0x108) = 0;
-        *(int *)((char *)self + 0x10c) = 0;
+FMOD_RESULT DSPSoundCard::release(bool freethis) {
+    if (mMixBufferMemory) {
+        FMOD_Memory_Free(mMixBufferMemory, 83);
+        mMixBuffer = 0;
+        mMixBufferMemory = 0;
     }
-    release__Q24FMOD9DSPFilterFb(self, a1);
+
+    return DSPFilter::release(freethis);
 }
 
-// 0x8063DB70, size 0xB4, TODO: execute__Q24FMOD12DSPSoundCardFPvPPvPUiiPi16FMOD_SPEAKERMODE
+FMOD_RESULT DSPSoundCard::execute(void *inbuffer, void **outbuffer, unsigned int *length, int inchannels, int *outchannels, FMOD_SPEAKERMODE speakermode) {
+    FMOD_RESULT result;
+
+    if (mMixBuffer) {
+        float *mixbuffer = 0;
+
+        result = DSPFilter::execute(mMixBuffer, &mixbuffer, length, inchannels, outchannels, speakermode);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = DSPI::convert(*outbuffer, mixbuffer, mDescription.mFormat, FMOD_SOUND_FORMAT_PCMFLOAT, *length * *outchannels, 1, 1, 1.0f);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    } else {
+        result = DSPFilter::execute((float *)inbuffer, (float **)outbuffer, length, inchannels, outchannels, speakermode);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    }
+
+    return FMOD_OK;
+}
+
+}  // namespace FMOD

@@ -67,12 +67,34 @@ static inline Overseer::Goodie *Destroy_l1(Overseer::Goodie *t1) {
     }
     return t1;
 }
+static inline Overseer::Goodie *Destroy_l1_2(Overseer::Goodie *t1_h1) {
+    World::EntityStub *v2;
+    int v1;
+    World::EntityHandleBase &t2 = t1_h1->entityHandle;
+    t2.rc.count--;
+    if (!t2.rc.count) {
+        Overseer::Goodie *t3 = t2.goodie;
+        World::Entity *t4 = t2.entity;
+        if (t3->schema == 0) {
+            v2 = 0;
+        } else {
+            v1 = t3->blobloid.blobFlags & 2 ? ((VObj_0_2_005A *)t3->blobloid.memHandle)->f2() : (int)t3->blobloid.memHandle->entry->baseAddr;
+            v2 = t3->schema->CreateStub(&t2, (const World::Asset *)v1, t3->blobloid.blobUID, t3->blobloid.blobSize);
+        }
+        t2.entity = (World::Entity *)v2;
+        t4->Deactivate();
+    }
+    return t1_h1;
+}
+static inline Overseer::Goodie *Destroy_inl2(Overseer::Goodie *t5) {
+    return Destroy_l1_2(t5);
+}
 void World::CollisionMeshBlobEntity::Destroy() {
     int i = 0;
     for (; i < this->numSurfaces; i++) {
         Overseer::Goodie *t1 = this->surfaceTable[i];
         if (t1) {
-            t1 = Destroy_l1(t1);
+            t1 = Destroy_inl2(t1);
         }
     }
     if (this->memBlock) {

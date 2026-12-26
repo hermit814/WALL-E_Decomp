@@ -1,205 +1,177 @@
-// fmod_dsp_normalize.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_dsp_normalize.h"
+#include "fmod_math.h"
+#include "fmod_os.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int createCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE(void *a1);
-extern "C" int createInternal__Q24FMOD12DSPNormalizeFv(void *self);
-extern "C" int getParameterCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEiPfPc(void *a1, int a2, float *a3, char *a4);
-extern "C" int getParameterInternal__Q24FMOD12DSPNormalizeFiPfPc(void *a0, int a1, float *a2, char *a3);
-extern "C" int readCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEPfPfUiii(void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6);
-extern "C" int readInternal__Q24FMOD12DSPNormalizeFPfPfUiii(float *a0, float *a1, unsigned int a2, int a3, int a4);
-extern "C" int releaseCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE(void *a1);
-extern "C" int resetCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE(void *a0);
-extern "C" int setParameterCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEif(void *a1, int a2, float a3);
-extern "C" int setParameterInternal__Q24FMOD12DSPNormalizeFif(void *a0, int a1, float a2);
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" int dspnormalize__4FMOD[];
-extern "C" int dspnormalize_param__4FMOD[];
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int sprintf(char *, const char *, ...);
-#ifdef NON_MATCHING
-struct VObj_14_10_7839 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(int, float); };
+#define FMOD_FILE "fmod_dsp_normalize.cpp"
 
-extern "C" int gGlobal__4FMOD;
-#endif
+namespace FMOD {
 
-// 0x8062F4B0, size 0xD4, FMOD::DSPNormalize::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD12DSPNormalizeFv(void) {
-    memset(dspnormalize__4FMOD, 0, 136);
-    FMOD_strcpy(dspnormalize__4FMOD, (void *)"FMOD Normalize");
-    dspnormalize__4FMOD[8] = 0x10100;
-    dspnormalize__4FMOD[10] = (int)createCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE;
-    dspnormalize__4FMOD[11] = (int)releaseCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE;
-    dspnormalize__4FMOD[12] = (int)resetCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE;
-    dspnormalize__4FMOD[13] = (int)readCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEPfPfUiii;
-    dspnormalize__4FMOD[15] = 3;
-    dspnormalize__4FMOD[16] = (int)dspnormalize_param__4FMOD;
-    dspnormalize__4FMOD[17] = (int)setParameterCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEif;
-    dspnormalize__4FMOD[18] = (int)getParameterCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEiPfPc;
-    dspnormalize__4FMOD[27] = 9;
-    dspnormalize__4FMOD[29] = 0;
-    dspnormalize__4FMOD[28] = 292;
-    return (int)dspnormalize__4FMOD;
+FMOD_DSP_DESCRIPTION_EX dspnormalize;
+
+FMOD_DSP_PARAMETERDESC dspnormalize_param[3] = {
+    {0.0f, 20000.0f, 5000.0f, "Fade in time", "seconds", "Time to ramp the silence to full in ms.  0.0 to 20000.0. Default = 5000.0."},
+    {0.0f, 1.0f, 0.1f, "Lowest volume", "", "Lower volume range threshold to ignore.  0.0 to 1.0.  Default = 0.1.  Raise higher to stop amplification of very quiet signals."},
+    {0.0f, 100000.0f, 20.0f, "Maximum amp", "x", "Maximum amplification allowed.  1.0 to 100000.0.  Default = 20.0.  1.0 = no amplifaction, higher values allow more boost."},
+};
+
+FMOD_DSP_DESCRIPTION_EX *DSPNormalize::getDescriptionEx() {
+    memset(&dspnormalize, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+
+    FMOD_strcpy(dspnormalize.name, "FMOD Normalize");
+    dspnormalize.version = 0x00010100;
+    dspnormalize.create = DSPNormalize::createCallback;
+    dspnormalize.release = DSPNormalize::releaseCallback;
+    dspnormalize.reset = DSPNormalize::resetCallback;
+    dspnormalize.read = DSPNormalize::readCallback;
+    dspnormalize.numparameters = sizeof(dspnormalize_param) / sizeof(dspnormalize_param[0]);
+    dspnormalize.paramdesc = dspnormalize_param;
+    dspnormalize.setparameter = DSPNormalize::setParameterCallback;
+    dspnormalize.getparameter = DSPNormalize::getParameterCallback;
+
+    dspnormalize.mType = FMOD_DSP_TYPE_NORMALIZE;
+    dspnormalize.mCategory = FMOD_DSP_CATEGORY_FILTER;
+    dspnormalize.mSize = sizeof(DSPNormalize);
+
+    return &dspnormalize;
 }
 
-#ifdef NON_MATCHING
-// 0x8062F590, size 0xB4, FMOD::DSPNormalize::createInternal. Compiles, but does not match the original code.
-extern "C" int createInternal__Q24FMOD12DSPNormalizeFv(void *self) {
-    gGlobal__4FMOD = *(int *)((char *)self + 0x10);
-    *(float *)((char *)self + 0x11c) = 1.0f;
-    void *t1 = *(void **)((char *)self + 0xc);
-    *(float *)((char *)self + 0x118) = 1.0f;
-    if (((char *)self + 0x120)) {
-        *(int *)((char *)self + 0x120) = *(int *)((char *)t1 + 0x4b0);
-    }
-    int v1 = 0;
-    while (v1 < *(int *)((char *)self + 0x88)) {
-        float t2 = *(float *)((char *)(*(int *)((char *)self + 0x8c) + v1 * 48) + 0x8);
-        int t3 = ((VObj_14_10_7839 *)self)->f10(v1, t2);
-        if (t3) {
-            return t3;
-        }
-        v1++;
-    }
-    return 0;
-}
-#endif
+FMOD_RESULT DSPNormalize::createInternal() {
+    int count;
+    FMOD_RESULT result;
 
-#ifdef NON_MATCHING
-// 0x8062F650, size 0xC0, FMOD::DSPNormalize::readInternal. Compiles, but does not match the original code.
-extern "C" int readInternal__Q24FMOD12DSPNormalizeFPfPfUiii(float *a0, float *a1, unsigned int a2, int a3, int a4) {
-    float t1 = a0[69];
-    float t2 = a0[66];
-    float t3 = a0[67];
-    for (unsigned int v1 = 0; v1 < a3; v1++) {
-        float t4 = a0[70];
-        a0[70] -= t1;
-        if (a0[70] < t2) {
-            a0[70] = t2;
+    gGlobal = mGlobal;
+
+    mFade = 1.0f;
+    mMax = 1.0f;
+
+    result = mSystem->getSoftwareFormat(&mOutputRate, 0, 0, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    for (count = 0; count < mDescription.numparameters; count++) {
+        result = setParameter(count, mDescription.paramdesc[count].defaultval);
+        if (result != FMOD_OK) {
+            return result;
         }
-        unsigned int i;
-        for (i = 0; i < a4; i++) {
-            if (fabsf((&a1[v1 * a4])[i]) > a0[70]) {
-                a0[70] = fabsf((&a1[v1 * a4])[i]);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPNormalize::releaseInternal() {
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPNormalize::resetInternal() {
+    mFade = 1.0f;
+    mMax = 1.0f;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPNormalize::readInternal(float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    unsigned int count;
+    unsigned int channel;
+    float fadespeed = mFadeSpeed;
+    float threshold = mThreshold;
+    float maxamp = mMaxAmp;
+
+    for (count = 0; count < length; count++) {
+        float amp;
+
+        mMax -= fadespeed;
+        if (mMax < threshold) {
+            mMax = threshold;
+        }
+
+        for (channel = 0; channel < inchannels; channel++) {
+            float val = FMOD_FABS(inbuffer[(count * inchannels) + channel]);
+
+            if (val > mMax) {
+                mMax = val;
             }
         }
-        float v2 = 1.0f / a0[70];
-        if (v2 > t3) {
-            v2 = t3;
+
+        amp = 1.0f / mMax;
+        if (amp > maxamp) {
+            amp = maxamp;
         }
-        unsigned int i1;
-        for (i1 = 0; i1 < a4; i1++) {
-            ((float *)(a2 + (v1 * a4 << 2)))[i1] = v2 * (&a1[v1 * a4])[i1];
+
+        for (channel = 0; channel < inchannels; channel++) {
+            outbuffer[(count * inchannels) + channel] = inbuffer[(count * inchannels) + channel] * amp;
         }
     }
-    return 0;
-}
-#endif
 
-// 0x8062F710, size 0x94, FMOD::DSPNormalize::setParameterInternal
-extern "C" int setParameterInternal__Q24FMOD12DSPNormalizeFif(void *a0, int a1, float a2) {
-    switch (a1) {
-    case 0:
-        *(float *)((char *)a0 + 0x110) = a2;
-        break;
-    case 1:
-        *(float *)((char *)a0 + 0x108) = a2;
-        break;
-    case 2:
-        *(float *)((char *)a0 + 0x10c) = a2;
-        break;
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPNormalize::setParameterInternal(int index, float value) {
+    switch (index) {
+        case 0:
+            mFadeTime = value;
+            break;
+        case 1:
+            mThreshold = value;
+            break;
+        case 2:
+            mMaxAmp = value;
+            break;
     }
-    float t1 = *(float *)((char *)a0 + 0x110);
-    float t2 = 0.0f;
-    if (t1 != t2) {
-        *(float *)((char *)a0 + 0x114) = 1.0f / (t1 * (float)*(int *)((char *)a0 + 0x120) / 1000.0f);
+
+    if (mFadeTime) {
+        mFadeSpeed = 1.0f / (mFadeTime * (float)mOutputRate / 1000.0f);
     } else {
-        *(float *)((char *)a0 + 0x114) = 1.0f;
+        mFadeSpeed = 1.0f;
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8062F7B0, size 0x9C, FMOD::DSPNormalize::getParameterInternal
-extern "C" int getParameterInternal__Q24FMOD12DSPNormalizeFiPfPc(void *a0, int a1, float *a2, char *a3) {
-    switch (a1) {
-    case 0: {
-        *a2 = *(float *)((char *)a0 + 0x110);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x110));
-        break;
+FMOD_RESULT DSPNormalize::getParameterInternal(int index, float *value, char *valuestr) {
+    switch (index) {
+        case 0:
+            *value = mFadeTime;
+            sprintf(valuestr, "%.02f", mFadeTime);
+            break;
+        case 1:
+            *value = mThreshold;
+            sprintf(valuestr, "%.02f", mThreshold);
+            break;
+        case 2:
+            *value = mMaxAmp;
+            sprintf(valuestr, "%.02f", mMaxAmp);
+            break;
     }
-    case 1: {
-        *a2 = *(float *)((char *)a0 + 0x108);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x108));
-        break;
-    }
-    case 2: {
-        *a2 = *(float *)((char *)a0 + 0x10c);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x10c));
-        break;
-    }
-    }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8062F850, size 0x10, FMOD::DSPNormalize::createCallback
-extern "C" int createCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE(void *a1) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
-    }
-    return createInternal__Q24FMOD12DSPNormalizeFv(v1);
+FMOD_RESULT DSPNormalize::createCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPNormalize *)dsp)->createInternal();
 }
 
-// 0x8062F860, size 0x8, FMOD::DSPNormalize::releaseCallback
-extern "C" int releaseCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE(void *a1) {
-    return 0;
+FMOD_RESULT DSPNormalize::releaseCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPNormalize *)dsp)->releaseInternal();
 }
 
-// 0x8062F870, size 0x24, FMOD::DSPNormalize::resetCallback
-extern "C" int resetCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATE(void *a0) {
-    void *v1 = a0;
-    if (a0) {
-        v1 = (void *)((char *)a0 + -0x18);
-    }
-    *(float *)((char *)v1 + 0x11c) = 1.0f;
-    *(float *)((char *)v1 + 0x118) = 1.0f;
-    return 0;
+FMOD_RESULT DSPNormalize::resetCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPNormalize *)dsp)->resetInternal();
 }
 
-// 0x8062F8A0, size 0x10, FMOD::DSPNormalize::readCallback
-extern "C" int readCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEPfPfUiii(void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
-    }
-    return readInternal__Q24FMOD12DSPNormalizeFPfPfUiii((float *)v1, a2, (unsigned int)a3, a4, a5);
+FMOD_RESULT DSPNormalize::readCallback(FMOD_DSP_STATE *dsp, float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    return ((DSPNormalize *)dsp)->readInternal(inbuffer, outbuffer, length, inchannels, outchannels);
 }
 
-// 0x8062F8B0, size 0x10, FMOD::DSPNormalize::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEif(void *a1, int a2, float a3) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
-    }
-    return setParameterInternal__Q24FMOD12DSPNormalizeFif(v1, a2, a3);
+FMOD_RESULT DSPNormalize::setParameterCallback(FMOD_DSP_STATE *dsp, int index, float value) {
+    return ((DSPNormalize *)dsp)->setParameterInternal(index, value);
 }
 
-// 0x8062F8C0, size 0x10, FMOD::DSPNormalize::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD12DSPNormalizeFP14FMOD_DSP_STATEiPfPc(void *a1, int a2, float *a3, char *a4) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
-    }
-    return getParameterInternal__Q24FMOD12DSPNormalizeFiPfPc(v1, a2, a3, a4);
+FMOD_RESULT DSPNormalize::getParameterCallback(FMOD_DSP_STATE *dsp, int index, float *value, char *valuestr) {
+    return ((DSPNormalize *)dsp)->getParameterInternal(index, value, valuestr);
 }
 
-// 0x8062F8D0, size 0xC, TODO: __sinit_\fmod_dsp_normalize_cpp
+}

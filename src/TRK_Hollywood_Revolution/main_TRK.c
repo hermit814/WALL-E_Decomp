@@ -1,17 +1,17 @@
-typedef int TRKResult;
+#include "trk.h"
 
-TRKResult TRK_InitializeNub(void);
-TRKResult TRK_TerminateNub(void);
+int TRK_InitializeNub(void);
 void TRK_NubWelcome(void);
 void TRK_NubMainLoop(void);
+int TRK_TerminateNub(void);
 
-static TRKResult TRK_mainError;
+int TRK_mainError;
 
-TRKResult TRK_main(void) {
+void TRK_main(void) {
     TRK_mainError = TRK_InitializeNub();
-    if (TRK_mainError == 0) {
+    if (TRK_mainError == DS_NoError) {
         TRK_NubWelcome();
         TRK_NubMainLoop();
     }
-    return TRK_mainError = TRK_TerminateNub();
+    TRK_mainError = TRK_TerminateNub();
 }

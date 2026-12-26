@@ -651,27 +651,28 @@ extern "C" float getAngleBetweenVertexAndPlane__24hkpGeomConvexHullBuilderFRC27h
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80421B24, size 0x64, hkpGeomConvexHullBuilder::PlaneAndPoints::sort. Compiles, but does not match the original code.
+// 0x80421B24, size 0x64, hkpGeomConvexHullBuilder::PlaneAndPoints::sort
 extern "C" void sort__Q224hkpGeomConvexHullBuilder14PlaneAndPointsFv(void *a0) {
-    void *t1 = *(void **)((char *)a0 + 0x10);
-    if (*(unsigned short *)t1 > (unsigned int)*(unsigned short *)*(void **)((char *)a0 + 0x14)) {
-        *(void **)((char *)a0 + 0x10) = *(void **)((char *)a0 + 0x14);
-        *(void **)((char *)a0 + 0x14) = t1;
+    void **t2 = (void **)((char *)a0 + 0x10);
+    void *t1 = *t2;
+    if (*(unsigned short *)t1 > *(unsigned short *)*(void **)((char *)a0 + 0x14)) {
+        void **t3 = (void **)((char *)a0 + 0x14);
+        *t2 = *t3;
+        *t3 = t1;
     }
-    void *t2 = *(void **)((char *)a0 + 0x14);
-    if (*(unsigned short *)t2 > (unsigned int)*(unsigned short *)*(void **)((char *)a0 + 0x18)) {
-        *(void **)((char *)a0 + 0x14) = *(void **)((char *)a0 + 0x18);
-        *(void **)((char *)a0 + 0x18) = t2;
+    void **t4 = (void **)((char *)a0 + 0x14);
+    t1 = *t4;
+    if (*(unsigned short *)t1 > *(unsigned short *)*(void **)((char *)a0 + 0x18)) {
+        char *t5 = (char *)a0;
+        *(void **)(t5 + 0x14) = *(void **)(t5 + 0x18);
+        *(void **)(t5 - -24) = t1;
     }
-    void *t3 = *(void **)((char *)a0 + 0x10);
-    if (*(unsigned short *)t3 <= (unsigned int)*(unsigned short *)*(void **)((char *)a0 + 0x14)) {
-        return;
+    t1 = *t2;
+    if (*(unsigned short *)t1 > *(unsigned short *)*(void **)((char *)a0 + 20)) {
+        *t2 = *t4;
+        *t4 = t1;
     }
-    *(void **)((char *)a0 + 0x10) = *(void **)((char *)a0 + 0x14);
-    *(void **)((char *)a0 + 0x14) = t3;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80421B88, size 0x3F8, hkpGeomConvexHullBuilder::PlaneAndPoints::findPair. Compiles, but does not match the original code.

@@ -1,938 +1,846 @@
-// fmod_dsp_connection.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_dsp_connection.h"
+#include "fmod_dspi.h"
+#include "fmod_math.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int rampTo__Q24FMOD13DSPConnectionFv(void *a0);
-typedef struct xE4 { char b[4]; } xE4;
-#ifdef NON_MATCHING
-extern "C" int checkUnity__Q24FMOD13DSPConnectionFii(void *a0, int a1, int a2);
-extern "C" int mixAndRamp__Q24FMOD13DSPConnectionFPfPfiiUi(void *a0, float *a1, float *a2, int a3, int a4, unsigned int a5);
+#define DSP_LEVEL_RAMPCOUNT 64
 
-extern "C" double sqrt(double);
-#endif
+namespace FMOD {
 
-// 0x80632F30, size 0xB4, FMOD::DSPConnection::init
-extern "C" int init__Q24FMOD13DSPConnectionFRPfii(void *a0, float **a1, int a2, int a3) {
-    short t1 = (short)a2;
-    *(unsigned short *)((char *)a0 + 0x1c) = a2;
-    *(unsigned short *)((char *)a0 + 0x1e) = a3;
-    if ((short)a3 < t1) {
-        *(unsigned short *)((char *)a0 + 0x1e) = t1;
+FMOD_RESULT DSPConnection::init(float *&levelmemory, int maxoutputlevels, int maxinputlevels) {
+    int count;
+
+    mMaxOutputLevels = maxoutputlevels;
+    mMaxInputLevels = maxinputlevels;
+
+    if (mMaxInputLevels < mMaxOutputLevels) {
+        mMaxInputLevels = mMaxOutputLevels;
     }
-    for (int v1 = 0; v1 < 6; v1++) {
-        if (v1 < *(short *)((char *)a0 + 0x1c)) {
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0x20) = *(int *)a1;
-            int t2 = *(int *)a1 + (*(short *)((char *)a0 + 0x1e) << 2);
-            *(int *)a1 = t2;
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0x38) = t2;
-            int t3 = *(int *)a1 + (*(short *)((char *)a0 + 0x1e) << 2);
-            *(int *)a1 = t3;
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0x50) = t3;
-            *(int *)a1 = *(int *)a1 + (*(short *)((char *)a0 + 0x1e) << 2);
+
+    for (count = 0; count < DSP_MAXSPEAKERLEVELS_OUT; count++) {
+        if (count < mMaxOutputLevels) {
+            mLevel[count] = levelmemory;
+            levelmemory += mMaxInputLevels;
+            mLevelCurrent[count] = levelmemory;
+            levelmemory += mMaxInputLevels;
+            mLevelDelta[count] = levelmemory;
+            levelmemory += mMaxInputLevels;
         } else {
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0x20) = 0;
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0x38) = 0;
-            *(int *)((char *)&((xE4 *)a0)[v1] + 0x50) = 0;
+            mLevel[count] = 0;
+            mLevelCurrent[count] = 0;
+            mLevelDelta[count] = 0;
         }
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x80632FF0, size 0x78, FMOD::DSPConnection::reset
-extern "C" int reset__Q24FMOD13DSPConnectionFv(void *self) {
-    *(float *)((char *)self + 0x74) = 1.0f;
-    int v1 = 0;
-    while (v1 < *(short *)((char *)self + 0x1c)) {
-        int v2 = 0;
-        while (v2 < *(short *)((char *)self + 0x1e)) {
-            *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x20) + v2 * 4) = 0.0f;
-            *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x38) + v2 * 4) = 0.0f;
-            *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x50) + v2 * 4) = 0.0f;
-            v2++;
+FMOD_RESULT DSPConnection::reset() {
+    int count, count2;
+
+    mVolume = 1.0f;
+
+    for (count = 0; count < mMaxOutputLevels; count++) {
+        for (count2 = 0; count2 < mMaxInputLevels; count2++) {
+            mLevel[count][count2] = 0.0f;
+            mLevelCurrent[count][count2] = 0.0f;
+            mLevelDelta[count][count2] = 0.0f;
         }
-        v1++;
     }
-    *(unsigned short *)((char *)self + 0x72) = 0;
-    return 0;
+
+    mSetLevels = false;
+
+    return FMOD_OK;
 }
 
-// 0x80633070, size 0x90, FMOD::DSPConnection::setUnity
-extern "C" int setUnity__Q24FMOD13DSPConnectionFv(void *self) {
-    int v1 = 0;
-    while (v1 < *(short *)((char *)self + 0x1c)) {
-        int v2 = 0;
-        while (v2 < *(short *)((char *)self + 0x1e)) {
-            if (v1 == v2) {
-                *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x38) + v2 * 4) = 1.0f;
-                *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x20) + v2 * 4) = 1.0f;
+FMOD_RESULT DSPConnection::setUnity() {
+    int count, count2;
+
+    for (count = 0; count < mMaxOutputLevels; count++) {
+        for (count2 = 0; count2 < mMaxInputLevels; count2++) {
+            if (count == count2) {
+                mLevelCurrent[count][count2] = 1.0f;
+                mLevel[count][count2] = 1.0f;
             } else {
-                *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x20) + v2 * 4) = 0.0f;
-                *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x38) + v2 * 4) = 0.0f;
+                mLevel[count][count2] = 0.0f;
+                mLevelCurrent[count][count2] = 0.0f;
             }
-            v2++;
         }
-        v1++;
     }
-    *(float *)((char *)self + 0x74) = 1.0f;
-    *(unsigned short *)((char *)self + 0x70) = 0;
-    return 0;
+
+    mVolume = 1.0f;
+    mRampCount = 0;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80633100, size 0x12E8, FMOD::DSPConnection::mix. Compiles, but does not match the original code.
-extern "C" int mix__Q24FMOD13DSPConnectionFPfPfiiUi(void *a0, float *a1, float *a2, int a3, int a4, unsigned int a5) {
-    float *v1 = a1;
-    float *v2 = a2;
-    unsigned int v3 = a5;
-    if (!a2) {
-        return 0;
+FMOD_RESULT DSPConnection::mix(float *outbuffer, float *inbuffer, int outchannels, int inchannels, unsigned int length) {
+    if (!inbuffer) {
+        return FMOD_OK;
     }
-    short v4 = *(short *)((char *)a0 + 0x70);
-    if (v4) {
-        if ((unsigned int)v4 > a5) {
-            v4 = v3;
-        }
-        int t1 = mixAndRamp__Q24FMOD13DSPConnectionFPfPfiiUi(a0, v1, v2, a3, a4, v4);
-        if (t1) {
-            return t1;
-        }
-        v3 -= v4;
-        v1 += v4 * a3;
-        v2 += v4 * a4;
-    }
-    if (!v3) {
-        return 0;
-    }
-    float v5 = 0.0f;
-    if (v5 == *(float *)((char *)a0 + 0x74)) {
-        return 0;
-    }
-    if (*(void **)((char *)a0 + 0x38)) {
-        v5 = *(float *)*(void **)((char *)a0 + 0x38);
-    }
-    float v6;
-    if (*(void **)((char *)a0 + 0x3c)) {
-        v6 = *(float *)*(void **)((char *)a0 + 0x3c);
-    } else {
-        v6 = 0.0f;
-    }
-    float v7;
-    if (*(void **)((char *)a0 + 0x40)) {
-        v7 = *(float *)*(void **)((char *)a0 + 0x40);
-    } else {
-        v7 = 0.0f;
-    }
-    float v8;
-    if (*(void **)((char *)a0 + 0x44)) {
-        v8 = *(float *)*(void **)((char *)a0 + 0x44);
-    } else {
-        v8 = 0.0f;
-    }
-    float v9;
-    if (*(void **)((char *)a0 + 0x48)) {
-        v9 = *(float *)*(void **)((char *)a0 + 0x48);
-    } else {
-        v9 = 0.0f;
-    }
-    float v10;
-    if (*(void **)((char *)a0 + 0x4c)) {
-        v10 = *(float *)*(void **)((char *)a0 + 0x4c);
-    } else {
-        v10 = 0.0f;
-    }
-    float v11;
-    if (*(void **)((char *)a0 + 0x38)) {
-        v11 = *(float *)((char *)*(void **)((char *)a0 + 0x38) + 0x4);
-    } else {
-        v11 = 0.0f;
-    }
-    float v12;
-    if (*(void **)((char *)a0 + 0x3c)) {
-        v12 = *(float *)((char *)*(void **)((char *)a0 + 0x3c) + 0x4);
-    } else {
-        v12 = 0.0f;
-    }
-    float v13;
-    if (*(void **)((char *)a0 + 0x40)) {
-        v13 = *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0x4);
-    } else {
-        v13 = 0.0f;
-    }
-    float v14;
-    if (*(void **)((char *)a0 + 0x44)) {
-        v14 = *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0x4);
-    } else {
-        v14 = 0.0f;
-    }
-    float v15;
-    if (*(void **)((char *)a0 + 0x48)) {
-        v15 = *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0x4);
-    } else {
-        v15 = 0.0f;
-    }
-    float v16;
-    if (*(void **)((char *)a0 + 0x4c)) {
-        v16 = *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0x4);
-    } else {
-        v16 = 0.0f;
-    }
-    float v17;
-    if (*(void **)((char *)a0 + 0x40)) {
-        v17 = *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0x8);
-    } else {
-        v17 = 0.0f;
-    }
-    float v18;
-    if (*(void **)((char *)a0 + 0x44)) {
-        v18 = *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0xc);
-    } else {
-        v18 = 0.0f;
-    }
-    float v19;
-    if (*(void **)((char *)a0 + 0x48)) {
-        v19 = *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0x10);
-    } else {
-        v19 = 0.0f;
-    }
-    float v20;
-    if (*(void **)((char *)a0 + 0x4c)) {
-        v20 = *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0x14);
-    } else {
-        v20 = 0.0f;
-    }
-    if (a3 == 2 && (unsigned int)(a4 - 1) <= 1) {
-        if (a4 == 1) {
-            int i;
-            float v21;
-            for (i = 0; i < (int)(v3 >> 2); i++) {
-                *v1 += *v2 * v5;
-                v1[1] += *v2 * v6;
-                v1[2] += v2[1] * v5;
-                v1[3] += v2[1] * v6;
-                v1[4] += v2[2] * v5;
-                v1[5] += v2[2] * v6;
-                v1[6] += v2[3] * v5;
-                v21 = v2[3];
-                v2 += 4;
-                v1[7] += v21 * v6;
-                v1 += 8;
-            }
-            if (v3 & 3) {
-                int i1;
-                float v22;
-                for (i1 = 0; i1 < (int)(v3 & 3); i1++) {
-                    *v1 += *v2 * v5;
-                    v22 = *v2;
-                    v2++;
-                    v1[1] += v22 * v6;
-                    v1 += 2;
-                }
-            }
-        } else if (a4 == 2) {
-            if (v11 < 0.0001f && v6 < 0.0001f) {
-                int i2;
-                float v23;
-                for (i2 = 0; i2 < (int)(v3 >> 2); i2++) {
-                    *v1 += *v2 * v5;
-                    v1[1] += v2[1] * v12;
-                    v1[2] += v2[2] * v5;
-                    v1[3] += v2[3] * v12;
-                    v1[4] += v2[4] * v5;
-                    v1[5] += v2[5] * v12;
-                    v1[6] += v2[6] * v5;
-                    v23 = v2[7];
-                    v2 += 8;
-                    v1[7] += v23 * v12;
-                    v1 += 8;
-                }
-                if (v3 & 3) {
-                    int i3;
-                    float v24;
-                    for (i3 = 0; i3 < (int)(v3 & 3); i3++) {
-                        *v1 += *v2 * v5;
-                        v24 = v2[1];
-                        v2 += 2;
-                        v1[1] += v24 * v12;
-                        v1 += 2;
-                    }
-                }
-            } else {
-                int i4;
-                float v25;
-                float v26;
-                for (i4 = 0; i4 < (int)(v3 >> 2); i4++) {
-                    float t2 = *v1;
-                    *v1 += *v2 * v5;
-                    *v1 = *v1 + v2[1] * v11;
-                    float t3 = v1[1];
-                    v1[1] += *v2 * v6;
-                    v1[1] = v1[1] + v2[1] * v12;
-                    float t4 = v1[2];
-                    v1[2] += v2[2] * v5;
-                    v1[2] = v1[2] + v2[3] * v11;
-                    float t5 = v1[3];
-                    v1[3] += v2[2] * v6;
-                    v1[3] = v1[3] + v2[3] * v12;
-                    float t6 = v1[4];
-                    v1[4] += v2[4] * v5;
-                    v1[4] = v1[4] + v2[5] * v11;
-                    float t7 = v1[5];
-                    v1[5] += v2[4] * v6;
-                    v1[5] = v1[5] + v2[5] * v12;
-                    float t8 = v1[6];
-                    v1[6] += v2[6] * v5;
-                    v1[6] = v1[6] + v2[7] * v11;
-                    float t9 = v1[7];
-                    v1[7] += v2[6] * v6;
-                    v25 = v1[7];
-                    v26 = v2[7];
-                    v2 += 8;
-                    v1[7] = v25 + v26 * v12;
-                    v1 += 8;
-                }
-                if (v3 & 3) {
-                    int i5;
-                    float v27;
-                    float v28;
-                    for (i5 = 0; i5 < (int)(v3 & 3); i5++) {
-                        float t10 = *v1;
-                        *v1 += *v2 * v5;
-                        *v1 = *v1 + v2[1] * v11;
-                        float t11 = v1[1];
-                        v1[1] += *v2 * v6;
-                        v27 = v1[1];
-                        v28 = v2[1];
-                        v2 += 2;
-                        v1[1] = v27 + v28 * v12;
-                        v1 += 2;
-                    }
-                }
-            }
-        }
-    } else {
-        float v45;
-        if (a3 == 6) {
-            switch (a4) {
-            case 1: {
-                int i6;
-                float v29;
-                for (i6 = 0; i6 < (int)(v3 >> 2); i6++) {
-                    *v1 += *v2 * v5;
-                    v1[1] += *v2 * v6;
-                    v1[2] += *v2 * v7;
-                    v1[3] += *v2 * v8;
-                    v1[4] += *v2 * v9;
-                    v1[5] += *v2 * v10;
-                    v1[6] += v2[1] * v5;
-                    v1[7] += v2[1] * v6;
-                    v1[8] += v2[1] * v7;
-                    v1[9] += v2[1] * v8;
-                    v1[10] += v2[1] * v9;
-                    v1[11] += v2[1] * v10;
-                    v1[12] += v2[2] * v5;
-                    v1[13] += v2[2] * v6;
-                    v1[14] += v2[2] * v7;
-                    v1[15] += v2[2] * v8;
-                    v1[16] += v2[2] * v9;
-                    v1[17] += v2[2] * v10;
-                    v1[18] += v2[3] * v5;
-                    v1[19] += v2[3] * v6;
-                    v1[20] += v2[3] * v7;
-                    v1[21] += v2[3] * v8;
-                    v1[22] += v2[3] * v9;
-                    v29 = v2[3];
-                    v2 += 4;
-                    v1[23] += v29 * v10;
-                    v1 += 24;
-                }
-                if (v3 & 3 && v3 & 3) {
-                    int i7;
-                    float v30;
-                    for (i7 = 0; i7 < (int)(v3 & 3); i7++) {
-                        *v1 += *v2 * v5;
-                        v1[1] += *v2 * v6;
-                        v1[2] += *v2 * v7;
-                        v1[3] += *v2 * v8;
-                        v1[4] += *v2 * v9;
-                        v30 = *v2;
-                        v2++;
-                        v1[5] += v30 * v10;
-                        v1 += 6;
-                    }
-                    return 0;
-                }
-                return 0;
-            }
-            case 2: {
-                if (v11 < 0.0001f && v6 < 0.0001f && v7 < 0.0001f && v13 < 0.0001f && v8 < 0.0001f && v14 < 0.0001f && v9 < 0.0001f && v15 < 0.0001f && v10 < 0.0001f && v16 < 0.0001f) {
-                    int i8;
-                    float v31;
-                    for (i8 = 0; i8 < (int)(v3 >> 2); i8++) {
-                        *v1 += *v2 * v5;
-                        v1[1] += v2[1] * v12;
-                        v1[6] += v2[2] * v5;
-                        v1[7] += v2[3] * v12;
-                        v1[12] += v2[4] * v5;
-                        v1[13] += v2[5] * v12;
-                        v1[18] += v2[6] * v5;
-                        v31 = v2[7];
-                        v2 += 8;
-                        v1[19] += v31 * v12;
-                        v1 += 24;
-                    }
-                    if (!(v3 & 3) || !(v3 & 3)) {
-                        return 0;
-                    }
-                    int i9;
-                    float v32;
-                    for (i9 = 0; i9 < (int)(v3 & 3); i9++) {
-                        *v1 += *v2 * v5;
-                        v32 = v2[1];
-                        v2 += 2;
-                        v1[1] += v32 * v12;
-                        v1 += 6;
-                    }
-                    return 0;
-                }
-                int i10;
-                float v33;
-                float v34;
-                for (i10 = 0; i10 < (int)(v3 >> 1); i10++) {
-                    float t12 = *v1;
-                    *v1 += *v2 * v5;
-                    *v1 = *v1 + v2[1] * v11;
-                    float t13 = v1[1];
-                    v1[1] += *v2 * v6;
-                    v1[1] = v1[1] + v2[1] * v12;
-                    float t14 = v1[2];
-                    v1[2] += *v2 * v7;
-                    v1[2] = v1[2] + v2[1] * v13;
-                    float t15 = v1[3];
-                    v1[3] += *v2 * v8;
-                    v1[3] = v1[3] + v2[1] * v14;
-                    float t16 = v1[4];
-                    v1[4] += *v2 * v9;
-                    v1[4] = v1[4] + v2[1] * v15;
-                    float t17 = v1[5];
-                    v1[5] += *v2 * v10;
-                    v1[5] = v1[5] + v2[1] * v16;
-                    float t18 = v1[6];
-                    v1[6] += v2[2] * v5;
-                    v1[6] = v1[6] + v2[3] * v11;
-                    float t19 = v1[7];
-                    v1[7] += v2[2] * v6;
-                    v1[7] = v1[7] + v2[3] * v12;
-                    float t20 = v1[8];
-                    v1[8] += v2[2] * v7;
-                    v1[8] = v1[8] + v2[3] * v13;
-                    float t21 = v1[9];
-                    v1[9] += v2[2] * v8;
-                    v1[9] = v1[9] + v2[3] * v14;
-                    v1[10] += v2[2] * v9;
-                    v1[10] += v2[3] * v15;
-                    float t22 = v1[11];
-                    v1[11] += v2[2] * v10;
-                    v33 = v1[11];
-                    v34 = v2[3];
-                    v2 += 4;
-                    v1[11] = v33 + v34 * v16;
-                    v1 += 12;
-                }
-                if (v3 & 1) {
-                    int i11;
-                    float v35;
-                    float v36;
-                    for (i11 = 0; i11 < (int)(v3 & 1); i11++) {
-                        float t23 = *v1;
-                        *v1 += *v2 * v5;
-                        *v1 = *v1 + v2[1] * v11;
-                        float t24 = v1[1];
-                        v1[1] += *v2 * v6;
-                        v1[1] = v1[1] + v2[1] * v12;
-                        float t25 = v1[2];
-                        v1[2] += *v2 * v7;
-                        v1[2] = v1[2] + v2[1] * v13;
-                        float t26 = v1[3];
-                        v1[3] += *v2 * v8;
-                        v1[3] = v1[3] + v2[1] * v14;
-                        float t27 = v1[4];
-                        v1[4] += *v2 * v9;
-                        v1[4] = v1[4] + v2[1] * v15;
-                        float t28 = v1[5];
-                        v1[5] += *v2 * v10;
-                        v35 = v1[5];
-                        v36 = v2[1];
-                        v2 += 2;
-                        v1[5] = v35 + v36 * v16;
-                        v1 += 6;
-                    }
-                    return 0;
-                }
-                return 0;
-            }
-            case 6: {
-                if (!checkUnity__Q24FMOD13DSPConnectionFii(a0, a3, a4)) {
-                    int i12;
-                    float v37;
-                    for (i12 = 0; i12 < (int)(v3 >> 2); i12++) {
-                        *v1 += *v2 * v5;
-                        v1[1] += v2[1] * v12;
-                        v1[2] += v2[2] * v17;
-                        v1[3] += v2[3] * v18;
-                        v1[4] += v2[4] * v19;
-                        v1[5] += v2[5] * v20;
-                        v1[6] += v2[6] * v5;
-                        v1[7] += v2[7] * v12;
-                        v1[8] += v2[8] * v17;
-                        v1[9] += v2[9] * v18;
-                        v1[10] += v2[10] * v19;
-                        v1[11] += v2[11] * v20;
-                        v1[12] += v2[12] * v5;
-                        v1[13] += v2[13] * v12;
-                        v1[14] += v2[14] * v17;
-                        v1[15] += v2[15] * v18;
-                        v1[16] += v2[16] * v19;
-                        v1[17] += v2[17] * v20;
-                        v1[18] += v2[18] * v5;
-                        v1[19] += v2[19] * v12;
-                        v1[20] += v2[20] * v17;
-                        v1[21] += v2[21] * v18;
-                        v1[22] += v2[22] * v19;
-                        v37 = v2[23];
-                        v2 += 24;
-                        v1[23] += v37 * v20;
-                        v1 += 24;
-                    }
-                    if (!(v3 & 3) || !(v3 & 3)) {
-                        return 0;
-                    }
-                    int i13;
-                    float v38;
-                    for (i13 = 0; i13 < (int)(v3 & 3); i13++) {
-                        *v1 += *v2 * v5;
-                        v1[1] += v2[1] * v12;
-                        v1[2] += v2[2] * v17;
-                        v1[3] += v2[3] * v18;
-                        v1[4] += v2[4] * v19;
-                        v38 = v2[5];
-                        v2 += 6;
-                        v1[5] += v38 * v20;
-                        v1 += 6;
-                    }
-                    return 0;
-                }
-                if (v3 > 0) {
-                    int i14;
-                    float v39;
-                    float v40;
-                    float v41;
-                    float v42;
-                    for (i14 = 0; i14 < (int)v3; i14++) {
-                        *v1 += *v2 * *(float *)*(void **)((char *)a0 + 0x38) + v2[1] * *(float *)((char *)*(void **)((char *)a0 + 0x38) + 0x4) + v2[2] * *(float *)((char *)*(void **)((char *)a0 + 0x38) + 0x8) + v2[3] * *(float *)((char *)*(void **)((char *)a0 + 0x38) + 0xc) + v2[4] * *(float *)((char *)*(void **)((char *)a0 + 0x38) + 0x10) + v2[5] * *(float *)((char *)*(void **)((char *)a0 + 0x38) + 0x14);
-                        v1[1] += *v2 * *(float *)*(void **)((char *)a0 + 0x3c) + v2[1] * *(float *)((char *)*(void **)((char *)a0 + 0x3c) + 0x4) + v2[2] * *(float *)((char *)*(void **)((char *)a0 + 0x3c) + 0x8) + v2[3] * *(float *)((char *)*(void **)((char *)a0 + 0x3c) + 0xc) + v2[4] * *(float *)((char *)*(void **)((char *)a0 + 0x3c) + 0x10) + v2[5] * *(float *)((char *)*(void **)((char *)a0 + 0x3c) + 0x14);
-                        v1[2] += *v2 * *(float *)*(void **)((char *)a0 + 0x40) + v2[1] * *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0x4) + v2[2] * *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0x8) + v2[3] * *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0xc) + v2[4] * *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0x10) + v2[5] * *(float *)((char *)*(void **)((char *)a0 + 0x40) + 0x14);
-                        v1[3] += *v2 * *(float *)*(void **)((char *)a0 + 0x44) + v2[1] * *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0x4) + v2[2] * *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0x8) + v2[3] * *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0xc) + v2[4] * *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0x10) + v2[5] * *(float *)((char *)*(void **)((char *)a0 + 0x44) + 0x14);
-                        v1[4] += *v2 * *(float *)*(void **)((char *)a0 + 0x48) + v2[1] * *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0x4) + v2[2] * *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0x8) + v2[3] * *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0xc) + v2[4] * *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0x10) + v2[5] * *(float *)((char *)*(void **)((char *)a0 + 0x48) + 0x14);
-                        v39 = v2[4] * *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0x10);
-                        v40 = v2[5];
-                        v41 = *v2 * *(float *)*(void **)((char *)a0 + 0x4c) + v2[1] * *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0x4) + v2[2] * *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0x8);
-                        v42 = v2[3] * *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0xc);
-                        v2 += 6;
-                        v1[5] += v41 + v42 + v39 + v40 * *(float *)((char *)*(void **)((char *)a0 + 0x4c) + 0x14);
-                        v1 += 6;
-                    }
-                    return 0;
-                }
-                return 0;
-            }
-            default: {
-                for (unsigned int v43 = 0; v43 < v3; v43++) {
-                    for (int v44 = 0; v44 < a3; v44++) {
-                        v45 = 0.0f;
-                        int i15;
-                        for (i15 = 0; i15 < a4; i15++) {
-                            v45 += v2[i15] * (*(float **)((char *)&((xE4 *)a0)[v44] + 0x38))[i15];
-                        }
-                        *v1 += v45;
-                        v1++;
-                    }
-                    v2 += a4;
-                }
-                break;
-            }
-            }
-        } else {
-            for (unsigned int v46 = 0; v46 < v3; v46++) {
-                for (int v47 = 0; v47 < a3; v47++) {
-                    v45 = 0.0f;
-                    float t29 = *v1;
-                    int i16;
-                    for (i16 = 0; i16 < a4; i16++) {
-                        v45 += v2[i16] * (*(float **)((char *)&((xE4 *)a0)[v47] + 0x38))[i16];
-                    }
-                    *v1 += v45;
-                    v1++;
-                }
-                v2 += a4;
-            }
-        }
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x806343F0, size 0xC0, FMOD::DSPConnection::mixAndRamp. Compiles, but does not match the original code.
-extern "C" int mixAndRamp__Q24FMOD13DSPConnectionFPfPfiiUi(void *a0, float *a1, float *a2, int a3, int a4, unsigned int a5) {
-    for (unsigned int v1 = 0; v1 < a5; v1++) {
-        for (int v2 = 0; v2 < a3; v2++) {
-            float v3 = 0.0f;
-            int i;
-            for (i = 0; i < a4; i++) {
-                float t1 = (*(float **)((char *)&((xE4 *)a0)[v2] + 0x38))[i];
-                (*(float **)((char *)&((xE4 *)a0)[v2] + 0x38))[i] = t1 + (*(float **)((char *)&((xE4 *)a0)[v2] + 0x50))[i];
-                v3 += a2[i] * t1;
-            }
-            *a1 += v3;
-            a1++;
-        }
-        a2 += a4;
-    }
-    *(unsigned short *)((char *)a0 + 0x70) = *(short *)((char *)a0 + 0x70) - a5;
-    return 0;
-}
-#endif
+    if (mRampCount) {
+        FMOD_RESULT result;
+        unsigned int len = mRampCount;
 
-#ifdef NON_MATCHING
-// 0x806344B0, size 0x208, FMOD::DSPConnection::rampTo. Compiles, but does not match the original code.
-extern "C" int rampTo__Q24FMOD13DSPConnectionFv(void *a0) {
-    float v1 = 0.0f;
-    float v2;
-    if (*(short *)((char *)a0 + 0x1e) == 6) {
-        v2 = v1;
-        for (int v3 = 0; v3 < *(short *)((char *)a0 + 0x1c); v3++) {
-            float t1 = 0.015625f * (*(float *)((char *)a0 + 0x74) * *(float *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x20) - *(float *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x38));
-            *(float *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x50) = t1;
-            float t2 = 0.015625f * (*(float *)((char *)a0 + 0x74) * *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x20) + 0x4) - *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x38) + 0x4));
-            *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x50) + 0x4) = t2;
-            float t3 = 0.015625f * (*(float *)((char *)a0 + 0x74) * *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x20) + 0x8) - *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x38) + 0x8));
-            *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x50) + 0x8) = t3;
-            float t4 = 0.015625f * (*(float *)((char *)a0 + 0x74) * *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x20) + 0xc) - *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x38) + 0xc));
-            *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x50) + 0xc) = t4;
-            float t5 = 0.015625f * (*(float *)((char *)a0 + 0x74) * *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x20) + 0x10) - *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x38) + 0x10));
-            *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x50) + 0x10) = t5;
-            float t6 = 0.015625f * (*(float *)((char *)a0 + 0x74) * *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x20) + 0x14) - *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x38) + 0x14));
-            *(float *)((char *)*(void **)((char *)&((xE4 *)a0)[v3] + 0x50) + 0x14) = t6;
-            v1 = v2 + fabsf(t1) + fabsf(t2) + fabsf(t3) + fabsf(t4) + fabsf(t5) + fabsf(t6);
-            v2 = v1;
+        if (len > length) {
+            len = length;
         }
-    } else {
-        for (int v4 = 0; v4 < *(short *)((char *)a0 + 0x1c); v4++) {
-            for (int v5 = 0; v5 < *(short *)((char *)a0 + 0x1e); v5++) {
-                float t7 = 0.015625f * (*(float *)((char *)a0 + 0x74) * (*(float **)((char *)&((xE4 *)a0)[v4] + 0x20))[v5] - (*(float **)((char *)&((xE4 *)a0)[v4] + 0x38))[v5]);
-                (*(float **)((char *)&((xE4 *)a0)[v4] + 0x50))[v5] = t7;
-                v1 += fabsf(t7);
-            }
-        }
-        v2 = v1;
-    }
-    if (v2 > 1e-06f) {
-        *(unsigned short *)((char *)a0 + 0x70) = 64;
-    }
-    return 0;
-}
-#endif
 
-// 0x806346C0, size 0xAC, FMOD::DSPConnection::checkUnity
-extern "C" int checkUnity__Q24FMOD13DSPConnectionFii(void *a0, int a1, int a2) {
-    if (1.0f == *(float *)((char *)a0 + 0x74) && a2 == a1) {
-        int v1 = 0;
-        while (v1 < a1) {
-            int v2 = 0;
-            void *v3 = a0;
-            for (int i1 = 0; i1 < a2; i1++) {
-                if (v1 == v2 && 1.0f != *(float *)((char *)*(int *)((char *)a0 + v1 * 4 + 0x20) + v2 * 4)) {
-                    return 63;
-                }
-                if (v1 != v2 && 0.0f != *(float *)((char *)*(int *)((char *)a0 + v1 * 4 + 0x20) + v2 * 4)) {
-                    return 63;
-                }
-                v2++;
-            }
-            v1++;
+        result = mixAndRamp(outbuffer, inbuffer, outchannels, inchannels, len);
+        if (result != FMOD_OK) {
+            return result;
         }
-        return 0;
-    }
-    return 63;
-}
 
-#ifdef NON_MATCHING
-// 0x80634770, size 0x5EC, FMOD::DSPConnection::setPan. Compiles, but does not match the original code.
-extern "C" int setPan__Q24FMOD13DSPConnectionFfii16FMOD_SPEAKERMODE(void *a0, float a1, int a2, int a3, int a4) {
-    if (!*(int *)((char *)*(void **)((char *)a0 + 0x68) + 0xc)) {
-        return 33;
+        length -= len;
+        outbuffer += len * outchannels;
+        inbuffer += len * inchannels;
     }
-    for (int v1 = 0; v1 < a2; v1++) {
-        int i;
-        for (i = 0; i < a3; i++) {
-            (*(float **)((char *)&((xE4 *)a0)[v1] + 0x20))[i] = 0.0f;
-        }
+
+    if (!length) {
+        return FMOD_OK;
     }
-    switch ((unsigned int)a4) {
-    case 0: {
-        for (int v2 = 0; v2 < a2; v2++) {
-            int v3 = 0;
-            for (int i1 = 0; i1 < a3; i1++) {
-                if (v2 == v3) {
-                    (*(float **)((char *)&((xE4 *)a0)[v2] + 0x20))[v3] = 1.0f;
+
+    if (mVolume == 0.0f) {
+        return FMOD_OK;
+    }
+
+    {
+        unsigned int len;
+        float l00 = mLevelCurrent[0] ? mLevelCurrent[0][0] : 0.0f;
+        float l10 = mLevelCurrent[1] ? mLevelCurrent[1][0] : 0.0f;
+        float l20 = mLevelCurrent[2] ? mLevelCurrent[2][0] : 0.0f;
+        float l30 = mLevelCurrent[3] ? mLevelCurrent[3][0] : 0.0f;
+        float l40 = mLevelCurrent[4] ? mLevelCurrent[4][0] : 0.0f;
+        float l50 = mLevelCurrent[5] ? mLevelCurrent[5][0] : 0.0f;
+        float l01 = mLevelCurrent[0] ? mLevelCurrent[0][1] : 0.0f;
+        float l11 = mLevelCurrent[1] ? mLevelCurrent[1][1] : 0.0f;
+        float l21 = mLevelCurrent[2] ? mLevelCurrent[2][1] : 0.0f;
+        float l31 = mLevelCurrent[3] ? mLevelCurrent[3][1] : 0.0f;
+        float l41 = mLevelCurrent[4] ? mLevelCurrent[4][1] : 0.0f;
+        float l51 = mLevelCurrent[5] ? mLevelCurrent[5][1] : 0.0f;
+        float l22 = mLevelCurrent[2] ? mLevelCurrent[2][2] : 0.0f;
+        float l33 = mLevelCurrent[3] ? mLevelCurrent[3][3] : 0.0f;
+        float l44 = mLevelCurrent[4] ? mLevelCurrent[4][4] : 0.0f;
+        float l55 = mLevelCurrent[5] ? mLevelCurrent[5][5] : 0.0f;
+
+        if (outchannels == 2 && (inchannels >= 1 && inchannels <= 2)) {
+            if (inchannels == 1) {
+                len = length >> 2;
+                while (len) {
+                    outbuffer[0] += inbuffer[0] * l00;
+                    outbuffer[1] += inbuffer[0] * l10;
+                    outbuffer[2] += inbuffer[1] * l00;
+                    outbuffer[3] += inbuffer[1] * l10;
+                    outbuffer[4] += inbuffer[2] * l00;
+                    outbuffer[5] += inbuffer[2] * l10;
+                    outbuffer[6] += inbuffer[3] * l00;
+                    outbuffer[7] += inbuffer[3] * l10;
+
+                    outbuffer += 8;
+                    inbuffer += 4;
+                    len--;
                 }
-                v3++;
-            }
-        }
-        break;
-    }
-    case 1: {
-        if (a3 > 0) {
-            int i1;
-            for (i1 = 0; i1 < a3; i1++) {
-                (*(float **)((char *)a0 + 0x20))[i1] = 1.0f;
-            }
-        }
-        break;
-    }
-    case 2:
-    case 1000: {
-        float v4 = (1.0f + a1) * 0.5f;
-        if (a3 == 1) {
-            float v5 = 1.0f - v4;
-            if (a4 == 2) {
-                v5 = (float)sqrt(v5);
-                v4 = (float)sqrt(v4);
-            }
-            *(float *)*(void **)((char *)a0 + 0x20) = v5;
-            *(float *)*(void **)((char *)a0 + 0x24) = v4;
-        } else if (a3 != 2 && a3 != 4 && a3 != 6 && a3 != 8) {
-            for (int v6 = 0; v6 < a2; v6++) {
-                int v7 = 0;
-                for (int i2 = 0; i2 < a3; i2++) {
-                    if (v6 == v7) {
-                        (*(float **)((char *)&((xE4 *)a0)[v6] + 0x20))[v7] = 1.0f;
+
+                len = length & 3;
+                while (len) {
+                    outbuffer[0] += inbuffer[0] * l00;
+                    outbuffer[1] += inbuffer[0] * l10;
+
+                    outbuffer += 2;
+                    inbuffer += 1;
+                    len--;
+                }
+            } else if (inchannels == 2) {
+                if (l01 < 0.0001f && l10 < 0.0001f) {
+                    len = length >> 2;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[1] += inbuffer[1] * l11;
+                        outbuffer[2] += inbuffer[2] * l00;
+                        outbuffer[3] += inbuffer[3] * l11;
+                        outbuffer[4] += inbuffer[4] * l00;
+                        outbuffer[5] += inbuffer[5] * l11;
+                        outbuffer[6] += inbuffer[6] * l00;
+                        outbuffer[7] += inbuffer[7] * l11;
+
+                        outbuffer += 8;
+                        inbuffer += 8;
+                        len--;
                     }
-                    v7++;
-                }
-            }
-        } else {
-            float v9;
-            float v8;
-            if (v4 <= 0.5f) {
-                v8 = 1.0f;
-                v9 = 2.0f * v4;
-            } else {
-                v8 = 2.0f * (1.0f - v4);
-                v9 = 1.0f;
-            }
-            if (a3 == 2) {
-                *(float *)*(void **)((char *)a0 + 0x20) = v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x4) = v9;
-            } else if (a3 == 4) {
-                *(float *)*(void **)((char *)a0 + 0x20) = v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x4) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x8) = 0.707f * v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0xc) = -0.707f * v8;
-                *(float *)*(void **)((char *)a0 + 0x24) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x4) = v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x8) = 0.707f * v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0xc) = -0.707f * v9;
-            } else if (a3 == 6) {
-                *(float *)*(void **)((char *)a0 + 0x20) = v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x4) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x8) = 0.707f * v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0xc) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x10) = -0.872f * v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x14) = -0.49f * v8;
-                *(float *)*(void **)((char *)a0 + 0x24) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x4) = v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x8) = 0.707f * v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0xc) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x10) = 0.49f * v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x14) = 0.872f * v9;
-            } else if (a3 == 8) {
-                *(float *)*(void **)((char *)a0 + 0x20) = v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x4) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x8) = 0.707f * v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0xc) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x10) = -0.872f * v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x14) = -0.49f * v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x18) = v8;
-                *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x1c) = 0.0f;
-                *(float *)*(void **)((char *)a0 + 0x24) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x4) = v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x8) = 0.707f * v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0xc) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x10) = 0.49f * v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x14) = 0.872f * v9;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x18) = 0.0f;
-                *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x1c) = v9;
-            }
-        }
-        break;
-    }
-    case 3:
-    case 4:
-    case 5:
-    case 6: {
-        float v10 = 1.0f;
-        float t3 = (v10 + a1) * 0.5f;
-        if (a3 == 1) {
-            float t4 = (float)sqrt(v10 - t3);
-            float t5 = (float)sqrt(t3);
-            *(float *)*(void **)((char *)a0 + 0x20) = t4;
-            *(float *)*(void **)((char *)a0 + 0x24) = t5;
-        } else if (a3 == 2) {
-            float v11;
-            if (t3 <= 0.5f) {
-                v11 = 2.0f * t3;
-            } else {
-                v11 = v10;
-                v10 = 2.0f * (v10 - t3);
-            }
-            *(float *)*(void **)((char *)a0 + 0x20) = v10;
-            *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x4) = v11;
-        } else {
-            for (int v12 = 0; v12 < a2; v12++) {
-                int v13 = 0;
-                for (int i6 = 0; i6 < a3; i6++) {
-                    if (v12 == v13) {
-                        (*(float **)((char *)&((xE4 *)a0)[v12] + 0x20))[v13] = v10;
-                    }
-                    v13++;
-                }
-            }
-        }
-        break;
-    }
-    case 7: {
-        float v14 = 1.0f;
-        float t7 = (v14 + a1) * 0.5f;
-        if (a3 == 1) {
-            float t8 = (float)sqrt(v14 - t7);
-            float t9 = (float)sqrt(t7);
-            *(float *)*(void **)((char *)a0 + 0x20) = t8;
-            *(float *)*(void **)((char *)a0 + 0x24) = t9;
-        } else if (a3 == 2) {
-            float v15;
-            if (t7 < 0.5f) {
-                v15 = 2.0f * t7;
-            } else {
-                v15 = v14;
-                v14 = 2.0f * (v14 - t7);
-            }
-            *(float *)*(void **)((char *)a0 + 0x20) = v14;
-            *(float *)((char *)*(void **)((char *)a0 + 0x24) + 0x4) = v15;
-        } else {
-            for (int v16 = 0; v16 < a2; v16++) {
-                int v17 = 0;
-                for (int i10 = 0; i10 < a3; i10++) {
-                    if (v16 == v17) {
-                        (*(float **)((char *)&((xE4 *)a0)[v16] + 0x20))[v17] = v14;
-                    }
-                    v17++;
-                }
-            }
-        }
-        break;
-    }
-    }
-    *(unsigned short *)((char *)a0 + 0x72) = 1;
-    return rampTo__Q24FMOD13DSPConnectionFv(a0);
-}
-#endif
 
-// 0x80634D60, size 0x40, FMOD::DSPConnection::setMix
-extern "C" int setMix__Q24FMOD13DSPConnectionFf(void *self, float a1) {
-    if (a1 < -1.0f) {
-        a1 = -1.0f;
-    }
-    if (a1 > 1.0f) {
-        a1 = 1.0f;
-    }
-    if (*(float *)((char *)self + 0x74) == a1) {
-        return 0;
-    } else {
-        *(float *)((char *)self + 0x74) = a1;
-        return rampTo__Q24FMOD13DSPConnectionFv(self);
-    }
-}
+                    len = length & 3;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[1] += inbuffer[1] * l11;
 
-// 0x80634DA0, size 0x1A0, FMOD::DSPConnection::setLevels
-extern "C" int setLevels__Q24FMOD13DSPConnectionFPfi(void *self, float *a1, int a2) {
-    if (!a1) {
-        return 37;
-    } else {
-        if (!a2) {
-            return 0;
-        } else {
-            if (*(short *)((char *)self + 0x1c) == 6 && a2 < 3) {
-                if (a2 == 1) {
-                    *(float *)*(int *)((char *)self + 0x20) = *a1;
-                    *(float *)*(int *)((char *)self + 0x24) = a1[1];
-                    *(float *)*(int *)((char *)self + 0x28) = a1[2];
-                    *(float *)*(int *)((char *)self + 0x2c) = a1[3];
-                    *(float *)*(int *)((char *)self + 0x30) = a1[4];
-                    *(float *)*(int *)((char *)self + 0x34) = a1[5];
+                        outbuffer += 2;
+                        inbuffer += 2;
+                        len--;
+                    }
                 } else {
-                    *(float *)*(int *)((char *)self + 0x20) = *a1;
-                    *(float *)((char *)*(int *)((char *)self + 0x20) + 0x4) = a1[1];
-                    *(float *)*(int *)((char *)self + 0x24) = a1[2];
-                    *(float *)((char *)*(int *)((char *)self + 0x24) + 0x4) = a1[3];
-                    *(float *)*(int *)((char *)self + 0x28) = a1[4];
-                    *(float *)((char *)*(int *)((char *)self + 0x28) + 0x4) = a1[5];
-                    *(float *)*(int *)((char *)self + 0x2c) = a1[6];
-                    *(float *)((char *)*(int *)((char *)self + 0x2c) + 0x4) = a1[7];
-                    *(float *)*(int *)((char *)self + 0x30) = a1[8];
-                    *(float *)((char *)*(int *)((char *)self + 0x30) + 0x4) = a1[9];
-                    *(float *)*(int *)((char *)self + 0x34) = a1[10];
-                    *(float *)((char *)*(int *)((char *)self + 0x34) + 0x4) = a1[11];
-                }
-            } else {
-                int v1 = 0;
-                while (v1 < *(short *)((char *)self + 0x1c)) {
-                    int v2 = 0;
-                    while (v2 < *(short *)((char *)self + 0x1e)) {
-                        if (v2 < a2) {
-                            *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x20) + v2 * 4) = (&a1[v1 * a2])[v2];
-                        } else {
-                            *(float *)((char *)*(int *)((char *)self + v1 * 4 + 0x20) + v2 * 4) = 0.0f;
-                        }
-                        v2++;
+                    len = length >> 2;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[0] += inbuffer[1] * l01;
+                        outbuffer[1] += inbuffer[0] * l10;
+                        outbuffer[1] += inbuffer[1] * l11;
+                        outbuffer[2] += inbuffer[2] * l00;
+                        outbuffer[2] += inbuffer[3] * l01;
+                        outbuffer[3] += inbuffer[2] * l10;
+                        outbuffer[3] += inbuffer[3] * l11;
+                        outbuffer[4] += inbuffer[4] * l00;
+                        outbuffer[4] += inbuffer[5] * l01;
+                        outbuffer[5] += inbuffer[4] * l10;
+                        outbuffer[5] += inbuffer[5] * l11;
+                        outbuffer[6] += inbuffer[6] * l00;
+                        outbuffer[6] += inbuffer[7] * l01;
+                        outbuffer[7] += inbuffer[6] * l10;
+                        outbuffer[7] += inbuffer[7] * l11;
+
+                        outbuffer += 8;
+                        inbuffer += 8;
+                        len--;
                     }
-                    v1++;
+
+                    len = length & 3;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[0] += inbuffer[1] * l01;
+                        outbuffer[1] += inbuffer[0] * l10;
+                        outbuffer[1] += inbuffer[1] * l11;
+
+                        outbuffer += 2;
+                        inbuffer += 2;
+                        len--;
+                    }
                 }
             }
-            *(unsigned short *)((char *)self + 0x72) = 1;
-            return rampTo__Q24FMOD13DSPConnectionFv(self);
+        } else if (outchannels == 6 && (inchannels == 1 || inchannels == 2 || inchannels == 6)) {
+            if (inchannels == 1) {
+                len = length >> 2;
+                while (len) {
+                    outbuffer[0] += inbuffer[0] * l00;
+                    outbuffer[1] += inbuffer[0] * l10;
+                    outbuffer[2] += inbuffer[0] * l20;
+                    outbuffer[3] += inbuffer[0] * l30;
+                    outbuffer[4] += inbuffer[0] * l40;
+                    outbuffer[5] += inbuffer[0] * l50;
+                    outbuffer[6] += inbuffer[1] * l00;
+                    outbuffer[7] += inbuffer[1] * l10;
+                    outbuffer[8] += inbuffer[1] * l20;
+                    outbuffer[9] += inbuffer[1] * l30;
+                    outbuffer[10] += inbuffer[1] * l40;
+                    outbuffer[11] += inbuffer[1] * l50;
+                    outbuffer[12] += inbuffer[2] * l00;
+                    outbuffer[13] += inbuffer[2] * l10;
+                    outbuffer[14] += inbuffer[2] * l20;
+                    outbuffer[15] += inbuffer[2] * l30;
+                    outbuffer[16] += inbuffer[2] * l40;
+                    outbuffer[17] += inbuffer[2] * l50;
+                    outbuffer[18] += inbuffer[3] * l00;
+                    outbuffer[19] += inbuffer[3] * l10;
+                    outbuffer[20] += inbuffer[3] * l20;
+                    outbuffer[21] += inbuffer[3] * l30;
+                    outbuffer[22] += inbuffer[3] * l40;
+                    outbuffer[23] += inbuffer[3] * l50;
+
+                    outbuffer += 24;
+                    inbuffer += 4;
+                    len--;
+                }
+
+                len = length & 3;
+                if (len) {
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[1] += inbuffer[0] * l10;
+                        outbuffer[2] += inbuffer[0] * l20;
+                        outbuffer[3] += inbuffer[0] * l30;
+                        outbuffer[4] += inbuffer[0] * l40;
+                        outbuffer[5] += inbuffer[0] * l50;
+
+                        outbuffer += 6;
+                        inbuffer += 1;
+                        len--;
+                    }
+                }
+            } else if (inchannels == 2) {
+                if (l01 < 0.0001f && l10 < 0.0001f && l20 < 0.0001f && l21 < 0.0001f && l30 < 0.0001f && l31 < 0.0001f && l40 < 0.0001f && l41 < 0.0001f && l50 < 0.0001f && l51 < 0.0001f) {
+                    len = length >> 2;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[1] += inbuffer[1] * l11;
+                        outbuffer[6] += inbuffer[2] * l00;
+                        outbuffer[7] += inbuffer[3] * l11;
+                        outbuffer[12] += inbuffer[4] * l00;
+                        outbuffer[13] += inbuffer[5] * l11;
+                        outbuffer[18] += inbuffer[6] * l00;
+                        outbuffer[19] += inbuffer[7] * l11;
+
+                        outbuffer += 24;
+                        inbuffer += 8;
+                        len--;
+                    }
+
+                    len = length & 3;
+                    if (len) {
+                        while (len) {
+                            outbuffer[0] += inbuffer[0] * l00;
+                            outbuffer[1] += inbuffer[1] * l11;
+
+                            outbuffer += 6;
+                            inbuffer += 2;
+                            len--;
+                        }
+                    }
+                } else {
+                    len = length >> 1;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[0] += inbuffer[1] * l01;
+                        outbuffer[1] += inbuffer[0] * l10;
+                        outbuffer[1] += inbuffer[1] * l11;
+                        outbuffer[2] += inbuffer[0] * l20;
+                        outbuffer[2] += inbuffer[1] * l21;
+                        outbuffer[3] += inbuffer[0] * l30;
+                        outbuffer[3] += inbuffer[1] * l31;
+                        outbuffer[4] += inbuffer[0] * l40;
+                        outbuffer[4] += inbuffer[1] * l41;
+                        outbuffer[5] += inbuffer[0] * l50;
+                        outbuffer[5] += inbuffer[1] * l51;
+                        outbuffer[6] += inbuffer[2] * l00;
+                        outbuffer[6] += inbuffer[3] * l01;
+                        outbuffer[7] += inbuffer[2] * l10;
+                        outbuffer[7] += inbuffer[3] * l11;
+                        outbuffer[8] += inbuffer[2] * l20;
+                        outbuffer[8] += inbuffer[3] * l21;
+                        outbuffer[9] += inbuffer[2] * l30;
+                        outbuffer[9] += inbuffer[3] * l31;
+                        outbuffer[10] += inbuffer[2] * l40;
+                        outbuffer[10] += inbuffer[3] * l41;
+                        outbuffer[11] += inbuffer[2] * l50;
+                        outbuffer[11] += inbuffer[3] * l51;
+
+                        outbuffer += 12;
+                        inbuffer += 4;
+                        len--;
+                    }
+
+                    len = length & 1;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[0] += inbuffer[1] * l01;
+                        outbuffer[1] += inbuffer[0] * l10;
+                        outbuffer[1] += inbuffer[1] * l11;
+                        outbuffer[2] += inbuffer[0] * l20;
+                        outbuffer[2] += inbuffer[1] * l21;
+                        outbuffer[3] += inbuffer[0] * l30;
+                        outbuffer[3] += inbuffer[1] * l31;
+                        outbuffer[4] += inbuffer[0] * l40;
+                        outbuffer[4] += inbuffer[1] * l41;
+                        outbuffer[5] += inbuffer[0] * l50;
+                        outbuffer[5] += inbuffer[1] * l51;
+
+                        outbuffer += 6;
+                        inbuffer += 2;
+                        len--;
+                    }
+                }
+            } else if (inchannels == 6) {
+                if (checkUnity(outchannels, inchannels) == FMOD_OK) {
+                    len = length >> 2;
+                    while (len) {
+                        outbuffer[0] += inbuffer[0] * l00;
+                        outbuffer[1] += inbuffer[1] * l11;
+                        outbuffer[2] += inbuffer[2] * l22;
+                        outbuffer[3] += inbuffer[3] * l33;
+                        outbuffer[4] += inbuffer[4] * l44;
+                        outbuffer[5] += inbuffer[5] * l55;
+                        outbuffer[6] += inbuffer[6] * l00;
+                        outbuffer[7] += inbuffer[7] * l11;
+                        outbuffer[8] += inbuffer[8] * l22;
+                        outbuffer[9] += inbuffer[9] * l33;
+                        outbuffer[10] += inbuffer[10] * l44;
+                        outbuffer[11] += inbuffer[11] * l55;
+                        outbuffer[12] += inbuffer[12] * l00;
+                        outbuffer[13] += inbuffer[13] * l11;
+                        outbuffer[14] += inbuffer[14] * l22;
+                        outbuffer[15] += inbuffer[15] * l33;
+                        outbuffer[16] += inbuffer[16] * l44;
+                        outbuffer[17] += inbuffer[17] * l55;
+                        outbuffer[18] += inbuffer[18] * l00;
+                        outbuffer[19] += inbuffer[19] * l11;
+                        outbuffer[20] += inbuffer[20] * l22;
+                        outbuffer[21] += inbuffer[21] * l33;
+                        outbuffer[22] += inbuffer[22] * l44;
+                        outbuffer[23] += inbuffer[23] * l55;
+
+                        outbuffer += 24;
+                        inbuffer += 24;
+                        len--;
+                    }
+
+                    len = length & 3;
+                    if (len) {
+                        while (len) {
+                            outbuffer[0] += inbuffer[0] * l00;
+                            outbuffer[1] += inbuffer[1] * l11;
+                            outbuffer[2] += inbuffer[2] * l22;
+                            outbuffer[3] += inbuffer[3] * l33;
+                            outbuffer[4] += inbuffer[4] * l44;
+                            outbuffer[5] += inbuffer[5] * l55;
+
+                            outbuffer += 6;
+                            inbuffer += 6;
+                            len--;
+                        }
+                    }
+                } else {
+                    unsigned int count;
+
+                    for (count = 0; count < length; count++) {
+                        float samp;
+
+                        samp = inbuffer[0] * mLevelCurrent[0][0];
+                        samp += inbuffer[1] * mLevelCurrent[0][1];
+                        samp += inbuffer[2] * mLevelCurrent[0][2];
+                        samp += inbuffer[3] * mLevelCurrent[0][3];
+                        samp += inbuffer[4] * mLevelCurrent[0][4];
+                        samp += inbuffer[5] * mLevelCurrent[0][5];
+                        outbuffer[0] += samp;
+
+                        samp = inbuffer[0] * mLevelCurrent[1][0];
+                        samp += inbuffer[1] * mLevelCurrent[1][1];
+                        samp += inbuffer[2] * mLevelCurrent[1][2];
+                        samp += inbuffer[3] * mLevelCurrent[1][3];
+                        samp += inbuffer[4] * mLevelCurrent[1][4];
+                        samp += inbuffer[5] * mLevelCurrent[1][5];
+                        outbuffer[1] += samp;
+
+                        samp = inbuffer[0] * mLevelCurrent[2][0];
+                        samp += inbuffer[1] * mLevelCurrent[2][1];
+                        samp += inbuffer[2] * mLevelCurrent[2][2];
+                        samp += inbuffer[3] * mLevelCurrent[2][3];
+                        samp += inbuffer[4] * mLevelCurrent[2][4];
+                        samp += inbuffer[5] * mLevelCurrent[2][5];
+                        outbuffer[2] += samp;
+
+                        samp = inbuffer[0] * mLevelCurrent[3][0];
+                        samp += inbuffer[1] * mLevelCurrent[3][1];
+                        samp += inbuffer[2] * mLevelCurrent[3][2];
+                        samp += inbuffer[3] * mLevelCurrent[3][3];
+                        samp += inbuffer[4] * mLevelCurrent[3][4];
+                        samp += inbuffer[5] * mLevelCurrent[3][5];
+                        outbuffer[3] += samp;
+
+                        samp = inbuffer[0] * mLevelCurrent[4][0];
+                        samp += inbuffer[1] * mLevelCurrent[4][1];
+                        samp += inbuffer[2] * mLevelCurrent[4][2];
+                        samp += inbuffer[3] * mLevelCurrent[4][3];
+                        samp += inbuffer[4] * mLevelCurrent[4][4];
+                        samp += inbuffer[5] * mLevelCurrent[4][5];
+                        outbuffer[4] += samp;
+
+                        samp = inbuffer[0] * mLevelCurrent[5][0];
+                        samp += inbuffer[1] * mLevelCurrent[5][1];
+                        samp += inbuffer[2] * mLevelCurrent[5][2];
+                        samp += inbuffer[3] * mLevelCurrent[5][3];
+                        samp += inbuffer[4] * mLevelCurrent[5][4];
+                        samp += inbuffer[5] * mLevelCurrent[5][5];
+                        outbuffer[5] += samp;
+
+                        outbuffer += 6;
+                        inbuffer += 6;
+                    }
+                }
+            }
+        } else {
+            unsigned int count;
+            int count2, count3;
+
+            for (count = 0; count < length; count++) {
+                for (count2 = 0; count2 < outchannels; count2++) {
+                    float samp = 0.0f;
+                    float out = *outbuffer;
+
+                    for (count3 = 0; count3 < inchannels; count3++) {
+                        samp += inbuffer[count3] * mLevelCurrent[count2][count3];
+                    }
+
+                    out += samp;
+                    *outbuffer++ = out;
+                }
+
+                inbuffer += inchannels;
+            }
         }
     }
+
+    return FMOD_OK;
 }
 
-// 0x80634F40, size 0x8C, FMOD::DSPConnection::getLevels
-extern "C" int getLevels__Q24FMOD13DSPConnectionFPfi(void *a0, float *a1, int a2) {
-    if (!a1) {
-        return 37;
-    }
-    int v1 = 0;
-    while (v1 < *(short *)((char *)a0 + 0x1c)) {
-        int v2 = 0;
-        for (int i1 = 0; i1 < a2; i1++) {
-            if (v2 < *(short *)((char *)a0 + 0x1e)) {
-                (&a1[v1 * a2])[v2] = *(float *)((char *)*(int *)((char *)a0 + v1 * 4 + 0x20) + v2 * 4);
-            } else {
-                (&a1[v1 * a2])[v2] = 0.0f;
+FMOD_RESULT DSPConnection::mixAndRamp(float *outbuffer, float *inbuffer, int outchannels, int inchannels, unsigned int length) {
+    unsigned int count;
+    int count2, count3;
+
+    for (count = 0; count < length; count++) {
+        for (count2 = 0; count2 < outchannels; count2++) {
+            float samp = 0.0f;
+            float out = *outbuffer;
+
+            for (count3 = 0; count3 < inchannels; count3++) {
+                samp += inbuffer[count3] * mLevelCurrent[count2][count3];
+                mLevelCurrent[count2][count3] += mLevelDelta[count2][count3];
             }
-            v2++;
+
+            out += samp;
+            *outbuffer++ = out;
         }
-        v1++;
+
+        inbuffer += inchannels;
     }
-    return 0;
+
+    mRampCount -= length;
+
+    return FMOD_OK;
 }
+
+FMOD_RESULT DSPConnection::rampTo() {
+    float rampscale;
+    float delta;
+    float diff;
+    int count, count2;
+
+    diff = 0.0f;
+    rampscale = 1.0f / DSP_LEVEL_RAMPCOUNT;
+
+    if (mMaxInputLevels == 6) {
+        for (count = 0; count < mMaxOutputLevels; count++) {
+            delta = rampscale * ((mVolume * mLevel[count][0]) - mLevelCurrent[count][0]);
+            mLevelDelta[count][0] = delta;
+            diff += FMOD_FABS(delta);
+            delta = rampscale * ((mVolume * mLevel[count][1]) - mLevelCurrent[count][1]);
+            mLevelDelta[count][1] = delta;
+            diff += FMOD_FABS(delta);
+            delta = rampscale * ((mVolume * mLevel[count][2]) - mLevelCurrent[count][2]);
+            mLevelDelta[count][2] = delta;
+            diff += FMOD_FABS(delta);
+            delta = rampscale * ((mVolume * mLevel[count][3]) - mLevelCurrent[count][3]);
+            mLevelDelta[count][3] = delta;
+            diff += FMOD_FABS(delta);
+            delta = rampscale * ((mVolume * mLevel[count][4]) - mLevelCurrent[count][4]);
+            mLevelDelta[count][4] = delta;
+            diff += FMOD_FABS(delta);
+            delta = rampscale * ((mVolume * mLevel[count][5]) - mLevelCurrent[count][5]);
+            mLevelDelta[count][5] = delta;
+            diff += FMOD_FABS(delta);
+        }
+    } else {
+        for (count = 0; count < mMaxOutputLevels; count++) {
+            for (count2 = 0; count2 < mMaxInputLevels; count2++) {
+                delta = rampscale * ((mVolume * mLevel[count][count2]) - mLevelCurrent[count][count2]);
+                mLevelDelta[count][count2] = delta;
+                diff += FMOD_FABS(delta);
+            }
+        }
+    }
+
+    if (diff > 0.000001f) {
+        mRampCount = DSP_LEVEL_RAMPCOUNT;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPConnection::checkUnity(int outchannels, int inchannels) {
+    int count, count2;
+
+    if (mVolume == 1.0f && inchannels == outchannels) {
+        for (count = 0; count < outchannels; count++) {
+            for (count2 = 0; count2 < inchannels; count2++) {
+                if (count == count2 && mLevel[count][count2] != 1.0f) {
+                    return FMOD_ERR_PAN;
+                }
+                if (count != count2 && mLevel[count][count2] != 0.0f) {
+                    return FMOD_ERR_PAN;
+                }
+            }
+        }
+
+        return FMOD_OK;
+    }
+
+    return FMOD_ERR_PAN;
+}
+
+FMOD_RESULT DSPConnection::setPan(float pan, int outchannels, int inchannels, FMOD_SPEAKERMODE speakermode) {
+    float panr, normpan, panl;
+    int count, count2;
+
+    if (!mInputUnit->mSystem) {
+        return FMOD_ERR_INTERNAL;
+    }
+
+    for (count = 0; count < outchannels; count++) {
+        for (count2 = 0; count2 < inchannels; count2++) {
+            mLevel[count][count2] = 0.0f;
+        }
+    }
+
+    switch (speakermode) {
+    case FMOD_SPEAKERMODE_RAW: {
+        for (count = 0; count < outchannels; count++) {
+            for (count2 = 0; count2 < inchannels; count2++) {
+                if (count == count2) {
+                    mLevel[count][count2] = 1.0f;
+                }
+            }
+        }
+        break;
+    }
+    case FMOD_SPEAKERMODE_MONO: {
+        for (count = 0; count < inchannels; count++) {
+            mLevel[0][count] = 1.0f;
+        }
+        break;
+    }
+    case FMOD_SPEAKERMODE_STEREO:
+    case FMOD_SPEAKERMODE_STEREO_LINEAR: {
+        normpan = (1.0f + pan) / 2.0f;
+
+        if (inchannels == 1) {
+            panl = 1.0f - normpan;
+            panr = normpan;
+
+            if (speakermode == FMOD_SPEAKERMODE_STEREO) {
+                panl = FMOD_SQRT(panl);
+                panr = FMOD_SQRT(panr);
+            }
+
+            mLevel[0][0] = panl;
+            mLevel[1][0] = panr;
+        } else if (inchannels == 2 || inchannels == 4 || inchannels == 6 || inchannels == 8) {
+            if (normpan <= 0.5f) {
+                panl = 1.0f;
+                panr = normpan * 2.0f;
+            } else {
+                panl = (1.0f - normpan) * 2.0f;
+                panr = 1.0f;
+            }
+
+            if (inchannels == 2) {
+                mLevel[0][0] = panl;
+                mLevel[1][1] = panr;
+            } else if (inchannels == 4) {
+                mLevel[0][0] = panl;
+                mLevel[0][1] = 0.0f;
+                mLevel[0][2] = panl * 0.707f;
+                mLevel[0][3] = panl * -0.707f;
+                mLevel[1][0] = 0.0f;
+                mLevel[1][1] = panr;
+                mLevel[1][2] = panr * 0.707f;
+                mLevel[1][3] = panr * -0.707f;
+            } else if (inchannels == 6) {
+                mLevel[0][0] = panl;
+                mLevel[0][1] = 0.0f;
+                mLevel[0][2] = panl * 0.707f;
+                mLevel[0][3] = 0.0f;
+                mLevel[0][4] = panl * -0.872f;
+                mLevel[0][5] = panl * -0.49f;
+                mLevel[1][0] = 0.0f;
+                mLevel[1][1] = panr;
+                mLevel[1][2] = panr * 0.707f;
+                mLevel[1][3] = 0.0f;
+                mLevel[1][4] = panr * 0.49f;
+                mLevel[1][5] = panr * 0.872f;
+            } else if (inchannels == 8) {
+                mLevel[0][0] = panl;
+                mLevel[0][1] = 0.0f;
+                mLevel[0][2] = panl * 0.707f;
+                mLevel[0][3] = 0.0f;
+                mLevel[0][4] = panl * -0.872f;
+                mLevel[0][5] = panl * -0.49f;
+                mLevel[0][6] = panl;
+                mLevel[0][7] = 0.0f;
+                mLevel[1][0] = 0.0f;
+                mLevel[1][1] = panr;
+                mLevel[1][2] = panr * 0.707f;
+                mLevel[1][3] = 0.0f;
+                mLevel[1][4] = panr * 0.49f;
+                mLevel[1][5] = panr * 0.872f;
+                mLevel[1][6] = 0.0f;
+                mLevel[1][7] = panr;
+            }
+        } else {
+            for (count = 0; count < outchannels; count++) {
+                for (count2 = 0; count2 < inchannels; count2++) {
+                    if (count == count2) {
+                        mLevel[count][count2] = 1.0f;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case FMOD_SPEAKERMODE_QUAD:
+    case FMOD_SPEAKERMODE_SURROUND:
+    case FMOD_SPEAKERMODE_5POINT1:
+    case FMOD_SPEAKERMODE_7POINT1: {
+        normpan = (1.0f + pan) / 2.0f;
+
+        if (inchannels == 1) {
+            panl = FMOD_SQRT(1.0f - normpan);
+            panr = FMOD_SQRT(normpan);
+
+            mLevel[0][0] = panl;
+            mLevel[1][0] = panr;
+        } else if (inchannels == 2) {
+            if (normpan <= 0.5f) {
+                panl = 1.0f;
+                panr = normpan * 2.0f;
+            } else {
+                panl = (1.0f - normpan) * 2.0f;
+                panr = 1.0f;
+            }
+
+            mLevel[0][0] = panl;
+            mLevel[1][1] = panr;
+        } else {
+            for (count = 0; count < outchannels; count++) {
+                for (count2 = 0; count2 < inchannels; count2++) {
+                    if (count == count2) {
+                        mLevel[count][count2] = 1.0f;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case FMOD_SPEAKERMODE_PROLOGIC: {
+        normpan = (1.0f + pan) / 2.0f;
+
+        if (inchannels == 1) {
+            panl = FMOD_SQRT(1.0f - normpan);
+            panr = FMOD_SQRT(normpan);
+
+            mLevel[0][0] = panl;
+            mLevel[1][0] = panr;
+        } else if (inchannels == 2) {
+            if (normpan < 0.5f) {
+                panl = 1.0f;
+                panr = normpan * 2.0f;
+            } else {
+                panl = (1.0f - normpan) * 2.0f;
+                panr = 1.0f;
+            }
+
+            mLevel[0][0] = panl;
+            mLevel[1][1] = panr;
+        } else {
+            for (count = 0; count < outchannels; count++) {
+                for (count2 = 0; count2 < inchannels; count2++) {
+                    if (count == count2) {
+                        mLevel[count][count2] = 1.0f;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    }
+
+    mSetLevels = true;
+
+    return rampTo();
+}
+
+FMOD_RESULT DSPConnection::setMix(float volume) {
+    if (volume < -1.0f) {
+        volume = -1.0f;
+    }
+    if (volume > 1.0f) {
+        volume = 1.0f;
+    }
+
+    if (mVolume == volume) {
+        return FMOD_OK;
+    }
+
+    mVolume = volume;
+
+    return rampTo();
+}
+
+FMOD_RESULT DSPConnection::setLevels(float *levels, int numinputlevels) {
+    int count, count2;
+
+    if (!levels) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (!numinputlevels) {
+        return FMOD_OK;
+    }
+
+    if (mMaxOutputLevels == 6 && numinputlevels < 3) {
+        if (numinputlevels == 1) {
+            mLevel[0][0] = levels[0];
+            mLevel[1][0] = levels[1];
+            mLevel[2][0] = levels[2];
+            mLevel[3][0] = levels[3];
+            mLevel[4][0] = levels[4];
+            mLevel[5][0] = levels[5];
+        } else {
+            mLevel[0][0] = levels[0];
+            mLevel[0][1] = levels[1];
+            mLevel[1][0] = levels[2];
+            mLevel[1][1] = levels[3];
+            mLevel[2][0] = levels[4];
+            mLevel[2][1] = levels[5];
+            mLevel[3][0] = levels[6];
+            mLevel[3][1] = levels[7];
+            mLevel[4][0] = levels[8];
+            mLevel[4][1] = levels[9];
+            mLevel[5][0] = levels[10];
+            mLevel[5][1] = levels[11];
+        }
+    } else {
+        for (count = 0; count < mMaxOutputLevels; count++) {
+            for (count2 = 0; count2 < mMaxInputLevels; count2++) {
+                if (count2 < numinputlevels) {
+                    mLevel[count][count2] = levels[(count * numinputlevels) + count2];
+                } else {
+                    mLevel[count][count2] = 0.0f;
+                }
+            }
+        }
+    }
+
+    mSetLevels = true;
+
+    return rampTo();
+}
+
+FMOD_RESULT DSPConnection::getLevels(float *levels, int numinputlevels) {
+    int count, count2;
+
+    if (!levels) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    for (count = 0; count < mMaxOutputLevels; count++) {
+        for (count2 = 0; count2 < numinputlevels; count2++) {
+            if (count2 < mMaxInputLevels) {
+                levels[(count * numinputlevels) + count2] = mLevel[count][count2];
+            } else {
+                levels[(count * numinputlevels) + count2] = 0.0f;
+            }
+        }
+    }
+
+    return FMOD_OK;
+}
+
+}  // namespace FMOD

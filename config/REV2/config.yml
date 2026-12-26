@@ -55,6 +55,72 @@ add_relocations:
 - source: .text:0x8025EEE4
   type: l
   target: '__vt__Q28Graphics12Renderable3D!.data:0x806F5524'
+- source: .text:0x8046E9A0
+  type: ha
+  target: '__vt__9GASFnCall'
+- source: .text:0x8046E9A8
+  type: ha
+  target: '__vt__23GASCustomFunctionObject'
+- source: .text:0x8046E9B4
+  type: ha
+  target: '__vt__Q215GASActionBuffer37EnumerateOpVisitor$46838GFxAction_cpp'
+- source: .text:0x8046E9C8
+  type: l
+  target: '__vt__9GASFnCall'
+- source: .text:0x8046E9E0
+  type: l
+  target: '__vt__Q215GASActionBuffer37EnumerateOpVisitor$46838GFxAction_cpp'
+- source: .text:0x8046E9F0
+  type: l
+  target: '__vt__23GASCustomFunctionObject'
+- source: .text:0x80567108
+  type: ha
+  target: '@LOCAL@ParseHtml<c>__13GFxStyledTextFPCcUlPQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>bb_b@elementsTable'
+- source: .text:0x80567110
+  type: ha
+  target: '__vt__13GFxTextFormat'
+- source: .text:0x8056711C
+  type: ha
+  target: '__vt__16GFxTextImageDesc'
+- source: .text:0x8056712C
+  type: ha
+  target: '__vt__23GFxTextHTMLImageTagDesc'
+- source: .text:0x80567130
+  type: l
+  target: '@LOCAL@ParseHtml<c>__13GFxStyledTextFPCcUlPQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>bb_b@elementsTable'
+- source: .text:0x80567150
+  type: l
+  target: '__vt__13GFxTextFormat'
+- source: .text:0x80567170
+  type: l
+  target: '__vt__16GFxTextImageDesc'
+- source: .text:0x80567184
+  type: l
+  target: '__vt__23GFxTextHTMLImageTagDesc'
+- source: .text:0x8056A4D0
+  type: ha
+  target: '@LOCAL@ParseHtml<w>__13GFxStyledTextFPCwUlPQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>bb_b@elementsTable'
+- source: .text:0x8056A4D8
+  type: ha
+  target: '__vt__13GFxTextFormat'
+- source: .text:0x8056A4E4
+  type: ha
+  target: '__vt__16GFxTextImageDesc'
+- source: .text:0x8056A4F4
+  type: ha
+  target: '__vt__23GFxTextHTMLImageTagDesc'
+- source: .text:0x8056A4F8
+  type: l
+  target: '@LOCAL@ParseHtml<w>__13GFxStyledTextFPCwUlPQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>bb_b@elementsTable'
+- source: .text:0x8056A518
+  type: l
+  target: '__vt__13GFxTextFormat'
+- source: .text:0x8056A538
+  type: l
+  target: '__vt__16GFxTextImageDesc'
+- source: .text:0x8056A54C
+  type: l
+  target: '__vt__23GFxTextHTMLImageTagDesc'
 
 # Plain constants that look like addresses; the ELF has no relocation for these.
 block_relocations:
@@ -109,3 +175,7 @@ block_relocations:
 - source: .text:0x806BA8EC
 - source: .text:0x806BAA90
 - source: .text:0x806BAA94
+# Loops with lwarx/stwcx. that jump back to the start of their function; dtk takes the branch for a call.
+- source: .text:0x8053100C
+- source: .text:0x805D394C
+- source: .text:0x805D396C

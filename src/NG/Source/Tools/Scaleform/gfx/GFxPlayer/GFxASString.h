@@ -1,202 +1,250 @@
-#ifdef UNIT_GFxAction
-// 0x80474C90, size 0x10, line 74
-void GASStringNode::AddRef() {
-    this->RefCount = this->RefCount + 1;
-}
+#ifndef INC_GFXASSTRING_H
+#define INC_GFXASSTRING_H
 
-// 0x80474DB0, size 0x18, line 78
-void GASStringNode::Release() {
-    int t1 = this->RefCount - 1;
-    this->RefCount = t1;
-    if (t1) {
-        return;
+#include "GRefCount.h"
+#include "GFxString.h"
+#include "GFxLog.h"
+#include "GTLTypes.h"
+#include "GStd.h"
+
+struct GASStringManager;
+
+struct GASStringNode {
+    const char *pData;
+    GASStringManager *pManager;
+    union {
+        GASStringNode *pLower;
+        GASStringNode *pNextAlloc;
+    };
+    UPInt RefCount;
+    UPInt HashFlags;
+    UInt Size;
+    void Release() { if (--RefCount == 0) ReleaseNode(); }
+    void AddRef() { RefCount++; }
+    void ReleaseNode();
+    void ResolveLowercase_Impl();
+    void ResolveLowercase() { if (pLower == 0) ResolveLowercase_Impl(); }
+    GASStringManager *GetManager() const { return pManager; }
+};
+
+struct GASStringNodeHolder {
+    GASStringNode *pNode;
+};
+
+struct GASString : public GASStringNodeHolder {
+    struct NoCaseKey;
+    struct RawCompareKey;
+    enum FlagConstants {
+        Flag_HashMask = 0xffffff,
+        Flag_PathCheck = 0x8000000,
+        Flag_NotPath = 0x4000000,
+        Flag_StandardMember = 0x20000000,
+        Flag_LengthIsSize = 0x10000000,
+        Flag_ConstData = 0x40000000,
+        Flag_Builtin = 0x80000000
+    };
+    struct NoCaseKey {
+        GASString *pStr;
+        NoCaseKey(const GASString &str) : pStr((GASString *)&str) { str.ResolveLowercase(); }
+    };
+    struct RawCompareKey {
+        char *pStr;
+        UPInt Hash;
+        RawCompareKey(const char *pstr, UPInt length) {
+            pStr = (char *)pstr;
+            Hash = GASString::HashFunction(pstr, length);
+        }
+    };
+    ~GASString() { pNode->Release(); }
+    UInt GetHashFlags() const { return pNode->HashFlags; }
+    GASString(const GASString &src) { pNode = src.pNode; pNode->AddRef(); }
+    void AssignNode(GASStringNode *pnode) {
+        pnode->AddRef();
+        pNode->Release();
+        pNode = pnode;
     }
-    this->ReleaseNode();
-}
-
-// 0x8046A910, size 0x18, line 131
-GASString::GASString(const GASString &a0) {
-    GASStringNode *t1 = a0.pNode;
-    this->pNode = t1;
-    t1->RefCount = t1->RefCount + 1;
-}
-
-// 0x8045D380, size 0x68, line 136
-// TODO: GASString::~GASString()
-
-// 0x80474980, size 0xC, line 146
-char *GASString::ToCStr() const {
-    return this->pNode->pData;
-}
-
-// 0x8046AEB0, size 0xC, line 153
-unsigned int GASString::GetHashFlags() const {
-    return this->pNode->HashFlags;
-}
-
-// 0x80474CA0, size 0x8, line 156
-GASStringNode *GASString::GetNode() const {
-    return this->pNode;
-}
-
-// 0x80474040, size 0x5C, line 206
-void GASString::operator=(const GASString &a0) {
-    GASStringNode *t1 = a0.pNode;
-    t1->RefCount = t1->RefCount + 1;
-    GASStringNode *t2 = this->pNode;
-    int t3 = t2->RefCount - 1;
-    t2->RefCount = t3;
-    if (!t3) {
-        t2->ReleaseNode();
+    GASStringNode *GetNode() const { return pNode; }
+    void ResolveLowercase() const {
+        if (pNode->pLower == 0) pNode->ResolveLowercase_Impl();
     }
-    this->pNode = t1;
-}
-
-// 0x80474950, size 0x2C, line 237
-bool GASString::operator<(const char *a0) const {
-    char *t1 = this->pNode->pData;
-    return (unsigned int)strcmp(t1, a0) >> 31;
-}
-
-// 0x80474370, size 0x34, line 245
-bool GASString::operator>(const char *a0) const {
-    char *t1 = this->pNode->pData;
-    int t2 = strcmp(t1, a0);
-    return (unsigned int)(-t2 & ~t2) >> 31;
-}
-
-// 0x8046A860, size 0x5C, line 276
-void GASString::AssignNode(GASStringNode *pnode) {
-    pnode->RefCount = pnode->RefCount + 1;
-    GASStringNode *t1 = this->pNode;
-    int t2 = t1->RefCount - 1;
-    t1->RefCount = t2;
-    if (!t2) {
-        t1->ReleaseNode();
+    const char *ToCStr() const { return pNode->pData; }
+    bool operator<(const char *pstr) const { return gfc_strcmp(ToCStr(), pstr) < 0; }
+    bool operator>(const char *pstr) const { return gfc_strcmp(ToCStr(), pstr) > 0; }
+    void operator=(const GASString &src) { AssignNode(src.pNode); }
+    static UPInt HashFunction(const char *, UPInt);
+    UInt GetLength() const;
+    UPInt GetCharAt(UInt) const;
+    GASString AppendChar(UPInt);
+    GASString Substring(int, int) const;
+    GASString ToUpper() const;
+    GASString ToLower() const;
+    void operator=(const char *);
+    GASString operator+(const GASString &) const;
+    bool IsEmpty() const { return pNode->Size == 0; }
+    GASString(GASStringNode *pnode) { pNode = pnode; pNode->AddRef(); }
+    const char *GetBuffer() const { return pNode->pData; }
+    UInt GetSize() const { return pNode->Size; }
+    GASStringManager *GetManager() const { return pNode->GetManager(); }
+    bool operator==(const GASString &str) const { return pNode == str.pNode; }
+    bool operator==(const char *pstr) const { return gfc_strcmp(pNode->pData, pstr) == 0; }
+    bool operator!=(const char *pstr) const { return !(*this == pstr); }
+    bool operator==(const GASString::NoCaseKey &strKey) const { return strKey.pStr->Compare_CaseInsensitive_Resolved(*this); }
+    bool Compare_CaseInsensitive_Resolved(const GASString &str) const {
+        GASSERT(pNode->pLower != 0);
+        str.pNode->ResolveLowercase();
+        return pNode->pLower == str.pNode->pLower;
     }
-    this->pNode = pnode;
-}
-
-// 0x80474C40, size 0x18, line 304
-void GASString::ResolveLowercase() const {
-    if (this->pNode->pLower) {
-        return;
+    bool CompareBuiltIn_CaseCheck(const GASString &str, bool caseSensitive) const {
+        if (caseSensitive) return str.pNode == pNode;
+        pNode->ResolveLowercase();
+        GASSERT(str.pNode->pLower != 0);
+        return str.pNode->pLower == pNode->pLower;
     }
-    this->pNode->ResolveLowercase_Impl();
-}
+    bool CompareBuiltIn_CaseInsensitive(const GASString &str) const {
+        ResolveLowercase();
+        GASSERT(str.pNode->pLower != 0);
+        return str.pNode->pLower == pNode->pLower;
+    }
+    bool operator==(const GASString::RawCompareKey &strKey) const { return operator==(strKey.pStr); }
+    char operator[](UInt index) const { GASSERT(index < pNode->Size); return pNode->pData[index]; }
+    bool operator<(const GASString &str) const { return operator<(str.ToCStr()); }
+    bool operator>(const GASString &str) const { return operator>(str.ToCStr()); }
+    bool CompareBuiltIn_CaseInsensitive_Unchecked(const GASString &str) const {
+        GASSERT(pNode->pLower != 0);
+        GASSERT(str.pNode->pLower != 0);
+        return str.pNode->pLower == pNode->pLower;
+    }
+    bool Compare_CaseCheck(const GASString &str, bool caseSensitive) const {
+        if (caseSensitive) return pNode == str.pNode;
+        ResolveLowercase();
+        str.ResolveLowercase();
+        return pNode->pLower == str.pNode->pLower;
+    }
+    bool IsBuiltin() const { return (GetHashFlags() & Flag_Builtin) != 0; }
+    bool IsNotPath() const { return (GetHashFlags() & Flag_NotPath) != 0; }
+    bool IsStandardMember() const { return (GetHashFlags() & Flag_StandardMember) != 0; }
+    void SetPathFlags(UPInt flags) const { pNode->HashFlags |= flags; }
+};
+//? GASString::operator==(const GASString::NoCaseKey &) const  debug 0x10  debug GFxAction
+//? GASString::operator==(const GASString::RawCompareKey &) const  debug 0x8  debug GFxValue
 
-// 0x8046B1F0, size 0x44, line 368
-// TODO: GASString::NoCaseKey::NoCaseKey(const GASString &)
+struct GASStringKey {
+    const char *pStr;
+    UPInt HashValue;
+    UPInt Length;
+    GASStringKey(const char *pstr, UPInt hash, UPInt length) : pStr(pstr), HashValue(hash), Length(length) {}
+};
 
-// 0x8047AC60, size 0x18, line 581
-// TODO: GASString GASStringManager::CreateEmptyString()
+template<class C> struct GASStringNodeHashFunc {
+    UPInt operator()(const C &data) const { return data->HashFlags; }
+    UPInt operator()(const GASStringKey &str) const { return str.HashValue; }
+};
 
-// 0x8045D8F0, size 0x44, line 587
-// TODO: GASString GASStringManager::CreateString(const char *)
+struct GASStringManager {
+    struct StringNodePage {
+        enum { StringNodeCount = 127 };
+        GASStringNode Nodes[StringNodeCount];
+        StringNodePage *pNext;
+    };
+    struct TextPage {
+        enum { BuffSize = 12, BuffCount = 2016 / BuffSize };
+        struct Entry {
+            union {
+                Entry *pNextAlloc;
+                char Buff[BuffSize];
+            };
+        };
+        Entry Entries[BuffCount];
+        TextPage *pNext;
+        void *pMem;
+    };
+    std::ghash_set_uncached<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *> > StringSet;
+    GASStringNode *pFreeStringNodes;
+    StringNodePage *pStringNodePages;
+    TextPage::Entry *pFreeTextBuffers;
+    TextPage *pTextBufferPages;
+    GASStringNode EmptyStringNode;
+    GPtr<GFxLog> pLog;
+    GFxString FileName;
+    GASString CreateString(const wchar_t *pwstr) { return GASString(CreateStringNode(pwstr)); }
+    GASString CreateString(const char *pstr) { return GASString(CreateStringNode(pstr)); }
+    GASString CreateConstString(const char *pstr) { return GASString(CreateConstStringNode(pstr, gfc_strlen(pstr), 0)); }
+    GASString CreateString(const GFxString &str) { return GASString(CreateStringNode(str.ToCStr(), str.GetSize())); }
+    GASString CreateString(const char *pstr, UPInt length) { return GASString(CreateStringNode(pstr, length)); }
+    GASString CreateEmptyString() { return GASString(GetEmptyStringNode()); }
+    GASStringNode *CreateStringNode(const char *, UPInt, const char *, UPInt);
+    GASStringNode *CreateStringNode(const char *, UPInt);
+    GASStringNode *CreateStringNode(const char *);
+    void FreeTextBuffer(char *, UPInt);
+    GASStringManager();
+    ~GASStringManager();
+    void SetLeakReportLog(GFxLog *, const char *);
+    void AllocateStringNodes();
+    void AllocateTextBuffers();
+    GASStringNode *CreateConstStringNode(const char *, UPInt, UPInt);
+    GASStringNode *CreateStringNode(const wchar_t *);
+    GASString CreateConstString(const char *pstr, UPInt length, UPInt stringFlags = 0) { return GASString(CreateConstStringNode(pstr, length, stringFlags)); }
+    GASStringNode *GetEmptyStringNode() { return &EmptyStringNode; }
+    GASStringNode *AllocStringNode() {
+        if (!pFreeStringNodes) AllocateStringNodes();
+        GASStringNode *pnode = pFreeStringNodes;
+        if (pnode) pFreeStringNodes = pnode->pNextAlloc;
+        return pnode;
+    }
+    void FreeStringNode(GASStringNode *pnode) {
+        if (pnode->pData) {
+            if ((pnode->HashFlags & GASString::Flag_ConstData) == 0) FreeTextBuffer(const_cast<char *>(pnode->pData), pnode->Size);
+            pnode->pData = 0;
+        }
+        pnode->pNextAlloc = pFreeStringNodes;
+        pFreeStringNodes = pnode;
+    }
+    char *AllocTextBuffer(UPInt length);
+    char *AllocTextBuffer(const char *pbuffer, UPInt length);
+};
+//? GASStringManager::AllocTextBuffer(UPInt)  debug 0x7c  debug GFxASString
+//? GASStringManager::AllocTextBuffer(const char *, UPInt)  debug 0x68  debug GFxASString
 
-// 0x804742C0, size 0x48, line 591
-// TODO: GASString GASStringManager::CreateString(const char *, unsigned long)
+struct GASStringHashFunctor {
+    UPInt operator()(const GASString &str) const { return str.GetHashFlags(); }
+    UPInt operator()(const GASString::NoCaseKey &ikey) const { return ikey.pStr->GetHashFlags(); }
+    UPInt operator()(const GASString::RawCompareKey &ikey) const { return ikey.Hash; }
+};
+//? GASStringHashFunctor::operator()(const GASString &) const  debug 0x8  GFxCharacter
+//? GASStringHashFunctor::operator()(const GASString::NoCaseKey &) const  debug 0x8  debug GFxAction
+//? GASStringHashFunctor::operator()(const GASString::RawCompareKey &) const  debug 0x8  debug GFxValue
 
-// 0x80464280, size 0x50, line 595
-// TODO: GASString GASStringManager::CreateString(const GFxString &)
-
-// 0x8045E2E0, size 0x6C, line 603
-// TODO: GASString GASStringManager::CreateConstString(const char *)
-
-// 0x8045D690, size 0x44, line 608
-// TODO: GASString GASStringManager::CreateString(const wchar_t *)
-
-// 0x80462740, size 0x5C, line 649
-// TODO: GASStringHash<GASMember>::~GASStringHash()
-
-// 0x80479E10, size 0xF4, line 649
-// TODO: GASStringHash<GASValue>::~GASStringHash()
-
-// 0x8047E590, size 0x5C, line 649
-// TODO: GASStringHash<GASObject::Watchpoint>::~GASStringHash()
-
-// 0x80478670, size 0x84, line 656
-// TODO: bool GASStringHash<GASValue>::get_CaseInsensitive(const GASString &, GASValue *) const
-//   locals: GASString::NoCaseKey ikey
-
-// 0x8046B7B0, size 0x60, line 667
-// TODO: GASFunctionRef * GASStringHash<GASFunctionRef>::get_CaseInsensitive(const GASString &)
-//   locals: GASString::NoCaseKey ikey
-
-// 0x804795F0, size 0x60, line 667
-// TODO: GASValue * GASStringHash<GASValue>::get_CaseInsensitive(const GASString &)
-//   locals: GASString::NoCaseKey ikey
-
-// 0x80478EC0, size 0x54, line 693
-// TODO: unk::iterator GASStringHash<GASValue>::find_CaseInsensitive(const GASString &)
-//   locals: GASString::NoCaseKey ikey
-
-// 0x8046B030, size 0x74, line 698
-// TODO: unk::iterator GASStringHash<GASFunctionRef>::find_CaseCheck(const GASString &, bool)
-
-// 0x80478310, size 0x74, line 698
-// TODO: unk::iterator GASStringHash<GASValue>::find_CaseCheck(const GASString &, bool)
-
-// 0x8046B3E0, size 0x200, line 724
-// TODO: void GASStringHash<GASFunctionRef>::remove_CaseInsensitive(const GASString &)
-
-// 0x80478AB0, size 0x214, line 724
-// TODO: void GASStringHash<GASValue>::remove_CaseInsensitive(const GASString &)
-
-#endif
-
-#ifdef UNIT_GFxASString
-// 0x8048E250, size 0xC, line 434
-// TODO: unsigned long GASStringNodeHashFunc<GASStringNode *>::operator()(GASStringNode *const &) const
-
-#endif
-
-#ifdef UNIT_GFxCharacter
-// 0x8049CC70, size 0x4C, line 599
-// TODO: GASString GASStringManager::CreateConstString(const char *, unsigned long, unsigned long)
-
-// 0x8049CC50, size 0xC, line 619
-unsigned long GASStringHashFunctor::operator()(const GASString &a0) const {
-    return a0.pNode->HashFlags;
-}
-
-// 0x8049CF00, size 0x7C, line 656
-// TODO: bool GASStringHash<signed char>::get_CaseInsensitive(const GASString &, signed char *) const
-//   locals: GASString::NoCaseKey ikey
-
-#endif
-
-#ifdef UNIT_GFxObject
-// 0x8050DCC0, size 0x84, line 656
-// TODO: bool GASStringHash<GASMember>::get_CaseInsensitive(const GASString &, GASMember *) const
-//   locals: GASString::NoCaseKey ikey
-
-// 0x80510570, size 0x60, line 667
-// TODO: GASObject::Watchpoint * GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive(const GASString &)
-//   locals: GASString::NoCaseKey ikey
-
-// 0x8050B200, size 0x54, line 693
-// TODO: unk::iterator GASStringHash<GASMember>::find_CaseInsensitive(const GASString &)
-//   locals: GASString::NoCaseKey ikey
-
-// 0x8050FD40, size 0x74, line 698
-// TODO: unk::iterator GASStringHash<GASObject::Watchpoint>::find_CaseCheck(const GASString &, bool)
-
-// 0x805100F0, size 0x258, line 724
-// TODO: void GASStringHash<GASObject::Watchpoint>::remove_CaseInsensitive(const GASString &)
-
-#endif
-
-#ifdef UNIT_GFxSprite
-// 0x8053E580, size 0xC, line 646
-// TODO: GASStringHash<GASValue>::GASStringHash()
-
-#endif
-
-#ifdef UNIT_GFxTextField
-// 0x80589F80, size 0x14, line 151
-bool GASString::IsEmpty() const {
-    return this->pNode->Size == 0;
-}
+template<class U> struct GASStringHash : public std::ghash_uncached<GASString, U, GASStringHashFunctor> {
+    typedef typename std::ghash_uncached<GASString, U, GASStringHashFunctor>::iterator iterator;
+    GASStringHash() {}
+    U *get_CaseInsensitive(const GASString &key) {
+        GASString::NoCaseKey ikey(key);
+        return this->get_alt(ikey);
+    }
+    bool get_CaseInsensitive(const GASString &key, U *pvalue) const {
+        GASString::NoCaseKey ikey(key);
+        return this->get_alt(ikey, pvalue);
+    }
+    iterator find_CaseInsensitive(const GASString &key) {
+        GASString::NoCaseKey ikey(key);
+        return this->find_alt(ikey);
+    }
+    void remove_CaseInsensitive(const GASString &key) {
+        GASString::NoCaseKey ikey(key);
+        this->remove_alt(ikey);
+    }
+    iterator find_CaseCheck(const GASString &key, bool case_sensitive) { return case_sensitive ? this->find(key) : find_CaseInsensitive(key); }
+    U *get_CaseCheck(const GASString &key, bool case_sensitive) { return case_sensitive ? this->get(key) : get_CaseInsensitive(key); }
+    bool get_CaseCheck(const GASString &key, U *pvalue, bool case_sensitive) const { return case_sensitive ? this->get(key, pvalue) : get_CaseInsensitive(key, pvalue); }
+    void remove_CaseCheck(const GASString &key, bool case_sensitive) {
+        if (case_sensitive) this->remove(key);
+        else remove_CaseInsensitive(key);
+    }
+    void set_CaseCheck(const GASString &key, const U &value, bool case_sensitive) {
+        iterator it = find_CaseCheck(key, case_sensitive);
+        if (it != this->end()) it->second = value;
+        else this->add(key, value);
+    }
+};
 
 #endif

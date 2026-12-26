@@ -527,76 +527,51 @@ void zCarryableObject::SetupSpringboardLaunch(xEnt *board) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801F4250, size 0x114, line 706. Compiles, but does not match the original code.
+// 0x801F4250, size 0x114, line 706
+static inline float UpdateSpringboardLaunch_inl1(float t3, zCarryableObject *t9) {
+    float t2 = t9->launchTime + t3;
+    t9->launchTime = t2;
+    return t2;
+}
 void zCarryableObject::UpdateSpringboardLaunch(float a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    xVec3 disp;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     xVec3 pos;
-    float t2;
-    float t;
-    float t12;
-    float t9;
-    float t1;
+    xVec3 disp;
     float t11;
     float t8;
-    xEntFrame *t14;
     float t7;
     float t6;
     unsigned char t13;
     float t4;
-    xEntFrame *t5;
-    float t3;
-    float v2;
-    float v1;
-    float t10;
-    t1 = this->launchPath.maxTime;
-    t2 = this->launchTime + a0;
-    this->launchTime = t2;
-    if (t2 < t1) {
-        t = t2;
+    xParabola *t10 = &this->launchPath;
+    float t2 = UpdateSpringboardLaunch_inl1(a0, this);
+    float v2 = xmin(t2, (float)t10->maxTime);
+    if (t10->minTime > v2) {
+        v2 = t10->minTime;
     } else {
-        t = t1;
+        v2 = v2 = xmin(this->launchTime, t10->maxTime);
     }
-    t3 = this->launchPath.minTime;
-    if (t3 > t) {
-        v2 = t3;
-    } else {
-        if (this->launchTime < this->launchPath.maxTime) {
-            v1 = this->launchTime;
-        } else {
-            v1 = this->launchPath.maxTime;
-        }
-        v2 = v1;
-    }
-    t4 = this->launchPath.initVel.x * v2 + this->launchPath.initPos.x;
-    t5 = this->frame;
-    t6 = this->launchPath.initVel.y * v2 + this->launchPath.initPos.y - v2 * (0.5f * this->launchPath.gravity * v2);
-    t7 = this->launchPath.initVel.z * v2 + this->launchPath.initPos.z;
-    t8 = t4 - t5->mat.pos.x;
-    t9 = t7 - t5->mat.pos.z;
-    t10 = this->launchPath.maxTime;
-    t11 = t6 - t5->mat.pos.y;
-    t12 = this->launchTime;
-    pos.x = t4;
-    pos.y = t6;
-    pos.z = t7;
-    disp.x = t8;
-    disp.y = t11;
-    disp.z = t9;
-    if (t12 > t10) {
+    t4 = t10->initVel.x * v2 + t10->initPos.x;
+    xEntFrame *t5 = this->frame;
+    t6 = t10->initPos.y + t10->initVel.y * v2 - v2 * (t10->gravity * 0.5f * v2);
+    xVec3 *t12 = &t5->mat.pos;
+    t7 = t10->initVel.z * v2 + t10->initPos.z;
+    t8 = t4 - t12->x;
+    t2 = t10->maxTime;
+    t11 = t6 - t12->y;
+    v2 = this->launchTime;
+    pos.assign(t4, t6, t7);
+    disp.assign(t8, t11, t7 - t12->z);
+    if (this->launchTime > t2) {
         t13 = this->chkby;
         this->gravityOn = true;
         this->chkby = t13 | 16;
         this->springboardLaunching = false;
-        this->dropStartY = t5->mat.pos.y;
+        this->dropStartY = t12->y;
     }
-    t14 = this->frame;
-    t14->dpos.x = disp.x;
-    t14->dpos.y = disp.y;
-    t14->dpos.z = disp.z;
+    this->frame->dpos = disp;
 }
-#endif
 
 // 0x801F4370, size 0x38, line 726
 void zCarryableObject::UpdatePhysics(float a0) {

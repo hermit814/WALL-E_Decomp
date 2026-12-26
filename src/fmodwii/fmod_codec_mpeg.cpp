@@ -1,225 +1,809 @@
-// fmod_codec_mpeg.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#include "fmod_math.h"
+#include "fmod_codec_mpeg.h"
+#include "fmod_codec_wav.h"
+#include "fmod_soundi.h"
+#include "fmod_systemi.h"
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#define FMOD_FILE "fmod_codec_mpeg.cpp"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int closeCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" int closeInternal__Q24FMOD9CodecMPEGFv(void *self);
-extern "C" int openCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3);
-extern "C" int readCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" int resetCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" void setPositionCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int soundCreateCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEiP10FMOD_SOUND(void *self, void *a1, int a2, void *a3);
-extern "C" int soundCreateInternal__Q24FMOD9CodecMPEGFiP10FMOD_SOUND(void *self, int a1, void *a2);
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int mpegcodec__4FMOD[];
-extern "C" int openInternal__Q24FMOD9CodecMPEGFUiP22FMOD_CREATESOUNDEXINFO(void *, unsigned int, void *);
-extern "C" int readInternal__Q24FMOD9CodecMPEGFPvUiPUi(void *, void *, unsigned int, unsigned int *);
-extern "C" int resetFrame__Q24FMOD9CodecMPEGFv(void *);
-extern "C" void setPositionInternal__Q24FMOD9CodecMPEGFiUiUi(void *, int, unsigned int, unsigned int);
-#ifdef NON_MATCHING
-struct VObj_130_32_65DC { char pad[304]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(int, int, int, int, int); };
-extern "C" int decodeHeader__Q24FMOD9CodecMPEGFPvPiPiPi(void *, void *, int *, int *, int *);
-extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
-extern "C" int realloc__Q24FMOD7MemPoolFPviPCciUi(FMOD::MemPool *, void *, int, const char *, int, unsigned int);
-extern "C" int seek__Q24FMOD4FileFii(void *, int, int);
-extern "C" int tell__Q24FMOD4FileFPUi(void *, unsigned int *);
-#endif
+float *FMOD_Mpeg_DecWin;
 
-// 0x80644680, size 0xBC, FMOD::CodecMPEG::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD9CodecMPEGFv(void) {
-    memset(mpegcodec__4FMOD, 0, 80);
-    mpegcodec__4FMOD[0] = (int)"FMOD MPEG Codec";
-    mpegcodec__4FMOD[1] = 0x10100;
-    mpegcodec__4FMOD[3] = 10;
-    mpegcodec__4FMOD[4] = (int)openCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    mpegcodec__4FMOD[5] = (int)closeCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATE;
-    mpegcodec__4FMOD[6] = (int)readCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEPvUiPUi;
-    mpegcodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEiUiUi;
-    mpegcodec__4FMOD[10] = (int)soundCreateCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEiP10FMOD_SOUND;
-    mpegcodec__4FMOD[18] = (int)resetCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATE;
-    mpegcodec__4FMOD[15] = 13;
-    mpegcodec__4FMOD[16] = 248;
-    return (int)mpegcodec__4FMOD;
+namespace FMOD {
+
+FMOD_CODEC_DESCRIPTION_EX mpegcodec;
+
+float CodecMPEG::gDecWinMem[560];
+float CodecMPEG::gCos64[16];
+float CodecMPEG::gCos32[8];
+float CodecMPEG::gCos16[4];
+float CodecMPEG::gCos8[2];
+float CodecMPEG::gCos4[1];
+float *CodecMPEG::gPnts[5] = {gCos64, gCos32, gCos16, gCos8, gCos4};
+bool CodecMPEG::gInitialized = false;
+
+int CodecMPEG::gIntWinBase[257] = {
+    0, -1, -1, -1, -1, -1, -1, -2, -2, -2, -2, -3, -3, -4, -4, -5,
+    -5, -6, -7, -7, -8, -9, -10, -11, -13, -14, -16, -17, -19, -21, -24, -26,
+    -29, -31, -35, -38, -41, -45, -49, -53, -58, -63, -68, -73, -79, -85, -91, -97,
+    -104, -111, -117, -125, -132, -139, -147, -154, -161, -169, -176, -183, -190, -196, -202, -208,
+    -213, -218, -222, -225, -227, -228, -228, -227, -224, -221, -215, -208, -200, -189, -177, -163,
+    -146, -127, -106, -83, -57, -29, 2, 36, 72, 111, 153, 197, 244, 294, 347, 401,
+    459, 519, 581, 645, 711, 779, 848, 919, 991, 1064, 1137, 1210, 1283, 1356, 1428, 1498,
+    1567, 1634, 1698, 1759, 1817, 1870, 1919, 1962, 2001, 2032, 2057, 2075, 2085, 2087, 2080, 2063,
+    2037, 2000, 1952, 1893, 1822, 1739, 1644, 1535, 1414, 1280, 1131, 970, 794, 605, 402, 185,
+    -45, -288, -545, -814, -1095, -1388, -1692, -2006, -2330, -2663, -3004, -3351, -3705, -4063, -4425, -4788,
+    -5153, -5517, -5879, -6237, -6589, -6935, -7271, -7597, -7910, -8209, -8491, -8755, -8998, -9219, -9416, -9585,
+    -9727, -9838, -9916, -9959, -9966, -9935, -9863, -9750, -9592, -9389, -9139, -8840, -8492, -8092, -7640, -7134,
+    -6574, -5959, -5288, -4561, -3776, -2935, -2037, -1082, -70, 998, 2122, 3300, 4533, 5818, 7154, 8540,
+    9975, 11455, 12980, 14548, 16155, 17799, 19478, 21189, 22929, 24694, 26482, 28289, 30112, 31947, 33791, 35640,
+    37489, 39336, 41176, 43006, 44821, 46617, 48390, 50137, 51853, 53534, 55178, 56778, 58333, 59838, 61289, 62684,
+    64019, 65290, 66494, 67629, 68692, 69679, 70590, 71420, 72169, 72835, 73415, 73908, 74313, 74630, 74856, 74992,
+    75038};
+
+FMOD_CODEC_DESCRIPTION_EX *CodecMPEG::getDescriptionEx() {
+    memset(&mpegcodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    mpegcodec.name = "FMOD MPEG Codec";
+    mpegcodec.version = 0x00010100;
+    mpegcodec.timeunits = FMOD_TIMEUNIT_PCM | FMOD_TIMEUNIT_RAWBYTES;
+    mpegcodec.open = &CodecMPEG::openCallback;
+    mpegcodec.close = &CodecMPEG::closeCallback;
+    mpegcodec.read = &CodecMPEG::readCallback;
+    mpegcodec.setposition = &CodecMPEG::setPositionCallback;
+    mpegcodec.soundcreate = &CodecMPEG::soundCreateCallback;
+    mpegcodec.reset = &CodecMPEG::resetCallback;
+
+    mpegcodec.mType = FMOD_SOUND_TYPE_MPEG;
+    mpegcodec.mSize = sizeof(CodecMPEG);
+
+    return &mpegcodec;
 }
 
-// 0x80644740, size 0x2A0, TODO: makeTables__Q24FMOD9CodecMPEGFi
-// 0x806449E0, size 0x70, TODO: initAll__Q24FMOD9CodecMPEGFv
-#ifdef NON_MATCHING
-// 0x80644A50, size 0x1B0, FMOD::CodecMPEG::getPCMLength. Compiles, but does not match the original code.
-extern "C" int getPCMLength__Q24FMOD9CodecMPEGFv(void *a0) {
-    unsigned int tmp3;
-    int tmp2;
-    int tmp1;
-    int t1 = *(int *)((char *)a0 + 0xd4);
-    unsigned int v4 = 0;
-    int t2 = tell__Q24FMOD4FileFPUi((void *)t1, &tmp3);
-    if (t2) {
-        return t2;
+FMOD_RESULT CodecMPEG::makeTables(int scaleval) {
+    int i, j, k, kr, divv;
+    float *table, *costab;
+
+    for (i = 0; i < 5; i++) {
+        kr = 0x10 >> i;
+        divv = 0x40 >> i;
+        costab = gPnts[i];
+
+        for (k = 0; k < kr; k++) {
+            costab[k] = 1.0f / (2.0f * FMOD_COS(FMOD_PI * ((float)k * 2.0f + 1.0f) / (float)divv));
+        }
     }
-    *(int *)((char *)*(void **)((char *)a0 + 0xdc) + 0x58) = 0;
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x110) = 0;
-    unsigned int v5 = 0;
-    while (true) {
-        if (v4 >= *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x10c)) {
+
+    FMOD_Mpeg_DecWin = (float *)FMOD_ALIGNPOINTER(gDecWinMem, 16);
+
+    table = FMOD_Mpeg_DecWin;
+    scaleval = -scaleval;
+
+    for (i = 0, j = 0; i < 256; i++, j++, table += 32) {
+        if (table < FMOD_Mpeg_DecWin + 512 + 16) {
+            table[16] = table[0] = (float)gIntWinBase[j] / 65536.0f * (float)scaleval;
+        }
+        if (i % 32 == 31) {
+            table -= 1023;
+        }
+        if (i % 64 == 63) {
+            scaleval = -scaleval;
+        }
+    }
+
+    for (/* i=256 */; i < 512; i++, j--, table += 32) {
+        if (table < FMOD_Mpeg_DecWin + 512 + 16) {
+            table[16] = table[0] = (float)gIntWinBase[j] / 65536.0f * (float)scaleval;
+        }
+        if (i % 32 == 31) {
+            table -= 1023;
+        }
+        if (i % 64 == 63) {
+            scaleval = -scaleval;
+        }
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMPEG::initAll() {
+    FMOD_RESULT result;
+
+    FMOD_Mpeg_DecWin = (float *)FMOD_ALIGNPOINTER(gDecWinMem, 16);
+
+    result = makeTables(1);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = initLayer2(); /* inits also shared tables with layer1 */
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = initLayer3(SBLIMIT);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMPEG::getPCMLength() {
+    FMOD_RESULT result;
+    unsigned int numframes = 0;
+    unsigned int offset = 0;
+    unsigned int initialoffset;
+
+    result = mFile->tell(&initialoffset);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mMemoryBlock->numframes = 0;
+    waveformat->lengthpcm = 0;
+
+    while (1) {
+        unsigned char header[4];
+        int framesize;
+
+        if (offset >= waveformat->lengthbytes) {
             break;
         }
-        int t3 = *(int *)((char *)a0 + 0xd4);
-        if (read__Q24FMOD4FileFPvUiUiPUi((void *)t3, &tmp2, 1, 4, 0)) {
+
+        result = mFile->read(header, 1, 4, 0);
+        if (result != FMOD_OK) {
             break;
         }
-        if (!decodeHeader__Q24FMOD9CodecMPEGFPvPiPiPi(a0, &tmp2, 0, 0, &tmp1) && v4 + tmp1 < *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x10c)) {
-            void *v6 = *(void **)((char *)a0 + 0xdc);
-            int t4 = *(int *)((char *)v6 + 0x58);
-            if (v5 >= t4) {
-                *(int *)((char *)v6 + 0x58) += 1000;
-                int t5 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-                int t6 = *(int *)((char *)*(void **)((char *)a0 + 0xdc) + 0x5c);
-                int t7 = *(int *)((char *)*(void **)((char *)a0 + 0xdc) + 0x58) << 2;
-                *(int *)((char *)*(void **)((char *)a0 + 0xdc) + 0x5c) = realloc__Q24FMOD7MemPoolFPviPCciUi((FMOD::MemPool *)t5, (void *)t6, t7, "fmod_codec_mpeg.cpp", 365, 0);
-                v6 = *(void **)((char *)a0 + 0xdc);
-                if (!*(int *)((char *)v6 + 0x5c)) {
-                    return 42;
+
+        result = decodeHeader(header, 0, 0, &framesize);
+        if (result == FMOD_OK && offset + framesize < waveformat->lengthbytes) {
+            if (numframes >= mMemoryBlock->numframes) {
+                mMemoryBlock->numframes += 1000;
+                mMemoryBlock->frameoffset = (unsigned int *)FMOD_Memory_ReAlloc(mMemoryBlock->frameoffset, mMemoryBlock->numframes * sizeof(unsigned int), 0x16d);
+                if (!mMemoryBlock->frameoffset) {
+                    return FMOD_ERR_MEMORY;
                 }
             }
-            unsigned int t8 = v5 + 1;
-            *(int *)((char *)*(int *)((char *)v6 + 0x5c) + 0) = v4;
-            *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x110) += *(int *)((char *)a0 + 0xec);
-            int t9 = tmp1;
-            int t10 = *(int *)((char *)a0 + 0xd4);
-            v4 = t9 + v4 + 4;
-            if (seek__Q24FMOD4FileFii((void *)t10, t9, 1)) {
-                v5 = t8;
+
+            mMemoryBlock->frameoffset[numframes] = offset;
+            numframes++;
+
+            waveformat->lengthpcm += mPCMFrameLengthBytes;
+
+            offset += framesize + 4;
+
+            result = mFile->seek(framesize, SEEK_CUR);
+            if (result != FMOD_OK) {
                 break;
             }
-            v5 = t8;
-            continue;
+        } else {
+            mFile->seek(-3, SEEK_CUR);
         }
-        seek__Q24FMOD4FileFii((void *)*(int *)((char *)a0 + 0xd4), -3, 1);
     }
-    int t11 = *(int *)((char *)a0 + 0xd4);
-    unsigned int t12 = tmp3;
-    int t13 = seek__Q24FMOD4FileFii((void *)t11, t12, 0);
-    if (t13) {
-        return t13;
-    }
-    *(int *)((char *)*(void **)((char *)a0 + 0xdc) + 0x58) = v5;
-    return t13;
-}
-#endif
 
-// 0x80644C00, size 0x920, TODO: openInternal__Q24FMOD9CodecMPEGFUiP22FMOD_CREATESOUNDEXINFO
-// 0x80645520, size 0x100, FMOD::CodecMPEG::closeInternal
-extern "C" int closeInternal__Q24FMOD9CodecMPEGFv(void *self) {
-    if (*(int *)((char *)self + 0xf0)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0xf0), "fmod_codec_mpeg.cpp", 874, 0);
-        *(int *)((char *)self + 0xb0) = 0;
-        *(int *)((char *)self + 0xf0) = 0;
+    result = mFile->seek(initialoffset, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)self + 0x38)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x38), "fmod_codec_mpeg.cpp", 879, 0);
-        *(int *)((char *)self + 0x38) = 0;
+
+    mMemoryBlock->numframes = numframes;
+
+    return result;
+}
+
+FMOD_RESULT CodecMPEG::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    unsigned int count;
+    FMOD_RESULT result;
+    unsigned char head[4];
+    int rawsize, chan, freq;
+    int wholefile = 0;
+    unsigned int filesize = 0;
+    bool found;
+    unsigned int searchlength;
+
+    init(FMOD_SOUND_TYPE_MPEG);
+
+    numsubsounds = 0;
+    waveformat = 0;
+    mSrcDataOffset = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)self + 0xe0)) {
-        if (*(int *)((char *)*(int *)((char *)self + 0xdc) + 0x5c)) {
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)*(int *)((char *)self + 0xdc) + 0x5c), "fmod_codec_mpeg.cpp", 886, 0);
-            *(int *)((char *)*(int *)((char *)self + 0xdc) + 0x5c) = 0;
+
+    /*
+        CHECK FOR RIFF WRAPPED MPEG
+    */
+    {
+        CodecWav wav;
+        FMOD_CODEC_WAVEFORMAT wavformat;
+        struct {
+            char id[4];
+            unsigned int size;
+        } chunk;
+
+        memset(&wav, 0, sizeof(CodecWav));
+        memset(&wavformat, 0, sizeof(FMOD_CODEC_WAVEFORMAT));
+
+        wav.mFile = mFile;
+        wav.mSrcDataOffset = -1;
+        wav.waveformat = &wavformat;
+
+        result = mFile->read(&chunk, 1, 8, 0);
+        if (result != FMOD_OK) {
+            return result;
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0xe0), "fmod_codec_mpeg.cpp", 890, 0);
-        *(int *)((char *)self + 0xdc) = 0;
-        *(int *)((char *)self + 0xe0) = 0;
-    }
-    return 0;
-}
 
-// 0x80645620, size 0x26C, TODO: readInternal__Q24FMOD9CodecMPEGFPvUiPUi
-// 0x80645890, size 0x2CC, TODO: setPositionInternal__Q24FMOD9CodecMPEGFiUiUi
-#ifdef NON_MATCHING
-// 0x80645B60, size 0xC8, FMOD::CodecMPEG::soundCreateInternal. Compiles, but does not match the original code.
-extern "C" int soundCreateInternal__Q24FMOD9CodecMPEGFiP10FMOD_SOUND(void *self, int a1, void *a2) {
-    if (*(int *)((char *)self + 0xe8) && *(int *)((char *)self + 0xe4)) {
-        int v1 = 0;
-        while (v1 < *(int *)((char *)self + 0xe8)) {
-            int t1 = *(int *)((char *)self + 0xe4) + v1 * 288;
-            ((VObj_130_32_65DC *)a2)->f32(*(int *)((char *)t1 + 0x10), 2, t1 + 20, 0, -1);
-            v1++;
+        if (!FMOD_strncmp(chunk.id, "RIFF", 4)) {
+            char id[4];
+
+            result = mFile->read(id, 1, 4, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (!FMOD_strncmp(id, "WAVE", 4)) {
+                chunk.size = FMOD_SWAPENDIAN_DWORD(chunk.size);
+
+                result = wav.parseChunk(chunk.size);
+                if (result == FMOD_OK && wav.mSrcFormat && wav.mSrcDataOffset != (unsigned int)-1) {
+                    switch (wav.mSrcFormat->wFormatTag) {
+                        case WAVE_FORMAT_MPEG:
+                        case WAVE_FORMAT_MPEGLAYER3: {
+                            mSrcDataOffset = wav.mSrcDataOffset;
+                            filesize = wav.waveformat->lengthbytes;
+                            mLoopPoints[0] = wav.mLoopPoints[0];
+                            mLoopPoints[1] = wav.mLoopPoints[1];
+                            mSyncPoints = wav.mSyncPoint;
+                            mNumSyncPoints = wav.mNumSyncPoints;
+                            break;
+                        }
+                        default: {
+                            result = FMOD_ERR_FORMAT;
+                        }
+                    }
+
+                    if (wav.mSrcFormat) {
+                        FMOD_Memory_Free(wav.mSrcFormat, 0x1f4);
+                        wav.mSrcFormat = 0;
+                    }
+
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+                } else {
+                    if (wav.mSrcFormat) {
+                        FMOD_Memory_Free(wav.mSrcFormat, 0x201);
+                        wav.mSrcFormat = 0;
+                    }
+                }
+            }
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0xe4), "fmod_codec_mpeg.cpp", 1347, 0);
-        *(int *)((char *)self + 0xe4) = 0;
     }
-    return 0;
-}
-#endif
 
-// 0x80645C30, size 0x10, FMOD::CodecMPEG::openCallback
-extern "C" int openCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    if (!filesize) {
+        result = mFile->getSize(&filesize);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        wholefile = 1;
+    }
+
+    /*
+        INIT MPEG DECODER
+    */
+    mMemoryBlockMemory = (unsigned char *)FMOD_Memory_Calloc(sizeof(MPEG_DECODER) + 32, 0x21a);
+    if (!mMemoryBlockMemory) {
+        return FMOD_ERR_MEMORY;
+    }
+    mMemoryBlock = (MPEG_DECODER *)FMOD_ALIGNPOINTER(mMemoryBlockMemory, 16);
+
+    mMemoryBlock->fsizeold = -1;
+    mMemoryBlock->synth_bo = 1;
+    mMemoryBlock->hasxingnumframes = false;
+    mMemoryBlock->hasxingtoc = false;
+
+    do {
+        searchlength = filesize;
+        found = false;
+
+        if (searchlength > 4096) {
+            FMOD_MODE searchmode = usermode;
+
+            searchmode &= FMOD_MPEGSEARCH;
+            if (!searchmode) {
+                searchlength = 4096;
+            }
+        }
+
+        for (count = 0; count < searchlength; count++, mSrcDataOffset++) {
+            result = mFile->seek(mSrcDataOffset, SEEK_SET);
+            if (result != FMOD_OK) {
+                if (result == FMOD_ERR_FILE_COULDNOTSEEK) {
+                    continue;
+                }
+                return result;
+            }
+
+            result = mFile->read(head, 1, 4, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            mMemoryBlock->firstlay = 0;
+
+            result = decodeHeader(head, &freq, &chan, &rawsize);
+            if (result == FMOD_OK) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            return FMOD_ERR_FORMAT;
+        }
+
+        /*
+            Check the next header as well.
+        */
+        result = mFile->seek(rawsize, SEEK_CUR);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->read(head, 1, 4, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = decodeHeader(head, &freq, &chan, 0);
+        if (result != FMOD_OK) {
+            mSrcDataOffset++;
+            found = false;
+        }
+    } while (!found);
+
+    mMemoryBlock->fsizeold = -1;
+    mMemoryBlock->synth_bo = 1;
+    mMemoryBlock->firstlay = 0;
+
+    mWaveFormatMemory = (FMOD_CODEC_WAVEFORMAT *)FMOD_Memory_Calloc(sizeof(FMOD_CODEC_WAVEFORMAT), 0x276);
+    if (!mWaveFormatMemory) {
+        return FMOD_ERR_MEMORY;
+    }
+    waveformat = mWaveFormatMemory;
+
+    waveformat->frequency = freq;
+    waveformat->lengthbytes = filesize;
+    waveformat->channels = chan;
+
+    rawsize += 4;
+
+    if (!gInitialized) {
+        initAll();
+        gInitialized = true;
+    }
+
+    result = mFile->seek(mSrcDataOffset, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (usermode & FMOD_CREATECOMPRESSEDSAMPLE) {
+        waveformat->format = FMOD_SOUND_FORMAT_MPEG;
+
+        if (!(usermode & (FMOD_SOFTWARE | FMOD_HARDWARE))) {
+            if (mSystem->mOutputType == 8) {
+                waveformat->mode |= FMOD_HARDWARE;
+            } else {
+                waveformat->mode |= FMOD_SOFTWARE;
+            }
+        }
     } else {
-        v1 = self;
+        waveformat->format = FMOD_SOUND_FORMAT_PCM16;
     }
-    return openInternal__Q24FMOD9CodecMPEGFUiP22FMOD_CREATESOUNDEXINFO(v1, (unsigned int)a1, (void *)a2);
-}
 
-// 0x80645C40, size 0x10, FMOD::CodecMPEG::closeCallback
-extern "C" int closeCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    /*
+        Decode the first frame, to get the size of a decoded frame.
+    */
+    {
+        static unsigned char in[MAXFRAMESIZE];
+        static unsigned char out[1152 * 2 * sizeof(short)];
+        FMOD_SOUND_FORMAT format;
+
+        result = mFile->read(in, 1, rawsize, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = decodeXingHeader(in, mMemoryBlock->xingtoc, &mMemoryBlock->numframes);
+        if (result == FMOD_OK) {
+            mSrcDataOffset += rawsize;
+
+            result = mFile->read(in, 1, rawsize, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+
+        format = waveformat->format;
+        waveformat->format = FMOD_SOUND_FORMAT_PCM16;
+
+        decodeFrame(in, out, &mPCMFrameLengthBytes);
+
+        waveformat->format = format;
+    }
+
+    result = mFile->seek(mSrcDataOffset, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (!mPCMFrameLengthBytes) {
+        mPCMFrameLengthBytes = waveformat->channels * (1152 * sizeof(short));
+    }
+
+    rawsize = (rawsize + 1) & ~1;
+
+    if ((usermode & FMOD_ACCURATETIME) && (mFile->mFlags & FILE_SEEKABLE)) {
+        mFile->seek(mSrcDataOffset, SEEK_SET);
+
+        result = getPCMLength();
+        if (result != FMOD_OK) {
+            return result;
+        }
     } else {
-        v1 = self;
+        if (waveformat->lengthbytes == (unsigned int)-1) {
+            waveformat->lengthpcm = waveformat->lengthbytes;
+        } else if (mMemoryBlock->hasxingnumframes) {
+            waveformat->lengthpcm = mMemoryBlock->numframes * 1152;
+        } else {
+            waveformat->lengthpcm = mPCMFrameLengthBytes * (((rawsize + waveformat->lengthbytes - 1) / rawsize) + 1);
+            mFlags &= ~FMOD_CODEC_SEEKABLE;
+        }
     }
-    return closeInternal__Q24FMOD9CodecMPEGFv(v1);
-}
 
-// 0x80645C50, size 0x10, FMOD::CodecMPEG::soundCreateCallback
-extern "C" int soundCreateCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEiP10FMOD_SOUND(void *self, void *a1, int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    if (wholefile && waveformat->lengthbytes != (unsigned int)-1) {
+        waveformat->lengthbytes -= mSrcDataOffset;
+    }
+
+    if (waveformat->lengthpcm != (unsigned int)-1) {
+        if (!mMemoryBlock->hasxingnumframes || (usermode & FMOD_ACCURATETIME)) {
+            waveformat->lengthpcm = waveformat->lengthpcm / sizeof(short) / waveformat->channels;
+        }
+    }
+
+    if (usermode & FMOD_CREATECOMPRESSEDSAMPLE) {
+        if (mMemoryBlockMemory) {
+            if (mMemoryBlock->frameoffset) {
+                FMOD_Memory_Free(mMemoryBlock->frameoffset, 0x318);
+                mMemoryBlock->frameoffset = 0;
+            }
+
+            FMOD_Memory_Free(mMemoryBlockMemory, 0x31c);
+            mMemoryBlock = 0;
+            mMemoryBlockMemory = 0;
+        }
     } else {
-        v1 = self;
+        mPCMBufferLength = 1152;
+        mPCMBufferLengthBytes = mPCMBufferLength * 2 * sizeof(short);
+
+        mReadBufferMemory = (unsigned char *)FMOD_Memory_Calloc(mPCMBufferLengthBytes + 16, 0x328);
+        if (!mReadBufferMemory) {
+            return FMOD_ERR_MEMORY;
+        }
+        mPCMBuffer = (unsigned char *)FMOD_ALIGNPOINTER(mReadBufferMemory, 16);
     }
-    return soundCreateInternal__Q24FMOD9CodecMPEGFiP10FMOD_SOUND(v1, (int)a1, (void *)a2);
+
+    waveformat->blockalign = waveformat->channels * (1152 * sizeof(short));
+    mPCMBufferLengthBytes = waveformat->channels * (mPCMBufferLength * sizeof(short));
+
+    if (waveformat->format == FMOD_SOUND_FORMAT_MPEG && !mSystem->mDSPCodecPool_MPEG.mNumDSPCodecs) {
+        int count;
+
+        result = mSystem->mDSPCodecPool_MPEG.init(FMOD_DSP_CATEGORY_DSPCODECMPEG, 1152, mSystem->mAdvancedSettings.maxMPEGcodecs ? mSystem->mAdvancedSettings.maxMPEGcodecs : 16);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        for (count = 0; count < mSystem->mDSPCodecPool_MPEG.mNumDSPCodecs; count++) {
+            CodecMPEG *mpeg = (CodecMPEG *)mSystem->mDSPCodecPool_MPEG.mPool[count]->mCodec;
+
+            mpeg->mSrcDataOffset = 0;
+            mpeg->mWaveFormatMemory = 0;
+            mpeg->resetFrame();
+        }
+    }
+
+    numsubsounds = 0;
+
+    resetFrame();
+
+    return result;
 }
 
-// 0x80645C60, size 0x10, FMOD::CodecMPEG::readCallback
-extern "C" int readCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT CodecMPEG::closeInternal() {
+    if (mReadBufferMemory) {
+        FMOD_Memory_Free(mReadBufferMemory, 0x36a);
+        mPCMBuffer = 0;
+        mReadBufferMemory = 0;
     }
-    return readInternal__Q24FMOD9CodecMPEGFPvUiPUi(v1, a1, (unsigned int)a2, (unsigned int *)a3);
+    if (mWaveFormatMemory) {
+        FMOD_Memory_Free(mWaveFormatMemory, 0x36f);
+        mWaveFormatMemory = 0;
+    }
+    if (mMemoryBlockMemory) {
+        if (mMemoryBlock->frameoffset) {
+            FMOD_Memory_Free(mMemoryBlock->frameoffset, 0x376);
+            mMemoryBlock->frameoffset = 0;
+        }
+
+        FMOD_Memory_Free(mMemoryBlockMemory, 0x37a);
+        mMemoryBlock = 0;
+        mMemoryBlockMemory = 0;
+    }
+
+    return FMOD_OK;
 }
 
-// 0x80645C70, size 0x10, FMOD::CodecMPEG::setPositionCallback
-extern "C" void setPositionCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT CodecMPEG::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < (waveformat->channels > 2 ? waveformat->channels : 1); count++) {
+        unsigned char in[3072];
+        int rawsize;
+        int badframes;
+        unsigned char *out;
+
+        if (waveformat->channels > 2) {
+            mMemoryBlock = (MPEG_DECODER *)FMOD_ALIGNPOINTER(mMemoryBlockMemory, 16) + count;
+        }
+
+        badframes = 0;
+        rawsize = 0;
+        memset(in, 0, sizeof(in));
+
+        out = mPCMBuffer ? mPCMBuffer : (unsigned char *)buffer;
+        if (waveformat->channels > 2) {
+            out += count * sizeof(short);
+        }
+
+        do {
+            result = mFile->read(in, 1, 4, 0);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            if (badframes) {
+                mMemoryBlock->firstlay = 0;
+            }
+
+            result = decodeHeader(in, 0, 0, &rawsize);
+            if (result == FMOD_OK && badframes) {
+                unsigned int pos, nexthead;
+
+                result = mFile->tell(&pos);
+                if (result != FMOD_OK) {
+                    break;
+                }
+
+                mFile->seek(rawsize, SEEK_CUR);
+                if (result != FMOD_OK) {
+                    break;
+                }
+
+                mFile->read(&nexthead, 1, 4, 0);
+                if (result != FMOD_OK) {
+                    break;
+                }
+
+                nexthead = FMOD_SWAPENDIAN_DWORD(nexthead);
+
+                if ((nexthead & 0xff) != 0xff || ((nexthead >> 8) & 0xe0) != 0xe0) {
+                    result = FMOD_ERR_FILE_BAD;
+                }
+
+                if (mFile->mFlags & FILE_SEEKABLE) {
+                    mFile->seek(pos, SEEK_SET);
+                }
+            }
+
+            if (result != FMOD_OK) {
+                mFile->seek(-3, SEEK_CUR);
+            }
+
+            badframes++;
+        } while (result != FMOD_OK);
+
+        if (result == FMOD_OK) {
+            result = mFile->read(in + 4, 1, rawsize, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = decodeFrame(in, out, bytesread);
+            if (result != FMOD_OK) {
+                result = FMOD_OK;
+            }
+        }
     }
-    setPositionInternal__Q24FMOD9CodecMPEGFiUiUi(v1, (int)a1, a2, a3);
+
+    if (waveformat->channels > 2) {
+        mMemoryBlock = (MPEG_DECODER *)FMOD_ALIGNPOINTER(mMemoryBlockMemory, 16);
+    }
+
+    return result;
 }
 
-// 0x80645C80, size 0x10, FMOD::CodecMPEG::resetCallback
-extern "C" int resetCallback__Q24FMOD9CodecMPEGFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT CodecMPEG::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+
+    if (postype == FMOD_TIMEUNIT_RAWBYTES) {
+        return mFile->seek(mSrcDataOffset + position, SEEK_SET);
     }
-    return resetFrame__Q24FMOD9CodecMPEGFv(v1);
+
+    {
+        FMOD_CODEC_WAVEFORMAT *waveformat = this->waveformat;
+        unsigned int skip;
+        unsigned int newoffset;
+        unsigned int frame, pcmbytes;
+        unsigned int channelbytes = waveformat->channels * sizeof(short);
+
+        pcmbytes = position * channelbytes;
+        frame = pcmbytes / mPCMFrameLengthBytes;
+
+        if (pcmbytes) {
+            unsigned int frameskip = (mFlags & 2) ? 3 : 9;
+
+            skip = pcmbytes - (frame * mPCMFrameLengthBytes);
+
+            if (frame < frameskip) {
+                frameskip = frame;
+            }
+
+            frame -= frameskip;
+            skip += mPCMFrameLengthBytes * frameskip;
+        } else {
+            skip = 0;
+            position = 0;
+        }
+
+        if ((mMode & FMOD_ACCURATETIME) && mMemoryBlock->frameoffset) {
+            if (frame > mMemoryBlock->numframes) {
+                frame = mMemoryBlock->numframes - 1;
+            }
+            newoffset = mMemoryBlock->frameoffset[frame];
+        } else if (mMemoryBlock->hasxingtoc) {
+            /* interpolate in TOC to get file seek point in bytes */
+            int a;
+            float percent;
+            float fa, fb, fx;
+
+            if (position > skip / channelbytes) {
+                percent = 100.0f * ((float)(position - skip / channelbytes) / (float)waveformat->lengthpcm);
+            } else {
+                percent = 0.0f;
+            }
+
+            if (percent < 0.0f) {
+                percent = 0.0f;
+            }
+            if (percent > 100.0f) {
+                percent = 100.0f;
+            }
+
+            a = (int)percent;
+            if (a > 99) {
+                a = 99;
+            }
+            fa = mMemoryBlock->xingtoc[a];
+            if (a < 99) {
+                fb = mMemoryBlock->xingtoc[a + 1];
+            } else {
+                fb = 256.0f;
+            }
+
+            fx = fa + (fb - fa) * (percent - a);
+
+            newoffset = (unsigned int)((1.0f / 256.0f) * fx * waveformat->lengthbytes);
+
+            if (a > 0) {
+                newoffset += mPCMFrameLengthBytes;
+            }
+        } else {
+            if (position > skip / channelbytes) {
+                newoffset = (unsigned int)((unsigned long long)waveformat->lengthbytes * (position - skip / channelbytes) / waveformat->lengthpcm);
+            } else {
+                newoffset = 0;
+            }
+        }
+
+        newoffset += mSrcDataOffset;
+        if (newoffset > mSrcDataOffset + waveformat->lengthbytes) {
+            newoffset = mSrcDataOffset;
+        }
+
+        result = mFile->seek(newoffset, SEEK_SET);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        while (skip) {
+            unsigned char buffer[1152 * 2 * sizeof(short)];
+            unsigned int read = 0;
+            unsigned int size = sizeof(buffer);
+
+            if (size > skip) {
+                size = skip;
+            }
+
+            result = this->read(buffer, size, &read);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            skip = skip >= read ? skip - read : 0;
+        }
+    }
+
+    return result;
 }
 
-// 0x80645C90, size 0xC, TODO: __sinit_\fmod_codec_mpeg_cpp
+FMOD_RESULT CodecMPEG::soundCreateInternal(int subsound, FMOD_SOUND *sound) {
+    SoundI *soundi = (SoundI *)sound;
+
+    if (mNumSyncPoints && mSyncPoints) {
+        int count;
+
+        for (count = 0; count < mNumSyncPoints; count++) {
+            soundi->addSyncPoint(mSyncPoints[count].mOffset, FMOD_TIMEUNIT_PCM, mSyncPoints[count].mName, 0, -1);
+        }
+
+        FMOD_Memory_Free(mSyncPoints, 0x543);
+        mSyncPoints = 0;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMPEG::openCallback(FMOD_CODEC_STATE *codec, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    CodecMPEG *mpeg = (CodecMPEG *)codec;
+
+    return mpeg->openInternal(usermode, userexinfo);
+}
+
+FMOD_RESULT CodecMPEG::closeCallback(FMOD_CODEC_STATE *codec) {
+    CodecMPEG *mpeg = (CodecMPEG *)codec;
+
+    return mpeg->closeInternal();
+}
+
+FMOD_RESULT CodecMPEG::soundCreateCallback(FMOD_CODEC_STATE *codec, int subsound, FMOD_SOUND *sound) {
+    CodecMPEG *mpeg = (CodecMPEG *)codec;
+
+    return mpeg->soundCreateInternal(subsound, sound);
+}
+
+FMOD_RESULT CodecMPEG::readCallback(FMOD_CODEC_STATE *codec, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    CodecMPEG *mpeg = (CodecMPEG *)codec;
+
+    return mpeg->readInternal(buffer, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecMPEG::setPositionCallback(FMOD_CODEC_STATE *codec, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    CodecMPEG *mpeg = (CodecMPEG *)codec;
+
+    return mpeg->setPositionInternal(subsound, position, postype);
+}
+
+FMOD_RESULT CodecMPEG::resetCallback(FMOD_CODEC_STATE *codec) {
+    CodecMPEG *mpeg = (CodecMPEG *)codec;
+
+    return mpeg->resetFrame();
+}
+
+}  // namespace FMOD

@@ -335,26 +335,25 @@ float xMovePoint::GetRandomChildren(xMovePoint **a0, const xMovePoint *a1, xVec3
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80050660, size 0x74, line 515. Compiles, but does not match the original code.
+// 0x80050660, size 0x74, line 515
 void xMovePoint::EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     switch (a2) {
-    default:
-        return;
     case 10427:
-        ((xMovePoint *)a1)->on = 1;
+        *(unsigned char *)((char *)a1 + 0x3c) = 1;
         return;
-    case 1364959:
-        ((xMovePoint *)a1)->on = 0;
+    case 0x14d3df:
+        *(unsigned char *)((char *)a1 + 0x3c) = 0;
         return;
-    case -1464258489:
-    case 949879232:
-        a1->baseFlags = ((a1->baseFlags & 16) | ((((xMovePoint *)a1)->asset->baseFlags & -17) & 0xffffffef)) | 4;
-        ((xMovePoint *)a1)->on = ((xMovePoint *)a1)->asset->flags & 1;
+    case 0x389e01c0:
+    case 0xa8b93047:
+        int *t1 = (int *)((char *)a1 + 0x20);
+        a1->baseFlags = (int)(a1->baseFlags & 16 | -17 & 0xffffffef & *(unsigned short *)((char *)*t1 + 0xe)) | 4;
+        *(unsigned char *)((char *)a1 + 0x3c) = *(unsigned short *)((char *)*t1 + 0x1e) & 1;
+        return;
+    default:
         return;
     }
 }
-#endif
 
 // 0x800506E0, size 0x54, line 547
 xMovePoint *xMovePoint::GetNextNotVisitedChild() {

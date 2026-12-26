@@ -1,179 +1,146 @@
-// GFxNumber.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxNumber.cpp - ActionScript Number class
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxNumber.h"
+#include "GFxAction.h"
+#include "GFxFunction.h"
+#include "GStd.h"
 
+// Special values, big endian
+static const UByte GFxNaN_Bytes[] = {0xFF, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const UByte GFxPOSITIVE_INFINITY_Bytes[] = {0x7F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const UByte GFxNEGATIVE_INFINITY_Bytes[] = {0xFF, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const UByte GFxMIN_VALUE_Bytes[] = {0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const UByte GFxMAX_VALUE_Bytes[] = {0x7F, 0xEF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+static const UByte GFxNEGATIVE_ZERO_Bytes[] = {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const UByte GFxPOSITIVE_ZERO_Bytes[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-// Functions and globals defined in other units, or later in this one
-extern const GASNameNumberFunc GASNumberConstTable[6];
-extern const unsigned char GFxNEGATIVE_ZERO_Bytes[8];
-extern unsigned char GFxPOSITIVE_ZERO_Bytes[8];
-namespace GASNumberUtil { bool IsNEGATIVE_ZERO(double); }
-namespace GASNumberUtil { bool IsPOSITIVE_ZERO(double); }
-namespace GASNumberUtil { char *ToString(double, GFxString &, int); }
-extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
-extern "C" void *__ct__9GFxStringFv(void *);
-extern "C" int __vt__15GASNumberObject[];
-extern "C" int __vt__21GASNumberCtorFunction[];
-extern "C" int memcmp(const void *, const void *, unsigned long);
+// ***** GASNumberUtil
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+double GASNumberUtil::NaN() { double v; memcpy(&v, GFxNaN_Bytes, sizeof(v)); return v; }
+double GASNumberUtil::POSITIVE_INFINITY() { double v; memcpy(&v, GFxPOSITIVE_INFINITY_Bytes, sizeof(v)); return v; }
+double GASNumberUtil::NEGATIVE_INFINITY() { double v; memcpy(&v, GFxNEGATIVE_INFINITY_Bytes, sizeof(v)); return v; }
 
-// 0x80509040, size 0x30, TODO: NaN__13GASNumberUtilFv
-// 0x80509070, size 0x30, TODO: POSITIVE_INFINITY__13GASNumberUtilFv
-// 0x805090A0, size 0x30, TODO: NEGATIVE_INFINITY__13GASNumberUtilFv
-// 0x805090D0, size 0x30, TODO: MIN_VALUE__13GASNumberUtilFv
-// 0x80509100, size 0x30, TODO: MAX_VALUE__13GASNumberUtilFv
-// 0x80509130, size 0x38, line 82
-bool GASNumberUtil::IsPOSITIVE_ZERO(double v) {
-    return memcmp(&v, GFxPOSITIVE_ZERO_Bytes, 8) == 0;
+double GASNumberUtil::MIN_VALUE() { double v; memcpy(&v, GFxMIN_VALUE_Bytes, sizeof(v)); return v; }
+double GASNumberUtil::MAX_VALUE() { double v; memcpy(&v, GFxMAX_VALUE_Bytes, sizeof(v)); return v; }
+
+bool GASNumberUtil::IsPOSITIVE_ZERO(double v) { return memcmp(&v, GFxPOSITIVE_ZERO_Bytes, sizeof(v)) == 0; }
+
+bool GASNumberUtil::IsNEGATIVE_ZERO(double v) { return memcmp(&v, GFxNEGATIVE_ZERO_Bytes, sizeof(v)) == 0; }
+
+const char *GASNumberUtil::ToString(double value, GFxString &destStr, int radix) {
+    char buffer[129];
+    char *pbuf = buffer;
+
+    const char *defaultFmtStr = "%.14g";
+    const char *fmtStr = defaultFmtStr;
+    char fmtStrBuf[20];
+    if (radix > 0) {
+        fmtStr = defaultFmtStr;
+    } else {
+        gfc_sprintf(fmtStrBuf, sizeof(fmtStrBuf), "%%.%dg", (radix >= -14) ? -radix : 14);
+        fmtStr = fmtStrBuf;
+        radix = 10;
+    }
+
+    if (IsNaN(value)) {
+        destStr = "NaN";
+    } else if (IsPOSITIVE_INFINITY(value)) {
+        destStr = "Infinity";
+    } else if (IsNEGATIVE_INFINITY(value)) {
+        destStr = "-Infinity";
+    } else {
+    switch (radix) {
+        case 10: gfc_sprintf(buffer, sizeof(buffer), fmtStr, value); break;
+        case 16: gfc_sprintf(buffer, sizeof(buffer), "%x", (int)value); break;
+        case 8: gfc_sprintf(buffer, sizeof(buffer), "%o", (int)value); break;
+        case 2: {
+            UInt i, ival = (UInt)value;
+            UInt mask = 1;
+            pbuf = &buffer[sizeof(buffer) - 1];
+            buffer[sizeof(buffer) - 1] = 0;
+            char *plastSignificantBit = 0;
+            for (i = 0; i < sizeof(ival) * 8; ++i) {
+                --pbuf;
+                if (ival & mask) {
+                    *pbuf = '1';
+                    plastSignificantBit = pbuf;
+                } else {
+                    *pbuf = '0';
+                }
+                mask <<= 1;
+                if (mask == 0) mask = 1;
+            }
+            if (!plastSignificantBit) plastSignificantBit = &buffer[sizeof(buffer) - 2];
+            pbuf = plastSignificantBit;
+            break;
+        }
+    }
+
+    destStr = pbuf;
+    }
+    return destStr.ToCStr();
 }
 
-// 0x80509170, size 0x38, line 87
-bool GASNumberUtil::IsNEGATIVE_ZERO(double v) {
-    return memcmp(&v, GFxNEGATIVE_ZERO_Bytes, 8) == 0;
-}
+// ***** GASNumberObject
 
-// 0x805091B0, size 0x2B4, TODO: ToString__13GASNumberUtilFdR9GFxStringi
-// 0x80509470, size 0xC, TODO: GetTextValue__15GASNumberObjectCFP14GASEnvironment
-// 0x80509480, size 0x34, line 193
-void GASNumberObject::SetValue(GASEnvironment *a0, const GASValue &a1) {
-    this->Value = a1.ToNumber(a0);
-}
+const char *GASNumberObject::GetTextValue(GASEnvironment *penv) const { return ToString(StringValue, 10); }
 
-// 0x805094C0, size 0x14, line 198
-GASValue GASNumberObject::GetValue() const {
-    GASValue ret_;
-    ret_.NV.NumberValue = this->Value;
-    ret_.T.Type = 3;
-    return ret_;
-}
+void GASNumberObject::SetValue(GASEnvironment *penv, const GASValue &v) { Value = v.ToNumber(penv); }
 
-// 0x805094E0, size 0x14, line 203
-char *GASNumberObject::ToString(GFxString &a0, int a1) const {
-    double t1 = this->Value;
-    return GASNumberUtil::ToString(t1, a0, a1);
-}
+GASValue GASNumberObject::GetValue() const { return GASValue(Value); }
 
-// 0x80509500, size 0x118, line 234
-void GAS_NumberToString(const GASFnCall &fn) {
-    GASNumberObject *c1 = static_cast<GASNumberObject *>(fn.ThisPtr);
+const char *GASNumberObject::ToString(GFxString &destStr, int radix) const { return GASNumberUtil::ToString(Value, destStr, radix); }
+
+// ***** Number prototype
+
+static void GAS_NumberToString(const GASFnCall &fn) {
+    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    GASSERT(pthis);
     int radix = 10;
     GFxString str;
-    if (fn.NArgs > 0) {
-        radix = (int)fn.Arg(0).ToNumber(fn.Env);
-    }
-    fn.Result->SetString(fn.Env->CreateString(GASNumberUtil::ToString(c1->Value, str, radix)));
+
+    if (fn.NArgs > 0) radix = (int)fn.Arg(0).ToNumber(fn.Env);
+
+    fn.Result->SetString(fn.Env->CreateString(pthis->ToString(str, radix)));
 }
 
-// 0x80509620, size 0x9C, line 249
-void GAS_NumberValueOf(const GASFnCall &fn) {
-    GASNumberObject *c1 = static_cast<GASNumberObject *>(fn.ThisPtr);
-    GASValue tmp1 = c1->GetValue();
-    GASEnvironment *t1 = fn.Env;
-    fn.Result->SetNumber(tmp1.ToNumber(t1));
+static void GAS_NumberValueOf(const GASFnCall &fn) {
+    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    fn.Result->SetNumber(pthis->GetValue().ToNumber(fn.Env));
 }
 
-// 0x805096C0, size 0x318, line 265
-extern const GASNameFunction GASArrayFunctionTable[];
-extern const GASNameFunction GAS_AsBcFunctionTable[];
-extern const GASNameFunction GAS_BooleanFunctionTable[];
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-extern const GASNameFunction GAS_ColorFunctionTable[];
-extern const GASNameFunction GAS_DateFunctionTable[];
-extern const GASNameFunction GAS_FunctionObjectTable[];
-extern const GASNameFunction GAS_MatrixFunctionTable[];
-extern const GASNameFunction GAS_MouseFunctionTable[];
-extern const GASNameFunction GAS_MovieClipLoaderFuncTable[];
-extern const GASNameFunction GAS_SoundFunctionTable[];
-extern const GASNameFunction GAS_StringFunctionTable[];
-extern const GASNameFunction GAS_TextFieldExtFunctionTable[];
-extern const GASNameFunction GAS_TextFieldFunctionTable[];
-extern const GASNameFunction GAS_TextFormatFunctionTable[];
-extern const GASNameFunction GFx_BitmapDataFunctionTable[];
-extern const GASNameFunction GFx_StageFunctionTable[];
-extern const GASNameFunction MovieClipFunctionTable[];
-extern const GASNameFunction NumberFunctionTable[];
-GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASNumberObject, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, NumberFunctionTable, prototype);
+static const GASNameFunction NumberFunctionTable[] = {{"toString", GAS_NumberToString}, {"valueOf", GAS_NumberValueOf}, {0, 0}};
+
+GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASNumberObject, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, NumberFunctionTable, pprototype);
 }
 
-// 0x805099E0, size 0xC8, TODO: __dt__48GASPrototype<15GASNumberObject,14GASEnvironment>Fv
-// 0x80509AB0, size 0xE0, TODO: __dt__15GASNumberObjectFv
-// 0x80509B90, size 0x128, line 289. Does not match the original code yet.
-GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *psc) : GASFunctionObject(GASNumberCtorFunction::GlobalCtor) {
-    const GASNameNumberFunc *v5 = GASNumberConstTable;
-    while (v5->Name) {
-        v5->Function();
-        {
-            GASValue tmp4(v5->Function());
-            char *t1 = v5->Name;
-            this->SetConstMemberRaw(psc, t1, tmp4, GASPropFlags(7));
-        }
-        v5 = (const GASNameNumberFunc *)((char *)v5 + 0x8);
+// ***** Number constructor
+
+struct GASNumberConst {
+    const char *Name;
+    double (*Function)();
+};
+
+static const GASNumberConst GASNumberConstTable[] = {
+    {"MAX_VALUE", GASNumberUtil::MAX_VALUE},
+    {"MIN_VALUE", GASNumberUtil::MIN_VALUE},
+    {"NaN", GASNumberUtil::NaN},
+    {"NEGATIVE_INFINITY", GASNumberUtil::NEGATIVE_INFINITY},
+    {"POSITIVE_INFINITY", GASNumberUtil::POSITIVE_INFINITY},
+    {0, 0},
+};
+
+GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *psc) : GASFunctionObject(GlobalCtor) {
+    for (int i = 0; GASNumberConstTable[i].Name; i++) {
+        SetConstMemberRaw(psc, GASNumberConstTable[i].Name, GASValue(GASNumberConstTable[i].Function()),
+                          GASPropFlags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
     }
 }
 
-// 0x80509CC0, size 0xA0, line 299
 void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn) {
-    if (!fn.NArgs) {
-        GASValue *t1 = fn.Result;
-        if (t1->T.Type >= 4) {
-            t1->DropRefs();
-        }
-        t1->T.Type = 3;
-        t1->NV.NumberValue = 0.0;
-    } else {
-        GASValue &t2 = fn.Arg(0);
-        GASEnvironment *t3 = fn.Env;
-        double t4 = t2.ToNumber(t3);
-        GASValue *t5 = fn.Result;
-        if (t5->T.Type >= 4) {
-            t5->DropRefs();
-        }
-        t5->T.Type = 3;
-        t5->NV.NumberValue = t4;
-    }
+    if (fn.NArgs == 0) fn.Result->SetNumber(0);
+    else fn.Result->SetNumber(fn.Arg(0).ToNumber(fn.Env));
 }
-
-// 0x80509DC0, size 0xA4, TODO: __dt__14GASNumberProtoFv
-// 0x80509E70, size 0x104, TODO: DoesImplement__48GASPrototype<15GASNumberObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x80509F80, size 0x300, TODO: AddInterface__48GASPrototype<15GASNumberObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8050A280, size 0x260, TODO: GetMemberRaw__48GASPrototype<15GASNumberObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8050A4E0, size 0xC, TODO: GetConstructor__48GASPrototype<15GASNumberObject,14GASEnvironment>Fv
-// 0x8050A4F0, size 0x14, TODO: GetMember__48GASPrototype<15GASNumberObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8050A510, size 0x8, line 162
-GASObjectInterface::ObjectType GASNumberObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)8;
-}
-
-// 0x8050A520, size 0x8C, line 187
-GASObject *GASNumberCtorFunction::CreateNewObject(GASStringContext *a0) const {
-    void *t1 = GMemory::Alloc(64);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    if (t1) {
-        __ct__9GASObjectFP16GASStringContext(t1, 0);
-        *(int *)((char *)t1 + 0xc) = (int)__vt__15GASNumberObject;
-        *(int *)((char *)t1 + 0x10) = (int)(__vt__15GASNumberObject + 3);
-        *(double *)((char *)t1 + 0x30) = 0.0;
-        __ct__9GFxStringFv((void *)((char *)t1 + 0x38));
-    }
-    return (GASObject *)t1;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x80509D60, size 0x58
-#pragma dont_inline on
-void emit_1(GASNumberCtorFunction *p) { p->GASNumberCtorFunction::~GASNumberCtorFunction(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// virtual table of GASNumberCtorFunction
-void emit_vt_2(GASNumberCtorFunction *p) { p->GASNumberCtorFunction::~GASNumberCtorFunction(); }

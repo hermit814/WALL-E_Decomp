@@ -1,78 +1,134 @@
-// fmod_output.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_outputi.h"
+#include "fmod_channelpool.h"
+#include "fmod_localcriticalsection.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" int __vt__Q24FMOD6Output[];
-extern "C" int __vt__Q24FMOD6Plugin[];
-extern "C" int allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib(void *, void **, int, int, int *, bool);
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" int mix__Q24FMOD6OutputFPvUi(void *, void *, unsigned int);
+#define FMOD_FILE "fmod_output.cpp"
 
-// 0x8067D220, size 0x7C, FMOD::Output::constructor
-extern "C" void *__ct__Q24FMOD6OutputFv(void *self) {
-    __ct__Q24FMOD14LinkedListNodeFv(self);
-    *(int *)((char *)self + 0x14) = (int)__vt__Q24FMOD6Plugin;
-    *(int *)((char *)self + 0x10) = gGlobal__4FMOD;
-    *(int *)((char *)self + 0x14) = (int)__vt__Q24FMOD6Output;
-    __ct__Q24FMOD14LinkedListNodeFv(((char *)self + 0x78));
-    *(unsigned char *)((char *)self + 0x24) = 0;
-    *(unsigned char *)((char *)self + 0x25) = 0;
-    *(int *)((char *)self + 0x20) = 0;
-    *(int *)((char *)self + 0x2c) = 0;
-    *(int *)((char *)self + 0x34) = 0;
-    *(int *)((char *)self + 0x38) = 0;
-    *(int *)((char *)self + 0x3c) = 0;
-    *(int *)((char *)self + 0x40) = 0;
-    return self;
+namespace FMOD {
+
+Output::Output() {
+    mRecording = false;
+    unk25 = false;
+    mChannelPool = 0;
+    mChannelPool3D = 0;
+    mChannelGroup = 0;
+    mNumChannels2D = 0;
+    mNumChannels3D = 0;
+    mNumChannelsTotal = 0;
 }
 
-// 0x8067D2A0, size 0x40, FMOD::Output::release
-extern "C" int release__Q24FMOD6OutputFv(void *self) {
-    free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), self, "fmod_output.cpp", 84, 0);
-    return 0;
+FMOD_RESULT Output::release() {
+    FMOD_Memory_Free(this, 84);
+
+    return FMOD_OK;
 }
 
-// 0x8067D2E0, size 0x340, TODO: mix__Q24FMOD6OutputFPvUi
-// 0x8067D620, size 0xA0, FMOD::Output::getFreeChannel
-extern "C" int getFreeChannel__Q24FMOD6OutputFUiPPQ24FMOD11ChannelRealiiPib(void *a0, unsigned int a1, void **a2, int a3, int a4, int *a5, bool a6) {
-    if (!a2) {
-        return 37;
+FMOD_RESULT Output::mix(void *buffer, unsigned int numsamples) {
+    FMOD_RESULT result;
+    unsigned int samplesize = 0;
+    FMOD_SOUND_FORMAT format;
+    DSPI *dsphead;
+    unsigned int offset = 0;
+    int channels;
+    LocalCriticalSection connectioncrit(mSystem->mDSPConnectionCrit);
+    LocalCriticalSection dspcrit(mSystem->mDSPCrit);
+
+    if (!buffer || !numsamples) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    if (a1 & 16) {
-        int t1 = *(int *)((char *)a0 + 0x2c);
-        if (!t1) {
-            return 10;
+
+    result = mSystem->getSoftwareFormat(0, &format, &channels, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = SoundI::getBytesFromSamples(1, &samplesize, channels, format);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    dsphead = mSystem->mDSPSoundCard;
+    if (!dsphead) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    dspcrit.enter();
+    connectioncrit.enter();
+
+    do {
+        void *outbuffer;
+        void *start;
+        unsigned int length;
+
+        length = numsamples;
+        start = (char *)buffer + (offset * samplesize);
+        outbuffer = start;
+
+        mSystem->mDSPActive = true;
+        mSystem->mDSPMixBuffIndex = 0;
+
+        dsphead->execute(outbuffer, &outbuffer, &length, channels, &channels, mSystem->mSpeakerMode);
+
+        mSystem->mDSPActive = false;
+
+        if (outbuffer != start) {
+            memcpy(start, outbuffer, length * samplesize);
         }
-        int t2 = allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t1, a2, -1, a3, a5, a6);
-        if (t2) {
-            return t2;
+
+        dsphead->resetVisited();
+
+        numsamples -= length;
+        offset += length;
+    } while (numsamples);
+
+    if (mDescription.mix) {
+        mDescription.mix(this);
+    }
+
+    connectioncrit.leave();
+    dspcrit.leave();
+
+    gGlobal->gDSPClock.mValue += (unsigned long long)((float)mSystem->mDSPBlockSize / (float)mSystem->mOutputRate * 1000.0f * 4294967296.0f);
+    FMOD_OS_Time_GetMs(&gGlobal->gDSPClockTime);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT Output::getFreeChannel(FMOD_MODE mode, ChannelReal **realchannel, int numreal, int numsubchannels, int *numfound, bool ignoreoverallocated) {
+    FMOD_RESULT result;
+
+    if (!realchannel) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (mode & FMOD_3D) {
+        if (!mChannelPool3D) {
+            return FMOD_ERR_CHANNEL_ALLOC;
+        }
+
+        result = mChannelPool3D->allocateChannel(realchannel, -1, numreal, numfound, ignoreoverallocated);
+        if (result != FMOD_OK) {
+            return result;
         }
     } else {
-        int t3 = *(int *)((char *)a0 + 0x20);
-        if (!t3) {
-            return 10;
+        if (!mChannelPool) {
+            return FMOD_ERR_CHANNEL_ALLOC;
         }
-        int t4 = allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t3, a2, -1, a3, a5, a6);
-        if (t4) {
-            return t4;
+
+        result = mChannelPool->allocateChannel(realchannel, -1, numreal, numfound, ignoreoverallocated);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8067D6C0, size 0x10, FMOD::Output::mixCallback
-extern "C" int mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi(void *self, void *a1, void *a2, unsigned int a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return mix__Q24FMOD6OutputFPvUi(v1, a1, (unsigned int)a2);
+FMOD_RESULT Output::mixCallback(FMOD_OUTPUT_STATE *output, void *buffer, unsigned int numsamples) {
+    return ((Output *)output)->mix(buffer, numsamples);
+}
+
 }

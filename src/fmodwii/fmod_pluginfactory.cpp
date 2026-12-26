@@ -1,599 +1,592 @@
-// fmod_pluginfactory.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_pluginfactory.h"
+#include "fmod_dsp_codec_types.h"
+#include "fmod_dsp_filter.h"
+#include "fmod_dsp_resampler_multiinput.h"
+#include "fmod_dsp_soundcard.h"
+#include "fmod_dsp_wavetable.h"
+#include "fmod_memory.h"
+#include "fmod_output_polled.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int getNodeIndex__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void *a0, void *a1);
-extern "C" int getNumCodecs__Q24FMOD13PluginFactoryFPi(void *a0, int *a1);
-extern "C" int getNumDSPs__Q24FMOD13PluginFactoryFPi(void *a0, int *a1);
-extern "C" int getNumOutputs__Q24FMOD13PluginFactoryFPi(void *a0, int *a1);
-extern "C" int unloadPlugin__Q24FMOD13PluginFactoryF15FMOD_PLUGINTYPEi(void *a0, int a1, int a2);
-extern "C" int FMOD_strlen(void *);
-extern "C" int FMOD_strncpy(void *, void *, int);
-extern "C" void *__ct__Q24FMOD12DSPResamplerFv(void *);
-extern "C" void *__ct__Q24FMOD12OutputPolledFv(void *);
-extern "C" void *__ct__Q24FMOD4FileFv(void *);
-extern "C" void *__ct__Q24FMOD5CodecFv(void *);
-extern "C" void *__ct__Q24FMOD6OutputFv(void *);
-extern "C" int __vt__Q24FMOD10MemoryFile[];
-extern "C" int __vt__Q24FMOD8DSPCodec[];
-extern "C" void addBefore__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void *, void *);
-extern "C" int calloc__Q24FMOD7MemPoolFiPCciUi(FMOD::MemPool *, int, const char *, int, unsigned int);
-extern "C" int defaultGetWaveFormat__Q24FMOD5CodecFP16FMOD_CODEC_STATEiP21FMOD_CODEC_WAVEFORMAT(void *, void *, int, void *);
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" void *memcpy(void *, const void *, unsigned long);
-extern "C" int mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi(void *, void *, void *, unsigned int);
-#ifdef NON_MATCHING
-extern "C" int getCodec__Q24FMOD13PluginFactoryFiPPQ24FMOD25FMOD_CODEC_DESCRIPTION_EX(void *a0, int a1, void **a2);
-extern "C" int getDSP__Q24FMOD13PluginFactoryFiPPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(void *a0, int a1, void **a2);
-extern "C" int getOutput__Q24FMOD13PluginFactoryFiPPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EX(void *a0, int a1, void **a2);
-extern "C" int FMOD_OS_Library_Free__FP15FMOD_OS_LIBRARY(void *);
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" void initNode__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" void removeNode__Q24FMOD14LinkedListNodeFv(void *);
-#endif
+#define FMOD_FILE "fmod_pluginfactory.cpp"
 
-#ifdef NON_MATCHING
-// 0x8067E430, size 0x74, FMOD::PluginFactory::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__Q24FMOD13PluginFactoryFv(void *a0) {
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x130));
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x1ac));
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x20c));
-    *(int *)((char *)a0 + 0x274) = 0;
-    memset(a0, 0, 256);
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x1ac));
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x130));
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x20c));
+#define FMOD_PLUGIN_SIZE(size, type) ((size) < sizeof(type) ? sizeof(type) : (size))
+
+namespace FMOD {
+
+PluginFactory::PluginFactory() {
+    mSystem = 0;
+
+    memset(mPluginPath, 0, 256);
+
+    mDSPHead.initNode();
+    mCodecHead.initNode();
+    mOutputHead.initNode();
 }
-#endif
 
-// 0x8067E4B0, size 0x134, FMOD::PluginFactory::release
-extern "C" int release__Q24FMOD13PluginFactoryFv(void *a0) {
-    int tmp1;
-    int t1 = getNumCodecs__Q24FMOD13PluginFactoryFPi(a0, &tmp1);
-    if (t1) {
-        return t1;
+FMOD_RESULT PluginFactory::release() {
+    FMOD_RESULT result;
+    int count, num;
+
+    result = getNumCodecs(&num);
+    if (result != FMOD_OK) {
+        return result;
     }
-    for (int v2 = 0; v2 < tmp1; v2++) {
-        int t2 = unloadPlugin__Q24FMOD13PluginFactoryF15FMOD_PLUGINTYPEi(a0, 1, 0);
-        if (t2) {
-            return t2;
+
+    for (count = 0; count < num; count++) {
+        result = unloadPlugin(FMOD_PLUGINTYPE_CODEC, 0);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    int t3 = getNumDSPs__Q24FMOD13PluginFactoryFPi(a0, &tmp1);
-    if (t3) {
-        return t3;
+
+    result = getNumDSPs(&num);
+    if (result != FMOD_OK) {
+        return result;
     }
-    for (int v3 = 0; v3 < tmp1; v3++) {
-        int t4 = unloadPlugin__Q24FMOD13PluginFactoryF15FMOD_PLUGINTYPEi(a0, 2, 0);
-        if (t4) {
-            return t4;
+
+    for (count = 0; count < num; count++) {
+        result = unloadPlugin(FMOD_PLUGINTYPE_DSP, 0);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    int t5 = getNumOutputs__Q24FMOD13PluginFactoryFPi(a0, &tmp1);
-    if (t5) {
-        return t5;
+
+    result = getNumOutputs(&num);
+    if (result != FMOD_OK) {
+        return result;
     }
-    for (int v4 = 0; v4 < tmp1; v4++) {
-        int t6 = unloadPlugin__Q24FMOD13PluginFactoryF15FMOD_PLUGINTYPEi(a0, 0, 0);
-        if (t6) {
-            return t6;
+
+    for (count = 0; count < num; count++) {
+        result = unloadPlugin(FMOD_PLUGINTYPE_OUTPUT, 0);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), a0, "fmod_pluginfactory.cpp", 141, 0);
-    return 0;
+
+    FMOD_Memory_Free(this, 141);
+
+    return FMOD_OK;
 }
 
-// 0x8067E5F0, size 0xC, FMOD::PluginFactory::setSystem
-extern "C" int setSystem__Q24FMOD13PluginFactoryFPQ24FMOD7SystemI(void *self, FMOD::SystemI *a1) {
-    *(FMOD::SystemI **)((char *)self + 0x274) = a1;
-    return 0;
+FMOD_RESULT PluginFactory::setSystem(SystemI *system) {
+    mSystem = system;
+
+    return FMOD_OK;
 }
 
-// 0x8067E600, size 0x60, FMOD::PluginFactory::setPluginPath
-extern "C" int setPluginPath__Q24FMOD13PluginFactoryFPCc(void *self, const char *a1) {
-    if (FMOD_strlen((void *)a1) >= 256) {
-        return 37;
+FMOD_RESULT PluginFactory::setPluginPath(const char *path) {
+    if (FMOD_strlen(path) >= 256) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    FMOD_strncpy(self, (void *)a1, 256);
-    return 0;
+
+    FMOD_strncpy(mPluginPath, path, 256);
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x8067E660, size 0x190, FMOD::PluginFactory::unloadPlugin. Compiles, but does not match the original code.
-extern "C" int unloadPlugin__Q24FMOD13PluginFactoryF15FMOD_PLUGINTYPEi(void *a0, int a1, int a2) {
-    void *tmp1;
-    void *tmp2;
-    void *tmp3;
-    if (a1) {
-        if (a1 != 1) {
-            if (a1 != 2) {
-                return 37;
+FMOD_RESULT PluginFactory::unloadPlugin(FMOD_PLUGINTYPE plugintype, int index) {
+    FMOD_RESULT result;
+
+    switch (plugintype) {
+    case FMOD_PLUGINTYPE_OUTPUT: {
+        FMOD_OUTPUT_DESCRIPTION_EX *output;
+
+        result = getOutput(index, &output);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (output->mModule) {
+            FMOD_OS_Library_Free((FMOD_OS_LIBRARY *)output->mModule);
+        }
+
+        output->removeNode();
+
+        FMOD_Memory_Free(output, 572);
+        break;
+    }
+    case FMOD_PLUGINTYPE_CODEC: {
+        FMOD_CODEC_DESCRIPTION_EX *codec;
+
+        result = getCodec(index, &codec);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (codec->mModule) {
+            FMOD_OS_Library_Free((FMOD_OS_LIBRARY *)codec->mModule);
+        }
+
+        codec->removeNode();
+
+        FMOD_Memory_Free(codec, 592);
+        break;
+    }
+    case FMOD_PLUGINTYPE_DSP: {
+        FMOD_DSP_DESCRIPTION_EX *dsp;
+
+        result = getDSP(index, &dsp);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (dsp->mPluginParams && dsp->paramdesc) {
+            FMOD_Memory_Free(dsp->paramdesc, 609);
+        }
+
+        if (dsp->mModule) {
+            FMOD_OS_Library_Free((FMOD_OS_LIBRARY *)dsp->mModule);
+        }
+
+        dsp->removeNode();
+
+        FMOD_Memory_Free(dsp, 620);
+        break;
+    }
+    default:
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::registerCodec(FMOD_CODEC_DESCRIPTION_EX *description, FMOD_PLUGINTYPE *plugintype, int *index) {
+    FMOD_CODEC_DESCRIPTION_EX *codec;
+
+    if (!description) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    codec = (FMOD_CODEC_DESCRIPTION_EX *)FMOD_Memory_Calloc(sizeof(FMOD_CODEC_DESCRIPTION_EX), 657);
+    if (!codec) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    codec->name = description->name;
+    codec->version = description->version;
+    codec->timeunits = description->timeunits;
+    codec->defaultasstream = description->defaultasstream;
+    codec->open = description->open;
+    codec->close = description->close;
+    codec->read = description->read;
+    codec->getlength = description->getlength;
+    codec->setposition = description->setposition;
+    codec->getposition = description->getposition;
+    codec->soundcreate = description->soundcreate;
+    codec->getwaveformat = description->getwaveformat;
+    codec->mType = description->mType;
+    codec->mSize = description->mSize;
+    codec->mModule = description->mModule;
+    codec->reset = description->reset;
+    codec->canpoint = description->canpoint;
+
+    codec->addBefore(&mCodecHead);
+
+    if (plugintype) {
+        *plugintype = FMOD_PLUGINTYPE_CODEC;
+    }
+
+    if (index) {
+        *index = mCodecHead.getNodeIndex(codec);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::registerDSP(FMOD_DSP_DESCRIPTION_EX *description, FMOD_PLUGINTYPE *plugintype, int *index) {
+    FMOD_DSP_DESCRIPTION_EX *dsp;
+
+    if (!description) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    dsp = (FMOD_DSP_DESCRIPTION_EX *)FMOD_Memory_Calloc(sizeof(FMOD_DSP_DESCRIPTION_EX), 783);
+    if (!dsp) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    FMOD_strcpy(dsp->name, description->name);
+    dsp->version = description->version;
+    dsp->channels = description->channels;
+    dsp->create = description->create;
+    dsp->release = description->release;
+    dsp->reset = description->reset;
+    dsp->read = description->read;
+    dsp->setposition = description->setposition;
+    dsp->numparameters = description->numparameters;
+    dsp->paramdesc = description->paramdesc;
+    dsp->setparameter = description->setparameter;
+    dsp->getparameter = description->getparameter;
+    dsp->config = description->config;
+    dsp->configwidth = description->configwidth;
+    dsp->configheight = description->configheight;
+    dsp->userdata = description->userdata;
+    dsp->mType = description->mType;
+    dsp->mCategory = description->mCategory;
+    dsp->mSize = description->mSize;
+    dsp->mModule = description->mModule;
+    dsp->mPluginParams = description->mPluginParams;
+    dsp->mFormat = description->mFormat;
+    dsp->mResamplerBlockLength = description->mResamplerBlockLength;
+    dsp->unk84 = description->unk84;
+
+    dsp->addBefore(&mDSPHead);
+
+    if (plugintype) {
+        *plugintype = FMOD_PLUGINTYPE_DSP;
+    }
+
+    if (index) {
+        *index = mDSPHead.getNodeIndex(dsp);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::registerOutput(FMOD_OUTPUT_DESCRIPTION_EX *description, FMOD_PLUGINTYPE *plugintype, int *index) {
+    FMOD_OUTPUT_DESCRIPTION_EX *output;
+
+    if (!description) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    output = (FMOD_OUTPUT_DESCRIPTION_EX *)FMOD_Memory_Calloc(sizeof(FMOD_OUTPUT_DESCRIPTION_EX), 927);
+    if (!output) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    output->name = description->name;
+    output->version = description->version;
+    output->polling = description->polling;
+    output->getnumdrivers = description->getnumdrivers;
+    output->getdrivername = description->getdrivername;
+    output->getdrivercaps = description->getdrivercaps;
+    output->init = description->init;
+    output->close = description->close;
+    output->start = description->start;
+    output->stop = description->stop;
+    output->update = description->update;
+    output->gethandle = description->gethandle;
+    output->getposition = description->getposition;
+    output->lock = description->lock;
+    output->unlock = description->unlock;
+    output->getsamplemaxchannels = description->getsamplemaxchannels;
+    output->unk50 = description->unk50;
+    output->unk54 = description->unk54;
+    output->unk58 = description->unk58;
+    output->initex = description->initex;
+    output->start = description->start;
+    output->stop = description->stop;
+    output->unk68 = description->unk68;
+    output->createsample = description->createsample;
+    output->getsoundram = description->getsoundram;
+    output->unk78 = description->unk78;
+    output->unk7c = description->unk7c;
+    output->unk80 = description->unk80;
+    output->unk84 = description->unk84;
+    output->unk88 = description->unk88;
+    output->unk8c = description->unk8c;
+    output->unk90 = description->unk90;
+    output->unk94 = description->unk94;
+    output->setreverbproperties = description->setreverbproperties;
+    output->mix = description->mix;
+    output->mType = description->mType;
+    output->mSize = description->mSize;
+    output->mModule = description->mModule;
+
+    output->addBefore(&mOutputHead);
+
+    if (plugintype) {
+        *plugintype = FMOD_PLUGINTYPE_OUTPUT;
+    }
+
+    if (index) {
+        *index = mOutputHead.getNodeIndex(output);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::getNumCodecs(int *numcodecs) {
+    FMOD_CODEC_DESCRIPTION_EX *head, *current;
+
+    if (!numcodecs) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    *numcodecs = 0;
+
+    head = &mCodecHead;
+
+    for (current = (FMOD_CODEC_DESCRIPTION_EX *)head->getNodeNext(); current != head; current = (FMOD_CODEC_DESCRIPTION_EX *)current->getNodeNext()) {
+        (*numcodecs)++;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::getNumDSPs(int *numdsps) {
+    FMOD_DSP_DESCRIPTION_EX *head, *current;
+
+    if (!numdsps) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    *numdsps = 0;
+
+    head = &mDSPHead;
+
+    for (current = (FMOD_DSP_DESCRIPTION_EX *)head->getNodeNext(); current != head; current = (FMOD_DSP_DESCRIPTION_EX *)current->getNodeNext()) {
+        (*numdsps)++;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::getNumOutputs(int *numoutputs) {
+    FMOD_OUTPUT_DESCRIPTION_EX *head, *current;
+
+    if (!numoutputs) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    *numoutputs = 0;
+
+    head = &mOutputHead;
+
+    for (current = (FMOD_OUTPUT_DESCRIPTION_EX *)head->getNodeNext(); current != head; current = (FMOD_OUTPUT_DESCRIPTION_EX *)current->getNodeNext()) {
+        (*numoutputs)++;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::getCodec(int index, FMOD_CODEC_DESCRIPTION_EX **description) {
+    FMOD_CODEC_DESCRIPTION_EX *head, *current;
+    int count;
+
+    if (!description) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    *description = 0;
+
+    head = &mCodecHead;
+    count = 0;
+
+    for (current = (FMOD_CODEC_DESCRIPTION_EX *)head->getNodeNext(); current != head; current = (FMOD_CODEC_DESCRIPTION_EX *)current->getNodeNext()) {
+        if (count == index) {
+            *description = current;
+            return FMOD_OK;
+        }
+
+        count++;
+    }
+
+    return FMOD_ERR_PLUGIN_MISSING;
+}
+
+FMOD_RESULT PluginFactory::getDSP(int index, FMOD_DSP_DESCRIPTION_EX **description) {
+    FMOD_DSP_DESCRIPTION_EX *head, *current;
+    int count;
+
+    if (!description) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    *description = 0;
+
+    head = &mDSPHead;
+    count = 0;
+
+    for (current = (FMOD_DSP_DESCRIPTION_EX *)head->getNodeNext(); current != head; current = (FMOD_DSP_DESCRIPTION_EX *)current->getNodeNext()) {
+        if (count == index) {
+            *description = current;
+            return FMOD_OK;
+        }
+
+        count++;
+    }
+
+    return FMOD_ERR_PLUGIN_MISSING;
+}
+
+FMOD_RESULT PluginFactory::getOutput(int index, FMOD_OUTPUT_DESCRIPTION_EX **description) {
+    FMOD_OUTPUT_DESCRIPTION_EX *head, *current;
+    int count;
+
+    if (!description) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    *description = 0;
+
+    head = &mOutputHead;
+    count = 0;
+
+    for (current = (FMOD_OUTPUT_DESCRIPTION_EX *)head->getNodeNext(); current != head; current = (FMOD_OUTPUT_DESCRIPTION_EX *)current->getNodeNext()) {
+        if (count == index) {
+            *description = current;
+            return FMOD_OK;
+        }
+
+        count++;
+    }
+
+    return FMOD_ERR_PLUGIN_MISSING;
+}
+
+FMOD_RESULT PluginFactory::createCodec(FMOD_CODEC_DESCRIPTION_EX *description, Codec **codec) {
+    Codec *newcodec;
+
+    if (!description || !codec) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    newcodec = new (gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(description->mSize, Codec), FMOD_FILE, 1333)) Codec;
+    if (!newcodec) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    memcpy(&newcodec->mDescription, description, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    *codec = newcodec;
+
+    if (!newcodec->mDescription.getwaveformat) {
+        newcodec->mDescription.getwaveformat = Codec::defaultGetWaveFormat;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::createDSP(FMOD_DSP_DESCRIPTION_EX *description, DSPI **dsp) {
+    FMOD_RESULT result;
+    DSPI *newdsp;
+    int size;
+
+    if (!description || !dsp) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    size = description->mSize;
+
+    if (*dsp) {
+        newdsp = *dsp;
+    } else {
+        switch (description->mCategory) {
+        case FMOD_DSP_CATEGORY_FILTER:
+            newdsp = (DSPI *)gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(size, DSPFilter), FMOD_FILE, 1447);
+            if (!newdsp) {
+                return FMOD_ERR_MEMORY;
             }
-            int t1 = getDSP__Q24FMOD13PluginFactoryFiPPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(a0, a2, &tmp1);
-            if (t1) {
-                return t1;
+
+            newdsp = new (newdsp) DSPFilter;
+            break;
+
+        case FMOD_DSP_CATEGORY_DSPCODECMPEG:
+        case FMOD_DSP_CATEGORY_DSPCODECADPCM:
+        case FMOD_DSP_CATEGORY_DSPCODECXMA:
+        case FMOD_DSP_CATEGORY_DSPCODECRAW:
+            newdsp = (DSPI *)gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(size, DSPCodec), FMOD_FILE, 1553, FMOD_MEMORY_PERSISTENT);
+            if (!newdsp) {
+                return FMOD_ERR_MEMORY;
             }
-            if (*(int *)((char *)tmp1 + 0x7c) && *(int *)((char *)tmp1 + 0x40)) {
-                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)tmp1 + 0x40), "fmod_pluginfactory.cpp", 609, 0);
+
+            if (description->mCategory == FMOD_DSP_CATEGORY_DSPCODECMPEG) {
+                newdsp = new (newdsp) DSPCodecMPEG;
+            } else if (description->mCategory == FMOD_DSP_CATEGORY_DSPCODECADPCM) {
+                newdsp = new (newdsp) DSPCodecADPCM;
+            } else if (description->mCategory == FMOD_DSP_CATEGORY_DSPCODECRAW) {
+                newdsp = new (newdsp) DSPCodecRaw;
+            } else {
+                return FMOD_ERR_FORMAT;
             }
-            if (*(int *)((char *)tmp1 + 0x78)) {
-                FMOD_OS_Library_Free__FP15FMOD_OS_LIBRARY((void *)*(int *)((char *)tmp1 + 0x78));
+            break;
+
+        case FMOD_DSP_CATEGORY_RESAMPLER:
+            newdsp = (DSPI *)gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(size, DSPResamplerMultiInput), FMOD_FILE, 1623);
+            if (!newdsp) {
+                return FMOD_ERR_MEMORY;
             }
-            removeNode__Q24FMOD14LinkedListNodeFv((void *)((char *)tmp1 + 0x5c));
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), tmp1, "fmod_pluginfactory.cpp", 620, 0);
-        } else {
-            int t2 = getCodec__Q24FMOD13PluginFactoryFiPPQ24FMOD25FMOD_CODEC_DESCRIPTION_EX(a0, a2, &tmp2);
-            if (t2) {
-                return t2;
+
+            newdsp = new (newdsp) DSPResamplerMultiInput;
+            break;
+
+        case FMOD_DSP_CATEGORY_SOUNDCARD:
+            newdsp = new (gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(size, DSPSoundCard), FMOD_FILE, 1642)) DSPSoundCard;
+            break;
+
+        case FMOD_DSP_CATEGORY_WAVETABLE:
+            newdsp = (DSPI *)gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(size, DSPWaveTable), FMOD_FILE, 1673);
+            if (!newdsp) {
+                return FMOD_ERR_MEMORY;
             }
-            if (*(int *)((char *)tmp2 + 0x44)) {
-                FMOD_OS_Library_Free__FP15FMOD_OS_LIBRARY((void *)*(int *)((char *)tmp2 + 0x44));
-            }
-            removeNode__Q24FMOD14LinkedListNodeFv((void *)((char *)tmp2 + 0x30));
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), tmp2, "fmod_pluginfactory.cpp", 592, 0);
+
+            newdsp = new (newdsp) DSPWaveTable;
+            break;
+
+        default:
+            return FMOD_ERR_INVALID_PARAM;
         }
+    }
+
+    if (!newdsp) {
+        *dsp = 0;
+        return FMOD_ERR_MEMORY;
+    }
+
+    newdsp->mSystem = mSystem;
+
+    result = newdsp->alloc(description);
+    if (result != FMOD_OK) {
+        FMOD_Memory_Free(newdsp, 1703);
+        return result;
+    }
+
+    if (description->create) {
+        newdsp->instance = (FMOD_DSP *)newdsp;
+
+        result = description->create(newdsp);
+        if (result != FMOD_OK) {
+            FMOD_Memory_Free(newdsp, 1748);
+            return result;
+        }
+    }
+
+    *dsp = newdsp;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT PluginFactory::createOutput(FMOD_OUTPUT_DESCRIPTION_EX *description, Output **output) {
+    Output *newoutput;
+
+    if (!description || !output) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (description->polling) {
+        newoutput = new (gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(description->mSize, OutputPolled), FMOD_FILE, 1798)) OutputPolled;
     } else {
-        int t3 = getOutput__Q24FMOD13PluginFactoryFiPPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EX(a0, a2, &tmp3);
-        if (t3) {
-            return t3;
-        }
-        if (*(int *)((char *)tmp3 + 0x48)) {
-            FMOD_OS_Library_Free__FP15FMOD_OS_LIBRARY((void *)*(int *)((char *)tmp3 + 0x48));
-        }
-        removeNode__Q24FMOD14LinkedListNodeFv((void *)((char *)tmp3 + 0x34));
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), tmp3, "fmod_pluginfactory.cpp", 572, 0);
+        newoutput = new (gGlobal->gSystemPool->calloc(FMOD_PLUGIN_SIZE(description->mSize, Output), FMOD_FILE, 1802)) Output;
     }
-    return 0;
-}
-#endif
 
-// 0x8067E7F0, size 0x14C, FMOD::PluginFactory::registerCodec
-static inline char *registerCodec__Q24FMOD13PluginFactoryFPQ24FMOD25FMOD_CODEC_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi_inl1(void *const &t1) {
-    return (char *)t1;
-}
-extern "C" int registerCodec__Q24FMOD13PluginFactoryFPQ24FMOD25FMOD_CODEC_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi(void *a0, void *a1, void *a2, int *a3) {
-    if (!a1) {
-        return 37;
+    if (!newoutput) {
+        *output = 0;
+        return FMOD_ERR_MEMORY;
     }
-    int t2 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), 80, "fmod_pluginfactory.cpp", 657, 0);
-    if (!t2) {
-        return 42;
-    }
-    *(int *)t2 = *(int *)a1;
-    *(int *)((char *)t2 + 0x4) = *(int *)((char *)a1 + 0x4);
-    *(int *)((char *)t2 + 0xc) = *(const int *)((char *)a1 + 0xc);
-    *(int *)((char *)t2 + 0x8) = *(int *)((char *)a1 + 0x8);
-    *(int *)((char *)t2 + 0x10) = *(int *)((char *)a1 + 0x10);
-    *(int *)((char *)t2 + 0x14) = *(int *)((char *)a1 + 0x14);
-    *(int *)((char *)t2 + 0x18) = *(int *)((char *)a1 + 0x18);
-    *(int *)((char *)t2 + 0x1c) = *(int *)((char *)a1 + 0x1c);
-    *(int *)((char *)t2 + 0x20) = *(int *)((char *)a1 + 0x20);
-    *(int *)((char *)t2 + 0x24) = *(int *)((char *)a1 + 0x24);
-    *(int *)((char *)t2 + 0x28) = *(int *)((char *)a1 + 0x28);
-    *(int *)((char *)t2 + 0x2c) = *(int *)((char *)a1 + 0x2c);
-    *(int *)((char *)t2 + 0x3c) = *(int *)((char *)a1 + 0x3c);
-    *(int *)((char *)t2 + 0x40) = *(int *)((char *)a1 + 0x40);
-    *(int *)((char *)t2 + 0x44) = *(int *)((char *)a1 + 0x44);
-    *(int *)((char *)t2 + 0x48) = *(int *)((char *)a1 + 0x48);
-    *(int *)((char *)t2 + 0x4c) = *(int *)((char *)a1 + 0x4c);
-    addBefore__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode((void *)(t2 + 48), (void *)(registerCodec__Q24FMOD13PluginFactoryFPQ24FMOD25FMOD_CODEC_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi_inl1(a0) + 0x130));
-    if (a2) {
-        *(int *)a2 = 1;
-    }
-    if (a3) {
-        void *v1 = (void *)t2;
-        if (t2) {
-            v1 = (void *)(t2 + 48);
-        }
-        *a3 = getNodeIndex__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode((void *)((char *)a0 + 0x130), (void *)v1);
-    }
-    return 0;
+
+    memcpy(&newoutput->mDescription, description, sizeof(FMOD_OUTPUT_DESCRIPTION_EX));
+
+    newoutput->mSystem = mSystem;
+    newoutput->readfrommixer = Output::mixCallback;
+
+    *output = newoutput;
+
+    return FMOD_OK;
 }
 
-// 0x8067E940, size 0x34, FMOD::LinkedListNode::getNodeIndex
-extern "C" int getNodeIndex__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void *a0, void *a1) {
-    unsigned int v1 = *(int *)a0;
-    int v2 = 0;
-    while ((unsigned int)v1 != (unsigned int)a0) {
-        if ((unsigned int)v1 == (unsigned int)a1) {
-            return v2;
-        }
-        v1 = *(int *)v1;
-        v2++;
-    }
-    return -1;
-}
-
-#ifdef NON_MATCHING
-// 0x8067E980, size 0x184, FMOD::PluginFactory::registerDSP. Compiles, but does not match the original code.
-extern "C" int registerDSP__Q24FMOD13PluginFactoryFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi(void *self, void *a1, void *a2, int *a3) {
-    if (!a1) {
-        return 37;
-    }
-    int t1 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-    int t2 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t1, 136, "fmod_pluginfactory.cpp", 783, 0);
-    if (!t2) {
-        return 42;
-    }
-    FMOD_strcpy((void *)t2, a1);
-    int t3 = t2 + 92;
-    *(int *)((char *)t2 + 0x20) = *(int *)((char *)a1 + 0x20);
-    *(int *)((char *)t2 + 0x24) = *(int *)((char *)a1 + 0x24);
-    *(int *)((char *)t2 + 0x28) = *(int *)((char *)a1 + 0x28);
-    *(int *)((char *)t2 + 0x2c) = *(int *)((char *)a1 + 0x2c);
-    *(int *)((char *)t2 + 0x30) = *(int *)((char *)a1 + 0x30);
-    *(int *)((char *)t2 + 0x34) = *(int *)((char *)a1 + 0x34);
-    *(int *)((char *)t2 + 0x38) = *(int *)((char *)a1 + 0x38);
-    *(int *)((char *)t2 + 0x3c) = *(int *)((char *)a1 + 0x3c);
-    *(int *)((char *)t2 + 0x40) = *(int *)((char *)a1 + 0x40);
-    *(int *)((char *)t2 + 0x44) = *(int *)((char *)a1 + 0x44);
-    *(int *)((char *)t2 + 0x48) = *(int *)((char *)a1 + 0x48);
-    *(int *)((char *)t2 + 0x4c) = *(int *)((char *)a1 + 0x4c);
-    *(int *)((char *)t2 + 0x50) = *(int *)((char *)a1 + 0x50);
-    *(int *)((char *)t2 + 0x54) = *(int *)((char *)a1 + 0x54);
-    *(int *)((char *)t2 + 0x58) = *(int *)((char *)a1 + 0x58);
-    *(int *)((char *)t2 + 0x6c) = *(int *)((char *)a1 + 0x6c);
-    *(int *)((char *)t2 + 0x74) = *(int *)((char *)a1 + 0x74);
-    *(int *)((char *)t2 + 0x70) = *(int *)((char *)a1 + 0x70);
-    *(int *)((char *)t2 + 0x78) = *(int *)((char *)a1 + 0x78);
-    *(int *)((char *)t2 + 0x7c) = *(int *)((char *)a1 + 0x7c);
-    *(int *)((char *)t2 + 0x68) = *(int *)((char *)a1 + 0x68);
-    *(int *)((char *)t2 + 0x80) = *(int *)((char *)a1 + 0x80);
-    *(int *)((char *)t2 + 0x84) = *(int *)((char *)a1 + 0x84);
-    addBefore__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode((void *)t3, ((char *)self + 0x1ac));
-    if (a2) {
-        *(int *)a2 = 2;
-    }
-    if (a3) {
-        int v1;
-        if (t2) {
-            v1 = t2 + 92;
-        } else {
-            v1 = t2;
-        }
-        *a3 = getNodeIndex__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(((char *)self + 0x1ac), (void *)v1);
-    }
-    return 0;
-}
-#endif
-
-// 0x8067EB10, size 0x1F4, FMOD::PluginFactory::registerOutput
-extern "C" int registerOutput__Q24FMOD13PluginFactoryFPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi(void *a0, void *a1, void *a2, int *a3) {
-    if (!a1) {
-        return 37;
-    }
-    int t2 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), 156, "fmod_pluginfactory.cpp", 927, 0);
-    if (!t2) {
-        return 42;
-    }
-    *(int *)t2 = *(int *)a1;
-    *(int *)((char *)t2 + 0x4) = *(int *)((char *)a1 + 0x4);
-    *(int *)((char *)t2 + 0x8) = *(int *)((char *)a1 + 0x8);
-    *(int *)((char *)t2 + 0xc) = *(int *)((char *)a1 + 0xc);
-    *(int *)((char *)t2 + 0x10) = *(int *)((char *)a1 + 0x10);
-    *(int *)((char *)t2 + 0x14) = *(int *)((char *)a1 + 0x14);
-    *(int *)((char *)t2 + 0x18) = *(int *)((char *)a1 + 0x18);
-    *(int *)((char *)t2 + 0x1c) = *(int *)((char *)a1 + 0x1c);
-    int *t1 = (int *)((char *)a1 + 0x60);
-    *(int *)((char *)t2 + 0x60) = *t1;
-    *(int *)((char *)t2 + 0x64) = *(int *)((char *)a1 + 0x64);
-    *(int *)((char *)t2 + 0x20) = *(int *)((char *)a1 + 0x20);
-    *(int *)((char *)t2 + 0x24) = *(int *)((char *)a1 + 0x24);
-    *(int *)((char *)t2 + 0x28) = *(int *)((char *)a1 + 0x28);
-    *(int *)((char *)t2 + 0x2c) = *(int *)((char *)a1 + 0x2c);
-    *(int *)((char *)t2 + 0x30) = *(int *)((char *)a1 + 0x30);
-    *(int *)((char *)t2 + 0x4c) = *(int *)((char *)a1 + 0x4c);
-    *(int *)((char *)t2 + 0x50) = *(int *)((char *)a1 + 0x50);
-    *(int *)((char *)t2 + 0x54) = *(int *)((char *)a1 + 0x54);
-    *(int *)((char *)t2 + 0x58) = *(int *)((char *)a1 + 0x58);
-    *(int *)((char *)t2 + 0x5c) = *(int *)((char *)a1 + 0x5c);
-    *(int *)((char *)t2 + 0x60) = *t1;
-    *(int *)((char *)t2 + 0x64) = *(int *)((char *)a1 + 0x64);
-    *(int *)((char *)t2 + 0x68) = *(int *)((char *)a1 + 0x68);
-    *(int *)((char *)t2 + 0x6c) = *(int *)((char *)a1 + 0x6c);
-    *(int *)((char *)t2 + 0x70) = *(int *)((char *)a1 + 0x70);
-    *(int *)((char *)t2 + 0x78) = *(int *)((char *)a1 + 0x78);
-    *(int *)((char *)t2 + 0x7c) = *(int *)((char *)a1 + 0x7c);
-    *(int *)((char *)t2 + 0x80) = *(int *)((char *)a1 + 0x80);
-    *(int *)((char *)t2 + 0x84) = *(int *)((char *)a1 + 0x84);
-    *(int *)((char *)t2 + 0x88) = *(int *)((char *)a1 + 0x88);
-    *(int *)((char *)t2 + 0x8c) = *(int *)((char *)a1 + 0x8c);
-    *(int *)((char *)t2 + 0x90) = *(int *)((char *)a1 + 0x90);
-    *(int *)((char *)t2 + 0x94) = *(int *)((char *)a1 + 0x94);
-    *(int *)((char *)t2 + 0x98) = *(int *)((char *)a1 + 0x98);
-    *(int *)((char *)t2 + 0x74) = *(int *)((char *)a1 + 0x74);
-    *(int *)((char *)t2 + 0x40) = *(int *)((char *)a1 + 0x40);
-    *(int *)((char *)t2 + 0x44) = *(int *)((char *)a1 + 0x44);
-    *(int *)((char *)t2 + 0x48) = *(int *)((char *)a1 + 0x48);
-    char *t3 = (char *)a0;
-    addBefore__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode((void *)(t2 + 52), (void *)(t3 + 0x20c));
-    if (a2) {
-        *(int *)a2 = 0;
-    }
-    if (a3) {
-        void *v1 = (void *)t2;
-        if (t2) {
-            v1 = (void *)(t2 + 52);
-        }
-        *a3 = getNodeIndex__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode((void *)(t3 + 0x20c), (void *)v1);
-    }
-    return 0;
-}
-
-// 0x8067ED10, size 0x5C, FMOD::PluginFactory::getNumCodecs
-extern "C" int getNumCodecs__Q24FMOD13PluginFactoryFPi(void *a0, int *a1) {
-    if (!a1) {
-        return 37;
-    }
-    *a1 = 0;
-    void *t1 = ((char *)a0 + 0x100);
-    void *v1;
-    if (*(void **)((char *)a0 + 0x130)) {
-        v1 = ((char *)*(void **)((char *)a0 + 0x130) + -0x30);
-    } else {
-        v1 = *(void **)((char *)a0 + 0x130);
-    }
-    void *v2 = v1;
-    while (v2 != (void *)t1) {
-        (*a1)++;
-        void *v3;
-        if (*(void **)((char *)v2 + 0x30)) {
-            v3 = ((char *)*(void **)((char *)v2 + 0x30) + -0x30);
-        } else {
-            v3 = *(void **)((char *)v2 + 0x30);
-        }
-        v2 = v3;
-    }
-    return 0;
-}
-
-// 0x8067ED70, size 0x5C, FMOD::PluginFactory::getNumDSPs
-extern "C" int getNumDSPs__Q24FMOD13PluginFactoryFPi(void *a0, int *a1) {
-    if (!a1) {
-        return 37;
-    }
-    *a1 = 0;
-    void *t1 = ((char *)a0 + 0x150);
-    void *v1;
-    if (*(void **)((char *)a0 + 0x1ac)) {
-        v1 = ((char *)*(void **)((char *)a0 + 0x1ac) + -0x5c);
-    } else {
-        v1 = *(void **)((char *)a0 + 0x1ac);
-    }
-    void *v2 = v1;
-    while (v2 != (void *)t1) {
-        (*a1)++;
-        void *v3;
-        if (*(void **)((char *)v2 + 0x5c)) {
-            v3 = ((char *)*(void **)((char *)v2 + 0x5c) + -0x5c);
-        } else {
-            v3 = *(void **)((char *)v2 + 0x5c);
-        }
-        v2 = v3;
-    }
-    return 0;
-}
-
-// 0x8067EDD0, size 0x5C, FMOD::PluginFactory::getNumOutputs
-extern "C" int getNumOutputs__Q24FMOD13PluginFactoryFPi(void *a0, int *a1) {
-    if (!a1) {
-        return 37;
-    }
-    *a1 = 0;
-    void *t1 = ((char *)a0 + 0x1d8);
-    void *v1;
-    if (*(void **)((char *)a0 + 0x20c)) {
-        v1 = ((char *)*(void **)((char *)a0 + 0x20c) + -0x34);
-    } else {
-        v1 = *(void **)((char *)a0 + 0x20c);
-    }
-    void *v2 = v1;
-    while (v2 != (void *)t1) {
-        (*a1)++;
-        void *v3;
-        if (*(void **)((char *)v2 + 0x34)) {
-            v3 = ((char *)*(void **)((char *)v2 + 0x34) + -0x34);
-        } else {
-            v3 = *(void **)((char *)v2 + 0x34);
-        }
-        v2 = v3;
-    }
-    return 0;
-}
-
-#ifdef NON_MATCHING
-// 0x8067EE30, size 0x6C, FMOD::PluginFactory::getCodec. Compiles, but does not match the original code.
-extern "C" int getCodec__Q24FMOD13PluginFactoryFiPPQ24FMOD25FMOD_CODEC_DESCRIPTION_EX(void *a0, int a1, void **a2) {
-    if (!a2) {
-        return 37;
-    }
-    *a2 = 0;
-    void *t1 = *(void **)((char *)a0 + 0x130);
-    void *v1;
-    if (t1) {
-        v1 = (void *)((char *)t1 + -0x30);
-    } else {
-        v1 = t1;
-    }
-    void *v2 = v1;
-    int v3 = 0;
-    while (v2 != (void *)((char *)a0 + 0x100)) {
-        if (v3 == a1) {
-            *a2 = v2;
-            return 0;
-        }
-        void *t2 = *(void **)((char *)v2 + 0x30);
-        int t3 = v3 + 1;
-        void *v4;
-        if (t2) {
-            v4 = (void *)((char *)t2 + -0x30);
-        } else {
-            v4 = t2;
-        }
-        v2 = v4;
-        v3 = t3;
-    }
-    return 65;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8067EEA0, size 0x6C, FMOD::PluginFactory::getDSP. Compiles, but does not match the original code.
-extern "C" int getDSP__Q24FMOD13PluginFactoryFiPPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(void *a0, int a1, void **a2) {
-    if (!a2) {
-        return 37;
-    }
-    *a2 = 0;
-    void *t1 = *(void **)((char *)a0 + 0x1ac);
-    void *v1;
-    if (t1) {
-        v1 = (void *)((char *)t1 + -0x5c);
-    } else {
-        v1 = t1;
-    }
-    void *v2 = v1;
-    int v3 = 0;
-    while (v2 != (void *)((char *)a0 + 0x150)) {
-        if (v3 == a1) {
-            *a2 = v2;
-            return 0;
-        }
-        void *t2 = *(void **)((char *)v2 + 0x5c);
-        int t3 = v3 + 1;
-        void *v4;
-        if (t2) {
-            v4 = (void *)((char *)t2 + -0x5c);
-        } else {
-            v4 = t2;
-        }
-        v2 = v4;
-        v3 = t3;
-    }
-    return 65;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8067EF10, size 0x6C, FMOD::PluginFactory::getOutput. Compiles, but does not match the original code.
-extern "C" int getOutput__Q24FMOD13PluginFactoryFiPPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EX(void *a0, int a1, void **a2) {
-    if (!a2) {
-        return 37;
-    }
-    *a2 = 0;
-    void *t1 = *(void **)((char *)a0 + 0x20c);
-    void *v1;
-    if (t1) {
-        v1 = (void *)((char *)t1 + -0x34);
-    } else {
-        v1 = t1;
-    }
-    void *v2 = v1;
-    int v3 = 0;
-    while (v2 != (void *)((char *)a0 + 0x1d8)) {
-        if (v3 == a1) {
-            *a2 = v2;
-            return 0;
-        }
-        void *t2 = *(void **)((char *)v2 + 0x34);
-        int t3 = v3 + 1;
-        void *v4;
-        if (t2) {
-            v4 = (void *)((char *)t2 + -0x34);
-        } else {
-            v4 = t2;
-        }
-        v2 = v4;
-        v3 = t3;
-    }
-    return 65;
-}
-#endif
-
-// 0x8067EF80, size 0xD0, FMOD::PluginFactory::createCodec
-extern "C" int createCodec__Q24FMOD13PluginFactoryFPQ24FMOD25FMOD_CODEC_DESCRIPTION_EXPPQ24FMOD5Codec(void *a0, void *a1, void **a2) {
-    if (!a1 || !a2) {
-        return 37;
-    }
-    int v1 = 220;
-    int t1 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-    if ((unsigned int)*(int *)((char *)a1 + 0x40) >= 220) {
-        v1 = *(int *)((char *)a1 + 0x40);
-    }
-    int t2 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t1, v1, "fmod_pluginfactory.cpp", 1333, 0);
-    int v2 = t2;
-    if (t2) {
-        v2 = (int)__ct__Q24FMOD5CodecFv((void *)t2);
-    }
-    if (!v2) {
-        return 42;
-    }
-    memcpy((void *)(v2 + 64), a1, 80);
-    *a2 = (void *)v2;
-    if (!*(int *)((char *)v2 + 0x6c)) {
-        *(int (**)(void *, void *, int, void *))((char *)v2 + 0x6c) = defaultGetWaveFormat__Q24FMOD5CodecFP16FMOD_CODEC_STATEiP21FMOD_CODEC_WAVEFORMAT;
-    }
-    return 0;
-}
-
-// 0x8067F050, size 0x3B0, TODO: createDSP__Q24FMOD13PluginFactoryFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXPPQ24FMOD4DSPI
-// 0x8067F400, size 0x58, FMOD::DSPCodec::constructor
-extern "C" void *__ct__Q24FMOD8DSPCodecFv(void *self) {
-    __ct__Q24FMOD12DSPResamplerFv(self);
-    *(int *)((char *)self + 0x14) = (int)__vt__Q24FMOD8DSPCodec;
-    __ct__Q24FMOD4FileFv(((char *)self + 0x168));
-    *(int *)((char *)self + 0x2f8) = (int)__vt__Q24FMOD10MemoryFile;
-    *(int *)((char *)self + 0x188) = 1;
-    return self;
-}
-
-// 0x8067F460, size 0x124, FMOD::PluginFactory::createOutput
-extern "C" int createOutput__Q24FMOD13PluginFactoryFPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EXPPQ24FMOD6Output(void *a0, void *a1, void **a2) {
-    if (!a1 || !a2) {
-        return 37;
-    }
-    void *v3;
-    if (*(int *)((char *)a1 + 0x8)) {
-        int v1 = 528;
-        int t1 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-        if ((unsigned int)*(int *)((char *)a1 + 0x44) >= 528) {
-            v1 = *(int *)((char *)a1 + 0x44);
-        }
-        int t2 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t1, v1, "fmod_pluginfactory.cpp", 1798, 0);
-        void *v2;
-        if (t2) {
-            v2 = __ct__Q24FMOD12OutputPolledFv((void *)t2);
-        } else {
-            v2 = (void *)t2;
-        }
-        v3 = v2;
-    } else {
-        int v4 = 224;
-        int t4 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-        if ((unsigned int)*(int *)((char *)a1 + 0x44) >= 224) {
-            v4 = *(int *)((char *)a1 + 0x44);
-        }
-        int t5 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t4, v4, "fmod_pluginfactory.cpp", 1802, 0);
-        void *v5;
-        if (t5) {
-            v5 = __ct__Q24FMOD6OutputFv((void *)t5);
-        } else {
-            v5 = (void *)t5;
-        }
-        v3 = v5;
-    }
-    if (!v3) {
-        *a2 = 0;
-        return 42;
-    }
-    memcpy((void *)((char *)v3 + 0x44), a1, 156);
-    *(int *)((char *)v3 + 0x28) = *(int *)((char *)a0 + 0x274);
-    *(int (**)(void *, void *, void *, unsigned int))((char *)v3 + 0x1c) = mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi;
-    *a2 = v3;
-    return 0;
 }

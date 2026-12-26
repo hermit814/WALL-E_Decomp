@@ -18,15 +18,14 @@ void pool_seed_strings_0() {
 // Functions and globals defined in other units, or later in this one
 extern "C" int hkAgentNnMachine_AllocateEntry__FR15hkpAgentNnTracki(hkpAgentNnTrack *a0, int a1);
 typedef struct xS8_3ccd { int x0; char p4[4]; } xS8_3ccd;
+typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
 extern "C" void _reduce__11hkArrayUtilFPviPci(void *, int, char *, int);
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 #ifdef NON_MATCHING
-extern "C" void hkAgentNnMachine_CopyAndRelinkAgentEntry(int a0, int a1);
 extern "C" void hkAgentNnMachine_InternalDeallocateEntry(void *a0, void *a1);
 typedef struct xE2 { char b[2]; } xE2;
 typedef struct xE4 { char b[4]; } xE4;
 typedef struct xS8_2f23 { int x0; void *x4; } xS8_2f23;
-typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" void setMulInverseMul__11hkTransformFRC11hkTransformRC11hkTransform(hkTransform *, const hkTransform *, const hkTransform *);
@@ -303,38 +302,7 @@ extern "C" void hkAgentNnMachine_WarpTimeInAgent(void *a0, void *a1, int a2, int
     }
 }
 
-#ifdef NON_MATCHING
-// 0x803FC1C8, size 0x184. Compiles, but does not match the original code.
-extern "C" void hkAgentNnMachine_AppendTrack(void *a0, void *a1) {
-    while ((unsigned int)*(int *)a0 != 512 && *(int *)((char *)a1 + 0x8)) {
-        hkAgentNnMachine_CopyAndRelinkAgentEntry((int)a0, (void *)(*(int *)a1 + *(int *)((char *)(*(int *)((char *)a1 + 0x4) + (*(int *)((char *)a1 + 0x8) << 2)) - 0x4) - 128));
-        int t1 = *(int *)a1;
-        *(int *)a1 -= 128;
-        if (!*(int *)a1) {
-            int t2 = *(int *)((char *)a1 + 0x8);
-            int t3 = *(int *)((char *)(*(int *)((char *)a1 + 0x4) + (t2 << 2)) - 0x4);
-            (*(int *)((char *)a1 + 0x8))--;
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)t3, 512, 39);
-            *(int *)a1 = 512;
-        }
-        if (!(*(const int *)((char *)a1 + 0xc) & 0x80000000)) {
-            unsigned int t4 = ((((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) | ((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) >> 4)) | (((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) | ((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) >> 4)) >> 2)) | ((((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) | ((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) >> 4)) | (((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) | ((((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) | (((*(int *)((char *)a1 + 0x8) + 3) | ((unsigned int)(*(int *)((char *)a1 + 0x8) + 3) >> 16)) >> 8)) >> 4)) >> 2)) >> 1)) + 1;
-            if ((int)t4 < 1) {
-                _reduce__11hkArrayUtilFPviPci((void *)((char *)a1 + 0x4), 4, ((char *)a1 + 0x10), 1);
-            } else if ((int)t4 < (*(int *)((char *)a1 + 0xc) & 0x3fffffff)) {
-                _reduce__11hkArrayUtilFPviPci((void *)((char *)a1 + 0x4), 4, 0, t4);
-            }
-        }
-    }
-    if (*(int *)((char *)a1 + 0x8)) {
-        ((hkArray<hkpAgentNnSector *> *)((char *)a0 + 0x4))->insertAt(*(int *)((char *)a0 + 0x8), (hkpAgentNnSector *const *)*(int *)((char *)a1 + 0x4), *(int *)((char *)a1 + 0x8));
-        *(int *)a0 = *(int *)a1;
-        *(int *)a1 = 512;
-        *(int *)((char *)a1 + 0x8) = 0;
-    }
-}
-#endif
-
+// 0x803FC1C8, size 0x184, TODO: hkAgentNnMachine_AppendTrack
 // 0x803FC34C, size 0x154
 extern "C" void hkAgentNnMachine_CopyAndRelinkAgentEntry(int a0, int a1) {
     unsigned char t1 = *(unsigned char *)((char *)a1 + 0xd);
@@ -379,8 +347,7 @@ extern "C" void hkAgentNnMachine_CopyAndRelinkAgentEntry(int a0, int a1) {
 
 // 0x803FC4A0, size 0x468, TODO: hkAgentNnMachine_ProcessAgent
 // 0x803FC908, size 0x65C, TODO: hkAgentNnMachine_ProcessTrack
-#ifdef NON_MATCHING
-// 0x803FCF64, size 0x6C. Compiles, but does not match the original code.
+// 0x803FCF64, size 0x6C
 extern "C" int hkAgentNnMachine_FindAgent(void *a0, void *a1) {
     void *v2;
     void *v1;
@@ -393,15 +360,15 @@ extern "C" int hkAgentNnMachine_FindAgent(void *a0, void *a1) {
     }
     int v3 = 0;
     for (int i1 = 0; i1 < *(int *)((char *)v1 + 0x50); i1++) {
-        void *t2 = *(void **)((char *)v1 + 0x4c);
-        if ((unsigned int)((xS8_7376 *)t2)[v3].x4 == (unsigned int)v2) {
-            return ((xS8_7376 *)t2)[v3].x0;
+        void **t1 = (void **)((char *)v1 + 0x4c);
+        unsigned int t2 = ((xS8_7376 *)*t1)[v3].x4;
+        if (t2 == (unsigned int)v2) {
+            return ((xS8_7376 *)*t1)[v3].x0;
         }
         v3++;
     }
     return 0;
 }
-#endif
 
 // 0x803FCFD0, size 0x280, hkArray<..>::insertAt: instance of a class template, emitted by instances_hkpAgentNnMachine below
 

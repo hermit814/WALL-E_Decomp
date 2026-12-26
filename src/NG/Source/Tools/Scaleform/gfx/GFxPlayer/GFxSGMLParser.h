@@ -1,251 +1,643 @@
-// 0x80579970, size 0x438, line 112
-// TODO: unsigned long GFxSGMLCharIter<wchar_t>::DecodeEscapedChar()
-//   locals: unsigned long code; wchar_t c
+#ifndef INC_GFXSGMLPARSER_H
+#define INC_GFXSGMLPARSER_H
 
-// 0x80579F80, size 0x448, line 112
-// TODO: unsigned long GFxSGMLCharIter<char>::DecodeEscapedChar()
-//   locals: unsigned long code; char c
+#include "GStd.h"
+#include "GMemory.h"
+#include "GUTF8Util.h"
 
-// 0x80579870, size 0xF8, line 232
-// TODO: int GFxSGMLCharIter<wchar_t>::StrCompare(const wchar_t *, const char *, unsigned long)
-//   locals: char *s; long slen; int l; int f
+// Goes through the characters of a text with tags and decodes entities like &lt;
+template<class CharT> class GFxSGMLCharIter {
+    const CharT *pCurChar;
+    const CharT *pNextChar;
+    const CharT *pEnd;
+    UPInt CurChar;
+    bool DoContentParsing;
 
-// 0x80579E80, size 0x100, line 232
-// TODO: int GFxSGMLCharIter<char>::StrCompare(const char *, const char *, unsigned long)
-//   locals: char *s; long slen; int l; int f
+public:
+    GFxSGMLCharIter(const CharT *psrc, UPInt srcLen) : pCurChar(psrc), pNextChar(psrc), pEnd(psrc + srcLen), CurChar(0), DoContentParsing(false) { operator++(); }
 
-// 0x805797B0, size 0xB8, line 258
-// TODO: int GFxSGMLCharIter<wchar_t>::StrCompare(const wchar_t *, unsigned long, const wchar_t *, unsigned long)
-//   locals: long dlen; long slen; int l; int f
-
-// 0x80579DB0, size 0xC8, line 258
-// TODO: int GFxSGMLCharIter<char>::StrCompare(const char *, unsigned long, const char *, unsigned long)
-//   locals: long dlen; long slen; int l; int f
-
-#ifdef NON_MATCHING
-// 0x8057D5A0, size 0x8C, line 377. Compiles, but does not match the original code.
-void GFxSGMLParser<char>::AppendToBuf(const char *pstr, unsigned long sz) {
-    if (this->BufPos + sz > this->BufSize) {
-        unsigned int t1 = this->BufSize + sz;
-        this->BufSize = t1;
-        char *t2 = this->pBuffer;
-        this->pBuffer = (char *)GMemory::Realloc(t2, t1);
+    bool IsFinished() const { return pCurChar >= pEnd; }
+    UPInt operator*() const { return CurChar; }
+    void operator++() {
+        pCurChar = pNextChar;
+        if (IsEscapedChar()) DecodeEscapedChar();
+        else DecodeCurrentChar();
     }
-    memcpy(&this->pBuffer[this->BufPos], pstr, sz);
-    this->BufPos = this->BufPos + sz;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8057E2B0, size 0x94, line 377. Compiles, but does not match the original code.
-void GFxSGMLParser<wchar_t>::AppendToBuf(const wchar_t *pstr, unsigned long sz) {
-    if (this->BufPos + sz > this->BufSize) {
-        unsigned int t1 = this->BufSize + sz;
-        this->BufSize = t1;
-        wchar_t *t2 = this->pBuffer;
-        unsigned int t3 = t1 << 1;
-        this->pBuffer = (wchar_t *)GMemory::Realloc(t2, t3);
+    const CharT *GetCurCharPtr() const { return pCurChar; }
+    UPInt GetCurCharLength() const { return pNextChar - pCurChar; }
+    bool IsEscapedChar() const { return DoContentParsing && *pCurChar == '&'; }
+
+    // Entities are decoded only between these two calls
+    void StartContentParsing() {
+        bool old = DoContentParsing;
+        DoContentParsing = true;
+        if (!old && IsEscapedChar()) DecodeEscapedChar();
     }
-    memcpy(&this->pBuffer[this->BufPos], pstr, sz << 1);
-    this->BufPos = this->BufPos + sz;
-}
-#endif
+    void EndContentParsing() { DoContentParsing = false; }
 
-// 0x8057D510, size 0x8C, line 389
-// TODO: void GFxSGMLParser<char>::AppendCharToBuf(unsigned long)
+    UPInt DecodeCurrentChar();
+    UPInt DecodeEscapedChar();
 
-#ifdef NON_MATCHING
-// 0x8057E230, size 0x7C, line 389. Compiles, but does not match the original code.
-void GFxSGMLParser<wchar_t>::AppendCharToBuf(unsigned long uniChar) {
-    if (this->BufPos + 6 > this->BufSize) {
-        int t1 = this->BufSize + 6;
-        this->BufSize = t1;
-        wchar_t *t2 = this->pBuffer;
-        int t3 = t1 << 1;
-        this->pBuffer = (wchar_t *)GMemory::Realloc(t2, t3);
+    static bool IsSpace(UPInt c) { return gfc_iswspace((wchar_t)c) != 0; }
+    static bool IsAlphaNum(UPInt c) { return gfc_iswalnum((wchar_t)c) != 0; }
+    static bool IsDigit(UPInt c) { return isdigit(c) != 0; }
+    static bool IsXDigit(UPInt c) { return isxdigit(c) != 0; }
+    static UPInt ToLower(UPInt c) { return gfc_towlower((wchar_t)c); }
+
+    static UPInt EncodeCharTo(UPInt c, CharT *pdest);
+    static int StrCompare(const CharT *dst, const char *src, UPInt dstLen);
+    static int StrCompare(const CharT *dst, UPInt dstLen, const CharT *src, UPInt srcLen);
+};
+
+template<> inline UPInt GFxSGMLCharIter<wchar_t>::DecodeCurrentChar() {
+    if (pCurChar < pEnd) {
+        CurChar = *pCurChar;
+        pNextChar = pCurChar + 1;
+        return CurChar;
     }
-    this->pBuffer[this->BufPos] = uniChar;
-    this->BufPos = this->BufPos + 1;
+    return 0;
 }
-#endif
 
-// 0x8057B0C0, size 0x500, line 400
-// TODO: int GFxSGMLParser<char>::GetNext()
-//   locals: GFxSGMLParserState newState
+template<> inline UPInt GFxSGMLCharIter<char>::DecodeCurrentChar() {
+    if (pCurChar < pEnd) {
+        pNextChar = pCurChar;
+        CurChar = GUTF8Util::DecodeNextChar(&pNextChar);
+        return CurChar;
+    }
+    return 0;
+}
 
-// 0x8057C290, size 0x500, line 400
-// TODO: int GFxSGMLParser<wchar_t>::GetNext()
-//   locals: GFxSGMLParserState newState
+template<> inline UPInt GFxSGMLCharIter<wchar_t>::EncodeCharTo(UPInt c, wchar_t *pdest) {
+    *pdest = (wchar_t)c;
+    return 1;
+}
 
-// 0x8057AF70, size 0x148, line 514
-// TODO: bool GFxSGMLParser<char>::GetNextAttribute(const char **, unsigned long *)
-//   locals: bool rv
+template<> inline UPInt GFxSGMLCharIter<char>::EncodeCharTo(UPInt c, char *pdest) {
+    SPInt index = 0;
+    GUTF8Util::EncodeChar(pdest, &index, c);
+    return index;
+}
 
-// 0x8057C140, size 0x148, line 514
-// TODO: bool GFxSGMLParser<wchar_t>::GetNextAttribute(const wchar_t **, unsigned long *)
-//   locals: bool rv
+template<class CharT> UPInt GFxSGMLCharIter<CharT>::DecodeEscapedChar() {
+    if (pCurChar < pEnd) {
+        pNextChar = pCurChar;
+        if (*pNextChar == '&') {
+            ++pNextChar;
+            do {
+                if (pNextChar + 5 <= pEnd) {
+                    if (StrCompare(pNextChar, "quot;", 5) == 0) {
+                        CurChar = '\"';
+                        pNextChar += 5;
+                        break;
+                    }
+                    if (StrCompare(pNextChar, "apos;", 5) == 0) {
+                        CurChar = '\'';
+                        pNextChar += 5;
+                        break;
+                    }
+                    if (StrCompare(pNextChar, "nbsp;", 5) == 0) {
+                        CurChar = 160;
+                        pNextChar += 5;
+                        break;
+                    }
+                }
+                if (pNextChar + 4 <= pEnd && StrCompare(pNextChar, "amp;", 4) == 0) {
+                    CurChar = '&';
+                    pNextChar += 4;
+                    break;
+                }
+                if (pNextChar + 3 <= pEnd) {
+                    if (StrCompare(pNextChar, "lt;", 3) == 0) {
+                        CurChar = '<';
+                        pNextChar += 3;
+                        break;
+                    }
+                    if (StrCompare(pNextChar, "gt;", 3) == 0) {
+                        CurChar = '>';
+                        pNextChar += 3;
+                        break;
+                    }
+                }
+                if (pNextChar + 2 <= pEnd && *pNextChar == '#') {
+                    // The code of a character
+                    ++pNextChar;
+                    UPInt code = 0;
+                    if (ToLower(*pNextChar == 'x')) {
+                        ++pNextChar;
+                        while (pNextChar < pEnd && *pNextChar != ';') {
+                            if (!IsXDigit(*pNextChar)) {
+                                code = GFC_MAX_UPINT;
+                                break;
+                            }
+                            code <<= 4;
+                            CharT c = (CharT)ToLower(*pNextChar);
+                            if (c >= '0' && c <= '9') code |= ((c - '0') & 0xF);
+                            else if (c >= 'a' && c <= 'f') code |= ((c - 'a') & 0xF) + 10;
+                            ++pNextChar;
+                        }
+                    } else if (IsDigit(*pNextChar)) {
+                        while (pNextChar < pEnd && *pNextChar != ';') {
+                            if (!IsDigit(*pNextChar)) {
+                                code = GFC_MAX_UPINT;
+                                break;
+                            }
+                            code *= 10;
+                            code += (*pNextChar - '0');
+                            ++pNextChar;
+                        }
+                    } else {
+                        code = GFC_MAX_UPINT;
+                    }
+                    while (pNextChar < pEnd && *pNextChar != ';') ++pNextChar;
+                    if (*pNextChar == ';') ++pNextChar;
+                    if (code != GFC_MAX_UPINT) CurChar = code;
+                }
+            } while (0);
+        }
+        return CurChar;
+    }
+    return 0;
+}
 
-// 0x8057AC60, size 0x304, line 553
-// TODO: bool GFxSGMLParser<char>::GetNextAttributeValue(const char **, unsigned long *)
-//   locals: bool rv; bool isInBuf
+// Capital and small letters are the same for these functions
+template<class CharT> int GFxSGMLCharIter<CharT>::StrCompare(const CharT *dst, const char *src, UPInt dstLen) {
+    if (dstLen) {
+        int f, l;
+        SPInt slen = (SPInt)dstLen;
+        const char *s = src;
+        do {
+            f = (int)(wchar_t)ToLower(*(dst++));
+            l = (int)ToLower(*(src++));
+        } while (--dstLen && f && (f == l) && *src != 0);
 
-// 0x8057BE20, size 0x320, line 553
-// TODO: bool GFxSGMLParser<wchar_t>::GetNextAttributeValue(const wchar_t **, unsigned long *)
-//   locals: bool rv; bool isInBuf
+        if (f == l && (dstLen != 0 || *src != 0)) return (int)(slen - (SPInt)gfc_strlen(s));
+        return (int)(f - l);
+    } else {
+        return -((int)gfc_strlen(src));
+    }
+}
 
-// 0x8057D630, size 0x2A8, line 625
-// TODO: void GFxSGMLParser<char>::ParseName(const char **, unsigned long *)
-//   locals: bool isInBuf
+template<class CharT> int GFxSGMLCharIter<CharT>::StrCompare(const CharT *dst, UPInt dstLen, const CharT *src, UPInt srcLen) {
+    if (dstLen) {
+        int f, l;
+        SPInt slen = (SPInt)srcLen, dlen = (SPInt)dstLen;
+        do {
+            f = (int)(wchar_t)ToLower(*(dst++));
+            l = (int)ToLower(*(src++));
+        } while (--dstLen && f && (f == l) && --srcLen != 0);
 
-// 0x8057E350, size 0x2C4, line 625
-// TODO: void GFxSGMLParser<wchar_t>::ParseName(const wchar_t **, unsigned long *)
-//   locals: bool isInBuf
+        if (f == l && (dstLen != 0 || srcLen != 0)) return (int)(dlen - slen);
+        return (int)(f - l);
+    } else {
+        return -((int)srcLen);
+    }
+}
 
-// 0x8057AB70, size 0xEC, line 664
-// TODO: bool GFxSGMLParser<char>::ParseStartElement(const char **, unsigned long *)
-//   locals: bool rv
+enum GFxSGMLParserState {
+    SGMLPS_NONE = 0,
+    SGMLPS_ERROR = 1,
+    SGMLPS_START_ELEMENT = 2,
+    SGMLPS_CONTENT = 3,
+    SGMLPS_END_ELEMENT = 4,
+    SGMLPS_EMPTY_ELEMENT = 5,
 
-#ifdef NON_MATCHING
-// 0x8057BD30, size 0xEC, line 664. Compiles, but does not match the original code.
-bool GFxSGMLParser<wchar_t>::ParseStartElement(const wchar_t **a0, unsigned long *a1) {
-    bool rv;
-    if (this->CurState == 2) {
-        this->ParseName(a0, a1);
-        unsigned long t1 = this->Iter.CurChar;
-        if (t1 == 62) {
-            bool t2 = this->Iter.DoContentParsing;
-            wchar_t *t3 = this->Iter.pNextChar;
-            this->CurState = 32770;
-            this->Iter.pCurChar = t3;
-            int v1;
-            if (t2 && *t3 == 38) {
-                v1 = 1;
-            } else {
-                v1 = 0;
+    SGMLPS_START_ELEMENT_ATTR = 6,
+    SGMLPS_START_ELEMENT_ATTR_VALUE = 7,
+    SGMLPS_START_ELEMENT_END_OF_ATTRS = 8,
+
+    SGMLPS_FINISHED = 0x8000,
+    SGMLPS_EMPTY_ELEMENT_FINISHED = SGMLPS_EMPTY_ELEMENT | SGMLPS_FINISHED,
+    SGMLPS_START_ELEMENT_FINISHED = SGMLPS_START_ELEMENT | SGMLPS_FINISHED,
+    SGMLPS_END_ELEMENT_FINISHED = SGMLPS_END_ELEMENT | SGMLPS_FINISHED
+};
+
+// A small parser for the HTML subset of text fields
+template<class CharT> class GFxSGMLParser {
+    int CurState;
+    GFxSGMLCharIter<CharT> Iter;
+    CharT *pBuffer;
+    UPInt BufSize;
+    UPInt BufPos;
+    bool CondenseWhite;
+
+    void SkipName();
+    void SkipSpaces();
+    void SkipComment();
+    void SkipAttribute();
+    void ParseName(const CharT **ppname, UPInt *plen);
+
+    void AppendToBuf(const CharT *pstr, UPInt sz);
+    void AppendCharToBuf(UPInt uniChar);
+    void ResetBuf() { BufPos = 0; }
+
+public:
+    GFxSGMLParser(const CharT *psrc, UPInt srcLen) : CurState(SGMLPS_NONE), Iter(psrc, srcLen), pBuffer(0), BufSize(0), BufPos(0), CondenseWhite(false) {}
+    ~GFxSGMLParser() { GFREE(pBuffer); }
+
+    void SetCondenseWhite() { CondenseWhite = true; }
+
+    int GetNext();
+    bool GetNextAttribute(const CharT **ppattrName, UPInt *pattrNameSz);
+    bool GetNextAttributeValue(const CharT **ppattrValue, UPInt *pattrValueSz);
+    bool ParseStartElement(const CharT **ppelemName, UPInt *pelemNameSz);
+    bool ParseEndElement(const CharT **ppelemName, UPInt *pelemNameSz);
+    bool ParseContent(const CharT **ppContent, UPInt *pcontentSize);
+
+    static int StrCompare(const CharT *pstr, UPInt strSz, const CharT *pstr2, UPInt strSz2) { return GFxSGMLCharIter<CharT>::StrCompare(pstr, strSz, pstr2, strSz2); }
+    static int StrCompare(const CharT *pstr, const char *pstr2, UPInt strSz) { return GFxSGMLCharIter<CharT>::StrCompare(pstr, pstr2, strSz); }
+    static bool ParseInt(int *pdst, const CharT *psrc, UPInt srcLen);
+    static bool ParseHexInt(UPInt *pdst, const CharT *psrc, UPInt srcLen);
+    static bool ParseFloat(Float *pdst, const CharT *psrc, UPInt srcLen);
+};
+
+template<class CharT> void GFxSGMLParser<CharT>::AppendToBuf(const CharT *pstr, UPInt sz) {
+    if (BufPos + sz > BufSize) {
+        BufSize += sz;
+        pBuffer = (CharT *)GREALLOC(pBuffer, BufSize * sizeof(CharT));
+    }
+    memcpy(pBuffer + BufPos, pstr, sz * sizeof(CharT));
+    BufPos += sz;
+}
+
+template<class CharT> void GFxSGMLParser<CharT>::AppendCharToBuf(UPInt uniChar) {
+    // One character has up to 6 bytes in UTF-8
+    if (BufPos + 6 > BufSize) {
+        BufSize += 6;
+        pBuffer = (CharT *)GREALLOC(pBuffer, BufSize * sizeof(CharT));
+    }
+    BufPos += Iter.EncodeCharTo(uniChar, pBuffer + BufPos);
+}
+
+template<class CharT> int GFxSGMLParser<CharT>::GetNext() {
+    if (CurState == SGMLPS_ERROR) return SGMLPS_ERROR;
+    if (!(CurState & SGMLPS_FINISHED)) {
+        // Skip the part of the element that was not read
+        switch (CurState) {
+        case SGMLPS_START_ELEMENT:
+            SkipName();
+        case SGMLPS_START_ELEMENT_ATTR:
+        case SGMLPS_START_ELEMENT_ATTR_VALUE:
+            while (CurState == SGMLPS_START_ELEMENT_ATTR || CurState == SGMLPS_START_ELEMENT_ATTR_VALUE) SkipAttribute();
+        case SGMLPS_START_ELEMENT_END_OF_ATTRS:
+            if (*Iter == '>') {
+                ++Iter;
+                CurState = SGMLPS_START_ELEMENT_FINISHED;
             }
-            if (v1) {
-                this->Iter.DecodeEscapedChar();
+            break;
+        case SGMLPS_CONTENT:
+            while (!Iter.IsFinished() && *Iter != '<') ++Iter;
+            CurState = SGMLPS_CONTENT | SGMLPS_FINISHED;
+            break;
+        case SGMLPS_END_ELEMENT:
+            while (!Iter.IsFinished() && *Iter != '>') ++Iter;
+            if (*Iter == '>') {
+                ++Iter;
+                CurState = SGMLPS_END_ELEMENT_FINISHED;
             } else {
-                wchar_t *t4 = this->Iter.pCurChar;
-                if (t4 < this->Iter.pEnd) {
-                    this->Iter.CurChar = *t4;
-                    this->Iter.pNextChar = t4 + 1;
+                CurState = SGMLPS_ERROR;
+            }
+            break;
+        }
+    }
+    if (CurState == SGMLPS_ERROR) return SGMLPS_ERROR;
+
+    GFxSGMLParserState newState = SGMLPS_NONE;
+    while (!Iter.IsFinished() && newState == SGMLPS_NONE) {
+        switch (*Iter) {
+        case 0:
+            newState = SGMLPS_ERROR;
+            break;
+        case '<':
+            ++Iter;
+            if (*Iter == '!') {
+                SkipComment();
+            } else if (*Iter == '/') {
+                ++Iter;
+                newState = SGMLPS_END_ELEMENT;
+            } else {
+                newState = SGMLPS_START_ELEMENT;
+            }
+            break;
+        case '/':
+            if (CurState == SGMLPS_START_ELEMENT_END_OF_ATTRS || CurState == SGMLPS_START_ELEMENT_FINISHED) {
+                ++Iter;
+                if (*Iter == '>') {
+                    ++Iter;
+                    newState = SGMLPS_EMPTY_ELEMENT_FINISHED;
+                } else {
+                    newState = SGMLPS_ERROR;
                 }
             }
-        } else {
-            if (t1 == 47) {
-                this->CurState = 32770;
+            break;
+        default:
+            newState = SGMLPS_CONTENT;
+            break;
+        }
+    }
+    if (newState == SGMLPS_NONE) CurState = SGMLPS_FINISHED;
+    else CurState = newState;
+    return CurState;
+}
+
+template<class CharT> bool GFxSGMLParser<CharT>::GetNextAttribute(const CharT **ppattrName, UPInt *pattrNameSz) {
+    if (CurState == SGMLPS_ERROR) return false;
+    if (CurState == SGMLPS_START_ELEMENT_ATTR_VALUE) SkipAttribute();
+
+    bool rv = false;
+    while (CurState == SGMLPS_START_ELEMENT_ATTR && !Iter.IsFinished()) {
+        ParseName(ppattrName, pattrNameSz);
+        SkipSpaces();
+        if (!Iter.IsFinished()) {
+            if (*Iter == '=') {
+                ++Iter;
+                SkipSpaces();
+                CurState = SGMLPS_START_ELEMENT_ATTR_VALUE;
+                rv = true;
             } else {
-                this->CurState = 6;
-                this->SkipSpaces();
+                SkipAttribute();
             }
         }
+    }
+    if (Iter.IsFinished()) CurState = SGMLPS_ERROR;
+    return rv;
+}
+
+template<class CharT> bool GFxSGMLParser<CharT>::GetNextAttributeValue(const CharT **ppattrValue, UPInt *pattrValueSz) {
+    bool rv = false;
+    if (CurState == SGMLPS_START_ELEMENT_ATTR_VALUE) {
+        UPInt quote = *Iter;
+        if (quote == '\"' || quote == '\'') {
+            ++Iter;
+            *ppattrValue = Iter.GetCurCharPtr();
+            *pattrValueSz = 0;
+            bool isInBuf = false;
+
+            Iter.StartContentParsing();
+            while (!Iter.IsFinished() && *Iter != quote) {
+                if (Iter.IsEscapedChar()) {
+                    if (!isInBuf) {
+                        ResetBuf();
+                        AppendToBuf(*ppattrValue, *pattrValueSz);
+                        isInBuf = true;
+                    }
+                    AppendCharToBuf(*Iter);
+                } else {
+                    if (isInBuf) AppendToBuf(Iter.GetCurCharPtr(), Iter.GetCurCharLength());
+                    else (*pattrValueSz) += Iter.GetCurCharLength();
+                }
+                ++Iter;
+            }
+            Iter.EndContentParsing();
+            if (isInBuf) {
+                *ppattrValue = pBuffer;
+                *pattrValueSz = BufPos;
+            }
+            if (Iter.IsFinished()) {
+                CurState = SGMLPS_ERROR;
+            } else {
+                rv = true;
+                ++Iter;
+                SkipSpaces();
+                if (*Iter == '>' || *Iter == '/') CurState = SGMLPS_START_ELEMENT_END_OF_ATTRS;
+                else CurState = SGMLPS_START_ELEMENT_ATTR;
+            }
+        } else {
+            CurState = SGMLPS_ERROR;
+        }
+    }
+    if (Iter.IsFinished()) CurState = SGMLPS_ERROR;
+    return rv;
+}
+
+template<class CharT> void GFxSGMLParser<CharT>::ParseName(const CharT **ppname, UPInt *plen) {
+    *ppname = Iter.GetCurCharPtr();
+    *plen = 0;
+    bool isInBuf = false;
+    while (!Iter.IsFinished() && *Iter != '<' && *Iter != '>' && *Iter != '=' && *Iter != '/' && !GFxSGMLCharIter<CharT>::IsSpace(*Iter)) {
+        if (Iter.IsEscapedChar()) {
+            if (!isInBuf) {
+                ResetBuf();
+                AppendToBuf(*ppname, *plen);
+                isInBuf = true;
+            }
+            AppendCharToBuf(*Iter);
+        } else {
+            if (isInBuf) AppendToBuf(Iter.GetCurCharPtr(), Iter.GetCurCharLength());
+            else (*plen) += Iter.GetCurCharLength();
+        }
+        ++Iter;
+    }
+    if (isInBuf) {
+        *ppname = pBuffer;
+        *plen = BufPos;
+    }
+}
+
+template<class CharT> bool GFxSGMLParser<CharT>::ParseStartElement(const CharT **ppelemName, UPInt *pelemNameSz) {
+    bool rv = false;
+    if (CurState == SGMLPS_START_ELEMENT) {
+        ParseName(ppelemName, pelemNameSz);
         rv = true;
-    } else {
-        rv = false;
+        if (*Iter == '>') {
+            CurState = SGMLPS_START_ELEMENT_FINISHED;
+            ++Iter;
+        } else if (*Iter == '/') {
+            CurState = SGMLPS_START_ELEMENT_FINISHED;
+        } else {
+            CurState = SGMLPS_START_ELEMENT_ATTR;
+            SkipSpaces();
+        }
     }
     return rv;
 }
-#endif
 
-// 0x8057AAA0, size 0xCC, line 695
-// TODO: bool GFxSGMLParser<char>::ParseEndElement(const char **, unsigned long *)
-//   locals: bool rv
-
-#ifdef NON_MATCHING
-// 0x8057BC60, size 0xCC, line 695. Compiles, but does not match the original code.
-bool GFxSGMLParser<wchar_t>::ParseEndElement(const wchar_t **a0, unsigned long *a1) {
-    bool v2;
-    if (this->CurState == 4) {
-        this->ParseName(a0, a1);
-        bool rv;
-        if (this->Iter.CurChar == 62) {
-            bool t1 = this->Iter.DoContentParsing;
-            wchar_t *t2 = this->Iter.pNextChar;
-            this->CurState = 32772;
-            this->Iter.pCurChar = t2;
-            int v1;
-            if (t1 && *t2 == 38) {
-                v1 = 1;
-            } else {
-                v1 = 0;
-            }
-            if (v1) {
-                this->Iter.DecodeEscapedChar();
-            } else {
-                wchar_t *t3 = this->Iter.pCurChar;
-                if (t3 < this->Iter.pEnd) {
-                    this->Iter.CurChar = *t3;
-                    this->Iter.pNextChar = t3 + 1;
-                }
-            }
+template<class CharT> bool GFxSGMLParser<CharT>::ParseEndElement(const CharT **ppelemName, UPInt *pelemNameSz) {
+    bool rv = false;
+    if (CurState == SGMLPS_END_ELEMENT) {
+        ParseName(ppelemName, pelemNameSz);
+        if (*Iter == '>') {
+            CurState = SGMLPS_END_ELEMENT_FINISHED;
+            ++Iter;
             rv = true;
         } else {
-            this->CurState = 1;
-            rv = false;
+            CurState = SGMLPS_ERROR;
         }
-        v2 = rv;
-    } else {
-        v2 = false;
     }
-    return v2;
+    return rv;
 }
+
+template<class CharT> bool GFxSGMLParser<CharT>::ParseContent(const CharT **ppContent, UPInt *pcontentSize) {
+    if (CurState == SGMLPS_CONTENT) {
+        *ppContent = Iter.GetCurCharPtr();
+        *pcontentSize = 0;
+        bool isInBuf = false;
+
+        Iter.StartContentParsing();
+        while (!Iter.IsFinished() && (*Iter != '<' || Iter.IsEscapedChar())) {
+            if (GFxSGMLCharIter<CharT>::IsSpace(*Iter) && CondenseWhite) {
+                // Several spaces become one
+                if (!isInBuf) {
+                    ResetBuf();
+                    AppendToBuf(*ppContent, *pcontentSize);
+                    isInBuf = true;
+                }
+                AppendCharToBuf(' ');
+                SkipSpaces();
+            } else {
+                if (Iter.IsEscapedChar()) {
+                    if (!isInBuf) {
+                        ResetBuf();
+                        AppendToBuf(*ppContent, *pcontentSize);
+                        isInBuf = true;
+                    }
+                    AppendCharToBuf(*Iter);
+                } else {
+                    if (isInBuf) AppendToBuf(Iter.GetCurCharPtr(), Iter.GetCurCharLength());
+                    else (*pcontentSize) += Iter.GetCurCharLength();
+                }
+                ++Iter;
+            }
+        }
+        if (isInBuf) {
+            *ppContent = pBuffer;
+            *pcontentSize = BufPos;
+        }
+        if (Iter.IsFinished() || (*Iter == '<' && !Iter.IsEscapedChar())) CurState |= SGMLPS_FINISHED;
+        else CurState = SGMLPS_ERROR;
+        Iter.EndContentParsing();
+    }
+    return CurState != SGMLPS_ERROR;
+}
+
+template<class CharT> void GFxSGMLParser<CharT>::SkipName() {
+    if (CurState == SGMLPS_START_ELEMENT) {
+        while (!Iter.IsFinished() && *Iter != '<' && *Iter != '>' && *Iter != '=' && *Iter != '/' && !GFxSGMLCharIter<CharT>::IsSpace(*Iter)) ++Iter;
+    }
+}
+
+template<class CharT> void GFxSGMLParser<CharT>::SkipSpaces() {
+    while (!Iter.IsFinished() && GFxSGMLCharIter<CharT>::IsSpace(*Iter)) ++Iter;
+}
+
+template<class CharT> void GFxSGMLParser<CharT>::SkipAttribute() {
+    if (CurState == SGMLPS_START_ELEMENT_ATTR) {
+        SkipSpaces();
+        while (!Iter.IsFinished() && GFxSGMLCharIter<CharT>::IsAlphaNum(*Iter) && *Iter != '=') ++Iter;
+        if (Iter.IsFinished()) {
+            CurState = SGMLPS_ERROR;
+            return;
+        }
+        if (*Iter == '=') {
+            ++Iter;
+            SkipSpaces();
+            CurState = SGMLPS_START_ELEMENT_ATTR_VALUE;
+        } else if (*Iter == '/' || *Iter == '>') {
+            CurState = SGMLPS_START_ELEMENT_END_OF_ATTRS;
+        } else {
+            CurState = SGMLPS_ERROR;
+        }
+    }
+    if (CurState == SGMLPS_START_ELEMENT_ATTR_VALUE) {
+        UPInt quote = *Iter;
+        if (quote == '\"' || quote == '\'') {
+            do {
+                ++Iter;
+            } while (!Iter.IsFinished() && *Iter != quote);
+            if (Iter.IsFinished()) {
+                CurState = SGMLPS_ERROR;
+                return;
+            }
+            ++Iter;
+            SkipSpaces();
+            if (*Iter == '>' || *Iter == '/') CurState = SGMLPS_START_ELEMENT_END_OF_ATTRS;
+            else CurState = SGMLPS_START_ELEMENT_ATTR;
+        } else {
+            CurState = SGMLPS_ERROR;
+        }
+    }
+}
+
+template<class CharT> void GFxSGMLParser<CharT>::SkipComment() {
+    int state = 0;
+    while (*Iter != 0 && state != 3) {
+        ++Iter;
+        if (*Iter == '-') {
+            if (state < 2) ++state;
+        } else if (*Iter == '>') {
+            if (state == 2) ++state;
+        } else {
+            state = 0;
+        }
+    }
+    if (!Iter.IsFinished() && state == 3) ++Iter;
+}
+
+template<class CharT> bool GFxSGMLParser<CharT>::ParseInt(int *pdst, const CharT *psrc, UPInt srcLen) {
+    if (srcLen == 0) return false;
+    int v = 0, sign = 1;
+    const CharT *p = psrc;
+    if (*p == '-') {
+        ++p;
+        --srcLen;
+        sign = -1;
+    } else if (*p == '+') {
+        ++p;
+        --srcLen;
+    }
+    for (UPInt i = 0; i < srcLen; ++i, ++p) {
+        if (!GFxSGMLCharIter<CharT>::IsDigit(*p)) return false;
+        v *= 10;
+        v += (*p - '0');
+    }
+    *pdst = v * sign;
+    return true;
+}
+
+template<class CharT> bool GFxSGMLParser<CharT>::ParseHexInt(UPInt *pdst, const CharT *psrc, UPInt srcLen) {
+    if (srcLen == 0) return false;
+    UPInt v = 0;
+    const CharT *p = psrc;
+    for (UPInt i = 0; i < srcLen; ++i, ++p) {
+        if (!GFxSGMLCharIter<CharT>::IsXDigit(*p)) return false;
+        v <<= 4;
+        CharT c = (CharT)GFxSGMLCharIter<CharT>::ToLower(*p);
+        if (c >= '0' && c <= '9') v |= ((c - '0') & 0xF);
+        else if (c >= 'a' && c <= 'f') v |= ((c - 'a') & 0xF) + 10;
+    }
+    *pdst = v;
+    return true;
+}
+
+template<class CharT> bool GFxSGMLParser<CharT>::ParseFloat(Float *pdst, const CharT *psrc, UPInt srcLen) {
+    if (srcLen == 0) return false;
+    double v = 0, sign = 1;
+    const CharT *p = psrc;
+    const CharT *pend = psrc + srcLen;
+    if (*p == '-') {
+        sign = -1;
+        ++p;
+    } else if (*p == '+') {
+        ++p;
+    }
+    while (p < pend && *p != '.' && *p != ',') {
+        if (!GFxSGMLCharIter<CharT>::IsDigit(*p)) return false;
+        v *= 10;
+        v += (*p - '0');
+        ++p;
+    }
+    if (p < pend && (*p == '.' || *p == ',')) {
+        ++p;
+        double frac = 0;
+        for (; p < pend; ++p) {
+            if (!GFxSGMLCharIter<CharT>::IsDigit(*p)) return false;
+            frac += (*p - '0');
+            frac *= 0.1;
+        }
+        v += frac;
+    }
+    *pdst = Float(v * sign);
+    return true;
+}
+
 #endif
-
-// 0x8057A790, size 0x304, line 718
-// TODO: bool GFxSGMLParser<char>::ParseContent(const char **, unsigned long *)
-//   locals: bool isInBuf
-
-// 0x8057B940, size 0x31C, line 718
-// TODO: bool GFxSGMLParser<wchar_t>::ParseContent(const wchar_t **, unsigned long *)
-//   locals: bool isInBuf
-
-// 0x8057C920, size 0x12C, line 782
-// TODO: void GFxSGMLParser<wchar_t>::SkipName()
-
-// 0x8057E100, size 0x12C, line 782
-// TODO: void GFxSGMLParser<char>::SkipName()
-
-// 0x8057CA50, size 0x10C, line 796
-// TODO: void GFxSGMLParser<wchar_t>::SkipSpaces()
-
-// 0x8057DFF0, size 0x10C, line 796
-// TODO: void GFxSGMLParser<char>::SkipSpaces()
-
-// 0x8057D8E0, size 0x5A4, line 805
-// TODO: void GFxSGMLParser<char>::SkipAttribute()
-
-// 0x8057E620, size 0x5A4, line 805
-// TODO: void GFxSGMLParser<wchar_t>::SkipAttribute()
-
-// 0x8057CB60, size 0x154, line 861
-// TODO: void GFxSGMLParser<wchar_t>::SkipComment()
-//   locals: int state
-
-// 0x8057DE90, size 0x154, line 861
-// TODO: void GFxSGMLParser<char>::SkipComment()
-//   locals: int state
-
-// 0x8057A6B0, size 0xD4, line 885
-// TODO: bool GFxSGMLParser<char>::ParseInt(int *, const char *, unsigned long)
-//   locals: int v; int sign; char *p; unsigned long i
-
-// 0x8057B870, size 0xD0, line 885
-// TODO: bool GFxSGMLParser<wchar_t>::ParseInt(int *, const wchar_t *, unsigned long)
-//   locals: int v; int sign; wchar_t *p; unsigned long i
-
-// 0x8057A5B0, size 0xF4, line 912
-// TODO: bool GFxSGMLParser<char>::ParseHexInt(unsigned long *, const char *, unsigned long)
-//   locals: unsigned long v; char *p; unsigned long i; char c
-
-// 0x8057B790, size 0xE0, line 912
-// TODO: bool GFxSGMLParser<wchar_t>::ParseHexInt(unsigned long *, const wchar_t *, unsigned long)
-//   locals: unsigned long v; wchar_t *p; unsigned long i; wchar_t c
-
-// 0x8057A3D0, size 0x1D4, line 934
-// TODO: bool GFxSGMLParser<char>::ParseFloat(float *, const char *, unsigned long)
-//   locals: double v; double sign; char *p; char *pend; double frac
-
-// 0x8057B5C0, size 0x1C8, line 934
-// TODO: bool GFxSGMLParser<wchar_t>::ParseFloat(float *, const wchar_t *, unsigned long)
-//   locals: double v; double sign; wchar_t *p; wchar_t *pend; double frac

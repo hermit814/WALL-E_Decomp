@@ -1,161 +1,352 @@
-// fmod_codec_aiff.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_codec_aiff.h"
+#include "fmod_globals.h"
+#include "fmod_os.h"
+#include "fmod_soundi.h"
+#include "fmod_math.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int closeCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" void openCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3);
-extern "C" void readCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" void setPositionCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int setPositionInternal__Q24FMOD9CodecAIFFFiUiUi(void *a0, int a1, unsigned int a2, unsigned int a3);
-extern "C" int aiffcodec__4FMOD[];
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" void openInternal__Q24FMOD9CodecAIFFFUiP22FMOD_CREATESOUNDEXINFO(void *, unsigned int, void *);
-extern "C" void readInternal__Q24FMOD9CodecAIFFFPvUiPUi(void *, void *, unsigned int, unsigned int *);
-#ifdef NON_MATCHING
-extern "C" int getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(int, int *);
-extern "C" int seek__Q24FMOD4FileFii(void *, int, int);
-#endif
+#define FMOD_FILE "fmod_codec_aiff.cpp"
 
-// 0x806409C0, size 0x98, FMOD::CodecAIFF::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD9CodecAIFFFv(void) {
-    memset(aiffcodec__4FMOD, 0, 80);
-    aiffcodec__4FMOD[0] = (int)"FMOD AIFF Codec";
-    aiffcodec__4FMOD[1] = 0x10100;
-    aiffcodec__4FMOD[3] = 2;
-    aiffcodec__4FMOD[4] = (int)openCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    aiffcodec__4FMOD[5] = (int)closeCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATE;
-    aiffcodec__4FMOD[6] = (int)readCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEPvUiPUi;
-    aiffcodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEiUiUi;
-    aiffcodec__4FMOD[15] = 2;
-    aiffcodec__4FMOD[16] = 220;
-    return (int)aiffcodec__4FMOD;
-}
+namespace FMOD {
 
-// 0x80640A60, size 0x12C, TODO: ConvertFromIeeeExtended__4FMODFPUc
-// 0x80640B90, size 0x58C, TODO: openInternal__Q24FMOD9CodecAIFFFUiP22FMOD_CREATESOUNDEXINFO
-// 0x80641120, size 0x10, FMOD::File::getSize
-extern "C" int getSize__Q24FMOD4FileFPUi(void *self, unsigned int *a1) {
-    *a1 = *(int *)((char *)self + 0xc);
-    return 0;
-}
+FMOD_CODEC_DESCRIPTION_EX aiffcodec;
 
-// 0x80641130, size 0x64, FMOD::SoundI::getFormatFromBits
-extern "C" int getFormatFromBits__Q24FMOD6SoundIFiP17FMOD_SOUND_FORMAT(int a0, void *a1) {
-    switch (a0) {
-    case 8:
-        *(int *)a1 = 1;
-        break;
-    case 16:
-        *(int *)a1 = 2;
-        break;
-    case 24:
-        *(int *)a1 = 3;
-        break;
-    case 32:
-        *(int *)a1 = 4;
-        break;
-    default:
-        return 25;
-    }
-    return 0;
-}
+#define UnsignedToFloat(u) (((float)((int)((u) - 2147483647 - 1))) + 2147483648.0f)
 
-// 0x806411A0, size 0x1A4, TODO: readInternal__Q24FMOD9CodecAIFFFPvUiPUi
-#ifdef NON_MATCHING
-// 0x80641350, size 0x124, FMOD::CodecAIFF::setPositionInternal. Compiles, but does not match the original code.
-extern "C" int setPositionInternal__Q24FMOD9CodecAIFFFiUiUi(void *a0, int a1, unsigned int a2, unsigned int a3) {
-    int t1 = *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x100);
-    int tmp2;
-    int t2 = getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(t1, &tmp2);
-    if (t2) {
-        return t2;
-    }
-    int t3 = *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x100);
-    int t4 = *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x104);
-    int tmp1;
-    tmp1 = 0;
-    getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(t3, &tmp1);
-    unsigned int v3;
-    unsigned int v4;
-    if (tmp1) {
-        v3 = a2 * tmp1 >> 3;
-        v4 = v3 * t4;
+float ConvertFromIeeeExtended(unsigned char *bytes) {
+    unsigned char sign = bytes[0];
+    int expon;
+    unsigned int hiMant, loMant;
+    float f;
+
+    expon = ((sign & 0x7f) << 8) | (bytes[1] & 0xff);
+    hiMant = ((unsigned int)(bytes[2] & 0xff) << 24) | ((unsigned int)(bytes[3] & 0xff) << 16) | ((unsigned int)(bytes[4] & 0xff) << 8) | ((unsigned int)(bytes[5] & 0xff));
+    loMant = ((unsigned int)(bytes[6] & 0xff) << 24) | ((unsigned int)(bytes[7] & 0xff) << 16) | ((unsigned int)(bytes[8] & 0xff) << 8) | ((unsigned int)(bytes[9] & 0xff));
+
+    if (expon == 0 && hiMant == 0 && loMant == 0) {
+        f = 0;
     } else {
-        switch (t3) {
-        case 6: {
-            v3 = (a2 + 13) / 14 * 112 / 14;
-            v4 = v3 * t4;
-            break;
-        }
-        case 7: {
-            v3 = ((a2 + 63) >> 6) * 2304 >> 6;
-            v4 = v3 * t4;
-            break;
-        }
-        case 8: {
-            v3 = (a2 + 27) / 28 * 448 / 28;
-            v4 = v3 * t4;
-            break;
-        }
-        case 0: {
-            v3 = 0;
-            v4 = v3 * t4;
-            break;
-        }
-        default: {
-            v4 = a2;
-            break;
-        }
+        if (expon == 0x7fff) {
+            f = 0;
+        } else {
+            float hi, lo;
+
+            expon -= 16383;
+            hi = (float)ldexp(UnsignedToFloat(hiMant), expon -= 31);
+            lo = (float)ldexp(UnsignedToFloat(loMant), expon -= 32);
+            f = hi + lo;
         }
     }
-    return seek__Q24FMOD4FileFii((void *)*(int *)((char *)a0 + 0xd4), *(int *)((char *)a0 + 0x90) + v4, 0);
-}
-#endif
 
-// 0x80641480, size 0x10, FMOD::CodecAIFF::openCallback
-extern "C" void openCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    if (sign & 0x80) {
+        f = -f;
     }
-    openInternal__Q24FMOD9CodecAIFFFUiP22FMOD_CREATESOUNDEXINFO(v1, (unsigned int)a1, (void *)a2);
+
+    return f;
 }
 
-// 0x80641490, size 0x8, FMOD::CodecAIFF::closeCallback
-extern "C" int closeCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    return 0;
+FMOD_CODEC_DESCRIPTION_EX *CodecAIFF::getDescriptionEx() {
+    memset(&aiffcodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    aiffcodec.name = "FMOD AIFF Codec";
+    aiffcodec.version = 0x00010100;
+    aiffcodec.timeunits = FMOD_TIMEUNIT_PCM;
+    aiffcodec.open = &CodecAIFF::openCallback;
+    aiffcodec.close = &CodecAIFF::closeCallback;
+    aiffcodec.read = &CodecAIFF::readCallback;
+    aiffcodec.setposition = &CodecAIFF::setPositionCallback;
+
+    aiffcodec.mType = FMOD_SOUND_TYPE_AIFF;
+    aiffcodec.mSize = sizeof(CodecAIFF);
+
+    return &aiffcodec;
 }
 
-// 0x806414A0, size 0x10, FMOD::CodecAIFF::readCallback
-extern "C" void readCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT CodecAIFF::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+    unsigned int pos;
+    unsigned int filesize;
+    bool done = false;
+    int bits = 0;
+    AIFF_CHUNK chunk;
+    char id[4];
+
+    mAIFC = false;
+    mSwap = false;
+
+    init(FMOD_SOUND_TYPE_AIFF);
+
+    numsubsounds = 0;
+    waveformat = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    readInternal__Q24FMOD9CodecAIFFFPvUiPUi(v1, a1, (unsigned int)a2, (unsigned int *)a3);
-}
 
-// 0x806414B0, size 0x10, FMOD::CodecAIFF::setPositionCallback
-extern "C" void setPositionCallback__Q24FMOD9CodecAIFFFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    result = mFile->read(&chunk, 1, 8, 0);
+    if (result != FMOD_OK) {
+        return result;
     }
-    setPositionInternal__Q24FMOD9CodecAIFFFiUiUi(v1, (int)a1, a2, a3);
+
+    if (FMOD_strncmp(chunk.id, "FORM", 4)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    result = mFile->read(id, 1, 4, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    filesize = chunk.size;
+
+    if (!FMOD_strncmp(id, "AIFC", 4)) {
+        mAIFC = true;
+    } else if (FMOD_strncmp(id, "AIFF", 4)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    mWaveFormatMemory = (FMOD_CODEC_WAVEFORMAT *)FMOD_Memory_Calloc(sizeof(FMOD_CODEC_WAVEFORMAT), 204);
+    if (!mWaveFormatMemory) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    waveformat = mWaveFormatMemory;
+
+    result = mFile->getSize(&waveformat->lengthbytes);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mSrcDataOffset = (unsigned int)-1;
+    pos = 12;
+
+    do {
+        result = mFile->seek(pos, SEEK_SET);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->read(&chunk, 1, 8, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (!FMOD_strncmp(chunk.id, "COMM", 4)) {
+            AIFF_COMMONCHUNK common;
+            AIFF_COMMONEXTCHUNK commonext;
+
+            if (mAIFC) {
+                result = mFile->read(&commonext, 1, sizeof(AIFF_COMMONEXTCHUNK), 0);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+
+                if (!FMOD_strncmp(commonext.compressionType, "NONE", 4)) {
+                    mSwap = false;
+                } else if (!FMOD_strncmp(commonext.compressionType, "sowt", 4)) {
+                    mSwap = true;
+                } else {
+                    return FMOD_ERR_FORMAT;
+                }
+            } else {
+                result = mFile->read(&common, 1, sizeof(AIFF_COMMONCHUNK), 0);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+            }
+
+            if (mAIFC) {
+                waveformat->frequency = (int)ConvertFromIeeeExtended(commonext.sampleRate);
+
+                bits = commonext.sampleSize;
+
+                result = SoundI::getFormatFromBits(bits, &waveformat->format);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+
+                waveformat->channels = commonext.numChannels;
+            } else {
+                waveformat->frequency = (int)ConvertFromIeeeExtended(common.sampleRate);
+
+                bits = common.sampleSize;
+
+                result = SoundI::getFormatFromBits(bits, &waveformat->format);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+
+                waveformat->channels = common.numChannels;
+            }
+        } else if (!FMOD_strncmp(chunk.id, "SSND", 4)) {
+            AIFF_SOUNDDATACHUNK sounddata;
+
+            result = mFile->read(&sounddata, 1, sizeof(AIFF_SOUNDDATACHUNK), 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (mSrcDataOffset == (unsigned int)-1) {
+                waveformat->lengthbytes = chunk.size - sizeof(AIFF_SOUNDDATACHUNK);
+
+                result = mFile->tell(&mSrcDataOffset);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+            }
+
+            if (!(mFile->mFlags & FILE_SEEKABLE)) {
+                done = true;
+            }
+        } else if (!FMOD_strncmp(chunk.id, "INST", 4)) {
+            AIFF_INSTRUMENTCHUNK instrument;
+            int loopstart = 0;
+            int loopend = 0;
+
+            result = mFile->read(&instrument, 1, sizeof(AIFF_INSTRUMENTCHUNK), 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (instrument.sustainLoop.playMode) {
+                loopstart = instrument.sustainLoop.beginLoop;
+                loopend = instrument.sustainLoop.endLoop;
+            }
+        } else if (!FMOD_strncmp(chunk.id, "MARK", 4)) {
+        }
+
+        pos += 8;
+        pos += chunk.size;
+
+        if (chunk.size & 1) {
+            pos++;
+        }
+    } while (chunk.size >= 0 && pos < filesize && pos && !done);
+
+    if (mSrcDataOffset == (unsigned int)-1) {
+        mSrcDataOffset = 0;
+        return FMOD_ERR_FILE_BAD;
+    }
+
+    result = SoundI::getSamplesFromBytes(waveformat->lengthbytes, &waveformat->lengthpcm, waveformat->channels, waveformat->format);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    waveformat->blockalign = waveformat->channels * bits / 8;
+
+    numsubsounds = 0;
+
+    return result;
 }
 
-// 0x806414C0, size 0xC, TODO: __sinit_\fmod_codec_aiff_cpp
-// 0x806414D0, size 0x18, FMOD::FMOD_CODEC_DESCRIPTION_EX::constructor
-extern "C" void *__ct__Q24FMOD25FMOD_CODEC_DESCRIPTION_EXFv(void *a0) {
-    char *t1 = (char *)a0;
-    *(void **)(t1 + 0x34) = *(void **)(t1 + 0x30) = (void *)(t1 + 0x30);
-    *(int *)(t1 + 0x38) = 0;
-    return a0;
+FMOD_RESULT CodecAIFF::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    FMOD_RESULT result;
+
+    if (waveformat->format == FMOD_SOUND_FORMAT_PCM24) {
+        if (sizebytes >= 3) {
+            sizebytes = sizebytes / 3 * 3;
+        }
+    }
+
+    result = mFile->read(buffer, 1, sizebytes, bytesread);
+    if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+        return result;
+    }
+
+    if (waveformat->format == FMOD_SOUND_FORMAT_PCM16) {
+        if (mSwap) {
+            signed short *wptr = (signed short *)buffer;
+            unsigned int count;
+
+            count = *bytesread >> 1 >> 2;
+            while (count) {
+                wptr[0] = FMOD_SWAPENDIAN_WORD(wptr[0]);
+                wptr[1] = FMOD_SWAPENDIAN_WORD(wptr[1]);
+                wptr[2] = FMOD_SWAPENDIAN_WORD(wptr[2]);
+                wptr[3] = FMOD_SWAPENDIAN_WORD(wptr[3]);
+                wptr += 4;
+                count--;
+            }
+
+            count = (*bytesread >> 1) & 3;
+            while (count) {
+                *wptr = FMOD_SWAPENDIAN_WORD(*wptr);
+                wptr++;
+                count--;
+            }
+        }
+    } else if (waveformat->format == FMOD_SOUND_FORMAT_PCM24) {
+        unsigned char *bptr = (unsigned char *)buffer;
+        unsigned int count;
+
+        count = *bytesread / 3 >> 2;
+        while (count) {
+            unsigned char b0 = bptr[0];
+            unsigned char b1 = bptr[3];
+            unsigned char b2 = bptr[6];
+            unsigned char b3 = bptr[9];
+
+            bptr[0] = bptr[2];
+            bptr[3] = bptr[5];
+            bptr[6] = bptr[8];
+            bptr[9] = bptr[11];
+
+            bptr[2] = b0;
+            bptr[5] = b1;
+            bptr[8] = b2;
+            bptr[11] = b3;
+
+            bptr += 12;
+            count--;
+        }
+
+        count = *bytesread / 3 & 3;
+        while (count) {
+            unsigned char b0 = bptr[0];
+
+            bptr[0] = bptr[2];
+            bptr[2] = b0;
+
+            bptr += 3;
+            count--;
+        }
+    }
+
+    return result;
+}
+
+FMOD_RESULT CodecAIFF::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+    int bits;
+    unsigned int offset;
+
+    result = SoundI::getBitsFromFormat(waveformat->format, &bits);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    SoundI::getBytesFromSamples(position, &offset, waveformat->channels, waveformat->format);
+
+    return mFile->seek(mSrcDataOffset + offset, SEEK_SET);
+}
+
+FMOD_RESULT CodecAIFF::openCallback(FMOD_CODEC_STATE *codec_state, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecAIFF *)codec_state)->openInternal(usermode, userexinfo);
+}
+
+FMOD_RESULT CodecAIFF::closeCallback(FMOD_CODEC_STATE *codec_state) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecAIFF::readCallback(FMOD_CODEC_STATE *codec_state, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return ((CodecAIFF *)codec_state)->readInternal(buffer, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecAIFF::setPositionCallback(FMOD_CODEC_STATE *codec_state, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return ((CodecAIFF *)codec_state)->setPositionInternal(subsound, position, postype);
+}
+
 }

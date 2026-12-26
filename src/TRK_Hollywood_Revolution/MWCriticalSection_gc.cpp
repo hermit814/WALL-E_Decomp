@@ -1,14 +1,17 @@
+#include "trk.h"
+
 extern "C" {
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int level);
+BOOL OSDisableInterrupts(void);
+BOOL OSRestoreInterrupts(BOOL level);
 
-void MWInitializeCriticalSection(unsigned int *section) {}
+void MWInitializeCriticalSection(u32 *section) {
+}
 
-void MWEnterCriticalSection(unsigned int *section) {
+void MWEnterCriticalSection(u32 *section) {
     *section = OSDisableInterrupts();
 }
 
-void MWExitCriticalSection(unsigned int *section) {
+void MWExitCriticalSection(u32 *section) {
     OSRestoreInterrupts(*section);
 }
 }

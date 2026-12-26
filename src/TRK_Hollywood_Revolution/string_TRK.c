@@ -1,8 +1,10 @@
-unsigned long TRK_strlen(const char *str) {
-    unsigned long len = -1;
-    unsigned char *p = (unsigned char *)str - 1;
+#include "trk_types.h"
+
+int TRK_strlen(const char *s) {
+    const u8 *p = (const u8 *)s - 1;
+    int n = -1;
     do {
-        len++;
+        n++;
     } while (*++p);
-    return len;
+    return n;
 }

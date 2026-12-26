@@ -1,33 +1,20 @@
-// hkVector4.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "hk.h"
 
-#define HK_BODIES
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
-#include "walle/havok_inline.h"
+void hkVector4::setTransformedPos(const hkTransform &a, const hkVector4 &b) { _setTransformedPos(a, b); }
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int hkVector4isOk__FPCfi(const float *, int);
+void hkVector4::setTransformedInversePos(const hkTransform &a, const hkVector4 &b) { _setTransformedInversePos(a, b); }
 
-// 0x8035A710, size 0x64, hkVector4::setTransformedPos
-void hkVector4::setTransformedPos(const hkTransform &t, const hkVector4 &v) {
- _setTransformedPos(t, v); 
+void hkVector4::setRotatedDir(const hkRotation &a, const hkVector4 &b) { _setRotatedDir(a, b); }
+
+hkBool hkVector4isOk(const float *v, int n) {
+    for (int i = 0; i < n; i++) {
+        if (hkMath::isFinite(v[i]) == false) return false;
+    }
+    return true;
 }
 
-// 0x8035A774, size 0xA8, TODO: setTransformedInversePos__9hkVector4FRC11hkTransformRC9hkVector4
-// 0x8035A81C, size 0x58, hkVector4::setRotatedDir
-void hkVector4::setRotatedDir(const hkRotation &r, const hkVector4 &v) {
- _setRotatedDir(r, v); 
-}
+hkBool hkVector4::isOk3() const { return hkVector4isOk(reinterpret_cast<const float *>(this), 3); }
 
-// 0x8035A874, size 0x64, TODO: hkVector4isOk__FPCfi
-// 0x8035A8D8, size 0x8, hkVector4::isOk3
-extern "C" int isOk3__9hkVector4CFv(hkVector4 *self) {
-    return hkVector4isOk__FPCfi((const float *)self, 3);
-}
+hkBool hkVector4::isOk4() const { return hkVector4isOk(reinterpret_cast<const float *>(this), 4); }
 
-// 0x8035A8E0, size 0x58, hkVector4::setMul3
-void hkVector4::setMul3(const hkMatrix3 &m, const hkVector4 &v) {
- _setMul3(m, v); 
-}
+void hkVector4::setMul3(const hkMatrix3 &a, const hkVector4 &b) { _setMul3(a, b); }

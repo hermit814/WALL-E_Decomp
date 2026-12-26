@@ -1,143 +1,118 @@
-// fmod_codec_dsp.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_codec_dsp.h"
+#include "fmod_soundi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int canPointCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATE(void *a1);
-extern "C" int closeCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATE(void *a1);
-extern "C" int openCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *a1, unsigned int a2, void *a3);
-extern "C" int openInternal__Q24FMOD8CodecDSPFUiP22FMOD_CREATESOUNDEXINFO(unsigned int a0, void *a1);
-extern "C" int readCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEPvUiPUi(void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" void setPositionCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEiUiUi(void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int setPositionInternal__Q24FMOD8CodecDSPFiUiUi(int a0, unsigned int a1, unsigned int a2);
-extern "C" int dspcodec__4FMOD[];
-extern "C" int getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(int, int *);
-extern "C" int getBytesFromSamples__Q24FMOD6SoundIFUiPUii17FMOD_SOUND_FORMAT(unsigned int, unsigned int *, int, int);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
-extern "C" int seek__Q24FMOD4FileFii(void *, int, int);
-#ifdef NON_MATCHING
-extern "C" int tell__Q24FMOD4FileFPUi(void *, unsigned int *);
-#endif
+namespace FMOD {
 
-// 0x806414F0, size 0xA8, FMOD::CodecDSP::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD8CodecDSPFv(void) {
-    memset(dspcodec__4FMOD, 0, 80);
-    dspcodec__4FMOD[0] = (int)"GCADPCM DSP Codec";
-    dspcodec__4FMOD[1] = 0x10100;
-    dspcodec__4FMOD[3] = 2;
-    dspcodec__4FMOD[4] = (int)openCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    dspcodec__4FMOD[5] = (int)closeCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATE;
-    dspcodec__4FMOD[6] = (int)readCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEPvUiPUi;
-    dspcodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEiUiUi;
-    dspcodec__4FMOD[19] = (int)canPointCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATE;
-    dspcodec__4FMOD[15] = 9;
-    dspcodec__4FMOD[16] = 616;
-    return (int)dspcodec__4FMOD;
+FMOD_CODEC_DESCRIPTION_EX dspcodec;
+
+FMOD_CODEC_DESCRIPTION_EX *CodecDSP::getDescriptionEx() {
+    memset(&dspcodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    dspcodec.name = "GCADPCM DSP Codec";
+    dspcodec.version = 0x00010100;
+    dspcodec.timeunits = FMOD_TIMEUNIT_PCM;
+    dspcodec.open = &CodecDSP::openCallback;
+    dspcodec.close = &CodecDSP::closeCallback;
+    dspcodec.read = &CodecDSP::readCallback;
+    dspcodec.setposition = &CodecDSP::setPositionCallback;
+    dspcodec.canpoint = &CodecDSP::canPointCallback;
+
+    dspcodec.mType = FMOD_SOUND_TYPE_GCADPCM;
+    dspcodec.mSize = sizeof(CodecDSP);
+
+    return &dspcodec;
 }
 
-#ifdef NON_MATCHING
-// 0x806415A0, size 0x174, FMOD::CodecDSP::openInternal. Compiles, but does not match the original code.
-extern "C" int openInternal__Q24FMOD8CodecDSPFUiP22FMOD_CREATESOUNDEXINFO(unsigned int a0, void *a1) {
-    int t1 = *(int *)((char *)a0 + 0xd4);
-    int t2 = seek__Q24FMOD4FileFii((void *)t1, 0, 0);
-    if (t2) {
-        return t2;
-    }
-    int t3 = *(int *)((char *)a0 + 0xd4);
-    unsigned int tmp1;
-    int t4 = read__Q24FMOD4FileFPvUiUiPUi((void *)t3, (void *)(a0 + 217), 1, 96, &tmp1);
-    if (t4) {
-        return t4;
-    }
-    if ((((*(int *)((char *)a0 + 0xe1) < 0 || *(unsigned short *)((char *)a0 + 0xe5) > 1) || *(unsigned short *)((char *)a0 + 0xe7)) || (unsigned int)*(int *)((char *)a0 + 0xd9) > *(int *)((char *)a0 + 0xdd)) || *(unsigned short *)((char *)a0 + 0x115)) {
-        return 25;
-    }
-    int t5 = *(int *)((char *)a0 + 0xd4);
-    int t6 = tell__Q24FMOD4FileFPUi((void *)t5, (unsigned int *)(a0 + 144));
-    if (t6) {
-        return t6;
-    }
-    *(int *)((char *)a0 + 0x1c) = a0 + 316;
-    *(int *)((char *)a0 + 0x23c) = 6;
-    *(int *)((char *)a0 + 0x240) = 1;
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x108) = *(int *)((char *)a0 + 0xe1);
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x110) = *(int *)((char *)a0 + 0xd9);
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x114) = 32;
-    getBytesFromSamples__Q24FMOD6SoundIFUiPUii17FMOD_SOUND_FORMAT(*(int *)((char *)a0 + 0xd9), (unsigned int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x10c), *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x104), *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x100));
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x118) = *(int *)((char *)a0 + 0xe9);
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x11c) = *(int *)((char *)a0 + 0xed);
-    void *v2;
-    if (*(unsigned short *)((char *)a0 + 0xe5)) {
-        v2 = (void *)((int)a1 | 2);
-    } else {
-        v2 = (void *)a1;
-    }
-    *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x120) = (int)v2;
-    *(int *)((char *)a0 + 0x264) = a0 + 245;
-    *(int *)((char *)a0 + 0x20) = a0 + 612;
-    *(int *)((char *)a0 + 0x18) = 0;
-    return 0;
-}
-#endif
+FMOD_RESULT CodecDSP::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+    unsigned int bytesread;
 
-// 0x80641720, size 0x80, FMOD::CodecDSP::setPositionInternal
-extern "C" int setPositionInternal__Q24FMOD8CodecDSPFiUiUi(int a0, unsigned int a1, unsigned int a2) {
-    int t1 = *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x100);
-    int tmp2;
-    int t2 = getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(t1, &tmp2);
-    if (t2) {
-        return t2;
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    unsigned int tmp1;
-    getBytesFromSamples__Q24FMOD6SoundIFUiPUii17FMOD_SOUND_FORMAT(a2, &tmp1, *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x104), *(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x100));
-    int t3 = *(int *)((char *)a0 + 0xd4);
-    unsigned int t4 = *(int *)((char *)a0 + 0x90) + tmp1;
-    return seek__Q24FMOD4FileFii((void *)t3, t4, 0);
+
+    result = mFile->read(&mHeader, 1, sizeof(DSPHeader), &bytesread);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (mHeader.sample_rate < 0 || mHeader.loop_flag > 1 || mHeader.format || mHeader.num_samples > mHeader.num_adpcm_nibbles || mHeader.gain) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    result = mFile->tell(&mSrcDataOffset);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    waveformat = &mWaveFormat;
+
+    waveformat->format = FMOD_SOUND_FORMAT_GCADPCM;
+    waveformat->channels = 1;
+    waveformat->frequency = mHeader.sample_rate;
+    waveformat->lengthpcm = mHeader.num_samples;
+    waveformat->blockalign = 32;
+    SoundI::getBytesFromSamples(mHeader.num_samples, &waveformat->lengthbytes, waveformat->channels, waveformat->format);
+    waveformat->loopstart = mHeader.sa;
+    waveformat->loopend = mHeader.ea;
+
+    if (mHeader.loop_flag) {
+        usermode |= FMOD_LOOP_NORMAL;
+    }
+
+    waveformat->mode = usermode;
+
+    mCoefs = mHeader.coef;
+    plugindata = &mCoefs;
+    numsubsounds = 0;
+
+    return FMOD_OK;
 }
 
-// 0x806417A0, size 0x10, FMOD::CodecDSP::openCallback
-extern "C" int openCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
+FMOD_RESULT CodecDSP::closeInternal() {
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecDSP::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return mFile->read(buffer, 1, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecDSP::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+    int bits;
+    unsigned int offset;
+
+    result = SoundI::getBitsFromFormat(waveformat->format, &bits);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return openInternal__Q24FMOD8CodecDSPFUiP22FMOD_CREATESOUNDEXINFO((unsigned int)v1, (void *)a2);
+
+    SoundI::getBytesFromSamples(position, &offset, waveformat->channels, waveformat->format);
+
+    return mFile->seek(mSrcDataOffset + offset, SEEK_SET);
 }
 
-// 0x806417B0, size 0x8, FMOD::CodecDSP::closeCallback
-extern "C" int closeCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATE(void *a1) {
-    return 0;
+FMOD_RESULT CodecDSP::openCallback(FMOD_CODEC_STATE *codec, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecDSP *)codec)->openInternal(usermode, userexinfo);
 }
 
-// 0x806417C0, size 0x20, FMOD::CodecDSP::readCallback
-extern "C" int readCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEPvUiPUi(void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
-    }
-    int t1 = *(int *)((char *)v1 + 0xd4);
-    return read__Q24FMOD4FileFPvUiUiPUi((void *)t1, a2, 1, a3, a4);
+FMOD_RESULT CodecDSP::closeCallback(FMOD_CODEC_STATE *codec) {
+    return ((CodecDSP *)codec)->closeInternal();
 }
 
-// 0x806417E0, size 0x10, FMOD::CodecDSP::setPositionCallback
-extern "C" void setPositionCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATEiUiUi(void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
-    }
-    setPositionInternal__Q24FMOD8CodecDSPFiUiUi((int)v1, a2, a3);
+FMOD_RESULT CodecDSP::readCallback(FMOD_CODEC_STATE *codec, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return ((CodecDSP *)codec)->readInternal(buffer, sizebytes, bytesread);
 }
 
-// 0x806417F0, size 0x8, FMOD::CodecDSP::canPointCallback
-extern "C" int canPointCallback__Q24FMOD8CodecDSPFP16FMOD_CODEC_STATE(void *a1) {
-    return 0;
+FMOD_RESULT CodecDSP::setPositionCallback(FMOD_CODEC_STATE *codec, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return ((CodecDSP *)codec)->setPositionInternal(subsound, position, postype);
 }
 
-// 0x80641800, size 0xC, TODO: __sinit_\fmod_codec_dsp_cpp
+FMOD_RESULT CodecDSP::canPointCallback(FMOD_CODEC_STATE *codec) {
+    return FMOD_OK;
+}
+
+}

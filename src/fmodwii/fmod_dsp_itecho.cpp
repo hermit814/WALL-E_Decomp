@@ -1,216 +1,249 @@
-// fmod_dsp_itecho.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_dsp_itecho.h"
+#include "fmod_globals.h"
+#include "fmod_math.h"
+#include "fmod_os.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int createCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int createInternal__Q24FMOD9DSPITEchoFv(void *self);
-extern "C" int getParameterCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4);
-extern "C" int readCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6);
-extern "C" int readInternal__Q24FMOD9DSPITEchoFPfPfUiii(void *self, float *a1, float *a2, unsigned int a3, int a4, int a5);
-extern "C" int releaseCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int releaseInternal__Q24FMOD9DSPITEchoFv(void *self);
-extern "C" int resetCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int resetInternal__Q24FMOD9DSPITEchoFv(void *self);
-extern "C" int setParameterCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3);
-typedef struct xE4 { char b[4]; } xE4;
-struct VObj_14_10_7839 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(int, float); };
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" int dspitecho__4FMOD[];
-extern "C" int dspitecho_param__4FMOD[];
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" int getParameterInternal__Q24FMOD9DSPITEchoFiPfPc(void *, int, float *, char *);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int setParameterInternal__Q24FMOD9DSPITEchoFif(void *, int, float);
-#ifdef NON_MATCHING
-extern "C" void *memcpy(void *, const void *, unsigned long);
-#endif
+#define FMOD_FILE "fmod_dsp_itecho.cpp"
 
-// 0x8062E0B0, size 0xD4, FMOD::DSPITEcho::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD9DSPITEchoFv(void) {
-    memset(dspitecho__4FMOD, 0, 136);
-    FMOD_strcpy(dspitecho__4FMOD, (void *)"FMOD IT Echo");
-    dspitecho__4FMOD[8] = 0x10100;
-    dspitecho__4FMOD[10] = (int)createCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE;
-    dspitecho__4FMOD[11] = (int)releaseCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE;
-    dspitecho__4FMOD[12] = (int)resetCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE;
-    dspitecho__4FMOD[13] = (int)readCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEPfPfUiii;
-    dspitecho__4FMOD[15] = 5;
-    dspitecho__4FMOD[16] = (int)dspitecho_param__4FMOD;
-    dspitecho__4FMOD[17] = (int)setParameterCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEif;
-    dspitecho__4FMOD[18] = (int)getParameterCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEiPfPc;
-    dspitecho__4FMOD[27] = 16;
-    dspitecho__4FMOD[29] = 0;
-    dspitecho__4FMOD[28] = 324;
-    return (int)dspitecho__4FMOD;
+namespace FMOD {
+
+FMOD_DSP_DESCRIPTION_EX dspitecho;
+
+FMOD_DSP_PARAMETERDESC dspitecho_param[5] = {
+    {0.0f, 100.0f, 50.0f, "WetDryMix", "", "Ratio of wet (processed) signal to dry (unprocessed) signal. Must be in the range from 0.0 through 100.0 (all wet). The default value is 50."},
+    {0.0f, 100.0f, 50.0f, "Feedback", "%", "Percentage of output fed back into input, in the range from 0.0 through 100.0. The default value is 50."},
+    {1.0f, 2000.0f, 500.0f, "LeftDelay", "ms", "Delay for left channel, in milliseconds, in the range from 1.0 through 2000.0. The default value is 500 ms."},
+    {1.0f, 2000.0f, 500.0f, "RightDelay", "ms", "Delay for right channel, in milliseconds, in the range from 1.0 through 2000.0. The default value is 500 ms."},
+    {0.0f, 1.0f, 0.0f, "PanDelay", "", "Value that specifies whether to swap left and right delays with each successive echo. The default value is zero, meaning no swap. Possible values are defined as 0.0 (equivalent to FALSE) and 1.0 (equivalent to TRUE)."},
+};
+
+FMOD_DSP_DESCRIPTION_EX *DSPITEcho::getDescriptionEx() {
+    memset(&dspitecho, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+
+    FMOD_strcpy(dspitecho.name, "FMOD IT Echo");
+    dspitecho.version = 0x00010100;
+    dspitecho.create = DSPITEcho::createCallback;
+    dspitecho.release = DSPITEcho::releaseCallback;
+    dspitecho.reset = DSPITEcho::resetCallback;
+    dspitecho.read = DSPITEcho::readCallback;
+    dspitecho.numparameters = sizeof(dspitecho_param) / sizeof(dspitecho_param[0]);
+    dspitecho.paramdesc = dspitecho_param;
+    dspitecho.setparameter = DSPITEcho::setParameterCallback;
+    dspitecho.getparameter = DSPITEcho::getParameterCallback;
+
+    dspitecho.mType = FMOD_DSP_TYPE_ITECHO;
+    dspitecho.mCategory = FMOD_DSP_CATEGORY_FILTER;
+    dspitecho.mSize = sizeof(DSPITEcho);
+
+    return &dspitecho;
 }
 
-// 0x8062E190, size 0x8C, FMOD::DSPITEcho::createInternal
-extern "C" int createInternal__Q24FMOD9DSPITEchoFv(void *self) {
-    gGlobal__4FMOD = *(int *)((char *)self + 0x10);
-    int v1 = 0;
-    while (v1 < *(int *)((char *)self + 0x88)) {
-        float t1 = *(float *)((char *)(*(int *)((char *)self + 0x8c) + v1 * 48) + 0x8);
-        int t2 = ((VObj_14_10_7839 *)self)->f10(v1, t1);
-        if (t2) {
-            return t2;
+FMOD_RESULT DSPITEcho::createInternal() {
+    int count;
+    FMOD_RESULT result;
+
+    gGlobal = mGlobal;
+
+    for (count = 0; count < mDescription.numparameters; count++) {
+        result = setParameter(count, mDescription.paramdesc[count].defaultval);
+        if (result != FMOD_OK) {
+            return result;
         }
-        v1++;
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8062E220, size 0x80, FMOD::DSPITEcho::releaseInternal
-extern "C" int releaseInternal__Q24FMOD9DSPITEchoFv(void *self) {
-    int v1 = 0;
-    do {
-        if (*(int *)((char *)&((xE4 *)self)[v1] + 0x11c)) {
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)&((xE4 *)self)[v1] + 0x11c), "fmod_dsp_itecho.cpp", 150, 0);
-            *(int *)((char *)&((xE4 *)self)[v1] + 0x11c) = 0;
+FMOD_RESULT DSPITEcho::releaseInternal() {
+    int count;
+
+    for (count = 0; count < 2; count++) {
+        if (mEchoBuffer[count]) {
+            FMOD_Memory_Free(mEchoBuffer[count], 150);
+            mEchoBuffer[count] = 0;
         }
-        v1 = v1 + 1;
-    } while (v1 < 2);
-    return 0;
+    }
+
+    return FMOD_OK;
 }
 
-// 0x8062E2A0, size 0x6C, FMOD::DSPITEcho::resetInternal
-extern "C" int resetInternal__Q24FMOD9DSPITEchoFv(void *self) {
-    int t1 = *(int *)((char *)self + 0x11c);
-    *(int *)((char *)self + 0x12c) = 0;
-    *(int *)((char *)self + 0x130) = 0;
-    if (t1) {
-        memset((void *)t1, 0, *(int *)((char *)self + 0x124));
+FMOD_RESULT DSPITEcho::resetInternal() {
+    mEchoPosition[0] = 0;
+    mEchoPosition[1] = 0;
+
+    if (mEchoBuffer[0]) {
+        memset(mEchoBuffer[0], 0, mEchoBufferLengthBytes[0]);
     }
-    if (*(int *)((char *)self + 0x120)) {
-        memset((void *)*(int *)((char *)self + 0x120), 0, *(int *)((char *)self + 0x128));
+
+    if (mEchoBuffer[1]) {
+        memset(mEchoBuffer[1], 0, mEchoBufferLengthBytes[1]);
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x8062E310, size 0x140, FMOD::DSPITEcho::readInternal. Compiles, but does not match the original code.
-extern "C" int readInternal__Q24FMOD9DSPITEchoFPfPfUiii(void *self, float *a1, float *a2, unsigned int a3, int a4, int a5) {
-    if (a4 > 2) {
-        memcpy(a2, a1, a4 * a3 << 2);
+FMOD_RESULT DSPITEcho::readInternal(float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    int channel;
+
+    if (inchannels > 2) {
+        memcpy(outbuffer, inbuffer, inchannels * length * sizeof(float));
     }
-    int v1 = 0;
-    while (v1 < a4 && v1 < 2) {
-        unsigned int v2 = a3;
-        float *v3 = &a2[v1];
-        float *v4 = &a1[v1];
-        while (v2) {
-            int t1 = *(int *)((char *)&((xE4 *)self)[v1] + 0x11c) + (*(int *)((char *)&((xE4 *)self)[v1] + 0x12c) << 2);
-            unsigned int v5;
-            if (v2 + *(int *)((char *)&((xE4 *)self)[v1] + 0x12c) > *(int *)((char *)&((xE4 *)self)[v1] + 0x134)) {
-                v5 = *(int *)((char *)&((xE4 *)self)[v1] + 0x134) - *(int *)((char *)&((xE4 *)self)[v1] + 0x12c);
-            } else {
-                v5 = v2;
+
+    for (channel = 0; channel < inchannels && channel < 2; channel++) {
+        unsigned int samples = length;
+        float *out, *in;
+
+        in = inbuffer + channel;
+        out = outbuffer + channel;
+
+        while (samples) {
+            float *echo;
+            unsigned int len, count;
+
+            echo = mEchoBuffer[channel] + mEchoPosition[channel];
+
+            len = samples;
+            if (mEchoPosition[channel] + samples > mEchoLength[channel]) {
+                len = mEchoLength[channel] - mEchoPosition[channel];
             }
-            float *v9;
-            float *v10;
-            if (v5 > 0) {
-                float *v6 = v3;
-                float *v7 = v4;
-                int v8 = t1;
-                for (int i2 = 0; i2 < v5; i2++) {
-                    float t3 = *v7;
-                    *v6 = t3 * (1.0f - *(float *)((char *)self + 0x108)) + *(float *)v8 * *(float *)((char *)self + 0x108);
-                    *(float *)v8 = t3 + *(float *)v8 * *(float *)((char *)self + 0x10c);
-                    v6 = &v6[a4];
-                    v7 = &v7[a4];
-                    v8 += 4;
-                }
-                v9 = v7;
-                v10 = v6;
-            } else {
-                v9 = v4;
-                v10 = v3;
+
+            for (count = 0; count < len; count++) {
+                float val = *in;
+
+                *out = (val * (1.0f - mWetDryMix)) + (*echo * mWetDryMix);
+                *echo = val + (*echo * mFeedback);
+
+                in += inchannels;
+                out += inchannels;
+                echo++;
             }
-            unsigned int t4 = *(int *)((char *)&((xE4 *)self)[v1] + 0x12c) + v5;
-            *(int *)((char *)&((xE4 *)self)[v1] + 0x12c) = t4;
-            if (t4 >= *(int *)((char *)&((xE4 *)self)[v1] + 0x134)) {
-                *(int *)((char *)&((xE4 *)self)[v1] + 0x12c) = 0;
+
+            mEchoPosition[channel] += len;
+            if (mEchoPosition[channel] >= mEchoLength[channel]) {
+                mEchoPosition[channel] = 0;
             }
-            v2 -= v5;
-            v3 = v10;
-            v4 = v9;
+
+            samples -= len;
         }
-        v1++;
     }
-    return 0;
-}
-#endif
 
-// 0x8062E450, size 0x200, TODO: setParameterInternal__Q24FMOD9DSPITEchoFif
-// 0x8062E650, size 0x128, TODO: getParameterInternal__Q24FMOD9DSPITEchoFiPfPc
-// 0x8062E780, size 0x10, FMOD::DSPITEcho::createCallback
-extern "C" int createCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return createInternal__Q24FMOD9DSPITEchoFv(v1);
+    return FMOD_OK;
 }
 
-// 0x8062E790, size 0x10, FMOD::DSPITEcho::releaseCallback
-extern "C" int releaseCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT DSPITEcho::setParameterInternal(int index, float value) {
+    FMOD_RESULT result;
+    int count;
+    bool reset = false;
+    float olddelay[2];
+
+    olddelay[0] = mDelay[0];
+    olddelay[1] = mDelay[1];
+
+    result = mSystem->getSoftwareFormat(&mOutputRate, 0, 0, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return releaseInternal__Q24FMOD9DSPITEchoFv(v1);
+
+    mSystem->lockDSP();
+
+    switch (index) {
+        case 0:
+            mWetDryMix = value / 100.0f;
+            break;
+        case 1:
+            mFeedback = value / 100.0f;
+            break;
+        case 2:
+            mDelay[0] = value;
+            break;
+        case 3:
+            mDelay[1] = value;
+            break;
+        case 4:
+            mPanDelay = value < 0.5f ? false : true;
+            break;
+    }
+
+    for (count = 0; count < 2; count++) {
+        if (mDelay[count] != olddelay[count] || !mEchoBuffer[count]) {
+            mEchoLength[count] = (int)((float)mOutputRate * mDelay[count]) / 1000;
+
+            if (mEchoBuffer[count]) {
+                FMOD_Memory_Free(mEchoBuffer[count], 340);
+            }
+
+            mEchoBufferLengthBytes[count] = mEchoLength[count] * sizeof(float);
+            mEchoBuffer[count] = (float *)FMOD_Memory_Calloc(mEchoBufferLengthBytes[count], 346);
+            if (!mEchoBuffer[count]) {
+                mSystem->unlockDSP();
+                return FMOD_ERR_MEMORY;
+            }
+
+            reset = true;
+        }
+    }
+
+    if (reset) {
+        resetInternal();
+    }
+
+    mSystem->unlockDSP();
+
+    return FMOD_OK;
 }
 
-// 0x8062E7A0, size 0x10, FMOD::DSPITEcho::resetCallback
-extern "C" int resetCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT DSPITEcho::getParameterInternal(int index, float *value, char *valuestr) {
+    switch (index) {
+        case 0:
+            *value = mWetDryMix * 100.0f;
+            sprintf(valuestr, "%.1f", mWetDryMix * 100.0f);
+            break;
+        case 1:
+            *value = mFeedback * 100.0f;
+            sprintf(valuestr, "%.1f", mFeedback * 100.0f);
+            break;
+        case 2:
+            *value = mDelay[0];
+            sprintf(valuestr, "%.02f", mDelay[0]);
+            break;
+        case 3:
+            *value = mDelay[1];
+            sprintf(valuestr, "%.02f", mDelay[1]);
+            break;
+        case 4:
+            *value = mPanDelay ? 1.0f : 0.0f;
+            sprintf(valuestr, "%s", mPanDelay ? "on" : "off");
+            break;
     }
-    return resetInternal__Q24FMOD9DSPITEchoFv(v1);
+
+    return FMOD_OK;
 }
 
-// 0x8062E7B0, size 0x10, FMOD::DSPITEcho::readCallback
-extern "C" int readCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return readInternal__Q24FMOD9DSPITEchoFPfPfUiii(v1, (float *)a1, a2, (unsigned int)a3, a4, a5);
+FMOD_RESULT DSPITEcho::createCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPITEcho *)dsp)->createInternal();
 }
 
-// 0x8062E7C0, size 0x10, FMOD::DSPITEcho::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return setParameterInternal__Q24FMOD9DSPITEchoFif(v1, (int)a1, a3);
+FMOD_RESULT DSPITEcho::releaseCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPITEcho *)dsp)->releaseInternal();
 }
 
-// 0x8062E7D0, size 0x10, FMOD::DSPITEcho::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD9DSPITEchoFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return getParameterInternal__Q24FMOD9DSPITEchoFiPfPc(v1, (int)a1, (float *)a2, (char *)a3);
+FMOD_RESULT DSPITEcho::resetCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPITEcho *)dsp)->resetInternal();
 }
 
-// 0x8062E7E0, size 0xC, TODO: __sinit_\fmod_dsp_itecho_cpp
+FMOD_RESULT DSPITEcho::readCallback(FMOD_DSP_STATE *dsp, float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    return ((DSPITEcho *)dsp)->readInternal(inbuffer, outbuffer, length, inchannels, outchannels);
+}
+
+FMOD_RESULT DSPITEcho::setParameterCallback(FMOD_DSP_STATE *dsp, int index, float value) {
+    return ((DSPITEcho *)dsp)->setParameterInternal(index, value);
+}
+
+FMOD_RESULT DSPITEcho::getParameterCallback(FMOD_DSP_STATE *dsp, int index, float *value, char *valuestr) {
+    return ((DSPITEcho *)dsp)->getParameterInternal(index, value, valuestr);
+}
+
+}

@@ -1,682 +1,660 @@
-// GFxStyles.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxStyles.cpp - fill and line styles of shapes, pictures for gradients
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxStyles.h"
+#include "GFxDisplayContext.h"
+#include "GFxLoadProcess.h"
+#include "GMath.h"
+#include "GStd.h"
 
+// ***** GFxGradientRecord
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_18_75F4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(int *); };
-struct VObj_C_20_75F4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(int *); };
-struct VObj_C_21_5496 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(GRenderer::FillTexture *); };
-extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
-extern "C" int __vt__12GFxFillStyle[];
-extern "C" int __vt__12GFxLineStyle[];
-extern "C" int __vt__15GFxGradientData[];
-#ifdef NON_MATCHING
-template<class T0> float PixelsToTwips(float);
-extern "C" double floor(double);
-extern "C" double pow(double, double);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-#ifdef NON_MATCHING
-// 0x8057EBD0, size 0x98, line 57. Compiles, but does not match the original code.
 void GFxGradientRecord::Read(GFxLoadProcess *p, GFxTagType tagType) {
-    this->Ratio = p->ReadU8();
-    p->ReadRgbaTag(&this->Color, tagType);
-}
-#endif
-
-// 0x8057EC70, size 0x94, line 68
-GFxGradientData::GFxGradientData(GFxFillType type, unsigned short recordCount, bool linearRgb) {
-    this->SetRefCountMode(1);
-    this->Type = type;
-    this->pRecords = 0;
-    this->RecordCount = 0;
-    this->SetRecordCount(recordCount);
-    this->LinearRGB = linearRgb;
-    this->FocalRatio = 0.0f;
+    Ratio = p->ReadU8();
+    p->ReadRgbaTag(&Color, tagType);
 }
 
-// 0x8057ED10, size 0x58, TODO: __dt__32GRefCountBase<15GFxGradientData>Fv
-// 0x8057ED70, size 0x84, line 82
+// ***** GFxGradientData
+
+GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool linearRgb) {
+    // Is used by several threads
+    SetRefCountMode(RefCount_ThreadSafe);
+    Type = (UByte)type;
+    pRecords = 0;
+    RecordCount = 0;
+    SetRecordCount(recordCount);
+    LinearRGB = linearRgb;
+    FocalRatio = 0.0f;
+}
+
 GFxGradientData::~GFxGradientData() {
-    if (this->pRecords) {
-        GMemory::Free(this->pRecords);
-    }
-    if (this) {
-    }
+    if (pRecords) GFREE(pRecords);
 }
 
-#ifdef NON_MATCHING
-// 0x8057EE00, size 0x1E8, line 88. Compiles, but does not match the original code.
-bool GFxGradientData::SetRecordCount(unsigned short count) {
-    if (count == this->RecordCount) {
-        return true;
-    }
+bool GFxGradientData::SetRecordCount(UInt16 count) {
+    if (count == RecordCount) return true;
+
     GFxGradientRecord *pnewRecords = 0;
     if (count) {
-        void *t1 = GMemory::Alloc((count & 65535) << 3);
-        pnewRecords = (GFxGradientRecord *)t1;
-        if (!t1) {
-            return false;
-        }
+        pnewRecords = (GFxGradientRecord *)GALLOC(count * sizeof(GFxGradientRecord));
+        if (!pnewRecords) return false;
     }
-    if (this->pRecords) {
-        unsigned short v1 = this->RecordCount;
-        if (count < v1) {
-            v1 = count;
-        }
-        unsigned int copyCount = v1;
-        unsigned int i = 0;
-        if (copyCount) {
-            unsigned int v2 = i << 3;
-            int i1;
-            for (i1 = 0; i1 < (int)copyCount; i1++) {
-                GFxGradientRecord *t2 = this->pRecords;
-                (&pnewRecords[i])[i1].Ratio = *(unsigned char *)((char *)t2 + v2);
-                (&pnewRecords[i])[i1].Color.Raw = *(int *)((char *)t2 + v2 + 0x4);
-                v2 += 8;
-            }
-        }
-        GMemory::Free(this->pRecords);
+    if (pRecords) {
+        UInt copyCount = std::gmin<UInt16>(count, RecordCount);
+        for (UInt i = 0; i < copyCount; i++) pnewRecords[i] = pRecords[i];
+        GFREE(pRecords);
     }
-    this->pRecords = pnewRecords;
-    this->RecordCount = count;
+    pRecords = pnewRecords;
+    RecordCount = count;
     return true;
 }
-#endif
 
-// 0x8057EFF0, size 0x2A4, TODO: CreateImageResource__15GFxGradientDataFP18GFxResourceWeakLibP17GFxGradientParamsP15GFxImageCreatorP15GFxRenderConfig
-// 0x8057F2E0, size 0x84, TODO: CreateGradientResourceData__15GFxGradientDataFv
-// 0x8057F3B0, size 0x84, TODO: CreateGradientKey__15GFxGradientDataFv
-// 0x8057F440, size 0xBC, line 321
-void GFocalRadialGradient::updateValues() {
-    float fx2 = this->FocusX * this->FocusX;
-    float fy2 = this->FocusY * this->FocusY;
-    this->Radius2 = this->Radius * this->Radius;
-    fy2 = ((const GFocalRadialGradient *)this)->Radius2 - (fx2 + fy2);
-    if (fy2 == 0.0f) {
-        if (this->FocusX != 0.0f) {
-            if (this->FocusX < 0.0f) {
-                this->FocusX += 1.0f;
-            } else {
-                this->FocusX -= 1.0f;
-            }
+GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *plib, GFxGradientParams *pparams, GFxImageCreator *pimageCreator, GFxRenderConfig *prconfig) {
+    GFxResourceKey gradientKey = CreateGradientKey();
+    GFxImageResource *pres = 0;
+    GFxResourceLib::BindHandle bh;
+
+    if (plib->BindResourceKey(&bh, gradientKey) == GFxResourceLib::RS_NeedsResolve) {
+        // Nobody has made this gradient before
+        GPtr<GImage> pimage = *CreateGradientImage(pparams);
+        if (pimage) {
+            GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_Gradient, prconfig);
+            GPtr<GImageInfoBase> pimageInfo;
+            if (pimageCreator) pimageInfo = *pimageCreator->CreateImage(icreateInfo);
+            pres = new GFxImageResource(pimageInfo, gradientKey, GFxResource::Use_Gradient);
+            if (pres) bh.ResolveResource(pres);
         }
-        if (this->FocusY != 0.0f) {
-            if (this->FocusY < 0.0f) {
-                this->FocusY += 1.0f;
-            } else {
-                this->FocusY -= 1.0f;
-            }
-        }
-        fx2 = this->FocusX * this->FocusX;
-        fy2 = this->FocusY * this->FocusY;
-        fy2 = this->Radius2 - (fx2 + fy2);
+        if (!pres) bh.CancelResolve("Failed to create gradient");
+    } else {
+        pres = (GFxImageResource *)bh.WaitForResolve();
     }
-    this->Multiplier = this->Radius / fy2;
+    return pres;
 }
 
-#ifdef NON_MATCHING
-// 0x8057F500, size 0x7C0, line 417. Compiles, but does not match the original code.
-void GFxGradientRamp::Init(const GFxGradientRecord *colorStops, unsigned int numColors, float gamma) {
-    unsigned int i;
-    if (!(int)numColors || !colorStops) {
+// Key of a gradient in the resource library: two gradients with the same data share a picture
+class GFxGradientImageResourceKey : public GFxResourceKey::KeyInterface {
+public:
+    typedef GFxResourceKey::KeyHandle KeyHandle;
+
+    virtual void AddRef(KeyHandle hdata) {
+        GFxGradientData *pdata = (GFxGradientData *)hdata;
+        GASSERT(pdata);
+        pdata->AddRef();
+    }
+    virtual void Release(KeyHandle hdata) {
+        GFxGradientData *pdata = (GFxGradientData *)hdata;
+        GASSERT(pdata);
+        pdata->Release();
+    }
+    virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdata) const { return GFxResourceKey::Key_Gradient; }
+    virtual UPInt GetHashCode(KeyHandle hdata) const {
+        GFxGradientData *pdata = (GFxGradientData *)hdata;
+        GASSERT(pdata);
+        return pdata->GetHashCode();
+    }
+    virtual bool KeyEquals(KeyHandle hdata, const GFxResourceKey &other) {
+        if (this != other.GetKeyInterface()) return false;
+        return *(GFxGradientData *)hdata == *(GFxGradientData *)other.GetKeyData();
+    }
+};
+
+// Makes the picture when the movie is bound
+class GFxGradientImageResourceCreator : public GFxResourceData::DataInterface {
+public:
+    typedef void *DataHandle;
+
+    virtual bool CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *pls) const {
+        GFxGradientData *pdata = (GFxGradientData *)hdata;
+        GFxMovieDefBindStates *pbs = pls->GetBindStates();
+        pbindData->pResource = *pdata->CreateImageResource(pls->pWeakResourceLib, pbs->pGradientParams, pbs->pImageCreator, pls->pRenderConfig);
+        return pbindData->pResource ? true : false;
+    }
+};
+
+GFxResourceData GFxGradientData::CreateGradientResourceData() {
+    static GFxGradientImageResourceCreator inst;
+    return GFxResourceData(&inst, this);
+}
+
+GFxResourceKey GFxGradientData::CreateGradientKey() {
+    static GFxGradientImageResourceKey inst;
+    return GFxResourceKey(&inst, this);
+}
+
+// ***** Pictures of gradients
+
+// Radial gradient with a focal point that is not in the middle
+class GFocalRadialGradient {
+public:
+    GFocalRadialGradient(Float r, Float fx, Float fy) : Radius(r), FocusX(fx), FocusY(fy) { updateValues(); }
+
+    Float Calculate(Float x, Float y) const {
+        Float dx = x - FocusX;
+        Float dy = y - FocusY;
+        Float d2 = dx * FocusY - dy * FocusX;
+        Float d3 = Radius2 * (dx * dx + dy * dy) - d2 * d2;
+        return (dx * FocusX + dy * FocusY + sqrtf(fabsf(d3))) * Multiplier;
+    }
+
+private:
+    void updateValues();
+
+    Float Radius;
+    Float FocusX;
+    Float FocusY;
+    Float Radius2;
+    Float Multiplier;
+};
+
+void GFocalRadialGradient::updateValues() {
+    // The divisor is zero if the focal point lies on the circle; the point is then moved one pixel to the middle
+    Float fx2 = FocusX * FocusX;
+    Float fy2 = FocusY * FocusY;
+    Radius2 = Radius * Radius;
+    Float d = (Radius2 - (fx2 + fy2));
+    if (d == 0) {
+        if (FocusX != 0) {
+            if (FocusX < 0) FocusX += 1;
+            else FocusX -= 1;
+        }
+        if (FocusY != 0) {
+            if (FocusY < 0) FocusY += 1;
+            else FocusY -= 1;
+        }
+        fx2 = FocusX * FocusX;
+        fy2 = FocusY * FocusY;
+        d = (Radius2 - (fx2 + fy2));
+    }
+    Multiplier = Radius / d;
+}
+
+// 256 colours of a gradient
+class GFxGradientRamp {
+public:
+    enum { GradientSize = 256 };
+
+    GFxGradientRamp(const GFxGradientRecord *colorStops, UInt numColors, Float gamma) { Init(colorStops, numColors, gamma); }
+    void Init(const GFxGradientRecord *colorStops, UInt numColors, Float gamma);
+    GColor GetColor(UInt i) const { return Ramp[(i < GradientSize) ? i : GradientSize - 1]; }
+
+private:
+    struct ColorType {
+        UInt16 r, g, b, a;
+
+        ColorType(UInt16 r_, UInt16 g_, UInt16 b_, UInt16 a_) : r(r_), g(g_), b(b_), a(a_) {}
+    };
+
+    static UByte applyGamma(UInt16 v, Float gamma) { return UByte(floorf(powf(Float(v) / 65535.0f, gamma) * 255.0f + 0.5f)); }
+    static ColorType applyGamma(const GColor &c, const UInt16 *gammaLut) {
+        return ColorType(gammaLut[c.GetRed()], gammaLut[c.GetGreen()], gammaLut[c.GetBlue()], UInt16((c.GetAlpha() << 8) | c.GetAlpha()));
+    }
+    static GColor blendColors(const ColorType &c1, const ColorType &c2, int m, int d) {
+        d |= d << 8;
+        return GColor(UByte(c1.r + (int(c2.r) - int(c1.r)) * m / d), UByte(c1.g + (int(c2.g) - int(c1.g)) * m / d), UByte(c1.b + (int(c2.b) - int(c1.b)) * m / d), UByte(c1.a + (int(c2.a) - int(c1.a)) * m / d));
+    }
+    static GColor blendColors(const ColorType &c1, const ColorType &c2, int m, int d, Float gamma) {
+        return GColor(applyGamma(UInt16(c1.r + (int(c2.r) - int(c1.r)) * m / d), gamma), applyGamma(UInt16(c1.g + (int(c2.g) - int(c1.g)) * m / d), gamma), applyGamma(UInt16(c1.b + (int(c2.b) - int(c1.b)) * m / d), gamma),
+                      UByte(c1.a + (int(c2.a) - int(c1.a)) * m / (d | (d << 8))));
+    }
+
+    GColor Ramp[GradientSize];
+};
+
+void GFxGradientRamp::Init(const GFxGradientRecord *colorStops, UInt numColors, Float gamma) {
+    UInt i;
+    if (numColors == 0 || colorStops == 0) {
         GFxGradientRecord fakeColor;
-        fakeColor.Ratio = 0;
-        fakeColor.Color.Raw = 0xff000000;
         numColors = 1;
         colorStops = &fakeColor;
     }
+
     if (numColors > 1) {
-        unsigned short gammaDir[256];
-        float gammaInv = 1.0f;
-        unsigned int x0;
-        if (gammaInv == gamma) {
-            i = 0;
-            int v1 = 0;
-            unsigned int v2 = i;
-            int i1;
-            for (i1 = 0; i1 < 16; i1++) {
-                *(unsigned short *)((char *)gammaDir + i1 * 32) = v2 | v1;
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x2) = (v2 + 1) | ((v2 + 1) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x4) = (v2 + 2) | ((v2 + 2) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x6) = (v2 + 3) | ((v2 + 3) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x8) = (v2 + 4) | ((v2 + 4) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0xa) = (v2 + 5) | ((v2 + 5) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0xc) = (v2 + 6) | ((v2 + 6) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0xe) = (v2 + 7) | ((v2 + 7) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x10) = (v2 + 8) | (v1 + 2048);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x12) = (v2 + 8 + 1) | ((v2 + 8 + 1) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x14) = (v2 + 8 + 2) | ((v2 + 8 + 2) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x16) = (v2 + 8 + 3) | ((v2 + 8 + 3) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x18) = (v2 + 8 + 4) | ((v2 + 8 + 4) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x1a) = (v2 + 8 + 5) | ((v2 + 8 + 5) << 8);
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x1c) = (v2 + 8 + 6) | ((v2 + 8 + 6) << 8);
-                i = v2 + 8 + 8;
-                *(unsigned short *)((char *)gammaDir + i1 * 32 + 0x1e) = (v2 + 8 + 7) | ((v2 + 8 + 7) << 8);
-                v1 = v1 + 2048 + 2048;
-                v2 = i;
-            }
+        UInt16 gammaDir[GradientSize];
+        Float gammaInv = 1.0f;
+        if (gamma == 1.0f) {
+            for (i = 0; i < GradientSize; i++) gammaDir[i] = UInt16((i << 8) | i);
         } else {
-            for (x0 = 0; x0 + 1 < 256; x0++) {
-                float t1 = 0.5f + 65535.0f * (float)pow((float)x0 / 255.0f, gamma);
-                gammaDir[x0] = (int)(float)floor(t1);
-            }
+            for (i = 0; i < GradientSize; i++) gammaDir[i] = UInt16(floorf(powf(i / 255.0f, gamma) * 65535.0f + 0.5f));
             gammaInv = 1.0f / gamma;
         }
-        unsigned int start = colorStops->Ratio;
-        unsigned int end = 0;
-        unsigned long v3 = colorStops->Color.Raw;
-        if (start) {
-            int i2;
-            for (i2 = 0; i2 < start; i2++) {
-                *(int *)((char *)this + 0 * 4 + i2 * 4) = v3;
-            }
-        }
-        unsigned int dx;
-        void *v4 = (void *)((char *)colorStops + 0x8);
-        unsigned long v5;
-        unsigned int v6;
-        int i3;
-        unsigned int v7;
-        unsigned int v8;
-        unsigned int v9;
-        unsigned int v10;
-        int i4;
-        unsigned int v11;
-        unsigned int v12;
-        int i5;
-        unsigned int v13;
-        char *v14;
-        int v15;
-        int v16;
-        unsigned int v17;
-        float v18;
-        int loc_18[8];
-        char loc_11[7];
-        char loc_10[1];
-        char loc_e[2];
-        char loc_d[1];
-        char loc_c[1];
-        for (v5 = v3; (unsigned int)1 < numColors; v5 = v10) {
-            end = *(unsigned char *)v4;
-            if (end < start) {
-                end = start;
-            }
-            i = (unsigned int)gammaDir;
-            *(unsigned short *)((char *)loc_18 + 0xc) = *(unsigned short *)((char *)i + *(unsigned char *)((char *)v4 - 0x1) * 2);
-            *(unsigned short *)((char *)loc_18 + 0xe) = (*(unsigned char *)((char *)v4 - 0x4) & 0xffff00ff) | ((*(unsigned char *)((char *)v4 - 0x4) & 0xff) << 8);
-            loc_18[7] = loc_18[3];
-            unsigned short t2 = *(unsigned short *)((char *)loc_18 + 0x1c);
-            unsigned short t3 = *(unsigned short *)((char *)loc_18 + 0x1e);
-            *(unsigned short *)((char *)loc_18 + 0x8) = *(unsigned short *)((char *)i + *(unsigned char *)((char *)v4 - 0x3) * 2);
-            *(unsigned short *)((char *)loc_18 + 0xa) = *(unsigned short *)((char *)i + *(unsigned char *)((char *)v4 - 0x2) * 2);
-            loc_18[6] = loc_18[2];
-            unsigned short t4 = *(unsigned short *)((char *)loc_18 + 0x1a);
-            *(unsigned short *)loc_18 = *(unsigned short *)((char *)i + *(unsigned char *)((char *)v4 + 0x5) * 2);
-            *(unsigned short *)((char *)loc_18 + 0x2) = *(unsigned short *)((char *)i + *(unsigned char *)((char *)v4 + 0x6) * 2);
-            loc_18[4] = loc_18[0];
-            *(unsigned short *)((char *)loc_18 + 0x4) = *(unsigned short *)((char *)i + *(unsigned char *)((char *)v4 + 0x7) * 2);
-            *(unsigned short *)((char *)loc_18 + 0x6) = (*(unsigned char *)((char *)v4 + 0x4) & 0xffff00ff) | ((*(unsigned char *)((char *)v4 + 0x4) & 0xff) << 8);
-            loc_18[5] = loc_18[1];
-            x0 = start;
-            dx = end - start;
-            if (1.0f == gamma) {
-                i = start;
-                i = (unsigned int)((char *)this + i * 4);
-                if (start < end) {
-                    if (dx >> 1) {
-                        v6 = dx >> 1;
-                        for (i3 = 0; i3 < dx >> 1; i3++) {
-                            v7 = start - x0;
-                            start++;
-                            loc_11[0] = *(unsigned short *)((char *)loc_18 + 0x18) + (v7 + 1) * (*(unsigned short *)((char *)loc_18 + 0x10) - *(unsigned short *)((char *)loc_18 + 0x18)) / (dx | (dx << 8));
-                            loc_11[1] = t4 + (v7 + 1) * (*(unsigned short *)((char *)loc_18 + 0x12) - t4) / (dx | (dx << 8));
-                            loc_11[2] = t2 + (v7 + 1) * (*(unsigned short *)((char *)loc_18 + 0x14) - t2) / (dx | (dx << 8));
-                            loc_10[0] = t3 + (v7 + 1) * (*(unsigned short *)((char *)loc_18 + 0x16) - t3) / (dx | (dx << 8));
-                            *(int *)i = *(int *)loc_10;
-                            v8 = start - x0;
-                            loc_11[0] = *(unsigned short *)((char *)loc_18 + 0x18) + (v8 + 1) * (*(unsigned short *)((char *)loc_18 + 0x10) - *(unsigned short *)((char *)loc_18 + 0x18)) / (dx | (dx << 8));
-                            loc_11[1] = t4 + (v8 + 1) * (*(unsigned short *)((char *)loc_18 + 0x12) - t4) / (dx | (dx << 8));
-                            loc_11[2] = t2 + (v8 + 1) * (*(unsigned short *)((char *)loc_18 + 0x14) - t2) / (dx | (dx << 8));
-                            loc_10[0] = t3 + (v8 + 1) * (*(unsigned short *)((char *)loc_18 + 0x16) - t3) / (dx | (dx << 8));
-                            v3 = *(int *)loc_10;
-                            *(int *)((char *)i + 0x4) = v3;
-                            i += 8;
-                            v6 = v3;
-                            start++;
-                        }
-                        v9 = dx | (dx << 8);
-                        dx &= 1;
-                        if (dx) {
-                            v10 = v6;
-                            for (i4 = 0; i4 < dx; i4++) {
-                                v11 = start - x0;
-                                start++;
-                                loc_11[0] = *(unsigned short *)((char *)loc_18 + 0x18) + (v11 + 1) * (*(unsigned short *)((char *)loc_18 + 0x10) - *(unsigned short *)((char *)loc_18 + 0x18)) / v9;
-                                loc_11[1] = t4 + (v11 + 1) * (*(unsigned short *)((char *)loc_18 + 0x12) - t4) / v9;
-                                loc_11[2] = t2 + (v11 + 1) * (*(unsigned short *)((char *)loc_18 + 0x14) - t2) / v9;
-                                loc_10[0] = t3 + (v11 + 1) * (*(unsigned short *)((char *)loc_18 + 0x16) - t3) / v9;
-                                v3 = *(int *)loc_10;
-                                *(int *)i = v3;
-                                i += 4;
-                                v10 = v3;
-                            }
-                        } else {
-                            v10 = v6;
-                        }
-                    } else {
-                        v12 = dx >> 1;
-                        for (i5 = 0; i5 < dx; i5++) {
-                            v13 = start - x0;
-                            start++;
-                            loc_11[0] = *(unsigned short *)((char *)loc_18 + 0x18) + (v13 + 1) * (*(unsigned short *)((char *)loc_18 + 0x10) - *(unsigned short *)((char *)loc_18 + 0x18)) / (dx | (dx << 8));
-                            loc_11[1] = t4 + (v13 + 1) * (*(unsigned short *)((char *)loc_18 + 0x12) - t4) / (dx | (dx << 8));
-                            loc_11[2] = t2 + (v13 + 1) * (*(unsigned short *)((char *)loc_18 + 0x14) - t2) / (dx | (dx << 8));
-                            loc_10[0] = t3 + (v13 + 1) * (*(unsigned short *)((char *)loc_18 + 0x16) - t3) / (dx | (dx << 8));
-                            v3 = *(int *)loc_10;
-                            *(int *)i = v3;
-                            i += 4;
-                            v12 = v3;
-                        }
-                        v10 = v12;
-                    }
-                } else {
-                    v10 = v5;
-                }
+
+        UInt start = colorStops[0].Ratio;
+        UInt end = 0;
+        GColor c = colorStops[0].Color;
+        for (i = 0; i < start; i++) Ramp[i] = c;
+
+        for (i = 1; i < numColors; i++) {
+            end = colorStops[i].Ratio;
+            if (end < start) end = start;
+            UInt x0 = start;
+            UInt dx = end - start;
+            ColorType c1 = applyGamma(colorStops[i - 1].Color, gammaDir);
+            ColorType c2 = applyGamma(colorStops[i].Color, gammaDir);
+            if (gamma == 1.0f) {
+                for (; start < end; start++) Ramp[start] = c = blendColors(c1, c2, start - x0 + 1, dx);
             } else {
-                unsigned short t5 = *(unsigned short *)((char *)loc_18 + 0x18);
-                int t6 = *(unsigned short *)((char *)loc_18 + 0x14) - t2;
-                int t7 = *(unsigned short *)((char *)loc_18 + 0x12) - t4;
-                int t8 = *(unsigned short *)((char *)loc_18 + 0x10) - t5;
-                int t9 = *(unsigned short *)((char *)loc_18 + 0x16) - t3;
-                v14 = ((char *)this + start * 4);
-                while (start < end) {
-                    float t10 = (float)(unsigned short)(t2 + (start - x0 + 1) * t6 / dx) / 65535.0f;
-                    float t11 = 0.5f + 255.0f * (float)pow(t10, gammaInv);
-                    int t12 = (int)(float)floor(t11);
-                    float t13 = (float)(unsigned short)(t4 + (start - x0 + 1) * t7 / dx) / 65535.0f;
-                    float t14 = 0.5f + 255.0f * (float)pow(t13, gammaInv);
-                    int t15 = (int)(float)floor(t14);
-                    float t16 = (float)(unsigned short)(t5 + (start - x0 + 1) * t8 / dx) / 65535.0f;
-                    float t17 = 0.5f + 255.0f * (float)pow(t16, gammaInv);
-                    loc_e[0] = t15;
-                    v15 = t12;
-                    loc_e[1] = v15;
-                    v16 = t15;
-                    v17 = (start - x0 + 1) * t9;
-                    v18 = (float)floor(t17);
-                    loc_d[0] = (int)v18;
-                    loc_c[0] = t3 + v17 / (dx | (dx << 8));
-                    v3 = *(int *)loc_c;
-                    *(int *)v14 = v3;
-                    v14 += 4;
-                    start++;
-                }
-                v10 = v5;
-            }
-            v4 = (void *)((char *)v4 + 0x8);
-        }
-        i = (unsigned int)((char *)this + end * 4);
-        if (end < 256) {
-            if (!((unsigned int)(256 - end) >> 3)) {
-                int i6;
-                for (i6 = 0; i6 < 256 - end; i6++) {
-                    *(int *)i = v5;
-                    i += 4;
-                }
-                return;
-            }
-            int i7;
-            for (i7 = 0; i7 < 256 - end; i7++) {
-                *(int *)i = v5;
-                *(int *)((char *)i + 0x4) = v5;
-                *(int *)((char *)i + 0x8) = v5;
-                *(int *)((char *)i + 0xc) = v5;
-                *(int *)((char *)i + 0x10) = v5;
-                *(int *)((char *)i + 0x14) = v5;
-                *(int *)((char *)i + 0x18) = v5;
-                *(int *)((char *)i + 0x1c) = v5;
-                i += 32;
-            }
-            if ((256 - end) & 7) {
-                int i8;
-                for (i8 = 0; i8 < ((256 - end) & 7); i8++) {
-                    *(int *)i = v5;
-                    i += 4;
-                }
+                for (; start < end; start++) Ramp[start] = c = blendColors(c1, c2, start - x0 + 1, dx, gammaInv);
             }
         }
+        for (; end < GradientSize; end++) Ramp[end] = c;
     } else {
-        int i9;
-        for (i9 = 0; i9 < 16; i9++) {
-            *(int *)((char *)this + i9 * 64) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x4) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x8) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0xc) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x10) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x14) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x18) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x1c) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x20) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x24) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x28) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x2c) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x30) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x34) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x38) = colorStops->Color.Raw;
-            *(int *)((char *)this + i9 * 64 + 0x3c) = colorStops->Color.Raw;
-        }
+        for (i = 0; i < GradientSize; i++) Ramp[i] = colorStops[0].Color;
     }
 }
-#endif
 
-// 0x8057FCC0, size 0x298, TODO: ComputeRadialGradientImageSize__15GFxGradientDataCFP17GFxGradientParams
-// 0x8057FF60, size 0x5C0, TODO: CreateGradientImage__15GFxGradientDataCFP17GFxGradientParams
-// 0x80580520, size 0x64, line 725
+static const UInt GFxGradientData_RadialGradientSizeTable[] = {16, 16, 32, 32, 64, 64, 64, 128, 128, 128, 128, 128, 128, 256, 256, 256, 256, 256};
+
+// Steep gradients need bigger pictures
+UInt GFxGradientData::ComputeRadialGradientImageSize(GFxGradientParams *pparams) const {
+    UInt radialGradientImageSize = 0;
+    if (pparams && !pparams->IsAdaptive()) {
+        radialGradientImageSize = 64;
+        if (pparams->GetRadialImageSize()) radialGradientImageSize = pparams->GetRadialImageSize();
+    }
+
+    if (radialGradientImageSize == 0) {
+        UInt i;
+        Float maxSlope = 0;
+        for (i = 1; i < RecordCount; i++) {
+            Float slope = 0;
+            const GFxGradientRecord &g1 = pRecords[i - 1];
+            const GFxGradientRecord &g2 = pRecords[i];
+            Float dx = Float(g2.Ratio) - Float(g1.Ratio);
+            if (dx > 0) {
+                slope = Float(abs(int(g1.Color.GetRed()) - int(g2.Color.GetRed()))) / dx;
+                if (slope > maxSlope) maxSlope = slope;
+                slope = Float(abs(int(g1.Color.GetGreen()) - int(g2.Color.GetGreen()))) / dx;
+                if (slope > maxSlope) maxSlope = slope;
+                slope = Float(abs(int(g1.Color.GetBlue()) - int(g2.Color.GetBlue()))) / dx;
+                if (slope > maxSlope) maxSlope = slope;
+                slope = Float(abs(int(g1.Color.GetAlpha()) - int(g2.Color.GetAlpha()))) / dx;
+                if (slope > maxSlope) maxSlope = slope;
+            }
+        }
+
+        if (maxSlope == 0) return 64;
+        if (LinearRGB) maxSlope *= 1.5f;
+        if (Type == GFxFill_FocalPointGradient) {
+            Float r = fabsf(FocalRatio);
+            if (r > 0.5f) maxSlope /= 1.01f - r;
+        }
+        if (maxSlope < 0) maxSlope = 0;
+
+        UInt idx = UInt(sqrtf((maxSlope + 0.18f) * 5.0f));
+        if (idx >= sizeof(GFxGradientData_RadialGradientSizeTable) / sizeof(GFxGradientData_RadialGradientSizeTable[0]))
+            idx = sizeof(GFxGradientData_RadialGradientSizeTable) / sizeof(GFxGradientData_RadialGradientSizeTable[0]) - 1;
+        return GFxGradientData_RadialGradientSizeTable[idx];
+    }
+    return radialGradientImageSize;
+}
+
+GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *pparams) const {
+    GImage *pim = 0;
+    UInt i, j, size;
+    int ratio;
+    Float center, radius;
+    GColor sample;
+    Float x, y;
+    UInt imgSize;
+    GFxGradientRamp ramp(pRecords, RecordCount, LinearRGB ? 2.17f : 1.0f);
+
+    switch (Type) {
+        case GFxFill_LinearGradient:
+            pim = GImage::CreateImage(GImage::Image_ARGB_8888, 256, 1);
+            if (pim) {
+                for (i = 0; i < pim->Width; i++) {
+                    sample = ramp.GetColor(i);
+                    pim->SetPixelRGBA(i, 0, sample.GetRed(), sample.GetGreen(), sample.GetBlue(), sample.GetAlpha());
+                }
+            }
+            break;
+
+        case GFxFill_RadialGradient:
+            imgSize = ComputeRadialGradientImageSize(pparams);
+            pim = GImage::CreateImage(GImage::Image_ARGB_8888, imgSize, imgSize);
+            if (pim) {
+                size = imgSize - 1;
+                center = Float(pim->Height) / 2.0f;
+                radius = center - 1.0f;
+                for (j = 1; j < size; j++) {
+                    for (i = 1; i < size; i++) {
+                        y = Float(j) - center + 0.5f;
+                        x = Float(i) - center + 0.5f;
+                        ratio = int(floorf(sqrtf(x * x + y * y) * 256.0f / radius + 0.5f));
+                        if (ratio > 255) ratio = 255;
+                        sample = ramp.GetColor(ratio);
+                        pim->SetPixelRGBA(i, j, sample.GetRed(), sample.GetGreen(), sample.GetBlue(), sample.GetAlpha());
+                    }
+                }
+                // Border in the last colour
+                sample = ramp.GetColor(255);
+                UByte r = sample.GetRed();
+                UByte g = sample.GetGreen();
+                UByte b = sample.GetBlue();
+                UByte a = sample.GetAlpha();
+                for (i = 1; i < imgSize; i++) {
+                    pim->SetPixelRGBA(i, 0, r, g, b, a);
+                    pim->SetPixelRGBA(pim->Width - 1, i, r, g, b, a);
+                    pim->SetPixelRGBA(pim->Width - i - 1, pim->Height - 1, r, g, b, a);
+                    pim->SetPixelRGBA(0, pim->Height - i - 1, r, g, b, a);
+                }
+            }
+            break;
+
+        case GFxFill_FocalPointGradient:
+            imgSize = ComputeRadialGradientImageSize(pparams);
+            pim = GImage::CreateImage(GImage::Image_ARGB_8888, imgSize, imgSize);
+            if (pim) {
+                size = imgSize - 1;
+                center = Float(pim->Height) / 2.0f;
+                radius = center - 1.0f;
+                GFocalRadialGradient gr(radius, FocalRatio * radius, 0);
+                for (j = 1; j < size; j++) {
+                    for (i = 1; i < size; i++) {
+                        y = Float(j) - center + 0.5f;
+                        x = Float(i) - center + 0.5f;
+                        ratio = int(floorf(gr.Calculate(x, y) * 256.0f / radius + 0.5f));
+                        if (ratio > 255) ratio = 255;
+                        sample = ramp.GetColor(ratio);
+                        pim->SetPixelRGBA(i, j, sample.GetRed(), sample.GetGreen(), sample.GetBlue(), sample.GetAlpha());
+                    }
+                }
+                sample = ramp.GetColor(255);
+                UByte r = sample.GetRed();
+                UByte g = sample.GetGreen();
+                UByte b = sample.GetBlue();
+                UByte a = sample.GetAlpha();
+                for (i = 1; i < imgSize; i++) {
+                    pim->SetPixelRGBA(i, 0, r, g, b, a);
+                    pim->SetPixelRGBA(pim->Width - 1, i, r, g, b, a);
+                    pim->SetPixelRGBA(pim->Width - i - 1, pim->Height - 1, r, g, b, a);
+                    pim->SetPixelRGBA(0, pim->Height - i - 1, r, g, b, a);
+                }
+            }
+            break;
+
+        default: break;
+    }
+    return pim;
+}
+
+// ***** GFxFillStyle
+
 GFxFillStyle::GFxFillStyle() {
-    this->Type = 0;
-    this->FillFlags = 2;
-    this->RawColor = 0;
+    Type = GFxFill_Solid;
+    FillFlags = FF_Blended;
+    RawColor = 0;
 }
 
-// 0x80580590, size 0x40, TODO: __dt__16GFxBaseFillStyleFv
-// 0x805805D0, size 0xB0, line 740
 GFxFillStyle::~GFxFillStyle() {
-if ((this->Type & 16) && this->RawColor) ((GRefCountBaseImpl *)this->RawColor)->Release();
+    if (IsGradientFill() && pGradientData) pGradientData->Release();
 }
 
-// 0x80580680, size 0x5C0, TODO: Read__12GFxFillStyleFP14GFxLoadProcess10GFxTagType
-// 0x80580C40, size 0xC8, line 909
-void GFxFillStyle::Apply(const GFxDisplayContext &dc, float scaleMultiplier) const {
-    GRenderer *t1 = dc.pRenderConfig.pObject->pRenderer.pObject;
-    if (!this->Type) {
-        int tmp1;
-        tmp1 = this->RawColor;
-        ((VObj_C_20_75F4 *)t1)->f20(&tmp1);
+void GFxFillStyle::Read(GFxLoadProcess *p, GFxTagType tagType) {
+    Type = p->ReadU8();
+    FillFlags = 0;
+    p->LogParse("  FillStyle read type = 0x%X\n", Type);
+
+    if (Type == GFxFill_Solid) {
+        GColor color;
+        p->ReadRgbaTag(&color, tagType);
+        p->LogParse("  color: ");
+        p->GetStream()->LogParseClass(color);
+        if (color.GetAlpha() < 0xFF) FillFlags |= FF_Blended;
+        RawColor = color.Raw;
+    } else if (IsGradientFill()) {
+        p->GetStream()->ReadMatrix(&ImageMatrix);
+
+        UByte rec = p->ReadU8();
+        if (rec & 0x10) FillFlags |= FF_LinearRGB;
+        UInt16 numGradients = UInt16(rec & 0xF);
+
+        pGradientData = new GFxGradientData((GFxFillType)Type, numGradients, IsLinearRGB());
+        if (!pGradientData || numGradients != pGradientData->GetRecordCount()) {
+            if (pGradientData) pGradientData->Release();
+            pGradientData = 0;
+            Type = GFxFill_Solid;
+            return;
+        }
+
+        for (int i = 0; i < numGradients; i++) {
+            (*pGradientData)[i].Read(p, tagType);
+            if ((*pGradientData)[i].Color.GetAlpha() < 0xFF) FillFlags |= FF_Blended;
+        }
+        p->LogParse("  gradients: numGradients = %d\n", numGradients);
+
+        if (Type == GFxFill_FocalPointGradient) pGradientData->SetFocalRatio(Float(p->ReadS16()) / 256.0f);
+
+        // The picture comes from a file if the exporter made one
+        GFxResourceId gradientId = p->GetNextGradientId();
+        const GFxExporterInfo *pexporterInfo = p->GetExporterInfo();
+        bool texturesExported = pexporterInfo && (pexporterInfo->ExportFlags & GFxExporterInfo::EXF_GradientTexturesExported);
+        if (texturesExported) {
+            GFxResourceHandle rh;
+            if (p->GetResourceHandle(&rh, gradientId)) pImage.SetFromHandle(rh);
+        } else {
+            GFxResourceData resData = pGradientData->CreateGradientResourceData();
+            GFxResourceHandle rh = p->AddDataResource(gradientId, resData);
+            if (!rh.IsNull()) pImage.SetFromHandle(rh);
+        }
+    } else if (IsImageFill()) {
+        UInt bitmapCharId = p->ReadU16();
+        p->LogParse("  BitmapChar = %d\n", bitmapCharId);
+        p->GetResourceHandle(&pImage, GFxResourceId(bitmapCharId));
+        p->GetStream()->ReadMatrix(&ImageMatrix);
+        FillFlags |= FF_Blended;
+        p->GetStream()->LogParseClass(ImageMatrix);
+    }
+}
+
+void GFxFillStyle::Apply(const GFxDisplayContext &dc, Float scaleMultiplier) const {
+    GRenderer *prenderer = dc.GetRenderer();
+    if (Type == GFxFill_Solid) {
+        prenderer->FillStyleColor(RawColor);
+    } else {
+        GRenderer::FillTexture ft;
+        ft.pTexture = 0;
+        GetFillTexture(&ft, dc, scaleMultiplier);
+        if (ft.pTexture) prenderer->FillStyleBitmap(&ft);
+    }
+}
+
+bool GFxFillStyle::GetFillTexture(GRenderer::FillTexture *pftexture, const GFxDisplayContext &dc, Float scaleMultiplier) const {
+    GRenderer *prenderer = dc.GetRenderer();
+
+    if (IsGradientFill()) {
+        GFxImageResource *pimageRes = (*dc.pResourceBinding)[pImage];
+        if (!pimageRes) {
+            if (pImage.IsIndex()) return false;
+
+            // Shapes that ActionScript has drawn: made now and kept
+            pimageRes = pGradientData->CreateImageResource(dc.pWeakLib, dc.pGradientParams, dc.pImageCreator, dc.pRenderConfig);
+            if (pimageRes) {
+                GFxFillStyle *thisNonConst = const_cast<GFxFillStyle *>(this);
+                thisNonConst->pImage = pimageRes;
+                pimageRes->Release();
+            }
+        }
+
+        GImageInfoBase *pimageInfo;
+        if (pimageRes && ((pimageInfo = pimageRes->GetImageInfo()) != 0)) {
+            pftexture->pTexture = pimageInfo->GetTexture(prenderer);
+            pftexture->WrapMode = GRenderer::Wrap_Clamp;
+            pftexture->SampleMode = GRenderer::Sample_Linear;
+            pftexture->TextureMatrix.SetIdentity();
+            if (Type == GFxFill_LinearGradient) {
+                pftexture->TextureMatrix.AppendScaling(1.0f / 128.0f);
+                pftexture->TextureMatrix.AppendTranslation(128.0f, 0.0f);
+            } else {
+                UInt radialGradientImageSize = pimageInfo->GetWidth();
+                Float halfSize = Float(radialGradientImageSize) / 2.0f;
+                pftexture->TextureMatrix.AppendScaling(1.0f / Float(32768 / (radialGradientImageSize - 2)));
+                pftexture->TextureMatrix.AppendTranslation(halfSize, halfSize);
+            }
+            pftexture->TextureMatrix.Prepend(ImageMatrix.GetInverse());
+            pftexture->TextureMatrix.PrependScaling(scaleMultiplier);
+            return true;
+        }
+    } else if (IsImageFill()) {
+        GFxImageResource *pimageRes = (*dc.pResourceBinding)[pImage];
+        GImageInfoBase *pimageInfo = pimageRes ? pimageRes->GetImageInfo() : 0;
+        if (pimageInfo) {
+            GTexture *ptexture = pimageInfo->GetTexture(prenderer);
+            if (ptexture) {
+                GRenderer::BitmapWrapMode wm = GRenderer::Wrap_Repeat;
+                GRenderer::BitmapSampleMode sm = GRenderer::Sample_Linear;
+                switch (Type) {
+                    case GFxFill_TiledSmoothImage:
+                        wm = GRenderer::Wrap_Repeat;
+                        sm = GRenderer::Sample_Linear;
+                        break;
+                    case GFxFill_ClippedSmoothImage:
+                        wm = GRenderer::Wrap_Clamp;
+                        sm = GRenderer::Sample_Linear;
+                        break;
+                    case GFxFill_TiledImage:
+                        wm = GRenderer::Wrap_Repeat;
+                        sm = GRenderer::Sample_Point;
+                        break;
+                    case GFxFill_ClippedImage:
+                        wm = GRenderer::Wrap_Clamp;
+                        sm = GRenderer::Sample_Point;
+                        break;
+                    default: break;
+                }
+
+                pftexture->pTexture = ptexture;
+                pftexture->TextureMatrix.SetInverse(ImageMatrix);
+                pftexture->TextureMatrix.PrependScaling(scaleMultiplier);
+                pftexture->WrapMode = wm;
+                pftexture->SampleMode = sm;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Style between two styles of the same type (morph shapes)
+void GFxFillStyle::SetLerp(const GFxFillStyle &a, const GFxFillStyle &b, Float t) {
+    Type = a.Type;
+    if (Type == GFxFill_Solid) {
+        RawColor = GColor::Blend(a.RawColor, b.RawColor, t).Raw;
         return;
     }
-    GRenderer::FillTexture ft;
-    ft.pTexture = 0;
-    this->GetFillTexture(&ft, dc, scaleMultiplier);
-    if (ft.pTexture) {
-        ((VObj_C_21_5496 *)t1)->f21(&ft);
+
+    if (IsGradientFill()) {
+        const GFxGradientData &agd = *a.pGradientData;
+        const GFxGradientData &bgd = *b.pGradientData;
+        if (pGradientData) pGradientData->Release();
+        pGradientData = new GFxGradientData((GFxFillType)a.GetType(), agd.GetRecordCount(), a.IsLinearRGB());
+        if (pGradientData) {
+            for (UInt j = 0; j < pGradientData->GetRecordCount(); j++) {
+                (*pGradientData)[j].Ratio = (UByte)gfrnd(gflerp(agd[j].Ratio, bgd[j].Ratio, t));
+                (*pGradientData)[j].Color = GColor::Blend(agd[j].Color, bgd[j].Color, t);
+            }
+        }
+        pGradientData->SetFocalRatio(gflerp(agd.GetFocalRatio(), bgd.GetFocalRatio(), t));
+        pImage = 0;
+    } else if (IsImageFill()) {
+        pImage = a.pImage;
     }
+    ImageMatrix.SetLerp(a.ImageMatrix, b.ImageMatrix, t);
 }
 
-// 0x80580D10, size 0x51C, TODO: GetFillTexture__12GFxFillStyleCFPQ29GRenderer11FillTextureRC17GFxDisplayContextf
-// 0x80581230, size 0x2E4, TODO: SetLerp__12GFxFillStyleFRC12GFxFillStyleRC12GFxFillStylef
-#ifdef NON_MATCHING
-// 0x80581520, size 0x11C, line 1123. Compiles, but does not match the original code.
 GFxFillStyle &GFxFillStyle::operator=(const GFxFillStyle &src) {
-    if (src.Type & 16 && (int)src.RawColor) {
-        ((void (*)())*(int *)*(int *)((char *)src.RawColor + 0x4))();
-    }
-    if (this->Type & 16 && (int)this->RawColor) {
-        ((void (*)())*(int *)((char *)*(int *)((char *)this->RawColor + 0x4) + 0x4))();
-    }
-    this->Type = src.Type;
-    this->FillFlags = src.FillFlags;
-    this->RawColor = src.RawColor;
-    this->pImage.operator=(src.pImage);
-    ((GFxCharacter *)((char *)this + -0x38))->SetMatrix(src.ImageMatrix);
+    if (src.IsGradientFill() && src.pGradientData) src.pGradientData->AddRef();
+    if (IsGradientFill() && pGradientData) pGradientData->Release();
+    Type = src.Type;
+    FillFlags = src.FillFlags;
+    RawColor = src.RawColor;
+    pImage = src.pImage;
+    ImageMatrix = src.ImageMatrix;
     return *this;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80581640, size 0x64, line 1146. Compiles, but does not match the original code.
 void GFxFillStyle::SetFillType(GFxFillType type) {
-    if (this->Type & 16 && (int)this->RawColor) {
-        ((void (*)())*(int *)((char *)*(int *)((char *)this->RawColor + 0x4) + 0x4))();
-    }
-    this->Type = type;
+    if (IsGradientFill() && pGradientData) pGradientData->Release();
+    Type = (UByte)type;
 }
-#endif
 
-// 0x805816B0, size 0x108, TODO: SetImageFill__12GFxFillStyleF11GFxFillTypeP16GFxImageResourceRC9GMatrix2D
-#ifdef NON_MATCHING
-// 0x805817C0, size 0xF4, line 1183. Compiles, but does not match the original code.
+void GFxFillStyle::SetImageFill(GFxFillType fillType, GFxImageResource *pimage, const GMatrix2D &mtx) {
+    SetFillType(fillType);
+    FillFlags = FF_Blended;
+    ImageMatrix = mtx;
+    ImageMatrix.AppendScaling(20.0f);
+    pImage = pimage;
+}
+
 void GFxFillStyle::SetGradientFill(GFxFillType fillType, GFxGradientData *pgradientData, const GMatrix2D &mtx) {
-    int t1 = this->Type & 16;
-    if (!t1 || (unsigned int)pgradientData != (unsigned int)this->RawColor) {
-        if (t1 && (int)this->RawColor) {
-            ((void (*)())*(int *)((char *)*(int *)((char *)this->RawColor + 0x4) + 0x4))();
-        }
-        this->Type = fillType;
-        this->RawColor = (unsigned long)pgradientData;
-        if (pgradientData) {
-            pgradientData->AddRef();
-        }
+    if (!IsGradientFill() || pgradientData != pGradientData) {
+        SetFillType(fillType);
+        pGradientData = pgradientData;
+        if (pgradientData) pgradientData->AddRef();
     }
-    ((GFxCharacter *)((char *)this + -0x38))->SetMatrix(mtx);
-    this->ImageMatrix.M_[0][2] = PixelsToTwips<float>(this->ImageMatrix.M_[0][2]);
-    this->ImageMatrix.M_[1][2] = PixelsToTwips<float>(this->ImageMatrix.M_[1][2]);
-}
-#endif
-
-// 0x805818C0, size 0x28, line 1211
-GFxLineStyle::GFxLineStyle() {
-    this->Width = 0;
-    this->pComplexFill = 0;
-    this->StyleFlags = 0;
-    this->MiterSize = 1.0f;
+    ImageMatrix = mtx;
+    ImageMatrix.M_[0][2] = PixelsToTwips(ImageMatrix.M_[0][2]);
+    ImageMatrix.M_[1][2] = PixelsToTwips(ImageMatrix.M_[1][2]);
 }
 
-// 0x805818F0, size 0x84, line 1227
+// ***** GFxLineStyle
+
+GFxLineStyle::GFxLineStyle() : Width(0), pComplexFill(0), StyleFlags(0), MiterSize(1.0f) {}
+
 GFxLineStyle::~GFxLineStyle() {
-if (this->pComplexFill) delete this->pComplexFill;
+    if (pComplexFill) delete pComplexFill;
 }
 
-#ifdef NON_MATCHING
-// 0x80581980, size 0x1C8, line 1235. Compiles, but does not match the original code.
-static inline void _l1(GFxLineStyle *self, const GFxLineStyle &src) {
-    void *t1 = GASValue::operator new(44);
-    if (t1) {
-        *(int *)t1 = (int)__vt__12GFxFillStyle;
-        GFxFillStyle *t2 = src.pComplexFill;
-        *(int *)((char *)t1 + 0xc) = 0;
-        *(int *)((char *)t1 + 0x10) = 0;
-        ((GMatrix2D *)((char *)t1 + 0x14))->SetIdentity();
-        *(unsigned char *)((char *)t1 + 0x4) = 0;
-        if (t2->Type & 16 && (int)t2->RawColor) {
-            ((void (*)())*(int *)*(int *)((char *)t2->RawColor + 0x4))();
-        }
-        if (*(unsigned char *)((char *)t1 + 0x4) & 16 && *(int *)((char *)t1 + 0x8)) {
-            ((void (*)())*(int *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x8) + 0x4) + 0x4))();
-        }
-        *(unsigned char *)((char *)t1 + 0x4) = t2->Type;
-        *(unsigned char *)((char *)t1 + 0x5) = t2->FillFlags;
-        *(int *)((char *)t1 + 0x8) = t2->RawColor;
-        ((GFxResourceHandle *)((char *)t1 + 0xc))->operator=(t2->pImage);
-        ((GFxCharacter *)((char *)t1 + -0x38))->SetMatrix(t2->ImageMatrix);
-    }
-    self->pComplexFill = (GFxFillStyle *)t1;
-}
 GFxLineStyle &GFxLineStyle::operator=(const GFxLineStyle &src) {
-    this->Width = src.Width;
-    this->Color.Raw = src.Color.Raw;
-    this->StyleFlags = src.StyleFlags;
-    this->MiterSize = src.MiterSize;
-    if (this->pComplexFill) {
-        delete this->pComplexFill;
-        this->pComplexFill = 0;
+    Width = src.Width;
+    Color = src.Color;
+    StyleFlags = src.StyleFlags;
+    MiterSize = src.MiterSize;
+    if (pComplexFill) {
+        delete pComplexFill;
+        pComplexFill = 0;
     }
-    if (src.pComplexFill) {
-        _l1(this, src);
-    }
+    if (src.pComplexFill) pComplexFill = new GFxFillStyle(*src.pComplexFill);
     return *this;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80581B50, size 0x18C, line 1256. Compiles, but does not match the original code.
 void GFxLineStyle::SetComplexFill(const GFxFillStyle &f) {
-    if (this->pComplexFill && this->pComplexFill) {
-        delete this->pComplexFill;
-    }
-    void *t1 = GASValue::operator new(44);
-    if (t1) {
-        *(int *)t1 = (int)__vt__12GFxFillStyle;
-        *(int *)((char *)t1 + 0xc) = 0;
-        *(int *)((char *)t1 + 0x10) = 0;
-        ((GMatrix2D *)((char *)t1 + 0x14))->SetIdentity();
-        *(unsigned char *)((char *)t1 + 0x4) = 0;
-        if (f.Type & 16 && (int)f.RawColor) {
-            ((void (*)())*(int *)*(int *)((char *)f.RawColor + 0x4))();
-        }
-        if (*(unsigned char *)((char *)t1 + 0x4) & 16 && *(int *)((char *)t1 + 0x8)) {
-            ((void (*)())*(int *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x8) + 0x4) + 0x4))();
-        }
-        *(unsigned char *)((char *)t1 + 0x4) = f.Type;
-        *(unsigned char *)((char *)t1 + 0x5) = f.FillFlags;
-        *(int *)((char *)t1 + 0x8) = f.RawColor;
-        ((GFxResourceHandle *)((char *)t1 + 0xc))->operator=(f.pImage);
-        ((GFxCharacter *)((char *)t1 + -0x38))->SetMatrix(f.ImageMatrix);
-    }
-    this->pComplexFill = (GFxFillStyle *)t1;
+    if (pComplexFill) delete pComplexFill;
+    pComplexFill = new GFxFillStyle(f);
 }
-#endif
 
-// 0x80581CE0, size 0x90, line 1263
 GFxFillStyle *GFxLineStyle::CreateComplexFill() {
-    if (!this->pComplexFill) {
-        void *t1 = GMemory::Alloc(44);
-        if (t1) {
-            *(int *)t1 = (int)__vt__12GFxFillStyle;
-            *(int *)((char *)t1 + 0xc) = 0;
-            *(int *)((char *)t1 + 0x10) = 0;
-            ((GMatrix2D *)((char *)t1 + 0x14))->SetIdentity();
-            *(unsigned char *)((char *)t1 + 0x4) = 0;
-            *(unsigned char *)((char *)t1 + 0x5) = 2;
-            *(int *)((char *)t1 + 0x8) = 0;
+    if (!pComplexFill) pComplexFill = new GFxFillStyle;
+    return pComplexFill;
+}
+
+void GFxLineStyle::Read(GFxLoadProcess *p, GFxTagType tagType) {
+    Width = p->ReadU16();
+
+    UInt16 styleFlags = 0;
+
+    if (tagType == GFxTag_DefineShape4) {
+        styleFlags = p->ReadU16();
+        StyleFlags = styleFlags;
+        if (styleFlags & LineJoin_Miter) MiterSize = Float(p->ReadU16()) / 256.0f;
+    }
+
+    if (styleFlags & LineFlag_ComplexFill) {
+        // The style is read even without memory for it
+        GFxFillStyle fs, *pfill;
+        pComplexFill = new GFxFillStyle;
+        if (pComplexFill) pfill = pComplexFill;
+        else pfill = &fs;
+        pfill->Read(p, tagType);
+
+        // One colour for renderers without complex lines
+        if (pfill->IsSolidFill()) {
+            Color = pfill->GetColor();
+        } else if (pfill->IsGradientFill()) {
+            if (pfill->GetGradientData() && pfill->GetGradientData()->GetRecordCount()) Color = (*pfill->GetGradientData())[0].Color;
         }
-        this->pComplexFill = (GFxFillStyle *)t1;
+    } else {
+        p->ReadRgbaTag(&Color, tagType);
     }
-    return this->pComplexFill;
 }
 
-// 0x80581D70, size 0x298, TODO: Read__12GFxLineStyleFP14GFxLoadProcess10GFxTagType
-// 0x80582010, size 0x40, line 1323
-void GFxLineStyle::Apply(GRenderer *a0) const {
-    int tmp1;
-    tmp1 = this->Color.Raw;
-    ((VObj_C_18_75F4 *)a0)->f18(&tmp1);
-}
-
-// 0x80582050, size 0x14, line 190
-void GFxGradientImageResourceKey::AddRef(void *a0) {
-    ((void (*)(void *))*(int *)*(int *)((char *)a0 + 0x4))(a0);
-}
-
-#ifdef NON_MATCHING
-// 0x80582070, size 0x18, line 194. Compiles, but does not match the original code.
-void GFxGradientImageResourceKey::Release(void *a0) {
-    ((void (*)(void *, int, int))*(int *)((char *)*(int *)((char *)a0 + 0x4) + 0x4))(a0, 0, *(int *)((char *)a0 + 0x4));
-}
-#endif
-
-// 0x80582090, size 0x8, line 200
-KeyType GFxGradientImageResourceKey::GetKeyType(void *a0) const {
-    return (KeyType)3;
-}
-
-#ifdef NON_MATCHING
-// 0x805820A0, size 0x178, line 206. Compiles, but does not match the original code.
-unsigned long GFxGradientImageResourceKey::GetHashCode(void *a0) const {
-    unsigned char t1 = *(unsigned char *)((char *)a0 + 0x11);
-    if (*(unsigned short *)((char *)a0 + 0x12)) {
-        int t2 = *(unsigned short *)((char *)a0 + 0x12) - 8;
-        unsigned char v4;
-        unsigned int v5;
-        if (*(unsigned short *)((char *)a0 + 0x12) > 8 && (unsigned int)t2 > 0) {
-            unsigned char v1 = t1;
-            int v2 = 0;
-            int v3 = 0;
-            for (int i3 = 0; i3 < (unsigned int)(t2 + 7) >> 3; i3++) {
-                int t4 = *(int *)((char *)a0 + 0x14) + v3;
-                v1 = ((((((((v1 ^ ((*(unsigned char *)((char *)v3 + *(int *)((char *)a0 + 0x14)) ^ *(int *)((char *)t4 + 0x4)) ^ ((unsigned int)*(int *)((char *)t4 + 0x4) >> 16))) ^ ((*(unsigned char *)((char *)t4 + 0x8) ^ *(int *)((char *)t4 + 0xc)) ^ ((unsigned int)*(int *)((char *)t4 + 0xc) >> 16))) ^ ((*(unsigned char *)((char *)t4 + 0x10) ^ *(int *)((char *)t4 + 0x14)) ^ ((unsigned int)*(int *)((char *)t4 + 0x14) >> 16))) ^ ((*(unsigned char *)((char *)t4 + 0x18) ^ *(int *)((char *)t4 + 0x1c)) ^ ((unsigned int)*(int *)((char *)t4 + 0x1c) >> 16))) ^ ((*(unsigned char *)((char *)t4 + 0x20) ^ *(int *)((char *)t4 + 0x24)) ^ ((unsigned int)*(int *)((char *)t4 + 0x24) >> 16))) ^ ((*(unsigned char *)((char *)t4 + 0x28) ^ *(int *)((char *)t4 + 0x2c)) ^ ((unsigned int)*(int *)((char *)t4 + 0x2c) >> 16))) ^ ((*(unsigned char *)((char *)t4 + 0x30) ^ *(int *)((char *)t4 + 0x34)) ^ ((unsigned int)*(int *)((char *)t4 + 0x34) >> 16))) ^ (*(unsigned char *)((char *)t4 + 0x38) ^ *(int *)((char *)t4 + 0x3c))) ^ ((unsigned int)*(int *)((char *)t4 + 0x3c) >> 16);
-                v2 += 8;
-                v3 += 64;
-            }
-            v4 = v1;
-            v5 = v2;
-        } else {
-            v4 = t1;
-            v5 = 0;
-        }
-        int t5 = *(unsigned short *)((char *)a0 + 0x12) - v5;
-        if (v5 < *(unsigned short *)((char *)a0 + 0x12)) {
-            unsigned char v6 = v4;
-            int v7 = v5 << 3;
-            for (int i6 = 0; i6 < t5; i6++) {
-                int t7 = *(int *)((char *)a0 + 0x14) + v7;
-                v6 = (v6 ^ (*(unsigned char *)t7 ^ *(int *)((char *)t7 + 0x4))) ^ ((unsigned int)*(int *)((char *)t7 + 0x4) >> 16);
-                v7 += 8;
-            }
-            return v6;
-        }
-        return v4;
-    }
-    return t1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80582220, size 0xC8, line 212. Compiles, but does not match the original code.
-bool GFxGradientImageResourceKey::KeyEquals(void *a0, const GFxResourceKey &a1) {
-    if (this != (GFxGradientImageResourceKey *)a1.pKeyInterface) {
-        return false;
-    }
-    if (((*(unsigned short *)((char *)a0 + 0x12) != *(unsigned short *)((char *)a1.hKeyData + 0x12) || *(unsigned char *)((char *)a0 + 0x11) != *(unsigned char *)((char *)a1.hKeyData + 0x11)) || *(float *)((char *)a0 + 0x18) != *(float *)((char *)a1.hKeyData + 0x18)) || *(unsigned char *)((char *)a0 + 0x10) != *(unsigned char *)((char *)a1.hKeyData + 0x10)) {
-        return false;
-    }
-    unsigned int i;
-    bool v1;
-    for (i = 0; i < *(unsigned short *)((char *)a0 + 0x12); i++) {
-        v1 = false;
-        int t1 = *(int *)((char *)a1.hKeyData + 0x14) + i * 8;
-        if (*(unsigned char *)(*(int *)((char *)a0 + 0x14) + i * 8) == *(unsigned char *)((char *)*(int *)((char *)a1.hKeyData + 0x14) + i * 8) && (unsigned int)*(int *)((char *)(*(int *)((char *)a0 + 0x14) + i * 8) + 0x4) == (unsigned int)*(int *)((char *)t1 + 0x4)) {
-            v1 = true;
-        }
-        if (!v1) {
-            return false;
-        }
-    }
-    return true;
-}
-#endif
-
-// 0x805822F0, size 0x78, line 224
-bool GFxGradientImageResourceCreator::CreateResource(void *a0, GFxResourceBindData *pbindData, GFxLoadStates *pls) const {
-    GFxResourceWeakLib *t1 = pls->pWeakResourceLib.pObject;
-    GFxGradientParams *t2 = pls->pBindStates.pObject->pGradientParams.pObject;
-    GFxImageCreator *t3 = pls->pBindStates.pObject->pImageCreator.pObject;
-    GFxRenderConfig *t4 = pls->pRenderConfig.pObject;
-    GFxImageResource *t5 = ((GFxGradientData *)a0)->CreateImageResource(t1, t2, t3, t4);
-    if (pbindData->pResource.pObject) {
-        pbindData->pResource.pObject->Release();
-    }
-    pbindData->pResource.pObject = t5;
-    return t5 != 0;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x8057F2A0, size 0x40
-#pragma dont_inline on
-void emit_1(GFxGradientImageResourceCreator *p) { p->GFxGradientImageResourceCreator::~GFxGradientImageResourceCreator(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8057F370, size 0x40
-#pragma dont_inline on
-void emit_2(GFxGradientImageResourceKey *p) { p->GFxGradientImageResourceKey::~GFxGradientImageResourceKey(); }
-#pragma dont_inline reset
-void flush_2() {}
+void GFxLineStyle::Apply(GRenderer *prenderer) const { prenderer->LineStyleColor(Color); }

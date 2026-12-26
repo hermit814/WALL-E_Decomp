@@ -902,23 +902,21 @@ void zEvePlayer::Exit() {
     this->zCommonPlayer::Exit();
 }
 
-#ifdef NON_MATCHING
-// 0x801A84C0, size 0xA4, line 1114. Compiles, but does not match the original code.
+// 0x801A84C0, size 0xA4, line 1114
 void zEvePlayer::BeforeAnimMatrices(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *a3, int a4) {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     xVec3 shakeOffset;
     if (this->damageSurfaceElapsedTime > 0.0f && this->speed > 0) {
-        float t1 = 62.831856f * this->damageSurfaceElapsedTime;
-        float t2 = 0.04f * (float)sin(t1);
-        shakeOffset.x = 0.0f;
-        shakeOffset.y = t2;
-        shakeOffset.z = 0.0f;
-        *(float *)((char *)a3 + 0xc) = *(float *)((char *)a3 + 0xc) + 0.0f;
-        *(float *)((char *)a3 + 0x10) = *(float *)((char *)a3 + 0x10) + t2;
-        *(float *)((char *)a3 + 0x14) = *(float *)((char *)a3 + 0x14) + 0.0f;
+        float t1 = this->damageSurfaceElapsedTime * 62.831856f;
+        float t2 = sinf(t1) * 0.04f;
+        shakeOffset.assign(0.0f, t2, 0.0f);
+        t1 = 0.0f;
+        *(float *)((char *)a3 + 0xc) += t1;
+        *(float *)((char *)a3 + 0x10) = *(const float *)((char *)a3 + 0x10) + t2;
+        *(float *)((char *)a3 + 0x14) += t1;
     }
 }
-#endif
 
 // 0x801A8570, size 0xDC, line 1126
 void zEvePlayer::DefaultBeginUpdate(float dt) {

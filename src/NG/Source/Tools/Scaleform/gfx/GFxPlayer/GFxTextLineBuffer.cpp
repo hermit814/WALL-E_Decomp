@@ -1,603 +1,633 @@
-// GFxTextLineBuffer.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxTextLineBuffer.cpp - lines of formatted glyphs and how they are drawn
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxTextLineBuffer.h"
+#include "GFxFontCacheManagerImpl.h"
+#include "GMath2D.h"
+#include "GStd.h"
 
-
-// Functions and globals defined in other units, or later in this one
-#ifdef NON_MATCHING
-struct VObj_C_12_7491 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(int, int, int, int); };
-struct VObj_C_12_D389 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(VertexXY16i *, int, int, int); };
-struct VObj_C_13_7491 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(int, int, int, int); };
-struct VObj_C_13_748B { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(const unsigned short *, int, int, int); };
-struct VObj_C_15_65DC { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(int, int, int, int, int); };
-struct VObj_C_20_75F4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(int *); };
-struct VObj_C_24_E8EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(int); };
-struct VObj_C_25_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); };
-struct VObj_C_7_5D2F { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(GMatrix2D *); };
-void GFx_RecalculateRectToFit16Bit(GMatrix2D &, const GRect<float> &, GRect<float> *);
-namespace std { template<class T0, class T1, class T2> long find_nearest_index_in_sorted_array(const std::garray<GFxTextLineBuffer::Line *> &, const unsigned int &, const GFxTextLineBuffer::LineIndexComparator &); }
-namespace std { template<class T0, class T1, class T2> long find_nearest_index_in_sorted_array(const std::garray<GFxTextLineBuffer::Line *> &, const float &, const GFxTextLineBuffer::LineYOffsetComparator &); }
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x8059DE50, size 0xC4, line 31
-GFxTextLineBuffer::Line *GFxTextLineBuffer::TextLineAllocator::AllocLine(unsigned int size, GFxTextLineBuffer::LineType lineType) {
-    GFxTextLineBuffer::Line *pline = (GFxTextLineBuffer::Line *)GMemory::Alloc(size);
-    pline->MemSize = (pline->MemSize & 0xf0000000) | ((size & 0xfffffff) & 0xfffffff);
-    if (!lineType) {
-        pline->MemSize = (pline->MemSize & 0xfffffff) | 0xc0000000;
-        pline->Data8.GlyphsCount = 0;
-        pline->Data32.TextPos = 0;
-        pline->Data8.BaseLineOffset = 0;
-        pline->Data8.Leading = 0;
-        pline->Data32.OffsetY = 0;
-        pline->Data32.OffsetX = 0;
-        pline->Data8.Height = 0;
-        pline->Data8.Width = 0;
-        return pline;
-    }
-    pline->MemSize = (pline->MemSize & 0xfffffff) | 0x40000000;
-    pline->Data32.GlyphsCount = 0;
-    pline->Data32.TextPos = 0;
-    pline->Data32.BaseLineOffset = 0;
-    pline->Data32.Leading = 0;
-    pline->Data32.OffsetY = 0;
-    pline->Data32.OffsetX = 0;
-    pline->Data32.Height = 0;
-    pline->Data32.Width = 0;
-    pline->Data32.TextLength = 0;
+GFxTextLineBuffer::Line *GFxTextLineBuffer::TextLineAllocator::AllocLine(UInt size, LineType lineType) {
+    Line *pline = (Line *)GALLOC(size);
+    pline->SetMemSize(size);
+    if (lineType == Line8) pline->InitLine8();
+    else pline->InitLine32();
     return pline;
 }
 
-// 0x8059DF20, size 0x40, line 43
-void GFxTextLineBuffer::TextLineAllocator::FreeLine(GFxTextLineBuffer::Line *ptr) {
+void GFxTextLineBuffer::TextLineAllocator::FreeLine(Line *ptr) {
     if (ptr) {
         ptr->Release();
-        GMemory::Free(ptr);
+        GFREE(ptr);
     }
 }
 
-// 0x8059DF60, size 0x138, line 53
-void GFxTextLineBuffer::ReleasePartOfLine(GFxTextLineBuffer::GlyphEntry *pglyphs, unsigned int n, GFxTextLineBuffer::GFxFormatDataEntry *pnextFormatData) {
-    unsigned int i = 0;
-    GFxFontHandle *pfont;
-    GFxTextImageDesc *pimage;
-    GFxTextLineBuffer::GlyphEntry *pglyph;
-    for (; i < n; ++i, pglyphs = (GFxTextLineBuffer::GlyphEntry *)((char *)pglyphs + 0x8)) {
-        pglyph = (GFxTextLineBuffer::GlyphEntry *)pglyphs->Flags;
-        unsigned int t1 = (unsigned int)pglyph >> 14 & 1;
-        if (t1) {
-            if ((unsigned int)pglyph >> 13 & 1) {
-                pfont = pnextFormatData->pFont;
+// Releases the fonts and images of the glyphs
+void GFxTextLineBuffer::ReleasePartOfLine(GlyphEntry *pglyphs, UInt n, GFxFormatDataEntry *pnextFormatData) {
+    for (UInt i = 0; i < n; ++i, ++pglyphs) {
+        GlyphEntry *pglyph = pglyphs;
+        if (pglyph->IsNextFormat()) {
+            if (pglyph->IsFmtHasFont()) {
+                GFxFontHandle *pfont = pnextFormatData->pFont;
                 pfont->Release();
-                pnextFormatData = (GFxTextLineBuffer::GFxFormatDataEntry *)((char *)pnextFormatData + 0x4);
+                ++pnextFormatData;
             }
-            if (pglyphs->Flags >> 12 & 1) {
-                pnextFormatData = (GFxTextLineBuffer::GFxFormatDataEntry *)((char *)pnextFormatData + 0x4);
-            }
-            if (((GFxEditTextCharacterDef *)((char *)pglyphs - 0x4e))->IsEmptyTextDef()) {
-                pimage = (GFxTextImageDesc *)pnextFormatData->pFont;
-                pimage->Release(0);
-                pnextFormatData = (GFxTextLineBuffer::GFxFormatDataEntry *)((char *)pnextFormatData + 0x4);
+            if (pglyph->IsFmtHasColor()) ++pnextFormatData;
+            if (pglyph->IsFmtHasImage()) {
+                GFxTextImageDesc *pimage = pnextFormatData->pImage;
+                pimage->Release();
+                ++pnextFormatData;
             }
         }
     }
 }
 
-// 0x8059E0A0, size 0x9C, line 80
-void GFxTextLineBuffer::GlyphInserter::ResetTo(const GFxTextLineBuffer::GlyphInserter &savedPos) {
-    if (savedPos.GlyphIndex < this->GlyphIndex && this->GlyphsCount) {
-        GFxTextLineBuffer::ReleasePartOfLine(&savedPos.pGlyphs[savedPos.GlyphIndex], this->GlyphIndex - savedPos.GlyphIndex, &savedPos.pNextFormatData[savedPos.FormatDataIndex]);
+void GFxTextLineBuffer::GlyphInserter::ResetTo(const GlyphInserter &savedPos) {
+    if (savedPos.GlyphIndex < GlyphIndex && GlyphsCount > 0) {
+        ReleasePartOfLine(savedPos.pGlyphs + savedPos.GlyphIndex, GlyphIndex - savedPos.GlyphIndex, savedPos.pNextFormatData + savedPos.FormatDataIndex);
     }
-    this->pGlyphs = savedPos.pGlyphs;
-    this->pNextFormatData = savedPos.pNextFormatData;
-    this->GlyphIndex = savedPos.GlyphIndex;
-    this->GlyphsCount = savedPos.GlyphsCount;
-    this->FormatDataIndex = savedPos.FormatDataIndex;
+    *this = savedPos;
 }
 
-#ifdef NON_MATCHING
-// 0x8059E140, size 0x1F8, line 97. Compiles, but does not match the original code.
 void GFxTextLineBuffer::GlyphIterator::UpdateDesc() {
-    if (this->pImage.pObject) {
-        this->pImage.pObject->pRefCountImpl->pRelease(this->pImage.pObject, 0);
-    }
-    GFxTextLineBuffer::GlyphEntry *t1 = this->pGlyphs;
-    this->pImage.pObject = 0;
-    int v1;
-    if (t1 && t1 < this->pEndGlyphs) {
-        v1 = 0;
-    } else {
-        v1 = 1;
-    }
-    if (!v1 && (this->pGlyphs->Flags >> 14) & 1) {
-        if ((this->pGlyphs->Flags >> 13) & 1) {
-            GFxFontHandle *t2 = this->pNextFormatData->pFont;
-            if (t2) {
-                t2->RefCount = t2->RefCount + 1;
-            }
-            GFxFontHandle *t3 = this->pFontHandle.pObject;
-            if (t3) {
-                int t4 = t3->RefCount - 1;
-                t3->RefCount = t4;
-                if (!t4 && t3) {
-                    if (t3->pFontManager) {
-                        t3->pFontManager->RemoveFontHandle(t3);
-                    }
-                    if (&t3->pSourceMovieDef && t3->pSourceMovieDef.pObject) {
-                        t3->pSourceMovieDef.pObject->Release();
-                    }
-                    if (&t3->pFont && t3->pFont.pObject) {
-                        t3->pFont.pObject->Release();
-                    }
-                    if (&t3->FontName) {
-                        GFxString::DataDesc *t5 = t3->FontName.pData;
-                        if (!(GAtomic_ExchangeAdd((unsigned long *)&t5->RefCount, 0xffffffff) - 1)) {
-                            GMemory::Free(t5);
-                        }
-                    }
-                    GMemory::Free(t3);
-                }
-            }
-            GFxTextLineBuffer::GFxFormatDataEntry *t6 = this->pNextFormatData;
-            this->pFontHandle.pObject = t2;
-            this->pNextFormatData = (GFxTextLineBuffer::GFxFormatDataEntry *)((char *)t6 + 0x4);
+    pImage = 0;
+    if (!IsFinished() && pGlyphs->IsNextFormat()) {
+        if (pGlyphs->IsFmtHasFont()) {
+            pFontHandle = pNextFormatData->pFont;
+            ++pNextFormatData;
         }
-        if ((this->pGlyphs->Flags >> 12) & 1) {
-            GFxTextLineBuffer::GFxFormatDataEntry *t7 = this->pNextFormatData;
-            this->Color = (unsigned long)t7->pFont;
-            this->pNextFormatData = (GFxTextLineBuffer::GFxFormatDataEntry *)((char *)t7 + 0x4);
+        if (pGlyphs->IsFmtHasColor()) {
+            Color = pNextFormatData->Color;
+            ++pNextFormatData;
         }
-        if ((this->pGlyphs->Flags >> 11) & 1) {
-            GFxFontHandle *t8 = this->pNextFormatData->pFont;
-            if (t8) {
-                ((void (*)(GFxFontHandle *))t8->pFontManager->RefCount)(t8);
-            }
-            if (this->pImage.pObject) {
-                this->pImage.pObject->pRefCountImpl->pRelease(this->pImage.pObject, 0);
-            }
-            GFxTextLineBuffer::GFxFormatDataEntry *t9 = this->pNextFormatData;
-            this->pImage.pObject = (GFxTextImageDesc *)t8;
-            this->pNextFormatData = (GFxTextLineBuffer::GFxFormatDataEntry *)((char *)t9 + 0x4);
+        if (pGlyphs->IsFmtHasImage()) {
+            pImage = pNextFormatData->pImage;
+            ++pNextFormatData;
         }
     }
 }
-#endif
 
-// 0x8059E340, size 0x48, line 128
 GFxTextLineBuffer::GFxFormatDataEntry *GFxTextLineBuffer::Line::GetFormatData() const {
-    void *v1 = this->MemSize & 0x80000000 ? (void *)((char *)this + 0x1e) : (void *)((char *)this + 0x2a);
-    unsigned char *p = (unsigned char *)((char *)v1 + (this->MemSize & 0x80000000 ? this->Data8.GlyphsCount : this->Data32.GlyphsCount) * 8);
-    p += ((unsigned int)(p + 3) & 0xfffffffc) - (int)p;
-    return (GFxTextLineBuffer::GFxFormatDataEntry *)p;
+    UByte *p = (UByte *)(GetGlyphs() + GetNumGlyphs());
+    // The entries are aligned to 4 bytes
+    UPInt pi = (UPInt)p;
+    p += ((pi + 3) & ~3) - pi;
+    return (GFxFormatDataEntry *)p;
 }
 
-// 0x8059E390, size 0xC4, TODO: Release__Q217GFxTextLineBuffer4LineFv
-// 0x8059E460, size 0x27C, TODO: __ct__17GFxTextLineBufferFv
-#ifdef NON_MATCHING
-// 0x8059E6E0, size 0x24C, line 164. Compiles, but does not match the original code.
+void GFxTextLineBuffer::Line::Release() {
+    if (IsInitialized()) {
+        GlyphEntry *pglyphs = GetGlyphs();
+        UInt numGlyphs = GetNumGlyphs();
+        GFxFormatDataEntry *pformatData = GetFormatData();
+        ReleasePartOfLine(pglyphs, numGlyphs, pformatData);
+        SetNumGlyphs(0);
+    }
+}
+
+GFxTextLineBuffer::GFxTextLineBuffer() {
+    DummyStyle.resize(1);
+    DummyStyle[0].SetColor(GColor(0xFFFFFFFF));
+    Geom.VisibleRect.Clear();
+    pBatchPackage = 0;
+    pCacheManager = 0;
+    LastHScrollOffset = ~0u;
+}
+
 GFxTextLineBuffer::~GFxTextLineBuffer() {
-    if (this->pCacheManager) {
-        this->pCacheManager->ReleaseBatchPackage(this->pBatchPackage);
-    }
-    this->Geom.Flags |= 1;
-    this->RemoveLines(0, this->Lines.Size);
-    if (&this->pUnderlineDrawing && this->pUnderlineDrawing.pObject) {
-        this->pUnderlineDrawing.pObject->Release(0);
-    }
-    if (&this->DummyLineStyle) {
-        unsigned long t1 = this->DummyLineStyle.Size;
-        this->DummyLineStyle.Size = 0;
-        unsigned int v1;
-        for (v1 = 0; v1 < t1; v1++) {
-            this->DummyLineStyle.Buffer[v1].~GFxLineStyle();
-        }
-        if (this->DummyLineStyle.BufferSize >> 30) {
-            if (!((this->DummyLineStyle.BufferSize >> 30) & 2) && !((this->DummyLineStyle.BufferSize >> 30) & 1)) {
-                this->DummyLineStyle.BufferSize &= 0xc0000000;
-                if (this->DummyLineStyle.Buffer) {
-                    GASValue::operator delete(this->DummyLineStyle.Buffer);
-                }
-                this->DummyLineStyle.Buffer = 0;
-            }
-        } else {
-            GFxLineStyle *t2 = this->DummyLineStyle.Buffer;
-            unsigned long t3 = this->DummyLineStyle.BufferSize;
-            this->DummyLineStyle.BufferSize &= 0xc0000000;
-            if (t2) {
-                GASValue::operator delete(t2);
-            }
-            this->DummyLineStyle.Buffer = 0;
-        }
-        if (this->DummyLineStyle.Buffer) {
-            GASValue::operator delete(this->DummyLineStyle.Buffer);
-        }
-    }
-    if (&this->DummyStyle) {
-        unsigned long t4 = this->DummyStyle.Size;
-        this->DummyStyle.Size = 0;
-        unsigned int v2;
-        for (v2 = 0; v2 < t4; v2++) {
-            this->DummyStyle.Buffer[v2].~GFxFillStyle();
-        }
-        if (this->DummyStyle.BufferSize >> 30) {
-            if (!((this->DummyStyle.BufferSize >> 30) & 2) && !((this->DummyStyle.BufferSize >> 30) & 1)) {
-                this->DummyStyle.BufferSize &= 0xc0000000;
-                if (this->DummyStyle.Buffer) {
-                    GASValue::operator delete(this->DummyStyle.Buffer);
-                }
-                this->DummyStyle.Buffer = 0;
-            }
-        } else {
-            GFxFillStyle *t5 = this->DummyStyle.Buffer;
-            unsigned long t6 = this->DummyStyle.BufferSize;
-            this->DummyStyle.BufferSize &= 0xc0000000;
-            if (t5) {
-                GASValue::operator delete(t5);
-            }
-            this->DummyStyle.Buffer = 0;
-        }
-        if (this->DummyStyle.Buffer) {
-            GASValue::operator delete(this->DummyStyle.Buffer);
-        }
-    }
-    if (this) {
-        this->Lines.Size = 0;
-        if (this->Lines.BufferSize >> 30) {
-            if (!((this->Lines.BufferSize >> 30) & 2) && !((this->Lines.BufferSize >> 30) & 1)) {
-                this->Lines.BufferSize &= 0xc0000000;
-                if (this->Lines.Buffer) {
-                    GASValue::operator delete(this->Lines.Buffer);
-                }
-                this->Lines.Buffer = 0;
-            }
-        } else {
-            GFxTextLineBuffer::Line **t7 = this->Lines.Buffer;
-            unsigned long t8 = this->Lines.BufferSize;
-            this->Lines.BufferSize &= 0xc0000000;
-            if (t7) {
-                GASValue::operator delete(t7);
-            }
-            this->Lines.Buffer = 0;
-        }
-        if (this->Lines.Buffer) {
-            GASValue::operator delete(this->Lines.Buffer);
-        }
-    }
-}
-#endif
-
-// 0x8059E930, size 0x34, line 171
-GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(unsigned int a0) {
-    if (a0 >= this->Lines.Size) {
-        return 0;
-    } else {
-        GFxTextLineBuffer::Line *t1 = this->Lines.Buffer[a0];
-        this->Geom.Flags = this->Geom.Flags | 1;
-        return t1;
-    }
+    if (pCacheManager) pCacheManager->ReleaseBatchPackage(pBatchPackage);
+    ClearLines();
 }
 
-#ifdef NON_MATCHING
-// 0x8059E970, size 0x274, line 188. Compiles, but does not match the original code.
-bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &a0, const GMatrix2D &mat, const GRect<float> &rect, GRenderer::SubmitMaskMode a3) {
-    static const unsigned short indices[6] = { 0, 1, 2, 2, 1, 3 };
-    GRenderer *t1 = a0.pRenderConfig.pObject->pRenderer.pObject;
-    ((VObj_C_24_E8EA *)t1)->f24(a3);
-    GPoint<float> coords[4];
-    GMatrix2D m;
-    m.SetMatrix(mat);
-    GRect<float> newRect;
+GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdx) {
+    if (lineIdx >= Lines.size()) return 0;
+    Line *pline = Lines[lineIdx];
+    InvalidateCache();
+    return pline;
+}
+
+// Draws a rectangle into the mask
+bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &context, const GMatrix2D &mat, const GRectF &rect, GRenderer::SubmitMaskMode maskMode) {
+    GRenderer *prenderer = context.GetRenderer();
+    prenderer->BeginSubmitMask(maskMode);
+
+    GPointF coords[4];
+    static const UInt16 indices[6] = { 0, 1, 2, 2, 1, 3 };
+
+    GMatrix2D m = mat;
+    GRectF newRect;
     GFx_RecalculateRectToFit16Bit(m, rect, &newRect);
-    ((VObj_C_7_5D2F *)t1)->f7(&m);
-    int tmp1[10];
-    *(float *)((char *)tmp1 + 0x20) = newRect.Left;
-    *(float *)((char *)tmp1 + 0x24) = newRect.Top;
-    coords[0].x = newRect.Left;
-    coords[0].y = newRect.Top;
-    *(float *)((char *)tmp1 + 0x18) = newRect.Right;
-    *(float *)((char *)tmp1 + 0x1c) = newRect.Top;
-    *(float *)((char *)coords + 0x8) = newRect.Right;
-    *(float *)((char *)coords + 0xc) = newRect.Top;
-    *(float *)((char *)tmp1 + 0x10) = newRect.Left;
-    *(float *)((char *)tmp1 + 0x14) = newRect.Bottom;
-    *(float *)((char *)coords + 0x10) = newRect.Left;
-    *(float *)((char *)coords + 0x14) = newRect.Bottom;
-    *(float *)((char *)tmp1 + 0x8) = newRect.Right;
-    *(float *)((char *)tmp1 + 0xc) = newRect.Bottom;
-    *(float *)((char *)coords + 0x18) = newRect.Right;
-    *(float *)((char *)coords + 0x1c) = newRect.Bottom;
+    prenderer->SetMatrix(m);
+
+    coords[0] = newRect.TopLeft();
+    coords[1] = newRect.TopRight();
+    coords[2] = newRect.BottomLeft();
+    coords[3] = newRect.BottomRight();
+
+    struct VertexXY16i {
+        SInt16 x, y;
+    };
     VertexXY16i icoords[4];
-    icoords[0].x = (int)newRect.Left;
-    icoords[0].y = (int)newRect.Top;
-    *(unsigned short *)((char *)icoords + 0x4) = (int)newRect.Right;
-    *(unsigned short *)((char *)icoords + 0x6) = (int)newRect.Top;
-    *(unsigned short *)((char *)icoords + 0x8) = (int)newRect.Left;
-    *(unsigned short *)((char *)icoords + 0xa) = (int)newRect.Bottom;
-    *(unsigned short *)((char *)icoords + 0xc) = (int)newRect.Right;
-    *(unsigned short *)((char *)icoords + 0xe) = (int)newRect.Bottom;
-    *(unsigned char *)((char *)tmp1 + 0x1) = 255;
-    *(unsigned char *)((char *)tmp1 + 0x2) = 255;
-    *(unsigned char *)((char *)tmp1 + 0x3) = 255;
-    *(unsigned char *)tmp1 = 255;
-    ((VObj_C_20_75F4 *)t1)->f20(tmp1);
-    ((VObj_C_12_D389 *)t1)->f12(icoords, 4, 1, 0);
-    ((VObj_C_13_748B *)t1)->f13(indices, 6, 1, 0);
-    ((VObj_C_15_65DC *)t1)->f15(0, 0, 6, 0, 2);
-    ((VObj_C_12_7491 *)t1)->f12(0, 0, 0, 0);
-    ((VObj_C_13_7491 *)t1)->f13(0, 0, 0, 0);
-    ((VObj_C_25_663C *)t1)->f25();
+    icoords[0].x = SInt16(coords[0].x);
+    icoords[0].y = SInt16(coords[0].y);
+    icoords[1].x = SInt16(coords[1].x);
+    icoords[1].y = SInt16(coords[1].y);
+    icoords[2].x = SInt16(coords[2].x);
+    icoords[2].y = SInt16(coords[2].y);
+    icoords[3].x = SInt16(coords[3].x);
+    icoords[3].y = SInt16(coords[3].y);
+
+    prenderer->FillStyleColor(GColor(255, 255, 255, 255));
+    prenderer->SetVertexData(icoords, 4, GRenderer::Vertex_XY16i);
+    prenderer->SetIndexData(indices, 6, GRenderer::Index_16);
+    prenderer->DrawIndexedTriList(0, 0, 6, 0, 2);
+    prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+    prenderer->SetIndexData(0, 0, GRenderer::Index_None);
+    prenderer->EndSubmitMask();
     return true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8059EBF0, size 0x30, line 255. Compiles, but does not match the original code.
-unsigned int GFxTextLineBuffer::CalcLineSize(unsigned int a0, unsigned int a1, GFxTextLineBuffer::LineType a2) {
-    unsigned int sz;
-    int v1 = 38;
-    if (!(int)a1) {
-        v1 = 26;
-    }
-    sz = v1 + 4;
-    sz += (int)this << 3;
-    sz = (sz + 3) & 0xfffffffc;
-    sz += a0 << 2;
+UInt GFxTextLineBuffer::CalcLineSize(UInt glyphCount, UInt formatDataElementsCount, LineType lineType) {
+    UInt sz = (lineType == Line8) ? LineData8::GetLineStructSize() : LineData32::GetLineStructSize();
+    sz += sizeof(UInt32);
+    sz += glyphCount * sizeof(GlyphEntry);
+    sz = (sz + 3) & ~3;
+    sz += formatDataElementsCount * sizeof(GFxFormatDataEntry);
     return sz;
 }
-#endif
 
-// 0x8059EC20, size 0x274, TODO: InsertNewLine__17GFxTextLineBufferFUiUiUiQ217GFxTextLineBuffer8LineType
-// 0x8059EEA0, size 0x20C, TODO: RemoveLines__17GFxTextLineBufferFUiUi
-// 0x8059F0B0, size 0x180, TODO: GetVScrollOffsetInTwips__17GFxTextLineBufferCFv
-// 0x8059F230, size 0x22EC, TODO: Display__17GFxTextLineBufferFR17GFxDisplayContextRC9GMatrix2DRCQ29GRenderer6CxformbRC17GFxTextFieldParam
-// 0x805A1520, size 0x148, TODO: GFx_CalcHeightRatio<9GMatrix2D>__FRC9GMatrix2D_f
-#ifdef NON_MATCHING
-// 0x805A1670, size 0x28, line 331. Compiles, but does not match the original code.
-bool GFxTextLineBuffer::GlyphIterator::IsFinished() const {
-    bool v1 = true;
-    if (this->pGlyphs && this->pGlyphs < this->pEndGlyphs) {
-        v1 = false;
-    }
-    return v1;
-}
-#endif
-
-// 0x805A16A0, size 0x14, line 922
-void GFxTextLineBuffer::SetFirstVisibleLine(unsigned int a0) {
-    *(int *)((char *)this + 0x14) = a0;
-    *(unsigned char *)((char *)this + 0x74) |= 1;
+GFxTextLineBuffer::Line *GFxTextLineBuffer::InsertNewLine(UInt lineIdx, UInt glyphCount, UInt formatDataElementsCount, LineType lineType) {
+    Line *pline = LineAllocator.AllocLine(CalcLineSize(glyphCount, formatDataElementsCount, lineType), lineType);
+    if (pline == 0) return 0;
+    pline->SetNumGlyphs(glyphCount);
+    Lines.insert(lineIdx, pline);
+    return pline;
 }
 
-// 0x805A16C0, size 0x8, line 928
-void GFxTextLineBuffer::SetHScrollOffset(unsigned int a0) {
-    *(int *)((char *)this + 0x28) = a0;
+void GFxTextLineBuffer::RemoveLines(UInt lineIdx, UInt num) {
+    Iterator it = Begin() + lineIdx;
+    for (UInt i = 0; i < num && !it.IsFinished(); ++it, ++i) LineAllocator.FreeLine(it.GetPtr());
+    Lines.removeMultiple(lineIdx, num);
 }
 
-#ifdef NON_MATCHING
-// 0x805A16D0, size 0xE8, line 933. Compiles, but does not match the original code.
-GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineByTextPos(unsigned long a0) {
-    static GFxTextLineBuffer::LineIndexComparator cmp;
-    long i;
-    unsigned int tmp1;
-    tmp1 = a0;
-    long t1 = std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator, std::garray<GFxTextLineBuffer::Line *>, unsigned int>(*(const std::garray<GFxTextLineBuffer::Line *> *)this, tmp1, cmp);
-    GFxTextLineBuffer::Iterator ret_;
-    if (t1 != -1) {
-        GFxTextLineBuffer::Line *pline = this->Lines[t1];
-        unsigned long t2 = pline->MemSize & 0x80000000;
-        unsigned long v2;
-        unsigned long v3;
-        if (t2) {
-            v2 = pline->Data32.TextPos;
-            v3 = -1;
-            if ((v2 & 0xffffff) != 0xffffff) {
-                v3 = v2 & 0xffffff;
-            }
-        } else {
-            v2 = pline->Data32.TextPos;
-            v3 = v2;
-        }
-        if (t2) {
-            i = v2 >> 24;
-        } else {
-            i = pline->Data32.TextLength;
-        }
-        if (v3 <= v3 + i) {
-            ret_.pLineBuffer = this;
-            ret_.CurrentPos = t1;
-            ret_.YOffset = 0.0f;
-            ret_.StaticText = (this->Geom.Flags >> 2) & 1;
-            return ret_;
+UInt GFxTextLineBuffer::GetVScrollOffsetInTwips() const {
+    Float yOffset = 0;
+    if (Geom.FirstVisibleLinePos > 0) {
+        ConstIterator visIt = BeginVisible(0);
+        ConstIterator linesIt = Begin();
+        if (!visIt.IsFinished() && !linesIt.IsFinished()) {
+            const Line &firstLine = *linesIt;
+            yOffset = visIt->GetOffsetY() - firstLine.GetOffsetY();
         }
     }
-    ret_.pLineBuffer = 0;
-    ret_.CurrentPos = 0;
-    ret_.YOffset = 0.0f;
-    ret_.StaticText = false;
-    return ret_;
+    return UInt(yOffset);
 }
-#endif
 
-// 0x805A17C0, size 0x224, TODO: find_nearest_index_in_sorted_array<Q217GFxTextLineBuffer19LineIndexComparator,Q23std35garray<PQ217GFxTextLineBuffer4Line>,Ui>__3stdFRCQ23std35garra...
-#ifdef NON_MATCHING
-// 0x805A19F0, size 0x188, line 947. Compiles, but does not match the original code.
-GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineAtYOffset(float yoff) {
-    GFxTextLineBuffer::LineYOffsetComparator cmp;
-    long i;
-    long t1 = std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineYOffsetComparator, std::garray<GFxTextLineBuffer::Line *>, float>(*(const std::garray<GFxTextLineBuffer::Line *> *)this, yoff, cmp);
-    GFxTextLineBuffer::Iterator ret_;
-    if (t1 != -1) {
-        GFxTextLineBuffer::Line *pline = this->Lines.Buffer[t1];
-        float v2;
-        long v1;
-        if (pline->MemSize & 0x80000000) {
-            v1 = pline->Data32.OffsetY;
-            v2 = (float)v1;
-        } else {
-            v1 = pline->Data32.OffsetY;
-            v2 = (float)v1;
-        }
-        if (yoff >= v2) {
-            float v3;
-            if (pline->MemSize & 0x80000000) {
-                v3 = (float)v1;
-            } else {
-                v3 = (float)v1;
-            }
-            if (pline->MemSize & 0x80000000) {
-                i = pline->Data8.Height;
-            } else {
-                i = pline->Data32.Height;
-            }
-            signed char v4;
-            if (pline->MemSize & 0x80000000) {
-                v4 = pline->Data8.Leading;
-            } else {
-                v4 = pline->Data32.Leading;
-            }
-            if (yoff < (float)v4 + (v3 + (float)i)) {
-                ret_.pLineBuffer = this;
-                ret_.CurrentPos = t1;
-                ret_.YOffset = 0.0f;
-                ret_.StaticText = (this->Geom.Flags >> 2) & 1;
-                return ret_;
-            }
-        }
-    }
-    ret_.pLineBuffer = 0;
-    ret_.CurrentPos = 0;
-    ret_.YOffset = 0.0f;
-    ret_.StaticText = false;
-    return ret_;
+void GFxTextLineBuffer::ResetCache() {
+    if (pCacheManager) pCacheManager->ReleaseBatchPackage(pBatchPackage);
+    pBatchPackage = 0;
+    ValidateCache();
 }
-#endif
 
-// 0x805A1B80, size 0x324, TODO: find_nearest_index_in_sorted_array<Q217GFxTextLineBuffer21LineYOffsetComparator,Q23std35garray<PQ217GFxTextLineBuffer4Line>,f>__3stdFRCQ23std35garr...
-#ifdef NON_MATCHING
-// 0x805A1EB0, size 0x130, line 963. Compiles, but does not match the original code.
-bool GFxTextLineBuffer::IsLineVisible(unsigned int a0, float a1) const {
-    GFxTextLineBuffer::Line &line = *this->Lines[a0];
-    if (a0 == this->Geom.FirstVisibleLinePos) {
-        float t1 = this->Geom.VisibleRect.Bottom - this->Geom.VisibleRect.Top;
-        float v1;
-        if (line.MemSize & 0x80000000) {
-            v1 = (float)line.Data32.OffsetY;
-        } else {
-            v1 = (float)line.Data32.OffsetY;
-        }
-        return a1 + v1 <= 20.0f + t1;
-    }
-    unsigned long t2 = line.MemSize & 0x80000000;
-    float v2;
-    if (t2) {
-        v2 = (float)line.Data32.OffsetY;
+// Height of a pixel of the font on the screen
+template<class Matrix> Float GFx_CalcHeightRatio(const Matrix &mat) {
+    Matrix mat2(mat);
+    mat2.M_[0][2] = 0.0f;
+    mat2.M_[1][2] = 0.0f;
+    GPointF p01 = mat2.Transform(GPointF(0, 1));
+    GPointF p10 = mat2.Transform(GPointF(1, 0));
+    return fabsf(GMath2D::CalcLinePointDistance(0, 0, p10.x, p10.y, p01.x, p01.y));
+}
+
+void GFxTextLineBuffer::Display(GFxDisplayContext &context, const GMatrix2D &matrix, const GRenderer::Cxform &cxform, bool nextFrame, const GFxTextFieldParam &textFieldParam) {
+    GFxTextFieldParam param = textFieldParam;
+
+    GRenderer *prenderer = context.GetRenderer();
+
+    bool dynamicCacheEnabled = false;
+    bool hasUnderline = false;
+
+    Float maxRasterScale = 1.25f;
+    UInt steadyCount = 0;
+    GFxFontCacheManager *fm = context.pFontCacheManager;
+    if (fm) {
+        pCacheManager = fm->GetImplementation();
+        maxRasterScale = fm->GetMaxRasterScale();
+        dynamicCacheEnabled = fm->IsDynamicCacheEnabled();
+        steadyCount = fm->GetSteadyCount();
     } else {
-        v2 = (float)line.Data32.OffsetY;
+        pCacheManager = 0;
     }
-    unsigned short v3;
-    if (t2) {
-        v3 = line.Data8.Height;
-    } else {
-        v3 = line.Data32.Height;
-    }
-    return a1 + (v2 + (float)v3) <= 20.0f + (this->Geom.VisibleRect.Bottom - this->Geom.VisibleRect.Top);
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x805A1FE0, size 0x128, line 976. Compiles, but does not match the original code.
-bool GFxTextLineBuffer::IsPartiallyVisible(float a0) const {
-    if (this->Geom.FirstVisibleLinePos < this->Lines.size()) {
-        GFxTextLineBuffer::Line *t2 = this->Lines[this->Geom.FirstVisibleLinePos];
-        unsigned long t3 = t2->MemSize & 0x80000000;
-        unsigned short v1;
-        if (t3) {
-            v1 = t2->Data8.Width;
-        } else {
-            v1 = t2->Data32.Width;
-        }
-        if (v1) {
-            unsigned short v2;
-            if (t3) {
-                v2 = t2->Data8.Height;
-            } else {
-                v2 = t2->Data32.Height;
+    GMatrix2D mat(matrix);
+    mat.PrependTranslation(-Float(Geom.HScrollOffset), 0);
+    Float yOffset = -Float(GetVScrollOffsetInTwips());
+
+    Float heightRatio = GFx_CalcHeightRatio(matrix) * PixelsToTwips(context.ViewportMatrix.M_[1][1]);
+
+    // Text that doesn't move for some frames is drawn for readability
+    if (steadyCount && !param.TextParam.IsOptRead()) {
+        bool animation = matrix != Geom.SourceTextMatrix;
+        if (animation) {
+            Geom.SteadyCount = 0;
+            if (Geom.IsReadability()) {
+                Geom.InvalidateCache();
+                Geom.ClearReadability();
             }
-            if (v2) {
-                float v3;
-                if (t3) {
-                    v3 = (float)t2->Data32.OffsetY;
+        } else if (nextFrame) {
+            if (++Geom.SteadyCount > steadyCount) Geom.SteadyCount = steadyCount;
+        }
+
+        if (Geom.SteadyCount >= steadyCount) {
+            param.TextParam.SetOptRead(true);
+            param.ShadowParam.SetOptRead(true);
+            if (!Geom.IsReadability()) {
+                Geom.InvalidateCache();
+                Geom.SetReadability();
+            }
+        }
+    }
+
+    GMatrix2D displayMatrix = matrix;
+    bool matrixChanged = true;
+    if (param.TextParam.IsOptRead()) {
+        // The picture of the text can be moved by whole pixels
+        matrixChanged = Geom.SourceTextMatrix.M_[0][0] != matrix.M_[0][0] || Geom.SourceTextMatrix.M_[0][1] != matrix.M_[0][1] || Geom.SourceTextMatrix.M_[1][0] != matrix.M_[1][0] ||
+                        Geom.SourceTextMatrix.M_[1][1] != matrix.M_[1][1] || Geom.ViewportMatrix != context.ViewportMatrix;
+        if (!matrixChanged) {
+            GPointF transl(matrix.M_[0][2] - Geom.Translation.x, matrix.M_[1][2] - Geom.Translation.y);
+            Float kx = context.ViewportMatrix.M_[0][0];
+            Float ky = context.ViewportMatrix.M_[1][1];
+            displayMatrix.M_[0][2] = Geom.Translation.x + floorf(transl.x * kx + 0.5f) / kx;
+            displayMatrix.M_[1][2] = Geom.Translation.y + floorf(transl.y * ky + 0.5f) / ky;
+        }
+    } else {
+        matrixChanged = Geom.ViewportMatrix != context.ViewportMatrix;
+        if (Geom.NeedsCheckPreciseScale() && heightRatio != Geom.HeightRatio) matrixChanged = true;
+    }
+
+    Geom.HeightRatio = heightRatio;
+    Geom.SourceTextMatrix = matrix;
+    Geom.ViewportMatrix = context.ViewportMatrix;
+
+    if (IsCacheInvalid() || matrixChanged || LastHScrollOffset != Geom.HScrollOffset) pUnderlineDrawing = 0;
+
+    if (IsCacheInvalid() || param != Param || matrixChanged || !pBatchPackage || !pCacheManager || context.MaskRenderCount || LastHScrollOffset != Geom.HScrollOffset ||
+        !pCacheManager->VerifyBatchPackage(pBatchPackage, context, param.TextParam.IsOptRead() ? 0 : heightRatio)) {
+        ResetCache();
+    }
+
+    LastHScrollOffset = Geom.HScrollOffset;
+    UInt numGlyphsInBatch = 0;
+
+    if (!pBatchPackage && !context.MaskRenderCount) {
+        ClearBatchHasUnderline();
+        Iterator linesIt = BeginVisible(yOffset);
+        Geom.ClearCheckPreciseScale();
+
+        for (; linesIt.IsVisible(); ++linesIt) {
+            Line &line = *linesIt;
+            GlyphIterator glyphIt = line.Begin();
+            for (; !glyphIt.IsFinished(); ++glyphIt) {
+                GlyphEntry &glyph = glyphIt.GetGlyph();
+                glyph.ClearInBatch();
+                if (glyph.IsUnderline()) SetBatchHasUnderline();
+
+                if (glyph.GetIndex() == ~0u || glyph.IsCharInvisible() || glyphIt.HasImage()) continue;
+
+                GFxFontResource *presolvedFont = glyphIt.GetFont();
+                UInt fontSize = UInt(glyph.GetFontSize());
+                if (fontSize == 0) continue;
+
+                GFxTextureGlyphData *tgd = presolvedFont->GetTextureGlyphData();
+                bool useGlyphTextures = false;
+                if (tgd) {
+                    Float textScreenHeight = heightRatio * Float(fontSize);
+                    Float maxGlyphHeight = GFxFontPackParams::GetTextureGlyphMaxHeight(presolvedFont);
+                    useGlyphTextures = textScreenHeight <= maxGlyphHeight * maxRasterScale || presolvedFont->GlyphShapesStripped();
+                    Geom.SetCheckPreciseScale();
+                } else if (dynamicCacheEnabled && pCacheManager) {
+                    GRectF b;
+                    useGlyphTextures = pCacheManager->GlyphFits(presolvedFont->GetFont()->GetGlyphBounds(glyph.GetIndex(), &b), fontSize, heightRatio, param.TextParam, maxRasterScale);
+                }
+
+                if (useGlyphTextures) {
+                    glyph.SetInBatch();
+                    ++numGlyphsInBatch;
                 } else {
-                    v3 = (float)t2->Data32.OffsetY;
+                    Geom.SetCheckPreciseScale();
                 }
-                float t4 = this->Geom.VisibleRect.Bottom - this->Geom.VisibleRect.Top;
-                if (v3 + a0 <= 20.0f + t4) {
-                    unsigned short v4;
-                    if (t3) {
-                        v4 = t2->Data8.Height;
-                    } else {
-                        v4 = t2->Data32.Height;
-                    }
-                    if (!(a0 + (v3 + (float)v4) > 20.0f + t4)) {
-                        return false;
-                    }
-                    return true;
-                }
-                return false;
             }
-            return false;
         }
-        return false;
+
+        Param = param;
+        linesIt = BeginVisible(yOffset);
+        GPointF offset(Geom.VisibleRect.Left, Geom.VisibleRect.Top);
+        offset.y += yOffset;
+        if (pCacheManager) pBatchPackage = pCacheManager->CreateBatchPackage(pBatchPackage, linesIt, context, offset, &Geom, param, numGlyphsInBatch);
+
+        Geom.Translation.x = matrix.M_[0][2];
+        Geom.Translation.y = matrix.M_[1][2];
+    }
+
+    bool maskApplied = false;
+
+    if (pCacheManager) pCacheManager->DisplayBatchPackage(pBatchPackage, context, displayMatrix, cxform);
+
+    // Glyphs that are not in a texture
+    if (!pCacheManager || GFxFontCacheManagerImpl::IsVectorRenderingRequired(pBatchPackage)) {
+        if (IsPartiallyVisible(yOffset)) maskApplied = ApplyMask(context, matrix, Geom.VisibleRect);
+
+        GRenderer::Cxform finalCxform = cxform;
+        Iterator linesIt = BeginVisible(yOffset);
+        GRectF glyphBounds;
+
+        for (; linesIt.IsVisible(); ++linesIt) {
+            Line &line = *linesIt;
+            GPointF offset = line.GetOffset();
+            offset += Geom.VisibleRect.TopLeft();
+            offset.y += line.GetBaseLineOffset() + yOffset;
+
+            GlyphIterator glyphIt = line.Begin();
+            int advance;
+            for (; !glyphIt.IsFinished(); ++glyphIt, offset.x += Float(advance)) {
+                GlyphEntry &glyph = glyphIt.GetGlyph();
+                advance = glyph.GetAdvance();
+
+                if (glyph.IsInBatch() || (glyph.IsCharInvisible() && !glyph.IsUnderline() && !glyphIt.HasImage())) continue;
+
+                Float scale = 1.0f;
+                Float approxSymW = 0;
+                UInt index = glyph.GetIndex();
+                GFxTextImageDesc *pimage = 0;
+                GFxFontResource *presolvedFont = 0;
+                GFxShapeCharacterDef *pglyphShape = 0;
+
+                if (glyphIt.HasImage()) {
+                    pimage = glyphIt.GetImage();
+                    approxSymW = Float(pimage->ScreenWidth);
+                } else {
+                    Float fontSize = PixelsToTwips(glyph.GetFontSize());
+                    scale = fontSize / 1024.0f;
+                    presolvedFont = glyphIt.GetFont();
+                    if (pCacheManager) {
+                        if (index != ~0u) pglyphShape = pCacheManager->GetGlyphShape(presolvedFont, index, glyphIt.IsFauxBold(), glyphIt.IsFauxItalic(), context.pLog);
+                        if (pglyphShape) approxSymW = scale * pglyphShape->GetBound().Right;
+                    } else {
+                        if (index != ~0u) pglyphShape = presolvedFont->GetGlyphShape(index);
+                        if (!IsStaticText()) approxSymW = scale * presolvedFont->GetFont()->GetGlyphBounds(index, &glyphBounds).Right;
+                        else approxSymW = 0;
+                    }
+                }
+
+                Float adjox = offset.x - Float(Geom.HScrollOffset);
+
+                if (!IsStaticText()) {
+                    if (adjox + approxSymW < Geom.VisibleRect.Left) continue;
+                    if (adjox >= Geom.VisibleRect.Right) break;
+                }
+
+                if (glyph.IsUnderline()) {
+                    if (!glyph.IsNewLineChar()) hasUnderline = true;
+                    if (glyph.IsCharInvisible()) continue;
+                }
+
+                // The first glyph that goes over the border turns the mask on
+                if (!maskApplied && !IsStaticText() &&
+                    ((adjox < Geom.VisibleRect.Left && adjox + approxSymW > Geom.VisibleRect.Left) || (adjox < Geom.VisibleRect.Right && adjox + approxSymW > Geom.VisibleRect.Right))) {
+                    maskApplied = ApplyMask(context, matrix, Geom.VisibleRect);
+                }
+
+                GMatrix2D m(mat);
+                m.PrependTranslation(offset.x, offset.y);
+
+                if (pimage) {
+                    if (pimage->pImageShape) {
+                        m.Prepend(pimage->Matrix);
+                        pimage->pImageShape->Display(context, m, cxform, GRenderer::Blend_None, false, pimage->pImageShape->GetFillStyles(), pimage->pImageShape->GetLineStyles());
+                    }
+                    continue;
+                }
+
+                GColor color = glyphIt.GetColor();
+                if (color != GColor((UInt32)0)) {
+                    GRenderer::Cxform colorCxform;
+                    colorCxform.M_[0][0] = (1.0f / 255.0f) * color.GetRed();
+                    colorCxform.M_[1][0] = (1.0f / 255.0f) * color.GetGreen();
+                    colorCxform.M_[2][0] = (1.0f / 255.0f) * color.GetBlue();
+                    colorCxform.M_[3][0] = (1.0f / 255.0f) * color.GetAlpha();
+                    finalCxform = cxform;
+                    finalCxform.Concatenate(colorCxform);
+                }
+
+                m.PrependScaling(scale);
+
+                if (index == ~0u) {
+                    // Box in place of a glyph the font doesn't have
+                    static const SInt16 EmptyCharBox[5 * 2] = { 32, 32, 480, 32, 480, -656, 32, -656, 32, 32 };
+                    prenderer->SetCxform(cxform);
+                    prenderer->SetMatrix(m);
+                    GColor transformedColor = cxform.Transform(glyphIt.GetColor());
+                    prenderer->LineStyleColor(transformedColor);
+                    prenderer->SetVertexData(EmptyCharBox, 5, GRenderer::Vertex_XY16i);
+                    prenderer->DrawLineStrip(0, 4);
+                    prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+                } else if (pglyphShape) {
+                    pglyphShape->SetNonZeroFill(true);
+                    pglyphShape->Display(context, m, finalCxform, GRenderer::Blend_None, false, DummyStyle, DummyLineStyle);
+                }
+            }
+        }
+    }
+
+    // Lines below the text become one shape
+    if ((hasUnderline || HasBatchUnderline()) && !pUnderlineDrawing) {
+        Iterator linesIt = BeginVisible(yOffset);
+        GRectF hscrolledViewRect = Geom.VisibleRect;
+        hscrolledViewRect.OffsetX(Float(Geom.HScrollOffset));
+
+        for (; linesIt.IsVisible(); ++linesIt) {
+            Line &line = *linesIt;
+            GPointF offset = line.GetOffset();
+            offset += Geom.VisibleRect.TopLeft();
+
+            bool newLine = true;
+            Float offx = 0, singleUnderlineHeight = 0;
+            UInt32 lastColor = 0;
+            int lineLength = 0;
+            UInt lastIndex = ~0u;
+
+            int advance;
+            GlyphIterator glyphIt = line.Begin();
+            for (UInt i = 0; !glyphIt.IsFinished(); ++glyphIt, offset.x += Float(advance), ++i) {
+                GlyphEntry &glyph = glyphIt.GetGlyph();
+                advance = glyph.GetAdvance();
+                if (!glyph.IsUnderline() || glyphIt.HasImage() || glyph.IsNewLineChar()) continue;
+
+                Float adjox = offset.x - Float(Geom.HScrollOffset);
+                if (adjox >= Geom.VisibleRect.Right) break;
+                if (adjox + Float(advance) < Geom.VisibleRect.Left) continue;
+
+                if (newLine) {
+                    // The line is one pixel high
+                    Float descent = Float(int(line.GetHeight())) - line.GetBaseLineOffset();
+                    offset.y += yOffset + line.GetBaseLineOffset() + descent / 2;
+
+                    GMatrix2D mm(mat);
+                    mm.Append(context.ViewportMatrix);
+                    GMatrix2D invmm(mm);
+                    invmm.Invert();
+
+                    offx = offset.x;
+                    GPointF p1 = mm.Transform(offset);
+                    p1.y = Float(floor(p1.y + 0.5f));
+                    offset = invmm.Transform(p1);
+                    p1.y += 1.0f;
+                    p1 = invmm.Transform(p1);
+                    singleUnderlineHeight = p1.y - offset.y;
+                    offset.x = offx;
+                    newLine = false;
+                }
+
+                UInt32 curColor = glyphIt.GetColor();
+                if (lineLength && (lastColor != curColor || lastIndex + 1 != i)) {
+                    GPointF topLeft = hscrolledViewRect.ClampPoint(GPointF(offx, offset.y));
+                    GPointF bottomRight = hscrolledViewRect.ClampPoint(GPointF(offx + Float(lineLength), offset.y + singleUnderlineHeight));
+
+                    if (!pUnderlineDrawing) pUnderlineDrawing = *new GFxDrawingContext;
+                    pUnderlineDrawing->SetFill(lastColor);
+                    pUnderlineDrawing->MoveTo(topLeft.x, topLeft.y);
+                    pUnderlineDrawing->LineTo(bottomRight.x, topLeft.y);
+                    pUnderlineDrawing->LineTo(bottomRight.x, bottomRight.y);
+                    pUnderlineDrawing->LineTo(topLeft.x, bottomRight.y);
+                    pUnderlineDrawing->LineTo(topLeft.x, topLeft.y);
+                    pUnderlineDrawing->AddPath();
+
+                    lineLength = 0;
+                    offx = offset.x;
+                }
+                lineLength += advance;
+                lastColor = curColor;
+                lastIndex = i;
+            }
+
+            if (lineLength) {
+                GPointF topLeft = hscrolledViewRect.ClampPoint(GPointF(offx, offset.y));
+                GPointF bottomRight = hscrolledViewRect.ClampPoint(GPointF(offx + Float(lineLength), offset.y + singleUnderlineHeight));
+
+                if (!pUnderlineDrawing) pUnderlineDrawing = *new GFxDrawingContext;
+                pUnderlineDrawing->SetFill(lastColor);
+                pUnderlineDrawing->MoveTo(topLeft.x, topLeft.y);
+                pUnderlineDrawing->LineTo(bottomRight.x, topLeft.y);
+                pUnderlineDrawing->LineTo(bottomRight.x, bottomRight.y);
+                pUnderlineDrawing->LineTo(topLeft.x, bottomRight.y);
+                pUnderlineDrawing->LineTo(topLeft.x, topLeft.y);
+                pUnderlineDrawing->AddPath();
+            }
+        }
+    }
+    if (pUnderlineDrawing) pUnderlineDrawing->Display(context, mat, cxform, GRenderer::Blend_None, false);
+
+    if (maskApplied) RemoveMask(context, matrix, Geom.VisibleRect);
+}
+
+void GFxTextLineBuffer::SetFirstVisibleLine(UInt lineIndex) {
+    Geom.FirstVisibleLinePos = lineIndex;
+    InvalidateCache();
+}
+
+void GFxTextLineBuffer::SetHScrollOffset(UInt offset) { Geom.HScrollOffset = offset; }
+
+GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineByTextPos(UPInt textPos) {
+    static LineIndexComparator cmp;
+    SPInt i = std::find_nearest_index_in_sorted_array(Lines, (UInt)textPos, cmp);
+    if (i != -1) {
+        Line *pline = Lines[i];
+        UInt linePos = pline->GetTextPos();
+        if (linePos <= linePos + pline->GetTextLength()) return Iterator(*this, (UInt)i);
+    }
+    return Iterator();
+}
+
+GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineAtYOffset(Float yoff) {
+    LineYOffsetComparator cmp;
+    SPInt i = std::find_nearest_index_in_sorted_array(Lines, yoff, cmp);
+    if (i != -1) {
+        Line *pline = Lines[i];
+        if (yoff >= pline->GetOffsetY() && yoff < pline->GetOffsetY() + Float(int(pline->GetHeight())) + Float(pline->GetLeading())) return Iterator(*this, (UInt)i);
+    }
+    return Iterator();
+}
+
+bool GFxTextLineBuffer::IsLineVisible(UInt lineIndex, Float yOffset) const {
+    const Line &line = *Lines[lineIndex];
+    if (lineIndex == Geom.FirstVisibleLinePos) return line.GetOffsetY() + yOffset <= Geom.VisibleRect.Height() + 20.0f;
+    return line.GetOffsetY() + Float(int(line.GetHeight())) + yOffset <= Geom.VisibleRect.Height() + 20.0f;
+}
+
+// Is the first line only partly in the rectangle?
+bool GFxTextLineBuffer::IsPartiallyVisible(Float yOffset) const {
+    if (Geom.FirstVisibleLinePos < Lines.size()) {
+        const Line &line = *Lines[Geom.FirstVisibleLinePos];
+        if (line.GetWidth() != 0 && line.GetHeight() != 0) {
+            Float ly = line.GetOffsetY();
+            if (ly + yOffset <= Geom.VisibleRect.Height() + 20.0f && ly + Float(int(line.GetHeight())) + yOffset > Geom.VisibleRect.Height() + 20.0f) return true;
+        }
     }
     return false;
 }
-#endif
 
-// 0x805A2110, size 0x618, TODO: Scale__17GFxTextLineBufferFf
-// 0x805A2730, size 0xD8, TODO: GetMinLineHeight__17GFxTextLineBufferCFv
-#ifdef NON_MATCHING
-// 0x805A2810, size 0x114, line 1079. Compiles, but does not match the original code.
-void GFx_RecalculateRectToFit16Bit(GMatrix2D &a0, const GRect<float> &a1, GRect<float> *pdestRect) {
-    GMatrix2D tmp1;
-    float t1 = a1.Right - a1.Left;
-    float t2 = a0.M_[1][2] + (a0.M_[1][0] * a1.Left + a0.M_[1][1] * a1.Top);
-    a0.M_[0][2] = a0.M_[0][2] + (a0.M_[0][0] * a1.Left + a0.M_[0][1] * a1.Top);
-    a0.M_[1][2] = t2;
-    float xscale;
-    float width;
-    if (t1 > 32767.0f) {
-        xscale = t1 / 32767.0f;
-        width = 32767.0f;
-    } else {
-        xscale = 1.0f;
-        width = t1;
+void GFxTextLineBuffer::Scale(Float scaleFactor) {
+    Iterator it = Begin();
+    for (; !it.IsFinished(); ++it) {
+        Line &line = *it;
+        Float newLeading = Float(line.GetLeading()) * scaleFactor;
+        Float newW = Float(int(line.GetWidth())) * scaleFactor;
+        Float newH = Float(int(line.GetHeight())) * scaleFactor;
+        line.SetLeading(int(newLeading));
+        line.SetDimensions(int(newW), int(newH));
+        line.SetBaseLineOffset(line.GetBaseLineOffset() * scaleFactor);
+        line.SetOffsetX(line.GetOffsetX() * scaleFactor);
+        line.SetOffsetY(line.GetOffsetY() * scaleFactor);
+
+        GlyphIterator git = line.Begin();
+        for (; !git.IsFinished(); ++git) {
+            GlyphEntry &ge = git.GetGlyph();
+            Float newAdv = Float(ge.GetAdvance()) * scaleFactor;
+            ge.SetAdvance(int(newAdv));
+            ge.SetFontSize(ge.GetFontSize() * scaleFactor);
+        }
     }
-    float t3 = a1.Bottom - a1.Top;
-    float yscale;
-    float height;
-    if (t3 > 32767.0f) {
-        yscale = t3 / 32767.0f;
-        height = 32767.0f;
-    } else {
-        yscale = 1.0f;
-        height = t3;
-    }
-    tmp1.M_[0][0] = xscale;
-    tmp1.M_[0][1] = 0.0f;
-    tmp1.M_[0][2] = 0.0f;
-    tmp1.M_[1][0] = 0.0f;
-    tmp1.M_[1][1] = yscale;
-    tmp1.M_[1][2] = 0.0f;
-    a0.Prepend(tmp1);
-    pdestRect->Left = 0.0f;
-    pdestRect->Top = 0.0f;
-    pdestRect->Right = 0.0f + width;
-    pdestRect->Bottom = 0.0f + height;
+    InvalidateCache();
 }
-#endif
+
+int GFxTextLineBuffer::GetMinLineHeight() const {
+    if (Lines.size() == 0) return 0;
+
+    ConstIterator it = Begin();
+    int minH = 0x7FFFFFFF;
+    for (; !it.IsFinished(); ++it) {
+        int h = (*it).GetHeight();
+        if (h < minH) minH = h;
+    }
+    return minH;
+}
+
+// Vertices are 16 bits, so a large rectangle is drawn smaller with a larger matrix
+void GFx_RecalculateRectToFit16Bit(GMatrix2D &matrix, const GRectF &srcRect, GRectF *pdestRect) {
+    matrix.PrependTranslation(srcRect.Left, srcRect.Top);
+
+    Float xscale = 1.0f, width = srcRect.Width();
+    if (width > 32767.0f) {
+        xscale = width / 32767.0f;
+        width = 32767.0f;
+    }
+    Float yscale = 1.0f, height = srcRect.Height();
+    if (height > 32767.0f) {
+        yscale = height / 32767.0f;
+        height = 32767.0f;
+    }
+    matrix.PrependScaling(xscale, yscale);
+    pdestRect->Left = 0;
+    pdestRect->Top = 0;
+    pdestRect->SetWidth(width);
+    pdestRect->SetHeight(height);
+}

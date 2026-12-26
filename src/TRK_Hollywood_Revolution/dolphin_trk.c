@@ -1,26 +1,51 @@
-// dolphin_trk.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk.h"
 
+typedef struct TRKState {
+    u32 gpr[32];
+    u32 lr, ctr, xer, msr, dar, dsisr;
+    BOOL isStopped;
+    BOOL inputActivated;
+    volatile u8 *inputPendingPtr;
+} TRKState;
 
-// Functions and globals defined in other units, or later in this one
-extern int gTRKCPUState;
-void EnableEXI2Interrupts(void);
-void *InitMetroTRKCommTable(int);
-void TRKSaveExtended1Block(int, int);
+typedef struct TRKCPUState {
+    u32 gpr[32];
+    u32 pc, lr, cr, ctr, xer;
+    f64 fpr[32];
+    u64 fpscr, fpecr;
+    u32 sr[16];
+    u32 tbl, tbu, hid0, hid1, msr, pvr;
+    u32 ibat0u, ibat0l, ibat1u, ibat1l, ibat2u, ibat2l, ibat3u, ibat3l;
+    u32 dbat0u, dbat0l, dbat1u, dbat1l, dbat2u, dbat2l, dbat3u, dbat3l;
+    u32 dmiss, dcmp, hash1, hash2, imiss, icmp, rpa, sdr1, dar, dsisr;
+    u32 sprg[4];
+    u32 dec, iabr, ear;
+    u32 pad284[29];
+    u32 exceptionID;
+    u32 gqr[8], hid2, wpar, dmaU, dmaL;
+    u32 ps[32][2];
+    u32 savedLR;
+} TRKCPUState;
+
+extern TRKState gTRKState;
+extern TRKCPUState gTRKCPUState;
+
+extern u8 gTRKInterruptVectorTable[];
+void TRKSaveExtended1Block(void);
 void TRK_main(void);
-#ifdef NON_MATCHING
-void OSResetSystem(void);
-extern int TRK_ISR_OFFSETS[];
-void TRK_flush_cache(int, int);
-void TRK_memcpy(int, int, int);
-int __TRK_get_MSR(void);
-extern int gTRKInterruptVectorTable[];
-extern int gTRKState[];
-extern int lc_base;
-#endif
+int InitMetroTRKCommTable(int hwId);
+void EnableEXI2Interrupts(void);
+u32 __TRK_get_MSR(void);
+void OSResetSystem(int reset, u32 code, BOOL forceMenu);
+u32 TRKTargetTranslate(u32 addr);
 
-// 0x806C0748, size 0x98
-asm void InitMetroTRK(int a0) {
+static u32 lc_base;
+static u32 TRK_ISR_OFFSETS[15] = {
+    0x100, 0x200, 0x300, 0x400, 0x500, 0x600, 0x700, 0x800,
+    0x900, 0xc00, 0xd00, 0xf00, 0x1300, 0x1400, 0x1700
+};
+
+asm void InitMetroTRK(void) {
     nofralloc
     subi r1, r1, 0x4
     stw r3, 0x0(r1)
@@ -46,8 +71,8 @@ asm void InitMetroTRK(int a0) {
     ori r3, r3, gTRKCPUState@l
     opword 0xB8030000
     li r0, 0x0
-    mtspr 1010, r0
-    mtspr 1013, r0
+    mtspr IABR, r0
+    mtspr DABR, r0
     lis r1, 0x8092
     ori r1, r1, 0x91f8
     mr r3, r5
@@ -63,8 +88,7 @@ L_806C07D8:
     blr
 }
 
-// 0x806C07E0, size 0x94
-asm void InitMetroTRK_BBA(int a0) {
+asm void InitMetroTRK_BBA(void) {
     nofralloc
     subi r1, r1, 0x4
     stw r3, 0x0(r1)
@@ -89,8 +113,8 @@ asm void InitMetroTRK_BBA(int a0) {
     ori r3, r3, gTRKCPUState@l
     opword 0xB8030000
     li r0, 0x0
-    mtspr 1010, r0
-    mtspr 1013, r0
+    mtspr IABR, r0
+    mtspr DABR, r0
     lis r1, 0x8092
     ori r1, r1, 0x91f8
     li r3, 0x2
@@ -106,86 +130,38 @@ L_806C086C:
     blr
 }
 
-// 0x806C0874, size 0x4
 void EnableMetroTRKInterrupts(void) {
     EnableEXI2Interrupts();
 }
 
-#ifdef NON_MATCHING
-// 0x806C0878, size 0x68. Compiles, but does not match the original code.
-void TRKTargetTranslate(int a0) {
-    if ((unsigned int)a0 >= lc_base && (unsigned int)a0 < lc_base + 16384) {
-        if (gTRKCPUState[142] & 3) {
-            return;
-        }
-    }
-    if ((unsigned int)a0 < 0x3000000) {
-        return;
-    }
-    if ((unsigned int)a0 < 0x10000000) {
-        return;
-    }
-    if ((unsigned int)a0 >= 0x1c000000) {
-        return;
-    }
+u32 TRKTargetTranslate(u32 addr) {
+    if (addr >= lc_base && addr < lc_base + 0x4000 && (gTRKCPUState.dbat3u & 3) != 0) return addr;
+    if (addr < 0x3000000) return (addr & 0x3fffffff) | 0x80000000;
+    if ((u32 *)addr >= (u32 *)0x10000000 && (u32 *)addr < (u32 *)0x1c000000) return (addr & 0x3fffffff) | 0x90000000;
+    return addr;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x806C08E0, size 0x134. Compiles, but does not match the original code.
+static inline void TRK_copy_vector(u32 offset) {
+    u32 dst = TRKTargetTranslate(offset);
+    TRK_memcpy((void *)dst, gTRKInterruptVectorTable + offset, 0x100);
+    TRK_flush_cache(dst, 0x100);
+}
+
 void __TRK_copy_vectors(void) {
-    void *v1;
-    if ((unsigned int)lc_base <= 68 && (unsigned int)(lc_base + 16384) > 68 && gTRKCPUState[142] & 3) {
-        v1 = (void *)(68);
-    } else {
-        v1 = (void *)(0x80000044);
+    int i;
+    u32 isrs = *(u32 *)TRKTargetTranslate(0x44);
+    for (i = 0; i <= 14; i++) {
+        if ((isrs & (1 << i)) && i != 4) TRK_copy_vector(TRK_ISR_OFFSETS[i]);
     }
-    int t1 = *(int *)v1;
-    int v2 = 0;
-    int *v3 = TRK_ISR_OFFSETS;
-    do {
-        if (t1 & (1 << v2) && v2 != 4) {
-            int t2 = *v3;
-            int v6;
-            if ((unsigned int)t2 >= lc_base && (unsigned int)t2 < lc_base + 16384 && gTRKCPUState[142] & 3) {
-                v6 = t2;
-            } else {
-                int v5;
-                if ((unsigned int)t2 < 0x3000000) {
-                    v5 = (t2 & 0x3fffffff) | 0x80000000;
-                } else {
-                    int v4;
-                    if ((unsigned int)t2 >= 0x10000000 && (unsigned int)t2 < 0x1c000000) {
-                        v4 = (t2 & 0x3fffffff) | 0x90000000;
-                    } else {
-                        v4 = t2;
-                    }
-                    v5 = v4;
-                }
-                v6 = v5;
-            }
-            TRK_memcpy(v6, (int)(((char *)gTRKInterruptVectorTable + t2)), 256);
-            TRK_flush_cache(v6, 256);
-        }
-        v2 = v2 + 1;
-        v3++;
-    } while (v2 <= 14);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x806C0A14, size 0x48. Compiles, but does not match the original code.
 int TRKInitializeTarget(void) {
-    gTRKState[38] = 1;
-    gTRKState[35] = __TRK_get_MSR();
+    gTRKState.isStopped = 1;
+    gTRKState.msr = __TRK_get_MSR();
     lc_base = 0xe0000000;
-    return 0;
+    return DS_NoError;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x806C0A5C, size 0x10. Compiles, but does not match the original code.
 void __TRKreset(void) {
-    OSResetSystem();
+    OSResetSystem(0, 0, 0);
 }
-#endif

@@ -1,45 +1,25 @@
-#ifdef UNIT_GFxAction
-// 0x8047FDA0, size 0x1C, line 220
-GFxEventId::GFxEventId(unsigned char a0, short a1, unsigned char a2, unsigned long a3) {
-    this->WcharCode = a3;
-    this->KeyCode = a1;
-    this->Id = a0;
-    this->AsciiCode = a2;
-    this->SpecialKeysState.States = 0;
-}
+#ifndef INC_GFXACTIONTYPES_H
+#define INC_GFXACTIONTYPES_H
 
-// 0x8047EA70, size 0xD0, line 305
-// TODO: GASActionBufferData::~GASActionBufferData()
+#include "GRefCount.h"
+#include "GTLTypes.h"
+#include "GFxEvent.h"
+#include "GFxASString.h"
+#include "GFxStringBuiltins.h"
+#include "GFxStream.h"
 
-// 0x80474310, size 0x8, line 313
-unsigned int GASActionBufferData::GetLength() const {
-    return this->Buffer.Size;
-}
+struct GFxActionPriority {
+    enum Priority { AP_Highest = 0, AP_Initialize = 1, AP_InitClip = 2, AP_Construct = 3, AP_Frame = 4, AP_Normal = 4, AP_ClipEventLoad = 5, AP_Load = 6, AP_Count = 7 };
+};
 
-// 0x804754D0, size 0x3C, line 314
-// TODO: unsigned char * GASActionBufferData::GetBufferPtr() const
-
-#endif
-
-#ifdef UNIT_GFxCharacter
-#ifdef NON_MATCHING
-// 0x8049A320, size 0x38, line 247. Compiles, but does not match the original code.
-unsigned long GFxEventId::HashCode() const {
-    unsigned long t1 = this->WcharCode;
-    int v1;
-    if ((unsigned char)(this->Id + 255) <= 7) {
-        v1 = 1;
-    } else {
-        v1 = 0;
-    }
-    unsigned long hash;
-    if (v1) {
-        hash = t1 ^ this->KeyCode;
-    } else {
-        hash = t1;
-    }
-    return hash;
-}
-#endif
+struct GASActionBufferData : public GRefCountBase<GASActionBufferData> {
+    std::garray<UByte> Buffer;
+    virtual ~GASActionBufferData() {}
+    void Read(GFxStream *);
+    const UByte *GetBufferPtr() const { return IsNull() ? 0 : &Buffer[0]; }
+    UInt GetLength() const { return (UInt)Buffer.size(); }
+    GASActionBufferData() {}
+    bool IsNull() const { return Buffer.size() < 1 || Buffer[0] == 0; }
+};
 
 #endif

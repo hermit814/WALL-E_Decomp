@@ -1,592 +1,1008 @@
-// fmod_channel_revolution.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_channel_revolution.h"
+#include "fmod_channelgroupi.h"
+#include "fmod_channeli.h"
+#include "fmod_codeci.h"
+#include "fmod_os.h"
+#include "fmod_output_revolution.h"
+#include "fmod_sample_revolution.h"
+#include "fmod_soundgroupi.h"
+#include "fmod_systemi.h"
+#include "revolution_ax.h"
+#include "revolution_os.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__dt__Q24FMOD19ChannelRealManual3DFv(void *self, int a1);
-struct VObj_9C_11_C6DC { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(int, int); };
-struct VObj_9C_11_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
-struct VObj_9C_14_75F4 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(int *); };
-struct VObj_9C_37_E8EA { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(int); };
-struct VObj_9C_8_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); };
-extern "C" void AXFreeVoice(void *);
-extern "C" void AXGetLpfCoefs(int, void *, void *);
-extern "C" void AXSetVoiceLpf(void *, void *);
-extern "C" void AXSetVoiceLpfCoefs(void *, int, int);
-extern "C" void AXSetVoiceState(void *, int);
-extern "C" int FMOD_OutputGC_DbTable__4FMOD[];
-extern "C" int FMOD_Wii_Controller_Command(int, int);
-extern "C" void MIXReleaseChannel(void *);
-extern "C" void MIXSetAuxA(void *, int);
-extern "C" void MIXSetAuxB(void *, int);
-extern "C" void MIXSetAuxC(void *, int);
-extern "C" void MIXSetPan(void *, int);
-extern "C" void MIXSetSPan(void *, int);
-extern "C" void *__ct__Q24FMOD19ChannelRealManual3DFv(void *);
-extern "C" void __dl__FPv(void *);
-extern "C" int __vt__Q24FMOD17ChannelRevolution[];
-extern "C" int mAUXBEffect__Q24FMOD16OutputRevolution[];
-extern "C" int mControllerSpeakerMuteIfNoSound__Q24FMOD16OutputRevolution;
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int setControllerSpeaker__Q24FMOD8ChannelIFUi(void *, unsigned int);
-extern "C" int setPaused__Q24FMOD11ChannelRealFb(void *, bool);
-extern "C" int validate__Q24FMOD8ChannelIFPQ24FMOD7ChannelPPQ24FMOD8ChannelI(void *, void **);
-#ifdef NON_MATCHING
-extern "C" void droppedVoiceCallback__Q24FMOD17ChannelRevolutionFPv(void *self, void *a1);
-extern "C" void getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(int a0, int *a1);
-typedef struct xE4 { char b[4]; } xE4;
-extern "C" int AXAcquireVoice(int, int, int);
-extern "C" void AXSetVoiceRmtOn(void *, int);
-extern "C" void MIXInitChannel(void *, int, int, int, int, int, int, int);
-extern "C" void MIXRmtSetVolumes(void *, int, int, int, int, int, int, int);
-extern "C" void MIXSetFader(void *, int);
-extern "C" void MIXSetInput(void *, int);
-extern "C" void OSPanic(int, int, const char *, ...);
-extern "C" int init__Q24FMOD11ChannelRealFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(void *, int, FMOD::SystemI *, void *, void *);
-#endif
+#define FMOD_FILE "fmod_channel_revolution.cpp"
 
-// 0x80623D00, size 0x64, FMOD::ChannelRevolution::constructor
-extern "C" void *__ct__Q24FMOD17ChannelRevolutionFv(void *self) {
-    __ct__Q24FMOD19ChannelRealManual3DFv(self);
-    *(int *)((char *)self + 0x9c) = (int)__vt__Q24FMOD17ChannelRevolution;
-    *(int *)((char *)self + 0xa8) = 0;
-    *(unsigned char *)((char *)self + 0xac) = 0;
-    *(unsigned char *)((char *)self + 0xc5) = 0;
-    *(unsigned char *)((char *)self + 0xc6) = 0;
-    *(int *)((char *)self + 0xc8) = 0;
-    *(int *)((char *)self + 0xcc) = 0;
-    *(int *)((char *)self + 0xd0) = 0;
-    *(int *)((char *)self + 0x94) = -1;
-    return self;
+namespace FMOD {
+
+#define FMOD_REVERB_CHANNELFLAGS_INSTANCE0 0x8
+#define FMOD_REVERB_CHANNELFLAGS_INSTANCE1 0x10
+#define FMOD_REVERB_CHANNELFLAGS_INSTANCE2 0x20
+
+/* volume (0 to 255) to attenuation in 0.1 dB */
+int FMOD_OutputGC_DbTable[256] = {
+    -960, -481, -421, -385, -360, -341, -325, -312, -300, -290, -281, -273, -265, -258, -252, -246,
+    -240, -235, -230, -225, -221, -216, -212, -208, -205, -201, -198, -195, -191, -188, -185, -183,
+    -180, -177, -175, -172, -170, -167, -165, -163, -160, -158, -156, -154, -152, -150, -148, -146,
+    -145, -143, -141, -139, -138, -136, -134, -133, -131, -130, -128, -127, -125, -124, -122, -121,
+    -120, -118, -117, -116, -114, -113, -112, -111, -109, -108, -107, -106, -105, -104, -102, -101,
+    -100, -99, -98, -97, -96, -95, -94, -93, -92, -91, -90, -89, -88, -87, -86, -85,
+    -84, -83, -83, -82, -81, -80, -79, -78, -77, -77, -76, -75, -74, -73, -73, -72,
+    -71, -70, -69, -69, -68, -67, -66, -66, -65, -64, -64, -63, -62, -61, -61, -60,
+    -59, -59, -58, -57, -57, -56, -55, -55, -54, -53, -53, -52, -52, -51, -50, -50,
+    -49, -49, -48, -47, -47, -46, -46, -45, -44, -44, -43, -43, -42, -42, -41, -41,
+    -40, -39, -39, -38, -38, -37, -37, -36, -36, -35, -35, -34, -34, -33, -33, -32,
+    -32, -31, -31, -30, -30, -29, -29, -28, -28, -27, -27, -26, -26, -26, -25, -25,
+    -24, -24, -23, -23, -22, -22, -21, -21, -21, -20, -20, -19, -19, -18, -18, -18,
+    -17, -17, -16, -16, -16, -15, -15, -14, -14, -14, -13, -13, -12, -12, -12, -11,
+    -11, -10, -10, -10, -9, -9, -8, -8, -8, -7, -7, -7, -6, -6, -5, -5,
+    -5, -4, -4, -4, -3, -3, -3, -2, -2, -2, -1, -1, -1, 0, 0, 0,
+};
+
+struct GCADPCMINFO {
+    AXPBADPCM adpcm;         // 0x0
+    AXPBADPCMLOOP loop;      // 0x28
+};
+
+/* nibble address of a sample: every 16 nibble frame starts with a 2 nibble header and holds 14 samples */
+#define ADPCM_SAMPLETONIBBLE(_sample) (((_sample) % 14) + (((_sample) / 14) * 16) + 2)
+
+ChannelRevolution::ChannelRevolution() {
+    mVoice = 0;
+    unkac = false;
+    mStart = false;
+    mSetPosition = false;
+    mReverbRoom[0] = 0;
+    mReverbRoom[1] = 0;
+    mReverbRoom[2] = 0;
+    mLowPassFilter = -1;
 }
 
-// 0x80623D70, size 0x40, FMOD::ChannelRealManual3D::destructor
-#pragma dont_inline on
-extern "C" void *__dt__Q24FMOD19ChannelRealManual3DFv(void *self, int a1) {
-    if (self && a1 > 0) {
-        __dl__FPv(self);
-    }
-    return self;
-}
-#pragma dont_inline reset
+FMOD_RESULT ChannelRevolution::init(int index, SystemI *system, Output *output, DSPI *dspmixtarget) {
+    FMOD_RESULT result;
 
-// 0x80623DB0, size 0x40, FMOD::ChannelReal::destructor
-extern "C" void *__dt__Q24FMOD11ChannelRealFv(void *self, int a1) {
-    if (self && a1 > 0) {
-        __dl__FPv(self);
+    result = ChannelReal::init(index, system, output, dspmixtarget);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return self;
+
+    mOutputRevolution = (OutputRevolution *)output;
+    unkac = false;
+    mControllerSpeaker = 0;
+    mLastControllerSpeaker = 0;
+    mLastVolumeDB = 0;
+    mLastPan = 0;
+    mLastFbPan = 0;
+    mLastFrequency = 0;
+    mLastPaused = false;
+
+    mVoice = AXAcquireVoice(15, droppedVoiceCallback, (unsigned long)this);
+    if (!mVoice) {
+        OSPanic(FMOD_FILE, 127, "Couldn't aquire voice\n");
+    }
+
+    MIXInitChannel(mVoice, 0, 0, 0, 0, 0, 64, 127, 0);
+    MIXRmtSetVolumes(mVoice, -960, -960, -960, -960, -960, -960, -960, -960, -960);
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80623DF0, size 0x10C, FMOD::ChannelRevolution::init. Compiles, but does not match the original code.
-extern "C" int init__Q24FMOD17ChannelRevolutionFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(void *self, int a1, FMOD::SystemI *a2, void *a3, void *a4) {
-    int t1 = init__Q24FMOD11ChannelRealFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(self, a1, a2, a3, a4);
-    if (t1) {
-        return t1;
-    }
-    *(void **)((char *)self + 0xa4) = a3;
-    *(unsigned char *)((char *)self + 0xac) = 0;
-    *(int *)((char *)self + 0x98) = 0;
-    *(int *)((char *)self + 0xe0) = 0;
-    *(int *)((char *)self + 0xb4) = 0;
-    *(float *)((char *)self + 0xbc) = 0.0f;
-    *(float *)((char *)self + 0xc0) = 0.0f;
-    *(float *)((char *)self + 0xb8) = 0.0f;
-    *(unsigned char *)((char *)self + 0xc4) = 0;
-    int t2 = AXAcquireVoice(15, (int)droppedVoiceCallback__Q24FMOD17ChannelRevolutionFPv, (int)self);
-    *(int *)((char *)self + 0xa8) = t2;
-    if (!t2) {
-        OSPanic((int)"fmod_channel_revolution.cpp", 127, "Couldn't aquire voice\n");
-    }
-    MIXInitChannel((void *)*(int *)((char *)self + 0xa8), 0, 0, 0, 0, 0, 64, 127);
-    MIXRmtSetVolumes((void *)*(int *)((char *)self + 0xa8), -960, -960, -960, -960, -960, -960, -960);
-    return 0;
-}
-#endif
+FMOD_RESULT ChannelRevolution::alloc() {
+    FMOD_RESULT result;
+    SampleRevolution *sample = (SampleRevolution *)mSound;
+    unsigned int lengthbytes;
+    int start;
+    unsigned int loop, end;
+    unsigned int loopstart, loopend;
+    unsigned int ratio;
+    AXPBADDR addr;
+    AXPBSRC src;
 
-// 0x80623F00, size 0x554, TODO: alloc__Q24FMOD17ChannelRevolutionFv
-#ifdef NON_MATCHING
-// 0x80624460, size 0x128, FMOD::SoundI::getBytesFromSamples. Compiles, but does not match the original code.
-extern "C" void getBytesFromSamples__Q24FMOD6SoundIFUiPUii17FMOD_SOUND_FORMAT(unsigned int a0, unsigned int *a1, int a2, int a3) {
-    int tmp1;
-    tmp1 = 0;
-    getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(a3, &tmp1);
-    int v2;
-    if (tmp1) {
-        *a1 = a0 * tmp1 >> 3;
-    } else if (a3 != 6) {
-        if (a3 != 7) {
-            if (a3 != 8) {
-                if (a3 == 9) {
-                    *a1 = a0;
-                    v2 = 0;
-                    return;
-                }
-                if (a3 == 10) {
-                    *a1 = a0;
-                    v2 = 0;
-                    return;
-                }
-                if (a3) {
-                    v2 = 25;
-                    return;
-                }
-                *a1 = 0;
-            } else {
-                *a1 = (a0 + 27) / 28 * 448 / 28;
-            }
+    mControllerSpeaker = 0;
+    mLastControllerSpeaker = 0;
+    mLastVolumeDB = 0;
+    mLastPan = 0;
+    mLastFbPan = 0;
+    mLastFrequency = 0;
+    mLastPaused = false;
+
+    if (!sample) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    sample->mChannel = this;
+
+    result = SoundI::getBytesFromSamples(sample->mLength, &lengthbytes, sample->mChannels, sample->mFormat);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    lengthbytes = OSRoundUp32B(lengthbytes);
+
+    loopstart = sample->mLoopStart;
+    loopend = loopstart + sample->mLoopLength;
+    if (sample->mFormat == FMOD_SOUND_FORMAT_PCM16) {
+        loopstart <<= 1;
+        loopend <<= 1;
+    }
+
+    start = OSCachedToPhysical(sample->mBuffer);
+
+    if (sample->mFormat == FMOD_SOUND_FORMAT_GCADPCM) {
+        start <<= 1;
+
+        loopend = ADPCM_SAMPLETONIBBLE(loopend - 1);
+        loopstart = ADPCM_SAMPLETONIBBLE(loopstart);
+        end = start + loopend;
+
+        if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+            loop = start + loopstart;
         } else {
-            *a1 = ((a0 + 63) >> 6) * 2304 >> 6;
+            loop = (mOutputRevolution->mSilencePhysical << 1) + 2;
         }
-    } else {
-        *a1 = (a0 + 13) / 14 * 112 / 14;
-    }
-    v2 = 0;
-    *a1 *= a2;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80624590, size 0xB4, FMOD::SoundI::getBitsFromFormat. Compiles, but does not match the original code.
-extern "C" void getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(int a0, int *a1) {
-    switch (a0) {
-    case 1: {
-        *a1 = 8;
-        return;
-    }
-    case 2: {
-        *a1 = 16;
-        return;
-    }
-    case 3: {
-        *a1 = 24;
-        return;
-    }
-    case 4: {
-        *a1 = 32;
-        return;
-    }
-    case 5: {
-        *a1 = 32;
-        return;
-    }
-    case 6: {
-        *a1 = 0;
-        return;
-    }
-    case 7: {
-        *a1 = 0;
-        return;
-    }
-    case 9: {
-        *a1 = 0;
-        return;
-    }
-    case 8: {
-        *a1 = 0;
-        return;
-    }
-    case 10: {
-        *a1 = 0;
-        return;
-    }
-    case 0: {
-        *a1 = 0;
-        return;
-    }
-    default:
-        return;
-    }
-}
-#endif
+        start += 2;
+    } else if (sample->mFormat == FMOD_SOUND_FORMAT_PCM16) {
+        start >>= 1;
+        end = start + (loopend >> 1) - 1;
 
-// 0x80624650, size 0x44, FMOD::ChannelRevolution::close
-extern "C" int close__Q24FMOD17ChannelRevolutionFv(void *self) {
-    MIXReleaseChannel((void *)*(int *)((char *)self + 0xa8));
-    AXFreeVoice((void *)*(int *)((char *)self + 0xa8));
-    *(int *)((char *)self + 0xa8) = 0;
-    return 0;
-}
-
-#ifdef NON_MATCHING
-// 0x806246A0, size 0x440, FMOD::ChannelRevolution::setControllerSpeaker. Compiles, but does not match the original code.
-extern "C" int setControllerSpeaker__Q24FMOD17ChannelRevolutionFUi(void *a0, unsigned int a1) {
-    *(int *)((char *)a0 + 0x98) = a1;
-    if ((int)a1) {
-        MIXSetFader((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[0]);
-        AXSetVoiceRmtOn((void *)*(int *)((char *)a0 + 0xa8), 1);
-        if (*(unsigned char *)&mControllerSpeakerMuteIfNoSound__Q24FMOD16OutputRevolution) {
-            if ((*(int *)((char *)a0 + 0x98) & 1) & ~(*(int *)((char *)a0 + 0xe0))) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0))++;
-                if (!(*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) - 1)) {
-                    FMOD_Wii_Controller_Command(0, 3);
-                }
-            }
-            if (*(int *)((char *)a0 + 0x98) & 2 && !(*(int *)((char *)a0 + 0xe0) & 2)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4))++;
-                if (!(*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) - 1)) {
-                    FMOD_Wii_Controller_Command(1, 3);
-                }
-            }
-            if (*(int *)((char *)a0 + 0x98) & 4 && !(*(int *)((char *)a0 + 0xe0) & 4)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8))++;
-                if (!(*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) - 1)) {
-                    FMOD_Wii_Controller_Command(2, 3);
-                }
-            }
-            if (*(int *)((char *)a0 + 0x98) & 8 && !(*(int *)((char *)a0 + 0xe0) & 8)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac))++;
-                if (!(*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) - 1)) {
-                    FMOD_Wii_Controller_Command(3, 3);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 1 && !(*(int *)((char *)a0 + 0x98) & 1)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) = 0;
-                    FMOD_Wii_Controller_Command(0, 2);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 2 && !(*(int *)((char *)a0 + 0x98) & 2)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) = 0;
-                    FMOD_Wii_Controller_Command(1, 2);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 4 && !(*(int *)((char *)a0 + 0x98) & 4)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) = 0;
-                    FMOD_Wii_Controller_Command(2, 2);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 8 && !(*(int *)((char *)a0 + 0x98) & 8)) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) = 0;
-                    FMOD_Wii_Controller_Command(3, 2);
-                }
-            }
-        }
-        int v1 = FMOD_OutputGC_DbTable__4FMOD[0];
-        int v2 = v1;
-        int v3 = v1;
-        int v4 = v1;
-        if (*(int *)((char *)a0 + 0x98) & 1) {
-            v1 = *(int *)((char *)a0 + 0xb0);
-        }
-        if (*(int *)((char *)a0 + 0x98) & 2) {
-            v2 = *(int *)((char *)a0 + 0xb0);
-        }
-        if (*(int *)((char *)a0 + 0x98) & 4) {
-            v3 = *(int *)((char *)a0 + 0xb0);
-        }
-        if (*(int *)((char *)a0 + 0x98) & 8) {
-            v4 = *(int *)((char *)a0 + 0xb0);
-        }
-        MIXRmtSetVolumes((void *)*(int *)((char *)a0 + 0xa8), 0, v1, v2, v3, v4, FMOD_OutputGC_DbTable__4FMOD[0], FMOD_OutputGC_DbTable__4FMOD[0]);
-    } else {
-        MIXSetFader((void *)*(int *)((char *)a0 + 0xa8), 0);
-        AXSetVoiceRmtOn((void *)*(int *)((char *)a0 + 0xa8), 0);
-        MIXSetInput((void *)*(int *)((char *)a0 + 0xa8), *(int *)((char *)a0 + 0xb0));
-        if (*(unsigned char *)&mControllerSpeakerMuteIfNoSound__Q24FMOD16OutputRevolution) {
-            if (*(int *)((char *)a0 + 0xe0) & 1) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) = 0;
-                    FMOD_Wii_Controller_Command(0, 2);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 2) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) = 0;
-                    FMOD_Wii_Controller_Command(1, 2);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 4) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) = 0;
-                    FMOD_Wii_Controller_Command(2, 2);
-                }
-            }
-            if (*(int *)((char *)a0 + 0xe0) & 8) {
-                (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac))--;
-                if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) <= 0) {
-                    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) = 0;
-                    FMOD_Wii_Controller_Command(3, 2);
-                }
-            }
-        }
-    }
-    *(int *)((char *)a0 + 0xe0) = *(int *)((char *)a0 + 0x98);
-    return 0;
-}
-#endif
-
-// 0x80624AE0, size 0x10, FMOD::ChannelRevolution::start
-extern "C" int start__Q24FMOD17ChannelRevolutionFv(void *self) {
-    *(unsigned char *)((char *)self + 0xc5) = 1;
-    return 0;
-}
-
-// 0x80624AF0, size 0x134, TODO: reallyStart__Q24FMOD17ChannelRevolutionFv
-// 0x80624C30, size 0x19C, FMOD::ChannelRevolution::stop
-extern "C" int stop__Q24FMOD17ChannelRevolutionFbb(void *a0, bool a1, bool a2) {
-    int tmp1;
-    ((VObj_9C_14_75F4 *)a0)->f14(&tmp1);
-    if (*(unsigned char *)&mControllerSpeakerMuteIfNoSound__Q24FMOD16OutputRevolution && !*((unsigned char *)&tmp1)) {
-        if (*(int *)((char *)a0 + 0x98) & 1) {
-            (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0))--;
-            if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) <= 0) {
-                *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a0) = 0;
-                FMOD_Wii_Controller_Command(0, 2);
-            }
-        }
-        if (*(int *)((char *)a0 + 0x98) & 2) {
-            (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4))--;
-            if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) <= 0) {
-                *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a4) = 0;
-                FMOD_Wii_Controller_Command(1, 2);
-            }
-        }
-        if (*(int *)((char *)a0 + 0x98) & 4) {
-            (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8))--;
-            if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) <= 0) {
-                *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3a8) = 0;
-                FMOD_Wii_Controller_Command(2, 2);
-            }
-        }
-        if (*(int *)((char *)a0 + 0x98) & 8) {
-            (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac))--;
-            if (*(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) <= 0) {
-                *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0x3ac) = 0;
-                FMOD_Wii_Controller_Command(3, 2);
-            }
-        }
-    }
-    if (!*((unsigned char *)&tmp1)) {
-        ((VObj_9C_37_E8EA *)a0)->f37(-1);
-        *(int *)((char *)a0 + 0x98) = 0;
-        *(int *)((char *)a0 + 0xe0) = 0;
-    }
-    *(unsigned char *)((char *)a0 + 0xc5) = 0;
-    AXSetVoiceState((void *)*(int *)((char *)a0 + 0xa8), 0);
-    return 0;
-}
-
-#ifdef NON_MATCHING
-// 0x80624DD0, size 0x170, FMOD::ChannelRevolution::setVolume. Compiles, but does not match the original code.
-extern "C" int setVolume__Q24FMOD17ChannelRevolutionFf(void *a0, float a1) {
-    if (!*(int *)((char *)a0 + 0xa8)) {
-        return 37;
-    }
-    if (*(void **)((char *)a0 + 0x50)) {
-        a1 = a1 * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x114) * *(float *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x48) * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x11c) * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x148) * *(float *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x3c) * *(float *)((char *)&((xE4 *)*(void **)((char *)a0 + 0x50))[*(int *)((char *)a0 + 0x48)] + 0xd0);
-    }
-    if (*(void **)((char *)a0 + 0x58) && *(void **)((char *)*(void **)((char *)a0 + 0x58) + 0x110)) {
-        a1 *= *(float *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x58) + 0x110) + 0x34);
-    }
-    if (a1 > 1.0f) {
-        a1 = 1.0f;
-    }
-    int t1 = FMOD_OutputGC_DbTable__4FMOD[(int)(255.0f * a1)];
-    *(int *)((char *)a0 + 0xb0) = t1;
-    if (t1 != *(int *)((char *)a0 + 0xb4)) {
-        if (*(int *)((char *)a0 + 0x98)) {
-            int v2 = FMOD_OutputGC_DbTable__4FMOD[0];
-            int v3 = v2;
-            int v4 = v2;
-            int v5 = v2;
-            if (*(int *)((char *)a0 + 0x98) & 1) {
-                v2 = t1;
-            }
-            if (*(int *)((char *)a0 + 0x98) & 2) {
-                v3 = t1;
-            }
-            if (*(int *)((char *)a0 + 0x98) & 4) {
-                v4 = t1;
-            }
-            if (*(int *)((char *)a0 + 0x98) & 8) {
-                v5 = t1;
-            }
-            MIXRmtSetVolumes((void *)*(int *)((char *)a0 + 0xa8), 0, v2, v3, v4, v5, FMOD_OutputGC_DbTable__4FMOD[0], FMOD_OutputGC_DbTable__4FMOD[0]);
-        }
-        MIXSetInput((void *)*(int *)((char *)a0 + 0xa8), *(int *)((char *)a0 + 0xb0));
-    }
-    *(int *)((char *)a0 + 0xb4) = *(int *)((char *)a0 + 0xb0);
-    return 0;
-}
-#endif
-
-// 0x80624F40, size 0xDC, TODO: setFrequency__Q24FMOD17ChannelRevolutionFf
-// 0x80625020, size 0xF4, FMOD::ChannelRevolution::setPan
-extern "C" int setPan__Q24FMOD17ChannelRevolutionFff(void *self, float a1, float a2) {
-    if (*(int *)((char *)self + 0xa8)) {
-        if (a1 != *(float *)((char *)self + 0xbc)) {
-            MIXSetPan((void *)*(int *)((char *)self + 0xa8), (int)(0.5f + (float)(63.5 * (1.0f + a1))));
-        }
-        float t1 = *(float *)((char *)self + 0xc0);
-        *(float *)((char *)self + 0xbc) = a1;
-        if (a2 != t1 && *(int *)((char *)(*(int *)self + 0x10000) - 0x79b0) == 7) {
-            MIXSetSPan((void *)*(int *)((char *)self + 0xa8), (int)(0.5f + (float)(63.5 * (1.0f + a2))));
-        }
-        *(float *)((char *)self + 0xc0) = a2;
-    }
-    return 0;
-}
-
-// 0x80625120, size 0x94, FMOD::ChannelRevolution::setPaused
-extern "C" int setPaused__Q24FMOD17ChannelRevolutionFb(void *self, bool a1) {
-    if (*(int *)((char *)self + 0xa8)) {
-        setPaused__Q24FMOD11ChannelRealFb(self, a1);
-        if (a1 != (unsigned int)*(unsigned char *)((char *)self + 0xc4)) {
-            if (a1) {
-                ((VObj_9C_11_C6DC *)self)->f11(1, 1);
-            } else {
-                ((VObj_9C_8_663C *)self)->f8();
-            }
-        }
-        *(unsigned char *)((char *)self + 0xc4) = a1;
-    }
-    return 0;
-}
-
-// 0x806251C0, size 0x1B0, TODO: setPosition__Q24FMOD17ChannelRevolutionFUiUi
-// 0x80625370, size 0x68, TODO: reallySetPosition__Q24FMOD17ChannelRevolutionFv
-// 0x806253E0, size 0x1E8, TODO: getPosition__Q24FMOD17ChannelRevolutionFPUiUi
-// 0x806255D0, size 0x15C, TODO: isPlaying__Q24FMOD17ChannelRevolutionFPbb
-// 0x80625730, size 0x134, FMOD::ChannelRevolution::setReverbProperties
-extern "C" int setReverbProperties__Q24FMOD17ChannelRevolutionFPC29FMOD_REVERB_CHANNELPROPERTIES(void *a0, void *a1) {
-    int t1 = *(const int *)((char *)a1 + 0x8);
-    t1 += 10000;
-    t1 /= 39;
-    if (t1 < 0) {
-        t1 = 0;
-    }
-    if (t1 > 255) {
-        t1 = 255;
-    }
-    int *t2 = (int *)((char *)a1 + 0x44);
-    if (*t2 & 8) {
-        MIXSetAuxA((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
-        *(int *)((char *)a0 + 0xc8) = *(int *)((char *)a1 + 0x8);
-    }
-    if (*t2 & 16) {
-        MIXSetAuxB((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
-        *(int *)((char *)a0 + 0xcc) = *(int *)((char *)a1 + 0x8);
-    }
-    if (*t2 & 32) {
-        if (mAUXBEffect__Q24FMOD16OutputRevolution[0] == 5) {
-            return 37;
-        }
-        MIXSetAuxC((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
-        *(int *)((char *)a0 + 0xd0) = *(int *)((char *)a1 + 0x8);
-    }
-    if (!(*t2 & 8 || *t2 & 16 || *t2 & 32)) {
-        MIXSetAuxA((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
-        *(int *)((char *)a0 + 0xc8) = *(int *)((char *)a1 + 0x8);
-    }
-    return 0;
-}
-
-// 0x80625870, size 0xB8, FMOD::ChannelRevolution::getReverbProperties
-extern "C" int getReverbProperties__Q24FMOD17ChannelRevolutionFP29FMOD_REVERB_CHANNELPROPERTIES(void *self, void *a1) {
-    if (!a1) {
-        return 37;
-    }
-    memset(a1, 0, 72);
-    if (*(int *)((char *)a1 + 0x44) & 8) {
-        *(int *)((char *)a1 + 0x8) = *(int *)((char *)self + 0xc8);
-    }
-    if (*(int *)((char *)a1 + 0x44) & 16) {
-        *(int *)((char *)a1 + 0x8) = *(int *)((char *)self + 0xcc);
-    }
-    if (*(int *)((char *)a1 + 0x44) & 32) {
-        *(int *)((char *)a1 + 0x8) = *(int *)((char *)self + 0xd0);
-    }
-    if (!(*(int *)((char *)a1 + 0x44) & 8) && !(*(int *)((char *)a1 + 0x44) & 16) && !(*(int *)((char *)a1 + 0x44) & 32)) {
-        *(int *)((char *)a1 + 0x8) = *(int *)((char *)self + 0xc8);
-    }
-    return 0;
-}
-
-// 0x80625930, size 0xD4, FMOD::ChannelRevolution::setLowPassFilter
-extern "C" int setLowPassFilter__Q24FMOD17ChannelRevolutionFi(void *a0, int a1) {
-    int tmp2;
-    int tmp1;
-    int v3 = a1;
-    int *t1 = (int *)((char *)a0 + 0x94);
-    if (*t1 == a1) {
-        return 0;
-    }
-    if (a1 <= 0) {
-        *(unsigned short *)((char *)&tmp1 + 0x2) = *(unsigned short *)&tmp1 = 0;
-        AXSetVoiceLpf((void *)*(int *)((char *)a0 + 0xa8), &tmp1);
-        *t1 = -1;
-    } else {
-        *(unsigned short *)&tmp1 = 1;
-        *(unsigned short *)((char *)&tmp1 + 0x2) = 0;
-        if (a1 > 16000) {
-            v3 = 16000;
-        }
-        char *t2 = (char *)&tmp2;
-        AXGetLpfCoefs((unsigned short)v3, &tmp2, (void *)(t2 + 0x2));
-        if (*t1 < 0) {
-            AXSetVoiceLpf((void *)*(int *)((char *)a0 + 0xa8), &tmp1);
+        if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+            loop = start + (loopstart >> 1);
         } else {
-            AXSetVoiceLpfCoefs((void *)*(int *)((char *)a0 + 0xa8), *(unsigned short *)&tmp2, *(unsigned short *)((char *)&tmp2 + 0x2));
+            loop = mOutputRevolution->mSilencePhysical >> 1;
         }
-        *t1 = v3;
-    }
-    return 0;
-}
+    } else if (sample->mFormat == FMOD_SOUND_FORMAT_PCM8) {
+        end = start + loopend - 1;
 
-// 0x80625A10, size 0x204, TODO: setMode__Q24FMOD17ChannelRevolutionFUi
-// 0x80625C20, size 0x4, FMOD::ChannelRevolution::droppedVoiceCallback
-extern "C" void droppedVoiceCallback__Q24FMOD17ChannelRevolutionFPv(void *self, void *a1) {
-}
-
-// 0x80625C30, size 0x5C
-extern "C" int FMOD_Channel_SetControllerSpeaker(int a0, int a1) {
-    void *tmp1;
-    int t1 = validate__Q24FMOD8ChannelIFPQ24FMOD7ChannelPPQ24FMOD8ChannelI((void *)a0, &tmp1);
-    if (t1) {
-        return t1;
-    }
-    void *t2 = tmp1;
-    if (!*(int *)((char *)t2 + 0x30)) {
-        return 36;
-    }
-    int t3 = setControllerSpeaker__Q24FMOD8ChannelIFUi(t2, a1);
-    return t3;
-}
-
-// 0x80625C90, size 0x10, FMOD::ChannelReal::stop
-extern "C" void stop__Q24FMOD11ChannelRealFbbb(void *self, bool a1, bool a2, bool a3) {
-    ((VObj_9C_11_663C *)self)->f11();
-}
-
-// 0x80625CA0, size 0x8, FMOD::ChannelReal::moveChannelGroup
-extern "C" int moveChannelGroup__Q24FMOD11ChannelRealFPQ24FMOD13ChannelGroupIPQ24FMOD13ChannelGroupI(void *self, void *a1, void *a2) {
-    return 0;
-}
-
-// 0x80625CB0, size 0x8, FMOD::ChannelReal::isStream
-extern "C" int isStream__Q24FMOD11ChannelRealFv(void *self) {
-    return 0;
-}
-
-// 0x80625CC0, size 0x58, FMOD::ChannelRevolution::destructor
-extern "C" void *__dt__Q24FMOD17ChannelRevolutionFv(void *self, int a1) {
-    if (self) {
-        __dt__Q24FMOD19ChannelRealManual3DFv(self, 0);
-        if (a1 > 0) {
-            __dl__FPv(self);
+        if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+            loop = start + loopstart;
+        } else {
+            loop = mOutputRevolution->mSilencePhysical;
         }
     }
-    return self;
+
+    if (sample->mFormat == FMOD_SOUND_FORMAT_GCADPCM) {
+        addr.format = AX_PB_FORMAT_ADPCM;
+    } else if (sample->mFormat & FMOD_SOUND_FORMAT_PCM16) {
+        addr.format = AX_PB_FORMAT_PCM16;
+
+        bool enabled = OSDisableInterrupts();
+        AXVPB *voice = mVoice;
+        if (voice) {
+            voice->pb.adpcm.gain = 0x0800;
+            voice->sync |= AX_SYNC_USER_ADPCM;
+        }
+        OSRestoreInterrupts(enabled);
+    } else if (sample->mFormat == FMOD_SOUND_FORMAT_PCM8) {
+        addr.format = AX_PB_FORMAT_PCM8;
+
+        bool enabled = OSDisableInterrupts();
+        AXVPB *voice = mVoice;
+        if (voice) {
+            voice->pb.adpcm.gain = 0x0100;
+            voice->sync |= AX_SYNC_USER_ADPCM;
+        }
+        OSRestoreInterrupts(enabled);
+    }
+
+    addr.currentAddressHi = start >> 16;
+    addr.currentAddressLo = start;
+
+    if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+        addr.loopFlag = AXPBADDR_LOOP_ON;
+    } else {
+        addr.loopFlag = AXPBADDR_LOOP_OFF;
+    }
+
+    addr.loopAddressHi = loop >> 16;
+    addr.loopAddressLo = loop;
+    addr.endAddressHi = end >> 16;
+    addr.endAddressLo = end;
+
+    {
+        bool enabled = OSDisableInterrupts();
+        if (mVoice) {
+            AXSetVoiceAddr(mVoice, &addr);
+        }
+        OSRestoreInterrupts(enabled);
+    }
+
+    ratio = (unsigned int)(65536.0f * (sample->mDefaultFrequency / 32000.0f));
+    src.ratioHi = ratio >> 16;
+    src.ratioLo = ratio;
+    src.currentAddressFrac = 0;
+    src.last_samples[0] = 0;
+    src.last_samples[1] = 0;
+    src.last_samples[2] = 0;
+    src.last_samples[3] = 0;
+
+    {
+        bool enabled = OSDisableInterrupts();
+        if (mVoice) {
+            AXSetVoiceSrcType(mVoice, AX_SRC_TYPE_LINEAR);
+            AXSetVoiceSrc(mVoice, &src);
+        }
+        OSRestoreInterrupts(enabled);
+    }
+
+    if (sample->mFormat == FMOD_SOUND_FORMAT_GCADPCM) {
+        GCADPCMINFO **infotable;
+        GCADPCMINFO *info;
+        AXPBADPCM adpcm;
+        AXPBADPCMLOOP adpcmloop;
+
+        if (sample->mSubSoundParent) {
+            infotable = (GCADPCMINFO **)sample->mSubSoundParent->mCodec->plugindata;
+        } else {
+            infotable = (GCADPCMINFO **)sample->mCodec->plugindata;
+        }
+
+        if (sample->mSubSoundParent && sample->mMode & FMOD_CREATESTREAM) {
+            FMOD_CODEC_WAVEFORMAT waveformat;
+
+            sample->mSubSoundParent->mCodec->mDescription.getwaveformat(sample->mSubSoundParent->mCodec, sample->mSubSoundParent->mSubSoundIndex, &waveformat);
+
+            info = infotable[sample->mSubSoundParent->mSubSoundIndex] + (mSubChannelIndex % waveformat.channels);
+        } else {
+            info = infotable[sample->mSubSoundIndex] + mSubChannelIndex;
+        }
+
+        memcpy(&adpcm, &info->adpcm, sizeof(AXPBADPCM));
+        memcpy(&adpcmloop, &info->loop, sizeof(AXPBADPCMLOOP));
+
+        {
+            bool enabled = OSDisableInterrupts();
+            if (mVoice) {
+                AXSetVoiceAdpcm(mVoice, &adpcm);
+            }
+            OSRestoreInterrupts(enabled);
+        }
+
+        if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+            bool enabled = OSDisableInterrupts();
+            if (mVoice) {
+                AXSetVoiceAdpcmLoop(mVoice, &adpcmloop);
+            }
+            OSRestoreInterrupts(enabled);
+        }
+    }
+
+    {
+        bool enabled = OSDisableInterrupts();
+        if (mVoice) {
+            if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+                AXSetVoiceType(mVoice, AX_PB_TYPE_STREAM);
+            } else {
+                AXSetVoiceType(mVoice, AX_PB_TYPE_NORMAL);
+            }
+
+            mStartAddress = *(unsigned int *)&mVoice->pb.addr.currentAddressHi;
+        }
+        OSRestoreInterrupts(enabled);
+    }
+
+    MIXResetControls(mVoice);
+
+    setLowPassFilter(-1);
+
+    AXSetVoiceRmtOn(mVoice, 0);
+    MIXSetInput(mVoice, FMOD_OutputGC_DbTable[0]);
+    MIXSetAuxA(mVoice, 0);
+    MIXSetAuxB(mVoice, 0);
+    MIXSetAuxC(mVoice, 0);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::close() {
+    MIXReleaseChannel(mVoice);
+    AXFreeVoice(mVoice);
+    mVoice = 0;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setControllerSpeaker(unsigned int controllerspeaker) {
+    mControllerSpeaker = controllerspeaker;
+
+    if (mControllerSpeaker) {
+        int volume0, volume1, volume2, volume3;
+
+        MIXSetFader(mVoice, FMOD_OutputGC_DbTable[0]);
+        AXSetVoiceRmtOn(mVoice, 1);
+
+        if (OutputRevolution::mControllerSpeakerMuteIfNoSound) {
+            if (mControllerSpeaker & 0x1 && !(mLastControllerSpeaker & 0x1)) {
+                mOutputRevolution->mNumControllerSpeakers[0]++;
+                if (mOutputRevolution->mNumControllerSpeakers[0] - 1 == 0) {
+                    FMOD_Wii_Controller_Command(0, WPAD_SPEAKER_UNMUTE);
+                }
+            }
+            if (mControllerSpeaker & 0x2 && !(mLastControllerSpeaker & 0x2)) {
+                mOutputRevolution->mNumControllerSpeakers[1]++;
+                if (mOutputRevolution->mNumControllerSpeakers[1] - 1 == 0) {
+                    FMOD_Wii_Controller_Command(1, WPAD_SPEAKER_UNMUTE);
+                }
+            }
+            if (mControllerSpeaker & 0x4 && !(mLastControllerSpeaker & 0x4)) {
+                mOutputRevolution->mNumControllerSpeakers[2]++;
+                if (mOutputRevolution->mNumControllerSpeakers[2] - 1 == 0) {
+                    FMOD_Wii_Controller_Command(2, WPAD_SPEAKER_UNMUTE);
+                }
+            }
+            if (mControllerSpeaker & 0x8 && !(mLastControllerSpeaker & 0x8)) {
+                mOutputRevolution->mNumControllerSpeakers[3]++;
+                if (mOutputRevolution->mNumControllerSpeakers[3] - 1 == 0) {
+                    FMOD_Wii_Controller_Command(3, WPAD_SPEAKER_UNMUTE);
+                }
+            }
+
+            if (mLastControllerSpeaker & 0x1 && !(mControllerSpeaker & 0x1)) {
+                mOutputRevolution->mNumControllerSpeakers[0]--;
+                if (mOutputRevolution->mNumControllerSpeakers[0] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[0] = 0;
+                    FMOD_Wii_Controller_Command(0, WPAD_SPEAKER_MUTE);
+                }
+            }
+            if (mLastControllerSpeaker & 0x2 && !(mControllerSpeaker & 0x2)) {
+                mOutputRevolution->mNumControllerSpeakers[1]--;
+                if (mOutputRevolution->mNumControllerSpeakers[1] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[1] = 0;
+                    FMOD_Wii_Controller_Command(1, WPAD_SPEAKER_MUTE);
+                }
+            }
+            if (mLastControllerSpeaker & 0x4 && !(mControllerSpeaker & 0x4)) {
+                mOutputRevolution->mNumControllerSpeakers[2]--;
+                if (mOutputRevolution->mNumControllerSpeakers[2] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[2] = 0;
+                    FMOD_Wii_Controller_Command(2, WPAD_SPEAKER_MUTE);
+                }
+            }
+            if (mLastControllerSpeaker & 0x8 && !(mControllerSpeaker & 0x8)) {
+                mOutputRevolution->mNumControllerSpeakers[3]--;
+                if (mOutputRevolution->mNumControllerSpeakers[3] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[3] = 0;
+                    FMOD_Wii_Controller_Command(3, WPAD_SPEAKER_MUTE);
+                }
+            }
+        }
+
+        volume0 = FMOD_OutputGC_DbTable[0];
+        volume1 = FMOD_OutputGC_DbTable[0];
+        volume2 = FMOD_OutputGC_DbTable[0];
+        volume3 = FMOD_OutputGC_DbTable[0];
+
+        if (mControllerSpeaker & 0x1) {
+            volume0 = mVolumeDB;
+        }
+        if (mControllerSpeaker & 0x2) {
+            volume1 = mVolumeDB;
+        }
+        if (mControllerSpeaker & 0x4) {
+            volume2 = mVolumeDB;
+        }
+        if (mControllerSpeaker & 0x8) {
+            volume3 = mVolumeDB;
+        }
+
+        MIXRmtSetVolumes(mVoice, 0, volume0, volume1, volume2, volume3, FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0]);
+    } else {
+        MIXSetFader(mVoice, 0);
+        AXSetVoiceRmtOn(mVoice, 0);
+        MIXSetInput(mVoice, mVolumeDB);
+
+        if (OutputRevolution::mControllerSpeakerMuteIfNoSound) {
+            if (mLastControllerSpeaker & 0x1) {
+                mOutputRevolution->mNumControllerSpeakers[0]--;
+                if (mOutputRevolution->mNumControllerSpeakers[0] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[0] = 0;
+                    FMOD_Wii_Controller_Command(0, WPAD_SPEAKER_MUTE);
+                }
+            }
+            if (mLastControllerSpeaker & 0x2) {
+                mOutputRevolution->mNumControllerSpeakers[1]--;
+                if (mOutputRevolution->mNumControllerSpeakers[1] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[1] = 0;
+                    FMOD_Wii_Controller_Command(1, WPAD_SPEAKER_MUTE);
+                }
+            }
+            if (mLastControllerSpeaker & 0x4) {
+                mOutputRevolution->mNumControllerSpeakers[2]--;
+                if (mOutputRevolution->mNumControllerSpeakers[2] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[2] = 0;
+                    FMOD_Wii_Controller_Command(2, WPAD_SPEAKER_MUTE);
+                }
+            }
+            if (mLastControllerSpeaker & 0x8) {
+                mOutputRevolution->mNumControllerSpeakers[3]--;
+                if (mOutputRevolution->mNumControllerSpeakers[3] <= 0) {
+                    mOutputRevolution->mNumControllerSpeakers[3] = 0;
+                    FMOD_Wii_Controller_Command(3, WPAD_SPEAKER_MUTE);
+                }
+            }
+        }
+    }
+
+    mLastControllerSpeaker = mControllerSpeaker;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::start() {
+    mStart = true;
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::reallyStart() {
+    if (!(mFlags & CHANNELREAL_FLAG_STOPPED) && !(mFlags & CHANNELREAL_FLAG_PAUSED)) {
+        unsigned int currentaddress;
+
+        bool enabled = OSDisableInterrupts();
+        if (mVoice) {
+            currentaddress = *(unsigned int *)&mVoice->pb.addr.currentAddressHi;
+
+            if (mVoice->pb.addr.format == AX_PB_FORMAT_ADPCM) {
+                currentaddress >>= 1;
+            } else if (mVoice->pb.addr.format == AX_PB_FORMAT_PCM16) {
+                currentaddress <<= 1;
+            }
+        }
+        OSRestoreInterrupts(enabled);
+
+        if (currentaddress < mOutputRevolution->mSilencePhysical || currentaddress > mOutputRevolution->mSilencePhysical + 256) {
+            if (mControllerSpeaker) {
+                int volume0, volume1, volume2, volume3;
+
+                volume0 = FMOD_OutputGC_DbTable[0];
+                volume1 = FMOD_OutputGC_DbTable[0];
+                volume2 = FMOD_OutputGC_DbTable[0];
+                volume3 = FMOD_OutputGC_DbTable[0];
+
+                if (mControllerSpeaker & 0x1) {
+                    volume0 = mVolumeDB;
+                }
+                if (mControllerSpeaker & 0x2) {
+                    volume1 = mVolumeDB;
+                }
+                if (mControllerSpeaker & 0x4) {
+                    volume2 = mVolumeDB;
+                }
+                if (mControllerSpeaker & 0x8) {
+                    volume3 = mVolumeDB;
+                }
+
+                MIXRmtSetVolumes(mVoice, 0, volume0, volume1, volume2, volume3, FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0]);
+            }
+
+            MIXSetInput(mVoice, mVolumeDB);
+            AXSetVoiceState(mVoice, AX_PB_STATE_RUN);
+        }
+    }
+
+    mStart = false;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::stop(bool keepsubchannel, bool useramp) {
+    bool paused;
+
+    getPaused(&paused);
+
+    if (OutputRevolution::mControllerSpeakerMuteIfNoSound && !paused) {
+        if (mControllerSpeaker & 0x1) {
+            mOutputRevolution->mNumControllerSpeakers[0]--;
+            if (mOutputRevolution->mNumControllerSpeakers[0] <= 0) {
+                mOutputRevolution->mNumControllerSpeakers[0] = 0;
+                FMOD_Wii_Controller_Command(0, WPAD_SPEAKER_MUTE);
+            }
+        }
+        if (mControllerSpeaker & 0x2) {
+            mOutputRevolution->mNumControllerSpeakers[1]--;
+            if (mOutputRevolution->mNumControllerSpeakers[1] <= 0) {
+                mOutputRevolution->mNumControllerSpeakers[1] = 0;
+                FMOD_Wii_Controller_Command(1, WPAD_SPEAKER_MUTE);
+            }
+        }
+        if (mControllerSpeaker & 0x4) {
+            mOutputRevolution->mNumControllerSpeakers[2]--;
+            if (mOutputRevolution->mNumControllerSpeakers[2] <= 0) {
+                mOutputRevolution->mNumControllerSpeakers[2] = 0;
+                FMOD_Wii_Controller_Command(2, WPAD_SPEAKER_MUTE);
+            }
+        }
+        if (mControllerSpeaker & 0x8) {
+            mOutputRevolution->mNumControllerSpeakers[3]--;
+            if (mOutputRevolution->mNumControllerSpeakers[3] <= 0) {
+                mOutputRevolution->mNumControllerSpeakers[3] = 0;
+                FMOD_Wii_Controller_Command(3, WPAD_SPEAKER_MUTE);
+            }
+        }
+    }
+
+    if (!paused) {
+        setLowPassFilter(-1);
+        mControllerSpeaker = 0;
+        mLastControllerSpeaker = 0;
+    }
+
+    mStart = false;
+
+    AXSetVoiceState(mVoice, AX_PB_STATE_STOP);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setVolume(float volume) {
+    if (!mVoice) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (mParent) {
+        volume *= mParent->mOcclusionVolume3D;
+        volume *= mParent->mChannelGroup->mRealDirectOcclusion;
+        volume *= mParent->mVolume3D;
+        volume *= mParent->mConeVolume3D;
+        volume *= mParent->mChannelGroup->mRealVolume;
+        volume *= mParent->mInputMix[mSubChannelIndex];
+    }
+
+    if (mSound && mSound->mSoundGroup) {
+        volume *= mSound->mSoundGroup->mVolume;
+    }
+
+    if (volume > 1.0f) {
+        volume = 1.0f;
+    }
+
+    mVolumeDB = FMOD_OutputGC_DbTable[(int)(255.0f * volume)];
+
+    if (mVolumeDB != mLastVolumeDB) {
+        if (mControllerSpeaker) {
+            int volume0, volume1, volume2, volume3;
+
+            volume0 = FMOD_OutputGC_DbTable[0];
+            volume1 = FMOD_OutputGC_DbTable[0];
+            volume2 = FMOD_OutputGC_DbTable[0];
+            volume3 = FMOD_OutputGC_DbTable[0];
+
+            if (mControllerSpeaker & 0x1) {
+                volume0 = mVolumeDB;
+            }
+            if (mControllerSpeaker & 0x2) {
+                volume1 = mVolumeDB;
+            }
+            if (mControllerSpeaker & 0x4) {
+                volume2 = mVolumeDB;
+            }
+            if (mControllerSpeaker & 0x8) {
+                volume3 = mVolumeDB;
+            }
+
+            MIXRmtSetVolumes(mVoice, 0, volume0, volume1, volume2, volume3, FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0], FMOD_OutputGC_DbTable[0]);
+        }
+
+        MIXSetInput(mVoice, mVolumeDB);
+    }
+
+    mLastVolumeDB = mVolumeDB;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setFrequency(float frequency) {
+    if (mVoice) {
+        if (mParent) {
+            frequency *= mParent->mPitch3D;
+            frequency *= mParent->mChannelGroup->mRealPitch;
+        }
+
+        if (frequency != mLastFrequency) {
+            float ratio = frequency / 32000.0f;
+
+            if (ratio >= 4.0f) {
+                ratio = 4.0f;
+            }
+
+            bool enabled = OSDisableInterrupts();
+            if (mVoice) {
+                AXSetVoiceSrcRatio(mVoice, ratio);
+            }
+            OSRestoreInterrupts(enabled);
+        }
+
+        mLastFrequency = frequency;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setPan(float pan, float fbpan) {
+    if (mVoice) {
+        if (pan != mLastPan) {
+            float axpan = 63.5 * (1.0f + pan);
+
+            MIXSetPan(mVoice, (int)(0.5f + axpan));
+        }
+        mLastPan = pan;
+
+        if (fbpan != mLastFbPan && mSystem->mSpeakerMode == FMOD_SPEAKERMODE_PROLOGIC) {
+            float axpan = 63.5 * (1.0f + fbpan);
+
+            MIXSetSPan(mVoice, (int)(0.5f + axpan));
+        }
+        mLastFbPan = fbpan;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setPaused(bool paused) {
+    if (mVoice) {
+        ChannelReal::setPaused(paused);
+
+        if (paused != mLastPaused) {
+            if (paused) {
+                stop(true, true);
+            } else {
+                start();
+            }
+        }
+
+        mLastPaused = paused;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setPosition(unsigned int position, FMOD_TIMEUNIT postype) {
+    unsigned int pcm = position;
+    unsigned int address;
+
+    if (mVoice->pb.addr.format == AX_PB_FORMAT_ADPCM) {
+        unsigned int samples = (position / 16) * 14;
+
+        if (position % 16) {
+            position = samples + (position % 16) - 2;
+        } else {
+            position = samples;
+        }
+    }
+
+    if (postype != FMOD_TIMEUNIT_PCM && postype != FMOD_TIMEUNIT_MS && postype != FMOD_TIMEUNIT_PCMBYTES) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    if (postype == FMOD_TIMEUNIT_PCM) {
+        pcm = position;
+    } else if (postype == FMOD_TIMEUNIT_PCMBYTES) {
+        SoundI::getSamplesFromBytes(position, &pcm, mSound->mChannels, mSound->mFormat);
+    } else if (postype == FMOD_TIMEUNIT_MS) {
+        pcm = (unsigned int)(mSound->mDefaultFrequency * ((float)position / 1000.0f));
+    }
+
+    address = mStartAddress + pcm;
+    if (address > *(unsigned int *)&mVoice->pb.addr.endAddressHi) {
+        address = *(unsigned int *)&mVoice->pb.addr.endAddressHi;
+    }
+
+    mSetPosition = true;
+    mNewAddress = address;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::reallySetPosition() {
+    bool enabled = OSDisableInterrupts();
+    if (mVoice) {
+        AXSetVoiceCurrentAddr(mVoice, mNewAddress);
+    }
+    OSRestoreInterrupts(enabled);
+
+    mSetPosition = false;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::getPosition(unsigned int *position, FMOD_TIMEUNIT postype) {
+    AXVPB *voice;
+    unsigned int currentaddress;
+    unsigned int pcm = 0;
+    bool isplaying;
+
+    if (!position) {
+        return FMOD_OK;
+    }
+
+    *position = 0;
+
+    if (!mVoice || !mSound) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (postype != FMOD_TIMEUNIT_MS && postype != FMOD_TIMEUNIT_PCM && postype != FMOD_TIMEUNIT_PCMBYTES) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    isPlaying(&isplaying);
+    if (!isplaying || mFlags & CHANNELREAL_FLAG_FINISHED) {
+        mSound->getLength(position, FMOD_TIMEUNIT_PCM);
+        return FMOD_OK;
+    }
+
+    voice = mVoice;
+
+    {
+        bool enabled = OSDisableInterrupts();
+        if (mVoice) {
+            currentaddress = *(unsigned int *)&voice->pb.addr.currentAddressHi;
+            pcm = currentaddress - mStartAddress;
+        }
+        OSRestoreInterrupts(enabled);
+    }
+
+    if (voice->pb.addr.format == AX_PB_FORMAT_ADPCM) {
+        unsigned int samples = (pcm / 16) * 14;
+
+        currentaddress >>= 1;
+        if (pcm % 16) {
+            pcm = samples + (pcm % 16) - 2;
+        } else {
+            pcm = samples;
+        }
+    } else if (voice->pb.addr.format == AX_PB_FORMAT_PCM16) {
+        currentaddress <<= 1;
+    }
+
+    if (currentaddress >= mOutputRevolution->mSilencePhysical && currentaddress <= mOutputRevolution->mSilencePhysical + 256) {
+        pcm = 0;
+    }
+
+    if (postype == FMOD_TIMEUNIT_PCM) {
+        *position = pcm;
+    } else if (postype == FMOD_TIMEUNIT_PCMBYTES) {
+        SoundI::getBytesFromSamples(pcm, position, mSound->mChannels, mSound->mFormat);
+    } else if (postype == FMOD_TIMEUNIT_MS) {
+        *position = (unsigned int)((float)pcm / mSound->mDefaultFrequency * 1000.0f);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::isPlaying(bool *isplaying, bool includethreadlatency) {
+    AXVPB *voice;
+
+    if (mFlags & CHANNELREAL_FLAG_PLAYING || mFlags & CHANNELREAL_FLAG_PAUSED || mFlags & CHANNELREAL_FLAG_FINISHED || mStart) {
+        if (isplaying) {
+            *isplaying = true;
+        }
+        return FMOD_OK;
+    }
+
+    voice = mVoice;
+    if (voice) {
+        if (voice->pb.state == AX_PB_STATE_STOP) {
+            *isplaying = false;
+        } else {
+            unsigned int currentaddress;
+
+            bool enabled = OSDisableInterrupts();
+            if (mVoice) {
+                currentaddress = *(unsigned int *)&voice->pb.addr.currentAddressHi;
+            }
+            OSRestoreInterrupts(enabled);
+
+            if (voice->pb.addr.format == AX_PB_FORMAT_ADPCM) {
+                currentaddress >>= 1;
+            } else if (voice->pb.addr.format == AX_PB_FORMAT_PCM16) {
+                currentaddress <<= 1;
+            }
+
+            if (currentaddress >= mOutputRevolution->mSilencePhysical && currentaddress <= mOutputRevolution->mSilencePhysical + 256) {
+                *isplaying = false;
+            } else {
+                *isplaying = true;
+            }
+        }
+    } else {
+        *isplaying = false;
+    }
+
+    if (!*isplaying) {
+        if (mEndDelay) {
+            mFlags |= CHANNELREAL_FLAG_FINISHED;
+            *isplaying = true;
+            return FMOD_OK;
+        }
+
+        mFlags &= ~CHANNELREAL_FLAG_PLAYING;
+        mFlags &= ~CHANNELREAL_FLAG_ALLOCATED;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setReverbProperties(const FMOD_REVERB_CHANNELPROPERTIES *prop) {
+    int volume = prop->Room;
+
+    volume += 10000;
+    volume /= 39;
+
+    if (volume < 0) {
+        volume = 0;
+    }
+    if (volume > 255) {
+        volume = 255;
+    }
+
+    if (prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE0) {
+        MIXSetAuxA(mVoice, FMOD_OutputGC_DbTable[volume]);
+        mReverbRoom[0] = prop->Room;
+    }
+    if (prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE1) {
+        MIXSetAuxB(mVoice, FMOD_OutputGC_DbTable[volume]);
+        mReverbRoom[1] = prop->Room;
+    }
+    if (prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE2) {
+        if (OutputRevolution::mAUXBEffect.mType == FMOD_AUXEFFECT_REVERBHI_DPL2) {
+            return FMOD_ERR_INVALID_PARAM;
+        }
+
+        MIXSetAuxC(mVoice, FMOD_OutputGC_DbTable[volume]);
+        mReverbRoom[2] = prop->Room;
+    }
+
+    if (!(prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE0) && !(prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE1) && !(prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE2)) {
+        MIXSetAuxA(mVoice, FMOD_OutputGC_DbTable[volume]);
+        mReverbRoom[0] = prop->Room;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::getReverbProperties(FMOD_REVERB_CHANNELPROPERTIES *prop) {
+    if (!prop) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    memset(prop, 0, sizeof(FMOD_REVERB_CHANNELPROPERTIES));
+
+    if (prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE0) {
+        prop->Room = mReverbRoom[0];
+    }
+    if (prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE1) {
+        prop->Room = mReverbRoom[1];
+    }
+    if (prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE2) {
+        prop->Room = mReverbRoom[2];
+    }
+
+    if (!(prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE0) && !(prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE1) && !(prop->Flags & FMOD_REVERB_CHANNELFLAGS_INSTANCE2)) {
+        prop->Room = mReverbRoom[0];
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setLowPassFilter(int cutoff) {
+    AXPBLPF lpf;
+
+    if (mLowPassFilter == cutoff) {
+        return FMOD_OK;
+    }
+
+    if (cutoff <= 0) {
+        lpf.on = 0;
+        lpf.yn1 = 0;
+        AXSetVoiceLpf(mVoice, &lpf);
+        mLowPassFilter = -1;
+    } else {
+        lpf.on = 1;
+        lpf.yn1 = 0;
+
+        if (cutoff > 16000) {
+            cutoff = 16000;
+        }
+
+        AXGetLpfCoefs(cutoff, &lpf.a0, &lpf.b0);
+
+        if (mLowPassFilter < 0) {
+            AXSetVoiceLpf(mVoice, &lpf);
+        } else {
+            AXSetVoiceLpfCoefs(mVoice, lpf.a0, lpf.b0);
+        }
+
+        mLowPassFilter = cutoff;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelRevolution::setMode(FMOD_MODE mode) {
+    SampleRevolution *sample;
+    FMOD_MODE oldmode = mMode;
+
+    ChannelReal::setMode(mode);
+
+    if ((oldmode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI)) || (!(oldmode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI)) && !(mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI)))) {
+        return FMOD_OK;
+    }
+
+    sample = (SampleRevolution *)mSound;
+    if (!sample) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    bool enabled = OSDisableInterrupts();
+    if (mVoice) {
+        AXPBADDR addr;
+        int start;
+        unsigned int loopstart;
+        unsigned int loop = 0;
+
+        addr = mVoice->pb.addr;
+
+        start = OSCachedToPhysical(sample->mBuffer);
+        loopstart = sample->mLoopStart;
+
+        if (sample->mFormat == FMOD_SOUND_FORMAT_GCADPCM) {
+            loopstart = ADPCM_SAMPLETONIBBLE(loopstart);
+
+            if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+                loop = (start << 1) + loopstart;
+            } else {
+                loop = (mOutputRevolution->mSilencePhysical << 1) + 2;
+            }
+        } else if (sample->mFormat == FMOD_SOUND_FORMAT_PCM16) {
+            if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+                loop = (start >> 1) + (loopstart >> 1);
+            } else {
+                loop = mOutputRevolution->mSilencePhysical >> 1;
+            }
+        } else if (sample->mFormat == FMOD_SOUND_FORMAT_PCM8) {
+            if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+                loop = start + loopstart;
+            } else {
+                loop = mOutputRevolution->mSilencePhysical;
+            }
+        }
+
+        if (mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mLoopCount) {
+            addr.loopFlag = AXPBADDR_LOOP_ON;
+        } else {
+            addr.loopFlag = AXPBADDR_LOOP_OFF;
+        }
+
+        addr.loopAddressHi = loop >> 16;
+        addr.loopAddressLo = loop;
+
+        AXSetVoiceAddr(mVoice, &addr);
+    }
+    OSRestoreInterrupts(enabled);
+
+    return FMOD_OK;
+}
+
+void ChannelRevolution::droppedVoiceCallback(void *p) {
+}
+
+}  // namespace FMOD
+
+extern "C" FMOD_RESULT FMOD_Channel_SetControllerSpeaker(FMOD_CHANNEL *channel, unsigned int controllerspeaker) {
+    FMOD_RESULT result;
+    FMOD::ChannelI *channeli;
+
+    result = FMOD::ChannelI::validate((FMOD::Channel *)channel, &channeli);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (!channeli->mRealChannel[0]) {
+        return FMOD_ERR_INVALID_HANDLE;
+    }
+
+    result = channeli->setControllerSpeaker(controllerspeaker);
+
+    return result;
 }

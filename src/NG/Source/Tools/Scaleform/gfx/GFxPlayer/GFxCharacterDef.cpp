@@ -1,33 +1,16 @@
-// GFxCharacterDef.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GFxCharacterDef.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxCharacter.h"
+#include "GFxMovieDef.h"
 
+// Definitions without a class of their own make a character that only draws them
+GFxCharacter *GFxCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId rid, GFxMovieDefImpl *pbindingImpl) { return new GFxGenericCharacter(this, parent, rid); }
 
-// Functions and globals defined in other units, or later in this one
+void GFxCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *instanceInfo) {}
 
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x804A3D60, size 0x88, line 34
-GFxCharacter *GFxCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId rid, GFxMovieDefImpl *a2) {
-    GFxGenericCharacter *t1 = new GFxGenericCharacter(this, parent, rid);
-    return (GFxCharacter *)t1;
-}
-
-// 0x804A3DF0, size 0x4, line 41
-void GFxCharacterDef::Display(GFxDisplayContext &a0, GFxCharacter *a1) {
-}
-
-// 0x804A3E00, size 0x80, line 50
+// The memory of the tags belongs to the allocator of the movie
 void GFxTimelineDef::Frame::DestroyTags() {
-    unsigned int i = 0;
-    for (; i < this->TagCount; i++) {
-        this->pTagPtrList[i]->~GASExecuteTag();
-    }
-    this->pTagPtrList = 0;
-    this->TagCount = 0;
+    for (UInt i = 0; i < TagCount; i++) pTagPtrList[i]->~GASExecuteTag();
+    pTagPtrList = 0;
+    TagCount = 0;
 }

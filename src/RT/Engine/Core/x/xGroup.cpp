@@ -116,46 +116,36 @@ void xGroupInit(void *b, void *a1) {
     *(unsigned short *)((char *)b + 0xe) |= 1024;
 }
 
-#ifdef NON_MATCHING
-// 0x80043E60, size 0x128, line 68. Compiles, but does not match the original code.
+// 0x80043E60, size 0x128, line 68
 void xGroupSetup(xGroup *g) {
     g->baseFlags |= 1024;
-    if (!(g->flg_group & 1)) {
-        unsigned short v1;
-        if (g) {
-            v1 = g->asset->itemCount;
+    if (g->flg_group & 1) {
+        return;
+    }
+    unsigned short v1 = g ? g->asset->itemCount : 0;
+    unsigned int i = 0;
+    World::Asset *v2;
+    for (; i < v1;) {
+        unsigned long long t1 = *(unsigned long long *)(i * 8 + (char *)g->asset + 0x28);
+        g->item[i] = zSceneFindObject(t1);
+        if (g->item[i]) {
+            g->flg_group |= 2;
         } else {
-            v1 = 0;
-        }
-        unsigned int i = 0;
-        World::Asset *v2;
-        for (; i < v1; i++) {
-            g->item[i] = zSceneFindObject(*(unsigned long long *)((char *)g->asset + i * 8 + 0x28));
-            if (g->item[i]) {
-                g->flg_group |= 2;
+            if (t1 == 0) {
+                v2 = 0;
             } else {
-                if (!(*(unsigned long long *)((char *)g->asset + i * 8 + 0x28) != 0)) {
-                    v2 = 0;
-                } else {
-                    Overseer::ScadMgr *t1 = Overseer::GetScadManager();
-                    Overseer::Goodie *t2 = t1->FindGoodie(*(unsigned long long *)((char *)g->asset + i * 8 + 0x28), true);
-                    if (t2) {
-                        World::Asset *t3 = t2->GetAsset();
-                        v2 = t3;
-                    } else {
-                        v2 = 0;
-                    }
-                }
-                g->item[i] = (xBase *)v2;
-                if (g->item[i]) {
-                    g->flg_group |= 4;
-                }
+                Overseer::Goodie *t2 = Overseer::GetScadManager()->FindGoodie(t1, true);
+                v2 = t2 ? t2->GetAsset() : 0;
+            }
+            g->item[i] = (xBase *)v2;
+            if (g->item[i]) {
+                g->flg_group |= 4;
             }
         }
-        g->flg_group |= 1;
+        i++;
     }
+    g->flg_group |= 1;
 }
-#endif
 
 // 0x80043F90, size 0x64, line 124
 void xGroupSave(xGroup *a0, xSerial *a1) {

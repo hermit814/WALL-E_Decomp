@@ -1,91 +1,235 @@
-// fmod_dsp_wavetable.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_channel_real.h"
+#include "fmod_dsp_wavetable.h"
+#include "fmod_sample_software.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int setPositionInternal__Q24FMOD12DSPWaveTableFUi(void *self, unsigned int a1);
-extern "C" int addInput__Q24FMOD4DSPIFPQ24FMOD4DSPI(void *, void *);
-#ifdef NON_MATCHING
-extern "C" int alloc__Q24FMOD4DSPIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(void *, void *);
-#endif
+namespace FMOD {
 
-#ifdef NON_MATCHING
-// 0x8063DC30, size 0x68, FMOD::DSPWaveTable::alloc. Compiles, but does not match the original code.
-extern "C" int alloc__Q24FMOD12DSPWaveTableFPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(void *self, void *a1) {
-    int t1 = alloc__Q24FMOD4DSPIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EX(self, a1);
-    if (t1) {
-        return t1;
+FMOD_RESULT DSPWaveTable::alloc(FMOD_DSP_DESCRIPTION_EX *description) {
+    FMOD_RESULT result;
+
+    result = DSPI::alloc(description);
+    if (result != FMOD_OK) {
+        return result;
     }
-    *(float *)((char *)self + 0x10c) = 0.0f;
-    if (((char *)self + 0x44)) {
-        *(int *)((char *)self + 0x44) = *(int *)((char *)*(void **)((char *)self + 0xc) + 0x4b0);
-    }
-    *(int *)((char *)self + 0x108) = 0;
-    return 0;
-}
-#endif
 
-// 0x8063DCA0, size 0x34, FMOD::DSPWaveTable::addInput
-extern "C" int addInput__Q24FMOD12DSPWaveTableFPQ24FMOD4DSPI(void *self, void *a1) {
-    int t1 = addInput__Q24FMOD4DSPIFPQ24FMOD4DSPI(self, a1);
-    int v1 = 0;
-    if (t1) {
-        v1 = t1;
+    mFrequency = 0.0f;
+
+    result = mSystem->getSoftwareFormat(&mTargetFrequency, 0, 0, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return v1;
+
+    mDirection = 0;
+
+    return FMOD_OK;
 }
 
-// 0x8063DCE0, size 0x52C, TODO: execute__Q24FMOD12DSPWaveTableFPfPPfPUiiPi16FMOD_SPEAKERMODE
-// 0x8063E210, size 0x38, FMOD::DSPWaveTable::setPositionInternal
-extern "C" int setPositionInternal__Q24FMOD12DSPWaveTableFUi(void *self, unsigned int a1) {
-    if (!*(int *)((char *)self + 0x114)) {
-        return 37;
-    } else {
-        int v1;
-        if (a1 >= *(int *)((char *)*(int *)((char *)self + 0x114) + 0x20)) {
-            v1 = *(int *)((char *)*(int *)((char *)self + 0x114) + 0x20);
-        } else {
-            v1 = a1;
+FMOD_RESULT DSPWaveTable::addInput(DSPI *target) {
+    FMOD_RESULT result;
+
+    result = DSPI::addInput(target);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPWaveTable::execute(float *inbuffer, float **outbuffer, unsigned int *length, int inchannels, int *outchannels, FMOD_SPEAKERMODE speakermode) {
+    *outbuffer = inbuffer;
+    mFlags &= ~FMOD_DSP_FLAG_SILENT;
+
+    if (!(mFlags & FMOD_DSP_FLAG_VISITED)) {
+        void *srcbuffer;
+        SampleSoftware *sample = mSound;
+        unsigned int len = *length;
+        unsigned int offset = 0;
+        FMOD_UINT64P speed;
+
+        if (!sample) {
+            return FMOD_ERR_INVALID_PARAM;
         }
-        *(int *)((char *)self + 0xf8) = v1;
-        *(int *)((char *)self + 0xfc) = 0;
-        return 0;
-    }
-}
 
-#ifdef NON_MATCHING
-// 0x8063E250, size 0xAC, FMOD::DSPWaveTable::setFrequency. Compiles, but does not match the original code.
-extern "C" int setFrequency__Q24FMOD12DSPWaveTableFf(void *a0, float a1) {
-    if (a1 < 0.0f) {
-        a1 = -a1;
-        *(int *)((char *)a0 + 0x108) = 1;
-    } else if (*(int *)((char *)a0 + 0x114) && !(*(int *)((char *)*(void **)((char *)a0 + 0x110) + 0x60) & 4)) {
-        *(int *)((char *)a0 + 0x108) = 0;
-    }
-    *(float *)((char *)a0 + 0x10c) = a1;
-    *(int *)((char *)a0 + 0x100) = (unsigned int)((long long)(4.2949673e+09f * ((float)(double)a1 / (float)*(int *)((char *)a0 + 0x44))) >> 32);
-    *(int *)((char *)a0 + 0x104) = (unsigned int)(long long)(4.2949673e+09f * ((float)(double)a1 / (float)*(int *)((char *)a0 + 0x44)));
-    return 0;
-}
-#endif
+        if (mBuffer) {
+            *outbuffer = mBuffer;
+        }
 
-// 0x8063E300, size 0x10, FMOD::DSPWaveTable::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEUi(void *self, void *a1, unsigned int a2) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+        srcbuffer = sample->mBuffer;
+        if (!srcbuffer) {
+            memset(*outbuffer, 0, *length * sizeof(float) * mSound->mChannels);
+            mFlags |= FMOD_DSP_FLAG_FINISHED;
+            *outchannels = mSound->mChannels;
+            return FMOD_OK;
+        }
+
+        speed = mSpeed;
+
+        do {
+            FMOD_UINT64P newspeed;
+            unsigned int samplecount;
+            int finished = 0;
+
+            newspeed = speed;
+            if (mDirection == 1) {
+                newspeed.mValue = -(long long)newspeed.mValue;
+            }
+
+            samplecount = len;
+
+            if ((long long)speed.mValue > 0x100) {
+                FMOD_UINT64P samplesleft;
+
+                if (mDirection == 1) {
+                    if ((unsigned int)mPosition.mHi < mChannel->mLoopStart) {
+                        samplesleft.mHi = mPosition.mHi;
+                    } else {
+                        samplesleft.mHi = mPosition.mHi - mChannel->mLoopStart;
+                    }
+                    samplesleft.mLo = 0;
+                } else {
+                    if (mChannel->mMode & (FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI) && mChannel->mLoopCount) {
+                        samplesleft.mHi = mChannel->mLoopStart + mChannel->mLoopLength;
+                    } else {
+                        samplesleft.mHi = sample->mLength - 1;
+                    }
+                    samplesleft.mLo = 0;
+
+                    if (samplesleft.mValue > mPosition.mValue) {
+                        samplesleft.mValue -= mPosition.mValue;
+                    } else {
+                        samplesleft.mValue = 0;
+                    }
+                }
+
+                {
+                    unsigned long long remainder = samplesleft.mValue % speed.mValue;
+
+                    samplesleft.mValue /= speed.mValue;
+                    if (remainder) {
+                        samplesleft.mValue++;
+                    }
+                }
+
+                if (samplesleft.mLo <= len) {
+                    finished = 2;
+                    samplecount = samplesleft.mLo;
+                }
+            }
+
+            if (speed.mHi == 1 && newspeed.mLo == 0) {
+                FMOD_Resampler_NoInterp(*outbuffer + (offset * mSound->mChannels), samplecount, srcbuffer, mSound->mFormat, &mPosition, &newspeed, mSound->mChannels);
+            } else {
+                switch (mSystem->mResampleMethod) {
+                case FMOD_DSP_RESAMPLER_NOINTERP:
+                    FMOD_Resampler_NoInterp(*outbuffer + (offset * mSound->mChannels), samplecount, srcbuffer, mSound->mFormat, &mPosition, &newspeed, mSound->mChannels);
+                    break;
+                case FMOD_DSP_RESAMPLER_LINEAR:
+                    FMOD_Resampler_Linear(*outbuffer + (offset * mSound->mChannels), samplecount, srcbuffer, mSound->mFormat, &mPosition, &newspeed, mSound->mChannels);
+                    break;
+                case FMOD_DSP_RESAMPLER_CUBIC:
+                    FMOD_Resampler_Cubic(*outbuffer + (offset * mSound->mChannels), samplecount, srcbuffer, mSound->mFormat, &mPosition, &newspeed, mSound->mChannels);
+                    break;
+                case FMOD_DSP_RESAMPLER_SPLINE:
+                    FMOD_Resampler_Spline(*outbuffer + (offset * mSound->mChannels), samplecount, srcbuffer, mSound->mFormat, &mPosition, &newspeed, mSound->mChannels);
+                    break;
+                default:
+                    FMOD_Resampler_Linear(*outbuffer + (offset * mSound->mChannels), samplecount, srcbuffer, mSound->mFormat, &mPosition, &newspeed, mSound->mChannels);
+                    break;
+                }
+            }
+
+            len -= samplecount;
+            offset += samplecount;
+
+            if (finished == 2) {
+                if (mChannel->mMode & FMOD_LOOP_BIDI && mChannel->mLoopCount) {
+                    if (mPosition.mHi < 0) {
+                        mPosition.mHi = 0;
+                    }
+
+                    if (mDirection == 0) {
+                        mDirection = 1;
+                    } else {
+                        mDirection = 0;
+                    }
+                } else if (mChannel->mMode & FMOD_LOOP_NORMAL && mChannel->mLoopCount) {
+                    if (mDirection == 1) {
+                        mPosition.mHi += mChannel->mLoopLength;
+                        while ((unsigned int)mPosition.mHi < mChannel->mLoopStart) {
+                            mPosition.mHi += mChannel->mLoopLength;
+                        }
+                    } else {
+                        mPosition.mHi -= mChannel->mLoopLength;
+                        while ((unsigned int)mPosition.mHi >= mChannel->mLoopStart + mChannel->mLoopLength) {
+                            mPosition.mHi -= mChannel->mLoopLength;
+                        }
+
+                        if (mChannel->mLoopCount > 0) {
+                            mChannel->mLoopCount--;
+                        }
+                    }
+                } else {
+                    mPosition.mHi = sample->mLength;
+                    mPosition.mLo = 0;
+                    memset(*outbuffer + (offset * mSound->mChannels), 0, len * mSound->mChannels * sizeof(float));
+                    mFlags |= FMOD_DSP_FLAG_FINISHED;
+                    break;
+                }
+            }
+        } while (len);
     } else {
-        v1 = self;
+        *outbuffer = mBuffer;
     }
-    return setPositionInternal__Q24FMOD12DSPWaveTableFUi(v1, (unsigned int)a1);
+
+    *outchannels = mSound->mChannels;
+
+    return FMOD_OK;
 }
 
-// 0x8063E310, size 0x8, FMOD::DSPWaveTable::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3) {
-    return 37;
+FMOD_RESULT DSPWaveTable::setPositionInternal(unsigned int position) {
+    if (!mSound) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (position >= mSound->mLength) {
+        position = mSound->mLength;
+    }
+
+    mPosition.mHi = position;
+    mPosition.mLo = 0;
+
+    return FMOD_OK;
 }
 
-// 0x8063E320, size 0x8, FMOD::DSPWaveTable::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4) {
-    return 37;
+FMOD_RESULT DSPWaveTable::setFrequency(float frequency) {
+    if (frequency < 0.0f) {
+        frequency = -frequency;
+        mDirection = 1;
+    } else if (mSound && !(mChannel->mMode & FMOD_LOOP_BIDI)) {
+        mDirection = 0;
+    }
+
+    mFrequency = frequency;
+    mSpeed.mValue = (long long)((mFrequency / (float)mTargetFrequency) * 4294967296.0f);
+
+    return FMOD_OK;
 }
+
+FMOD_RESULT DSPWaveTable::setPositionCallback(FMOD_DSP_STATE *dsp_state, unsigned int pos) {
+    DSPWaveTable *dsp = (DSPWaveTable *)dsp_state;
+
+    return dsp->setPositionInternal(pos);
+}
+
+FMOD_RESULT DSPWaveTable::setParameterCallback(FMOD_DSP_STATE *dsp_state, int index, float value) {
+    return FMOD_ERR_INVALID_PARAM;
+}
+
+FMOD_RESULT DSPWaveTable::getParameterCallback(FMOD_DSP_STATE *dsp_state, int index, float *value, char *valuestr) {
+    return FMOD_ERR_INVALID_PARAM;
+}
+
+}  // namespace FMOD

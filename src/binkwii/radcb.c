@@ -1,296 +1,285 @@
-// radcb.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "rad.h"
 
-typedef int bool;
-#define true 1
-#define false 0
+typedef struct OSAlarm {
+    U32 data[12];
+} OSAlarm;
 
+#define RADCB_SUSPENDED 0
+#define RADCB_RUNNING 1
+#define RADCB_SUSPENDING 2
 
-// Functions and globals defined in other units, or later in this one
-void RADCB_suspend_handler(int a0);
-int RADCB_try_to_suspend_callback(int a0, void *a1);
-int RADCB_try_to_suspend_handler(void *a0);
-int RADCB_unregister_callback(void *a0, void *a1, int a2);
-void add_sorted(void *a0, void *a1);
-void call_callbacks(void *a0);
-void free_handler(int a0);
-typedef struct xE72 { char b[72]; } xE72;
-void OSCancelAlarm(void *);
-int OSDisableInterrupts(void);
-int OSEnableInterrupts(void);
-int OSRestoreInterrupts(int);
+#define MAXHANDLERS 8
+
+typedef struct RADCB_CB {
+    struct RADCB_CB *next;
+    struct RADCB_CB *nextsorted;
+    U32 priority;
+    volatile S32 state;
+    volatile S32 suspendcount;
+    RADCB_PRIORITY check;
+    RADCB_CALLBACK callback;
+} RADCB_CB;
+
+typedef struct RADCB_HANDLER {
+    volatile S32 state;
+    volatile S32 suspendcount;
+    OSAlarm alarm;
+    RADCB_CB *callbacks;
+    U32 count;
+    S32 numcbs;
+    U32 rate;
+} RADCB_HANDLER;
+
+S32 OSDisableInterrupts(void);
+S32 OSEnableInterrupts(void);
+S32 OSRestoreInterrupts(S32 level);
+S64 OSGetTime(void);
 void OSYieldThread(void);
-extern int alloced[];
-extern int handlers[];
-#ifdef NON_MATCHING
-void RADCB_free_handler(int a0);
-void RAD_callback_timer(int a0);
-void *get_handler(void);
-int remove_cb_from_list(int a0, int a1);
-long long OSGetTime(void);
-void OSSetPeriodicAlarm(void *, int, int, int, int, int, int);
-void *memset(void *, int, unsigned long);
-#endif
+void OSCancelAlarm(OSAlarm *alarm);
+void OSSetPeriodicAlarm(OSAlarm *alarm, S64 start, S64 period, void (*handler)(OSAlarm *, void *));
+void *memset(void *dest, int v, U32 n);
 
-// 0x806A4088, size 0x60
-int remove_cb_from_list(int a0, int a1) {
-    if (!a0) {
+void RADCB_free_handler(RADCB_HANDLER *h);
+
+static U32 alloced[MAXHANDLERS];
+static RADCB_HANDLER handlers[MAXHANDLERS];
+
+static S32 remove_cb_from_list(RADCB_HANDLER *h, RADCB_CB *cb) {
+    RADCB_CB *c;
+
+    if (h == 0) {
         return 0;
     }
-    unsigned int v1 = *(int *)((char *)a0 + 0x38);
-    if (v1 == a1) {
-        *(int *)((char *)a0 + 0x38) = *(int *)v1;
+
+    c = h->callbacks;
+    if (c == cb) {
+        h->callbacks = c->next;
         return 1;
     }
-    while (*(int *)v1) {
-        if ((unsigned int)*(int *)v1 == (unsigned int)a1) {
-            *(int *)v1 = *(int *)a1;
+    while (c->next) {
+        if (c->next == cb) {
+            c->next = cb->next;
             return 1;
         }
-        v1 = *(int *)v1;
+        c = c->next;
     }
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x806A40E8, size 0x74. Compiles, but does not match the original code.
-void add_sorted(void *a0, void *a1) {
-    void *t1 = *(void **)a0;
-    if (!t1) {
-        *(int *)((char *)a1 + 0x4) = 0;
-        *(void **)a0 = a1;
-        return;
+static void add_sorted(RADCB_CB **head, RADCB_CB *cb) {
+    RADCB_CB *c;
+    RADCB_CB *n;
+
+    c = *head;
+    if (c == 0) {
+        cb->nextsorted = 0;
+        *head = cb;
+    } else if (cb->priority >= c->priority) {
+        cb->nextsorted = c;
+        *head = cb;
     } else {
-        int t2 = *(int *)((char *)a1 + 0x8);
-        if ((unsigned int)t2 >= *(int *)((char *)t1 + 0x8)) {
-            *(void **)((char *)a1 + 0x4) = t1;
-            *(void **)a0 = a1;
-            return;
-        } else {
-            void *v1 = a0;
-            void *v2 = t1;
-            while (*(void **)((char *)v2 + 0x4)) {
-                if ((unsigned int)t2 >= *(int *)((char *)v1 + 0x8)) {
-                    *(void **)((char *)a1 + 0x4) = v1;
-                    *(void **)((char *)v2 + 0x4) = a1;
-                    return;
-                }
-                v2 = v1;
-            }
-            *(int *)((char *)a1 + 0x4) = 0;
-            *(void **)((char *)v2 + 0x4) = a1;
-            return;
-        }
-    }
-}
-#endif
-
-// 0x806A415C, size 0x5C
-void *get_handler(void) {
-    for (int v1 = 0; v1 < 8; v1++) {
-        if (!alloced[v1]) {
-            alloced[v1] = 1;
-            return (void *)((char *)&((xE72 *)handlers)[v1]);
-        }
-    }
-    return 0;
-}
-
-// 0x806A41B8, size 0x44
-#pragma dont_inline on
-void free_handler(int a0) {
-    if ((unsigned int)((a0 - (int)handlers) / 72) >= 8) {
-        return;
-    }
-    alloced[(a0 - (int)handlers) / 72] = 0;
-}
-#pragma dont_inline reset
-
-// 0x806A41FC, size 0xD0
-void call_callbacks(void *a0) {
-    (*(int *)((char *)a0 + 0x3c))++;
-    if (*(int *)a0 == 1) {
-        void *t1 = *(void **)((char *)a0 + 0x38);
-        int tmp1;
-        tmp1 = 0;
-        void *v2 = t1;
-        while (v2) {
-            if (*(int *)a0 != 1) {
+        while ((n = c->nextsorted) != 0) {
+            if (cb->priority >= n->priority) {
+                cb->nextsorted = n;
+                c->nextsorted = cb;
                 return;
             }
-            if (*(int *)((char *)v2 + 0xc) == 1) {
-                int t2 = *(int *)((char *)a0 + 0x3c);
-                int t3 = (*(int (**)(void *, int))((char *)v2 + 0x14))(v2, t2);
-                *(int *)((char *)v2 + 0x8) = t3;
-                if (t3) {
-                    add_sorted(&tmp1, v2);
-                }
-            }
-            v2 = *(void **)v2;
+            c = n;
         }
-        int v3 = tmp1;
-        while (v3) {
-            (*(void (**)(int, int))((char *)v3 + 0x18))(v3, *(int *)((char *)a0 + 0x3c));
-            v3 = (int)*(void **)((char *)v3 + 0x4);
+        cb->nextsorted = 0;
+        c->nextsorted = cb;
+    }
+}
+
+static RADCB_HANDLER *get_handler(void) {
+    S32 i;
+
+    for (i = 0; i < MAXHANDLERS; i++) {
+        if (alloced[i] == 0) {
+            alloced[i] = 1;
+            return &handlers[i];
         }
     }
+    return 0;
 }
 
-// 0x806A42CC, size 0x58
-void RAD_callback_timer(int a0) {
-    int t1 = a0 - 8;
-    if (t1 && *(int *)((char *)t1 + 0x38)) {
-        int t2 = OSEnableInterrupts();
-        call_callbacks((void *)t1);
-        OSRestoreInterrupts(t2);
+static void free_handler(RADCB_HANDLER *h) {
+    U32 i;
+
+    i = h - handlers;
+    if (i < MAXHANDLERS) {
+        alloced[i] = 0;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x806A4324, size 0x7C. Compiles, but does not match the original code.
-int RADCB_allocate_handler(int a0) {
-    void *t1 = get_handler();
-    if (t1) {
-        memset(t1, 0, 72);
-        int t2 = a0 >> 31;
-        *(int *)t1 = 0;
-        *(int *)((char *)t1 + 0x4) = 1;
-        *(int *)((char *)t1 + 0x38) = 0;
-        *(int *)((char *)t1 + 0x3c) = 1;
-        *(int *)((char *)t1 + 0x40) = 0;
-        *(int *)((char *)t1 + 0x44) = (t2 ^ a0) - t2;
+static void call_callbacks(RADCB_HANDLER *h) {
+    RADCB_CB *cb;
+    RADCB_CB *sorted;
+
+    ++h->count;
+    if (h->state != RADCB_RUNNING) {
+        return;
     }
-    return (int)t1;
-}
-#endif
 
-// 0x806A43A0, size 0x84
-void RADCB_register_callback(int a0, int a1, int a2, int a3) {
-    int t1 = OSDisableInterrupts();
-    *(int *)((char *)a1 + 0xc) = 1;
-    *(int *)((char *)a1 + 0x14) = a2;
-    *(int *)((char *)a1 + 0x18) = a3;
-    *(int *)((char *)a1 + 0x10) = 0;
-    *(int *)a1 = *(int *)((char *)a0 + 0x38);
-    int t2 = *(int *)((char *)a0 + 0x40);
-    *(int *)((char *)a0 + 0x38) = a1;
-    *(int *)((char *)a0 + 0x40) = t2 + 1;
-    OSRestoreInterrupts(t1);
-}
-
-#ifdef NON_MATCHING
-// 0x806A4424, size 0xB0. Compiles, but does not match the original code.
-int RADCB_unregister_callback(void *a0, void *a1, int a2) {
-    int v1 = 0;
-    if (a0 && a1 && *(int *)((char *)a1 + 0x18) && *(int *)((char *)a1 + 0x14)) {
-        int t1 = OSDisableInterrupts();
-        if (remove_cb_from_list(a0, a1)) {
-            (*(int *)((char *)a0 + 0x40))--;
-            if (a2 & 1 && !*(int *)((char *)a0 + 0x38)) {
-                RADCB_free_handler((int)a0);
-                v1 = 1;
+    cb = h->callbacks;
+    sorted = 0;
+    for (; cb; cb = cb->next) {
+        if (h->state != RADCB_RUNNING) {
+            return;
+        }
+        if (cb->state == RADCB_RUNNING) {
+            cb->priority = cb->check(cb, h->count);
+            if (cb->priority) {
+                add_sorted(&sorted, cb);
             }
         }
-        OSRestoreInterrupts(t1);
     }
-    return v1;
-}
-#endif
 
-// 0x806A44D4, size 0x70
-int RADCB_unregister_2_callbacks(int a0, int a1, int a2, int a3, int a4) {
-    return RADCB_unregister_callback((void *)a0, (void *)a1, a4) | (RADCB_unregister_callback((void *)a2, (void *)a3, a4) << 1);
+    for (cb = sorted; cb; cb = cb->nextsorted) {
+        cb->callback(cb, h->count);
+    }
 }
 
-// 0x806A4544, size 0x74
-#pragma dont_inline on
-int RADCB_try_to_suspend_handler(void *a0) {
-    if (a0) {
-        int t1 = OSDisableInterrupts();
-        if (*(int *)a0 == 1) {
-            *(int *)a0 = 2;
+static void RAD_callback_timer(OSAlarm *alarm, void *context) {
+    RADCB_HANDLER *h;
+
+    h = (RADCB_HANDLER *)((U8 *)alarm - 8);
+    if (h && h->callbacks) {
+        S32 level = OSEnableInterrupts();
+        call_callbacks(h);
+        OSRestoreInterrupts(level);
+    }
+}
+
+RADCB_HANDLER *RADCB_allocate_handler(S32 rate) {
+    RADCB_HANDLER *h;
+
+    h = get_handler();
+    if (h) {
+        memset(h, 0, sizeof(*h));
+        h->state = RADCB_SUSPENDED;
+        h->suspendcount = 1;
+        h->callbacks = 0;
+        h->count = 1;
+        h->numcbs = 0;
+        if (rate < 0) {
+            rate = -rate;
         }
-        (*(int *)((char *)a0 + 0x4))++;
-        OSRestoreInterrupts(t1);
-        bool t2 = *(int *)a0 != 1;
-        return t2;
+        h->rate = rate;
+    }
+    return h;
+}
+
+void RADCB_register_callback(RADCB_HANDLER *h, RADCB_CB *cb, RADCB_PRIORITY check, RADCB_CALLBACK callback) {
+    S32 level;
+
+    level = OSDisableInterrupts();
+    cb->state = RADCB_RUNNING;
+    cb->check = check;
+    cb->callback = callback;
+    cb->suspendcount = 0;
+    cb->next = h->callbacks;
+    h->callbacks = cb;
+    ++h->numcbs;
+    OSRestoreInterrupts(level);
+}
+
+S32 RADCB_unregister_callback(RADCB_HANDLER *h, void *callback, U32 flags) {
+    S32 freed = 0;
+    RADCB_CB *cb = (RADCB_CB *)callback;
+
+    if (h && cb && cb->callback && cb->check) {
+        S32 level = OSDisableInterrupts();
+        if (remove_cb_from_list(h, cb)) {
+            --h->numcbs;
+            if ((flags & 1) && h->callbacks == 0) {
+                RADCB_free_handler(h);
+                freed = 1;
+            }
+        }
+        OSRestoreInterrupts(level);
+    }
+    return freed;
+}
+
+S32 RADCB_unregister_2_callbacks(RADCB_HANDLER *h1, RADCB_CB *cb1, RADCB_HANDLER *h2, RADCB_CB *cb2, U32 flags) {
+    S32 r;
+    S32 q;
+
+    r = RADCB_unregister_callback(h2, cb2, flags) << 1;
+    q = RADCB_unregister_callback(h1, cb1, flags);
+    return q | r;
+}
+
+S32 RADCB_try_to_suspend_handler(RADCB_HANDLER *h) {
+    if (h) {
+        S32 level = OSDisableInterrupts();
+        if (h->state == RADCB_RUNNING) {
+            h->state = RADCB_SUSPENDING;
+        }
+        ++h->suspendcount;
+        OSRestoreInterrupts(level);
+        return h->state != RADCB_RUNNING;
     }
     return 1;
 }
-#pragma dont_inline reset
 
-// 0x806A45B8, size 0x40
-#pragma dont_inline on
-void RADCB_suspend_handler(int a0) {
-    while (!RADCB_try_to_suspend_handler((void *)a0)) {
+void RADCB_suspend_handler(RADCB_HANDLER *h) {
+    while (!RADCB_try_to_suspend_handler(h)) {
         OSYieldThread();
     }
 }
-#pragma dont_inline reset
 
-#ifdef NON_MATCHING
-// 0x806A45F8, size 0xC0. Compiles, but does not match the original code.
-void RADCB_resume_handler(void *a0) {
-    if (a0) {
-        int t1 = OSDisableInterrupts();
-        (*(int *)((char *)a0 + 0x4))--;
-        if (!*(int *)((char *)a0 + 0x4)) {
-            if (!*(int *)a0) {
-                long long t2 = OSGetTime();
-                OSSetPeriodicAlarm((int)((char *)a0 + 0x8), (unsigned int)t2, (unsigned int)(t2 >> 32), (unsigned int)t2, 0, 1000 / *(int *)((char *)a0 + 0x44) * (((unsigned int)*(int *)0x800000f8 >> 2) / 1000), (int)RAD_callback_timer);
+void RADCB_resume_handler(RADCB_HANDLER *h) {
+    if (h) {
+        S32 level = OSDisableInterrupts();
+        --h->suspendcount;
+        if (h->suspendcount == 0) {
+            if (h->state == RADCB_SUSPENDED) {
+                OSSetPeriodicAlarm(&h->alarm, OSGetTime(), (1000 / h->rate) * ((*(volatile U32 *)0x800000F8 / 4) / 1000), RAD_callback_timer);
             }
-            *(int *)a0 = 1;
+            h->state = RADCB_RUNNING;
         }
-        OSRestoreInterrupts(t1);
+        OSRestoreInterrupts(level);
     }
 }
-#endif
 
-// 0x806A46B8, size 0x94
-#pragma dont_inline on
-int RADCB_try_to_suspend_callback(int a0, void *a1) {
-    if (a0 && a1 && *(int *)((char *)a1 + 0x18) && *(int *)((char *)a1 + 0x14)) {
-        int t1 = OSDisableInterrupts();
-        if (*(int *)((char *)a1 + 0xc) == 1) {
-            *(int *)((char *)a1 + 0xc) = 2;
+S32 RADCB_try_to_suspend_callback(RADCB_HANDLER *h, RADCB_CB *cb) {
+    if (h && cb && cb->callback && cb->check) {
+        S32 level = OSDisableInterrupts();
+        if (cb->state == RADCB_RUNNING) {
+            cb->state = RADCB_SUSPENDING;
         }
-        (*(int *)((char *)a1 + 0x10))++;
-        OSRestoreInterrupts(t1);
-        bool t2 = *(int *)((char *)a1 + 0xc) != 1;
-        return t2;
+        ++cb->suspendcount;
+        OSRestoreInterrupts(level);
+        return cb->state != RADCB_RUNNING;
     }
     return 1;
 }
-#pragma dont_inline reset
 
-// 0x806A474C, size 0x78
-void RADCB_suspend_callback(int a0, void *a1) {
-    if (a0 && a1 && *(int *)((char *)a1 + 0x18) && *(int *)((char *)a1 + 0x14)) {
-        while (!RADCB_try_to_suspend_callback(a0, a1)) {
+void RADCB_suspend_callback(RADCB_HANDLER *h, RADCB_CB *cb) {
+    if (h && cb && cb->callback && cb->check) {
+        while (!RADCB_try_to_suspend_callback(h, cb)) {
             OSYieldThread();
         }
     }
 }
 
-#ifdef NON_MATCHING
-// 0x806A47C4, size 0x78. Compiles, but does not match the original code.
-void RADCB_resume_callback(int a0, void *a1) {
-    if (a0 && a1 && *(int *)((char *)a1 + 0x18) && *(int *)((char *)a1 + 0x14)) {
-        int t1 = OSDisableInterrupts();
-        *(int *)((char *)a1 + 0x10) = *(int *)((char *)a1 + 0x10) - 1;
-        if (!*(int *)((char *)a1 + 0x10)) {
-            *(int *)((char *)a1 + 0xc) = 1;
+void RADCB_resume_callback(RADCB_HANDLER *h, RADCB_CB *cb) {
+    if (h && cb && cb->callback && cb->check) {
+        S32 level = OSDisableInterrupts();
+        --cb->suspendcount;
+        if (cb->suspendcount == 0) {
+            cb->state = RADCB_RUNNING;
         }
-        OSRestoreInterrupts(t1);
+        OSRestoreInterrupts(level);
     }
 }
-#endif
 
-// 0x806A483C, size 0x44
-void RADCB_free_handler(int a0) {
-    if (a0) {
-        RADCB_suspend_handler(a0);
-        OSCancelAlarm((void *)(a0 + 8));
-        free_handler(a0);
+void RADCB_free_handler(RADCB_HANDLER *h) {
+    if (h) {
+        RADCB_suspend_handler(h);
+        OSCancelAlarm(&h->alarm);
+        free_handler(h);
     }
 }

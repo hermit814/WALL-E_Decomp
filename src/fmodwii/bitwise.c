@@ -1,102 +1,84 @@
-// bitwise.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#define OGG_FILE "bitwise.c"
+#include "ogg.h"
 
+static const unsigned int mask[] = {
+    0x00000000, 0x00000001, 0x00000003, 0x00000007, 0x0000000f, 0x0000001f, 0x0000003f, 0x0000007f, 0x000000ff, 0x000001ff, 0x000003ff,
+    0x000007ff, 0x00000fff, 0x00001fff, 0x00003fff, 0x00007fff, 0x0000ffff, 0x0001ffff, 0x0003ffff, 0x0007ffff, 0x000fffff, 0x001fffff,
+    0x003fffff, 0x007fffff, 0x00ffffff, 0x01ffffff, 0x03ffffff, 0x07ffffff, 0x0fffffff, 0x1fffffff, 0x3fffffff, 0x7fffffff, 0xffffffff,
+};
 
-// Functions and globals defined in other units, or later in this one
-extern int mask[];
-void *memset(void *, int, unsigned long);
-
-// 0x806915C0, size 0x50
-void oggpack_readinit(int a0, int a1, int a2) {
-    memset((void *)a0, 0, 20);
-    *(int *)((char *)a0 + 0xc) = a1;
-    *(int *)((char *)a0 + 0x8) = a1;
-    *(int *)((char *)a0 + 0x10) = a2;
+void oggpack_readinit(oggpack_buffer *b, unsigned char *buf, int bytes) {
+    memset(b, 0, sizeof(*b));
+    b->buffer = b->ptr = buf;
+    b->storage = bytes;
 }
 
-// 0x80691610, size 0xC4
-int oggpack_look(void *a0, int a1) {
-    int v1;
-    int t1 = mask[a1];
-    int *t3 = (int *)((char *)a0 + 0x4);
-    int t2 = a1 + *t3;
-    int *t4 = (int *)((char *)a0 + 0x10);
-    if (*(int *)a0 + 4 >= *t4) {
-        if (t2 + (*(int *)a0 << 3) > *t4 * 8) {
-            return -1;
+/* Read in bits without advancing the bitptr; bits <= 32 */
+int oggpack_look(oggpack_buffer *b, int bits) {
+    unsigned int ret;
+    unsigned int m = mask[bits];
+
+    bits += b->endbit;
+
+    if (b->endbyte + 4 >= b->storage) {
+        /* not the main path */
+        if (b->endbyte * 8 + bits > b->storage * 8) return -1;
+    }
+
+    ret = b->ptr[0] >> b->endbit;
+    if (bits > 8) {
+        ret |= b->ptr[1] << (8 - b->endbit);
+        if (bits > 16) {
+            ret |= b->ptr[2] << (16 - b->endbit);
+            if (bits > 24) {
+                ret |= b->ptr[3] << (24 - b->endbit);
+                if (bits > 32 && b->endbit) ret |= b->ptr[4] << (32 - b->endbit);
+            }
         }
     }
-    void **t5 = (void **)((char *)a0 + 0xc);
-    v1 = *(unsigned char *)*t5 >> *t3;
-    if (t2 > 8) {
-        v1 |= *(unsigned char *)((char *)*(void **)((char *)a0 + 0xc) + 0x1) << 8 - *t3;
-        if (t2 > 16) {
-            v1 |= *(unsigned char *)((char *)*t5 + 0x2) << 16 - *t3;
-            if (t2 > 24) {
-                v1 |= *(unsigned char *)((char *)*t5 + 0x3) << 24 - *t3;
-                if (t2 > 32 && *t3) {
-                    v1 |= *(unsigned char *)((char *)*t5 + 0x4) << 32 - *t3;
+    return m & ret;
+}
+
+void oggpack_adv(oggpack_buffer *b, int bits) {
+    bits += b->endbit;
+    b->ptr += bits / 8;
+    b->endbyte += bits / 8;
+    b->endbit = bits & 7;
+}
+
+/* bits <= 32 */
+int oggpack_read(oggpack_buffer *b, int bits) {
+    unsigned int ret;
+    unsigned int m = mask[bits];
+
+    bits += b->endbit;
+
+    if (b->endbyte + 4 >= b->storage) {
+        /* not the main path */
+        ret = -1U;
+        if (b->endbyte * 8 + bits > b->storage * 8) goto overflow;
+    }
+
+    ret = b->ptr[0] >> b->endbit;
+    if (bits > 8) {
+        ret |= b->ptr[1] << (8 - b->endbit);
+        if (bits > 16) {
+            ret |= b->ptr[2] << (16 - b->endbit);
+            if (bits > 24) {
+                ret |= b->ptr[3] << (24 - b->endbit);
+                if (bits > 32 && b->endbit) {
+                    ret |= b->ptr[4] << (32 - b->endbit);
                 }
             }
         }
     }
-    return t1 & v1;
-}
+    ret &= m;
 
-#ifdef NON_MATCHING
-// 0x806916E0, size 0x34. Compiles, but does not match the original code.
-void oggpack_adv(void *a0, int a1) {
-    int t1 = *(int *)((char *)a0 + 0xc);
-    int t2 = a1 + *(int *)((char *)a0 + 0x4);
-    int t3 = *(int *)a0;
-    int t4 = t2 / 8;
-    *(int *)((char *)a0 + 0x4) = t2 & 7;
-    int t5 = t3 + t4;
-    *(int *)a0 = t5;
-    *(int *)((char *)a0 + 0xc) = t1 + t4;
-}
-#endif
+overflow:
 
-#ifdef NON_MATCHING
-// 0x80691720, size 0xEC. Compiles, but does not match the original code.
-int oggpack_read(void *a0, int a1) {
-    int t1 = *(int *)a0;
-    int t2 = *(int *)((char *)a0 + 0x10);
-    int t3 = *(int *)((char *)a0 + 0x4);
-    int t4 = mask[a1];
-    int t5 = a1 + t3;
-    int v2;
-    if (t1 + 4 >= t2 && t5 + (t1 << 3) > t2 << 3) {
-        v2 = -1;
-    } else {
-        void *t6 = *(void **)((char *)a0 + 0xc);
-        int t7 = *(unsigned char *)t6 >> t3;
-        int v1;
-        if (t5 > 8) {
-            int t8 = t7 | (*(unsigned char *)((char *)t6 + 0x1) << 8 - t3);
-            if (t5 > 16) {
-                int t9 = t8 | (*(unsigned char *)((char *)t6 + 0x2) << 16 - t3);
-                if (t5 > 24) {
-                    int t10 = t9 | (*(unsigned char *)((char *)t6 + 0x3) << 24 - t3);
-                    if (t5 > 32 && t3) {
-                        v1 = t10 | (*(unsigned char *)((char *)t6 + 0x4) << 32 - t3);
-                    } else {
-                        v1 = t10;
-                    }
-                } else {
-                    v1 = t9;
-                }
-            } else {
-                v1 = t8;
-            }
-        } else {
-            v1 = t7;
-        }
-        v2 = v1 & t4;
-    }
-    *(int *)((char *)a0 + 0xc) += t5 / 8;
-    *(int *)a0 += t5 / 8;
-    *(int *)((char *)a0 + 0x4) = t5 & 7;
-    return v2;
+    b->ptr += bits / 8;
+    b->endbyte += bits / 8;
+    b->endbit = bits & 7;
+    return ret;
 }
-#endif

@@ -1,14 +1,13 @@
-typedef int TRKResult;
+#include "trk.h"
 
-void TRKTargetSetStopped(int stopped);
-void UnreserveEXI2Port(void);
 void ReserveEXI2Port(void);
+void UnreserveEXI2Port(void);
 void TRKSwapAndGo(void);
 
-TRKResult TRKTargetContinue(void) {
+int TRKTargetContinue(void) {
     TRKTargetSetStopped(0);
     UnreserveEXI2Port();
     TRKSwapAndGo();
     ReserveEXI2Port();
-    return 0;
+    return DS_NoError;
 }

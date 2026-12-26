@@ -1,40 +1,41 @@
-// fmod_file_null.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_file_null.h"
 
-// 0x80679880, size 0x14, FMOD::NullFile::reallyOpen
-extern "C" int reallyOpen__Q24FMOD8NullFileFPCcPUi(void *self, const char *a1, unsigned int *a2) {
-    *(int *)((char *)self + 0x194) = 0;
-    *a2 = 0;
-    return 0;
+namespace FMOD {
+
+FMOD_RESULT NullFile::reallyOpen(const char *name, unsigned int *filesize) {
+    mPosition = 0;
+    *filesize = 0;
+
+    return FMOD_OK;
 }
 
-// 0x806798A0, size 0x8, FMOD::NullFile::reallyClose
-extern "C" int reallyClose__Q24FMOD8NullFileFv(void *self) {
-    return 0;
+FMOD_RESULT NullFile::reallyClose() {
+    return FMOD_OK;
 }
 
-// 0x806798B0, size 0x38, FMOD::NullFile::reallyRead
-extern "C" int reallyRead__Q24FMOD8NullFileFPvUiPUi(void *a0, void *a1, unsigned int a2, unsigned int *a3) {
-    int v1 = 0;
-    int v2;
-    if (*(int *)((char *)a0 + 0x194) + a2 > *(int *)((char *)a0 + 0xc)) {
-        v1 = 37;
-        v2 = *(int *)((char *)a0 + 0xc) - *(int *)((char *)a0 + 0x194);
-    } else {
-        v2 = a2;
+FMOD_RESULT NullFile::reallyRead(void *buffer, unsigned int size, unsigned int *read) {
+    FMOD_RESULT result = FMOD_OK;
+
+    if (mPosition + size > mLength) {
+        size = mLength - mPosition;
+        result = FMOD_ERR_INVALID_PARAM;
     }
-    *a3 = v2;
-    *(int *)((char *)a0 + 0x194) += v2;
-    return v1;
+
+    *read = size;
+    mPosition += size;
+
+    return result;
 }
 
-// 0x806798F0, size 0x1C, FMOD::NullFile::reallySeek
-extern "C" int reallySeek__Q24FMOD8NullFileFUi(void *self, unsigned int a1) {
-    int t1 = *(int *)((char *)self + 0xc);
-    *(int *)((char *)self + 0x194) = a1;
-    if (a1 > t1) {
-        *(int *)((char *)self + 0x194) = t1;
+FMOD_RESULT NullFile::reallySeek(unsigned int position) {
+    mPosition = position;
+    if (mPosition > mLength) {
+        mPosition = mLength;
     }
-    return 0;
+
+    return FMOD_OK;
 }
+
+}  // namespace FMOD

@@ -96,7 +96,7 @@ void TortureChamberManagerEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Se
 }
 #endif
 
-char zz_bss_7380[306928];
+char zz_bss_5181c[2644];
 
 // 0x801C4FE0, size 0x44, line 20
 void zTortureChamberManager::Init() {

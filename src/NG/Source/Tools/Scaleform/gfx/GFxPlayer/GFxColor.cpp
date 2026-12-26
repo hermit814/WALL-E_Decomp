@@ -1,68 +1,102 @@
-// GFxColor.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxColor.cpp - ActionScript Color class
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxColor.h"
+#include "GFxAction.h"
+#include "GFxFunction.h"
 
+void GASColorProto::SetTransform(const GASFnCall &fn) {
+    GASColorObject *pthis = (GASColorObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (!pthis) return;
+    GPtr<GFxASCharacter> pc = pthis->pCharacter;
+    if (fn.NArgs < 1 || !pc) return;
+    GASObjectInterface *pobj = fn.Arg(0).ToObjectInterface(fn.Env);
+    if (!pobj) return;
 
-// Functions and globals defined in other units, or later in this one
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x804A3E80, size 0x6C4, TODO: SetTransform__13GASColorProtoFRC9GASFnCall
-// 0x804A4550, size 0x704, TODO: GetTransform__13GASColorProtoFRC9GASFnCall
-// 0x804A4C60, size 0x1BC, TODO: SetRGB__13GASColorProtoFRC9GASFnCall
-// 0x804A4E20, size 0x148, TODO: GetRGB__13GASColorProtoFRC9GASFnCall
-// 0x804A4F70, size 0x2FC, line 152
-extern const GASNameFunction GASArrayFunctionTable[];
-extern const GASNameFunction GAS_AsBcFunctionTable[];
-extern const GASNameFunction GAS_BooleanFunctionTable[];
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-extern const GASNameFunction GAS_ColorFunctionTable[];
-extern const GASNameFunction GAS_DateFunctionTable[];
-extern const GASNameFunction GAS_FunctionObjectTable[];
-extern const GASNameFunction GAS_MatrixFunctionTable[];
-extern const GASNameFunction GAS_MouseFunctionTable[];
-extern const GASNameFunction GAS_MovieClipLoaderFuncTable[];
-extern const GASNameFunction GAS_SoundFunctionTable[];
-extern const GASNameFunction GAS_StringFunctionTable[];
-extern const GASNameFunction GAS_TextFieldExtFunctionTable[];
-extern const GASNameFunction GAS_TextFieldFunctionTable[];
-extern const GASNameFunction GAS_TextFormatFunctionTable[];
-extern const GASNameFunction GFx_BitmapDataFunctionTable[];
-extern const GASNameFunction GFx_StageFunctionTable[];
-extern const GASNameFunction MovieClipFunctionTable[];
-extern const GASNameFunction NumberFunctionTable[];
-GASColorProto::GASColorProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASColorObject, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, GAS_ColorFunctionTable, prototype);
+    // Members that are missing keep their value
+    GRenderer::Cxform c = pc->GetCxform();
+    GASValue val;
+    GASStringContext *psc = fn.Env->GetSC();
+    if (pobj->GetConstMemberRaw(psc, "ba", &val)) c.M_[2][0] = (Float)val.ToNumber(fn.Env) / 100.0f;
+    if (pobj->GetConstMemberRaw(psc, "ga", &val)) c.M_[1][0] = (Float)val.ToNumber(fn.Env) / 100.0f;
+    if (pobj->GetConstMemberRaw(psc, "ra", &val)) c.M_[0][0] = (Float)val.ToNumber(fn.Env) / 100.0f;
+    if (pobj->GetConstMemberRaw(psc, "aa", &val)) c.M_[3][0] = (Float)val.ToNumber(fn.Env) / 100.0f;
+    if (pobj->GetConstMemberRaw(psc, "bb", &val)) c.M_[2][1] = (Float)val.ToNumber(fn.Env);
+    if (pobj->GetConstMemberRaw(psc, "gb", &val)) c.M_[1][1] = (Float)val.ToNumber(fn.Env);
+    if (pobj->GetConstMemberRaw(psc, "rb", &val)) c.M_[0][1] = (Float)val.ToNumber(fn.Env);
+    if (pobj->GetConstMemberRaw(psc, "ab", &val)) c.M_[3][1] = (Float)val.ToNumber(fn.Env);
+    pc->SetCxform(c);
+    pc->SetAcceptAnimMoves(false);
 }
 
-// 0x804A5270, size 0xC8, TODO: __dt__47GASPrototype<14GASColorObject,14GASEnvironment>Fv
-// 0x804A5340, size 0xDC, TODO: __dt__14GASColorObjectFv
-// 0x804A5420, size 0x14C, TODO: GlobalCtor__13GASColorProtoFRC9GASFnCall
-// 0x804A5620, size 0xA4, TODO: __dt__13GASColorProtoFv
-// 0x804A56D0, size 0x104, TODO: DoesImplement__47GASPrototype<14GASColorObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x804A57E0, size 0x300, TODO: AddInterface__47GASPrototype<14GASColorObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804A5AE0, size 0x260, TODO: GetMemberRaw__47GASPrototype<14GASColorObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804A5D40, size 0xC, TODO: GetConstructor__47GASPrototype<14GASColorObject,14GASEnvironment>Fv
-// 0x804A5D50, size 0x14, TODO: GetMember__47GASPrototype<14GASColorObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804A5D70, size 0x8, line 49
-GASObjectInterface::ObjectType GASColorObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)19;
+void GASColorProto::GetTransform(const GASFnCall &fn) {
+    GASColorObject *pthis = (GASColorObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (!pthis) return;
+    GPtr<GFxASCharacter> pc = pthis->pCharacter;
+    if (!pc) return;
+
+    GRenderer::Cxform c = pc->GetCxform();
+    GPtr<GASObject> pobj = *new GASObject();
+    GASStringContext *psc = fn.Env->GetSC();
+    pobj->SetConstMemberRaw(psc, "ba", GASValue(100.0f * c.M_[2][0]));
+    pobj->SetConstMemberRaw(psc, "ga", GASValue(100.0f * c.M_[1][0]));
+    pobj->SetConstMemberRaw(psc, "ra", GASValue(100.0f * c.M_[0][0]));
+    pobj->SetConstMemberRaw(psc, "aa", GASValue(100.0f * c.M_[3][0]));
+    pobj->SetConstMemberRaw(psc, "bb", GASValue(c.M_[2][1]));
+    pobj->SetConstMemberRaw(psc, "gb", GASValue(c.M_[1][1]));
+    pobj->SetConstMemberRaw(psc, "rb", GASValue(c.M_[0][1]));
+    pobj->SetConstMemberRaw(psc, "ab", GASValue(c.M_[3][1]));
+    fn.Result->SetAsObject(pobj.GetPtr());
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+void GASColorProto::SetRGB(const GASFnCall &fn) {
+    GASColorObject *pthis = (GASColorObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (!pthis) return;
+    GPtr<GFxASCharacter> pc = pthis->pCharacter;
+    if (fn.NArgs < 1 || !pc) return;
 
-// 0x804A5570, size 0x9C
-#pragma dont_inline on
-void emit_1(GWeakPtr<GFxASCharacter> *p, GFxASCharacter *a0) { p->GWeakPtr<GFxASCharacter>::operator=(a0); }
-#pragma dont_inline reset
-void flush_1() {}
+    UInt32 colorVal = (UInt32)fn.Arg(0).ToNumber(fn.Env);
+    GRenderer::Cxform c = pc->GetCxform();
+    c.M_[0][0] = 0.0f;
+    c.M_[0][1] = (Float)((colorVal >> 16) & 0xFF);
+    c.M_[1][0] = 0.0f;
+    c.M_[1][1] = (Float)((colorVal >> 8) & 0xFF);
+    c.M_[2][0] = 0.0f;
+    c.M_[2][1] = (Float)(colorVal & 0xFF);
+    pc->SetCxform(c);
+    pc->SetAcceptAnimMoves(false);
+}
 
-// 0x804A5610, size 0x10
-#pragma dont_inline on
-void emit_2(GWeakPtr<GFxASCharacter> *p) { ::new (p) GWeakPtr<GFxASCharacter>(); }
-#pragma dont_inline reset
-void flush_2() {}
+void GASColorProto::GetRGB(const GASFnCall &fn) {
+    GASColorObject *pthis = (GASColorObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (!pthis) return;
+    GPtr<GFxASCharacter> pc = pthis->pCharacter;
+    if (!pc) return;
+
+    GRenderer::Cxform c = pc->GetCxform();
+    UInt32 colorVal = ((UInt32)c.M_[2][1] & 0xFF) | (((UInt32)c.M_[1][1] & 0xFF) << 8) | (((UInt32)c.M_[0][1] & 0xFF) << 16);
+    fn.Result->SetUInt(colorVal);
+}
+
+static const GASNameFunction GAS_ColorFunctionTable[] = {
+    {"setTransform", GASColorProto::SetTransform},
+    {"getTransform", GASColorProto::GetTransform},
+    {"setRGB", GASColorProto::SetRGB},
+    {"getRGB", GASColorProto::GetRGB},
+    {0, 0},
+};
+
+GASColorProto::GASColorProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASColorObject, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, GAS_ColorFunctionTable, pprototype);
+}
+
+void GASColorProto::GlobalCtor(const GASFnCall &fn) {
+    GFxASCharacter *ptarget = 0;
+    if (fn.NArgs >= 1) ptarget = fn.Env->FindTargetByValue(fn.Arg(0));
+    GPtr<GASColorObject> pobj = *new GASColorObject(fn.Env, ptarget);
+    fn.Result->SetAsObject(pobj.GetPtr());
+}

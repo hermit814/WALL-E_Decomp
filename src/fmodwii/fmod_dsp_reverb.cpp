@@ -1,251 +1,196 @@
-// fmod_dsp_reverb.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_dsp_reverb.h"
+#include "fmod_globals.h"
+#include "fmod_math.h"
+#include "fmod_os.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int createCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int createInternal__Q24FMOD9DSPReverbFv(void *self);
-extern "C" int getParameterCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4);
-extern "C" int getParameterInternal__Q24FMOD9DSPReverbFiPfPc(void *a0, int a1, float *a2, char *a3);
-extern "C" int readCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6);
-extern "C" int readInternal__Q24FMOD9DSPReverbFPfPfUiii(void *self, float *a1, float *a2, unsigned int a3, int a4, int a5);
-extern "C" int releaseCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int resetCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int setParameterCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3);
-extern "C" int setParameterInternal__Q24FMOD9DSPReverbFif(void *a0, int a1, float a2);
-struct VObj_14_10_7839 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(int, float); };
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" void *__ct__8revmodelFv(void *);
-extern "C" int dspreverb__4FMOD[];
-extern "C" int dspreverb_param__4FMOD[];
-extern "C" int gGlobal__4FMOD;
-extern "C" float getdamp__8revmodelFv(void *);
-extern "C" float getdry__8revmodelFv(void *);
-extern "C" float getmode__8revmodelFv(void *);
-extern "C" float getroomsize__8revmodelFv(void *);
-extern "C" float getwet__8revmodelFv(void *);
-extern "C" float getwidth__8revmodelFv(void *);
-extern "C" int lockDSP__Q24FMOD7SystemIFv(FMOD::SystemI *);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" void setdamp__8revmodelFf(void *, float);
-extern "C" void setdry__8revmodelFf(void *, float);
-extern "C" void setmode__8revmodelFf(void *, float);
-extern "C" void setroomsize__8revmodelFf(void *, float);
-extern "C" void setwet__8revmodelFf(void *, float);
-extern "C" void setwidth__8revmodelFf(void *, float);
-extern "C" int sprintf(char *, const char *, ...);
-extern "C" int unlockDSP__Q24FMOD7SystemIFv(FMOD::SystemI *);
-#ifdef NON_MATCHING
-extern "C" void *memcpy(void *, const void *, unsigned long);
-extern "C" void processreplace__8revmodelFPfPfPfPfli(void *, float *, float *, float *, float *, long, int);
-#endif
+#define FMOD_FILE "fmod_dsp_reverb.cpp"
 
-// 0x80632520, size 0xDC, FMOD::DSPReverb::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD9DSPReverbFv(void) {
-    memset(dspreverb__4FMOD, 0, 136);
-    FMOD_strcpy(dspreverb__4FMOD, (void *)"FMOD Reverb");
-    dspreverb__4FMOD[8] = 0x10100;
-    dspreverb__4FMOD[10] = (int)createCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE;
-    dspreverb__4FMOD[11] = (int)releaseCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE;
-    dspreverb__4FMOD[12] = (int)resetCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE;
-    dspreverb__4FMOD[13] = (int)readCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEPfPfUiii;
-    dspreverb__4FMOD[15] = 6;
-    dspreverb__4FMOD[16] = (int)dspreverb_param__4FMOD;
-    dspreverb__4FMOD[17] = (int)setParameterCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEif;
-    dspreverb__4FMOD[18] = (int)getParameterCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEiPfPc;
-    dspreverb__4FMOD[27] = 13;
-    dspreverb__4FMOD[29] = 0;
-    dspreverb__4FMOD[28] = 0x1911c;
-    dspreverb__4FMOD[30] = 0;
-    return (int)dspreverb__4FMOD;
+namespace FMOD {
+
+FMOD_DSP_DESCRIPTION_EX dspreverb;
+
+FMOD_DSP_PARAMETERDESC dspreverb_param[6] = {
+    {0.0f, 1.0f, 0.5f, "Roomsize", "", "Roomsize.  0.0 to 1.0.  Default = 0.5"},
+    {0.0f, 1.0f, 0.5f, "Damp", "", "Damp.  0.0 to 1.0.  Default = 0.5"},
+    {0.0f, 1.0f, 0.33f, "Wet", "", "Wet mix.  0.0 to 1.0.  Default = 0.33"},
+    {0.0f, 1.0f, 0.66f, "Dry", "", "Dry mix.  0.0 to 1.0.  Default = 0.66"},
+    {0.0f, 1.0f, 1.0f, "Width", "", "Width.  0.0 to 1.0.  Default = 1.0"},
+    {0.0f, 1.0f, 0.0f, "Mode", "", "Mode.  0, 1.  Default = 0"},
+};
+
+FMOD_DSP_DESCRIPTION_EX *DSPReverb::getDescriptionEx() {
+    memset(&dspreverb, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+
+    FMOD_strcpy(dspreverb.name, "FMOD Reverb");
+    dspreverb.version = 0x00010100;
+    dspreverb.create = DSPReverb::createCallback;
+    dspreverb.release = DSPReverb::releaseCallback;
+    dspreverb.reset = DSPReverb::resetCallback;
+    dspreverb.read = DSPReverb::readCallback;
+    dspreverb.numparameters = sizeof(dspreverb_param) / sizeof(dspreverb_param[0]);
+    dspreverb.paramdesc = dspreverb_param;
+    dspreverb.setparameter = DSPReverb::setParameterCallback;
+    dspreverb.getparameter = DSPReverb::getParameterCallback;
+
+    dspreverb.mType = FMOD_DSP_TYPE_REVERB;
+    dspreverb.mCategory = FMOD_DSP_CATEGORY_FILTER;
+    dspreverb.mSize = sizeof(DSPReverb);
+    dspreverb.mModule = 0;
+
+    return &dspreverb;
 }
 
-// 0x80632600, size 0x9C, FMOD::DSPReverb::createInternal
-extern "C" int createInternal__Q24FMOD9DSPReverbFv(void *self) {
-    gGlobal__4FMOD = *(int *)((char *)self + 0x10);
-    if (((char *)self + 0x108)) {
-        __ct__8revmodelFv(((char *)self + 0x108));
-    }
-    int v1 = 0;
-    while (v1 < *(int *)((char *)self + 0x88)) {
-        float t1 = *(float *)((char *)(*(int *)((char *)self + 0x8c) + v1 * 48) + 0x8);
-        int t2 = ((VObj_14_10_7839 *)self)->f10(v1, t1);
-        if (t2) {
-            return t2;
+FMOD_RESULT DSPReverb::createInternal() {
+    int count;
+    FMOD_RESULT result;
+
+    gGlobal = mGlobal;
+
+    new (&mReverb) revmodel;
+
+    for (count = 0; count < mDescription.numparameters; count++) {
+        result = setParameter(count, mDescription.paramdesc[count].defaultval);
+        if (result != FMOD_OK) {
+            return result;
         }
-        v1++;
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x806326A0, size 0x84, FMOD::DSPReverb::readInternal. Compiles, but does not match the original code.
-extern "C" int readInternal__Q24FMOD9DSPReverbFPfPfUiii(void *self, float *a1, float *a2, unsigned int a3, int a4, int a5) {
-    if (a4 > 2) {
-        memcpy(a2, a1, a4 * a3 << 2);
-    }
-    processreplace__8revmodelFPfPfPfPfli(((char *)self + 0x108), a1, a1 + 1, a2, a2 + 1, a3, a4);
-    return 0;
-}
-#endif
+FMOD_RESULT DSPReverb::readInternal(float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    float *inl, *inr, *outl, *outr;
 
-// 0x80632730, size 0x1B8, FMOD::DSPReverb::setParameterInternal
-extern "C" int setParameterInternal__Q24FMOD9DSPReverbFif(void *a0, int a1, float a2) {
-    float v1 = a2;
-    lockDSP__Q24FMOD7SystemIFv((FMOD::SystemI *)*(int *)((char *)a0 + 0xc));
-    switch (a1) {
-    case 0: {
-        if (v1 > 1.0f) {
-            v1 = 1.0f;
-        } else if (v1 < 0.0f) {
-            v1 = 0.0f;
-        }
-        setroomsize__8revmodelFf((void *)((char *)a0 + 0x108), v1);
-        break;
+    inl = inbuffer;
+    inr = inbuffer + 1;
+    outl = outbuffer;
+    outr = outbuffer + 1;
+
+    if (inchannels > 2) {
+        memcpy(outbuffer, inbuffer, inchannels * length * sizeof(float));
     }
-    case 1: {
-        if (v1 > 1.0f) {
-            v1 = 1.0f;
-        } else if (v1 < 0.0f) {
-            v1 = 0.0f;
-        }
-        setdamp__8revmodelFf((void *)((char *)a0 + 0x108), v1);
-        break;
-    }
-    case 2: {
-        if (v1 > 1.0f) {
-            v1 = 1.0f;
-        } else if (v1 < 0.0f) {
-            v1 = 0.0f;
-        }
-        setwet__8revmodelFf((void *)((char *)a0 + 0x108), v1);
-        break;
-    }
-    case 3: {
-        if (v1 > 1.0f) {
-            v1 = 1.0f;
-        } else if (v1 < 0.0f) {
-            v1 = 0.0f;
-        }
-        setdry__8revmodelFf((void *)((char *)a0 + 0x108), v1);
-        break;
-    }
-    case 4: {
-        if (v1 > 1.0f) {
-            v1 = 1.0f;
-        } else if (v1 < 0.0f) {
-            v1 = 0.0f;
-        }
-        setwidth__8revmodelFf((void *)((char *)a0 + 0x108), v1);
-        break;
-    }
-    case 5: {
-        float v2;
-        if (v1 >= 0.5f) {
-            v2 = 1.0f;
-        } else {
-            v2 = 0.0f;
-        }
-        setmode__8revmodelFf((void *)((char *)a0 + 0x108), v2);
-        break;
-    }
-    }
-    unlockDSP__Q24FMOD7SystemIFv((FMOD::SystemI *)*(int *)((char *)a0 + 0xc));
-    return 0;
+
+    mReverb.processreplace(inl, inr, outl, outr, length, inchannels);
+
+    return FMOD_OK;
 }
 
-// 0x806328F0, size 0x174, FMOD::DSPReverb::getParameterInternal
-extern "C" int getParameterInternal__Q24FMOD9DSPReverbFiPfPc(void *a0, int a1, float *a2, char *a3) {
-    switch (a1) {
-    case 0:
-        *a2 = getroomsize__8revmodelFv((void *)((char *)a0 + 0x108));
-        sprintf(a3, "%0.2f", (float)*a2);
-        break;
-    case 1:
-        *a2 = getdamp__8revmodelFv((void *)((char *)a0 + 0x108));
-        sprintf(a3, "%0.2f", (float)*a2);
-        break;
-    case 2:
-        *a2 = getwet__8revmodelFv((void *)((char *)a0 + 0x108));
-        sprintf(a3, "%0.2f", (float)*a2);
-        break;
-    case 3:
-        *a2 = getdry__8revmodelFv((void *)((char *)a0 + 0x108));
-        sprintf(a3, "%0.2f", (float)*a2);
-        break;
-    case 4:
-        *a2 = getwidth__8revmodelFv((void *)((char *)a0 + 0x108));
-        sprintf(a3, "%0.2f", (float)*a2);
-        break;
-    case 5:
-        *a2 = getmode__8revmodelFv((void *)((char *)a0 + 0x108));
-        if ((float)*a2 >= 0.5f) {
-            *a2 = 1.0f;
-            sprintf(a3, "FREEZE");
-        } else {
-            *a2 = 0.0f;
-            sprintf(a3, "NORMAL");
-        }
-        break;
+FMOD_RESULT DSPReverb::setParameterInternal(int index, float value) {
+    mSystem->lockDSP();
+
+    switch (index) {
+        case 0:
+            if (value > 1.0f) {
+                value = 1.0f;
+            } else if (value < 0.0f) {
+                value = 0.0f;
+            }
+            mReverb.setroomsize(value);
+            break;
+        case 1:
+            if (value > 1.0f) {
+                value = 1.0f;
+            } else if (value < 0.0f) {
+                value = 0.0f;
+            }
+            mReverb.setdamp(value);
+            break;
+        case 2:
+            if (value > 1.0f) {
+                value = 1.0f;
+            } else if (value < 0.0f) {
+                value = 0.0f;
+            }
+            mReverb.setwet(value);
+            break;
+        case 3:
+            if (value > 1.0f) {
+                value = 1.0f;
+            } else if (value < 0.0f) {
+                value = 0.0f;
+            }
+            mReverb.setdry(value);
+            break;
+        case 4:
+            if (value > 1.0f) {
+                value = 1.0f;
+            } else if (value < 0.0f) {
+                value = 0.0f;
+            }
+            mReverb.setwidth(value);
+            break;
+        case 5:
+            mReverb.setmode(value >= 0.5f ? 1.0f : 0.0f);
+            break;
     }
-    return 0;
+
+    mSystem->unlockDSP();
+
+    return FMOD_OK;
 }
 
-// 0x80632A70, size 0x10, FMOD::DSPReverb::createCallback
-extern "C" int createCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT DSPReverb::getParameterInternal(int index, float *value, char *valuestr) {
+    switch (index) {
+        case 0:
+            *value = mReverb.getroomsize();
+            sprintf(valuestr, "%0.2f", *value);
+            break;
+        case 1:
+            *value = mReverb.getdamp();
+            sprintf(valuestr, "%0.2f", *value);
+            break;
+        case 2:
+            *value = mReverb.getwet();
+            sprintf(valuestr, "%0.2f", *value);
+            break;
+        case 3:
+            *value = mReverb.getdry();
+            sprintf(valuestr, "%0.2f", *value);
+            break;
+        case 4:
+            *value = mReverb.getwidth();
+            sprintf(valuestr, "%0.2f", *value);
+            break;
+        case 5:
+            *value = mReverb.getmode();
+            if (*value >= 0.5f) {
+                *value = 1.0f;
+                sprintf(valuestr, "FREEZE");
+            } else {
+                *value = 0.0f;
+                sprintf(valuestr, "NORMAL");
+            }
+            break;
     }
-    return createInternal__Q24FMOD9DSPReverbFv(v1);
+
+    return FMOD_OK;
 }
 
-// 0x80632A80, size 0x8, FMOD::DSPReverb::releaseCallback
-extern "C" int releaseCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE(void *self, void *a1) {
-    return 0;
+FMOD_RESULT DSPReverb::createCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPReverb *)dsp)->createInternal();
 }
 
-// 0x80632A90, size 0x8, FMOD::DSPReverb::resetCallback
-extern "C" int resetCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATE(void *self, void *a1) {
-    return 0;
+FMOD_RESULT DSPReverb::releaseCallback(FMOD_DSP_STATE *dsp) {
+    return FMOD_OK;
 }
 
-// 0x80632AA0, size 0x10, FMOD::DSPReverb::readCallback
-extern "C" int readCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return readInternal__Q24FMOD9DSPReverbFPfPfUiii(v1, (float *)a1, a2, (unsigned int)a3, a4, a5);
+FMOD_RESULT DSPReverb::resetCallback(FMOD_DSP_STATE *dsp) {
+    return FMOD_OK;
 }
 
-// 0x80632AB0, size 0x10, FMOD::DSPReverb::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return setParameterInternal__Q24FMOD9DSPReverbFif(v1, (int)a1, a3);
+FMOD_RESULT DSPReverb::readCallback(FMOD_DSP_STATE *dsp, float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    return ((DSPReverb *)dsp)->readInternal(inbuffer, outbuffer, length, inchannels, outchannels);
 }
 
-// 0x80632AC0, size 0x10, FMOD::DSPReverb::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD9DSPReverbFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return getParameterInternal__Q24FMOD9DSPReverbFiPfPc(v1, (int)a1, (float *)a2, (char *)a3);
+FMOD_RESULT DSPReverb::setParameterCallback(FMOD_DSP_STATE *dsp, int index, float value) {
+    return ((DSPReverb *)dsp)->setParameterInternal(index, value);
 }
 
-// 0x80632AD0, size 0x1C, TODO: __sinit_\fmod_dsp_reverb_cpp
+FMOD_RESULT DSPReverb::getParameterCallback(FMOD_DSP_STATE *dsp, int index, float *value, char *valuestr) {
+    return ((DSPReverb *)dsp)->getParameterInternal(index, value, valuestr);
+}
+
+}

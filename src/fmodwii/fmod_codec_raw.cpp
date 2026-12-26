@@ -1,89 +1,157 @@
-// fmod_codec_raw.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_codec_raw.h"
+#include "fmod_codec_wav.h"
+#include "fmod_globals.h"
+#include "fmod_soundi.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int canPointCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" int closeCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" int openCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3);
-extern "C" void readCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" void readInternal__Q24FMOD8CodecRawFPvUiPUi(void *self, void *a1, unsigned int a2, unsigned int *a3);
-extern "C" int setPositionCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int openInternal__Q24FMOD8CodecRawFUiP22FMOD_CREATESOUNDEXINFO(void *, unsigned int, void *);
-extern "C" int rawcodec__4FMOD[];
-extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
-extern "C" int setPositionInternal__Q24FMOD8CodecRawFiUiUi(void *, int, unsigned int, unsigned int);
+namespace FMOD {
 
-// 0x8064D1B0, size 0xA8, FMOD::CodecRaw::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD8CodecRawFv(void) {
-    memset(rawcodec__4FMOD, 0, 80);
-    rawcodec__4FMOD[0] = (int)"FMOD Raw Codec";
-    rawcodec__4FMOD[1] = 0x10100;
-    rawcodec__4FMOD[3] = 10;
-    rawcodec__4FMOD[4] = (int)openCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    rawcodec__4FMOD[5] = (int)closeCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATE;
-    rawcodec__4FMOD[6] = (int)readCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEPvUiPUi;
-    rawcodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEiUiUi;
-    rawcodec__4FMOD[19] = (int)canPointCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATE;
-    rawcodec__4FMOD[15] = 16;
-    rawcodec__4FMOD[16] = 520;
-    return (int)rawcodec__4FMOD;
+FMOD_CODEC_DESCRIPTION_EX rawcodec;
+
+FMOD_CODEC_DESCRIPTION_EX *CodecRaw::getDescriptionEx() {
+    memset(&rawcodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    rawcodec.name = "FMOD Raw Codec";
+    rawcodec.version = 0x00010100;
+    rawcodec.timeunits = FMOD_TIMEUNIT_PCM | FMOD_TIMEUNIT_RAWBYTES;
+    rawcodec.open = &CodecRaw::openCallback;
+    rawcodec.close = &CodecRaw::closeCallback;
+    rawcodec.read = &CodecRaw::readCallback;
+    rawcodec.setposition = &CodecRaw::setPositionCallback;
+    rawcodec.canpoint = &CodecRaw::canPointCallback;
+
+    rawcodec.mType = FMOD_SOUND_TYPE_RAW;
+    rawcodec.mSize = sizeof(CodecRaw);
+
+    return &rawcodec;
 }
 
-// 0x8064D260, size 0x344, TODO: openInternal__Q24FMOD8CodecRawFUiP22FMOD_CREATESOUNDEXINFO
-// 0x8064D5B0, size 0x70, FMOD::CodecRaw::readInternal
-extern "C" void readInternal__Q24FMOD8CodecRawFPvUiPUi(void *self, void *a1, unsigned int a2, unsigned int *a3) {
-    if (*(int *)((char *)*(int *)((char *)self + 0x1c) + 0x100) == 2) {
-        read__Q24FMOD4FileFPvUiUiPUi((void *)*(int *)((char *)self + 0xd4), a1, 2, a2 >> 1, a3);
-        *a3 = *a3 << 1;
-    } else {
-        read__Q24FMOD4FileFPvUiUiPUi((void *)*(int *)((char *)self + 0xd4), a1, 1, a2, a3);
+FMOD_RESULT CodecRaw::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+
+    init(FMOD_SOUND_TYPE_RAW);
+
+    numsubsounds = 0;
+    waveformat = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-}
 
-// 0x8064D620, size 0x8C, TODO: setPositionInternal__Q24FMOD8CodecRawFiUiUi
-// 0x8064D6B0, size 0x10, FMOD::CodecRaw::openCallback
-extern "C" int openCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    waveformat = &mWaveFormat;
+
+    result = mFile->getSize(&waveformat->lengthbytes);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return openInternal__Q24FMOD8CodecRawFUiP22FMOD_CREATESOUNDEXINFO(v1, (unsigned int)a1, (void *)a2);
-}
 
-// 0x8064D6C0, size 0x8, FMOD::CodecRaw::closeCallback
-extern "C" int closeCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    return 0;
-}
+    mSrcDataOffset = 0;
 
-// 0x8064D6D0, size 0x10, FMOD::CodecRaw::readCallback
-extern "C" void readCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    if (usermode & FMOD_SOFTWARE) {
+        if (usermode & FMOD_CREATECOMPRESSEDSAMPLE) {
+            if (userexinfo->format != FMOD_SOUND_FORMAT_IMAADPCM) {
+                return FMOD_ERR_FORMAT;
+            }
+        } else {
+            if (userexinfo->format < FMOD_SOUND_FORMAT_PCM8 || userexinfo->format > FMOD_SOUND_FORMAT_PCMFLOAT) {
+                return FMOD_ERR_FORMAT;
+            }
+        }
     }
-    readInternal__Q24FMOD8CodecRawFPvUiPUi(v1, a1, (unsigned int)a2, (unsigned int *)a3);
-}
 
-// 0x8064D6E0, size 0x10, FMOD::CodecRaw::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    waveformat->format = userexinfo->format;
+    waveformat->channels = userexinfo->numchannels;
+    waveformat->frequency = userexinfo->defaultfrequency;
+
+    SoundI::getSamplesFromBytes(waveformat->lengthbytes, &waveformat->lengthpcm, userexinfo->numchannels, userexinfo->format);
+
+    waveformat->blockalign = waveformat->channels * 16 / 8;
+
+    numsubsounds = 0;
+
+    if (waveformat->format == FMOD_SOUND_FORMAT_IMAADPCM) {
+        if (waveformat->channels > 2) {
+            return FMOD_ERR_TOOMANYCHANNELS;
+        }
+
+        mSamplesPerADPCMBlock = 64;
+        mReadBufferLength = waveformat->channels * 36;
+
+        if (!mSystem->mDSPCodecPool_ADPCM.mNumDSPCodecs) {
+            int count;
+
+            result = mSystem->mDSPCodecPool_ADPCM.init(FMOD_DSP_CATEGORY_DSPCODECADPCM, 64, mSystem->mAdvancedSettings.maxADPCMcodecs ? mSystem->mAdvancedSettings.maxADPCMcodecs : 32);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            for (count = 0; count < mSystem->mDSPCodecPool_ADPCM.mNumDSPCodecs; count++) {
+                CodecWav *wav = (CodecWav *)mSystem->mDSPCodecPool_ADPCM.mPool[count]->mCodec;
+
+                wav->mSrcFormat = (WAVEFORMATEX *)&wav->mSrcFormatMemory;
+                wav->mReadBuffer = (unsigned char *)mSystem->mDSPCodecPool_ADPCM.mPoolMemory;
+                wav->mSrcFormat->wFormatTag = WAVE_FORMAT_IMA_ADPCM;
+            }
+        }
     }
-    return setPositionInternal__Q24FMOD8CodecRawFiUiUi(v1, (int)a1, a2, a3);
+
+    return result;
 }
 
-// 0x8064D6F0, size 0x8, FMOD::CodecRaw::canPointCallback
-extern "C" int canPointCallback__Q24FMOD8CodecRawFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    return 0;
+FMOD_RESULT CodecRaw::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    FMOD_RESULT result;
+
+    if (waveformat->format == FMOD_SOUND_FORMAT_PCM16) {
+        result = mFile->read(buffer, 2, sizebytes / 2, bytesread);
+        *bytesread *= 2;
+    } else {
+        result = mFile->read(buffer, 1, sizebytes, bytesread);
+    }
+
+    return result;
 }
 
-// 0x8064D700, size 0xC, TODO: __sinit_\fmod_codec_raw_cpp
+FMOD_RESULT CodecRaw::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+    unsigned int offset;
+
+    if (postype == FMOD_TIMEUNIT_RAWBYTES) {
+        offset = position;
+    } else {
+        offset = (unsigned int)((unsigned long long)position * waveformat->lengthbytes / waveformat->lengthpcm);
+        offset /= waveformat->blockalign;
+        offset *= waveformat->blockalign;
+    }
+
+    result = mFile->seek(mSrcDataOffset + offset, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecRaw::openCallback(FMOD_CODEC_STATE *codec_state, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecRaw *)codec_state)->openInternal(usermode, userexinfo);
+}
+
+FMOD_RESULT CodecRaw::closeCallback(FMOD_CODEC_STATE *codec_state) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecRaw::readCallback(FMOD_CODEC_STATE *codec_state, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return ((CodecRaw *)codec_state)->readInternal(buffer, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecRaw::setPositionCallback(FMOD_CODEC_STATE *codec_state, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return ((CodecRaw *)codec_state)->setPositionInternal(subsound, position, postype);
+}
+
+FMOD_RESULT CodecRaw::canPointCallback(FMOD_CODEC_STATE *codec_state) {
+    return FMOD_OK;
+}
+
+}

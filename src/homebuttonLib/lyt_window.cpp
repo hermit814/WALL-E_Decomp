@@ -1,236 +1,435 @@
-// lyt_window.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "ut.h"
+#include "charwriter.h"
+#include "textwriter.h"
+#include "lyt.h"
 
+using namespace nw4hbm;
+using namespace nw4hbm::lyt;
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_0_0_E8EA { virtual void f0(int); };
-struct VObj_0_14_7CEA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(const char *, int); };
-struct VObj_0_21_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); };
-struct VObj_0_3_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(void *); };
-struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
-struct VObj_0_6_008E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(void *); };
-struct VObj_0_7_374B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(void *, int); };
-extern "C" void AnimateSelf__Q36nw4hbm3lyt4PaneFUl(void *, unsigned long);
-extern "C" int EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
-extern "C" int FindAnimationLink__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransform(void *, void *);
-extern "C" void Free__Q46nw4hbm3lyt6detail11TexCoordAryFv(void *);
-extern "C" void MEMFreeToAllocator(void *, int);
-extern "C" void SetAnimationEnable__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformbb(void *, void *, bool, bool);
-extern "C" void UnbindAnimationSelf__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransform(void *, void *);
-extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
-extern "C" void __dl__FPv(void *);
-extern "C" void *__dt__Q36nw4hbm2ut5ColorFv(void *, int);
-extern "C" void *__dt__Q36nw4hbm3lyt4PaneFv(void *, int);
-extern "C" int __vt__Q36nw4hbm3lyt6Window[];
-extern "C" int mspAllocator__Q36nw4hbm3lyt6Layout[];
-extern "C" int typeInfo__Q36nw4hbm3lyt6Window[];
-#ifdef NON_MATCHING
-struct VObj_0_1_0600 { virtual void f0(); virtual int f1(int, int); };
-extern "C" void DrawQuad__Q36nw4hbm3lyt6detailFRCQ36nw4hbm4math4VEC2RCQ36nw4hbm3lyt4SizeUcPA4_CQ36nw4hbm4math4VEC2PCQ36nw4hbm2ut5ColorUc(void *, void *, unsigned char, void *, void *, unsigned char);
-extern "C" int IsModulateVertexColor__Q36nw4hbm3lyt6detailFPQ36nw4hbm2ut5ColorUc(void *, unsigned char);
-extern "C" void SetVertexFormat__Q36nw4hbm3lyt6detailFbUc(bool, unsigned char);
-#endif
+namespace {
 
-// 0x805FDA80, size 0x210, TODO: __ct__Q36nw4hbm3lyt6WindowFPCQ46nw4hbm3lyt3res6WindowRCQ36nw4hbm3lyt11ResBlockSet
-// 0x805FDC90, size 0x144, nw4hbm::lyt::Window::destructor
-extern "C" void *__dt__Q36nw4hbm3lyt6WindowFv(void *a0, int a1) {
-    if (a0) {
-        *(int *)a0 = (int)__vt__Q36nw4hbm3lyt6Window;
-        if (*(int *)((char *)a0 + 0xfc)) {
-            for (int v1 = 0; v1 < *(unsigned char *)((char *)a0 + 0x100); v1++) {
-                ((VObj_0_0_E8EA *)*(void **)((char *)(*(int *)((char *)a0 + 0xfc) + v1 * 8) + 0x4))->f0(-1);
-                MEMFreeToAllocator((void *)mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)(*(int *)((char *)a0 + 0xfc) + v1 * 8) + 0x4));
+enum { VTX_LT, VTX_RT, VTX_LB, VTX_RB };
+enum { WINDOWFRAME_LT, WINDOWFRAME_RT, WINDOWFRAME_LB, WINDOWFRAME_RB, WINDOWFRAME_L, WINDOWFRAME_R, WINDOWFRAME_T, WINDOWFRAME_B };
+enum { TEXTUREFLIP_NONE, TEXTUREFLIP_H, TEXTUREFLIP_V, TEXTUREFLIP_90, TEXTUREFLIP_180, TEXTUREFLIP_270 };
+
+struct TextureFlipInfo {
+    u8 coords[4][2];
+    u8 idx[2];
+};
+
+const TextureFlipInfo &GetTexutreFlipInfo(u8 textureFlip) {
+    static TextureFlipInfo flipInfos[] = {
+        {{{0, 0}, {1, 0}, {0, 1}, {1, 1}}, {0, 1}},
+        {{{1, 0}, {0, 0}, {1, 1}, {0, 1}}, {0, 1}},
+        {{{0, 1}, {1, 1}, {0, 0}, {1, 0}}, {0, 1}},
+        {{{0, 1}, {0, 0}, {1, 1}, {1, 0}}, {1, 0}},
+        {{{1, 1}, {0, 1}, {1, 0}, {0, 0}}, {0, 1}},
+        {{{1, 0}, {1, 1}, {0, 0}, {0, 1}}, {1, 0}},
+    };
+    return flipInfos[textureFlip];
+}
+
+void GetLTFrameSize(math::VEC2 *pPt, Size *pSize, const math::VEC2 &basePt, const Size &winSize, const WindowFrameSize &frameSize) {
+    *pPt = basePt;
+    pSize->width = winSize.width - frameSize.r;
+    pSize->height = frameSize.t;
+}
+
+void GetRTFrameSize(math::VEC2 *pPt, Size *pSize, const math::VEC2 &basePt, const Size &winSize, const WindowFrameSize &frameSize) {
+    *pPt = math::VEC2(basePt.x + winSize.width - frameSize.r, basePt.y);
+    pSize->width = frameSize.r;
+    pSize->height = winSize.height - frameSize.b;
+}
+
+void GetLBFrameSize(math::VEC2 *pPt, Size *pSize, const math::VEC2 &basePt, const Size &winSize, const WindowFrameSize &frameSize) {
+    *pPt = math::VEC2(basePt.x, basePt.y + frameSize.t);
+    pSize->width = frameSize.l;
+    pSize->height = winSize.height - frameSize.t;
+}
+
+void GetRBFrameSize(math::VEC2 *pPt, Size *pSize, const math::VEC2 &basePt, const Size &winSize, const WindowFrameSize &frameSize) {
+    *pPt = math::VEC2(basePt.x + frameSize.l, basePt.y + winSize.height - frameSize.b);
+    pSize->width = winSize.width - frameSize.l;
+    pSize->height = frameSize.b;
+}
+
+void GetLTTexCoord(math::VEC2 *texCds, const Size &polSize, const Size &texSize, u8 textureFlip) {
+    const TextureFlipInfo &flipInfo = GetTexutreFlipInfo(textureFlip);
+    const int ix = flipInfo.idx[0];
+    const int iy = flipInfo.idx[1];
+    const math::VEC2 tSz(texSize.width, texSize.height);
+    texCds[VTX_LT][ix] = texCds[VTX_LB][ix] = flipInfo.coords[VTX_LT][ix];
+    texCds[VTX_LT][iy] = texCds[VTX_RT][iy] = flipInfo.coords[VTX_LT][iy];
+    texCds[VTX_RB][ix] = texCds[VTX_RT][ix] =
+        flipInfo.coords[VTX_LT][ix] + polSize.width / ((flipInfo.coords[VTX_RT][ix] - flipInfo.coords[VTX_LT][ix]) * tSz[ix]);
+    texCds[VTX_RB][iy] = texCds[VTX_LB][iy] =
+        flipInfo.coords[VTX_LT][iy] + polSize.height / ((flipInfo.coords[VTX_LB][iy] - flipInfo.coords[VTX_LT][iy]) * tSz[iy]);
+}
+
+void GetRTTexCoord(math::VEC2 *texCds, const Size &polSize, const Size &texSize, u8 textureFlip) {
+    const TextureFlipInfo &flipInfo = GetTexutreFlipInfo(textureFlip);
+    const int ix = flipInfo.idx[0];
+    const int iy = flipInfo.idx[1];
+    const math::VEC2 tSz(texSize.width, texSize.height);
+    texCds[VTX_RT][ix] = texCds[VTX_RB][ix] = flipInfo.coords[VTX_RT][ix];
+    texCds[VTX_RT][iy] = texCds[VTX_LT][iy] = flipInfo.coords[VTX_RT][iy];
+    texCds[VTX_LB][ix] = texCds[VTX_LT][ix] =
+        flipInfo.coords[VTX_RT][ix] + polSize.width / ((flipInfo.coords[VTX_LT][ix] - flipInfo.coords[VTX_RT][ix]) * tSz[ix]);
+    texCds[VTX_LB][iy] = texCds[VTX_RB][iy] =
+        flipInfo.coords[VTX_RT][iy] + polSize.height / ((flipInfo.coords[VTX_RB][iy] - flipInfo.coords[VTX_RT][iy]) * tSz[iy]);
+}
+
+void GetLBTexCoord(math::VEC2 *texCds, const Size &polSize, const Size &texSize, u8 textureFlip) {
+    const TextureFlipInfo &flipInfo = GetTexutreFlipInfo(textureFlip);
+    const int ix = flipInfo.idx[0];
+    const int iy = flipInfo.idx[1];
+    const math::VEC2 tSz(texSize.width, texSize.height);
+    texCds[VTX_LB][ix] = texCds[VTX_LT][ix] = flipInfo.coords[VTX_LB][ix];
+    texCds[VTX_LB][iy] = texCds[VTX_RB][iy] = flipInfo.coords[VTX_LB][iy];
+    texCds[VTX_RT][ix] = texCds[VTX_RB][ix] =
+        flipInfo.coords[VTX_LB][ix] + polSize.width / ((flipInfo.coords[VTX_RB][ix] - flipInfo.coords[VTX_LB][ix]) * tSz[ix]);
+    texCds[VTX_RT][iy] = texCds[VTX_LT][iy] =
+        flipInfo.coords[VTX_LB][iy] + polSize.height / ((flipInfo.coords[VTX_LT][iy] - flipInfo.coords[VTX_LB][iy]) * tSz[iy]);
+}
+
+void GetRBTexCoord(math::VEC2 *texCds, const Size &polSize, const Size &texSize, u8 textureFlip) {
+    const TextureFlipInfo &flipInfo = GetTexutreFlipInfo(textureFlip);
+    const int ix = flipInfo.idx[0];
+    const int iy = flipInfo.idx[1];
+    const math::VEC2 tSz(texSize.width, texSize.height);
+    texCds[VTX_RB][ix] = texCds[VTX_RT][ix] = flipInfo.coords[VTX_RB][ix];
+    texCds[VTX_RB][iy] = texCds[VTX_LB][iy] = flipInfo.coords[VTX_RB][iy];
+    texCds[VTX_LT][ix] = texCds[VTX_LB][ix] =
+        flipInfo.coords[VTX_RB][ix] + polSize.width / ((flipInfo.coords[VTX_LB][ix] - flipInfo.coords[VTX_RB][ix]) * tSz[ix]);
+    texCds[VTX_LT][iy] = texCds[VTX_RT][iy] =
+        flipInfo.coords[VTX_RB][iy] + polSize.height / ((flipInfo.coords[VTX_RT][iy] - flipInfo.coords[VTX_RB][iy]) * tSz[iy]);
+}
+
+}  // namespace
+
+namespace nw4hbm {
+namespace lyt {
+
+const ut::detail::RuntimeTypeInfo Window::typeInfo(&Pane::typeInfo);
+
+Window::Window(const res::Window *pBlock, const ResBlockSet &resBlockSet) : Pane(pBlock) {
+    const res::WindowContent *pResContent;
+    pResContent = detail::ConvertOffsToPtr<res::WindowContent>(pBlock, pBlock->contentOffset);
+    const u32 *const materialOffsTbl = detail::ConvertOffsToPtr<u32>(resBlockSet.pMaterialList, sizeof(res::MaterialList));
+    mContentInflation = pBlock->inflation;
+    for (int i = 0; i < 4; ++i) {
+        mContent.vtxColors[i] = pResContent->vtxCols[i];
+    }
+    if (pResContent->texCoordNum > 0) {
+        u8 texNum = ut::Min<u8>(pResContent->texCoordNum, 8);
+        ReserveTexCoord(texNum);
+        if (!mContent.texCoordAry.IsEmpty()) {
+            mContent.texCoordAry.Copy(detail::ConvertOffsToPtr<void *>(pResContent, sizeof(res::WindowContent)), texNum);
+        }
+    }
+    void *pMaterialMem = Layout::AllocMemory(sizeof(Material));
+    if (pMaterialMem) {
+        const res::Material *pResMaterial = detail::ConvertOffsToPtr<res::Material>(resBlockSet.pMaterialList, materialOffsTbl[pResContent->materialIdx]);
+        mpMaterial = new (pMaterialMem) Material(pResMaterial, resBlockSet);
+    }
+    mFrameNum = 0;
+    mFrames = NULL;
+    if (pBlock->frameNum > 0) {
+        mFrames = static_cast<Frame *>(Layout::AllocMemory(sizeof(Frame) * pBlock->frameNum));
+        if (mFrames) {
+            mFrameNum = pBlock->frameNum;
+            const u32 *frameOffsetTable = detail::ConvertOffsToPtr<u32>(pBlock, pBlock->frameOffsetTableOffset);
+            for (int i = 0; i < mFrameNum; ++i) {
+                const res::WindowFrame *pResWindowFrame = detail::ConvertOffsToPtr<res::WindowFrame>(pBlock, frameOffsetTable[i]);
+                mFrames[i].textureFlip = pResWindowFrame->textureFlip;
+                mFrames[i].pMaterial = NULL;
+                void *pMaterialMem = Layout::AllocMemory(sizeof(Material));
+                if (pMaterialMem) {
+                    const res::Material *pResMaterial =
+                        detail::ConvertOffsToPtr<res::Material>(resBlockSet.pMaterialList, materialOffsTbl[pResWindowFrame->materialIdx]);
+                    mFrames[i].pMaterial = new (pMaterialMem) Material(pResMaterial, resBlockSet);
+                }
             }
-            MEMFreeToAllocator((void *)mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)a0 + 0xfc));
-        }
-        if (*(void **)((char *)a0 + 0x28) && !*(unsigned char *)((char *)*(void **)((char *)a0 + 0x28) + 0x54)) {
-            ((VObj_0_0_E8EA *)*(void **)((char *)a0 + 0x28))->f0(-1);
-            MEMFreeToAllocator((void *)mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)a0 + 0x28));
-            *(int *)((char *)a0 + 0x28) = 0;
-        }
-        Free__Q46nw4hbm3lyt6detail11TexCoordAryFv((void *)((char *)a0 + 0xf4));
-        if (((char *)a0 + 0xe4)) {
-            __destroy_arr((void *)((char *)a0 + 0xe4), (void *)__dt__Q36nw4hbm2ut5ColorFv, 4, 4);
-        }
-        __dt__Q36nw4hbm3lyt4PaneFv(a0, 0);
-        if (a1 > 0) {
-            __dl__FPv(a0);
         }
     }
-    return a0;
 }
 
-// 0x805FDDD4, size 0xFC, nw4hbm::lyt::Window::FindMaterialByName
-static inline int FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb_inl1(void *t1, const char *t2, bool t3) {
-    int *t5 = (int *)((char *)t1 + 0x28);
-    if (*t5) {
-        if (EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)(*t5 + 4), t2)) {
-            return *t5;
+Window::~Window() {
+    if (mFrames) {
+        for (int i = 0; i < mFrameNum; ++i) {
+            mFrames[i].pMaterial->~Material();
+            Layout::FreeMemory(mFrames[i].pMaterial);
+        }
+        Layout::FreeMemory(mFrames);
+    }
+    if (mpMaterial && !mpMaterial->IsUserAllocated()) {
+        mpMaterial->~Material();
+        Layout::FreeMemory(mpMaterial);
+        mpMaterial = NULL;
+    }
+    mContent.texCoordAry.Free();
+}
+
+Material *Window::FindMaterialByName(const char *findName, bool bRecursive) {
+    if (mpMaterial) {
+        if (detail::EqualsMaterialName(mpMaterial->GetName(), findName)) {
+            return mpMaterial;
         }
     }
-    for (int v1 = 0; v1 < *(const unsigned char *)((char *)t1 + 0x100); v1++) {
-        t5 = (int *)((char *)t1 + 0xfc);
-        if (EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)(*(int *)((char *)(*t5 + v1 * 8) + 0x4) + 4), t2)) {
-            return *(int *)((char *)(*t5 + (v1 << 3)) + 0x4);
+    for (int i = 0; i < mFrameNum; ++i) {
+        if (detail::EqualsMaterialName(mFrames[i].pMaterial->GetName(), findName)) {
+            return mFrames[i].pMaterial;
         }
     }
-    if (t3) {
-        for (void *v2 = *(void **)((char *)t1 + 0x14); v2 != (void *)((char *)t1 + 0x14); v2 = *(void **)v2) {
-            int t4 = ((VObj_0_14_7CEA *)((char *)v2 - 0x4))->f14(t2, 1);
-            if (t4) {
-                return t4;
+    if (bRecursive) {
+        for (PaneList::Iterator it = mChildList.GetBeginIter(); it != mChildList.GetEndIter(); ++it) {
+            Material *pMat = it->FindMaterialByName(findName, true);
+            if (pMat) {
+                return pMat;
             }
         }
     }
-    return 0;
-}
-extern "C" int FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb(void *a0, const char *a1, bool a2) {
-    return FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb_inl1(a0, a1, a2);
+    return NULL;
 }
 
-// 0x805FDED0, size 0xA4, nw4hbm::lyt::Window::FindAnimationLink
-extern "C" int FindAnimationLink__Q36nw4hbm3lyt6WindowFPQ36nw4hbm3lyt13AnimTransform(void *a0, void *a1) {
-    int t1 = FindAnimationLink__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransform(a0, a1);
-    if (t1) {
-        return t1;
+AnimationLink *Window::FindAnimationLink(AnimTransform *pAnimTrans) {
+    AnimationLink *pAnimLink = Pane::FindAnimationLink(pAnimTrans);
+    if (pAnimLink) {
+        return pAnimLink;
     }
-    for (int v1 = 0; v1 < *(unsigned char *)((char *)a0 + 0x100); v1++) {
-        void *t2 = *(void **)((char *)(*(int *)((char *)a0 + 0xfc) + v1 * 8) + 0x4);
-        int t3 = ((VObj_0_6_008E *)t2)->f6(a1);
-        if (t3) {
-            return t3;
+    for (int i = 0; i < mFrameNum; ++i) {
+        pAnimLink = mFrames[i].pMaterial->FindAnimationLink(pAnimTrans);
+        if (pAnimLink) {
+            return pAnimLink;
         }
     }
-    return 0;
+    return NULL;
 }
 
-// 0x805FDF74, size 0x94, nw4hbm::lyt::Window::SetAnimationEnable
-extern "C" void SetAnimationEnable__Q36nw4hbm3lyt6WindowFPQ36nw4hbm3lyt13AnimTransformbb(void *self, void *a1, bool a2, bool a3) {
-    int v1 = 0;
-    while (v1 < *(unsigned char *)((char *)self + 0x100)) {
-        ((VObj_0_7_374B *)*(int *)((char *)(*(int *)((char *)self + 0xfc) + v1 * 8) + 0x4))->f7(a1, a2);
-        v1++;
+void Window::SetAnimationEnable(AnimTransform *pAnimTrans, bool bEnable, bool bRecursive) {
+    for (int i = 0; i < mFrameNum; ++i) {
+        mFrames[i].pMaterial->SetAnimationEnable(pAnimTrans, bEnable);
     }
-    SetAnimationEnable__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformbb(self, a1, a2, a3);
+    Pane::SetAnimationEnable(pAnimTrans, bEnable, bRecursive);
 }
 
-#ifdef NON_MATCHING
-// 0x805FE008, size 0x2C, nw4hbm::lyt::Window::GetVtxColor. Compiles, but does not match the original code.
-extern "C" void GetVtxColor__Q36nw4hbm3lyt6WindowCFUl(void *a0, unsigned long a1) {
-    int v1;
-    unsigned char t1 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xe5);
-    unsigned char t2 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xe6);
-    unsigned char t3 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xe7);
-    *(unsigned char *)a0 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xe4);
-    *(unsigned char *)((char *)a0 + 0x1) = t1;
-    *(unsigned char *)((char *)a0 + 0x2) = t2;
-    *(unsigned char *)((char *)a0 + 0x3) = t3;
-}
-#endif
+ut::Color Window::GetVtxColor(u32 idx) const { return mContent.vtxColors[idx]; }
 
-#ifdef NON_MATCHING
-// 0x805FE034, size 0x2C, nw4hbm::lyt::Window::SetVtxColor. Compiles, but does not match the original code.
-extern "C" int SetVtxColor__Q36nw4hbm3lyt6WindowFUlQ36nw4hbm2ut5Color(void *self, unsigned long a1, int a2) {
-    unsigned char t1 = *(unsigned char *)((char *)a2 + 0x1);
-    *(unsigned char *)((char *)self + a1 * 4 + 0xe4) = *(unsigned char *)a2;
-    unsigned char t2 = *(unsigned char *)((char *)a2 + 0x2);
-    *(unsigned char *)((char *)self + a1 * 4 + 0xe5) = t1;
-    unsigned char t3 = *(unsigned char *)((char *)a2 + 0x3);
-    *(unsigned char *)((char *)self + a1 * 4 + 0xe6) = t2;
-    *(unsigned char *)((char *)self + a1 * 4 + 0xe7) = t3;
-    return t2;
-}
-#endif
+void Window::SetVtxColor(u32 idx, ut::Color value) { mContent.vtxColors[idx] = value; }
 
-#ifdef NON_MATCHING
-// 0x805FE060, size 0x18, nw4hbm::lyt::Window::GetVtxColorElement. Compiles, but does not match the original code.
-extern "C" int GetVtxColorElement__Q36nw4hbm3lyt6WindowCFUl(void *self, unsigned long a1) {
-    return *(unsigned char *)((char *)(((char *)self + (a1 & 0xfffffffc)) + (a1 & 3)) + 0xe4);
-}
-#endif
+u8 Window::GetVtxColorElement(u32 idx) const { return reinterpret_cast<const u8 *>(&mContent.vtxColors[idx / 4])[idx % 4]; }
 
-#ifdef NON_MATCHING
-// 0x805FE078, size 0x18, nw4hbm::lyt::Window::SetVtxColorElement. Compiles, but does not match the original code.
-extern "C" void SetVtxColorElement__Q36nw4hbm3lyt6WindowFUlUc(void *self, unsigned long a1, unsigned char a2) {
-    *(unsigned char *)((char *)(((char *)self + (a1 & 0xfffffffc)) + (a1 & 3)) + 0xe4) = a2;
-}
-#endif
+void Window::SetVtxColorElement(u32 idx, u8 value) { reinterpret_cast<u8 *>(&mContent.vtxColors[idx / 4])[idx % 4] = value; }
 
-// 0x805FE090, size 0x140, TODO: DrawSelf__Q36nw4hbm3lyt6WindowFRCQ36nw4hbm3lyt8DrawInfo
-// 0x805FE1D0, size 0x90, nw4hbm::lyt::Window::AnimateSelf
-extern "C" void AnimateSelf__Q36nw4hbm3lyt6WindowFUl(void *self, unsigned long a1) {
-    AnimateSelf__Q36nw4hbm3lyt4PaneFUl(self, a1);
-    if (*(unsigned char *)((char *)self + 0xcf) & 1 || !(a1 & 1)) {
-        int v1 = 0;
-        while (v1 < *(unsigned char *)((char *)self + 0x100)) {
-            ((VObj_0_5_663C *)*(int *)((char *)(*(int *)((char *)self + 0xfc) + v1 * 8) + 0x4))->f5();
-            v1++;
+void Window::DrawSelf(const DrawInfo &drawInfo) {
+    LoadMtx(drawInfo);
+    WindowFrameSize frameSize = GetFrameSize(mFrameNum, mFrames);
+    math::VEC2 basePt = GetVtxPos();
+    DrawContent(basePt, frameSize, mGlbAlpha);
+    switch (mFrameNum) {
+    case 1: DrawFrame(basePt, *mFrames, frameSize, mGlbAlpha); break;
+    case 4: DrawFrame4(basePt, mFrames, frameSize, mGlbAlpha); break;
+    case 8: DrawFrame8(basePt, mFrames, frameSize, mGlbAlpha); break;
+    }
+}
+
+void Window::AnimateSelf(u32 option) {
+    Pane::AnimateSelf(option);
+    if (IsVisible() || !(option & 1)) {
+        for (int i = 0; i < mFrameNum; ++i) {
+            mFrames[i].pMaterial->Animate();
         }
     }
 }
 
-// 0x805FE260, size 0x90, nw4hbm::lyt::Window::UnbindAnimationSelf
-extern "C" void UnbindAnimationSelf__Q36nw4hbm3lyt6WindowFPQ36nw4hbm3lyt13AnimTransform(void *self, void *a1) {
-    int v1 = 0;
-    while (v1 < *(unsigned char *)((char *)self + 0x100)) {
-        ((VObj_0_3_6D01 *)*(int *)((char *)(*(int *)((char *)self + 0xfc) + v1 * 8) + 0x4))->f3(a1);
-        v1++;
+void Window::UnbindAnimationSelf(AnimTransform *pAnimTrans) {
+    for (int i = 0; i < mFrameNum; ++i) {
+        mFrames[i].pMaterial->UnbindAnimation(pAnimTrans);
     }
-    UnbindAnimationSelf__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransform(self, a1);
+    Pane::UnbindAnimationSelf(pAnimTrans);
 }
 
-#ifdef NON_MATCHING
-// 0x805FE2F0, size 0x114, nw4hbm::lyt::Window::DrawContent. Compiles, but does not match the original code.
-extern "C" void DrawContent__Q36nw4hbm3lyt6WindowFRCQ36nw4hbm4math4VEC2RCQ36nw4hbm3lyt15WindowFrameSizeUc(void *a0, void *a1, void *a2, unsigned char a3) {
-    int tmp1[2];
-    int tmp2[3];
-    int t1 = IsModulateVertexColor__Q36nw4hbm3lyt6detailFPQ36nw4hbm2ut5ColorUc((void *)((char *)a0 + 0xe4), a3);
-    void *t2 = *(void **)((char *)a0 + 0x28);
-    int t3 = ((VObj_0_1_0600 *)t2)->f1(t1, a3);
-    SetVertexFormat__Q36nw4hbm3lyt6detailFbUc(t3, *(unsigned char *)((char *)a0 + 0xf5));
-    void *v3;
-    if (t3) {
-        v3 = (void *)((char *)a0 + 0xe4);
-    } else {
-        v3 = 0;
+void Window::DrawContent(const math::VEC2 &basePt, const WindowFrameSize &frameSize, u8 alpha) {
+    bool bUseVtxCol = mpMaterial->SetupGX(detail::IsModulateVertexColor(mContent.vtxColors, alpha), alpha);
+    detail::SetVertexFormat(bUseVtxCol, mContent.texCoordAry.GetSize());
+    detail::DrawQuad(math::VEC2(basePt.x + frameSize.l - mContentInflation.l, basePt.y + frameSize.t - mContentInflation.t),
+                     Size(mSize.width - frameSize.l + mContentInflation.l - frameSize.r + mContentInflation.r,
+                          mSize.height - frameSize.t + mContentInflation.t - frameSize.b + mContentInflation.b),
+                     mContent.texCoordAry.GetSize(), mContent.texCoordAry.GetArray(), bUseVtxCol ? mContent.vtxColors : NULL, alpha);
+}
+
+void Window::DrawFrame(const math::VEC2 &basePt, const Frame &frame, const WindowFrameSize &frameSize, u8 alpha) {
+    bool bUseVtxCol = frame.pMaterial->SetupGX(detail::IsModulateVertexColor(NULL, alpha), alpha);
+    detail::SetVertexFormat(bUseVtxCol, 1);
+    const Size texSize = detail::GetTextureSize(frame.pMaterial, 0);
+    const ut::Color vtxColors[4];
+    TexCoordQuad texCds[1];
+    math::VEC2 polPt;
+    Size polSize;
+
+    GetLTFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+    GetLTTexCoord(texCds[0], polSize, texSize, TEXTUREFLIP_NONE);
+    detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+
+    GetRTFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+    GetRTTexCoord(texCds[0], polSize, texSize, TEXTUREFLIP_H);
+    detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+
+    GetRBFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+    GetRBTexCoord(texCds[0], polSize, texSize, TEXTUREFLIP_180);
+    detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+
+    GetLBFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+    GetLBTexCoord(texCds[0], polSize, texSize, TEXTUREFLIP_V);
+    detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+}
+
+void Window::DrawFrame4(const math::VEC2 &basePt, const Frame *frames, const WindowFrameSize &frameSize, u8 alpha) {
+    const ut::Color vtxColors[4];
+    TexCoordQuad texCds[1];
+    math::VEC2 polPt;
+    Size polSize;
+    bool bModVtxCol = detail::IsModulateVertexColor(NULL, alpha);
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_LT].pMaterial->SetupGX(bModVtxCol, alpha);
+        GetLTFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+        GetLTTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_LT].pMaterial, 0), frames[WINDOWFRAME_LT].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
     }
-    float t4 = *(float *)((char *)a2 + 0x8);
-    float t5 = *(float *)a2;
-    int t6 = *(int *)((char *)a0 + 0xf8);
-    unsigned char t7 = *(unsigned char *)((char *)a0 + 0xf5);
-    float t8 = *(float *)((char *)a0 + 0xd8) + (*(float *)((char *)a0 + 0xd4) + (*(float *)((char *)a0 + 0x4c) - t5) - *(float *)((char *)a2 + 0x4));
-    float t9 = *(float *)((char *)a1 + 0x4);
-    *(float *)((char *)tmp1 + 0x4) = *(float *)((char *)a0 + 0xe0) + (*(float *)((char *)a0 + 0xdc) + (*(float *)((char *)a0 + 0x50) - t4) - *(float *)((char *)a2 + 0xc));
-    float t10 = *(float *)a1;
-    *(float *)tmp1 = t8;
-    float t11 = t10 + t5 - *(float *)((char *)a0 + 0xd4);
-    *(float *)((char *)tmp2 + 0x4) = t9 + t4 - *(float *)((char *)a0 + 0xdc);
-    *(float *)tmp2 = t11;
-    DrawQuad__Q36nw4hbm3lyt6detailFRCQ36nw4hbm4math4VEC2RCQ36nw4hbm3lyt4SizeUcPA4_CQ36nw4hbm4math4VEC2PCQ36nw4hbm2ut5ColorUc(tmp2, tmp1, t7, (void *)t6, v3, a3);
-}
-#endif
 
-// 0x805FE404, size 0x5DC, TODO: DrawFrame__Q36nw4hbm3lyt6WindowFRCQ36nw4hbm4math4VEC2RCQ46nw4hbm3lyt6Window5FrameRCQ36nw4hbm3lyt15WindowFrameSizeUc
-// 0x805FE9E0, size 0x6C8, TODO: DrawFrame4__Q36nw4hbm3lyt6WindowFRCQ36nw4hbm4math4VEC2PCQ46nw4hbm3lyt6Window5FrameRCQ36nw4hbm3lyt15WindowFrameSizeUc
-// 0x805FF0A8, size 0xD30, TODO: DrawFrame8__Q36nw4hbm3lyt6WindowFRCQ36nw4hbm4math4VEC2PCQ46nw4hbm3lyt6Window5FrameRCQ36nw4hbm3lyt15WindowFrameSizeUc
-// 0x805FFDD8, size 0x100, TODO: GetFrameSize__Q36nw4hbm3lyt6WindowFUcPCQ46nw4hbm3lyt6Window5Frame
-// 0x805FFED8, size 0x28, nw4hbm::lyt::Window::GetFrameMaterial
-extern "C" int GetFrameMaterial__Q36nw4hbm3lyt6WindowCFUl(void *self, unsigned long a1) {
-    if (a1 >= *(unsigned char *)((char *)self + 0x100)) {
-        return 0;
-    } else {
-        return *(int *)((char *)(*(int *)((char *)self + 0xfc) + (a1 << 3)) + 0x4);
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_RT].pMaterial->SetupGX(bModVtxCol, alpha);
+        GetRTFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+        GetRTTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_RT].pMaterial, 0), frames[WINDOWFRAME_RT].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_RB].pMaterial->SetupGX(bModVtxCol, alpha);
+        GetRBFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+        GetRBTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_RB].pMaterial, 0), frames[WINDOWFRAME_RB].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_LB].pMaterial->SetupGX(bModVtxCol, alpha);
+        GetLBFrameSize(&polPt, &polSize, basePt, mSize, frameSize);
+        GetLBTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_LB].pMaterial, 0), frames[WINDOWFRAME_LB].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
     }
 }
 
-// 0x805FFF00, size 0x10, nw4hbm::lyt::Window::GetContentMaterial
-extern "C" void GetContentMaterial__Q36nw4hbm3lyt6WindowCFv(void *self) {
-    ((VObj_0_21_663C *)self)->f21();
+void Window::DrawFrame8(const math::VEC2 &basePt, const Frame *frames, const WindowFrameSize &frameSize, u8 alpha) {
+    const ut::Color vtxColors[4];
+    TexCoordQuad texCds[1];
+    Size polSize;
+    bool bModVtxCol = detail::IsModulateVertexColor(NULL, alpha);
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_LT].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(frameSize.l, frameSize.t);
+        GetLTTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_LT].pMaterial, 0), frames[WINDOWFRAME_LT].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(basePt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_T].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(mSize.width - frameSize.l - frameSize.r, frameSize.t);
+        GetLTTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_T].pMaterial, 0), frames[WINDOWFRAME_T].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x + frameSize.l, basePt.y), polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_RT].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(frameSize.r, frameSize.t);
+        GetRTTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_RT].pMaterial, 0), frames[WINDOWFRAME_RT].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x + mSize.width - frameSize.r, basePt.y), polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_R].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(frameSize.r, mSize.height - frameSize.t - frameSize.b);
+        GetRTTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_R].pMaterial, 0), frames[WINDOWFRAME_R].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x + mSize.width - frameSize.r, basePt.y + frameSize.t), polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL,
+                         alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_RB].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(frameSize.r, frameSize.b);
+        GetRBTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_RB].pMaterial, 0), frames[WINDOWFRAME_RB].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x + mSize.width - frameSize.r, basePt.y + mSize.height - frameSize.b), polSize, 1, texCds,
+                         bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_B].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(mSize.width - frameSize.l - frameSize.r, frameSize.b);
+        GetRBTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_B].pMaterial, 0), frames[WINDOWFRAME_B].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x + frameSize.l, basePt.y + mSize.height - frameSize.b), polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL,
+                         alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_LB].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(frameSize.l, frameSize.b);
+        GetLBTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_LB].pMaterial, 0), frames[WINDOWFRAME_LB].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x, basePt.y + mSize.height - frameSize.b), polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
+
+    {
+        bool bUseVtxCol = frames[WINDOWFRAME_L].pMaterial->SetupGX(bModVtxCol, alpha);
+        polSize = Size(frameSize.l, mSize.height - frameSize.t - frameSize.b);
+        GetLBTexCoord(texCds[0], polSize, detail::GetTextureSize(frames[WINDOWFRAME_L].pMaterial, 0), frames[WINDOWFRAME_L].textureFlip);
+        detail::SetVertexFormat(bUseVtxCol, 1);
+        detail::DrawQuad(math::VEC2(basePt.x, basePt.y + frameSize.t), polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, alpha);
+    }
 }
 
-// 0x805FFF10, size 0xC, nw4hbm::lyt::Window::GetRuntimeTypeInfo
-extern "C" int GetRuntimeTypeInfo__Q36nw4hbm3lyt6WindowCFv(void *self) {
-    return (int)typeInfo__Q36nw4hbm3lyt6Window;
+WindowFrameSize Window::GetFrameSize(u8 frameNum, const Frame *frames) {
+    WindowFrameSize ret = {0, 0, 0, 0};
+    switch (frameNum) {
+    case 1: {
+        const Size texSize = detail::GetTextureSize(frames[0].pMaterial, 0);
+        ret.l = texSize.width;
+        ret.t = texSize.height;
+        ret.r = texSize.width;
+        ret.b = texSize.height;
+    } break;
+    case 4:
+    case 8: {
+        Size texSize = detail::GetTextureSize(frames[WINDOWFRAME_LT].pMaterial, 0);
+        ret.l = texSize.width;
+        ret.t = texSize.height;
+        texSize = detail::GetTextureSize(frames[WINDOWFRAME_RB].pMaterial, 0);
+        ret.r = texSize.width;
+        ret.b = texSize.height;
+    } break;
+    }
+    return ret;
 }
 
-// 0x805FFF1C, size 0x14, TODO: __sinit_\lyt_window_cpp
+Material *Window::GetFrameMaterial(u32 frameIdx) const {
+    if (frameIdx >= mFrameNum) {
+        return NULL;
+    }
+    return mFrames[frameIdx].pMaterial;
+}
+
+Material *Window::GetContentMaterial() const { return GetMaterial(); }
+
+}  // namespace lyt
+}  // namespace nw4hbm

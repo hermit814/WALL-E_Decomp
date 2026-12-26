@@ -169,9 +169,11 @@ namespace Graphics { extern void *WiiFrameBuffer2; }
 extern "C" void *__ct__Q24Math8Matrix43Fv(void *);
 extern "C" void *__ct__Q26System6ThreadFv(void *);
 extern "C" void __dl__FPv(void *);
+namespace std { template<class T0, class T1> void __sort132(Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &); }
 extern "C" int __vt__Q22IO12MediaHandler[];
 extern "C" int __vt__Q22IO15MediaHandlerLFS[];
 extern "C" int __vt__Q28Graphics12Renderable3D[];
+extern "C" int __vt__Q28Graphics7Texture[];
 namespace Math { extern Math::Matrix43 _matIdentity; }
 namespace Math { extern Math::Matrix43 _matZero; }
 namespace Graphics { namespace Display { extern Graphics::Viewport *activeViewport; } }
@@ -361,12 +363,10 @@ namespace IO { namespace PadNative { void WiimoteExtensionConnectCallback(long, 
 extern "C" void *__amu__FRQ24Math6VectorRCQ24Math6Vector(void *, void *);
 extern "C" void *__ct__Q24Math6VectorFfff(void *, float, float, float);
 extern "C" void *__ct__Q28Graphics10ViewMatrixFv(void *);
-namespace std { template<class T0, class T1> void __sort132(Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &); }
 extern "C" int __vt__Q22IO16ConsolePadDevice[];
 extern "C" int __vt__Q28Graphics12SkinGeometry[];
 extern "C" int __vt__Q28Graphics13ShapeGeometry[];
 extern "C" int __vt__Q28Graphics19TextureRenderTarget[];
-extern "C" int __vt__Q28Graphics7Texture[];
 extern "C" double ceil(double);
 namespace RomFont { extern bool createdDisplay; }
 
@@ -621,6 +621,42 @@ template<> void std::swap<Graphics::ShaderRefEntry>(Graphics::ShaderRefEntry &a0
     Graphics::ShaderRefEntry tmp = a0;
     a0 = a1;
     a1 = tmp;
+}
+
+// 0x802589F4, size 0xB4, line 3573
+static inline unsigned int __sort132_inl1(Graphics::ProjectShadowView::CacheSort *const t1, unsigned short t2) {
+    return (unsigned int)__cntlzw((unsigned int)(t2 - t1->cache->dirtyPriority) >> 31);
+}
+template<> void std::__sort132<std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &, Graphics::ProjectShadowView::CacheSort *>(Graphics::ProjectShadowView::CacheSort *a0, Graphics::ProjectShadowView::CacheSort *a1, Graphics::ProjectShadowView::CacheSort *a2, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &a3) {
+    unsigned int t5;
+    unsigned short t3 = ((const Graphics::ProjectShadowView::CacheSort *)a1)->cache->dirtyPriority;
+    t5 = __sort132_inl1(a2, ((const Graphics::ProjectShadowView::CacheSort *)a0)->cache->dirtyPriority) >> 5;
+    bool b2 = !((unsigned int)(a2->cache->dirtyPriority - t3) >> 31);
+    if (t5 && false != b2) {
+        return;
+    }
+    if (!t5 && !b2) {
+        Graphics::ProjectShadowView::ShadowCache *t6 = a0->cache;
+        a0->cache = a1->cache;
+        a1->cache = t6;
+        return;
+    } else {
+        if ((unsigned int)(((const Graphics::ProjectShadowView::CacheSort *)a0)->cache->dirtyPriority - t3) >> 31) {
+            Graphics::ProjectShadowView::ShadowCache *t4 = a0->cache;
+            a0->cache = a1->cache;
+            a1->cache = t4;
+        }
+        if (t5) {
+            Graphics::ProjectShadowView::ShadowCache *t8 = a1->cache;
+            a1->cache = a2->cache;
+            a2->cache = t8;
+            return;
+        } else {
+            Graphics::ProjectShadowView::ShadowCache *t9 = a0->cache;
+            a0->cache = a2->cache;
+            a2->cache = t9;
+        }
+    }
 }
 
 // 0x8025BF6C, size 0x1C, line 26

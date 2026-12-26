@@ -376,6 +376,7 @@ namespace Math { namespace QuickCull20 { extern Math::Vector4 s_unscaleOffs; } }
 namespace Graphics { extern Graphics::SceneGraphModule scene; }
 namespace  { extern Util::PoolArray<Graphics::Scene *> scenesRender; }
 namespace  { extern Util::PoolArray<Graphics::Scene *> scenesUpdate; }
+namespace World { namespace WorldPrivate { extern Util::PoolArray<World::Schema *> schemas; } }
 namespace OSWii { extern bool (*shutdownCallback)(); }
 namespace OSWii { extern volatile bool shutdown; }
 extern "C" double sin(double);
@@ -580,7 +581,6 @@ extern "C" double atan2(double, double);
 extern "C" int hkConvexShapeDefaultRadius;
 extern "C" void *memmove(void *, const void *, unsigned long);
 namespace World { extern World::ModelInstanceArticlePool modelInstanceArticlePool; }
-namespace World { namespace WorldPrivate { extern Util::PoolArray<World::Schema *> schemas; } }
 namespace hkpInertiaTensorComputer { int setShapeVolumeMassProperties(const hkpShape *, float, hkpRigidBodyCinfo &); }
 extern "C" char *strcat(char *, const char *);
 extern "C" int strcmp(const char *, const char *);

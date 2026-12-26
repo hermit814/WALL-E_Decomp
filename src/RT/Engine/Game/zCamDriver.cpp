@@ -165,64 +165,75 @@ void zCamDriver::reset(xVec3 &targetLoc, zCamBasis &basis, zCamRestConfig &restC
 //           ectDir; xVec3 isectPoint; zCamRayHelper::rayInfo basisRay; xVec3 occludeTarget; zCamBasis occludeGoalBasis; zC
 //           amBasis occludeBasis; float scale; float vmax
 
-#ifdef NON_MATCHING
-// 0x80099120, size 0x1E0, line 794. Compiles, but does not match the original code.
-void zCamDriver::update_input(float a0, const zCamBasis &a1, zCamRestConfig &a2, zCamVelocity &a3) {
-    zCamBlendValues *t1 = this->blendValues;
-    float mag = this->analog.x;
+// 0x80099120, size 0x1E0, line 794
+static inline void update_input_inl1(float p146, const zCamBasis &p147, zCamVelocity &p148, const float &p149, zCamBlendValues *p150, zCamDriver *p151) {
+    float p617 = p149 * p149 + p151->analog.y * p151->analog.y;
     zCamVelocity vel;
-    vel.phi = t1->input.input_phi_max * ((mag * mag + this->analog.y * this->analog.y) * this->analog.y);
-    float t2 = t1->input.input_theta_max * ((mag * mag + this->analog.y * this->analog.y) * this->analog.x);
+    vel.phi = p150->input.input_phi_max * (p617 * ((const zCamDriver *)p151)->analog.y);
+    float t2 = p150->input.input_theta_max * (p617 * p151->analog.x);
     vel.theta = t2;
-    float t3 = t1->input.theta_falloff_scale;
-    if (0.0f != t3 && a1.dist > t1->input.theta_falloff_min_dist) {
-        float dist;
-        dist = t1->input.theta_falloff_max_dist;
-        if (a1.dist > dist) {
-            vel.theta = t2 * t3;
-        } else {
-            vel.theta = t2 * (t3 + (1.0f - t3) * (dist - a1.dist) / (dist - t1->input.theta_falloff_min_dist));
+    if (0 != p150->input.theta_falloff_scale) {
+        if (p147.dist > p150->input.theta_falloff_min_dist) {
+            if (p147.dist > p150->input.theta_falloff_max_dist) {
+                vel.theta = t2 * p150->input.theta_falloff_scale;
+            } else {
+                vel.theta = t2 * (p150->input.theta_falloff_scale + (1.0f - p150->input.theta_falloff_scale) * (p150->input.theta_falloff_max_dist - p147.dist) / (p150->input.theta_falloff_max_dist - p150->input.theta_falloff_min_dist));
+            }
         }
     }
-    float t4 = t1->input.blend_vmax;
-    float t5 = 60.0f * t1->input.blend_scale * a0;
-    float v1 = xmin(t5, 1.0f);
-    float t6 = 60.0f * t4 * a0;
-    float v2 = v1 * (vel.phi - this->userVel.phi);
+    float t4 = p150->input.blend_vmax;
+    float p889 = p150->input.blend_scale;
+    float p1865 = p889 * 60.0f;
+    float v1 = 60.0f * p889 * p146 < 1.0f ? p1865 * p146 : 1.0f;
+    float p3052 = 60.0f * t4 * p146;
+    float p2178 = p3052;
+    float v2 = (vel.phi - p151->userVel.phi) * v1;
+    float t6 = p2178;
     if (v2 > t6) {
         v2 = t6;
-    } else {
-        float t7 = -t6;
-        if (v2 < t7) {
-            v2 = t7;
-        }
+    } else if (v2 < (float)-t6) {
+        float p1988 = (float)-t6;
+        v2 = p1988;
     }
-    this->userVel.phi += v2;
+    p151->userVel.phi = p151->userVel.phi + v2;
+    float t9 = ((const zCamBlendValues *)p151->blendValues)->input.blend_vmax;
+    float p977 = p151->blendValues->input.blend_scale;
+    float p3053 = p977 * 60.0f * p146;
     float t8 = vel.theta;
-    float t9 = this->blendValues->input.blend_vmax;
-    float t10 = 60.0f * this->blendValues->input.blend_scale * a0;
-    float v3 = xmin(t10, 1.0f);
-    float t11 = 60.0f * t9 * a0;
-    float v4 = v3 * (t8 - this->userVel.theta);
+    float v3 = xmin(p3053, 1.0f);
+    float t11 = (double)(60.0f * t9 * p146);
+    float v4 = v3 * (t8 - p151->userVel.theta);
     if (v4 > t11) {
         v4 = t11;
     } else {
-        float t12 = -t11;
-        if (v4 < t12) {
+        float p2744 = -t11;
+        float t12 = p2744;
+        if (v4 < p2744) {
             v4 = t12;
         }
     }
-    this->userVel.theta += v4;
-    if (fabsf(this->userVel.phi) < 1e-05f) {
-        this->userVel.phi = 0.0f;
+    p151->userVel.theta += v4;
+    if (fabsf(p151->userVel.phi) < 1e-05f) {
+        p151->userVel.phi = 0.0f;
     }
-    if (fabsf(this->userVel.theta) < 1e-05f) {
-        this->userVel.theta = 0.0f;
+    const double p1544 = (double)p151->userVel.theta;
+    if ((float)fabs(p1544) < 1e-05f) {
+        p151->userVel.theta = 0.0f;
     }
-    a3.phi = this->userVel.phi;
-    a3.theta = this->userVel.theta;
+    p148.phi = p151->userVel.phi;
+    p148.theta = p151->userVel.theta;
 }
-#endif
+static inline xVec2 *update_input_inl2(zCamDriver *p618) {
+    xVec2 *const  p152 = &p618->analog;
+    float p2419 = ((const xVec2 *)p152)->x;
+    return &p618->analog;
+}
+void zCamDriver::update_input(const float a0, const zCamBasis &a1, zCamRestConfig &a2, zCamVelocity &a3) {
+    xVec2 *p152 = update_input_inl2(this);
+    zCamBlendValues *p758 = this->blendValues;
+    const xVec2 *p1069 = (const xVec2 *)p152;
+    update_input_inl1(a0, a1, a3, p1069->x, this->blendValues, this);
+}
 
 #ifdef NON_MATCHING
 // 0x80099300, size 0x230, line 833. Compiles, but does not match the original code.

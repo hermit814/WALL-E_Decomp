@@ -1,349 +1,448 @@
-// block.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#define OGG_FILE "block.c"
+#include "codec_internal.h"
+#include "window.h"
+#include "registry.h"
+#include "misc.h"
 
-
-// Functions and globals defined in other units, or later in this one
-void _vorbis_block_ripcord(void *a0);
-void *FMOD_Memory_allocC(int, int, int);
-void FMOD_Memory_freeC(int, int, int);
-int FMOD_Memory_reallocC(int, int, int, int);
-void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-int ilog2(int a0);
-int vorbis_synthesis_restart(void *a0);
-typedef struct xE4 { char b[4]; } xE4;
-void *FMOD_Memory_callocC(int, int, int);
-extern int _floor_P;
-extern int _residue_P[];
-void _ve_envelope_clear(void *);
-void _vp_global_free(int);
-void _vp_psy_clear(void *);
-void drft_clear(void *);
-void mdct_clear(void *);
-int mdct_init(void *, int);
-int vorbis_book_init_decode(void *, void *);
-void vorbis_staticbook_destroy(int);
-#endif
-
-// 0x80692580, size 0x2C
-int ilog2(int a0) {
-    int v2 = 0;
-    if (a0) {
-        a0--;
+static int ilog2(unsigned int v) {
+    int ret = 0;
+    if (v) --v;
+    while (v) {
+        ret++;
+        v >>= 1;
     }
-    for (int v3 = a0; v3; v3 = (unsigned int)v3 >> 1) {
-        v2++;
-    }
-    return v2;
+    return ret;
 }
 
-// 0x806925B0, size 0x58
-int vorbis_block_init(int a0, void *a1) {
-    memset(a1, 0, 112);
-    *(int *)((char *)a1 + 0x40) = a0;
-    *(int *)((char *)a1 + 0x4c) = 0;
-    *(int *)((char *)a1 + 0x44) = 0;
+/* pcm accumulator examples (not exhaustive):
+
+ <-------------- lW ---------------->
+                   <--------------- W ---------------->
+:            .....|.....       _______________         |
+:        .'''     |     '''_---      |       |\        |
+:.....'''         |_____--- '''......|       | \_______|
+:.................|__________________|_______|__|______|
+                  |<------ Sl ------>|      > Sr <     |endW
+                  |beginSl           |endSl  |  |endSr
+                  |beginW            |endlW  |beginSr
+*/
+
+/* block abstraction setup *********************************************/
+
+#ifndef WORD_ALIGN
+#define WORD_ALIGN 8
+#endif
+
+int vorbis_block_init(vorbis_dsp_state *v, vorbis_block *vb) {
+    memset(vb, 0, sizeof(*vb));
+    vb->vd = v;
+    vb->localalloc = 0;
+    vb->localstore = NULL;
     return 0;
 }
 
-// 0x80692610, size 0xE0
-void *_vorbis_block_alloc(void *a0, int a1) {
-    int *t3 = (int *)((char *)a0 + 0x4c);
-    if ((int)((a1 + 7 & 0xfffffff8) + *(const int *)((char *)a0 + 0x48)) <= *t3 == 0) {
-        int *t4 = (int *)((char *)a0 + 0x44);
-        if (*t4) {
-            void *t1 = FMOD_Memory_allocC(8, (int)"block.c", 102);
-            if (t1 == 0) {
+void *_vorbis_block_alloc(vorbis_block *vb, int bytes) {
+    bytes = (bytes + (WORD_ALIGN - 1)) & ~(WORD_ALIGN - 1);
+    if (bytes + vb->localtop > vb->localalloc) {
+        /* can't just _ogg_realloc... there are outstanding pointers */
+        if (vb->localstore) {
+            struct alloc_chain *link = _ogg_malloc(sizeof(*link), 102);
+            if (!link) {
                 return 0;
-            } else {
-                *(int *)((char *)a0 + 0x50) += *(int *)((char *)a0 + 0x48);
-                *(int *)((char *)t1 + 0x4) = *(int *)((char *)a0 + 0x54);
-                *(int *)t1 = *t4;
-                *(void **)((char *)a0 + 0x54) = t1;
             }
+            vb->totaluse += vb->localtop;
+            link->next = vb->reap;
+            link->ptr = vb->localstore;
+            vb->reap = link;
         }
-        *t3 = a1 + 7 & 0xfffffff8;
-        void *t2 = FMOD_Memory_allocC(*t3, (int)"block.c", 114);
-        *(void **)((char *)a0 + 0x44) = t2;
-        if (!t2) {
+        /* highly conservative */
+        vb->localalloc = bytes;
+        vb->localstore = _ogg_malloc(vb->localalloc, 114);
+        if (!vb->localstore) {
             return 0;
         }
-        *(int *)((char *)a0 + 0x48) = 0;
+        vb->localtop = 0;
     }
-    int t5 = *(int *)((char *)a0 + 0x48);
-    unsigned int t6 = *(const int *)((char *)a0 + 0x44);
-    *(int *)((char *)a0 + 0x48) += a1 + 7 & 0xfffffff8;
-    return (void *)(t6 + t5);
+    {
+        void *ret = (void *)(((char *)vb->localstore) + vb->localtop);
+        vb->localtop += bytes;
+        return ret;
+    }
 }
 
-// 0x806926F0, size 0xC4
-void _vorbis_block_ripcord(void *a0) {
-    void *v1 = *(void **)((char *)a0 + 0x54);
-    while (v1) {
-        void *t1 = *(void **)((char *)v1 + 0x4);
-        FMOD_Memory_freeC(*(int *)v1, (int)"block.c", 134);
-        memset(v1, 0, 8);
-        FMOD_Memory_freeC((int)v1, (int)"block.c", 136);
-        v1 = t1;
+/* reap the chain, pull the ripcord */
+void _vorbis_block_ripcord(vorbis_block *vb) {
+    /* reap the chain */
+    struct alloc_chain *reap = vb->reap;
+    while (reap) {
+        struct alloc_chain *next = reap->next;
+        _ogg_free(reap->ptr, 134);
+        memset(reap, 0, sizeof(*reap));
+        _ogg_free(reap, 136);
+        reap = next;
     }
-    if (*(int *)((char *)a0 + 0x50)) {
-        int t2 = *(int *)((char *)a0 + 0x44);
-        int t3 = *(int *)((char *)a0 + 0x50) + *(int *)((char *)a0 + 0x4c);
-        *(int *)((char *)a0 + 0x44) = FMOD_Memory_reallocC(t2, t3, (int)"block.c", 141);
-        *(int *)((char *)a0 + 0x4c) += *(int *)((char *)a0 + 0x50);
-        *(int *)((char *)a0 + 0x50) = 0;
+    /* consolidate storage */
+    if (vb->totaluse) {
+        vb->localstore = _ogg_realloc(vb->localstore, vb->totaluse + vb->localalloc, 141);
+        vb->localalloc += vb->totaluse;
+        vb->totaluse = 0;
     }
-    *(int *)((char *)a0 + 0x48) = 0;
-    *(int *)((char *)a0 + 0x54) = 0;
+
+    /* pull the ripcord */
+    vb->localtop = 0;
+    vb->reap = NULL;
 }
 
-// 0x806927C0, size 0x58
-int vorbis_block_clear(void *a0) {
-    _vorbis_block_ripcord(a0);
-    if (*(int *)((char *)a0 + 0x44)) {
-        FMOD_Memory_freeC(*(int *)((char *)a0 + 0x44), (int)"block.c", 153);
-    }
-    memset(a0, 0, 112);
+int vorbis_block_clear(vorbis_block *vb) {
+    _vorbis_block_ripcord(vb);
+    if (vb->localstore) _ogg_free(vb->localstore, 153);
+    memset(vb, 0, sizeof(*vb));
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80692820, size 0x324. Compiles, but does not match the original code.
-void vorbis_dsp_clear(void *a0) {
-    if (a0) {
-        void *t1 = *(void **)((char *)a0 + 0x4);
-        void *v1;
-        if (t1) {
-            v1 = *(void **)((char *)t1 + 0x1c);
-        } else {
-            v1 = 0;
-        }
-        void *t2 = *(void **)((char *)a0 + 0x68);
-        if (t2) {
-            if (*(int *)t2) {
-                _ve_envelope_clear((void *)*(int *)t2);
-                FMOD_Memory_freeC(*(int *)t2, (int)"block.c", 258);
-            }
-            if (*(void **)((char *)t2 + 0xc)) {
-                mdct_clear((void *)*(int *)*(void **)((char *)t2 + 0xc));
-                FMOD_Memory_freeC(*(int *)*(void **)((char *)t2 + 0xc), (int)"block.c", 263);
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0xc), (int)"block.c", 264);
-            }
-            if (*(void **)((char *)t2 + 0x10)) {
-                mdct_clear((void *)*(int *)*(void **)((char *)t2 + 0x10));
-                FMOD_Memory_freeC(*(int *)*(void **)((char *)t2 + 0x10), (int)"block.c", 268);
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x10), (int)"block.c", 269);
-            }
-            if (*(int *)((char *)t2 + 0x30)) {
-                if (v1) {
-                    int v2 = 0;
-                    while (v2 < *(int *)((char *)v1 + 0x10)) {
-                        (*(void (**)(int))((char *)(&_floor_P)[*(int *)((char *)&((xE4 *)v1)[v2] + 0x320)] + 0x10))((*(int **)((char *)t2 + 0x30))[v2]);
-                        v2++;
-                    }
-                }
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x30), (int)"block.c", 277);
-            }
-            if (*(int *)((char *)t2 + 0x34)) {
-                if (v1) {
-                    int v3 = 0;
-                    while (v3 < *(int *)((char *)v1 + 0x14)) {
-                        (*(void (**)(int))((char *)_residue_P[*(int *)((char *)&((xE4 *)v1)[v3] + 0x520)] + 0x10))((*(int **)((char *)t2 + 0x34))[v3]);
-                        v3++;
-                    }
-                }
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x34), (int)"block.c", 284);
-            }
-            if (*(int *)((char *)t2 + 0x38)) {
-                if (v1) {
-                    int v4 = 0;
-                    while (v4 < *(int *)((char *)v1 + 0x1c)) {
-                        _vp_psy_clear((void *)(*(int *)((char *)t2 + 0x38) + v4 * 52));
-                        v4++;
-                    }
-                }
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x38), (int)"block.c", 290);
-            }
-            if (*(int *)((char *)t2 + 0x3c)) {
-                _vp_global_free(*(int *)((char *)t2 + 0x3c));
-            }
-            drft_clear(((char *)t2 + 0x14));
-            drft_clear(((char *)t2 + 0x20));
-        }
-        if (*(int *)((char *)a0 + 0x8)) {
-            if (t1) {
-                int v5 = 0;
-                while (v5 < *(int *)((char *)t1 + 0x4)) {
-                    if ((*(int **)((char *)a0 + 0x8))[v5]) {
-                        FMOD_Memory_freeC((*(int **)((char *)a0 + 0x8))[v5], (int)"block.c", 304);
-                    }
-                    v5++;
-                }
-            }
-            FMOD_Memory_freeC(*(int *)((char *)a0 + 0x8), (int)"block.c", 305);
-            if (*(int *)((char *)a0 + 0xc)) {
-                FMOD_Memory_freeC(*(int *)((char *)a0 + 0xc), (int)"block.c", 306);
-            }
-        }
-        if (t2) {
-            if (*(int *)((char *)t2 + 0x40)) {
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x40), (int)"block.c", 311);
-            }
-            if (*(int *)((char *)t2 + 0x44)) {
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x44), (int)"block.c", 312);
-            }
-            if (*(int *)((char *)t2 + 0x48)) {
-                FMOD_Memory_freeC(*(int *)((char *)t2 + 0x48), (int)"block.c", 313);
-            }
-            FMOD_Memory_freeC((int)t2, (int)"block.c", 314);
-        }
-        memset(a0, 0, 112);
-    }
-}
-#endif
+/* Analysis side code, but directly related to blocking.  Thus it's here and not in analysis.c (which is for analysis transforms only). The init is here because some of it is shared */
+static int _vds_shared_init(vorbis_dsp_state *v, vorbis_info *vi, int encp) {
+    int i;
+    codec_setup_info *ci = vi->codec_setup;
+    private_state *b = NULL;
+    int hs;
 
-// 0x80692B50, size 0x88
-int vorbis_synthesis_restart(void *a0) {
-    void *t1 = *(void **)((char *)a0 + 0x68);
-    void *t2 = *(void **)((char *)a0 + 0x4);
-    if (!t1) {
-        return -1;
+    if (ci == NULL) return 1;
+    hs = ci->halfrate_flag;
+
+    memset(v, 0, sizeof(*v));
+    b = v->backend_state = _ogg_calloc(1, sizeof(*b), 173);
+
+    v->vi = vi;
+    b->modebits = ilog2(ci->modes);
+
+    b->transform[0] = _ogg_calloc(VI_TRANSFORMB, sizeof(*b->transform[0]), 178);
+    b->transform[1] = _ogg_calloc(VI_TRANSFORMB, sizeof(*b->transform[1]), 179);
+
+    /* MDCT is tranform 0 */
+
+    b->transform[0][0] = _ogg_calloc(1, sizeof(mdct_lookup), 183);
+    b->transform[1][0] = _ogg_calloc(1, sizeof(mdct_lookup), 184);
+    if (mdct_init(b->transform[0][0], ci->blocksizes[0] >> hs)) return OV_EMEMORY;
+    if (mdct_init(b->transform[1][0], ci->blocksizes[1] >> hs)) return OV_EMEMORY;
+
+    /* Vorbis I uses only window type 0 */
+    b->window[0] = ilog2(ci->blocksizes[0]) - 6;
+    b->window[1] = ilog2(ci->blocksizes[1]) - 6;
+
+    /* finish the codebooks */
+    if (!ci->fullbooks) {
+        ci->fullbooks = _ogg_calloc(ci->books, sizeof(*ci->fullbooks), 201);
+        for (i = 0; i < ci->books; i++) {
+            vorbis_book_init_decode(ci->fullbooks + i, ci->book_param[i]);
+            /* decode codebooks are now standalone after init */
+            vorbis_staticbook_destroy(ci->book_param[i]);
+            ci->book_param[i] = NULL;
+        }
     }
-    if (!t2) {
-        return -1;
+
+    /* initialize the storage vectors. blocksize[1] is small for encode, but the correct size for decode */
+    v->pcm_storage = ci->blocksizes[1];
+    v->pcm = _ogg_malloc(vi->channels * sizeof(*v->pcm), 214);
+    v->pcmret = _ogg_malloc(vi->channels * sizeof(*v->pcmret), 215);
+    {
+        int i;
+        for (i = 0; i < vi->channels; i++) v->pcm[i] = _ogg_calloc(v->pcm_storage, sizeof(*v->pcm[i]), 219);
     }
-    void **t4 = (void **)((char *)t2 + 0x1c);
-    if (!*t4) {
-        return -1;
-    }
-    int t3 = *(int *)((char *)*t4 + 0xdcc);
-    int *t5 = (int *)((char *)a0 + 0x30);
-    *t5 = *(int *)((char *)*t4 + 0x4) >> t3 + 1;
-    *(int *)((char *)a0 + 0x14) = *t5 >> t3;
-    *(int *)((char *)a0 + 0x18) = -1;
-    *(int *)((char *)a0 + 0x20) = 0;
-    *(int *)((char *)a0 + 0x38) = *(int *)((char *)a0 + 0x3c) = -1;
-    *(int *)((char *)a0 + 0x40) = *(int *)((char *)a0 + 0x44) = -1;
-    *(int *)((char *)t1 + 0x78) = *(int *)((char *)t1 + 0x7c) = -1;
+
+    /* all 1 (large block) or 0 (small block) */
+    /* explicitly set for the sake of clarity */
+    v->lW = 0; /* previous window size */
+    v->W = 0;  /* current window size */
+
+    /* all vector indexes */
+    v->centerW = ci->blocksizes[1] / 2;
+
+    v->pcm_current = v->centerW;
+
+    /* initialize all the backend lookups */
+    b->flr = _ogg_calloc(ci->floors, sizeof(*b->flr), 233);
+    b->residue = _ogg_calloc(ci->residues, sizeof(*b->residue), 234);
+
+    for (i = 0; i < ci->floors; i++) b->flr[i] = _floor_P[ci->floor_type[i]]->look(v, ci->floor_param[i]);
+
+    for (i = 0; i < ci->residues; i++) b->residue[i] = _residue_P[ci->residue_type[i]]->look(v, ci->residue_param[i]);
+
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80692BE0, size 0x33C. Compiles, but does not match the original code.
-int vorbis_synthesis_init(void *a0, void *a1) {
-    void *t1 = *(void **)((char *)a1 + 0x1c);
-    int v7;
-    if (!t1) {
-        v7 = 1;
-    } else {
-        int t2 = *(int *)((char *)t1 + 0xdcc);
-        memset(a0, 0, 112);
-        void *t3 = FMOD_Memory_callocC(128, (int)"block.c", 173);
-        *(void **)((char *)a0 + 0x68) = t3;
-        *(void **)((char *)a0 + 0x4) = a1;
-        int t4 = *(int *)((char *)t1 + 0x8);
-        *(int *)((char *)t3 + 0x2c) = ilog2(t4);
-        *(void **)((char *)t3 + 0xc) = FMOD_Memory_callocC(4, (int)"block.c", 178);
-        *(void **)((char *)t3 + 0x10) = FMOD_Memory_callocC(4, (int)"block.c", 179);
-        *(void **)*(void **)((char *)t3 + 0xc) = FMOD_Memory_callocC(20, (int)"block.c", 183);
-        *(void **)*(void **)((char *)t3 + 0x10) = FMOD_Memory_callocC(20, (int)"block.c", 184);
-        int t5 = *(int *)*(void **)((char *)t3 + 0xc);
-        int t6 = *(int *)t1 >> t2;
-        int v6;
-        if (mdct_init((void *)t5, t6)) {
-            v6 = -139;
+void vorbis_dsp_clear(vorbis_dsp_state *v) {
+    int i;
+    if (v) {
+        vorbis_info *vi = v->vi;
+        codec_setup_info *ci = (vi ? vi->codec_setup : NULL);
+        private_state *b = v->backend_state;
+
+        if (b) {
+
+            if (b->ve) {
+                _ve_envelope_clear(b->ve);
+                _ogg_free(b->ve, 258);
+            }
+
+            if (b->transform[0]) {
+                mdct_clear(b->transform[0][0]);
+                _ogg_free(b->transform[0][0], 263);
+                _ogg_free(b->transform[0], 264);
+            }
+            if (b->transform[1]) {
+                mdct_clear(b->transform[1][0]);
+                _ogg_free(b->transform[1][0], 268);
+                _ogg_free(b->transform[1], 269);
+            }
+
+            if (b->flr) {
+                if (ci)
+                    for (i = 0; i < ci->floors; i++) _floor_P[ci->floor_type[i]]->free_look(b->flr[i]);
+                _ogg_free(b->flr, 277);
+            }
+            if (b->residue) {
+                if (ci)
+                    for (i = 0; i < ci->residues; i++) _residue_P[ci->residue_type[i]]->free_look(b->residue[i]);
+                _ogg_free(b->residue, 284);
+            }
+            if (b->psy) {
+                if (ci)
+                    for (i = 0; i < ci->psys; i++) _vp_psy_clear(b->psy + i);
+                _ogg_free(b->psy, 290);
+            }
+
+            if (b->psy_g_look) _vp_global_free(b->psy_g_look);
+
+            drft_clear(&b->fft_look[0]);
+            drft_clear(&b->fft_look[1]);
+        }
+
+        if (v->pcm) {
+            if (vi)
+                for (i = 0; i < vi->channels; i++)
+                    if (v->pcm[i]) _ogg_free(v->pcm[i], 304);
+            _ogg_free(v->pcm, 305);
+            if (v->pcmret) _ogg_free(v->pcmret, 306);
+        }
+
+        if (b) {
+            /* free header, header1, header2 */
+            if (b->header) _ogg_free(b->header, 311);
+            if (b->header1) _ogg_free(b->header1, 312);
+            if (b->header2) _ogg_free(b->header2, 313);
+            _ogg_free(b, 314);
+        }
+
+        memset(v, 0, sizeof(*v));
+    }
+}
+
+int vorbis_synthesis_restart(vorbis_dsp_state *v) {
+    vorbis_info *vi = v->vi;
+    codec_setup_info *ci;
+    int hs;
+
+    if (!v->backend_state) return -1;
+    if (!vi) return -1;
+    ci = vi->codec_setup;
+    if (!ci) return -1;
+    hs = ci->halfrate_flag;
+
+    v->centerW = ci->blocksizes[1] >> (hs + 1);
+    v->pcm_current = v->centerW >> hs;
+
+    v->pcm_returned = -1;
+    v->granulepos = -1;
+    v->sequence = -1;
+    v->eofflag = 0;
+    ((private_state *)(v->backend_state))->sample_count = -1;
+
+    return 0;
+}
+
+int vorbis_synthesis_init(vorbis_dsp_state *v, vorbis_info *vi) {
+    if (_vds_shared_init(v, vi, 0)) return 1;
+    vorbis_synthesis_restart(v);
+
+    return 0;
+}
+
+/* Unlike in analysis, the window is only partially applied for each block.  The time domain envelope is not yet handled at the point of calling (as it relies on the previous block). */
+
+int vorbis_synthesis_blockin(vorbis_dsp_state *v, vorbis_block *vb) {
+    vorbis_info *vi = v->vi;
+    codec_setup_info *ci = vi->codec_setup;
+    private_state *b = v->backend_state;
+    int hs = ci->halfrate_flag;
+    int i, j;
+
+    if (!vb) return OV_EINVAL;
+    if (v->pcm_current > v->pcm_returned && v->pcm_returned != -1) return OV_EINVAL;
+
+    v->lW = v->W;
+    v->W = vb->W;
+    v->nW = -1;
+
+    if ((v->sequence == -1) || (v->sequence + 1 != vb->sequence)) {
+        v->granulepos = -1; /* out of sequence; lose count */
+        b->sample_count = -1;
+    }
+
+    v->sequence = vb->sequence;
+
+    if (vb->pcm) { /* no pcm to process if vorbis_synthesis_trackonly was called on block */
+        int n = ci->blocksizes[v->W] >> (hs + 1);
+        int n0 = ci->blocksizes[0] >> (hs + 1);
+        int n1 = ci->blocksizes[1] >> (hs + 1);
+
+        int thisCenter;
+        int prevCenter;
+
+        v->glue_bits += vb->glue_bits;
+        v->time_bits += vb->time_bits;
+        v->floor_bits += vb->floor_bits;
+        v->res_bits += vb->res_bits;
+
+        if (v->centerW) {
+            thisCenter = n1;
+            prevCenter = 0;
         } else {
-            int t7 = *(int *)*(void **)((char *)t3 + 0x10);
-            int t8 = *(int *)((char *)t1 + 0x4) >> t2;
-            int v5;
-            if (mdct_init((void *)t7, t8)) {
-                v5 = -139;
+            thisCenter = 0;
+            prevCenter = n1;
+        }
+
+        /* v->pcm is now used like a two-stage double buffer.  We don't want to have to constantly shift *or* adjust memory usage.  Don't accept a new block until the old is shifted out */
+
+        for (j = 0; j < vi->channels; j++) {
+            /* the overlap/add section */
+            if (v->lW) {
+                if (v->W) {
+                    /* large/large */
+                    float *w = _vorbis_window_get(b->window[1] - hs);
+                    float *pcm = v->pcm[j] + prevCenter;
+                    float *p = vb->pcm[j];
+                    for (i = 0; i < n1; i++) pcm[i] = pcm[i] * w[n1 - i - 1] + p[i] * w[i];
+                } else {
+                    /* large/small */
+                    float *w = _vorbis_window_get(b->window[0] - hs);
+                    float *pcm = v->pcm[j] + prevCenter + n1 / 2 - n0 / 2;
+                    float *p = vb->pcm[j];
+                    for (i = 0; i < n0; i++) pcm[i] = pcm[i] * w[n0 - i - 1] + p[i] * w[i];
+                }
             } else {
-                int t9 = *(int *)t1;
-                *(int *)((char *)t3 + 0x4) = ilog2(t9) - 6;
-                int t10 = *(int *)((char *)t1 + 0x4);
-                *(int *)((char *)t3 + 0x8) = ilog2(t10) - 6;
-                if (!*(int *)((char *)t1 + 0xb20)) {
-                    int t11 = *(int *)((char *)t1 + 0x18) * 44;
-                    *(void **)((char *)t1 + 0xb20) = FMOD_Memory_callocC(t11, (int)"block.c", 201);
-                    int v1 = 0;
-                    while (v1 < *(int *)((char *)t1 + 0x18)) {
-                        vorbis_book_init_decode((void *)(*(int *)((char *)t1 + 0xb20) + v1 * 44), (void *)*(int *)((char *)&((xE4 *)t1)[v1] + 0x720));
-                        vorbis_staticbook_destroy(*(int *)((char *)&((xE4 *)t1)[v1] + 0x720));
-                        *(int *)((char *)&((xE4 *)t1)[v1] + 0x720) = 0;
-                        v1++;
-                    }
+                if (v->W) {
+                    /* small/large */
+                    float *w = _vorbis_window_get(b->window[0] - hs);
+                    float *pcm = v->pcm[j] + prevCenter;
+                    float *p = vb->pcm[j] + n1 / 2 - n0 / 2;
+                    for (i = 0; i < n0; i++) pcm[i] = pcm[i] * w[n0 - i - 1] + p[i] * w[i];
+                    for (; i < n1 / 2 + n0 / 2; i++) pcm[i] = p[i];
+                } else {
+                    /* small/small */
+                    float *w = _vorbis_window_get(b->window[0] - hs);
+                    float *pcm = v->pcm[j] + prevCenter;
+                    float *p = vb->pcm[j];
+                    for (i = 0; i < n0; i++) pcm[i] = pcm[i] * w[n0 - i - 1] + p[i] * w[i];
                 }
-                *(int *)((char *)a0 + 0x10) = *(int *)((char *)t1 + 0x4);
-                int t12 = *(int *)((char *)a1 + 0x4) << 2;
-                *(void **)((char *)a0 + 0x8) = FMOD_Memory_allocC(t12, (int)"block.c", 214);
-                int t13 = *(int *)((char *)a1 + 0x4) << 2;
-                *(void **)((char *)a0 + 0xc) = FMOD_Memory_allocC(t13, (int)"block.c", 215);
-                int v2 = 0;
-                while (v2 < *(int *)((char *)a1 + 0x4)) {
-                    int t14 = *(int *)((char *)a0 + 0x10) << 2;
-                    (*(int **)((char *)a0 + 0x8))[v2] = (int)FMOD_Memory_callocC(t14, (int)"block.c", 219);
-                    v2++;
-                }
-                *(int *)((char *)a0 + 0x24) = 0;
-                *(int *)((char *)a0 + 0x28) = 0;
-                int t15 = *(int *)((char *)t1 + 0x4) / 2;
-                *(int *)((char *)a0 + 0x30) = t15;
-                *(int *)((char *)a0 + 0x14) = t15;
-                int t16 = *(int *)((char *)t1 + 0x10) << 2;
-                *(void **)((char *)t3 + 0x30) = FMOD_Memory_callocC(t16, (int)"block.c", 233);
-                int t17 = *(int *)((char *)t1 + 0x14) << 2;
-                *(void **)((char *)t3 + 0x34) = FMOD_Memory_callocC(t17, (int)"block.c", 234);
-                int v3 = 0;
-                while (v3 < *(int *)((char *)t1 + 0x10)) {
-                    int t18 = *(int *)((char *)&((xE4 *)t1)[v3] + 0x420);
-                    (*(int **)((char *)t3 + 0x30))[v3] = (*(int (**)(void *, int))((char *)(&_floor_P)[*(int *)((char *)&((xE4 *)t1)[v3] + 0x320)] + 0x8))(a0, t18);
-                    v3++;
-                }
-                int v4 = 0;
-                while (v4 < *(int *)((char *)t1 + 0x14)) {
-                    int t19 = *(int *)((char *)&((xE4 *)t1)[v4] + 0x620);
-                    (*(int **)((char *)t3 + 0x34))[v4] = (*(int (**)(void *, int))((char *)_residue_P[*(int *)((char *)&((xE4 *)t1)[v4] + 0x520)] + 0x8))(a0, t19);
-                    v4++;
-                }
-                v5 = 0;
             }
-            v6 = v5;
-        }
-        v7 = v6;
-    }
-    if (v7) {
-        return 1;
-    }
-    vorbis_synthesis_restart(a0);
-    return 0;
-}
-#endif
 
-// 0x80692F20, size 0x6C4, TODO: vorbis_synthesis_blockin
-// 0x806935F0, size 0x80
-int vorbis_synthesis_pcmout(void *a0, void *a1) {
-    void *t1 = *(void **)((char *)a0 + 0x4);
-    int *t2 = (int *)((char *)a0 + 0x18);
-    int *t3 = (int *)((char *)a0 + 0x14);
-    if (!(*t2 <= -1 || *t2 >= *t3)) {
-        if (a1) {
-            for (int v1 = 0; v1 < *(int *)((char *)t1 + 0x4); v1++) {
-                (*(int **)((char *)a0 + 0xc))[v1] = (*(int **)((char *)a0 + 0x8))[v1] + *t2 * 4;
+            /* the copy section */
+            {
+                float *pcm = v->pcm[j] + thisCenter;
+                float *p = vb->pcm[j] + n;
+                for (i = 0; i < n; i++) pcm[i] = p[i];
             }
-            *(int *)a1 = *(int *)((char *)a0 + 0xc);
         }
-        return *t3 - *t2;
-    }
-    return 0;
-}
 
-// 0x80693670, size 0x38
-int vorbis_synthesis_read(int a0, int a1) {
-    if (a1 && *(int *)((char *)a0 + 0x18) + a1 > *(int *)((char *)a0 + 0x14)) {
-        return -131;
+        if (v->centerW)
+            v->centerW = 0;
+        else
+            v->centerW = n1;
+
+        /* deal with initial packet state; we do this using the explicit pcm_returned==-1 flag otherwise we're sensitive to first block being short or long */
+
+        if (v->pcm_returned == -1) {
+            v->pcm_returned = thisCenter;
+            v->pcm_current = thisCenter;
+        } else {
+            v->pcm_returned = prevCenter;
+            v->pcm_current = prevCenter + ((ci->blocksizes[v->lW] / 4 + ci->blocksizes[v->W] / 4) >> hs);
+        }
+    }
+
+    /* track the frame number... This is for convenience, but also making sure our last packet doesn't end with added padding.  If the last packet is partial, the number of samples we'll have to return will be past the vb->granulepos.
+
+       This is not foolproof!  It will be confused if we begin decoding at the last page after a seek or hole.  In that case, we don't have a starting point to judge where the last frame is.  For this reason, vorbisfile will always try to make sure it reads the last two marked pages in proper sequence */
+
+    if (b->sample_count == -1) {
+        b->sample_count = 0;
     } else {
-        *(int *)((char *)a0 + 0x18) = *(int *)((char *)a0 + 0x18) + a1;
-        return 0;
+        b->sample_count += ci->blocksizes[v->lW] / 4 + ci->blocksizes[v->W] / 4;
     }
+
+    if (v->granulepos == -1) {
+        if (vb->granulepos != -1) { /* only set if we have a position to set to */
+
+            v->granulepos = vb->granulepos;
+
+            /* is this a short page? */
+            if (b->sample_count > v->granulepos) {
+                /* corner case; if this is both the first and last audio page, then spec says the end is cut, not beginning */
+                if (vb->eofflag) {
+                    /* trim the end */
+                    /* no preceeding granulepos; assume we started at zero (we'd have to in a short single-page stream) */
+                    /* granulepos could be -1 due to a seek, but that would result in a long count, not short count */
+
+                    v->pcm_current -= (int)(b->sample_count - v->granulepos) >> hs;
+                } else {
+                    /* trim the beginning */
+                    v->pcm_returned += (int)(b->sample_count - v->granulepos) >> hs;
+                    if (v->pcm_returned > v->pcm_current) v->pcm_returned = v->pcm_current;
+                }
+            }
+        }
+    } else {
+        v->granulepos += ci->blocksizes[v->lW] / 4 + ci->blocksizes[v->W] / 4;
+        if (vb->granulepos != -1 && v->granulepos != vb->granulepos) {
+
+            if (v->granulepos > vb->granulepos) {
+                int extra = v->granulepos - vb->granulepos;
+
+                if (extra)
+                    if (vb->eofflag) {
+                        /* partial last frame.  Strip the extra samples off */
+                        v->pcm_current -= extra >> hs;
+                    } /* else {Shouldn't happen *unless* the bitstream is out of spec.  Either way, believe the bitstream } */
+            }     /* else {Shouldn't happen *unless* the bitstream is out of spec.  Either way, believe the bitstream } */
+            v->granulepos = vb->granulepos;
+        }
+    }
+
+    /* Update, cleanup */
+
+    if (vb->eofflag) v->eofflag = 1;
+    return 0;
+}
+
+/* pcm==NULL indicates we just want the pending samples, no more */
+int vorbis_synthesis_pcmout(vorbis_dsp_state *v, float ***pcm) {
+    vorbis_info *vi = v->vi;
+
+    if (v->pcm_returned > -1 && v->pcm_returned < v->pcm_current) {
+        if (pcm) {
+            int i;
+            for (i = 0; i < vi->channels; i++) v->pcmret[i] = v->pcm[i] + v->pcm_returned;
+            *pcm = v->pcmret;
+        }
+        return v->pcm_current - v->pcm_returned;
+    }
+    return 0;
+}
+
+int vorbis_synthesis_read(vorbis_dsp_state *v, int n) {
+    if (n && v->pcm_returned + n > v->pcm_current) return OV_EINVAL;
+    v->pcm_returned += n;
+    return 0;
 }

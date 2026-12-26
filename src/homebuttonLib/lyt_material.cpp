@@ -1,890 +1,444 @@
-// lyt_material.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "ut.h"
+#include "charwriter.h"
+#include "textwriter.h"
+#include "lyt.h"
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+using namespace nw4hbm;
+using namespace nw4hbm::lyt;
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_0_3_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(int); };
-struct VObj_0_3_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(void *); };
-struct VObj_0_5_196B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int, void *); };
-struct VObj_0_6_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
-namespace nw4hbm { namespace lyt { namespace detail { int FindAnimationLink(nw4hbm::ut::LinkList<nw4hbm::lyt::AnimationLink, 0> *, nw4hbm::lyt::AnimTransform *); } } }
-extern "C" int GXGetTexObjWrapS(void *);
-extern "C" int GXGetTexObjWrapT(void *);
-extern "C" void GXInitTexObjUserData(void *, int);
-extern "C" void GXInitTexObjWrapMode(void *, int, int);
-extern "C" void InitGXTexObjFromTPL__Q36nw4hbm3lyt6detailFP9_GXTexObjP10TPLPaletteUl(_GXTexObj *, void *, unsigned long);
-extern "C" int Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode(void *, int, void *);
-extern "C" void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-extern "C" void *__ct__Q36nw4hbm2ut5ColorFv(void *self);
-typedef struct xE4 { char b[4]; } xE4;
-typedef struct xS160_8bab { int x0; int x4; float x8; int xc; int x10; int x14; int x18; float x1c; int x20; int x24; int x28; int x2c; float x30; int x34; int x38; int x3c; int x40; float x44; int x48; int x4c; int x50; int x54; float x58; int x5c; int x60; int x64; int x68; float x6c; int x70; int x74; int x78; int x7c; float x80; int x84; int x88; int x8c; int x90; float x94; int x98; int x9c; } xS160_8bab;
-typedef struct xS4_3d00 { unsigned short x0; unsigned char x2; unsigned char x3; } xS4_3d00;
-typedef struct xS8_3ccd { int x0; char p4[4]; } xS8_3ccd;
-struct VObj_0_1_E649 { virtual void f0(); virtual int f1(int, int, int); };
-extern "C" int DefaultBlackColor[];
-extern "C" int Erase__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8Iterator(void *, int);
-extern "C" void MEMFreeToAllocator(void *, int);
-extern "C" void ReserveGXMem__Q36nw4hbm3lyt8MaterialFUcUcUcUcbUcUcbbbb(void *, unsigned char, unsigned char, unsigned char, unsigned char, bool, unsigned char, unsigned char, bool, bool, bool, bool);
-extern "C" void __construct_array(void *, void *, void *, unsigned long, unsigned long);
-extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
-extern "C" void __dl__FPv(void *);
-extern "C" void *__dt__Q36nw4hbm2ut5ColorFv(void *, int);
-extern "C" void *__dt__Q46nw4hbm2ut6detail12LinkListImplFv(void *, int);
-extern "C" int __vt__Q36nw4hbm3lyt8Material[];
-extern "C" int mspAllocator__Q36nw4hbm3lyt6Layout[];
-extern "C" char *strncpy(char *, const char *, unsigned long);
-#endif
+inline bool operator==(const GXColorS10 &a, const GXColorS10 &b) { return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; }
 
-// 0x805F7AB4, size 0x118, TODO: CalcTextureMtx__26@unnamed@lyt_material_cpp@FPQ36nw4hbm4math5MTX34RCQ36nw4hbm3lyt6TexSRT
-// 0x805F7BCC, size 0x204, TODO: SetIndTexMtx__26@unnamed@lyt_material_cpp@F14_GXIndTexMtxIDPA3_Cf
-// 0x805F7DD0, size 0xC, nw4hbm::ut::Color::constructor
-extern "C" void *__ct__Q36nw4hbm2ut5ColorFv(void *self) {
-    *(int *)self = -1;
-    return self;
+const GXColorS10 DefaultBlackColor = {0, 0, 0, 0};
+const GXColorS10 DefaultWhiteColor = {255, 255, 255, 255};
+
+namespace {
+
+void CalcTextureMtx(math::MTX34 *pMtx, const TexSRT &texSRT) {
+    const math::VEC2 center(0.5f, 0.5f);
+    f32 cosR = math::CosDeg(texSRT.rotate);
+    f32 sinR = math::SinDeg(texSRT.rotate);
+    f32 a10, a11, a00, a01;
+    a00 = cosR * texSRT.scale.x;
+    a01 = -sinR * texSRT.scale.y;
+    a10 = sinR * texSRT.scale.x;
+    a11 = cosR * texSRT.scale.y;
+    pMtx->m[0][0] = a00;
+    pMtx->m[0][1] = a01;
+    pMtx->m[0][2] = 0.0f;
+    pMtx->m[0][3] = texSRT.translate.x + center.x + a00 * -center.x + a01 * -center.y;
+    pMtx->m[1][0] = a10;
+    pMtx->m[1][1] = a11;
+    pMtx->m[1][2] = 0.0f;
+    pMtx->m[1][3] = texSRT.translate.y + center.y + a10 * -center.x + a11 * -center.y;
+    pMtx->m[2][0] = 0.0f;
+    pMtx->m[2][1] = 0.0f;
+    pMtx->m[2][2] = 1.0f;
+    pMtx->m[2][3] = 0.0f;
 }
 
-#ifdef NON_MATCHING
-// 0x805F7DDC, size 0x124C, nw4hbm::lyt::Material::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__Q36nw4hbm3lyt8MaterialFPCQ46nw4hbm3lyt3res8MaterialRCQ36nw4hbm3lyt11ResBlockSet(void *a0, void *a1, void *a2) {
-    *(int *)a0 = (int)__vt__Q36nw4hbm3lyt8Material;
-    *(int *)((char *)a0 + 0x18) = 0;
-    *(int *)((char *)a0 + 0x1c) = 0;
-    *(void **)((char *)a0 + 0x1c) = (void *)((char *)a0 + 0x1c);
-    *(int *)((char *)a0 + 0x20) = 0;
-    *(void **)((char *)a0 + 0x20) = (void *)((char *)a0 + 0x1c);
-    __construct_array((void *)((char *)a0 + 0x3c), (void *)__ct__Q36nw4hbm2ut5ColorFv, (void *)__dt__Q36nw4hbm2ut5ColorFv, 4, 4);
-    *(unsigned short *)((char *)a0 + 0x24) = *(short *)DefaultBlackColor;
-    *(unsigned short *)((char *)a0 + 0x26) = *(short *)((char *)DefaultBlackColor + 0x2);
-    *(unsigned short *)((char *)a0 + 0x28) = *(short *)((char *)DefaultBlackColor + 0x4);
-    *(unsigned short *)((char *)a0 + 0x2a) = *(short *)((char *)DefaultBlackColor + 0x6);
-    *(unsigned short *)((char *)a0 + 0x2c) = 255;
-    *(unsigned short *)((char *)a0 + 0x2e) = 255;
-    *(unsigned short *)((char *)a0 + 0x30) = 255;
-    *(unsigned short *)((char *)a0 + 0x32) = 255;
-    *(unsigned short *)((char *)a0 + 0x34) = 255;
-    *(unsigned short *)((char *)a0 + 0x36) = 255;
-    *(unsigned short *)((char *)a0 + 0x38) = 255;
-    *(unsigned short *)((char *)a0 + 0x3a) = 255;
-    *(int *)((char *)a0 + 0x4c) &= 31;
-    *(int *)((char *)a0 + 0x50) &= 31;
-    *(unsigned char *)((char *)a0 + 0x54) = 0;
-    *(int *)((char *)a0 + 0x58) = 0;
-    strncpy(((char *)a0 + 0x4), (const char *)a1, 20);
-    int v1 = 8;
-    char *v2 = ((char *)a1 + (((*(int *)((char *)a1 + 0x3c) & 15) << 2) + 64));
-    int t1 = ((*(int *)((char *)a1 + 0x3c) & 15) << 2) + 64 + ((*(int *)((char *)a1 + 0x3c) >> 4) & 15) * 20;
-    int v3 = t1 + ((*(int *)((char *)a1 + 0x3c) >> 6) & 60);
-    *(unsigned short *)((char *)a0 + 0x24) = *(short *)((char *)a1 + 0x14);
-    *(unsigned short *)((char *)a0 + 0x26) = *(short *)((char *)a1 + 0x16);
-    *(unsigned short *)((char *)a0 + 0x28) = *(short *)((char *)a1 + 0x18);
-    *(unsigned short *)((char *)a0 + 0x2a) = *(short *)((char *)a1 + 0x1a);
-    *(unsigned short *)((char *)a0 + 0x2c) = *(short *)((char *)a1 + 0x1c);
-    *(unsigned short *)((char *)a0 + 0x2e) = *(short *)((char *)a1 + 0x1e);
-    *(unsigned short *)((char *)a0 + 0x30) = *(short *)((char *)a1 + 0x20);
-    *(unsigned short *)((char *)a0 + 0x32) = *(short *)((char *)a1 + 0x22);
-    *(unsigned short *)((char *)a0 + 0x34) = *(short *)((char *)a1 + 0x24);
-    *(unsigned short *)((char *)a0 + 0x36) = *(short *)((char *)a1 + 0x26);
-    *(unsigned short *)((char *)a0 + 0x38) = *(short *)((char *)a1 + 0x28);
-    *(unsigned short *)((char *)a0 + 0x3a) = *(short *)((char *)a1 + 0x2a);
-    *(int *)((char *)a0 + 0x3c) = *(int *)((char *)a1 + 0x2c);
-    *(int *)((char *)a0 + 0x40) = *(int *)((char *)a1 + 0x30);
-    *(int *)((char *)a0 + 0x44) = *(int *)((char *)a1 + 0x34);
-    *(int *)((char *)a0 + 0x48) = *(int *)((char *)a1 + 0x38);
-    if ((unsigned int)(*(int *)((char *)a1 + 0x3c) & 15) <= 8) {
-        v1 = *(int *)((char *)a1 + 0x3c) & 15;
+void SetIndTexMtx(GXIndTexMtxID id, const f32 mtx[2][3]) {
+    f32 a00 = mtx[0][0];
+    f32 a01 = mtx[0][1];
+    f32 a02 = mtx[0][2];
+    f32 a10 = mtx[1][0];
+    f32 a11 = mtx[1][1];
+    f32 a12 = mtx[1][2];
+    f32 b00 = math::FAbs(a00);
+    f32 b01 = math::FAbs(a01);
+    f32 b02 = math::FAbs(a02);
+    f32 b10 = math::FAbs(a10);
+    f32 b11 = math::FAbs(a11);
+    f32 b12 = math::FAbs(a12);
+    s8 scaleExp = 0;
+    if (b00 >= 1.0f || b01 >= 1.0f || b02 >= 1.0f || b10 >= 1.0f || b11 >= 1.0f || b12 >= 1.0f) {
+        do {
+            if (scaleExp >= 46) {
+                break;
+            }
+            a00 *= 0.5f;
+            a01 *= 0.5f;
+            a02 *= 0.5f;
+            a10 *= 0.5f;
+            a11 *= 0.5f;
+            a12 *= 0.5f;
+            b00 *= 0.5f;
+            b01 *= 0.5f;
+            b02 *= 0.5f;
+            b10 *= 0.5f;
+            b11 *= 0.5f;
+            b12 *= 0.5f;
+            ++scaleExp;
+        } while (b00 >= 1.0f || b01 >= 1.0f || b02 >= 1.0f || b10 >= 1.0f || b11 >= 1.0f || b12 >= 1.0f);
+    } else if (b00 < 0.5f && b01 < 0.5f && b02 < 0.5f && b10 < 0.5f && b11 < 0.5f && b12 < 0.5f) {
+        do {
+            a00 *= 2.0f;
+            a01 *= 2.0f;
+            a02 *= 2.0f;
+            a10 *= 2.0f;
+            a11 *= 2.0f;
+            a12 *= 2.0f;
+            b00 *= 2.0f;
+            b01 *= 2.0f;
+            b02 *= 2.0f;
+            b10 *= 2.0f;
+            b11 *= 2.0f;
+            b12 *= 2.0f;
+            --scaleExp;
+        } while (b00 < 0.5f && b01 < 0.5f && b02 < 0.5f && b10 < 0.5f && b11 < 0.5f && b12 < 0.5f && scaleExp > -17);
     }
-    unsigned char v4 = 10;
-    if ((unsigned int)((*(int *)((char *)a1 + 0x3c) >> 4) & 15) <= 10) {
-        v4 = (*(int *)((char *)a1 + 0x3c) >> 4) & 15;
-    }
-    int v5 = 8;
-    if ((unsigned int)((*(int *)((char *)a1 + 0x3c) >> 8) & 15) <= 8) {
-        v5 = (*(int *)((char *)a1 + 0x3c) >> 8) & 15;
-    }
-    char loc_34[76];
-    loc_34[0] = (*(int *)((char *)a1 + 0x3c) >> 12) & 1;
-    char loc_33[1];
-    loc_33[0] = (*(int *)((char *)a1 + 0x3c) >> 23) & 1;
-    unsigned char v6 = 3;
-    char loc_31[2];
-    loc_31[0] = ((*(int *)((char *)a1 + 0x3c) >> 25) & 1) != 0;
-    loc_31[1] = (*(int *)((char *)a1 + 0x3c) >> 24) & 1;
-    char loc_30[1];
-    loc_30[0] = ((*(int *)((char *)a1 + 0x3c) >> 27) & 1) != 0;
-    if ((unsigned int)((*(int *)((char *)a1 + 0x3c) >> 13) & 3) <= 3) {
-        v6 = (*(int *)((char *)a1 + 0x3c) >> 13) & 3;
-    }
-    int v7 = 4;
-    if ((unsigned int)((*(int *)((char *)a1 + 0x3c) >> 15) & 7) <= 4) {
-        v7 = (*(int *)((char *)a1 + 0x3c) >> 15) & 7;
-    }
-    int v8 = 16;
-    if ((unsigned int)((*(int *)((char *)a1 + 0x3c) >> 18) & 31) <= 16) {
-        v8 = (*(int *)((char *)a1 + 0x3c) >> 18) & 31;
-    }
-    ReserveGXMem__Q36nw4hbm3lyt8MaterialFUcUcUcUcbUcUcbbbb(a0, (unsigned char)v1, v4, (unsigned char)v5, (unsigned char)v8, loc_34[0], (unsigned char)v7, v6, loc_31[0], loc_30[0], loc_33[0], loc_31[1]);
-    if (*(int *)((char *)a0 + 0x58)) {
-        if ((unsigned char)v1) {
-            unsigned int t2 = (unsigned int)*(int *)((char *)a0 + 0x50) >> 28;
-            int v10 = *(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x50) >> 23) & 480);
-            for (unsigned int v9 = t2; v9 < (unsigned char)v1; v9++) {
-                memset((void *)v10, 0, 32);
-                v10 += 32;
-            }
-            *(int *)((char *)a0 + 0x50) = (*(int *)((char *)a0 + 0x50) & 0xfffffff) | ((v1 & 0xf) << 28);
-        }
-        if ((unsigned char)v1) {
-            void *t4 = *(void **)a2;
-            int t5 = *(int *)((char *)a0 + 0x58);
-            for (int v11 = 0; (unsigned char)v11 < (unsigned int)*(int *)((char *)a0 + 0x50) >> 28; v11++) {
-                void *t6 = *(void **)((char *)a2 + 0xc);
-                InitGXTexObjFromTPL__Q36nw4hbm3lyt6detailFP9_GXTexObjP10TPLPaletteUl((_GXTexObj *)(*(int *)((char *)a0 + 0x58) + ((v11 & 255) << 5)), (void *)((VObj_0_1_E649 *)t6)->f1(0x74696d67, (int)((char *)((char *)t4 + 0xc) + ((xS8_3ccd *)((char *)t4 + 0xc))[((xS4_3d00 *)((char *)a1 + 0x40))[v11 & 255].x0].x0), 0), 0);
-                GXInitTexObjWrapMode((void *)(t5 + ((v11 & 255) << 5)), ((xS4_3d00 *)((char *)a1 + 0x40))[v11 & 255].x2, ((xS4_3d00 *)((char *)a1 + 0x40))[v11 & 255].x3);
-            }
-        }
-        unsigned char v12 = v4;
-        int v13 = *(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480);
-        if (v4 > 0) {
-            if (v12 >> 2) {
-                int i;
-                float v14;
-                float v15;
-                for (i = 0; i < (int)(v12 >> 2); i++) {
-                    *(float *)v13 = *(float *)v2;
-                    *(float *)((char *)v13 + 0x4) = *(float *)((char *)v2 + 0x4);
-                    *(float *)((char *)v13 + 0x8) = *(float *)((char *)v2 + 0x8);
-                    *(float *)((char *)v13 + 0xc) = *(float *)((char *)v2 + 0xc);
-                    *(float *)((char *)v13 + 0x10) = *(float *)((char *)v2 + 0x10);
-                    *(float *)((char *)v13 + 0x14) = *(float *)((char *)v2 + 0x14);
-                    *(float *)((char *)v13 + 0x18) = *(float *)((char *)v2 + 0x18);
-                    *(float *)((char *)v13 + 0x1c) = *(float *)((char *)v2 + 0x1c);
-                    *(float *)((char *)v13 + 0x20) = *(float *)((char *)v2 + 0x20);
-                    *(float *)((char *)v13 + 0x24) = *(float *)((char *)v2 + 0x24);
-                    *(float *)((char *)v13 + 0x28) = *(float *)((char *)v2 + 0x28);
-                    *(float *)((char *)v13 + 0x2c) = *(float *)((char *)v2 + 0x2c);
-                    *(float *)((char *)v13 + 0x30) = *(float *)((char *)v2 + 0x30);
-                    *(float *)((char *)v13 + 0x34) = *(float *)((char *)v2 + 0x34);
-                    *(float *)((char *)v13 + 0x38) = *(float *)((char *)v2 + 0x38);
-                    *(float *)((char *)v13 + 0x3c) = *(float *)((char *)v2 + 0x3c);
-                    *(float *)((char *)v13 + 0x40) = *(float *)((char *)v2 + 0x40);
-                    *(float *)((char *)v13 + 0x44) = *(float *)((char *)v2 + 0x44);
-                    v14 = *(float *)((char *)v2 + 0x48);
-                    v15 = *(float *)((char *)v2 + 0x4c);
-                    v2 += 80;
-                    *(float *)((char *)v13 + 0x48) = v14;
-                    *(float *)((char *)v13 + 0x4c) = v15;
-                    v13 += 80;
-                }
-                v12 &= 3;
-                if (v12 & 3) {
-                    int i1;
-                    float v16;
-                    float v17;
-                    for (i1 = 0; i1 < v12; i1++) {
-                        *(float *)v13 = *(float *)v2;
-                        *(float *)((char *)v13 + 0x4) = *(float *)((char *)v2 + 0x4);
-                        *(float *)((char *)v13 + 0x8) = *(float *)((char *)v2 + 0x8);
-                        v16 = *(float *)((char *)v2 + 0xc);
-                        v17 = *(float *)((char *)v2 + 0x10);
-                        v2 += 20;
-                        *(float *)((char *)v13 + 0xc) = v16;
-                        *(float *)((char *)v13 + 0x10) = v17;
-                        v13 += 20;
-                    }
-                }
-            } else {
-                int i2;
-                float v18;
-                float v19;
-                for (i2 = 0; i2 < v12; i2++) {
-                    *(float *)v13 = *(float *)v2;
-                    *(float *)((char *)v13 + 0x4) = *(float *)((char *)v2 + 0x4);
-                    *(float *)((char *)v13 + 0x8) = *(float *)((char *)v2 + 0x8);
-                    v18 = *(float *)((char *)v2 + 0xc);
-                    v19 = *(float *)((char *)v2 + 0x10);
-                    v2 += 20;
-                    *(float *)((char *)v13 + 0xc) = v18;
-                    *(float *)((char *)v13 + 0x10) = v19;
-                    v13 += 20;
-                }
-            }
-        }
-        int v20 = ((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + (*(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20);
-        if ((unsigned char)v5) {
-            int t7 = *(int *)((char *)a0 + 0x50);
-            if ((unsigned int)((t7 >> 20) & 15) < (unsigned char)v5) {
-                unsigned int v23;
-                if ((unsigned int)((unsigned char)v5 - ((t7 >> 20) & 15)) > 8 && (unsigned int)((t7 >> 20) & 15) <= (unsigned char)v5 && (unsigned int)((t7 >> 20) & 15) < (unsigned char)v5 - 8) {
-                    int v21 = v20 + (((t7 >> 20) & 15) << 2);
-                    int v22 = (t7 >> 20) & 15;
-                    int i3;
-                    for (i3 = 0; i3 < (int)((unsigned int)((unsigned char)v5 - 8 + 7 - ((t7 >> 20) & 15)) >> 3); i3++) {
-                        *(unsigned char *)v21 = 1;
-                        *(unsigned char *)((char *)v21 + 0x1) = 4;
-                        *(unsigned char *)((char *)v21 + 0x2) = 60;
-                        *(unsigned char *)((char *)v21 + 0x3) = 0;
-                        *(unsigned char *)((char *)v21 + 0x4) = 1;
-                        *(unsigned char *)((char *)v21 + 0x5) = 4;
-                        *(unsigned char *)((char *)v21 + 0x6) = 60;
-                        *(unsigned char *)((char *)v21 + 0x7) = 0;
-                        *(unsigned char *)((char *)v21 + 0x8) = 1;
-                        *(unsigned char *)((char *)v21 + 0x9) = 4;
-                        *(unsigned char *)((char *)v21 + 0xa) = 60;
-                        *(unsigned char *)((char *)v21 + 0xb) = 0;
-                        *(unsigned char *)((char *)v21 + 0xc) = 1;
-                        *(unsigned char *)((char *)v21 + 0xd) = 4;
-                        *(unsigned char *)((char *)v21 + 0xe) = 60;
-                        *(unsigned char *)((char *)v21 + 0xf) = 0;
-                        *(unsigned char *)((char *)v21 + 0x10) = 1;
-                        *(unsigned char *)((char *)v21 + 0x11) = 4;
-                        *(unsigned char *)((char *)v21 + 0x12) = 60;
-                        *(unsigned char *)((char *)v21 + 0x13) = 0;
-                        *(unsigned char *)((char *)v21 + 0x14) = 1;
-                        *(unsigned char *)((char *)v21 + 0x15) = 4;
-                        *(unsigned char *)((char *)v21 + 0x16) = 60;
-                        *(unsigned char *)((char *)v21 + 0x17) = 0;
-                        *(unsigned char *)((char *)v21 + 0x18) = 1;
-                        *(unsigned char *)((char *)v21 + 0x19) = 4;
-                        *(unsigned char *)((char *)v21 + 0x1a) = 60;
-                        *(unsigned char *)((char *)v21 + 0x1b) = 0;
-                        *(unsigned char *)((char *)v21 + 0x1c) = 1;
-                        *(unsigned char *)((char *)v21 + 0x1d) = 4;
-                        *(unsigned char *)((char *)v21 + 0x1e) = 60;
-                        *(unsigned char *)((char *)v21 + 0x1f) = 0;
-                        v21 += 32;
-                        v22 += 8;
-                    }
-                    v23 = v22;
-                } else {
-                    v23 = (t7 >> 20) & 15;
-                }
-                int v24 = v20 + (v23 << 2);
-                unsigned int i4;
-                for (i4 = 0; i4 < (unsigned char)v5 - v23; i4++) {
-                    *(unsigned char *)v24 = 1;
-                    *(unsigned char *)((char *)v24 + 0x1) = 4;
-                    *(unsigned char *)((char *)v24 + 0x2) = 60;
-                    *(unsigned char *)((char *)v24 + 0x3) = 0;
-                    v24 += 4;
-                }
-            }
-            *(int *)((char *)a0 + 0x50) = (*(int *)((char *)a0 + 0x50) & 0xff0fffff) | ((v5 & 0xf) << 20);
-        }
-        for (unsigned int v25 = 0; v25 < ((*(int *)((char *)a0 + 0x50) >> 20) & 15); v25++) {
-            *(unsigned char *)v20 = *(unsigned char *)((char *)&((xE4 *)((char *)a1 + t1))[v25]);
-            *(unsigned char *)((char *)v20 + 0x1) = *(unsigned char *)((char *)&((xE4 *)((char *)a1 + t1))[v25] + 0x1);
-            *(unsigned char *)((char *)v20 + 0x2) = ((xS4_3d00 *)((char *)a1 + t1))[v25].x2;
-            *(unsigned char *)((char *)v20 + 0x3) = ((xS4_3d00 *)((char *)a1 + t1))[v25].x3;
-            v20 += 4;
-        }
-        if (loc_31[0]) {
-            unsigned char v26 = ((unsigned char *)a1)[v3];
-            char *v27 = ((char *)a1 + v3);
-            v3 += 4;
-            *(unsigned char *)(((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + (*(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20)) = v26;
-            *(unsigned char *)((char *)(((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + (*(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20)) + 0x1) = v27[1];
-            *(unsigned char *)((char *)(((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + (*(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20)) + 0x2) = v27[2];
-            *(unsigned char *)((char *)(((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + (*(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20)) + 0x3) = v27[3];
-        }
-        if (loc_30[0]) {
-            *(unsigned char *)(((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) = ((unsigned char *)a1)[v3];
-            char *v28 = ((char *)a1 + v3);
-            unsigned char v29 = *(unsigned char *)((char *)a1 + v3 + 0x1);
-            unsigned char v30 = *(unsigned char *)((char *)a1 + v3 + 0x2);
-            v3 += 4;
-            *(unsigned char *)((char *)(((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x1) = v29;
-            *(unsigned char *)((char *)(((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x2) = v30;
-            *(unsigned char *)((char *)(((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x3) = v28[3];
-        }
-        if (loc_34[0]) {
-            char *v31 = ((char *)a1 + v3);
-            unsigned char v32 = ((unsigned char *)a1)[v3];
-            v3 += 4;
-            *(unsigned char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) = v32;
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x1) = v31[1];
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x2) = v31[2];
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x3) = v31[3];
-        }
-        if (v6 && v6 > 0) {
-            int v35;
-            if (v6 > 8) {
-                int v33 = 0;
-                if (v6 >= 0 && v6 <= 0x7ffffffe) {
-                    v33 = 1;
-                }
-                if (v33 && v6 - 8 > 0) {
-                    int v34 = ((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 13) & 28) + ((*(int *)((char *)a0 + 0x4c) >> 3) & 4)));
-                    int i5;
-                    for (i5 = 0; i5 < (int)((unsigned int)(v6 - 8 + 7) >> 3); i5++) {
-                        *(int *)v34 = ((xS160_8bab *)((char *)a1 + v3))[i5].x0;
-                        *(int *)((char *)v34 + 0x4) = ((xS160_8bab *)((char *)a1 + v3))[i5].x4;
-                        *(float *)((char *)v34 + 0x8) = ((xS160_8bab *)((char *)a1 + v3))[i5].x8;
-                        *(int *)((char *)v34 + 0xc) = ((xS160_8bab *)((char *)a1 + v3))[i5].xc;
-                        *(int *)((char *)v34 + 0x10) = ((xS160_8bab *)((char *)a1 + v3))[i5].x10;
-                        *(int *)((char *)v34 + 0x14) = ((xS160_8bab *)((char *)a1 + v3))[i5].x14;
-                        *(int *)((char *)v34 + 0x18) = ((xS160_8bab *)((char *)a1 + v3))[i5].x18;
-                        *(float *)((char *)v34 + 0x1c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x1c;
-                        *(int *)((char *)v34 + 0x20) = ((xS160_8bab *)((char *)a1 + v3))[i5].x20;
-                        *(int *)((char *)v34 + 0x24) = ((xS160_8bab *)((char *)a1 + v3))[i5].x24;
-                        *(int *)((char *)v34 + 0x28) = ((xS160_8bab *)((char *)a1 + v3))[i5].x28;
-                        *(int *)((char *)v34 + 0x2c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x2c;
-                        *(float *)((char *)v34 + 0x30) = ((xS160_8bab *)((char *)a1 + v3))[i5].x30;
-                        *(int *)((char *)v34 + 0x34) = ((xS160_8bab *)((char *)a1 + v3))[i5].x34;
-                        *(int *)((char *)v34 + 0x38) = ((xS160_8bab *)((char *)a1 + v3))[i5].x38;
-                        *(int *)((char *)v34 + 0x3c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x3c;
-                        *(int *)((char *)v34 + 0x40) = ((xS160_8bab *)((char *)a1 + v3))[i5].x40;
-                        *(float *)((char *)v34 + 0x44) = ((xS160_8bab *)((char *)a1 + v3))[i5].x44;
-                        *(int *)((char *)v34 + 0x48) = ((xS160_8bab *)((char *)a1 + v3))[i5].x48;
-                        *(int *)((char *)v34 + 0x4c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x4c;
-                        *(int *)((char *)v34 + 0x50) = ((xS160_8bab *)((char *)a1 + v3))[i5].x50;
-                        *(int *)((char *)v34 + 0x54) = ((xS160_8bab *)((char *)a1 + v3))[i5].x54;
-                        *(float *)((char *)v34 + 0x58) = ((xS160_8bab *)((char *)a1 + v3))[i5].x58;
-                        *(int *)((char *)v34 + 0x5c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x5c;
-                        *(int *)((char *)v34 + 0x60) = ((xS160_8bab *)((char *)a1 + v3))[i5].x60;
-                        *(int *)((char *)v34 + 0x64) = ((xS160_8bab *)((char *)a1 + v3))[i5].x64;
-                        *(int *)((char *)v34 + 0x68) = ((xS160_8bab *)((char *)a1 + v3))[i5].x68;
-                        *(float *)((char *)v34 + 0x6c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x6c;
-                        *(int *)((char *)v34 + 0x70) = ((xS160_8bab *)((char *)a1 + v3))[i5].x70;
-                        *(int *)((char *)v34 + 0x74) = ((xS160_8bab *)((char *)a1 + v3))[i5].x74;
-                        *(int *)((char *)v34 + 0x78) = ((xS160_8bab *)((char *)a1 + v3))[i5].x78;
-                        *(int *)((char *)v34 + 0x7c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x7c;
-                        *(float *)((char *)v34 + 0x80) = ((xS160_8bab *)((char *)a1 + v3))[i5].x80;
-                        *(int *)((char *)v34 + 0x84) = ((xS160_8bab *)((char *)a1 + v3))[i5].x84;
-                        *(int *)((char *)v34 + 0x88) = ((xS160_8bab *)((char *)a1 + v3))[i5].x88;
-                        *(int *)((char *)v34 + 0x8c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x8c;
-                        *(int *)((char *)v34 + 0x90) = ((xS160_8bab *)((char *)a1 + v3))[i5].x90;
-                        *(float *)((char *)v34 + 0x94) = ((xS160_8bab *)((char *)a1 + v3))[i5].x94;
-                        *(int *)((char *)v34 + 0x98) = ((xS160_8bab *)((char *)a1 + v3))[i5].x98;
-                        *(int *)((char *)v34 + 0x9c) = ((xS160_8bab *)((char *)a1 + v3))[i5].x9c;
-                        v34 += 160;
-                    }
-                }
-            } else {
-                v35 = 0;
-            }
-            int v36 = (int)((char *)a1 + v3) + (v35 * 20);
-            int v37 = ((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 13) & 28) + ((*(int *)((char *)a0 + 0x4c) >> 3) & 4))) + v35 * 20;
-            int i6;
-            int v38;
-            int v39;
-            for (i6 = 0; i6 < v6 - v35; i6++) {
-                *(int *)v37 = *(int *)v36;
-                *(int *)((char *)v37 + 0x4) = *(int *)((char *)v36 + 0x4);
-                *(float *)((char *)v37 + 0x8) = *(float *)((char *)v36 + 0x8);
-                v38 = *(int *)((char *)v36 + 0xc);
-                v39 = *(int *)((char *)v36 + 0x10);
-                v36 += 20;
-                *(int *)((char *)v37 + 0xc) = v38;
-                *(int *)((char *)v37 + 0x10) = v39;
-                v37 += 20;
-            }
-        }
-        if ((unsigned char)v7) {
-            if ((unsigned char)v7) {
-                int t8 = *(int *)((char *)a0 + 0x50);
-                if ((unsigned int)((t8 >> 15) & 7) < (unsigned char)v7) {
-                    unsigned int v42;
-                    if ((unsigned int)((unsigned char)v7 - ((t8 >> 15) & 7)) > 8 && (unsigned int)((t8 >> 15) & 7) <= (unsigned char)v7) {
-                        int v40 = ((*(int *)((char *)a0 + 0x4c) >> 3) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + (((t8 >> 15) & 7) << 2);
-                        int v41 = (t8 >> 15) & 7;
-                        unsigned int i7;
-                        for (i7 = 0; i7 < (unsigned int)((unsigned char)v7 - 8 + 7 - ((t8 >> 15) & 7)) >> 3; i7++) {
-                            *(unsigned char *)v40 = 0;
-                            *(unsigned char *)((char *)v40 + 0x1) = 0;
-                            *(unsigned char *)((char *)v40 + 0x2) = 0;
-                            *(unsigned char *)((char *)v40 + 0x3) = 0;
-                            *(unsigned char *)((char *)v40 + 0x4) = 0;
-                            *(unsigned char *)((char *)v40 + 0x5) = 0;
-                            *(unsigned char *)((char *)v40 + 0x6) = 0;
-                            *(unsigned char *)((char *)v40 + 0x7) = 0;
-                            *(unsigned char *)((char *)v40 + 0x8) = 0;
-                            *(unsigned char *)((char *)v40 + 0x9) = 0;
-                            *(unsigned char *)((char *)v40 + 0xa) = 0;
-                            *(unsigned char *)((char *)v40 + 0xb) = 0;
-                            *(unsigned char *)((char *)v40 + 0xc) = 0;
-                            *(unsigned char *)((char *)v40 + 0xd) = 0;
-                            *(unsigned char *)((char *)v40 + 0xe) = 0;
-                            *(unsigned char *)((char *)v40 + 0xf) = 0;
-                            *(unsigned char *)((char *)v40 + 0x10) = 0;
-                            *(unsigned char *)((char *)v40 + 0x11) = 0;
-                            *(unsigned char *)((char *)v40 + 0x12) = 0;
-                            *(unsigned char *)((char *)v40 + 0x13) = 0;
-                            *(unsigned char *)((char *)v40 + 0x14) = 0;
-                            *(unsigned char *)((char *)v40 + 0x15) = 0;
-                            *(unsigned char *)((char *)v40 + 0x16) = 0;
-                            *(unsigned char *)((char *)v40 + 0x17) = 0;
-                            *(unsigned char *)((char *)v40 + 0x18) = 0;
-                            *(unsigned char *)((char *)v40 + 0x19) = 0;
-                            *(unsigned char *)((char *)v40 + 0x1a) = 0;
-                            *(unsigned char *)((char *)v40 + 0x1b) = 0;
-                            *(unsigned char *)((char *)v40 + 0x1c) = 0;
-                            *(unsigned char *)((char *)v40 + 0x1d) = 0;
-                            *(unsigned char *)((char *)v40 + 0x1e) = 0;
-                            *(unsigned char *)((char *)v40 + 0x1f) = 0;
-                            v40 += 32;
-                            v41 += 8;
-                        }
-                        v42 = v41;
-                    } else {
-                        v42 = (t8 >> 15) & 7;
-                    }
-                    int v43 = ((*(int *)((char *)a0 + 0x4c) >> 3) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + (v42 << 2);
-                    unsigned int i8;
-                    for (i8 = 0; i8 < (unsigned char)v7 - v42; i8++) {
-                        *(unsigned char *)v43 = 0;
-                        *(unsigned char *)((char *)v43 + 0x1) = 0;
-                        *(unsigned char *)((char *)v43 + 0x2) = 0;
-                        *(unsigned char *)((char *)v43 + 0x3) = 0;
-                        v43 += 4;
-                    }
-                }
-                *(int *)((char *)a0 + 0x50) = (*(int *)((char *)a0 + 0x50) & 0xfffc7fff) | ((v7 & 0x7) << 15);
-            }
-            if ((unsigned char)v7 > 0) {
-                int v44 = (int)((char *)a1 + (v3 + ((*(int *)((char *)a1 + 0x3c) >> 13) & 3) * 20)) + (0 << 2);
-                int v45 = ((*(int *)((char *)a0 + 0x4c) >> 3) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + (0 << 2);
-                int i9;
-                unsigned char v46;
-                unsigned char v47;
-                for (i9 = 0; i9 < (unsigned char)v7; i9++) {
-                    *(unsigned char *)v45 = *(unsigned char *)v44;
-                    *(unsigned char *)((char *)v45 + 0x1) = *(unsigned char *)((char *)v44 + 0x1);
-                    v46 = *(unsigned char *)((char *)v44 + 0x2);
-                    v47 = *(unsigned char *)((char *)v44 + 0x3);
-                    v44 += 4;
-                    *(unsigned char *)((char *)v45 + 0x2) = v46;
-                    *(unsigned char *)((char *)v45 + 0x3) = v47;
-                    v45 += 4;
-                }
-            }
-        }
-        if ((unsigned char)v8) {
-            if ((unsigned char)v8) {
-                if ((unsigned int)((*(int *)((char *)a0 + 0x50) >> 9) & 31) < (unsigned char)v8) {
-                    char loc_24[12];
-                    loc_24[0] = 255;
-                    int v48 = (unsigned char)v8 - ((*(int *)((char *)a0 + 0x50) >> 9) & 31);
-                    int v49 = ((*(int *)((char *)a0 + 0x4c) >> 13) & 28) + (((*(int *)((char *)a0 + 0x4c) >> 3) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 12) & 4)))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + ((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((((*(int *)((char *)a0 + 0x4c) >> 18) & 3) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15)) * 20 + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4)))) + (((*(int *)((char *)a0 + 0x50) >> 9) & 31) << 4);
-                    loc_24[1] = 175;
-                    loc_24[2] = 0;
-                    loc_24[3] = 97;
-                    loc_24[4] = 119;
-                    char loc_1c[8];
-                    *(int *)loc_1c = *(int *)loc_24;
-                    loc_24[5] = 87;
-                    loc_24[6] = 0;
-                    loc_24[7] = 129;
-                    loc_1c[4] = 255;
-                    char loc_18[4];
-                    *(int *)loc_18 = *(int *)((char *)loc_24 + 0x4);
-                    loc_1c[5] = 4;
-                    loc_1c[6] = 255;
-                    loc_1c[7] = 0;
-                    loc_24[8] = 0;
-                    loc_24[9] = 0;
-                    loc_24[10] = 0;
-                    loc_24[11] = 0;
-                    if ((unsigned int)((*(int *)((char *)a0 + 0x50) >> 9) & 31) < (unsigned char)v8) {
-                        if ((unsigned int)v48 >> 1) {
-                            int i10;
-                            for (i10 = 0; i10 < (int)((unsigned int)v48 >> 1); i10++) {
-                                *(unsigned char *)v49 = 255;
-                                *(unsigned char *)((char *)v49 + 0x1) = 4;
-                                *(unsigned char *)((char *)v49 + 0x2) = 255;
-                                *(unsigned char *)((char *)v49 + 0x3) = 0;
-                                *(unsigned char *)((char *)v49 + 0x4) = loc_1c[0];
-                                *(unsigned char *)((char *)v49 + 0x5) = loc_1c[1];
-                                *(unsigned char *)((char *)v49 + 0x6) = loc_1c[2];
-                                *(unsigned char *)((char *)v49 + 0x7) = loc_1c[3];
-                                *(unsigned char *)((char *)v49 + 0x8) = loc_18[0];
-                                *(unsigned char *)((char *)v49 + 0x9) = loc_18[1];
-                                *(unsigned char *)((char *)v49 + 0xa) = loc_18[2];
-                                *(unsigned char *)((char *)v49 + 0xb) = loc_18[3];
-                                *(unsigned char *)((char *)v49 + 0xc) = 0;
-                                *(unsigned char *)((char *)v49 + 0xd) = 0;
-                                *(unsigned char *)((char *)v49 + 0xe) = 0;
-                                *(unsigned char *)((char *)v49 + 0xf) = 0;
-                                *(unsigned char *)((char *)v49 + 0x10) = 255;
-                                *(unsigned char *)((char *)v49 + 0x11) = 4;
-                                *(unsigned char *)((char *)v49 + 0x12) = 255;
-                                *(unsigned char *)((char *)v49 + 0x13) = 0;
-                                *(unsigned char *)((char *)v49 + 0x14) = loc_1c[0];
-                                *(unsigned char *)((char *)v49 + 0x15) = loc_1c[1];
-                                *(unsigned char *)((char *)v49 + 0x16) = loc_1c[2];
-                                *(unsigned char *)((char *)v49 + 0x17) = loc_1c[3];
-                                *(unsigned char *)((char *)v49 + 0x18) = loc_18[0];
-                                *(unsigned char *)((char *)v49 + 0x19) = loc_18[1];
-                                *(unsigned char *)((char *)v49 + 0x1a) = loc_18[2];
-                                *(unsigned char *)((char *)v49 + 0x1b) = loc_18[3];
-                                *(unsigned char *)((char *)v49 + 0x1c) = 0;
-                                *(unsigned char *)((char *)v49 + 0x1d) = 0;
-                                *(unsigned char *)((char *)v49 + 0x1e) = 0;
-                                *(unsigned char *)((char *)v49 + 0x1f) = 0;
-                                v49 += 32;
-                            }
-                            v48 &= 1;
-                            if (v48 & 1) {
-                                int i11;
-                                for (i11 = 0; i11 < v48; i11++) {
-                                    *(unsigned char *)v49 = 255;
-                                    *(unsigned char *)((char *)v49 + 0x1) = 4;
-                                    *(unsigned char *)((char *)v49 + 0x2) = 255;
-                                    *(unsigned char *)((char *)v49 + 0x3) = 0;
-                                    *(unsigned char *)((char *)v49 + 0x4) = loc_1c[0];
-                                    *(unsigned char *)((char *)v49 + 0x5) = loc_1c[1];
-                                    *(unsigned char *)((char *)v49 + 0x6) = loc_1c[2];
-                                    *(unsigned char *)((char *)v49 + 0x7) = loc_1c[3];
-                                    *(unsigned char *)((char *)v49 + 0x8) = loc_18[0];
-                                    *(unsigned char *)((char *)v49 + 0x9) = loc_18[1];
-                                    *(unsigned char *)((char *)v49 + 0xa) = loc_18[2];
-                                    *(unsigned char *)((char *)v49 + 0xb) = loc_18[3];
-                                    *(unsigned char *)((char *)v49 + 0xc) = 0;
-                                    *(unsigned char *)((char *)v49 + 0xd) = 0;
-                                    *(unsigned char *)((char *)v49 + 0xe) = 0;
-                                    *(unsigned char *)((char *)v49 + 0xf) = 0;
-                                    v49 += 16;
-                                }
-                            }
-                        } else {
-                            int i12;
-                            for (i12 = 0; i12 < v48; i12++) {
-                                *(unsigned char *)v49 = 255;
-                                *(unsigned char *)((char *)v49 + 0x1) = 4;
-                                *(unsigned char *)((char *)v49 + 0x2) = 255;
-                                *(unsigned char *)((char *)v49 + 0x3) = 0;
-                                *(unsigned char *)((char *)v49 + 0x4) = loc_1c[0];
-                                *(unsigned char *)((char *)v49 + 0x5) = loc_1c[1];
-                                *(unsigned char *)((char *)v49 + 0x6) = loc_1c[2];
-                                *(unsigned char *)((char *)v49 + 0x7) = loc_1c[3];
-                                *(unsigned char *)((char *)v49 + 0x8) = loc_18[0];
-                                *(unsigned char *)((char *)v49 + 0x9) = loc_18[1];
-                                *(unsigned char *)((char *)v49 + 0xa) = loc_18[2];
-                                *(unsigned char *)((char *)v49 + 0xb) = loc_18[3];
-                                *(unsigned char *)((char *)v49 + 0xc) = 0;
-                                *(unsigned char *)((char *)v49 + 0xd) = 0;
-                                *(unsigned char *)((char *)v49 + 0xe) = 0;
-                                *(unsigned char *)((char *)v49 + 0xf) = 0;
-                                v49 += 16;
-                            }
-                        }
-                    }
-                }
-                *(int *)((char *)a0 + 0x50) = (*(int *)((char *)a0 + 0x50) & 0xffffc1ff) | ((v8 & 0x1f) << 9);
-            }
-            unsigned char v50 = (unsigned char)v8;
-            char *v51 = ((char *)a1 + (v3 + ((*(int *)((char *)a1 + 0x3c) >> 13) & 3) * 20 + ((*(int *)((char *)a1 + 0x3c) >> 13) & 28)));
-            int v52 = ((*(int *)((char *)a0 + 0x4c) >> 13) & 28) + (((*(int *)((char *)a0 + 0x4c) >> 3) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 12) & 4)))) + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + ((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((((*(int *)((char *)a0 + 0x4c) >> 18) & 3) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15)) * 20 + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))));
-            if ((unsigned char)v8 > 0) {
-                if (v50 >> 1) {
-                    int i13;
-                    char v53;
-                    char v54;
-                    for (i13 = 0; i13 < (int)(v50 >> 1); i13++) {
-                        *(unsigned char *)v52 = *v51;
-                        *(unsigned char *)((char *)v52 + 0x1) = v51[1];
-                        *(unsigned char *)((char *)v52 + 0x2) = v51[2];
-                        *(unsigned char *)((char *)v52 + 0x3) = v51[3];
-                        *(unsigned char *)((char *)v52 + 0x4) = v51[4];
-                        *(unsigned char *)((char *)v52 + 0x5) = v51[5];
-                        *(unsigned char *)((char *)v52 + 0x6) = v51[6];
-                        *(unsigned char *)((char *)v52 + 0x7) = v51[7];
-                        *(unsigned char *)((char *)v52 + 0x8) = v51[8];
-                        *(unsigned char *)((char *)v52 + 0x9) = v51[9];
-                        *(unsigned char *)((char *)v52 + 0xa) = v51[10];
-                        *(unsigned char *)((char *)v52 + 0xb) = v51[11];
-                        *(unsigned char *)((char *)v52 + 0xc) = v51[12];
-                        *(unsigned char *)((char *)v52 + 0xd) = v51[13];
-                        *(unsigned char *)((char *)v52 + 0xe) = v51[14];
-                        *(unsigned char *)((char *)v52 + 0xf) = v51[15];
-                        *(unsigned char *)((char *)v52 + 0x10) = v51[16];
-                        *(unsigned char *)((char *)v52 + 0x11) = v51[17];
-                        *(unsigned char *)((char *)v52 + 0x12) = v51[18];
-                        *(unsigned char *)((char *)v52 + 0x13) = v51[19];
-                        *(unsigned char *)((char *)v52 + 0x14) = v51[20];
-                        *(unsigned char *)((char *)v52 + 0x15) = v51[21];
-                        *(unsigned char *)((char *)v52 + 0x16) = v51[22];
-                        *(unsigned char *)((char *)v52 + 0x17) = v51[23];
-                        *(unsigned char *)((char *)v52 + 0x18) = v51[24];
-                        *(unsigned char *)((char *)v52 + 0x19) = v51[25];
-                        *(unsigned char *)((char *)v52 + 0x1a) = v51[26];
-                        *(unsigned char *)((char *)v52 + 0x1b) = v51[27];
-                        *(unsigned char *)((char *)v52 + 0x1c) = v51[28];
-                        *(unsigned char *)((char *)v52 + 0x1d) = v51[29];
-                        v53 = v51[30];
-                        v54 = v51[31];
-                        v51 += 32;
-                        *(unsigned char *)((char *)v52 + 0x1e) = v53;
-                        *(unsigned char *)((char *)v52 + 0x1f) = v54;
-                        v52 += 32;
-                    }
-                    v50 &= 1;
-                    if (v50 & 1) {
-                        int i14;
-                        char v55;
-                        char v56;
-                        for (i14 = 0; i14 < v50; i14++) {
-                            *(unsigned char *)v52 = *v51;
-                            *(unsigned char *)((char *)v52 + 0x1) = v51[1];
-                            *(unsigned char *)((char *)v52 + 0x2) = v51[2];
-                            *(unsigned char *)((char *)v52 + 0x3) = v51[3];
-                            *(unsigned char *)((char *)v52 + 0x4) = v51[4];
-                            *(unsigned char *)((char *)v52 + 0x5) = v51[5];
-                            *(unsigned char *)((char *)v52 + 0x6) = v51[6];
-                            *(unsigned char *)((char *)v52 + 0x7) = v51[7];
-                            *(unsigned char *)((char *)v52 + 0x8) = v51[8];
-                            *(unsigned char *)((char *)v52 + 0x9) = v51[9];
-                            *(unsigned char *)((char *)v52 + 0xa) = v51[10];
-                            *(unsigned char *)((char *)v52 + 0xb) = v51[11];
-                            *(unsigned char *)((char *)v52 + 0xc) = v51[12];
-                            *(unsigned char *)((char *)v52 + 0xd) = v51[13];
-                            v55 = v51[14];
-                            v56 = v51[15];
-                            v51 += 16;
-                            *(unsigned char *)((char *)v52 + 0xe) = v55;
-                            *(unsigned char *)((char *)v52 + 0xf) = v56;
-                            v52 += 16;
-                        }
-                    }
-                } else {
-                    int i15;
-                    char v57;
-                    char v58;
-                    for (i15 = 0; i15 < v50; i15++) {
-                        *(unsigned char *)v52 = *v51;
-                        *(unsigned char *)((char *)v52 + 0x1) = v51[1];
-                        *(unsigned char *)((char *)v52 + 0x2) = v51[2];
-                        *(unsigned char *)((char *)v52 + 0x3) = v51[3];
-                        *(unsigned char *)((char *)v52 + 0x4) = v51[4];
-                        *(unsigned char *)((char *)v52 + 0x5) = v51[5];
-                        *(unsigned char *)((char *)v52 + 0x6) = v51[6];
-                        *(unsigned char *)((char *)v52 + 0x7) = v51[7];
-                        *(unsigned char *)((char *)v52 + 0x8) = v51[8];
-                        *(unsigned char *)((char *)v52 + 0x9) = v51[9];
-                        *(unsigned char *)((char *)v52 + 0xa) = v51[10];
-                        *(unsigned char *)((char *)v52 + 0xb) = v51[11];
-                        *(unsigned char *)((char *)v52 + 0xc) = v51[12];
-                        *(unsigned char *)((char *)v52 + 0xd) = v51[13];
-                        v57 = v51[14];
-                        v58 = v51[15];
-                        v51 += 16;
-                        *(unsigned char *)((char *)v52 + 0xe) = v57;
-                        *(unsigned char *)((char *)v52 + 0xf) = v58;
-                        v52 += 16;
-                    }
-                }
-            }
-        }
-        int v59 = v3 + ((*(int *)((char *)a1 + 0x3c) >> 13) & 3) * 20 + ((*(int *)((char *)a1 + 0x3c) >> 13) & 28) + ((*(int *)((char *)a1 + 0x3c) >> 14) & 496);
-        if (loc_33[0]) {
-            *(unsigned char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) = ((unsigned char *)a1)[v59];
-            unsigned char v60 = *(unsigned char *)((char *)a1 + v59 + 0x3);
-            unsigned char v61 = *(unsigned char *)((char *)a1 + v59 + 0x2);
-            unsigned char v62 = *(unsigned char *)((char *)a1 + v59 + 0x1);
-            v59 += 4;
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x1) = v62;
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x2) = v61;
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x3) = v60;
-        }
-        if (loc_31[1]) {
-            *(unsigned char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) = ((unsigned char *)a1)[v59];
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x1) = *(unsigned char *)((char *)a1 + v59 + 0x1);
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x2) = *(unsigned char *)((char *)a1 + v59 + 0x2);
-            *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 12) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 5) & 4) + (((*(int *)((char *)a0 + 0x4c) >> 4) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 6) & 4))) + (((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)))) + 0x3) = *(unsigned char *)((char *)a1 + v59 + 0x3);
-        }
-    }
-    return a0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805F9028, size 0xB0, nw4hbm::lyt::Material::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__Q36nw4hbm3lyt8MaterialFv(void *self, int a1) {
-    if (self) {
-        *(int *)self = (int)__vt__Q36nw4hbm3lyt8Material;
-        ((void (*)(void *))__vt__Q36nw4hbm3lyt8Material[6])(self);
-        if (*(int *)((char *)self + 0x58)) {
-            MEMFreeToAllocator(mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)self + 0x58));
-            *(int *)((char *)self + 0x58) = 0;
-        }
-        __destroy_arr(((char *)self + 0x3c), __dt__Q36nw4hbm2ut5ColorFv, 4, 4);
-        if (((char *)self + 0x18)) {
-            __dt__Q46nw4hbm2ut6detail12LinkListImplFv(((char *)self + 0x18), 0);
-        }
-        if (a1 > 0) {
-            __dl__FPv(self);
-        }
-    }
-    return self;
-}
-#endif
-
-// 0x805F90D8, size 0x778, TODO: ReserveGXMem__Q36nw4hbm3lyt8MaterialFUcUcUcUcbUcUcbbbb
-// 0x805F9850, size 0x14, nw4hbm::lyt::Material::GetTexSRTAry
-extern "C" int GetTexSRTAry__Q36nw4hbm3lyt8MaterialFv(void *self) {
-    return *(int *)((char *)self + 0x58) + ((*(int *)((char *)self + 0x4c) >> 23) & 480);
+    f32 m[2][3];
+    m[0][0] = a00;
+    m[0][1] = a01;
+    m[0][2] = a02;
+    m[1][0] = a10;
+    m[1][1] = a11;
+    m[1][2] = a12;
+    GXSetIndTexMtx(id, m, scaleExp);
 }
 
-#ifdef NON_MATCHING
-// 0x805F9864, size 0x20, nw4hbm::lyt::Material::GetTexCoordGenAry. Compiles, but does not match the original code.
-extern "C" int GetTexCoordGenAry__Q36nw4hbm3lyt8MaterialFv(void *self) {
-    return ((*(int *)((char *)self + 0x4c) >> 23) & 480) + (*(int *)((char *)self + 0x58) + ((*(int *)((char *)self + 0x4c) >> 24) & 15) * 20);
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805F9884, size 0x58, nw4hbm::lyt::Material::GetIndTexSRTAry. Compiles, but does not match the original code.
-extern "C" int GetIndTexSRTAry__Q36nw4hbm3lyt8MaterialFv(void *self) {
-    return ((*(int *)((char *)self + 0x4c) >> 12) & 4) + ((*(int *)((char *)self + 0x4c) >> 5) & 4) + (((*(int *)((char *)self + 0x4c) >> 4) & 4) + ((*(int *)((char *)self + 0x4c) >> 6) & 4)) + (((*(int *)((char *)self + 0x4c) >> 24) & 15) * 20 + (((*(int *)((char *)self + 0x4c) >> 18) & 60) + ((*(int *)((char *)self + 0x4c) >> 23) & 480))) + (*(int *)((char *)self + 0x58) + (((*(int *)((char *)self + 0x4c) >> 13) & 28) + ((*(int *)((char *)self + 0x4c) >> 3) & 4)));
-}
-#endif
-
-// 0x805F98DC, size 0x90, nw4hbm::lyt::Material::SetTextureNum
-extern "C" void SetTextureNum__Q36nw4hbm3lyt8MaterialFUc(void *a0, unsigned char a1) {
-    if (a1) {
-        int *t1 = (int *)((char *)a0 + 0x50);
-        int t2 = *(int *)((char *)a0 + 0x58) + (*t1 >> 23 & 480);
-        unsigned int v1 = (unsigned int)*t1 >> 28;
-        for (t2 = (unsigned int)t2; v1 < a1; v1++) {
-            memset((void *)t2, 0, 32);
-            t2 += 32;
-        }
-        *t1 = __rlwimi(*t1, a1, 28, 0, 3);
+void InitTexSRT(TexSRT *texSRTAry, u32 num) {
+    TexSRT *texSRTs = texSRTAry;
+    for (u32 i = 0; i < num; ++i) {
+        texSRTs[i].translate = math::VEC2(0, 0);
+        texSRTs[i].rotate = 0;
+        texSRTs[i].scale = math::VEC2(1, 1);
     }
 }
 
-#ifdef NON_MATCHING
-// 0x805F996C, size 0x154, nw4hbm::lyt::Material::SetTexCoordGenNum. Compiles, but does not match the original code.
-extern "C" void SetTexCoordGenNum__Q36nw4hbm3lyt8MaterialFUc(void *a0, unsigned char a1) {
-    if (!a1) {
+typedef Material::BitGXNums BitGXNums;
+
+inline u32 GetTexSRTOffset(const BitGXNums &nums) { return nums.texMap * sizeof(GXTexObj); }
+inline u32 GetTexCoordGenOffset(const BitGXNums &nums) { return GetTexSRTOffset(nums) + nums.texSRT * sizeof(TexSRT); }
+inline u32 GetChanCtrlOffset(const BitGXNums &nums) { return GetTexCoordGenOffset(nums) + nums.texCoordGen * sizeof(TexCoordGen); }
+inline u32 GetMatColOffset(const BitGXNums &nums) { return GetChanCtrlOffset(nums) + nums.chanCtrl * sizeof(ChanCtrl); }
+inline u32 GetTevSwapOffset(const BitGXNums &nums) { return GetMatColOffset(nums) + nums.matCol * sizeof(ut::Color); }
+inline u32 GetAlphaCompareOffset(const BitGXNums &nums) { return GetTevSwapOffset(nums) + nums.tevSwap * sizeof(TevSwapMode) * 4; }
+inline u32 GetBlendModeOffset(const BitGXNums &nums) { return GetAlphaCompareOffset(nums) + nums.alpComp * sizeof(AlphaCompare); }
+inline u32 GetIndTexStageOffset(const BitGXNums &nums) { return GetBlendModeOffset(nums) + nums.blendMode * sizeof(BlendMode); }
+inline u32 GetIndTexSRTOffset(const BitGXNums &nums) { return GetIndTexStageOffset(nums) + nums.indStage * sizeof(IndirectStage); }
+inline u32 GetTevStageOffset(const BitGXNums &nums) { return GetIndTexSRTOffset(nums) + nums.indSRT * sizeof(TexSRT); }
+
+inline void InitBitGXNums(BitGXNums *ptr) {
+    ptr->texMap = 0;
+    ptr->texSRT = 0;
+    ptr->texCoordGen = 0;
+    ptr->indSRT = 0;
+    ptr->indStage = 0;
+    ptr->tevSwap = 0;
+    ptr->tevStage = 0;
+    ptr->chanCtrl = 0;
+    ptr->matCol = 0;
+    ptr->alpComp = 0;
+    ptr->blendMode = 0;
+}
+
+inline u8 ClampU8(s16 value) {
+    value = ut::Max(value, (s16)0);
+    value = ut::Min(value, (s16)255);
+    return (u8)value;
+}
+
+inline void SetColorElement(GXColor *pColor, int colorElement, u8 value) {
+    switch (colorElement) {
+    case 0: pColor->r = value; break;
+    case 1: pColor->g = value; break;
+    case 2: pColor->b = value; break;
+    case 3: pColor->a = value; break;
+    }
+}
+
+inline void SetColorElement(GXColorS10 *pColor, int colorElement, s16 value) {
+    switch (colorElement) {
+    case 0: pColor->r = value; break;
+    case 1: pColor->g = value; break;
+    case 2: pColor->b = value; break;
+    case 3: pColor->a = value; break;
+    }
+}
+
+}  // namespace
+
+namespace nw4hbm {
+namespace lyt {
+
+// Does not match the original code yet.
+Material::Material(const res::Material *pRes, const ResBlockSet &resBlockSet) {
+    Init();
+    strncpy(mName, pRes->name, sizeof(mName));
+    for (int i = 0; i < 3; ++i) {
+        mTevCols[i] = pRes->tevCols[i];
+    }
+    for (int i = 0; i < 4; ++i) {
+        mTevKCols[i] = pRes->tevKCols[i];
+    }
+    u32 resOffs = sizeof(res::Material);
+    const res::TexMap *resTexMaps = detail::ConvertOffsToPtr<res::TexMap>(pRes, resOffs);
+    resOffs += sizeof(res::TexMap) * pRes->resNum.GetTexMapNum();
+    const TexSRT *resTexSRTs = detail::ConvertOffsToPtr<TexSRT>(pRes, resOffs);
+    resOffs += sizeof(TexSRT) * pRes->resNum.GetTexSRTNum();
+    const TexCoordGen *resTexCoordGens = detail::ConvertOffsToPtr<TexCoordGen>(pRes, resOffs);
+    resOffs += sizeof(TexCoordGen) * pRes->resNum.GetTexCoordGenNum();
+    u8 texMapNum = ut::Min<u8>(pRes->resNum.GetTexMapNum(), 8);
+    u8 texSRTNum = ut::Min<u8>(pRes->resNum.GetTexSRTNum(), 10);
+    u8 texCoordGenNum = ut::Min<u8>(pRes->resNum.GetTexCoordGenNum(), 8);
+    bool allocChanCtrl = pRes->resNum.GetChanCtrlNum() > 0;
+    bool allocMatCol = pRes->resNum.GetMatColNum() > 0;
+    bool allocTevSwap = pRes->resNum.HasTevSwapTable();
+    bool allocAlpComp = pRes->resNum.HasAlphaCompare();
+    bool allocBlendMode = pRes->resNum.HasBlendMode();
+    u8 indSRTNum = ut::Min<u8>(pRes->resNum.GetIndTexSRTNum(), 3);
+    u8 indStageNum = ut::Min<u8>(pRes->resNum.GetIndTexStageNum(), 4);
+    u8 tevStageNum = ut::Min<u8>(pRes->resNum.GetTevStageNum(), 16);
+    ReserveGXMem(texMapNum, texSRTNum, texCoordGenNum, tevStageNum, allocTevSwap, indStageNum, indSRTNum, allocChanCtrl, allocMatCol, allocAlpComp,
+                 allocBlendMode);
+    if (mpGXMem) {
+        SetTextureNum(texMapNum);
+        if (texMapNum > 0) {
+            const res::Texture *textures = detail::ConvertOffsToPtr<res::Texture>(resBlockSet.pTextureList, sizeof(res::TextureList));
+            GXTexObj *texMaps = GetTexMapAry();
+            for (u8 i = 0; i < GetTextureNum(); ++i) {
+                const char *fileName = detail::ConvertOffsToPtr<char>(textures, textures[resTexMaps[i].texIdx].nameStrOffset);
+                TPLPalette *pTPLRes = static_cast<TPLPalette *>(resBlockSet.pResAccessor->GetResource('timg', fileName, NULL));
+                detail::InitGXTexObjFromTPL(&GetTexMapAry()[i], pTPLRes, 0);
+                GXInitTexObjWrapMode(&texMaps[i], resTexMaps[i].wrapS, resTexMaps[i].wrapT);
+            }
+        }
+        TexSRT *texSRTs = GetTexSRTAry();
+        for (int i = 0; i < texSRTNum; ++i) {
+            texSRTs[i].translate = resTexSRTs[i].translate;
+            texSRTs[i].rotate = resTexSRTs[i].rotate;
+            texSRTs[i].scale = resTexSRTs[i].scale;
+        }
+        TexCoordGen *texCoordGens = GetTexCoordGenAry();
+        SetTexCoordGenNum(texCoordGenNum);
+        for (u32 i = 0; i < GetTexCoordGenNum(); ++i) {
+            texCoordGens[i] = resTexCoordGens[i];
+        }
+        if (allocChanCtrl) {
+            *GetChanCtrlAry() = *detail::ConvertOffsToPtr<ChanCtrl>(pRes, resOffs);
+            resOffs += sizeof(ChanCtrl);
+        }
+        if (allocMatCol) {
+            *GetMatColAry() = *detail::ConvertOffsToPtr<ut::Color>(pRes, resOffs);
+            resOffs += sizeof(ut::Color);
+        }
+        if (allocTevSwap) {
+            const TevSwapMode *resTevSwaps = detail::ConvertOffsToPtr<TevSwapMode>(pRes, resOffs);
+            TevSwapMode *tevSwaps = GetTevSwapAry()->modes;
+            for (int i = 0; i < 4; ++i) {
+                tevSwaps[i] = resTevSwaps[i];
+            }
+            resOffs += sizeof(TevSwapModeTable);
+        }
+        if (indSRTNum > 0) {
+            const TexSRT *resIndTexSRTs = detail::ConvertOffsToPtr<TexSRT>(pRes, resOffs);
+            TexSRT *indTexSRTs = GetIndTexSRTAry();
+            for (int i = 0; i < indSRTNum; ++i) {
+                indTexSRTs[i] = resIndTexSRTs[i];
+            }
+        }
+        resOffs += sizeof(TexSRT) * pRes->resNum.GetIndTexSRTNum();
+        if (indStageNum > 0) {
+            SetIndStageNum(indStageNum);
+            const IndirectStage *resIndStages = detail::ConvertOffsToPtr<IndirectStage>(pRes, resOffs);
+            IndirectStage *indTexStages = GetIndTexStageAry();
+            for (int i = 0; i < indStageNum; ++i) {
+                indTexStages[i] = resIndStages[i];
+            }
+        }
+        resOffs += sizeof(IndirectStage) * pRes->resNum.GetIndTexStageNum();
+        if (tevStageNum > 0) {
+            SetTevStageNum(tevStageNum);
+            const TevStage *resTevStages = detail::ConvertOffsToPtr<TevStage>(pRes, resOffs);
+            TevStage *tevStages = GetTevStageAry();
+            for (int i = 0; i < tevStageNum; ++i) {
+                tevStages[i] = resTevStages[i];
+            }
+        }
+        resOffs += sizeof(TevStage) * pRes->resNum.GetTevStageNum();
+        if (allocAlpComp) {
+            *GetAlphaComparePtr() = *detail::ConvertOffsToPtr<AlphaCompare>(pRes, resOffs);
+            resOffs += sizeof(AlphaCompare);
+        }
+        if (allocBlendMode) {
+            *GetBlendModePtr() = *detail::ConvertOffsToPtr<BlendMode>(pRes, resOffs);
+            resOffs += sizeof(BlendMode);
+        }
+    }
+}
+
+void Material::Init() {
+    mTevCols[0] = DefaultBlackColor;
+    mTevCols[1] = DefaultWhiteColor;
+    mTevCols[2] = DefaultWhiteColor;
+    InitBitGXNums(&mGXMemCap);
+    InitBitGXNums(&mGXMemNum);
+    mbUserAllocated = false;
+    mpGXMem = NULL;
+}
+
+Material::~Material() {
+    UnbindAllAnimation();
+    if (mpGXMem) {
+        Layout::FreeMemory(mpGXMem);
+        mpGXMem = NULL;
+    }
+}
+
+void Material::ReserveGXMem(u8 texMapNum, u8 texSRTNum, u8 texCoordGenNum, u8 tevStageNum, bool allocTevSwap, u8 indStageNum, u8 indSRTNum,
+                            bool allocChanCtrl, bool allocMatCol, bool allocAlpComp, bool allocBlendMode) {
+    if (mGXMemCap.texMap >= texMapNum && mGXMemCap.texSRT >= texSRTNum && mGXMemCap.texCoordGen >= texCoordGenNum &&
+        mGXMemCap.tevStage >= tevStageNum && mGXMemCap.tevSwap >= allocTevSwap && mGXMemCap.indStage >= indStageNum &&
+        mGXMemCap.indSRT >= indSRTNum && mGXMemCap.chanCtrl >= allocChanCtrl && mGXMemCap.matCol >= allocMatCol &&
+        mGXMemCap.alpComp >= allocAlpComp && mGXMemCap.blendMode >= allocBlendMode) {
         return;
     }
-    int t1 = (*(int *)((char *)a0 + 0x50) >> 20) & 15;
-    int t2 = ((*(int *)((char *)a0 + 0x4c) >> 23) & 480) + (*(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20);
-    if ((unsigned int)t1 < a1) {
-        int t3 = a1 - 8;
-        unsigned int v3;
-        if ((unsigned int)(a1 - t1) > 8 && (unsigned int)t1 <= a1 && (unsigned int)t1 < t3) {
-            int v1 = t2 + (t1 << 2);
-            int v2 = t1;
-            int i;
-            for (i = 0; i < (int)((unsigned int)(t3 + 7 - t1) >> 3); i++) {
-                *(unsigned char *)v1 = 1;
-                *(unsigned char *)((char *)v1 + 0x1) = 4;
-                *(unsigned char *)((char *)v1 + 0x2) = 60;
-                *(unsigned char *)((char *)v1 + 0x3) = 0;
-                *(unsigned char *)((char *)v1 + 0x4) = 1;
-                *(unsigned char *)((char *)v1 + 0x5) = 4;
-                *(unsigned char *)((char *)v1 + 0x6) = 60;
-                *(unsigned char *)((char *)v1 + 0x7) = 0;
-                *(unsigned char *)((char *)v1 + 0x8) = 1;
-                *(unsigned char *)((char *)v1 + 0x9) = 4;
-                *(unsigned char *)((char *)v1 + 0xa) = 60;
-                *(unsigned char *)((char *)v1 + 0xb) = 0;
-                *(unsigned char *)((char *)v1 + 0xc) = 1;
-                *(unsigned char *)((char *)v1 + 0xd) = 4;
-                *(unsigned char *)((char *)v1 + 0xe) = 60;
-                *(unsigned char *)((char *)v1 + 0xf) = 0;
-                *(unsigned char *)((char *)v1 + 0x10) = 1;
-                *(unsigned char *)((char *)v1 + 0x11) = 4;
-                *(unsigned char *)((char *)v1 + 0x12) = 60;
-                *(unsigned char *)((char *)v1 + 0x13) = 0;
-                *(unsigned char *)((char *)v1 + 0x14) = 1;
-                *(unsigned char *)((char *)v1 + 0x15) = 4;
-                *(unsigned char *)((char *)v1 + 0x16) = 60;
-                *(unsigned char *)((char *)v1 + 0x17) = 0;
-                *(unsigned char *)((char *)v1 + 0x18) = 1;
-                *(unsigned char *)((char *)v1 + 0x19) = 4;
-                *(unsigned char *)((char *)v1 + 0x1a) = 60;
-                *(unsigned char *)((char *)v1 + 0x1b) = 0;
-                *(unsigned char *)((char *)v1 + 0x1c) = 1;
-                *(unsigned char *)((char *)v1 + 0x1d) = 4;
-                *(unsigned char *)((char *)v1 + 0x1e) = 60;
-                *(unsigned char *)((char *)v1 + 0x1f) = 0;
-                v1 += 32;
-                v2 += 8;
-            }
-            v3 = v2;
-        } else {
-            v3 = t1;
-        }
-        int v4 = t2 + (v3 << 2);
-        unsigned int i1;
-        for (i1 = 0; i1 < a1 - v3; i1++) {
-            *(unsigned char *)v4 = 1;
-            *(unsigned char *)((char *)v4 + 0x1) = 4;
-            *(unsigned char *)((char *)v4 + 0x2) = 60;
-            *(unsigned char *)((char *)v4 + 0x3) = 0;
-            v4 += 4;
-        }
+    if (mpGXMem) {
+        Layout::FreeMemory(mpGXMem);
+        mpGXMem = NULL;
+        InitBitGXNums(&mGXMemCap);
+        InitBitGXNums(&mGXMemNum);
     }
-    *(int *)((char *)a0 + 0x50) = __rlwimi(*(int *)((char *)a0 + 0x50), a1, 20, 8, 11);
-}
-#endif
+    u32 size = sizeof(GXTexObj) * texMapNum + sizeof(TexSRT) * texSRTNum + 4 * (texCoordGenNum + allocChanCtrl + allocMatCol + allocTevSwap + allocAlpComp + allocBlendMode + indStageNum) + sizeof(TexSRT) * indSRTNum + sizeof(TevStage) * tevStageNum;
+    mpGXMem = Layout::AllocMemory(size);
+    if (mpGXMem == NULL) {
+        return;
+    }
+    mGXMemCap.texMap = texMapNum;
+    mGXMemCap.texSRT = texSRTNum;
+    mGXMemCap.texCoordGen = texCoordGenNum;
+    mGXMemCap.indSRT = indSRTNum;
+    mGXMemCap.indStage = indStageNum;
+    mGXMemCap.tevSwap = allocTevSwap;
+    mGXMemCap.tevStage = tevStageNum;
+    mGXMemCap.chanCtrl = allocChanCtrl;
+    mGXMemCap.matCol = allocMatCol;
+    mGXMemCap.alpComp = allocAlpComp;
+    mGXMemCap.blendMode = allocBlendMode;
 
-// 0x805F9AC0, size 0x84, nw4hbm::lyt::Material::SetTextureNoWrap
-extern "C" void SetTextureNoWrap__Q36nw4hbm3lyt8MaterialFUcP10TPLPalette(void *a0, unsigned char a1, void *a2) {
-    int t1 = *(int *)((char *)a0 + 0x58) + ((a1 & 255) << 5);
-    int t2 = GXGetTexObjWrapS((void *)t1);
-    int t3 = GXGetTexObjWrapT((void *)t1);
-    InitGXTexObjFromTPL__Q36nw4hbm3lyt6detailFP9_GXTexObjP10TPLPaletteUl((_GXTexObj *)t1, a2, 0);
-    GXInitTexObjWrapMode((void *)t1, t2, t3);
+    mGXMemNum.texSRT = mGXMemCap.texSRT;
+    InitTexSRT(GetTexSRTAry(), mGXMemNum.texSRT);
+    mGXMemNum.indSRT = mGXMemCap.indSRT;
+    InitTexSRT(GetIndTexSRTAry(), mGXMemNum.indSRT);
+    mGXMemNum.chanCtrl = mGXMemCap.chanCtrl;
+    if (mGXMemNum.chanCtrl) {
+        *GetChanCtrlAry() = ChanCtrl();
+    }
+    mGXMemNum.matCol = mGXMemCap.matCol;
+    if (mGXMemNum.matCol) {
+        *GetMatColAry() = 0xFFFFFFFF;
+    }
+    mGXMemNum.tevSwap = mGXMemCap.tevSwap;
+    if (mGXMemNum.tevSwap) {
+        TevSwapMode *tevSwaps = GetTevSwapAry()->modes;
+        tevSwaps[0].Set(0, 1, 2, 3);
+        tevSwaps[1].Set(0, 0, 0, 3);
+        tevSwaps[2].Set(1, 1, 1, 3);
+        tevSwaps[3].Set(2, 2, 2, 3);
+    }
+    mGXMemNum.alpComp = mGXMemCap.alpComp;
+    if (mGXMemNum.alpComp) {
+        *GetAlphaComparePtr() = AlphaCompare();
+    }
+    mGXMemNum.blendMode = mGXMemCap.blendMode;
+    if (mGXMemNum.blendMode) {
+        *GetBlendModePtr() = BlendMode();
+    }
 }
 
-// 0x805F9B44, size 0x54, nw4hbm::lyt::Material::SetTexture
-extern "C" void SetTexture__Q36nw4hbm3lyt8MaterialFUcRC9_GXTexObj(void *a0, unsigned char a1, const _GXTexObj *a2) {
-    int t1 = *(int *)((char *)a0 + 0x58) + ((a1 & 255) << 5);
-    *(int *)t1 = a2->dummy[0];
-    *(int *)((char *)t1 + 0x4) = a2->dummy[1];
-    *(int *)((char *)t1 + 0x8) = a2->dummy[2];
-    *(int *)((char *)t1 + 0xc) = a2->dummy[3];
-    *(int *)((char *)t1 + 0x10) = a2->dummy[4];
-    *(int *)((char *)t1 + 0x14) = a2->dummy[5];
-    *(int *)((char *)t1 + 0x18) = a2->dummy[6];
-    *(int *)((char *)t1 + 0x1c) = a2->dummy[7];
-    GXInitTexObjUserData((void *)t1, 0);
+GXTexObj *Material::GetTexMapAry() { return static_cast<GXTexObj *>(mpGXMem); }
+
+TexSRT *Material::GetTexSRTAry() { return reinterpret_cast<TexSRT *>(static_cast<u8 *>(mpGXMem) + GetTexSRTOffset(mGXMemCap)); }
+
+TexCoordGen *Material::GetTexCoordGenAry() { return reinterpret_cast<TexCoordGen *>(static_cast<u8 *>(mpGXMem) + GetTexCoordGenOffset(mGXMemCap)); }
+
+ChanCtrl *Material::GetChanCtrlAry() { return reinterpret_cast<ChanCtrl *>(static_cast<u8 *>(mpGXMem) + GetChanCtrlOffset(mGXMemCap)); }
+
+ut::Color *Material::GetMatColAry() { return reinterpret_cast<ut::Color *>(static_cast<u8 *>(mpGXMem) + GetMatColOffset(mGXMemCap)); }
+
+TevSwapModeTable *Material::GetTevSwapAry() { return reinterpret_cast<TevSwapModeTable *>(static_cast<u8 *>(mpGXMem) + GetTevSwapOffset(mGXMemCap)); }
+
+AlphaCompare *Material::GetAlphaComparePtr() { return reinterpret_cast<AlphaCompare *>(static_cast<u8 *>(mpGXMem) + GetAlphaCompareOffset(mGXMemCap)); }
+
+BlendMode *Material::GetBlendModePtr() { return reinterpret_cast<BlendMode *>(static_cast<u8 *>(mpGXMem) + GetBlendModeOffset(mGXMemCap)); }
+
+IndirectStage *Material::GetIndTexStageAry() { return reinterpret_cast<IndirectStage *>(static_cast<u8 *>(mpGXMem) + GetIndTexStageOffset(mGXMemCap)); }
+
+TexSRT *Material::GetIndTexSRTAry() { return reinterpret_cast<TexSRT *>(static_cast<u8 *>(mpGXMem) + GetIndTexSRTOffset(mGXMemCap)); }
+
+TevStage *Material::GetTevStageAry() { return reinterpret_cast<TevStage *>(static_cast<u8 *>(mpGXMem) + GetTevStageOffset(mGXMemCap)); }
+
+void Material::SetTextureNum(u8 num) {
+    if (num == 0) {
+        return;
+    }
+    GXTexObj *texMaps = GetTexMapAry();
+    for (u32 i = mGXMemNum.texMap; i < num; ++i) {
+        memset(&texMaps[i], 0, sizeof(GXTexObj));
+    }
+    mGXMemNum.texMap = num;
 }
 
-#ifdef NON_MATCHING
-// 0x805F9B98, size 0x1DC, nw4hbm::lyt::Material::SetColorElement. Compiles, but does not match the original code.
-extern "C" void SetColorElement__Q36nw4hbm3lyt8MaterialFUls(void *a0, unsigned long a1, short a2) {
-    switch ((int)a1) {
+void Material::SetTexCoordGenNum(u8 num) {
+    if (num == 0) {
+        return;
+    }
+    TexCoordGen *texCoordGens = GetTexCoordGenAry();
+    for (u32 i = mGXMemNum.texCoordGen; i < num; ++i) {
+        texCoordGens[i] = TexCoordGen();
+    }
+    mGXMemNum.texCoordGen = num;
+}
+
+void Material::SetIndStageNum(u8 num) {
+    if (num == 0) {
+        return;
+    }
+    IndirectStage *indTexStages = GetIndTexStageAry();
+    for (u32 i = mGXMemNum.indStage; i < num; ++i) {
+        indTexStages[i] = IndirectStage();
+    }
+    mGXMemNum.indStage = num;
+}
+
+void Material::SetTevStageNum(u8 num) {
+    if (num == 0) {
+        return;
+    }
+    TevStage *tevStages = GetTevStageAry();
+    for (u32 i = mGXMemNum.tevStage; i < num; ++i) {
+        tevStages[i] = TevStage();
+    }
+    mGXMemNum.tevStage = num;
+}
+
+void Material::SetTextureNoWrap(u8 texMapIdx, TPLPalette *pTplRes) {
+    GXTexObj *pTexObj = &GetTexMapAry()[texMapIdx];
+    int wrapS = GXGetTexObjWrapS(pTexObj);
+    int wrapT = GXGetTexObjWrapT(pTexObj);
+    detail::InitGXTexObjFromTPL(pTexObj, pTplRes, 0);
+    GXInitTexObjWrapMode(pTexObj, wrapS, wrapT);
+}
+
+void Material::SetTexture(u8 texMapIdx, const GXTexObj &texObj) {
+    GXTexObj *texObjs = GetTexMapAry();
+    texObjs[texMapIdx] = texObj;
+    GXInitTexObjUserData(&texObjs[texMapIdx], NULL);
+}
+
+void Material::SetColorElement(u32 colorType, s16 value) {
+    switch (colorType) {
     case 0:
     case 1:
     case 2:
     case 3: {
-        if ((unsigned int)((*(int *)((char *)a0 + 0x50) >> 7) & 1) < 1) {
+        if (GetMatColNum() < 1) {
             return;
         }
-        int t1 = a2 & ~(a2 >> 31);
-        int t2 = ((*(int *)((char *)a0 + 0x4c) >> 6) & 4) + ((*(int *)((char *)a0 + 0x4c) >> 24) & 15) * 20 + (*(int *)((char *)a0 + 0x58) + (((*(int *)((char *)a0 + 0x4c) >> 18) & 60) + ((*(int *)((char *)a0 + 0x4c) >> 23) & 480)));
-        unsigned char v1;
-        if ((short)t1 <= 255) {
-            v1 = t1;
-        } else {
-            v1 = 255;
-        }
-        switch ((int)(a1 & 3)) {
-        case 0:
-            *(unsigned char *)t2 = v1;
-            return;
-        case 1:
-            *(unsigned char *)((char *)t2 + 0x1) = v1;
-            return;
-        case 2:
-            *(unsigned char *)((char *)t2 + 0x2) = v1;
-            return;
-        case 3:
-            *(unsigned char *)((char *)t2 + 0x3) = v1;
-            return;
-        default:
-            return;
-        }
-        break;
-    }
+        ut::Color *matCols = GetMatColAry();
+        ::SetColorElement(&matCols[0], colorType % 4, ClampU8(value));
+    } break;
     case 4:
     case 5:
     case 6:
@@ -896,24 +450,10 @@ extern "C" void SetColorElement__Q36nw4hbm3lyt8MaterialFUls(void *a0, unsigned l
     case 12:
     case 13:
     case 14:
-    case 15:
-        switch ((a1 - 4) & 3) {
-        case 0:
-            *(unsigned short *)((char *)a0 + ((unsigned int)(a1 - 4) >> 2) * 8 + 0x24) = a2;
-            return;
-        case 1:
-            *(unsigned short *)((char *)a0 + ((unsigned int)(a1 - 4) >> 2) * 8 + 0x26) = a2;
-            return;
-        case 2:
-            *(unsigned short *)((char *)a0 + ((unsigned int)(a1 - 4) >> 2) * 8 + 0x28) = a2;
-            return;
-        case 3:
-            *(unsigned short *)((char *)a0 + ((unsigned int)(a1 - 4) >> 2) * 8 + 0x2a) = a2;
-            return;
-        default:
-            return;
-        }
-        break;
+    case 15: {
+        u32 colorIdx = (colorType - 4) / 4;
+        ::SetColorElement(&mTevCols[colorIdx], (colorType - 4) % 4, value);
+    } break;
     case 16:
     case 17:
     case 18:
@@ -930,100 +470,294 @@ extern "C" void SetColorElement__Q36nw4hbm3lyt8MaterialFUls(void *a0, unsigned l
     case 29:
     case 30:
     case 31: {
-        int t3 = a2 & ~(a2 >> 31);
-        unsigned int t4 = (unsigned int)(a1 - 16) >> 2;
-        unsigned char v2;
-        if ((short)t3 <= 255) {
-            v2 = t3;
+        u32 colorIdx = (colorType - 16) / 4;
+        ::SetColorElement(&mTevKCols[colorIdx], (colorType - 16) % 4, ClampU8(value));
+    } break;
+    }
+}
+
+bool Material::SetupGX(bool bModVtxCol, u8 alpha) {
+    bool bUseVtxCol = true;
+    bool bUseMatCol = false;
+    GXSetNumChans(1);
+    if (IsChanCtrlCap()) {
+        const ChanCtrl *chanCtrls = GetChanCtrlAry();
+        GXSetChanCtrl(0, 0, 0, chanCtrls[0].GetColorSrc(), 0, 0, 2);
+        GXSetChanCtrl(2, 0, 0, chanCtrls[0].GetAlphaSrc(), 0, 0, 2);
+        bUseVtxCol = chanCtrls[0].GetColorSrc() == 1 || chanCtrls[0].GetAlphaSrc() == 1;
+        bUseMatCol = chanCtrls[0].GetColorSrc() == 0 || chanCtrls[0].GetAlphaSrc() == 0;
+    } else {
+        GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
+    }
+    bool bUseRasCol = false;
+    if (bUseVtxCol) {
+        bUseRasCol = true;
+        if (!bModVtxCol) {
+            bUseRasCol = false;
+        }
+    }
+    if (bUseMatCol) {
+        ut::Color matCol;
+        if (IsMatColCap()) {
+            matCol = GetMatColAry()[0];
+        }
+        matCol = detail::MultipleAlpha(matCol, alpha);
+        GXSetChanMatColor(4, matCol);
+        bUseRasCol = bUseRasCol || matCol != 0xFFFFFFFF;
+    }
+    {
+        bool bLoadTexMtx = false;
+        bool bLoadMtx[10];
+        for (int i = 0; i < 10; ++i) {
+            bLoadMtx[i] = false;
+        }
+        GXSetNumTexGens(mGXMemNum.texCoordGen);
+        if (mGXMemNum.texCoordGen > 0) {
+            const TexCoordGen *texCoordGens = GetTexCoordGenAry();
+            for (u32 i = 0; i < mGXMemNum.texCoordGen; ++i) {
+                u32 texMtx = texCoordGens[i].GetTexMtx();
+                if (texCoordGens[i].GetTexGenType() == 1 && texMtx != 60) {
+                    bLoadMtx[(texMtx - 30) / 3] = true;
+                    bLoadTexMtx = true;
+                }
+                GXSetTexCoordGen2(i, texCoordGens[i].GetTexGenType(), texCoordGens[i].GetTexGenSrc(), texMtx, 0, 125);
+            }
+        }
+        if (bLoadTexMtx) {
+            const TexSRT *texSRTs = GetTexSRTAry();
+            for (u8 i = 0; i < mGXMemNum.texSRT; ++i) {
+                if (bLoadMtx[i]) {
+                    math::MTX34 texMtx;
+                    CalcTextureMtx(&texMtx, texSRTs[i]);
+                    GXLoadTexMtxImm(texMtx, 30 + i * 3, 1);
+                }
+            }
+        }
+    }
+    if (mGXMemNum.texMap > 0) {
+        const GXTexObj *texMaps = GetTexMapAry();
+        u32 tlutIdx = 0;
+        for (u32 i = 0; i < mGXMemNum.texMap; ++i) {
+            GXTexObj texObj = texMaps[i];
+            int fmt = GXGetTexObjFmt(&texObj);
+            if (fmt == 8 || fmt == 9) {
+                TPLClutHeader *pTlut = static_cast<TPLClutHeader *>(GXGetTexObjUserData(&texObj));
+                if (pTlut) {
+                    GXTlutObj tlutObj;
+                    GXInitTlutObj(&tlutObj, pTlut->data, pTlut->format, pTlut->numEntries);
+                    GXLoadTlut(&tlutObj, tlutIdx);
+                    GXInitTexObjTlut(&texObj, tlutIdx);
+                    ++tlutIdx;
+                }
+            }
+            GXLoadTexObj(&texObj, i);
+        }
+    }
+    GXSetTevColorS10(1, mTevCols[0]);
+    GXSetTevColorS10(2, mTevCols[1]);
+    GXSetTevColorS10(3, mTevCols[2]);
+    GXSetTevKColor(0, mTevKCols[0]);
+    GXSetTevKColor(1, mTevKCols[1]);
+    GXSetTevKColor(2, mTevKCols[2]);
+    GXSetTevKColor(3, mTevKCols[3]);
+    if (IsTevSwapCap()) {
+        const TevSwapMode *tevSwaps = GetTevSwapAry()->modes;
+        for (int i = 0; i < 4; ++i) {
+            GXSetTevSwapModeTable(i, tevSwaps[i].GetR(), tevSwaps[i].GetG(), tevSwaps[i].GetB(), tevSwaps[i].GetA());
+        }
+    } else {
+        GXSetTevSwapModeTable(0, 0, 1, 2, 3);
+        GXSetTevSwapModeTable(1, 0, 0, 0, 3);
+        GXSetTevSwapModeTable(2, 1, 1, 1, 3);
+        GXSetTevSwapModeTable(3, 2, 2, 2, 3);
+    }
+    bool bIndTexMtx = false;
+    bool bSetIndTexMtx[3];
+    for (int i = 0; i < 3; ++i) {
+        bSetIndTexMtx[i] = false;
+    }
+    if (mGXMemNum.tevStage > 0) {
+        GXSetNumTevStages(mGXMemNum.tevStage);
+        const TevStage *tevStages = GetTevStageAry();
+        for (u32 i = 0; i < mGXMemNum.tevStage; ++i) {
+            const TevStage &stage = tevStages[i];
+            GXSetTevOrder(i, stage.GetTexCoordGen(), stage.GetTexMap(), stage.GetColorChan());
+            GXSetTevSwapMode(i, stage.GetRasSwapSel(), stage.GetTexSwapSel());
+            GXSetTevColorIn(i, stage.colIn.GetInA(), stage.colIn.GetInB(), stage.colIn.GetInC(), stage.colIn.GetInD());
+            GXSetTevColorOp(i, stage.colIn.GetOp(), stage.colIn.GetBias(), stage.colIn.GetScale(), stage.colIn.IsClamp(), stage.colIn.GetOutReg());
+            GXSetTevKColorSel(i, stage.colIn.GetKSel());
+            GXSetTevAlphaIn(i, stage.alpIn.GetInA(), stage.alpIn.GetInB(), stage.alpIn.GetInC(), stage.alpIn.GetInD());
+            GXSetTevAlphaOp(i, stage.alpIn.GetOp(), stage.alpIn.GetBias(), stage.alpIn.GetScale(), stage.alpIn.IsClamp(), stage.alpIn.GetOutReg());
+            GXSetTevKAlphaSel(i, stage.alpIn.GetKSel());
+            int indMtxSel = stage.GetIndMtxSel();
+            GXSetTevIndirect(i, stage.GetIndStage(), stage.GetIndFormat(), stage.GetIndBiasSel(), indMtxSel, stage.GetIndWrapS(), stage.GetIndWrapT(),
+                             stage.IsIndAddPrev(), stage.IsIndUtcLod(), stage.GetIndAlphaSel());
+            if (1 <= indMtxSel && indMtxSel <= 3) {
+                bSetIndTexMtx[indMtxSel - 1] = true;
+                bIndTexMtx = true;
+            }
+        }
+        bUseRasCol = true;
+    } else {
+        static int kColSels[8] = {0x1F, 0x1B, 0x17, 0x13, 0x1E, 0x1A, 0x16, 0x12};
+        static int kAlpSels[8] = {0x1F, 0x1B, 0x17, 0x13, 0x1E, 0x1A, 0x16, 0x12};
+        u8 tevStageID = 0;
+        if (mGXMemNum.texMap == 0) {
+            GXSetTevOrder(0, 255, 255, 4);
+            GXSetTevColorIn(0, 15, 4, 10, 15);
+            GXSetTevAlphaIn(0, 7, 2, 5, 7);
+            bUseRasCol = true;
+            ++tevStageID;
         } else {
-            v2 = 255;
+            if (mGXMemNum.texMap == 1) {
+                GXSetTevOrder(0, 0, 0, 255);
+                GXSetTevColorIn(0, 2, 4, 8, 15);
+                GXSetTevAlphaIn(0, 1, 2, 4, 7);
+                ++tevStageID;
+            } else {
+                if (mGXMemNum.texMap == 2) {
+                    GXSetTevOrder(0, 0, 0, 255);
+                    GXSetTevColorIn(0, 15, 15, 15, 8);
+                    GXSetTevAlphaIn(0, 7, 7, 7, 4);
+                    GXSetTevOrder(1, 1, 1, 255);
+                    GXSetTevColorIn(1, 8, 0, 14, 15);
+                    GXSetTevAlphaIn(1, 4, 0, 6, 7);
+                    GXSetTevKColorSel(1, kColSels[0]);
+                    GXSetTevKAlphaSel(1, kAlpSels[0]);
+                    tevStageID += 2;
+                } else {
+                    for (int i = 0; i < mGXMemNum.texMap; ++i) {
+                        int colInD, alpInD;
+                        int tevStage = tevStageID;
+                        GXSetTevOrder(tevStage, i, i, 255);
+                        colInD = 0;
+                        if (i == 0) {
+                            colInD = 15;
+                        }
+                        alpInD = 0;
+                        if (i == 0) {
+                            alpInD = 7;
+                        }
+                        GXSetTevColorIn(tevStage, 15, 8, 14, colInD);
+                        GXSetTevAlphaIn(tevStage, 7, 4, 6, alpInD);
+                        GXSetTevKColorSel(tevStage, kColSels[i]);
+                        GXSetTevKAlphaSel(tevStage, kAlpSels[i]);
+                        ++tevStageID;
+                    }
+                }
+                if (!(mTevCols[0] == DefaultBlackColor && mTevCols[1] == DefaultWhiteColor)) {
+                    int tevStage = tevStageID;
+                    GXSetTevOrder(tevStage, 255, 255, 255);
+                    GXSetTevColorIn(tevStage, 2, 4, 0, 15);
+                    GXSetTevAlphaIn(tevStage, 1, 2, 0, 7);
+                    ++tevStageID;
+                }
+            }
+            if (bUseRasCol) {
+                int tevStage = tevStageID;
+                GXSetTevOrder(tevStage, 255, 255, 4);
+                GXSetTevColorIn(tevStage, 15, 0, 10, 15);
+                GXSetTevAlphaIn(tevStage, 7, 0, 5, 7);
+                ++tevStageID;
+            }
         }
-        switch ((a1 - 16) & 3) {
-        case 0:
-            *(unsigned char *)((char *)a0 + t4 * 4 + 0x3c) = v2;
-            return;
-        case 1:
-            *(unsigned char *)((char *)a0 + t4 * 4 + 0x3d) = v2;
-            return;
-        case 2:
-            *(unsigned char *)((char *)a0 + t4 * 4 + 0x3e) = v2;
-            return;
-        case 3:
-            *(unsigned char *)((char *)a0 + t4 * 4 + 0x3f) = v2;
-            return;
-        default:
-            return;
+        const u8 tevStageNum = tevStageID;
+        for (u8 i = 0; i < tevStageNum; ++i) {
+            int tevStage = i;
+            GXSetTevColorOp(tevStage, 0, 0, 0, 1, 0);
+            GXSetTevAlphaOp(tevStage, 0, 0, 0, 1, 0);
+            GXSetTevDirect(tevStage);
+            GXSetTevSwapMode(tevStage, 0, 0);
         }
-        break;
+        GXSetNumTevStages(tevStageNum);
     }
-    default:
-        return;
-    }
-}
-#endif
-
-// 0x805F9D74, size 0xEB4, TODO: SetupGX__Q36nw4hbm3lyt8MaterialFbUc
-// 0x805FAC28, size 0x1C, nw4hbm::lyt::Material::BindAnimation
-extern "C" void BindAnimation__Q36nw4hbm3lyt8MaterialFPQ36nw4hbm3lyt13AnimTransform(void *self, void *a1) {
-    ((VObj_0_3_6D01 *)a1)->f3(self);
-}
-
-#ifdef NON_MATCHING
-// 0x805FAC44, size 0x80, nw4hbm::lyt::Material::UnbindAnimation. Compiles, but does not match the original code.
-extern "C" void UnbindAnimation__Q36nw4hbm3lyt8MaterialFPQ36nw4hbm3lyt13AnimTransform(void *a0, void *a1) {
-    void *t1 = *(void **)((char *)a0 + 0x1c);
-    void *v2 = t1;
-    while (v2 != (void *)((char *)a0 + 0x1c)) {
-        void *t2 = *(void **)v2;
-        if (!a1 || (unsigned int)*(int *)((char *)v2 + 0x8) == (unsigned int)a1) {
-            int tmp1;
-            tmp1 = (int)v2;
-            Erase__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8Iterator((void *)((char *)a0 + 0x18), (int)&tmp1);
-            *(int *)((char *)v2 + 0x8) = 0;
-            *(unsigned short *)((char *)v2 + 0xc) = 0;
-        }
-        v2 = t2;
-    }
-}
-#endif
-
-// 0x805FACC4, size 0x14, nw4hbm::lyt::Material::UnbindAllAnimation
-extern "C" void UnbindAllAnimation__Q36nw4hbm3lyt8MaterialFv(void *self) {
-    ((VObj_0_3_E8EA *)self)->f3(0);
-}
-
-// 0x805FACD8, size 0x78, nw4hbm::lyt::Material::Animate
-static inline void *Animate__Q36nw4hbm3lyt8MaterialFv_inl1(void *t1, void *t2) {
-    for (; t2 != (char *)t1 + 0x1c; t2 = *(void **)t2) {
-        if (false != *(unsigned char *)((char *)t2 + 0xe) == 0) {
-            ((VObj_0_5_196B *)*(void **)((char *)t2 + 0x8))->f5(*(unsigned short *)((char *)t2 + 12), t1);
+    if (bIndTexMtx) {
+        const TexSRT *indTexSRTs = GetIndTexSRTAry();
+        for (u32 i = 0; i < mGXMemNum.indSRT; ++i) {
+            if (bSetIndTexMtx[i]) {
+                f32 mtx[2][3];
+                f32 cosR = math::CosDeg(indTexSRTs[i].rotate);
+                f32 sinR = math::SinDeg(indTexSRTs[i].rotate);
+                mtx[0][0] = cosR * indTexSRTs[i].scale.x;
+                mtx[0][1] = -sinR * indTexSRTs[i].scale.y;
+                mtx[0][2] = indTexSRTs[i].translate.x;
+                mtx[1][0] = sinR * indTexSRTs[i].scale.x;
+                mtx[1][1] = cosR * indTexSRTs[i].scale.y;
+                mtx[1][2] = indTexSRTs[i].translate.y;
+                SetIndTexMtx((GXIndTexMtxID)(i + 1), mtx);
+            }
         }
     }
-    return t2;
-}
-extern "C" void Animate__Q36nw4hbm3lyt8MaterialFv(void *self) {
-    void *v1 = *(void **)((char *)self + 0x1c);
-    v1 = Animate__Q36nw4hbm3lyt8MaterialFv_inl1(self, v1);
+    GXSetNumIndStages(mGXMemNum.indStage);
+    if (mGXMemNum.indStage > 0) {
+        const IndirectStage *indTexStages = GetIndTexStageAry();
+        for (u32 i = 0; i < mGXMemNum.indStage; ++i) {
+            GXSetIndTexOrder(i, indTexStages[i].texCoordGen, indTexStages[i].texMap);
+            GXSetIndTexCoordScale(i, indTexStages[i].scaleS, indTexStages[i].scaleT);
+        }
+    }
+    if (IsAlphaCompareCap()) {
+        const AlphaCompare &alpComp = *GetAlphaComparePtr();
+        GXSetAlphaCompare(alpComp.GetComp0(), alpComp.ref0, alpComp.op, alpComp.GetComp1(), alpComp.ref1);
+    } else {
+        GXSetAlphaCompare(7, 0, 0, 7, 0);
+    }
+    if (IsBlendModeCap()) {
+        const BlendMode &blendMode = *GetBlendModePtr();
+        GXSetBlendMode(blendMode.type, blendMode.srcFactor, blendMode.dstFactor, blendMode.op);
+    } else {
+        GXSetBlendMode(1, 4, 5, 15);
+    }
+    return bUseRasCol && bUseVtxCol;
 }
 
-// 0x805FAD50, size 0x34, nw4hbm::lyt::Material::AddAnimationLink
-extern "C" void AddAnimationLink__Q36nw4hbm3lyt8MaterialFPQ36nw4hbm3lyt13AnimationLink(void *a0, void *a1) {
-    int tmp1;
-    tmp1 = (int)((char *)a0 + 0x1c);
-    Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode((void *)((char *)a0 + 0x18), (int)&tmp1, a1);
-}
+void Material::BindAnimation(AnimTransform *pAnimTrans) { pAnimTrans->Bind(this); }
 
-// 0x805FAD84, size 0x8, nw4hbm::lyt::Material::FindAnimationLink
-extern "C" int FindAnimationLink__Q36nw4hbm3lyt8MaterialFPQ36nw4hbm3lyt13AnimTransform(void *self, void *a1) {
-    return nw4hbm::lyt::detail::FindAnimationLink((nw4hbm::ut::LinkList<nw4hbm::lyt::AnimationLink, 0> *)((char *)self + 0x18), (nw4hbm::lyt::AnimTransform *)a1);
-}
-
-// 0x805FAD8C, size 0x4C, nw4hbm::lyt::Material::SetAnimationEnable
-extern "C" void SetAnimationEnable__Q36nw4hbm3lyt8MaterialFPQ36nw4hbm3lyt13AnimTransformb(void *a0, void *a1, bool a2) {
-    int t1 = ((VObj_0_6_005A *)a0)->f6();
-    if (t1) {
-        *(bool *)((char *)t1 + 0xe) = a2 == 0;
+void Material::UnbindAnimation(AnimTransform *pAnimTrans) {
+    for (AnimationLinkList::Iterator it = mAnimList.GetBeginIter(); it != mAnimList.GetEndIter();) {
+        AnimationLinkList::Iterator currIt = it++;
+        if (pAnimTrans == NULL || currIt->GetAnimTransform() == pAnimTrans) {
+            mAnimList.Erase(currIt);
+            currIt->Reset();
+        }
     }
 }
 
-// 0x805FADD8, size 0x110, TODO: GetTextureSize__Q36nw4hbm3lyt6detailFPQ36nw4hbm3lyt8MaterialUc
+void Material::UnbindAllAnimation() { UnbindAnimation(NULL); }
+
+void Material::Animate() {
+    for (AnimationLinkList::Iterator it = mAnimList.GetBeginIter(); it != mAnimList.GetEndIter(); ++it) {
+        if (it->IsEnable()) {
+            AnimTransform *animTrans = it->GetAnimTransform();
+            animTrans->Animate(it->GetIndex(), this);
+        }
+    }
+}
+
+void Material::AddAnimationLink(AnimationLink *pAnimationLink) { mAnimList.PushBack(pAnimationLink); }
+
+AnimationLink *Material::FindAnimationLink(AnimTransform *pAnimTrans) { return detail::FindAnimationLink(&mAnimList, pAnimTrans); }
+
+void Material::SetAnimationEnable(AnimTransform *pAnimTrans, bool bEnable) {
+    AnimationLink *pAnimLink = FindAnimationLink(pAnimTrans);
+    if (pAnimLink) {
+        pAnimLink->SetEnable(bEnable);
+    }
+}
+
+namespace detail {
+
+Size GetTextureSize(Material *pMaterial, u8 texMapIdx) {
+    if (texMapIdx >= pMaterial->GetTextureNum()) {
+        return Size(0, 0);
+    }
+    GXTexObj texObj;
+    pMaterial->GetTexture(&texObj, texMapIdx);
+    GXInitTexObjUserData(&texObj, NULL);
+    return Size(GXGetTexObjWidth(&texObj), GXGetTexObjHeight(&texObj));
+}
+
+}  // namespace detail
+
+}  // namespace lyt
+}  // namespace nw4hbm

@@ -1,12 +1,8 @@
-// mpc_7xx_603e.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk.h"
 
+extern u8 gTRKCPUState[];
+extern u8 gTRKRestoreFlags[];
 
-// Functions and globals defined in other units, or later in this one
-extern int gTRKCPUState;
-extern int gTRKRestoreFlags;
-
-// 0x806C11CC, size 0x1C4
 asm void TRKSaveExtended1Block(void) {
     nofralloc
     lis r2, gTRKCPUState@h
@@ -124,7 +120,6 @@ asm void TRKSaveExtended1Block(void) {
     blr
 }
 
-// 0x806C1390, size 0x164
 asm void TRKRestoreExtended1Block(void) {
     nofralloc
     lis r2, gTRKCPUState@h

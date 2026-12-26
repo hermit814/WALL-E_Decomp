@@ -1,289 +1,237 @@
-// fmod_geometryi.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_geometryi.h"
+#include "fmod_geometry_mgr.h"
+#include "fmod_math.h"
 
-// Functions and globals defined in other units, or later in this one
-#ifdef NON_MATCHING
-extern "C" float MAX__4FMODFff(float a1, float a2);
-extern "C" float MIN__4FMODFff(float a1, float a2);
-extern "C" void matrixMult__4FMODFPA4_CfPC11FMOD_VECTORP11FMOD_VECTOR(void *a0, const FMOD_VECTOR *a1, FMOD_VECTOR *a2);
-extern "C" int octreeLineTestCallback__Q24FMOD9GeometryIFPQ24FMOD10OctreeNodePv(void *a0, void *a1, void *a2);
-extern "C" void updateSpacialData__Q24FMOD9GeometryIFv(void *self);
-typedef struct xE12 { char b[12]; } xE12;
-typedef struct xS12_c409 { float x0; float x4; float x8; } xS12_c409;
-extern "C" float __as__11FMOD_VECTORFRC11FMOD_VECTOR(FMOD_VECTOR *, const FMOD_VECTOR *);
-extern "C" void addInternalNode__Q24FMOD6OctreeFPQ24FMOD10OctreeNode(void *, void *);
-extern "C" void deleteItem__Q24FMOD6OctreeFPQ24FMOD10OctreeNode(void *, void *);
+namespace FMOD {
 
-extern "C" void getAABB__Q24FMOD6OctreeFPQ24FMOD9FMOD_AABB(void *, void *);
-extern "C" void insertItem__Q24FMOD6OctreeFPQ24FMOD10OctreeNode(void *, void *);
-extern "C" double sqrt(double);
-extern "C" int testLine__Q24FMOD6OctreeFPFPQ24FMOD10OctreeNodePv_bPvRC11FMOD_VECTORRC11FMOD_VECTOR(void *, void *, void *, const FMOD_VECTOR *, const FMOD_VECTOR *);
-extern "C" void updateItem__Q24FMOD6OctreeFPQ24FMOD10OctreeNode(void *, void *);
-#endif
-
-#ifdef NON_MATCHING
-// 0x80679AC0, size 0x7C, FMOD::matrixMult. Compiles, but does not match the original code.
-extern "C" void matrixMult__4FMODFPA4_CfPC11FMOD_VECTORP11FMOD_VECTOR(void *a0, const FMOD_VECTOR *a1, FMOD_VECTOR *a2) {
-    float t1 = *(float *)((char *)a0 + 0x18) * a1->z + (*(float *)((char *)a0 + 0x10) * a1->x + *(float *)((char *)a0 + 0x14) * a1->y);
-    float t2 = *(float *)((char *)a0 + 0x28) * a1->z + (*(float *)((char *)a0 + 0x20) * a1->x + *(float *)((char *)a0 + 0x24) * a1->y);
-    a2->x = *(float *)((char *)a0 + 0x8) * a1->z + (*(float *)a0 * a1->x + *(float *)((char *)a0 + 0x4) * a1->y);
-    a2->y = t1;
-    a2->z = t2;
+inline float MAX(float a, float b) {
+    return a > b ? a : b;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80679B40, size 0x220, FMOD::GeometryI::updateSpacialData. Compiles, but does not match the original code.
-extern "C" void updateSpacialData__Q24FMOD9GeometryIFv(void *self) {
-    FMOD_VECTOR tmp2;
-    FMOD_VECTOR tmp1;
-    tmp2.x = 0.5f * (*(float *)((char *)self + 0x38) + *(float *)((char *)self + 0x34));
-    tmp2.y = 0.5f * (*(float *)((char *)self + 0x40) + *(float *)((char *)self + 0x3c));
-    tmp2.z = 0.5f * (*(float *)((char *)self + 0x48) + *(float *)((char *)self + 0x44));
-    matrixMult__4FMODFPA4_CfPC11FMOD_VECTORP11FMOD_VECTOR(((char *)self + 0x80), &tmp2, &tmp1);
-    float t1 = tmp1.y;
-    float t2 = tmp1.x + *(float *)((char *)self + 0x68);
-    float t3 = tmp1.z;
-    tmp1.x = t2;
-    tmp1.y = t1 + *(float *)((char *)self + 0x6c);
-    tmp1.z = t3 + *(float *)((char *)self + 0x70);
-    float t4 = 0.5f * (*(float *)((char *)self + 0x38) - *(float *)((char *)self + 0x34));
-    float t5 = 0.5f * (*(float *)((char *)self + 0x40) - *(float *)((char *)self + 0x3c));
-    float t6 = 0.5f * (*(float *)((char *)self + 0x48) - *(float *)((char *)self + 0x44));
-    float t7 = t6 * fabsf(*(float *)((char *)self + 0xa0)) + (t4 * fabsf(*(float *)((char *)self + 0x80)) + t5 * fabsf(*(float *)((char *)self + 0x90)));
-    float t8 = t6 * fabsf(*(float *)((char *)self + 0xa4));
-    float t9 = t4 * fabsf(*(float *)((char *)self + 0x84)) + t5 * fabsf(*(float *)((char *)self + 0x94));
-    float t10 = t4 * fabsf(*(float *)((char *)self + 0x88));
-    *(float *)((char *)*(void **)((char *)self + 0xe0) + 0x4) = t2 + t7;
-    float t11 = t8 + t9;
-    float t12 = t6 * fabsf(*(float *)((char *)self + 0xa8));
-    float t13 = t10 + t5 * fabsf(*(float *)((char *)self + 0x98));
-    *(float *)*(void **)((char *)self + 0xe0) = tmp1.x - t7;
-    float t14 = t12 + t13;
-    *(float *)((char *)*(void **)((char *)self + 0xe0) + 0xc) = tmp1.y + t11;
-    *(float *)((char *)*(void **)((char *)self + 0xe0) + 0x8) = tmp1.y - t11;
-    *(float *)((char *)*(void **)((char *)self + 0xe0) + 0x14) = tmp1.z + t14;
-    *(float *)((char *)*(void **)((char *)self + 0xe0) + 0x10) = tmp1.z - t14;
-    if (*(unsigned char *)((char *)self + 0x4c)) {
-        updateItem__Q24FMOD6OctreeFPQ24FMOD10OctreeNode((void *)*(int *)((char *)*(void **)((char *)self + 0xc) + 0x8), (void *)*(int *)((char *)self + 0xe0));
+inline float MIN(float a, float b) {
+    return a < b ? a : b;
+}
+
+void matrixMult(const float (*matrix)[4], const FMOD_VECTOR *in, FMOD_VECTOR *out) {
+    out->x = (matrix[0][0] * in->x) + (matrix[0][1] * in->y) + (matrix[0][2] * in->z);
+    out->y = (matrix[1][0] * in->x) + (matrix[1][1] * in->y) + (matrix[1][2] * in->z);
+    out->z = (matrix[2][0] * in->x) + (matrix[2][1] * in->y) + (matrix[2][2] * in->z);
+}
+
+void GeometryI::updateSpacialData() {
+    FMOD_VECTOR center;
+    FMOD_VECTOR worldcenter;
+    float dx, dy, dz;
+    float ex, ey, ez;
+
+    center.x = 0.5f * (mAABB.xmax + mAABB.xmin);
+    center.y = 0.5f * (mAABB.ymax + mAABB.ymin);
+    center.z = 0.5f * (mAABB.zmax + mAABB.zmin);
+
+    matrixMult(mMatrix, &center, &worldcenter);
+
+    worldcenter.x += mPosition.x;
+    worldcenter.y += mPosition.y;
+    worldcenter.z += mPosition.z;
+
+    dx = 0.5f * (mAABB.xmax - mAABB.xmin);
+    dy = 0.5f * (mAABB.ymax - mAABB.ymin);
+    dz = 0.5f * (mAABB.zmax - mAABB.zmin);
+
+    ex = (dx * fabsf(mMatrix[0][0])) + (dy * fabsf(mMatrix[1][0])) + (dz * fabsf(mMatrix[2][0]));
+    ey = (dx * fabsf(mMatrix[0][1])) + (dy * fabsf(mMatrix[1][1])) + (dz * fabsf(mMatrix[2][1]));
+    ez = (dx * fabsf(mMatrix[0][2])) + (dy * fabsf(mMatrix[1][2])) + (dz * fabsf(mMatrix[2][2]));
+
+    mNode->mOctreeNode.aabb.xmax = worldcenter.x + ex;
+    mNode->mOctreeNode.aabb.xmin = worldcenter.x - ex;
+    mNode->mOctreeNode.aabb.ymax = worldcenter.y + ey;
+    mNode->mOctreeNode.aabb.ymin = worldcenter.y - ey;
+    mNode->mOctreeNode.aabb.zmax = worldcenter.z + ez;
+    mNode->mOctreeNode.aabb.zmin = worldcenter.z - ez;
+
+    if (mActive) {
+        mGeometryMgr->mMainOctree->updateItem(&mNode->mOctreeNode);
     } else {
-        deleteItem__Q24FMOD6OctreeFPQ24FMOD10OctreeNode((void *)*(int *)((char *)*(void **)((char *)self + 0xc) + 0x8), (void *)*(int *)((char *)self + 0xe0));
+        mGeometryMgr->mMainOctree->deleteItem(&mNode->mOctreeNode);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80679D60, size 0x270, FMOD::GeometryI::octreeLineTestCallback. Compiles, but does not match the original code.
-extern "C" int octreeLineTestCallback__Q24FMOD9GeometryIFPQ24FMOD10OctreeNodePv(void *a0, void *a1, void *a2) {
-    float t1 = *(float *)((char *)a0 + 0x84) * *(float *)((char *)a1 + 0x8) + (*(float *)((char *)a0 + 0x7c) * *(float *)a1 + *(float *)((char *)a0 + 0x80) * *(float *)((char *)a1 + 0x4)) - *(float *)((char *)a0 + 0x78);
-    float t2 = *(float *)((char *)a0 + 0x84) * *(float *)((char *)a1 + 0x14) + (*(float *)((char *)a0 + 0x7c) * *(float *)((char *)a1 + 0xc) + *(float *)((char *)a0 + 0x80) * *(float *)((char *)a1 + 0x10)) - *(float *)((char *)a0 + 0x78);
-    if (t1 >= 0.0f && t2 >= 0.0f) {
-        return 1;
-    } else {
-        if (t1 <= 0.0f && t2 <= 0.0f) {
-            return 1;
+bool GeometryI::octreeLineTestCallback(OctreeNode *object, void *ctx) {
+    Polygon *polygon = (Polygon *)object;
+    LineTestData *data = (LineTestData *)ctx;
+    FMOD_VECTOR intersection;
+    float d0, d1, t;
+    FMOD_VECTOR *vertices;
+    int count;
+
+    d0 = (polygon->mNormal.x * data->mPoint0.x) + (polygon->mNormal.y * data->mPoint0.y) + (polygon->mNormal.z * data->mPoint0.z) - polygon->mDistance;
+    d1 = (polygon->mNormal.x * data->mPoint1.x) + (polygon->mNormal.y * data->mPoint1.y) + (polygon->mNormal.z * data->mPoint1.z) - polygon->mDistance;
+
+    if ((d0 >= 0.0f && d1 >= 0.0f) || (d0 <= 0.0f && d1 <= 0.0f)) {
+        return true;
+    }
+
+    if (d0 > 0.0f && !(polygon->mFlags & POLYGON_FLAG_DOUBLESIDED)) {
+        return true;
+    }
+
+    t = d0 / (d0 - d1);
+
+    intersection.x = data->mPoint0.x + (t * (data->mPoint1.x - data->mPoint0.x));
+    intersection.y = data->mPoint0.y + (t * (data->mPoint1.y - data->mPoint0.y));
+    intersection.z = data->mPoint0.z + (t * (data->mPoint1.z - data->mPoint0.z));
+
+    vertices = polygon->mVertices;
+
+    for (count = 0; count < polygon->getNumVertices(); count++) {
+        FMOD_VECTOR edge, cross;
+        int next = count + 1;
+
+        if (next >= polygon->getNumVertices()) {
+            next = 0;
+        }
+
+        edge.x = vertices[next].x - vertices[count].x;
+        edge.y = vertices[next].y - vertices[count].y;
+        edge.z = vertices[next].z - vertices[count].z;
+
+        cross.x = (edge.y * polygon->mNormal.z) - (edge.z * polygon->mNormal.y);
+        cross.y = (edge.z * polygon->mNormal.x) - (edge.x * polygon->mNormal.z);
+        cross.z = (edge.x * polygon->mNormal.y) - (edge.y * polygon->mNormal.x);
+
+        if ((cross.x * (intersection.x - vertices[count].x)) + (cross.y * (intersection.y - vertices[count].y)) + (cross.z * (intersection.z - vertices[count].z)) > 0.0f) {
+            break;
+        }
+    }
+
+    if (count == polygon->getNumVertices()) {
+        data->mDirectOcclusion *= 1.0f - polygon->mDirectOcclusion;
+        data->mReverbOcclusion *= 1.0f - polygon->mReverbOcclusion;
+
+        if (data->mDirectOcclusion < 0.05f && data->mReverbOcclusion < 0.05f) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+FMOD_RESULT GeometryI::flush() {
+    Polygon *next;
+    Polygon *polygon = mFirstFlush;
+
+    mFirstFlush = 0;
+
+    while (polygon) {
+        next = (Polygon *)polygon->mOctreeNode.nextItem;
+
+        FMOD_VECTOR *vertices = polygon->mVertices;
+        float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+        float length, size;
+        int count;
+
+        polygon->mOctreeNode.nextItem = 0;
+
+        for (count = 0; count < polygon->getNumVertices() - 2; count++) {
+            float ax = vertices[count + 1].x - vertices[0].x;
+            float ay = vertices[count + 1].y - vertices[0].y;
+            float az = vertices[count + 1].z - vertices[0].z;
+            float bx = vertices[count + 2].x - vertices[0].x;
+            float by = vertices[count + 2].y - vertices[0].y;
+            float bz = vertices[count + 2].z - vertices[0].z;
+
+            nx += (ay * bz) - (az * by);
+            ny += (az * bx) - (ax * bz);
+            nz += (ax * by) - (ay * bx);
+        }
+
+        length = FMOD_SQRT((nx * nx) + (ny * ny) + (nz * nz));
+        if (length > 0.0f) {
+            nx /= length;
+            ny /= length;
+            nz /= length;
+            polygon->mFlags &= ~POLYGON_FLAG_DEGENERATE;
         } else {
-            if (t1 > 0.0f && !(*(int *)((char *)a0 + 0x90) & 0x10000)) {
-                return 1;
-            } else {
-                unsigned short t3 = (unsigned short)*(int *)((char *)a0 + 0x90);
-                float t4 = t1 / (t1 - t2);
-                float t5 = (float)(*(float *)a1 + t4 * (*(float *)((char *)a1 + 0xc) - *(float *)a1));
-                float t6 = (float)(*(float *)((char *)a1 + 0x4) + t4 * (*(float *)((char *)a1 + 0x10) - *(float *)((char *)a1 + 0x4)));
-                float t7 = (float)(*(float *)((char *)a1 + 0x8) + t4 * (*(float *)((char *)a1 + 0x14) - *(float *)((char *)a1 + 0x8)));
-                if (t3 > 0) {
-                    int v1 = 0;
-                    for (int i8 = 0; i8 < t3; i8++) {
-                        int t9 = v1 + 1;
-                        int v2 = 0;
-                        if (t9 < t3) {
-                            v2 = t9;
-                        }
-                        float t10 = ((xS12_c409 *)((char *)a0 + 0x94))[v2].x0 - ((xS12_c409 *)((char *)a0 + 0x94))[v1].x0;
-                        float t11 = ((xS12_c409 *)((char *)a0 + 0x94))[v2].x4 - ((xS12_c409 *)((char *)a0 + 0x94))[v1].x4;
-                        float t12 = ((xS12_c409 *)((char *)a0 + 0x94))[v2].x8 - ((xS12_c409 *)((char *)a0 + 0x94))[v1].x8;
-                        if ((t10 * *(float *)((char *)a0 + 0x80) - t11 * *(float *)((char *)a0 + 0x7c)) * (t7 - ((xS12_c409 *)((char *)a0 + 0x94))[v1].x8) + ((t11 * *(float *)((char *)a0 + 0x84) - t12 * *(float *)((char *)a0 + 0x80)) * (t5 - ((xS12_c409 *)((char *)a0 + 0x94))[v1].x0) + (t12 * *(float *)((char *)a0 + 0x7c) - t10 * *(float *)((char *)a0 + 0x84)) * (t6 - ((xS12_c409 *)((char *)a0 + 0x94))[v1].x4)) > 0.0f) {
-                            break;
-                        }
-                        v1++;
-                    }
-                    if (v1 != t3) {
-                        return 1;
-                    }
-                    float t13 = *(float *)((char *)a1 + 0x1c);
-                    float t14 = *(float *)((char *)a1 + 0x18) * (1.0f - *(float *)((char *)a0 + 0x88));
-                    *(float *)((char *)a1 + 0x18) = t14;
-                    float t15 = t13 * (1.0f - *(float *)((char *)a0 + 0x8c));
-                    *(float *)((char *)a1 + 0x1c) = t15;
-                    if (t14 < 0.05f && t15 < 0.05f) {
-                        return 0;
-                    }
-                    return 1;
-                } else {
-                    if (0 == t3) {
-                        float t16 = *(float *)((char *)a1 + 0x1c);
-                        float t17 = *(float *)((char *)a1 + 0x18) * (1.0f - *(float *)((char *)a0 + 0x88));
-                        *(float *)((char *)a1 + 0x18) = t17;
-                        float t18 = t16 * (1.0f - *(float *)((char *)a0 + 0x8c));
-                        *(float *)((char *)a1 + 0x1c) = t18;
-                        if (t17 < 0.05f && t18 < 0.05f) {
-                            return 0;
-                        }
-                        return 1;
-                    }
-                    return 1;
-                }
-            }
+            polygon->mFlags |= POLYGON_FLAG_DEGENERATE;
         }
-    }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80679FD0, size 0x34C, FMOD::GeometryI::flush. Compiles, but does not match the original code.
-extern "C" int flush__Q24FMOD9GeometryIFv(void *a0) {
-    void *v1 = *(void **)((char *)a0 + 0x30);
-    *(int *)((char *)a0 + 0x30) = 0;
-    while (v1) {
-        void *t1 = *(void **)((char *)v1 + 0x38);
-        *(int *)((char *)v1 + 0x38) = 0;
-        float v2 = 0.0f;
-        float v3 = 0.0f;
-        float v4 = 0.0f;
-        int i;
-        for (i = 0; i < (unsigned short)*(int *)((char *)v1 + 0x90) - 2; i++) {
-            v2 += (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0xc) - *(float *)((char *)v1 + 0x94)) * (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x1c) - *(float *)((char *)v1 + 0x98)) - (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x10) - *(float *)((char *)v1 + 0x98)) * (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x18) - *(float *)((char *)v1 + 0x94));
-            v3 += (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x14) - *(float *)((char *)v1 + 0x9c)) * (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x18) - *(float *)((char *)v1 + 0x94)) - (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0xc) - *(float *)((char *)v1 + 0x94)) * (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x20) - *(float *)((char *)v1 + 0x9c));
-            v4 += (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x10) - *(float *)((char *)v1 + 0x98)) * (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x20) - *(float *)((char *)v1 + 0x9c)) - (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x14) - *(float *)((char *)v1 + 0x9c)) * (*(float *)((char *)&((xE12 *)((char *)v1 + 0x94))[i] + 0x1c) - *(float *)((char *)v1 + 0x98));
-        }
-        float t2 = (float)sqrt(v2 * v2 + (v4 * v4 + v3 * v3));
-        float v5;
-        float v6;
-        float v7;
-        if (t2 > 0.0f) {
-            *(int *)((char *)v1 + 0x90) &= 0xfffdffff;
-            v5 = v4 / t2;
-            v6 = v2 / t2;
-            v7 = v3 / t2;
-        } else {
-            *(int *)((char *)v1 + 0x90) |= 0x20000;
-            v5 = v4;
-            v6 = v2;
-            v7 = v3;
-        }
-        *(float *)((char *)v1 + 0x7c) = v5;
-        *(float *)((char *)v1 + 0x80) = v7;
-        *(float *)((char *)v1 + 0x84) = v6;
-        *(float *)((char *)v1 + 0x78) = *(float *)((char *)v1 + 0x9c) * (float)(double)v6 + (*(float *)((char *)v1 + 0x94) * (float)(double)v5 + *(float *)((char *)v1 + 0x98) * (float)(double)v7);
-        addInternalNode__Q24FMOD6OctreeFPQ24FMOD10OctreeNode((void *)((char *)a0 + 0xe4), (void *)((char *)v1 + 0x3c));
-        *(float *)v1 = *(float *)((char *)v1 + 0x94);
-        *(float *)((char *)v1 + 0x4) = *(float *)((char *)v1 + 0x94);
-        *(float *)((char *)v1 + 0x8) = *(float *)((char *)v1 + 0x98);
-        *(float *)((char *)v1 + 0xc) = *(float *)((char *)v1 + 0x98);
-        *(float *)((char *)v1 + 0x10) = *(float *)((char *)v1 + 0x9c);
-        *(float *)((char *)v1 + 0x14) = *(float *)((char *)v1 + 0x9c);
-        int v9 = 12;
-        for (int v8 = 1; v8 < (unsigned short)*(int *)((char *)v1 + 0x90); v8++) {
-            float t3 = *(float *)((char *)v1 + 0x4);
-            float t4 = *(float *)((char *)((char *)v1 + 0x94) + v9);
-            *(float *)((char *)v1 + 0x4) = MAX__4FMODFff(t3, t4);
-            float t5 = *(float *)v1;
-            float t6 = *(float *)((char *)((char *)v1 + 0x94) + v9);
-            *(float *)v1 = MIN__4FMODFff(t5, t6);
-            float t7 = *(float *)((char *)v1 + 0xc);
-            float t8 = *(float *)((char *)((char *)v1 + 0x94) + v9 + 0x4);
-            *(float *)((char *)v1 + 0xc) = MAX__4FMODFff(t7, t8);
-            float t9 = *(float *)((char *)v1 + 0x8);
-            float t10 = *(float *)((char *)((char *)v1 + 0x94) + v9 + 0x4);
-            *(float *)((char *)v1 + 0x8) = MIN__4FMODFff(t9, t10);
-            float t11 = *(float *)((char *)v1 + 0x14);
-            float t12 = *(float *)((char *)((char *)v1 + 0x94) + v9 + 0x8);
-            *(float *)((char *)v1 + 0x14) = MAX__4FMODFff(t11, t12);
-            float t13 = *(float *)((char *)v1 + 0x10);
-            float t14 = *(float *)((char *)((char *)v1 + 0x94) + v9 + 0x8);
-            *(float *)((char *)v1 + 0x10) = MIN__4FMODFff(t13, t14);
-            v9 += 12;
-        }
-        float t15 = *(float *)((char *)v1 + 0x4) - *(float *)v1;
-        float t16 = *(float *)((char *)v1 + 0xc) - *(float *)((char *)v1 + 0x8);
-        float v10;
-        if (t15 > t16) {
-            v10 = t15;
-        } else {
-            v10 = t16;
-        }
-        float t17 = *(float *)((char *)v1 + 0x14) - *(float *)((char *)v1 + 0x10);
-        float v11;
-        if (v10 > t17) {
-            v11 = v10;
-        } else {
-            v11 = t17;
-        }
-        *(float *)v1 -= v11 * 0.01f;
-        *(float *)((char *)v1 + 0x4) += v11 * 0.01f;
-        *(float *)((char *)v1 + 0x8) -= v11 * 0.01f;
-        *(float *)((char *)v1 + 0xc) += v11 * 0.01f;
-        *(float *)((char *)v1 + 0x10) -= v11 * 0.01f;
-        *(float *)((char *)v1 + 0x14) += v11 * 0.01f;
-        if (!(*(int *)((char *)v1 + 0x90) & 0x20000)) {
-            insertItem__Q24FMOD6OctreeFPQ24FMOD10OctreeNode((void *)((char *)a0 + 0xe4), v1);
-        }
-        v1 = t1;
-    }
-    getAABB__Q24FMOD6OctreeFPQ24FMOD9FMOD_AABB((void *)((char *)a0 + 0xe4), (void *)((char *)a0 + 0x34));
-    updateSpacialData__Q24FMOD9GeometryIFv(a0);
-    return 0;
-}
-#endif
+        polygon->mNormal.x = nx;
+        polygon->mNormal.y = ny;
+        polygon->mNormal.z = nz;
+        polygon->mDistance = (vertices[0].x * polygon->mNormal.x) + (vertices[0].y * polygon->mNormal.y) + (vertices[0].z * polygon->mNormal.z);
 
-#ifdef NON_MATCHING
-// 0x8067A340, size 0x134, FMOD::GeometryI::lineTest. Compiles, but does not match the original code.
-extern "C" int lineTest__Q24FMOD9GeometryIFPQ34FMOD9GeometryI12LineTestData(void *a0, void *a1) {
-    FMOD_VECTOR tmp4;
-    FMOD_VECTOR tmp3;
-    FMOD_VECTOR tmp2;
-    FMOD_VECTOR tmp1;
-    *(int *)((char *)&tmp4 + 0x4) = *(int *)((char *)a1 + 0x4);
-    *((int *)&tmp4) = *(int *)a1;
-    *(int *)((char *)&tmp4 + 0x8) = *(int *)((char *)a1 + 0x8);
-    *(int *)((char *)&tmp3 + 0x4) = *(int *)((char *)a1 + 0x10);
-    *((int *)&tmp3) = *(int *)((char *)a1 + 0xc);
-    *(int *)((char *)&tmp3 + 0x8) = *(int *)((char *)a1 + 0x14);
-    *((int *)&tmp2) = *(int *)a1;
-    *(int *)((char *)&tmp2 + 0x4) = *(int *)((char *)a1 + 0x4);
-    *(int *)((char *)&tmp2 + 0x8) = *(int *)((char *)a1 + 0x8);
-    tmp2.x -= *(float *)((char *)a0 + 0x68);
-    tmp2.y -= *(float *)((char *)a0 + 0x6c);
-    *((int *)&tmp1) = *(int *)((char *)a1 + 0xc);
-    *(int *)((char *)&tmp1 + 0x4) = *(int *)((char *)a1 + 0x10);
-    *(int *)((char *)&tmp1 + 0x8) = *(int *)((char *)a1 + 0x14);
-    tmp2.z -= *(float *)((char *)a0 + 0x70);
-    tmp1.x -= *(float *)((char *)a0 + 0x68);
-    tmp1.y -= *(float *)((char *)a0 + 0x6c);
-    tmp1.z -= *(float *)((char *)a0 + 0x70);
-    matrixMult__4FMODFPA4_CfPC11FMOD_VECTORP11FMOD_VECTOR((void *)((char *)a0 + 0xb0), &tmp2, (FMOD_VECTOR *)a1);
-    matrixMult__4FMODFPA4_CfPC11FMOD_VECTORP11FMOD_VECTOR((void *)((char *)a0 + 0xb0), &tmp1, (FMOD_VECTOR *)((char *)a1 + 0xc));
-    int t1 = testLine__Q24FMOD6OctreeFPFPQ24FMOD10OctreeNodePv_bPvRC11FMOD_VECTORRC11FMOD_VECTOR((void *)((char *)a0 + 0xe4), (void *)octreeLineTestCallback__Q24FMOD9GeometryIFPQ24FMOD10OctreeNodePv, a1, (const FMOD_VECTOR *)a1, (const FMOD_VECTOR *)((char *)a1 + 0xc));
-    __as__11FMOD_VECTORFRC11FMOD_VECTOR((FMOD_VECTOR *)a1, &tmp4);
-    __as__11FMOD_VECTORFRC11FMOD_VECTOR((FMOD_VECTOR *)((char *)a1 + 0xc), &tmp3);
-    *(int *)((char *)a1 + 0x20) = 0;
-    return t1;
-}
-#endif
+        mOctree.addInternalNode(&polygon->mInternalNode);
 
-// 0x8067A6F0, size 0x10, FMOD::MIN
-extern "C" float MIN__4FMODFff(float a1, float a2) {
-    if (a1 < a2) {
-        return a1;
+        polygon->mOctreeNode.aabb.xmax = polygon->mOctreeNode.aabb.xmin = vertices[0].x;
+        polygon->mOctreeNode.aabb.ymax = polygon->mOctreeNode.aabb.ymin = vertices[0].y;
+        polygon->mOctreeNode.aabb.zmax = polygon->mOctreeNode.aabb.zmin = vertices[0].z;
+
+        for (count = 1; count < polygon->getNumVertices(); count++) {
+            polygon->mOctreeNode.aabb.xmax = MAX(polygon->mOctreeNode.aabb.xmax, vertices[count].x);
+            polygon->mOctreeNode.aabb.xmin = MIN(polygon->mOctreeNode.aabb.xmin, vertices[count].x);
+            polygon->mOctreeNode.aabb.ymax = MAX(polygon->mOctreeNode.aabb.ymax, vertices[count].y);
+            polygon->mOctreeNode.aabb.ymin = MIN(polygon->mOctreeNode.aabb.ymin, vertices[count].y);
+            polygon->mOctreeNode.aabb.zmax = MAX(polygon->mOctreeNode.aabb.zmax, vertices[count].z);
+            polygon->mOctreeNode.aabb.zmin = MIN(polygon->mOctreeNode.aabb.zmin, vertices[count].z);
+        }
+
+        float dx = polygon->mOctreeNode.aabb.xmax - polygon->mOctreeNode.aabb.xmin;
+        float dy = polygon->mOctreeNode.aabb.ymax - polygon->mOctreeNode.aabb.ymin;
+        size = dx > dy ? dx : dy;
+
+        float dz = polygon->mOctreeNode.aabb.zmax - polygon->mOctreeNode.aabb.zmin;
+        size = size > dz ? size : dz;
+
+        size *= 0.01f;
+
+        polygon->mOctreeNode.aabb.xmin -= size;
+        polygon->mOctreeNode.aabb.xmax += size;
+        polygon->mOctreeNode.aabb.ymin -= size;
+        polygon->mOctreeNode.aabb.ymax += size;
+        polygon->mOctreeNode.aabb.zmin -= size;
+        polygon->mOctreeNode.aabb.zmax += size;
+
+        if (!(polygon->mFlags & POLYGON_FLAG_DEGENERATE)) {
+            mOctree.insertItem(&polygon->mOctreeNode);
+        }
+
+        polygon = next;
     }
-    return a2;
+
+    mOctree.getAABB(&mAABB);
+    updateSpacialData();
+
+    return FMOD_OK;
 }
 
-// 0x8067A700, size 0x10, FMOD::MAX
-extern "C" float MAX__4FMODFff(float a1, float a2) {
-    if (a1 > a2) {
-        return a1;
-    }
-    return a2;
+bool GeometryI::lineTest(LineTestData *data) {
+    bool result;
+    FMOD_VECTOR point0 = data->mPoint0;
+    FMOD_VECTOR point1 = data->mPoint1;
+    FMOD_VECTOR local0 = point0;
+
+    local0.x -= mPosition.x;
+    local0.y -= mPosition.y;
+    local0.z -= mPosition.z;
+
+    FMOD_VECTOR local1 = point1;
+
+    local1.x -= mPosition.x;
+    local1.y -= mPosition.y;
+    local1.z -= mPosition.z;
+
+    matrixMult(mInverseMatrix, &local0, &data->mPoint0);
+    matrixMult(mInverseMatrix, &local1, &data->mPoint1);
+
+    result = mOctree.testLine(octreeLineTestCallback, data, data->mPoint0, data->mPoint1);
+
+    data->mPoint0 = point0;
+    data->mPoint1 = point1;
+    data->mGeometry = 0;
+
+    return result;
+}
+
 }

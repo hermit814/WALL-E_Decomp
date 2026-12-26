@@ -1,70 +1,56 @@
-// nubevent.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk_types.h"
 
+typedef struct TRKEvent { int eventType; int eventID; int msgBufID; } TRKEvent;
+typedef struct TRKEventQueue { int count; int next; TRKEvent events[2]; u32 eventID; } TRKEventQueue;
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xE12 { char b[12]; } xE12;
-void TRK_ReleaseBuffer(int);
-void TRK_memcpy(int, int, int);
-extern int gTRKEventQueue[];
-#ifdef NON_MATCHING
-void OSReport(const char *, ...);
-#endif
+void *TRK_memcpy(void *dst, const void *src, u32 n);
+void TRK_ReleaseBuffer(int id);
+void OSReport();
 
-// 0x806C3190, size 0x24
+TRKEventQueue gTRKEventQueue;
+
 int TRKInitializeEventQueue(void) {
-    gTRKEventQueue[0] = 0;
-    gTRKEventQueue[1] = 0;
-    gTRKEventQueue[8] = 256;
+    gTRKEventQueue.count = 0;
+    gTRKEventQueue.next = 0;
+    gTRKEventQueue.eventID = 0x100;
     return 0;
 }
 
-// 0x806C31B4, size 0x8C
-int TRKGetNextEvent(int a0) {
-    int v1 = 0;
-    if (gTRKEventQueue[0] > 0) {
-        TRK_memcpy(a0, (int)(char *)((xE12 *)(gTRKEventQueue + 2) + gTRKEventQueue[1]), 12);
-        gTRKEventQueue[0]--;
-        gTRKEventQueue[1]++;
-        if (gTRKEventQueue[1] == 2) {
-            gTRKEventQueue[1] = 0;
-        }
-        v1 = 1;
+BOOL TRKGetNextEvent(TRKEvent *event) {
+    BOOL result = 0;
+    if (gTRKEventQueue.count > 0) {
+        TRK_memcpy(event, &gTRKEventQueue.events[gTRKEventQueue.next], sizeof(TRKEvent));
+        gTRKEventQueue.count--;
+        gTRKEventQueue.next++;
+        if (gTRKEventQueue.next == 2) gTRKEventQueue.next = 0;
+        result = 1;
     }
-    return v1;
+    return result;
 }
 
-#ifdef NON_MATCHING
-// 0x806C3240, size 0xCC. Compiles, but does not match the original code.
-int TRKPostEvent(int a0) {
-    int v1 = 0;
-    int t1 = gTRKEventQueue[0];
-    if (t1 == 2) {
-        v1 = 256;
+int TRKPostEvent(TRKEvent *event) {
+    int result = 0;
+    int next;
+    if (gTRKEventQueue.count == 2) {
+        result = 0x100;
         OSReport("MetroTRK - Event Queue full\n");
     } else {
-        unsigned int t2 = (((gTRKEventQueue[1] + t1) & 1) ^ ((unsigned int)(gTRKEventQueue[1] + t1) >> 31)) - ((unsigned int)(gTRKEventQueue[1] + t1) >> 31);
-        TRK_memcpy((int)((char *)&((xE12 *)(gTRKEventQueue + 2))[t2]), a0, 12);
-        *(int *)((char *)&((xE12 *)gTRKEventQueue)[t2] + 0xc) = gTRKEventQueue[8];
-        int t3 = gTRKEventQueue[8];
-        gTRKEventQueue[8]++;
-        if ((unsigned int)gTRKEventQueue[8] < 256) {
-            gTRKEventQueue[8] = 256;
-        }
-        gTRKEventQueue[0]++;
+        next = (gTRKEventQueue.next + gTRKEventQueue.count) % 2;
+        TRK_memcpy(&gTRKEventQueue.events[next], event, sizeof(TRKEvent));
+        gTRKEventQueue.events[next].eventID = gTRKEventQueue.eventID;
+        gTRKEventQueue.eventID++;
+        if (gTRKEventQueue.eventID < 0x100) gTRKEventQueue.eventID = 0x100;
+        gTRKEventQueue.count++;
     }
-    return v1;
-}
-#endif
-
-// 0x806C330C, size 0x18
-void TRKConstructEvent(void *a0, int a1) {
-    *(int *)a0 = a1;
-    *(int *)((char *)a0 + 0x4) = 0;
-    *(int *)((char *)a0 + 0x8) = -1;
+    return result;
 }
 
-// 0x806C3324, size 0x8
-void TRKDestructEvent(int a0) {
-    TRK_ReleaseBuffer(*(int *)((char *)a0 + 0x8));
+void TRKConstructEvent(TRKEvent *event, int eventType) {
+    event->eventType = eventType;
+    event->eventID = 0;
+    event->msgBufID = -1;
+}
+
+void TRKDestructEvent(TRKEvent *event) {
+    TRK_ReleaseBuffer(event->msgBufID);
 }

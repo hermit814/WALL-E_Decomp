@@ -1398,50 +1398,40 @@ void zWallePlayer::CheatControl(float x, float z, float dt) {
 //           ultiplier; hkVector4 hkAppliedForce; xVec3 newDesiredVelXZ; xVec3 currentVelRight; xVec3 angVelocityDirection;
 //            float originalYVelocity; hkVector4 tempVelocity
 
-#ifdef NON_MATCHING
-// 0x8019C470, size 0x164, line 3305. Compiles, but does not match the original code.
+// 0x8019C470, size 0x164, line 3305
+static inline unsigned int Fl__(xAnimSingle *s) { if (s->State) return s->State->UserFlags; return 0; }
+static inline bool HasB__(xAnimSingle *s) { return s->Blend && s->Blend->State; }
+static inline unsigned int BFl__(xAnimSingle *s) { if (HasB__(s)) return s->Blend->State->UserFlags | 0x80000000; return 0; }
+static inline unsigned int UpdateLean_inl1(xAnimSingle *t1) {
+    unsigned int v2 = t1->State ? t1->State->UserFlags : 0;
+    return v2;
+}
 void zWallePlayer::UpdateLean(float a0, float a1, float a2) {
-    float blendDiff = a0 * (6.0f * (a2 - this->walkLerp));
+    float blendDiff = a0 * ((a2 - this->walkLerp) * 6.0f);
     if (fabsf(blendDiff) > fabsf(a2 - this->walkLerp)) {
         blendDiff = a2 - this->walkLerp;
     }
     this->walkLerp += blendDiff;
-    float v1 = a0 * (6.0f * (a1 - this->leanLerp));
-    if (fabsf(v1) > fabsf(a1 - this->leanLerp)) {
-        v1 = a1 - this->leanLerp;
+    blendDiff = a0 * ((a1 - this->leanLerp) * 6.0f);
+    if (fabsf(blendDiff) > fabsf((double)(a1 - this->leanLerp))) {
+        blendDiff = a1 - this->leanLerp;
     }
-    this->leanLerp += v1;
-    unsigned int v2;
-    if (this->model->Anim->Single->State) {
-        v2 = this->model->Anim->Single->State->UserFlags;
-    } else {
-        v2 = 0;
-    }
-    int v3 = 0;
-    if (this->model->Anim->Single->Blend && this->model->Anim->Single->Blend->State) {
-        v3 = 1;
-    }
-    int v4;
-    if (v3) {
-        v4 = this->model->Anim->Single->Blend->State->UserFlags | 0x80000000;
-    } else {
-        v4 = 0;
-    }
+    this->leanLerp += blendDiff;
+    unsigned int v2 = UpdateLean_inl1(this->model->Anim->Single);
+    unsigned int v4 = this->model->Anim->Single->Blend && this->model->Anim->Single->Blend->State ? this->model->Anim->Single->Blend->State->UserFlags | 0x80000000 : 0;
     if (v2 & 16) {
         if (this->model->Anim->Single->State->Data->NumAnims[1] == 2) {
             this->model->Anim->Single->BilinearLerp[1] = this->walkLerp;
         }
         this->model->Anim->Single->BilinearLerp[0] = this->leanLerp;
     }
-    if (!(v4 & 16)) {
-        return;
+    if (v4 & 16) {
+        if (this->model->Anim->Single->Blend->State->Data->NumAnims[1] == 2) {
+            this->model->Anim->Single->Blend->BilinearLerp[1] = this->walkLerp;
+        }
+        this->model->Anim->Single->Blend->BilinearLerp[0] = this->leanLerp;
     }
-    if (this->model->Anim->Single->Blend->State->Data->NumAnims[1] == 2) {
-        this->model->Anim->Single->Blend->BilinearLerp[1] = this->walkLerp;
-    }
-    this->model->Anim->Single->Blend->BilinearLerp[0] = this->leanLerp;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8019C5E0, size 0x184, line 3337. Compiles, but does not match the original code.
@@ -3246,31 +3236,31 @@ void TreadPointCollector::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCo
 //           tQuat; Math::Quaternion fromQuat; Math::Quaternion toQuat; xMat4x3 offsetUp; float currentAngle; xMat4x3 tmpMa
 //           t
 
-#ifdef NON_MATCHING
-// 0x801A2D00, size 0x1AC, line 6702. Compiles, but does not match the original code.
+// 0x801A2D00, size 0x1AC, line 6702
 void zWallePlayer::AfterAnimMatrices(xAnimPlay *play, Math::Matrix43 *skinMat, xQuat *quatresult, xVec3 *scaleresult, xVec3 *tranresult, int boneCount) {
-    if (!(this->zPlayerFlags & 0x2000000) && !this->cheatMode) {
-        int i = 93;
-        void *v1;
-        for (v1 = (void *)((char *)skinMat + 0x1170); i < 127; i++, v1 = (void *)((char *)v1 + 0x30)) {
-            Math::Matrix43 transformMat;
-            xMat4x3ToNGMatrix(&transformMat, &this->treadTransform[0]);
-            PSMTXConcat(&transformMat, v1, v1);
-        }
-        int i_2 = 131;
-        void *v2;
-        for (v2 = (void *)((char *)skinMat + 0x1890); i_2 < 165; i_2++, v2 = (void *)((char *)v2 + 0x30)) {
-            Math::Matrix43 transformMat_2;
-            xMat4x3ToNGMatrix(&transformMat_2, &this->treadTransform[1]);
-            PSMTXConcat(&transformMat_2, v2, v2);
-        }
-        this->ProceduralTreadsAfterAnimMatrices(skinMat);
-        this->headTracker.zPlayerHeadTrackerAfterAnimatrices(play, skinMat, quatresult, scaleresult, tranresult, boneCount);
-        this->prevLookAtEnt = this->curLookAtEnt;
-        this->curLookAtEnt = 0;
+    if (this->zPlayerFlags & 0x2000000) {
+        return;
+    } else if (this->cheatMode) {
+        return;
     }
+    void *v1;
+    int i = 93;
+    for (v1 = (void *)((char *)skinMat + 0x1170); i < 127; i++, v1 = (void *)((char *)v1 + 0x30)) {
+        Math::Matrix43 transformMat;
+        xMat4x3ToNGMatrix(&transformMat, this->treadTransform + 0);
+        PSMTXConcat(&transformMat, v1, v1);
+    }
+    int i_2 = 131;
+    for (v1 = (void *)((char *)skinMat + 0x1890); i_2 < 165; i_2++, v1 = (void *)((char *)v1 + 0x30)) {
+        Math::Matrix43 transformMat_2;
+        xMat4x3ToNGMatrix(&transformMat_2, this->treadTransform + 1);
+        PSMTXConcat(&transformMat_2, v1, v1);
+    }
+    this->ProceduralTreadsAfterAnimMatrices(skinMat);
+    this->headTracker.zPlayerHeadTrackerAfterAnimatrices(play, skinMat, quatresult, scaleresult, tranresult, boneCount);
+    this->prevLookAtEnt = this->curLookAtEnt;
+    this->curLookAtEnt = 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801A2EB0, size 0x2FC, line 6731. Compiles, but does not match the original code.

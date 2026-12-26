@@ -1,1079 +1,828 @@
-// GFxTagLoaders.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxTagLoaders.cpp - functions that load the tags of SWF and GFX files
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxTagLoaders.h"
+#include "GFxLoadProcess.h"
+#include "GFxAction.h"
+#include "GFxButton.h"
+#include "GFxFontResource.h"
+#include "GFxImageResource.h"
+#include "GFxMorphCharacter.h"
+#include "GFxMovieDef.h"
+#include "GFxShape.h"
+#include "GFxSprite.h"
+#include "GFxStream.h"
+#include "GImage.h"
+#include "GJPEGUtil.h"
+#include "string.h"
+#include "zlib.h"
 
+// Loaders of the tags in SWF files
+GFx_TagLoader GFx_SWF_TagLoaderTable[GFx_SWF_TagLoaderTableSize] = {
+    GFx_EndLoader,                             // 0
+    0,                                         // 1
+    GFx_DefineShapeLoader,                     // 2
+    0,                                         // 3
+    GFx_PlaceObject2Loader,                    // 4
+    GFx_RemoveObject2Loader,                   // 5
+    GFx_DefineBitsJpegLoader,                  // 6
+    GFx_ButtonCharacterLoader,                 // 7
+    GFx_JpegTablesLoader,                      // 8
+    GFx_SetBackgroundColorLoader,              // 9
+    GFx_DefineFontLoader,                      // 10
+    GFx_DefineTextLoader,                      // 11
+    GFx_DoActionLoader,                        // 12
+    GFx_DefineFontInfoLoader,                  // 13
+    0,                                         // 14
+    0,                                         // 15
+    0,                                         // 16
+    0,                                         // 17
+    0,                                         // 18
+    0,                                         // 19
+    GFx_DefineBitsLossless2Loader,             // 20
+    GFx_DefineBitsJpeg2Loader,                 // 21
+    GFx_DefineShapeLoader,                     // 22
+    0,                                         // 23
+    GFx_NullLoader,                            // 24
+    0,                                         // 25
+    GFx_PlaceObject2Loader,                    // 26
+    0,                                         // 27
+    GFx_RemoveObject2Loader,                   // 28
+    0,                                         // 29
+    0,                                         // 30
+    0,                                         // 31
+    GFx_DefineShapeLoader,                     // 32
+    GFx_DefineTextLoader,                      // 33
+    GFx_ButtonCharacterLoader,                 // 34
+    GFx_DefineBitsJpeg3Loader,                 // 35
+    GFx_DefineBitsLossless2Loader,             // 36
+    GFx_DefineEditTextLoader,                  // 37
+    0,                                         // 38
+    GFx_SpriteLoader,                          // 39
+    0,                                         // 40
+    0,                                         // 41
+    0,                                         // 42
+    GFx_FrameLabelLoader,                      // 43
+    0,                                         // 44
+    0,                                         // 45
+    GFx_DefineShapeMorphLoader,                // 46
+    0,                                         // 47
+    GFx_DefineFontLoader,                      // 48
+    0,                                         // 49
+    0,                                         // 50
+    0,                                         // 51
+    0,                                         // 52
+    0,                                         // 53
+    0,                                         // 54
+    0,                                         // 55
+    GFx_ExportLoader,                          // 56
+    GFx_ImportLoader,                          // 57
+    0,                                         // 58
+    GFx_DoInitActionLoader,                    // 59
+    0,                                         // 60
+    0,                                         // 61
+    GFx_DefineFontInfoLoader,                  // 62
+    0,                                         // 63
+    0,                                         // 64
+    0,                                         // 65
+    0,                                         // 66
+    0,                                         // 67
+    0,                                         // 68
+    GFx_FileAttributesLoader,                  // 69
+    GFx_PlaceObject2Loader,                    // 70
+    GFx_ImportLoader,                          // 71
+    0,                                         // 72
+    0,                                         // 73
+    GFx_CSMTextSettings,                       // 74
+    GFx_DefineFontLoader,                      // 75
+    0,                                         // 76
+    GFx_MetadataLoader,                        // 77
+    0,                                         // 78
+    0,                                         // 79
+    0,                                         // 80
+    0,                                         // 81
+    0,                                         // 82
+    GFx_DefineShapeLoader,                     // 83
+    GFx_DefineShapeMorphLoader,                // 84
+};
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_8_15_79D2 { char pad[8]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(char *, GFxLog *); };
-extern "C" void *__ct__11GFxFontDataFv(void *);
-extern "C" void *__ct__12GFxSpriteDefFP15GFxMovieDataDef(void *, void *);
-extern "C" int __vt__16GFxRemoveObject2[];
-extern "C" int __vt__21GFxSetBackgroundColor[];
-extern "C" void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-GFxResourceHandle GFx_CreateImageFileResourceHandle(GFxLoadProcess *, GFxResourceId, const char *, const char *, unsigned short, unsigned short, unsigned short);
-void GFx_InflateWrapper(GFxStream *, void *, int);
-extern void (*GFx_SWF_TagLoaderTable[85])(GFxLoadProcess *, GFxTagInfo &);
-void UndoAndFilterPremultiplied(GImage *);
-extern "C" void *__ct__15GFxPlaceObject2Fv(void *);
-extern "C" void *__ct__20GFxMorphCharacterDefFv(void *);
-extern "C" void *__ct__20GFxShapeCharacterDefFUi(void *, unsigned int);
-extern "C" void *__ct__21GFxButtonCharacterDefFv(void *);
-extern "C" void *__ct__9GFxStringFPCc(void *, void *);
-extern "C" void *__ct__Q213GFxImportData6SymbolFv(void *);
-extern "C" void *__dt__Q213GFxImportData6SymbolFv(void *, int);
-extern "C" int __vt__20GFxInitImportActions[];
-#endif
+// Loaders of the tags that gfxexport adds
+GFx_TagLoader GFx_GFX_TagLoaderTable[GFx_GFX_TagLoaderTableSize] = {
+    GFx_ExporterInfoLoader,                    // 1000
+    GFx_DefineExternalImageLoader,             // 1001
+    GFx_FontTextureInfoLoader,                 // 1002
+    GFx_DefineExternalGradientImageLoader,     // 1003
+    GFx_DefineGradientMapLoader,               // 1004
+};
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+// Tag that is not needed
+void GFx_NullLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {}
 
-// 0x80582370, size 0x4, line 197
-void GFx_NullLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
+// Name of a frame
+void GFx_FrameLabelLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_FrameLabel);
+    char *ps = p->GetStream()->ReadString();
+    p->AddFrameName(ps, p->GetLog());
+    GFREE(ps);
 }
 
-// 0x80582380, size 0x64, line 203
-void GFx_FrameLabelLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
-    char *ps = ((GFxStream *)&p->ProcessInfo)->ReadString();
-    ((VObj_8_15_79D2 *)p->pTimelineDef)->f15(ps, p->pStates.pObject->pLog.pObject);
-    GMemory::Free(ps);
+void GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_SetBackgroundColor);
+    GASSERT(p);
+    GFxSetBackgroundColor *t = p->AllocTag<GFxSetBackgroundColor>();
+    t->Read(p);
+    p->AddExecuteTag(t);
 }
 
-// 0x805823F0, size 0x1CC, line 212
-void GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
-    GFxMovieDataDef *t1 = p->pDataDef;
-    unsigned char *v1;
-    if (t1->TagMemAllocator.BytesLeft >= 8) {
-        v1 = t1->TagMemAllocator.pCurrent;
-        t1->TagMemAllocator.pCurrent = v1 + 8;
-        t1->TagMemAllocator.BytesLeft -= 8;
-    } else {
-        v1 = (unsigned char *)t1->TagMemAllocator.OverflowAlloc(8);
+// ***** Images
+
+// Tables for all JPEG images without tables of their own
+void GFx_JpegTablesLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_JpegTables);
+    // The tag can be empty
+    if (tagInfo.TagLength > 0) {
+        GJPEGInput *pjin = GJPEGInput::CreateSwfJpeg2HeaderOnly(p->GetUnderlyingFile());
+        GASSERT(pjin);
+        p->SetJpegLoader(pjin);
     }
-    if (v1) {
-        *(int *)v1 = (int)__vt__21GFxSetBackgroundColor;
-    }
-    ((GFxSetBackgroundColor *)v1)->Read(p);
-    p->FrameTags[p->LoadState].push_back((GASExecuteTag *)v1);
 }
 
-#ifdef NON_MATCHING
-// 0x805825C0, size 0x54, line 226. Compiles, but does not match the original code.
-void GFx_JpegTablesLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
-    if (a1.TagLength > 0) {
-        ((GFxStream *)&p->ProcessInfo)->SyncFileStream();
-        p->pJpegIn = GJPEGInput::CreateSwfJpeg2HeaderOnly(p->ProcessInfo.Stream.pInput.pObject);
-    }
-}
-#endif
-
-// 0x80582620, size 0x15C, TODO: GFx_DefineBitsJpegLoader__FP14GFxLoadProcessRC10GFxTagInfo
-// 0x80582780, size 0x124, TODO: GFx_DefineBitsJpeg2Loader__FP14GFxLoadProcessRC10GFxTagInfo
-// 0x805828B0, size 0x124, TODO: GFx_InflateWrapper__FP9GFxStreamPvi
-// 0x805829E0, size 0x514, TODO: UndoAndFilterPremultiplied__FP6GImage
-// 0x80582F00, size 0x318, TODO: GFx_DefineBitsJpeg3Loader__FP14GFxLoadProcessRC10GFxTagInfo
-#ifdef NON_MATCHING
-// 0x80583220, size 0xE38, line 593. Compiles, but does not match the original code.
-void GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t1 = p->ProcessInfo.Stream.Pos;
-    unsigned char t2 = p->ProcessInfo.Stream.Buffer[t1];
-    unsigned char t3 = (&p->ProcessInfo.Stream.Buffer[t1])[1];
-    p->ProcessInfo.Stream.Pos += 2;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 1) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer1();
-    }
-    unsigned char t5 = p->ProcessInfo.Stream.Buffer[p->ProcessInfo.Stream.Pos++];
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t6 = p->ProcessInfo.Stream.Pos;
-    unsigned char t7 = p->ProcessInfo.Stream.Buffer[t6];
-    unsigned char t8 = (&p->ProcessInfo.Stream.Buffer[t6])[1];
-    p->ProcessInfo.Stream.Pos += 2;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t9 = p->ProcessInfo.Stream.Pos;
-    p->ProcessInfo.Stream.Pos += 2;
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  DefBitsLossless2: tagInfo.TagType = %d, id = %d, fmt = %d, w = %d, h = %d\n", tagInfo.TagType, (unsigned short)((t2 & 0xffff00ff) | ((t3 & 0xff) << 8)), t5, (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)), (p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-    GImage *v2;
-    if (tagInfo.TagType == 20) {
-        unsigned short t10 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8));
-        unsigned short t11 = (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-        GImage *t12 = GImage::CreateImage((GImageBase::ImageFormat)2, t10, t11);
-        if (0) {
-            ((void (*)(int, int))*(int *)((char *)*(int *)((char *)0 + 0x4) + 0x4))(0, 0);
-        }
-        v2 = t12;
-        if (t5 == 3) {
-            p->ProcessInfo.Stream.UnusedBits = 0;
-            if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 1) {
-                ((GFxStream *)&p->ProcessInfo)->PopulateBuffer1();
-            }
-            unsigned int t13 = p->ProcessInfo.Stream.Pos;
-            p->ProcessInfo.Stream.Pos++;
-            int pitch = ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) + 3) & 0xfffffffc;
-            unsigned short t14 = (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-            int t15 = ((p->ProcessInfo.Stream.Buffer[t13] + 1) << 2) - (p->ProcessInfo.Stream.Buffer[t13] + 1);
-            int BufferBytes = t15 + pitch * t14;
-            unsigned char *buffer = (unsigned char *)GMemory::Alloc(BufferBytes);
-            GFx_InflateWrapper((GFxStream *)&p->ProcessInfo, buffer, BufferBytes);
-            int j;
-            int i;
-            unsigned char pixel;
-            int v3;
-            int v5;
-            int v4;
-            unsigned char g;
-            int v6;
-            for (j = 0, v3 = 0; j < (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)); v3 += pitch, j++) {
-                unsigned char *t16 = t12->pData;
-                unsigned int t17 = t12->Pitch * j;
-                if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 0) {
-                    if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 8) {
-                        v4 = 0;
-                        if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >= 0 && (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) <= 0x7ffffffe) {
-                            v4 = 1;
-                        }
-                        if (v4 && (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) - 8 > 0) {
-                            for (pixel = 0; pixel < (int)((unsigned int)((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) - 8 + 7) >> 3); pixel++) {
-                                int t18 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8);
-                                int t19 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x1) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x1);
-                                int t20 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x2) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x2);
-                                int t21 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x3) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x3);
-                                int t22 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x4) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x4);
-                                int t23 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x5) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x5);
-                                int t24 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x6) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x6);
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24) = buffer[t18];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x3) = buffer[t19];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x6) = buffer[t20];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x9) = buffer[t21];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0xc) = buffer[t22];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0xf) = buffer[t23];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x12) = buffer[t24];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x1) = (&buffer[t18])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x4) = (&buffer[t19])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x7) = (&buffer[t20])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0xa) = (&buffer[t21])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0xd) = (&buffer[t22])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x10) = (&buffer[t23])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x13) = (&buffer[t24])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x2) = (&buffer[t18])[2];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x5) = (&buffer[t19])[2];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x8) = (&buffer[t20])[2];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0xb) = (&buffer[t21])[2];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0xe) = (&buffer[t22])[2];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x11) = (&buffer[t23])[2];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x14) = (&buffer[t24])[2];
-                                int t25 = (*(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x7) << 2) - *(unsigned char *)((char *)&(&buffer[t15])[v3] + pixel * 8 + 0x7);
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x15) = buffer[t25];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x16) = (&buffer[t25])[1];
-                                *(unsigned char *)((char *)&t16[t17] + pixel * 24 + 0x17) = (&buffer[t25])[2];
-                            }
-                        }
-                    } else {
-                        v5 = 0;
-                    }
-                    g = v5;
-                    v6 = (v5 << 2) - v5;
-                    for (i = 0; i < (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) - v5; i++) {
-                        int t26 = ((&(&(&buffer[t15])[v3])[v5])[i] << 2) - (&(&(&buffer[t15])[v3])[v5])[i];
-                        (&t16[t17])[v6] = buffer[t26];
-                        (&(&t16[t17])[v6])[1] = (&buffer[t26])[1];
-                        (&(&t16[t17])[v6])[2] = (&buffer[t26])[2];
-                        g++;
-                        v6 += 3;
-                    }
-                }
-            }
-            GMemory::Free(buffer);
-        } else if (t5 == 4) {
-            int pitch_2 = (((((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 65535) << 1) + 3) & 0xfffffffc;
-            int BufferBytes_2 = pitch_2 * (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-            unsigned char *buffer_2 = (unsigned char *)GMemory::Alloc(BufferBytes_2);
-            GFx_InflateWrapper((GFxStream *)&p->ProcessInfo, buffer_2, BufferBytes_2);
-            int i_2;
-            unsigned short pixel_2;
-            int v7;
-            int v8;
-            int v10;
-            int v9;
-            int v11;
-            unsigned char b;
-            for (v7 = 0, v8 = 0; v7 < (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)); v8 += pitch_2, v7++) {
-                unsigned char *t27 = t12->pData;
-                unsigned int t28 = t12->Pitch * v7;
-                if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 0) {
-                    if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 8) {
-                        v9 = 0;
-                        if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >= 0 && (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) <= 0x7ffffffe) {
-                            v9 = 1;
-                        }
-                        if (v9 && (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) - 8 > 0) {
-                            for (pixel_2 = 0; pixel_2 < (int)((unsigned int)((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) - 8 + 7) >> 3); pixel_2++) {
-                                BufferBytes_2 = (*(unsigned char *)((char *)&buffer_2[v8] + pixel_2 * 16) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + pixel_2 * 16 + 0x1) & 0xff) << 8);
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24) = (BufferBytes_2 >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x3) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 1) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 1) * 2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x6) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 2) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 2) * 2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x1) = (BufferBytes_2 >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x4) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 1) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 1) * 2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x7) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 2) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 2) * 2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x9) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 3) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 3) * 2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0xc) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 4) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 4) * 2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0xa) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 3) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 3) * 2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0xd) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 4) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 4) * 2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x2) = (BufferBytes_2 & 31) << 3;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x5) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 1) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 1) * 2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                                BufferBytes_2 = (int)((char *)&buffer_2[v8] + (pixel_2 * 8 + 5) * 2);
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0xf) = (((*(unsigned char *)BufferBytes_2 & 0xffff00ff) | ((*(unsigned char *)((char *)BufferBytes_2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x10) = (((*(unsigned char *)BufferBytes_2 & 0xffff00ff) | ((*(unsigned char *)((char *)BufferBytes_2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x8) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 2) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 2) * 2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0xb) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 3) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 3) * 2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0xe) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 4) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 4) * 2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x11) = (((*(unsigned char *)BufferBytes_2 & 0xffff00ff) | ((*(unsigned char *)((char *)BufferBytes_2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                                BufferBytes_2 = (*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 6) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 6) * 2 + 0x1) & 0xff) << 8);
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x12) = (BufferBytes_2 >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x15) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 7) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 7) * 2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x13) = (BufferBytes_2 >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x16) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 7) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 7) * 2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x14) = (BufferBytes_2 & 31) << 3;
-                                *(unsigned char *)((char *)&t27[t28] + pixel_2 * 24 + 0x17) = (((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 7) * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + (pixel_2 * 8 + 7) * 2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                            }
-                        }
-                    } else {
-                        v10 = 0;
-                    }
-                    v11 = v10;
-                    b = (v10 << 2) - v10;
-                    for (i_2 = 0; i_2 < (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) - v10; i_2++) {
-                        (&t27[t28])[b] = (((*(unsigned char *)((char *)&buffer_2[v8] + v11 * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + v11 * 2 + 0x1) & 0xff) << 8)) >> 7) & 248;
-                        (&(&t27[t28])[b])[1] = (((*(unsigned char *)((char *)&buffer_2[v8] + v11 * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + v11 * 2 + 0x1) & 0xff) << 8)) >> 2) & 248;
-                        (&(&t27[t28])[b])[2] = (((*(unsigned char *)((char *)&buffer_2[v8] + v11 * 2) & 0xffff00ff) | ((*(unsigned char *)((char *)&buffer_2[v8] + v11 * 2 + 0x1) & 0xff) << 8)) & 31) << 3;
-                        v11++;
-                        b += 3;
-                    }
-                }
-            }
-            GMemory::Free(buffer_2);
-        } else if (t5 == 5) {
-            int j_2;
-            int pitch_3 = (((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 65535) << 2;
-            int BufferBytes_3 = pitch_3 * (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-            unsigned char *buffer_3 = (unsigned char *)GMemory::Alloc(BufferBytes_3);
-            GFx_InflateWrapper((GFxStream *)&p->ProcessInfo, buffer_3, BufferBytes_3);
-            int j_3;
-            int i_3;
-            int v12;
-            int v13;
-            unsigned short v14;
-            int v15;
-            unsigned char a;
-            int v16;
-            unsigned char v17;
-            for (v12 = 0, v13 = 0; v12 < (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)); v13 += pitch_3, v12++) {
-                unsigned char *t30 = t12->pData;
-                v14 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8));
-                unsigned int t31 = t12->Pitch * v12;
-                if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 0) {
-                    if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2) {
-                        v15 = 0;
-                        a = 0;
-                        for (i_3 = 0; i_3 < (int)((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2); i_3++) {
-                            BufferBytes_3 = (&(&buffer_3[v13])[v15])[2];
-                            unsigned char t32 = (&(&buffer_3[v13])[v15])[3];
-                            (&t30[t31])[a] = (&(&buffer_3[v13])[v15])[1];
-                            (&(&t30[t31])[a])[1] = BufferBytes_3;
-                            BufferBytes_3 = (&(&buffer_3[v13])[v15 + 4])[2];
-                            unsigned char t33 = (&(&buffer_3[v13])[v15 + 4])[3];
-                            (&t30[t31])[a + 3] = (&(&buffer_3[v13])[v15 + 4])[1];
-                            (&(&t30[t31])[a + 3])[1] = BufferBytes_3;
-                            BufferBytes_3 = (&(&buffer_3[v13])[v15 + 4 + 4])[2];
-                            unsigned char t34 = (&(&buffer_3[v13])[v15 + 4 + 4])[3];
-                            (&t30[t31])[a + 3 + 3] = (&(&buffer_3[v13])[v15 + 4 + 4])[1];
-                            (&(&t30[t31])[a + 3 + 3])[1] = BufferBytes_3;
-                            BufferBytes_3 = (&(&buffer_3[v13])[v15 + 4 + 4 + 4])[2];
-                            unsigned char t35 = (&(&buffer_3[v13])[v15 + 4 + 4 + 4])[3];
-                            (&t30[t31])[a + 3 + 3 + 3] = (&(&buffer_3[v13])[v15 + 4 + 4 + 4])[1];
-                            (&(&t30[t31])[a + 3 + 3 + 3])[1] = BufferBytes_3;
-                            (&(&t30[t31])[a])[2] = t32;
-                            (&(&t30[t31])[a + 3])[2] = t33;
-                            (&(&t30[t31])[a + 3 + 3])[2] = t34;
-                            (&(&t30[t31])[a + 3 + 3 + 3])[2] = t35;
-                            v15 = v15 + 4 + 4 + 4 + 4;
-                            a = a + 3 + 3 + 3 + 3;
-                        }
-                        v14 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 3;
-                        if (v14) {
-                            v16 = v15;
-                            v17 = a;
-                            for (j_3 = 0; j_3 < v14; j_3++) {
-                                BufferBytes_3 = (&(&buffer_3[v13])[v16])[2];
-                                unsigned char t36 = (&(&buffer_3[v13])[v16])[3];
-                                (&t30[t31])[v17] = (&(&buffer_3[v13])[v16])[1];
-                                (&(&t30[t31])[v17])[1] = BufferBytes_3;
-                                (&(&t30[t31])[v17])[2] = t36;
-                                v16 += 4;
-                                v17 += 3;
-                            }
-                        }
-                    } else {
-                        for (j_2 = 0; j_2 < v14; j_2++) {
-                            BufferBytes_3 = *(unsigned char *)((char *)&buffer_3[v13] + j_2 * 4 + 0x2);
-                            unsigned char t37 = *(unsigned char *)((char *)&buffer_3[v13] + j_2 * 4 + 0x3);
-                            *(unsigned char *)((char *)&t30[t31] + j_2 * 3) = *(unsigned char *)((char *)&buffer_3[v13] + j_2 * 4 + 0x1);
-                            *(unsigned char *)((char *)&t30[t31] + j_2 * 3 + 0x1) = BufferBytes_3;
-                            *(unsigned char *)((char *)&t30[t31] + j_2 * 3 + 0x2) = t37;
-                        }
-                    }
-                }
-            }
-            GMemory::Free(buffer_3);
-        }
-    } else {
-        unsigned short t38 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8));
-        unsigned short t39 = (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-        GImage *t40 = GImage::CreateImage((GImageBase::ImageFormat)1, t38, t39);
-        if (0) {
-            ((void (*)(int, int))*(int *)((char *)*(int *)((char *)0 + 0x4) + 0x4))(0, 0);
-        }
-        v2 = t40;
-        if (t5 == 3) {
-            unsigned char *ImageInRow;
-            p->ProcessInfo.Stream.UnusedBits = 0;
-            if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 1) {
-                ((GFxStream *)&p->ProcessInfo)->PopulateBuffer1();
-            }
-            int t42 = p->ProcessInfo.Stream.Buffer[p->ProcessInfo.Stream.Pos++] + 1;
-            int pitch_4 = ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) + 3) & 0xfffffffc;
-            unsigned short t43 = (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-            int BufferBytes_4 = (t42 << 2) + pitch_4 * t43;
-            unsigned char *buffer_4 = (unsigned char *)GMemory::Alloc(BufferBytes_4);
-            GFx_InflateWrapper((GFxStream *)&p->ProcessInfo, buffer_4, BufferBytes_4);
-            int j_4;
-            int i_4;
-            int v18;
-            unsigned short v19;
-            int v20;
-            int v21;
-            int v22;
-            int v23;
-            int v24;
-            int i1;
-            for (ImageInRow = 0, v18 = 0; (int)ImageInRow < (int)(unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)); v18 += pitch_4, ImageInRow++) {
-                unsigned char *t44 = t40->pData;
-                v19 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8));
-                unsigned int t45 = t40->Pitch * (int)ImageInRow;
-                if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 0) {
-                    if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2) {
-                        v20 = (int)((char *)buffer_4 + t42 * 4) + v18;
-                        v21 = 0;
-                        for (i_4 = 0; i_4 < (int)((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2); i_4++) {
-                            unsigned char t46 = *(unsigned char *)v20;
-                            (&t44[t45])[v21] = *(unsigned char *)((char *)buffer_4 + t46 * 4);
-                            (&(&t44[t45])[v21])[1] = *(unsigned char *)((char *)buffer_4 + t46 * 4 + 0x1);
-                            (&(&t44[t45])[v21])[2] = *(unsigned char *)((char *)buffer_4 + t46 * 4 + 0x2);
-                            (&(&t44[t45])[v21])[3] = *(unsigned char *)((char *)buffer_4 + t46 * 4 + 0x3);
-                            unsigned char t47 = *(unsigned char *)((char *)v20 + 0x1);
-                            (&t44[t45])[v21 + 4] = *(unsigned char *)((char *)buffer_4 + t47 * 4);
-                            (&(&t44[t45])[v21 + 4])[1] = *(unsigned char *)((char *)buffer_4 + t47 * 4 + 0x1);
-                            (&(&t44[t45])[v21 + 4])[2] = *(unsigned char *)((char *)buffer_4 + t47 * 4 + 0x2);
-                            (&(&t44[t45])[v21 + 4])[3] = *(unsigned char *)((char *)buffer_4 + t47 * 4 + 0x3);
-                            unsigned char t48 = *(unsigned char *)((char *)v20 + 0x2);
-                            (&t44[t45])[v21 + 4 + 4] = *(unsigned char *)((char *)buffer_4 + t48 * 4);
-                            (&(&t44[t45])[v21 + 4 + 4])[1] = *(unsigned char *)((char *)buffer_4 + t48 * 4 + 0x1);
-                            (&(&t44[t45])[v21 + 4 + 4])[2] = *(unsigned char *)((char *)buffer_4 + t48 * 4 + 0x2);
-                            (&(&t44[t45])[v21 + 4 + 4])[3] = *(unsigned char *)((char *)buffer_4 + t48 * 4 + 0x3);
-                            unsigned char t49 = *(unsigned char *)((char *)v20 + 0x3);
-                            (&t44[t45])[v21 + 4 + 4 + 4] = *(unsigned char *)((char *)buffer_4 + t49 * 4);
-                            (&(&t44[t45])[v21 + 4 + 4 + 4])[1] = *(unsigned char *)((char *)buffer_4 + t49 * 4 + 0x1);
-                            (&(&t44[t45])[v21 + 4 + 4 + 4])[2] = *(unsigned char *)((char *)buffer_4 + t49 * 4 + 0x2);
-                            (&(&t44[t45])[v21 + 4 + 4 + 4])[3] = *(unsigned char *)((char *)buffer_4 + t49 * 4 + 0x3);
-                            v20 += 4;
-                            v21 = v21 + 4 + 4 + 4 + 4;
-                        }
-                        v19 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 3;
-                        if (v19) {
-                            v22 = v20;
-                            v23 = v21;
-                            for (j_4 = 0; j_4 < v19; j_4++) {
-                                unsigned char t50 = *(unsigned char *)v22;
-                                (&t44[t45])[v23] = *(unsigned char *)((char *)buffer_4 + t50 * 4);
-                                (&(&t44[t45])[v23])[1] = *(unsigned char *)((char *)buffer_4 + t50 * 4 + 0x1);
-                                (&(&t44[t45])[v23])[2] = *(unsigned char *)((char *)buffer_4 + t50 * 4 + 0x2);
-                                (&(&t44[t45])[v23])[3] = *(unsigned char *)((char *)buffer_4 + t50 * 4 + 0x3);
-                                v22++;
-                                v23 += 4;
-                            }
-                        }
-                    } else {
-                        v24 = (int)((char *)buffer_4 + t42 * 4) + v18;
-                        for (i1 = 0; i1 < v19; i1++) {
-                            unsigned char t51 = *(unsigned char *)v24;
-                            *(unsigned char *)((char *)&t44[t45] + i1 * 4) = *(unsigned char *)((char *)buffer_4 + t51 * 4);
-                            *(unsigned char *)((char *)&t44[t45] + i1 * 4 + 0x1) = *(unsigned char *)((char *)buffer_4 + t51 * 4 + 0x1);
-                            *(unsigned char *)((char *)&t44[t45] + i1 * 4 + 0x2) = *(unsigned char *)((char *)buffer_4 + t51 * 4 + 0x2);
-                            *(unsigned char *)((char *)&t44[t45] + i1 * 4 + 0x3) = *(unsigned char *)((char *)buffer_4 + t51 * 4 + 0x3);
-                            v24++;
-                        }
-                    }
-                }
-            }
-            GMemory::Free(buffer_4);
-        } else if (t5 == 4) {
-            int pitch_5 = (((((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 65535) << 1) + 3) & 0xfffffffc;
-            int BufferBytes_5 = pitch_5 * (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8));
-            unsigned char *buffer_5 = (unsigned char *)GMemory::Alloc(BufferBytes_5);
-            GFx_InflateWrapper((GFxStream *)&p->ProcessInfo, buffer_5, BufferBytes_5);
-            int j_5;
-            int i_5;
-            unsigned short pixel_3;
-            int v25;
-            int v26;
-            unsigned short v27;
-            int v28;
-            int v29;
-            int v30;
-            int v31;
-            for (v25 = 0, v26 = 0; v25 < (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)); v26 += pitch_5, v25++) {
-                unsigned char *t52 = t40->pData;
-                v27 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8));
-                unsigned int t53 = t40->Pitch * v25;
-                if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 0) {
-                    if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2) {
-                        v28 = 0;
-                        v29 = 0;
-                        for (pixel_3 = 0; pixel_3 < (int)((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2); pixel_3++) {
-                            unsigned char t54 = (&buffer_5[v26])[v28];
-                            unsigned char t55 = (&(&buffer_5[v26])[v28])[1];
-                            BufferBytes_5 = (int)&(&t52[t53])[v29];
-                            (&t52[t53])[v29] = 255;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x1) = (((t54 & 0xffff00ff) | ((t55 & 0xff) << 8)) >> 7) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x2) = (((t54 & 0xffff00ff) | ((t55 & 0xff) << 8)) >> 2) & 248;
-                            (&t52[t53])[v29 + 4] = 255;
-                            (&t52[t53])[v29 + 4 + 4] = 255;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x3) = (((t54 & 0xffff00ff) | ((t55 & 0xff) << 8)) & 31) << 3;
-                            BufferBytes_5 = (int)&(&t52[t53])[v29 + 4];
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x1) = ((((&buffer_5[v26])[v28 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2])[1] & 0xff) << 8)) >> 7) & 248;
-                            (&t52[t53])[v29 + 4 + 4 + 4] = 255;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x2) = ((((&buffer_5[v26])[v28 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2])[1] & 0xff) << 8)) >> 2) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x3) = ((((&buffer_5[v26])[v28 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2])[1] & 0xff) << 8)) & 31) << 3;
-                            BufferBytes_5 = (int)&(&t52[t53])[v29 + 4 + 4];
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x1) = ((((&buffer_5[v26])[v28 + 2 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2 + 2])[1] & 0xff) << 8)) >> 7) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x2) = ((((&buffer_5[v26])[v28 + 2 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2 + 2])[1] & 0xff) << 8)) >> 2) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x3) = ((((&buffer_5[v26])[v28 + 2 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2 + 2])[1] & 0xff) << 8)) & 31) << 3;
-                            BufferBytes_5 = (int)&(&t52[t53])[v29 + 4 + 4 + 4];
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x1) = ((((&buffer_5[v26])[v28 + 2 + 2 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2 + 2 + 2])[1] & 0xff) << 8)) >> 7) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x2) = ((((&buffer_5[v26])[v28 + 2 + 2 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2 + 2 + 2])[1] & 0xff) << 8)) >> 2) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x3) = ((((&buffer_5[v26])[v28 + 2 + 2 + 2] & 0xffff00ff) | (((&(&buffer_5[v26])[v28 + 2 + 2 + 2])[1] & 0xff) << 8)) & 31) << 3;
-                            v28 = v28 + 2 + 2 + 2 + 2;
-                            v29 = v29 + 4 + 4 + 4 + 4;
-                        }
-                        v27 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 3;
-                        if (v27) {
-                            v30 = v28;
-                            v31 = v29;
-                            for (i_5 = 0; i_5 < v27; i_5++) {
-                                unsigned char t59 = (&buffer_5[v26])[v30];
-                                unsigned char t60 = (&(&buffer_5[v26])[v30])[1];
-                                BufferBytes_5 = (int)&(&t52[t53])[v31];
-                                (&t52[t53])[v31] = 255;
-                                *(unsigned char *)((char *)BufferBytes_5 + 0x1) = (((t59 & 0xffff00ff) | ((t60 & 0xff) << 8)) >> 7) & 248;
-                                *(unsigned char *)((char *)BufferBytes_5 + 0x2) = (((t59 & 0xffff00ff) | ((t60 & 0xff) << 8)) >> 2) & 248;
-                                *(unsigned char *)((char *)BufferBytes_5 + 0x3) = (((t59 & 0xffff00ff) | ((t60 & 0xff) << 8)) & 31) << 3;
-                                v30 += 2;
-                                v31 += 4;
-                            }
-                        }
-                    } else {
-                        for (j_5 = 0; j_5 < v27; j_5++) {
-                            unsigned char t61 = *(unsigned char *)((char *)&buffer_5[v26] + j_5 * 2);
-                            unsigned char t62 = *(unsigned char *)((char *)&buffer_5[v26] + j_5 * 2 + 0x1);
-                            BufferBytes_5 = (int)((char *)&t52[t53] + j_5 * 4);
-                            *(unsigned char *)((char *)&t52[t53] + j_5 * 4) = 255;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x1) = (((t61 & 0xffff00ff) | ((t62 & 0xff) << 8)) >> 7) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x2) = (((t61 & 0xffff00ff) | ((t62 & 0xff) << 8)) >> 2) & 248;
-                            *(unsigned char *)((char *)BufferBytes_5 + 0x3) = (((t61 & 0xffff00ff) | ((t62 & 0xff) << 8)) & 31) << 3;
-                        }
-                    }
-                }
-            }
-            GMemory::Free(buffer_5);
-        } else if (t5 == 5) {
-            GFx_InflateWrapper((GFxStream *)&p->ProcessInfo, t40->pData, (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) * (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)) << 2);
-            int i_6;
-            unsigned char g_2;
-            unsigned char b_2;
-            int v32;
-            unsigned short v33;
-            int v34;
-            int v35;
-            for (v32 = 0; v32 < (unsigned short)((p->ProcessInfo.Stream.Buffer[t9] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t9])[1] & 0xff) << 8)); v32++) {
-                unsigned char *t63 = t40->pData;
-                v33 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8));
-                unsigned int t64 = t40->Pitch * v32;
-                if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) > 0) {
-                    if ((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2) {
-                        v34 = 0;
-                        for (b_2 = 0; b_2 < (int)((unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) >> 2); b_2++) {
-                            unsigned char t65 = (&t63[t64])[v34];
-                            unsigned char t66 = (&t63[t64])[v34 + 4];
-                            unsigned char t67 = (&t63[t64])[v34 + 4 + 4];
-                            unsigned char t68 = (&t63[t64])[v34 + 4 + 4 + 4];
-                            unsigned char t69 = (&(&t63[t64])[v34])[2];
-                            unsigned char t70 = (&(&t63[t64])[v34 + 4])[2];
-                            unsigned char t71 = (&(&t63[t64])[v34 + 4 + 4])[2];
-                            unsigned char t72 = (&(&t63[t64])[v34 + 4 + 4 + 4])[2];
-                            unsigned char t73 = (&(&t63[t64])[v34])[3];
-                            unsigned char t74 = (&(&t63[t64])[v34 + 4])[3];
-                            unsigned char t75 = (&(&t63[t64])[v34 + 4 + 4])[3];
-                            unsigned char t76 = (&(&t63[t64])[v34 + 4 + 4 + 4])[3];
-                            (&t63[t64])[v34] = (&(&t63[t64])[v34])[1];
-                            (&t63[t64])[v34 + 4] = (&(&t63[t64])[v34 + 4])[1];
-                            (&t63[t64])[v34 + 4 + 4] = (&(&t63[t64])[v34 + 4 + 4])[1];
-                            (&t63[t64])[v34 + 4 + 4 + 4] = (&(&t63[t64])[v34 + 4 + 4 + 4])[1];
-                            (&(&t63[t64])[v34])[1] = t69;
-                            (&(&t63[t64])[v34 + 4])[1] = t70;
-                            (&(&t63[t64])[v34 + 4 + 4])[1] = t71;
-                            (&(&t63[t64])[v34 + 4 + 4 + 4])[1] = t72;
-                            (&(&t63[t64])[v34])[2] = t73;
-                            (&(&t63[t64])[v34 + 4])[2] = t74;
-                            (&(&t63[t64])[v34 + 4 + 4])[2] = t75;
-                            (&(&t63[t64])[v34 + 4 + 4 + 4])[2] = t76;
-                            (&(&t63[t64])[v34])[3] = t65;
-                            (&(&t63[t64])[v34 + 4])[3] = t66;
-                            (&(&t63[t64])[v34 + 4 + 4])[3] = t67;
-                            (&(&t63[t64])[v34 + 4 + 4 + 4])[3] = t68;
-                            v34 = v34 + 4 + 4 + 4 + 4;
-                        }
-                        v33 = (unsigned short)((t7 & 0xffff00ff) | ((t8 & 0xff) << 8)) & 3;
-                        if (v33) {
-                            v35 = v34;
-                            for (g_2 = 0; g_2 < v33; g_2++) {
-                                unsigned char t77 = (&t63[t64])[v35];
-                                unsigned char t78 = (&(&t63[t64])[v35])[2];
-                                unsigned char t79 = (&(&t63[t64])[v35])[3];
-                                (&t63[t64])[v35] = (&(&t63[t64])[v35])[1];
-                                (&(&t63[t64])[v35])[1] = t78;
-                                (&(&t63[t64])[v35])[2] = t79;
-                                (&(&t63[t64])[v35])[3] = t77;
-                                v35 += 4;
-                            }
-                        }
-                    } else {
-                        for (i_6 = 0; i_6 < v33; i_6++) {
-                            unsigned char t80 = *(unsigned char *)((char *)&t63[t64] + i_6 * 4);
-                            unsigned char t81 = *(unsigned char *)((char *)&t63[t64] + i_6 * 4 + 0x2);
-                            unsigned char t82 = *(unsigned char *)((char *)&t63[t64] + i_6 * 4 + 0x3);
-                            *(unsigned char *)((char *)&t63[t64] + i_6 * 4) = *(unsigned char *)((char *)&t63[t64] + i_6 * 4 + 0x1);
-                            *(unsigned char *)((char *)&t63[t64] + i_6 * 4 + 0x1) = t81;
-                            *(unsigned char *)((char *)&t63[t64] + i_6 * 4 + 0x2) = t82;
-                            *(unsigned char *)((char *)&t63[t64] + i_6 * 4 + 0x3) = t80;
-                        }
-                    }
-                }
-            }
-            UndoAndFilterPremultiplied(v2);
+// JPEG image that uses the common tables
+void GFx_DefineBitsJpegLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineBitsJpeg);
+    UInt16 characterId = p->ReadU16();
+    GPtr<GImage> pimage;
+    if (p->IsLoadingImageData()) {
+        p->GetStream()->SyncFileStream();
+        GJPEGInput *pjin = p->GetJpegLoader();
+        if (!pjin) {
+            pimage = *GImage::ReadJpeg(p->GetUnderlyingFile());
+        } else {
+            pjin->DiscardPartialBuffer();
+            pimage = *GImage::ReadSwfJpeg2WithTables(pjin);
         }
     }
-    GFxResourceId tmp1;
-    tmp1.Id = (unsigned short)((t2 & 0xffff00ff) | ((t3 & 0xff) << 8));
-    p->AddImageResource(tmp1, v2);
-    if (v2) {
-        v2->pRefCountImpl->pRelease(v2, 0);
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80584060, size 0x12C, line 839. Compiles, but does not match the original code.
-void GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned short t1 = p->ReadU16();
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  ShapeLoader: id = %d\n", t1);
-    GPtr<GFxShapeCharacterDef> v2 = *new GFxShapeCharacterDef(8178);
-    ((GFxShapeCharacterDef *)v2.GetPtr())->Read(p, tagInfo.TagType, true);
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  bound rect:");
-    ((GFxStream *)&p->ProcessInfo)->LogParseClass(*(const GRect<float> *)((char *)v2.GetPtr() + 0x48));
-    unsigned short t3 = (unsigned short)t1;
-    if (!p->LoadState) {
-        GFxResourceId tmp1;
-        tmp1.Id = t3;
-        p->pDataDef->AddResource(tmp1, (GFxResource *)v2.GetPtr());
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80584190, size 0x108, line 858. Compiles, but does not match the original code.
-void GFx_DefineShapeMorphLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned short t1 = p->ReadU16();
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  ShapeMorphLoader: id = %d\n", t1);
-    GPtr<GFxMorphCharacterDef> v2 = *new GFxMorphCharacterDef();
-    ((GFxMorphCharacterDef *)v2.GetPtr())->Read(p, tagInfo.TagType, true);
-    unsigned short t3 = (unsigned short)t1;
-    if (!p->LoadState) {
-        GFxResourceId tmp1;
-        tmp1.Id = t3;
-        p->pDataDef->AddResource(tmp1, (GFxResource *)v2.GetPtr());
-    }
-}
-#endif
-
-// 0x805842A0, size 0x148, line 876
-void GFx_DefineFontLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned short t1 = p->ReadU16();
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  Font: id = %d\n", t1);
-    GFxFontData *v3 = new GFxFontData();
-    ((GFxFontData *)v3)->Read(p, tagInfo.TagType);
-    GFxResourceId tmp1;
-    tmp1.Id = (unsigned short)t1;
-    {
-        GFxResourceHandle tmp2 = p->AddFontDataResource(tmp1, (GFxFontData *)v3);
-    }
-    if (v3) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v3 + 0x4) + 0x4))(v3, 0);
-    }
+    p->AddImageResource(GFxResourceId(characterId), pimage);
 }
 
-#ifdef NON_MATCHING
-// 0x805843F0, size 0x30, line 310. Compiles, but does not match the original code.
-GFxResourceHandle GFxLoadProcess::AddFontDataResource(GFxResourceId a0, GFxFontData *a1) {
-    int tmp1;
-    tmp1 = a0.Id;
-    return GFxMovieDataDef::AddFontDataResource(*(GFxResourceId *)&this->pDataDef, (GFxFontData *)&tmp1);
-}
-#endif
+// JPEG image with its own tables
+void GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineBitsJpeg2);
+    UInt16 characterId = p->ReadU16();
+    p->LogParse("  GFx_DefineBitsJpeg2Loader: charid = %d pos = 0x%x\n", characterId, p->Tell());
 
-// 0x80584420, size 0xCC, line 898
-void GFx_DefineFontInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    GFxResourceId loc_8;
-    loc_8.Id = p->ReadU16();
-    GFxFontData *t3 = p->pDataDef->GetFontData(loc_8);
-    if (t3) {
-        t3->ReadFontInfo((GFxStream *)&p->ProcessInfo, tagInfo.TagType);
+    GPtr<GImage> pimage;
+    if (p->IsLoadingImageData()) pimage = *GImage::ReadSwfJpeg2(p->GetUnderlyingFile());
+    p->AddImageResource(GFxResourceId(characterId), pimage);
+}
+
+// Unpacks the data of the stream up to its end or until the buffer is full
+void GFx_InflateWrapper(GFxStream *pinStream, void *buffer, int BufferBytes) {
+    GASSERT(pinStream);
+    GASSERT(buffer);
+    GASSERT(BufferBytes > 0);
+
+    int err;
+    z_stream D_stream;
+    D_stream.zalloc = 0;
+    D_stream.zfree = 0;
+    D_stream.opaque = 0;
+    D_stream.next_in = 0;
+    D_stream.avail_in = 0;
+    D_stream.next_out = (Byte *)buffer;
+    D_stream.avail_out = (uInt)BufferBytes;
+
+    err = inflateInit(&D_stream);
+    if (err != Z_OK) {
+        pinStream->LogError("Error: GFx_InflateWrapper() InflateInit() returned %d\n", err);
         return;
     }
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogError("GFx_DefineFontInfoLoader: can't find GFxFontResource w/ id %d\n", (unsigned short)loc_8.Id);
-}
 
-#ifdef NON_MATCHING
-// 0x805844F0, size 0x22C, line 918. Compiles, but does not match the original code.
-void GFx_PlaceObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    GFxTagType t1 = tagInfo.TagType;
-    if (t1 == 4) {
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  PlaceObject\n");
-    } else if (t1 == 26) {
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  PlaceObject2\n");
-    } else if (t1 == 70) {
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  PlaceObject3\n");
-    }
-    GFxMovieDataDef *t2 = p->pDataDef;
-    unsigned char *v1;
-    if (((const GFxMovieDataDef *)t2)->TagMemAllocator.BytesLeft >= 108) {
-        unsigned char *t3 = t2->TagMemAllocator.pCurrent;
-        t2->TagMemAllocator.pCurrent += 108;
-        t2->TagMemAllocator.BytesLeft -= 108;
-        v1 = t3;
-    } else {
-        void *t4 = t2->TagMemAllocator.OverflowAlloc(108);
-        v1 = (unsigned char *)t4;
-    }
-    unsigned char *v2 = v1;
-    if (v1) {
-        v2 = (unsigned char *)__ct__15GFxPlaceObject2Fv(v1);
-    }
-    ((GFxPlaceObject2 *)v2)->Read(p, tagInfo.TagType);
-    p->FrameTags[p->LoadState].push_back((GASExecuteTag *)v2);
-}
-#endif
+    // The input has a buffer of one byte, nothing behind the data is read
+    UByte buf[1];
+    for (;;) {
+        buf[0] = pinStream->ReadU8();
+        D_stream.next_in = &buf[0];
+        D_stream.avail_in = 1;
 
-// 0x80584720, size 0xF4, line 939
-void GFx_SpriteLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
-    unsigned int t1 = p->ReadU16();
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p - -16))->LogParse("  sprite\n  char id = %d\n", t1);
-    GPtr<GFxSpriteDef> v3=*new GFxSpriteDef(p-> pDataDef);
-    GFxResourceId tmp2;
-    tmp2.Id = t1;
-    ((GFxSpriteDef *)v3.GetPtr())->Read(p, tmp2);
-    GFxMovieDataDef *t2 = p->pDataDef;
-    *(int *)((char *)v3.GetPtr() + 0xc) = tmp2.Id = t1;
-    t2->AddResource(tmp2, (GFxResource *)v3.GetPtr());
-}
-
-// 0x80584820, size 0x4, line 963
-void GFx_EndLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
-}
-
-// 0x80584830, size 0x1FC, line 971
-void GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned char *v1;
-    if (p->pDataDef->TagMemAllocator.BytesLeft >= 12) {
-        GFxDataAllocator *t1 = &p->pDataDef->TagMemAllocator;
-        v1 = t1->pCurrent;
-        t1->pCurrent = v1 + 12;
-        t1->BytesLeft -= 12;
-    } else {
-        v1 = (unsigned char *)p->pDataDef->TagMemAllocator.OverflowAlloc(12);
-    }
-    if (v1) {
-        *(int *)v1 = (int)__vt__16GFxRemoveObject2;
-        *(int *)((char *)v1 + 0x8) = 0x40000;
-        *(int *)((char *)v1 + 0x4) = -1;
-    }
-    ((GFxRemoveObject2 *)v1)->Read(p, tagInfo.TagType);
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  RemoveObject2(%d)\n", *(int *)((char *)v1 + 0x4));
-    p->FrameTags[p->LoadState].push_back((GASExecuteTag *)v1);
-}
-
-#ifdef NON_MATCHING
-// 0x80584A30, size 0x100, line 1010. Compiles, but does not match the original code.
-void GFx_ButtonCharacterLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    int characterId = p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos;
-    if (characterId < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t1 = p->ProcessInfo.Stream.Pos;
-    characterId = t1 + 2;
-    p->ProcessInfo.Stream.Pos = characterId;
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  button GFxCharacter loader: CharId = %d\n", (p->ProcessInfo.Stream.Buffer[t1] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t1])[1] & 0xff) << 8));
-    GPtr<GFxButtonCharacterDef> v2 = *new GFxButtonCharacterDef();
-    ((GFxButtonCharacterDef *)v2.GetPtr())->Read(p, tagInfo.TagType);
-    if (!p->LoadState) {
-        GFxResourceId tmp1;
-        tmp1.Id = (p->ProcessInfo.Stream.Buffer[t1] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t1])[1] & 0xff) << 8);
-        p->pDataDef->AddResource(tmp1, (GFxResource *)v2.GetPtr());
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80584B30, size 0x208, line 1029. Compiles, but does not match the original code.
-void GFx_ExportLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    unsigned int count = p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos;
-    if ((int)count < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t1 = p->ProcessInfo.Stream.Pos;
-    count = t1 + 2;
-    p->ProcessInfo.Stream.Pos = count;
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  export: count = %d\n", (p->ProcessInfo.Stream.Buffer[t1] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t1])[1] & 0xff) << 8));
-    unsigned int i = 0;
-    unsigned short id;
-    char *psymbolName;
-    for (; i < ((p->ProcessInfo.Stream.Buffer[t1] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t1])[1] & 0xff) << 8)); i++) {
-        p->ProcessInfo.Stream.UnusedBits = 0;
-        id = p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos;
-        if (id < 2) {
-            ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
+        err = inflate(&D_stream, Z_SYNC_FLUSH);
+        if (err == Z_STREAM_END) break;
+        if (err != Z_OK) {
+            pinStream->LogError("Error: GFx_InflateWrapper() Inflate() returned %d\n", err);
+            break;
         }
-        unsigned int t2 = p->ProcessInfo.Stream.Pos;
-        id = t2 + 2;
-        unsigned char t3 = p->ProcessInfo.Stream.Buffer[t2];
-        unsigned char t4 = (&p->ProcessInfo.Stream.Buffer[t2])[1];
-        p->ProcessInfo.Stream.Pos = id;
-        psymbolName = ((GFxStream *)&p->ProcessInfo)->ReadString();
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  export: id = %d, name = %s\n", (unsigned short)((t3 & 0xffff00ff) | ((t4 & 0xff) << 8)), psymbolName);
-        unsigned short t5 = (unsigned short)((t3 & 0xffff00ff) | ((t4 & 0xff) << 8));
-        GFxResourceHandle hres;
-        GFxResourceId tmp1;
-        tmp1.Id = t5;
-        if (p->pDataDef->GetResourceHandle(&hres, tmp1)) {
-            GFxString tmp3(psymbolName);
-            GFxResourceHandle tmp4(hres);
-            GFxResourceId tmp2;
-            tmp2.Id = t5;
-            p->pDataDef->ExportResource(tmp3, tmp2, tmp4);
-        } else {
-            ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogError("Export error: don't know how to export GFxResource '%s'\n", psymbolName);
-        }
-        GASValue::operator delete(psymbolName);
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80584D40, size 0x3D0, line 1070. Compiles, but does not match the original code.
-void GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    GFxMovieDataDef *t1 = p->pDataDef;
-    char *psourceUrl = ((GFxStream *)&p->ProcessInfo)->ReadString();
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
+    err = inflateEnd(&D_stream);
+    if (err != Z_OK) pinStream->LogError("Error: GFx_InflateWrapper() InflateEnd() return %d\n", err);
+}
+
+// 0xFF00 / alpha
+static UInt16 GFx_UndoPremultiplyTable[256] = {
+    0xFF00, 0xFF00, 0x7F80, 0x5500, 0x3FC0, 0x3300, 0x2A80, 0x246D, 0x1FE0, 0x1C55, 0x1980, 0x172E,
+    0x1540, 0x139D, 0x1236, 0x1100, 0x0FF0, 0x0F00, 0x0E2A, 0x0D6B, 0x0CC0, 0x0C24, 0x0B97, 0x0B16,
+    0x0AA0, 0x0A33, 0x09CE, 0x0971, 0x091B, 0x08CB, 0x0880, 0x0839, 0x07F8, 0x07BA, 0x0780, 0x0749,
+    0x0715, 0x06E4, 0x06B5, 0x0689, 0x0660, 0x0638, 0x0612, 0x05EE, 0x05CB, 0x05AA, 0x058B, 0x056C,
+    0x0550, 0x0534, 0x0519, 0x0500, 0x04E7, 0x04CF, 0x04B8, 0x04A2, 0x048D, 0x0479, 0x0465, 0x0452,
+    0x0440, 0x042E, 0x041C, 0x040C, 0x03FC, 0x03EC, 0x03DD, 0x03CE, 0x03C0, 0x03B2, 0x03A4, 0x0397,
+    0x038A, 0x037E, 0x0372, 0x0366, 0x035A, 0x034F, 0x0344, 0x033A, 0x0330, 0x0325, 0x031C, 0x0312,
+    0x0309, 0x0300, 0x02F7, 0x02EE, 0x02E5, 0x02DD, 0x02D5, 0x02CD, 0x02C5, 0x02BD, 0x02B6, 0x02AF,
+    0x02A8, 0x02A0, 0x029A, 0x0293, 0x028C, 0x0286, 0x0280, 0x0279, 0x0273, 0x026D, 0x0267, 0x0262,
+    0x025C, 0x0256, 0x0251, 0x024C, 0x0246, 0x0241, 0x023C, 0x0237, 0x0232, 0x022D, 0x0229, 0x0224,
+    0x0220, 0x021B, 0x0217, 0x0212, 0x020E, 0x020A, 0x0206, 0x0202, 0x01FE, 0x01FA, 0x01F6, 0x01F2,
+    0x01EE, 0x01EA, 0x01E7, 0x01E3, 0x01E0, 0x01DC, 0x01D9, 0x01D5, 0x01D2, 0x01CE, 0x01CB, 0x01C8,
+    0x01C5, 0x01C2, 0x01BF, 0x01BC, 0x01B9, 0x01B6, 0x01B3, 0x01B0, 0x01AD, 0x01AA, 0x01A7, 0x01A5,
+    0x01A2, 0x019F, 0x019D, 0x019A, 0x0198, 0x0195, 0x0192, 0x0190, 0x018E, 0x018B, 0x0189, 0x0186,
+    0x0184, 0x0182, 0x0180, 0x017D, 0x017B, 0x0179, 0x0177, 0x0175, 0x0172, 0x0170, 0x016E, 0x016C,
+    0x016A, 0x0168, 0x0166, 0x0164, 0x0162, 0x0160, 0x015E, 0x015D, 0x015B, 0x0159, 0x0157, 0x0155,
+    0x0154, 0x0152, 0x0150, 0x014E, 0x014D, 0x014B, 0x0149, 0x0148, 0x0146, 0x0144, 0x0143, 0x0141,
+    0x0140, 0x013E, 0x013C, 0x013B, 0x0139, 0x0138, 0x0136, 0x0135, 0x0133, 0x0132, 0x0131, 0x012F,
+    0x012E, 0x012C, 0x012B, 0x012A, 0x0128, 0x0127, 0x0126, 0x0124, 0x0123, 0x0122, 0x0120, 0x011F,
+    0x011E, 0x011D, 0x011B, 0x011A, 0x0119, 0x0118, 0x0116, 0x0115, 0x0114, 0x0113, 0x0112, 0x0111,
+    0x0110, 0x010E, 0x010D, 0x010C, 0x010B, 0x010A, 0x0109, 0x0108, 0x0107, 0x0106, 0x0105, 0x0104,
+    0x0103, 0x0102, 0x0101, 0x0100,
+};
+
+inline void UndoPremultiplyAlpha(UByte *argb, UByte alpha) {
+    UInt coef = GFx_UndoPremultiplyTable[alpha];
+    argb[0] = (UByte)((coef * ((argb[0] <= alpha) ? argb[0] : alpha)) >> 8);
+    argb[1] = (UByte)((coef * ((argb[1] <= alpha) ? argb[1] : alpha)) >> 8);
+    argb[2] = (UByte)((coef * ((argb[2] <= alpha) ? argb[2] : alpha)) >> 8);
+}
+
+// Colors of the image are divided by alpha; those of nearly transparent pixels are too rough for that and come from their neighbours
+static void UndoAndFilterPremultiplied(GImage *pimage) {
+    if (pimage->Format != GImage::Image_ARGB_8888) return;
+
+    UInt x, y;
+    UInt pitch = pimage->Width * 4 + 8;
+
+    // Copy with a border of one pixel
+    std::garray<UByte> buf;
+    buf.resize((pimage->Height + 2) * pitch);
+    if (buf.size() == 0) return;
+
+    memset(&buf[0], 0, pitch);
+    memset(&buf[(pimage->Height + 1) * pitch], 0, pitch);
+    for (y = 0; y < pimage->Height; y++) {
+        UByte *sl = &buf[(y + 1) * pitch];
+        memcpy(sl + 4, pimage->GetScanline(y), pimage->Width * 4);
+        sl[0] = sl[1] = sl[2] = sl[3] = 0;
+        sl[pitch - 4] = sl[pitch - 3] = sl[pitch - 2] = sl[pitch - 1] = 0;
     }
-    unsigned int t2 = p->ProcessInfo.Stream.Pos;
-    unsigned char t3 = p->ProcessInfo.Stream.Buffer[t2];
-    unsigned char t4 = (&p->ProcessInfo.Stream.Buffer[t2])[1];
-    p->ProcessInfo.Stream.Pos += 2;
-    int count = (t3 & 0xffff00ff) | ((t4 & 0xff) << 8);
-    char *v4 = (char *)"  importAssets2: SourceUrl = %s, count = %d\n";
-    if (tagInfo.TagType != 71) {
-        v4 = (char *)"  importAssets: SourceUrl = %s, count = %d\n";
-    }
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse(v4, psourceUrl, count);
-    if (tagInfo.TagType == 71) {
-        p->ProcessInfo.Stream.UnusedBits = 0;
-        if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-            ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-        }
-        p->ProcessInfo.Stream.Pos += 2;
-    }
-    void *t5 = GMemory::Alloc(20);
-    if (t5) {
-        unsigned int t6 = t1->GetLoadingFrame();
-        __ct__9GFxStringFPCc(t5, psourceUrl);
-        *(int *)((char *)t5 + 0x4) = t6;
-        *(int *)((char *)t5 + 0x8) = 0;
-        *(int *)((char *)t5 + 0xc) = 0;
-        *(int *)((char *)t5 + 0x10) = 0;
-    }
-    int i = 0;
-    char *psymbolName;
-    for (; i < count; i++) {
-        p->ProcessInfo.Stream.UnusedBits = 0;
-        if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-            ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-        }
-        unsigned int t7 = p->ProcessInfo.Stream.Pos;
-        unsigned char t8 = p->ProcessInfo.Stream.Buffer[t7];
-        unsigned char t9 = (&p->ProcessInfo.Stream.Buffer[t7])[1];
-        p->ProcessInfo.Stream.Pos += 2;
-        psymbolName = ((GFxStream *)&p->ProcessInfo)->ReadString();
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  import: id = %d, name = %s\n", (unsigned short)((t8 & 0xffff00ff) | ((t9 & 0xff) << 8)), psymbolName);
-        GFxImportData::Symbol tmp2;
-        ((GFxString *)&tmp2)->operator=(psymbolName);
-        tmp2.CharacterId = (unsigned short)((t8 & 0xffff00ff) | ((t9 & 0xff) << 8));
-        ((std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> > *)((char *)t5 + 0x8))->push_back(tmp2);
-        __dt__Q213GFxImportData6SymbolFv(&tmp2, -1);
-        GFxResourceId tmp1;
-        tmp1.Id = (unsigned short)((t8 & 0xffff00ff) | ((t9 & 0xff) << 8));
-        GFxResourceHandle tmp3 = t1->AddImportResource(tmp1, (GFxImportData *)t5);
-        if (!tmp3.HType && (int)tmp3.BindIndex) {
-            ((GFxResource *)tmp3.BindIndex)->Release();
-        }
-        GMemory::Free(psymbolName);
-    }
-    t1->AddImport((GFxImportData *)t5);
-    GMemory::Free(psourceUrl);
-    GFxMovieDataDef *t10 = p->pDataDef;
-    unsigned char *v5;
-    if (((const GFxMovieDataDef *)t10)->TagMemAllocator.BytesLeft >= 8) {
-        v5 = t10->TagMemAllocator.pCurrent;
-        t10->TagMemAllocator.pCurrent = v5 + 8;
-        t10->TagMemAllocator.BytesLeft -= 8;
-    } else {
-        v5 = (unsigned char *)t10->TagMemAllocator.OverflowAlloc(8);
-    }
-    if (v5) {
-        *(int *)v5 = (int)__vt__20GFxInitImportActions;
-        *(int *)((char *)v5 + 0x4) = 0;
-    }
-    *(int *)((char *)v5 + 0x4) = t1->ImportData.size() - 1;
-    unsigned long t11 = p->InitActionTags.size();
-    unsigned long t12 = ((const GFxLoadProcess *)p)->InitActionTags.BufferSize;
-    int t13 = t11 + 1;
-    unsigned long t14 = t12 & 0x3fffffff;
-    p->InitActionTags.Size = t13;
-    if (!t13) {
-        unsigned int t15 = t12 >> 30;
-        if (t15) {
-            if (!(t15 & 2) && !(t15 & 1)) {
-                p->InitActionTags.BufferSize &= 0xc0000000;
-                if (p->InitActionTags.Buffer) {
-                    GMemory::Free(p->InitActionTags.Buffer);
+
+    for (y = 0; y < pimage->Height; y++) {
+        UByte *pdst = pimage->GetScanline(y);
+        UByte *psrc = &buf[(y + 1) * pitch];
+        for (x = 0; x < pimage->Width; x++) {
+            UByte *p5 = psrc + x * 4 + 4;
+            UByte *pi = pdst + x * 4;
+            if (pi[3] < 16) {
+                // 1 2 3
+                // 4 5 6
+                // 7 8 9
+                UByte *p1 = p5 - pitch - 4;
+                UByte *p2 = p5 - pitch;
+                UByte *p3 = p5 - pitch + 4;
+                UByte *p4 = p5 - 4;
+                UByte *p6 = p5 + 4;
+                UByte *p7 = p5 + pitch - 4;
+                UByte *p8 = p5 + pitch;
+                UByte *p9 = p5 + pitch + 4;
+
+                UInt den = p1[3] + p2[3] + p3[3] + p4[3] + p5[3] + p6[3] + p7[3] + p8[3] + p9[3];
+                if (den) {
+                    UInt r = ((p1[0] + p2[0] + p3[0] + p4[0] + p5[0] + p6[0] + p7[0] + p8[0] + p9[0]) * 256) / den;
+                    UInt g = ((p1[1] + p2[1] + p3[1] + p4[1] + p5[1] + p6[1] + p7[1] + p8[1] + p9[1]) * 256) / den;
+                    UInt b = ((p1[2] + p2[2] + p3[2] + p4[2] + p5[2] + p6[2] + p7[2] + p8[2] + p9[2]) * 256) / den;
+                    pi[0] = (UByte)((r > 255) ? 255 : r);
+                    pi[1] = (UByte)((g > 255) ? 255 : g);
+                    pi[2] = (UByte)((b > 255) ? 255 : b);
                 }
-                p->InitActionTags.Buffer = 0;
+            } else {
+                UndoPremultiplyAlpha(pi, pi[3]);
             }
-        } else {
-            GASExecuteTag **t16 = p->InitActionTags.Buffer;
-            unsigned long t17 = p->InitActionTags.BufferSize;
-            p->InitActionTags.BufferSize &= 0xc0000000;
-            if (t16) {
-                GMemory::Free(t16);
-            }
-            p->InitActionTags.Buffer = 0;
         }
-    } else if ((unsigned int)t13 > t14 || (unsigned int)t13 <= t14 >> 1) {
-        unsigned int t18 = t12 >> 30;
-        unsigned int t19 = p->InitActionTags.size() + (p->InitActionTags.size() >> 2);
-        if (t18) {
-            if (!(t18 & 2) || t19 > t14) {
-                if (!(t18 & 1) || t19) {
-                    p->InitActionTags.BufferSize = (p->InitActionTags.BufferSize & 0xc0000000) | t19;
-                    if (!t19) {
-                        if (p->InitActionTags.Buffer) {
-                            GMemory::Free(p->InitActionTags.Buffer);
-                        }
-                        p->InitActionTags.Buffer = 0;
-                    } else if (p->InitActionTags.Buffer) {
-                        p->InitActionTags.Buffer = (GASExecuteTag **)GMemory::Realloc(p->InitActionTags.Buffer, t19 << 2);
-                    } else {
-                        unsigned int t20 = t19 << 2;
-                        void *t21 = GMemory::Alloc(t20);
-                        p->InitActionTags.Buffer = (GASExecuteTag **)t21;
-                        memset(t21, 0, t20);
+    }
+}
+
+// JPEG image with alpha
+void GFx_DefineBitsJpeg3Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineBitsJpeg3);
+    UInt16 characterId = p->ReadU16();
+    p->LogParse("  GFx_DefineBitsJpeg3Loader: charid = %d pos = 0x%x\n", characterId, p->Tell());
+
+    UInt jpegSize = p->ReadU32();
+    UPInt alphaPosition = jpegSize + p->Tell();
+
+    GPtr<GImage> pimage;
+    if (p->IsLoadingImageData()) {
+        pimage = *GImage::ReadSwfJpeg3(p->GetUnderlyingFile());
+
+        // The alpha values are packed behind the image
+        p->SetPosition(alphaPosition);
+        int bufferBytes = pimage->Width * pimage->Height;
+        UByte *buffer = (UByte *)GALLOC(bufferBytes);
+        GFx_InflateWrapper(p->GetStream(), buffer, bufferBytes);
+        for (int i = 0; i < bufferBytes; i++) pimage->pData[4 * i + 3] = buffer[i];
+
+        UndoAndFilterPremultiplied(pimage);
+        GFREE(buffer);
+    }
+    p->AddImageResource(GFxResourceId(characterId), pimage);
+}
+
+// Images without losses, with and without alpha
+void GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineBitsLossless || tagInfo.TagType == GFxTag_DefineBitsLossless2);
+
+    UInt16 characterId = p->ReadU16();
+    UByte BitmapFormat = p->ReadU8(); // 3 = 8 bits with a palette, 4 = 16 bits, 5 = 32 bits
+    UInt16 width = p->ReadU16();
+    UInt16 height = p->ReadU16();
+
+    p->LogParse("  DefBitsLossless2: tagInfo.TagType = %d, id = %d, fmt = %d, w = %d, h = %d\n", tagInfo.TagType, characterId, BitmapFormat, width, height);
+
+    GPtr<GImage> pimage;
+    if (p->IsLoadingImageData()) {
+        if (tagInfo.TagType == GFxTag_DefineBitsLossless) {
+            // Without alpha
+            pimage = *GImage::CreateImage(GImage::Image_RGB_888, width, height);
+
+            if (BitmapFormat == 3) {
+                int colorTableSize = p->ReadU8();
+                colorTableSize += 1;
+                int pitch = (width + 3) & ~3;
+
+                int BufferBytes = colorTableSize * 3 + pitch * height;
+                UByte *buffer = (UByte *)GALLOC(BufferBytes);
+                GFx_InflateWrapper(p->GetStream(), buffer, BufferBytes);
+                GASSERT(p->Tell() <= p->GetTagEndPosition());
+                UByte *ColorTable = buffer;
+
+                for (int j = 0; j < height; j++) {
+                    UByte *ImageInRow = buffer + colorTableSize * 3 + j * pitch;
+                    UByte *ImageOutRow = pimage->GetScanline(j);
+                    for (int i = 0; i < width; i++) {
+                        UByte pixel = ImageInRow[i];
+                        ImageOutRow[i * 3 + 0] = ColorTable[pixel * 3 + 0];
+                        ImageOutRow[i * 3 + 1] = ColorTable[pixel * 3 + 1];
+                        ImageOutRow[i * 3 + 2] = ColorTable[pixel * 3 + 2];
                     }
                 }
+                GFREE(buffer);
+            } else if (BitmapFormat == 4) {
+                int pitch = (width * 2 + 3) & ~3;
+
+                int BufferBytes = pitch * height;
+                UByte *buffer = (UByte *)GALLOC(BufferBytes);
+                GFx_InflateWrapper(p->GetStream(), buffer, BufferBytes);
+                GASSERT(p->Tell() <= p->GetTagEndPosition());
+
+                for (int j = 0; j < height; j++) {
+                    UByte *ImageInRow = buffer + j * pitch;
+                    UByte *ImageOutRow = pimage->GetScanline(j);
+                    for (int i = 0; i < width; i++) {
+                        UInt16 pixel = ImageInRow[i * 2] | (ImageInRow[i * 2 + 1] << 8);
+                        // 5 bits for each color
+                        ImageOutRow[i * 3 + 0] = (pixel >> 7) & 0xF8;
+                        ImageOutRow[i * 3 + 1] = (pixel >> 2) & 0xF8;
+                        ImageOutRow[i * 3 + 2] = (pixel << 3) & 0xF8;
+                    }
+                }
+                GFREE(buffer);
+            } else if (BitmapFormat == 5) {
+                int pitch = width * 4;
+
+                int BufferBytes = pitch * height;
+                UByte *buffer = (UByte *)GALLOC(BufferBytes);
+                GFx_InflateWrapper(p->GetStream(), buffer, BufferBytes);
+                GASSERT(p->Tell() <= p->GetTagEndPosition());
+
+                for (int j = 0; j < height; j++) {
+                    UByte *ImageInRow = buffer + j * pitch;
+                    UByte *ImageOutRow = pimage->GetScanline(j);
+                    for (int i = 0; i < width; i++) {
+                        UByte a = ImageInRow[i * 4 + 0];
+                        UByte r = ImageInRow[i * 4 + 1];
+                        UByte g = ImageInRow[i * 4 + 2];
+                        UByte b = ImageInRow[i * 4 + 3];
+                        ImageOutRow[i * 3 + 0] = r;
+                        ImageOutRow[i * 3 + 1] = g;
+                        ImageOutRow[i * 3 + 2] = b;
+                        a = a; // Not used
+                    }
+                }
+                GFREE(buffer);
             }
         } else {
-            unsigned long t22 = p->InitActionTags.BufferSize;
-            p->InitActionTags.BufferSize = (t22 & 0xc0000000) | t19;
-            if (!t19) {
-                GASExecuteTag **t23 = p->InitActionTags.Buffer;
-                if (t23) {
-                    GMemory::Free(t23);
+            // With alpha
+            GASSERT(tagInfo.TagType == GFxTag_DefineBitsLossless2);
+            pimage = *GImage::CreateImage(GImage::Image_ARGB_8888, width, height);
+
+            if (BitmapFormat == 3) {
+                int colorTableSize = p->ReadU8();
+                colorTableSize += 1;
+                int pitch = (width + 3) & ~3;
+
+                int BufferBytes = colorTableSize * 4 + pitch * height;
+                UByte *buffer = (UByte *)GALLOC(BufferBytes);
+                GFx_InflateWrapper(p->GetStream(), buffer, BufferBytes);
+                GASSERT(p->Tell() <= p->GetTagEndPosition());
+                UByte *ColorTable = buffer;
+
+                for (int j = 0; j < height; j++) {
+                    UByte *ImageInRow = buffer + colorTableSize * 4 + j * pitch;
+                    UByte *ImageOutRow = pimage->GetScanline(j);
+                    for (int i = 0; i < width; i++) {
+                        UByte pixel = ImageInRow[i];
+                        ImageOutRow[i * 4 + 0] = ColorTable[pixel * 4 + 0];
+                        ImageOutRow[i * 4 + 1] = ColorTable[pixel * 4 + 1];
+                        ImageOutRow[i * 4 + 2] = ColorTable[pixel * 4 + 2];
+                        ImageOutRow[i * 4 + 3] = ColorTable[pixel * 4 + 3];
+                    }
                 }
-                p->InitActionTags.Buffer = 0;
-            } else {
-                GASExecuteTag **t24 = p->InitActionTags.Buffer;
-                if (t24) {
-                    p->InitActionTags.Buffer = (GASExecuteTag **)GMemory::Realloc(t24, t19 << 2);
-                } else {
-                    unsigned int t25 = t19 << 2;
-                    void *t26 = GMemory::Alloc(t25);
-                    p->InitActionTags.Buffer = (GASExecuteTag **)t26;
-                    memset(t26, 0, t25);
+                GFREE(buffer);
+            } else if (BitmapFormat == 4) {
+                int pitch = (width * 2 + 3) & ~3;
+
+                int BufferBytes = pitch * height;
+                UByte *buffer = (UByte *)GALLOC(BufferBytes);
+                GFx_InflateWrapper(p->GetStream(), buffer, BufferBytes);
+                GASSERT(p->Tell() <= p->GetTagEndPosition());
+
+                for (int j = 0; j < height; j++) {
+                    UByte *ImageInRow = buffer + j * pitch;
+                    UByte *ImageOutRow = pimage->GetScanline(j);
+                    for (int i = 0; i < width; i++) {
+                        UInt16 pixel = ImageInRow[i * 2] | (ImageInRow[i * 2 + 1] << 8);
+                        ImageOutRow[i * 4 + 0] = 255;
+                        ImageOutRow[i * 4 + 1] = (pixel >> 7) & 0xF8;
+                        ImageOutRow[i * 4 + 2] = (pixel >> 2) & 0xF8;
+                        ImageOutRow[i * 4 + 3] = (pixel << 3) & 0xF8;
+                    }
                 }
+                GFREE(buffer);
+            } else if (BitmapFormat == 5) {
+                // Has the size of the image already, only the order is different
+                GFx_InflateWrapper(p->GetStream(), pimage->pData, width * height * 4);
+                GASSERT(p->Tell() <= p->GetTagEndPosition());
+                for (int j = 0; j < height; j++) {
+                    UByte *ImageRow = pimage->GetScanline(j);
+                    for (int i = 0; i < width; i++) {
+                        UByte a = ImageRow[i * 4 + 0];
+                        UByte r = ImageRow[i * 4 + 1];
+                        UByte g = ImageRow[i * 4 + 2];
+                        UByte b = ImageRow[i * 4 + 3];
+                        ImageRow[i * 4 + 0] = r;
+                        ImageRow[i * 4 + 1] = g;
+                        ImageRow[i * 4 + 2] = b;
+                        ImageRow[i * 4 + 3] = a;
+                    }
+                }
+                UndoAndFilterPremultiplied(pimage);
             }
         }
     }
-    p->InitActionTags[t13 - 1] = (GASExecuteTag *)v5;
+    p->AddImageResource(GFxResourceId(characterId), pimage);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805853A0, size 0x30. Compiles, but does not match the original code.
-GFxImportData::Symbol::Symbol() {
+// ***** Characters
+
+void GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineShape || tagInfo.TagType == GFxTag_DefineShape2 || tagInfo.TagType == GFxTag_DefineShape3 || tagInfo.TagType == GFxTag_DefineShape4);
+
+    UInt16 characterId = p->ReadU16();
+    p->LogParse("  ShapeLoader: id = %d\n", characterId);
+
+    GPtr<GFxShapeCharacterDef> ch = *new GFxShapeCharacterDef;
+    ch->Read(p, tagInfo.TagType, true);
+
+    p->LogParse("  bound rect:");
+    p->GetStream()->LogParseClass(ch->GetBound());
+
+    p->AddResource(GFxResourceId(characterId), ch);
 }
-#endif
 
-// 0x805853D0, size 0xF8, TODO: GFx_FileAttributesLoader__FP14GFxLoadProcessRC10GFxTagInfo
-#ifdef NON_MATCHING
-// 0x805854D0, size 0x114, line 1157. Compiles, but does not match the original code.
-void GFx_MetadataLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
+void GFx_DefineShapeMorphLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineShapeMorph || tagInfo.TagType == GFxTag_DefineShapeMorph2);
+    UInt16 characterId = p->ReadU16();
+
+    p->LogParse("  ShapeMorphLoader: id = %d\n", characterId);
+
+    GPtr<GFxMorphCharacterDef> morph = *new GFxMorphCharacterDef;
+    morph->Read(p, tagInfo.TagType, true);
+    p->AddResource(GFxResourceId(characterId), morph);
+}
+
+// ***** Fonts
+
+void GFx_DefineFontLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineFont || tagInfo.TagType == GFxTag_DefineFont2 || tagInfo.TagType == GFxTag_DefineFont3);
+
+    UInt16 fontId = p->ReadU16();
+    p->LogParse("  Font: id = %d\n", fontId);
+
+    GPtr<GFxFontData> pf = *new GFxFontData;
+    pf->Read(p, tagInfo.TagType);
+    p->AddFontDataResource(GFxResourceId(fontId), pf);
+}
+
+// Character codes of an old font
+void GFx_DefineFontInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineFontInfo || tagInfo.TagType == GFxTag_DefineFontInfo2);
+
+    UInt16 fontId = p->ReadU16();
+    GFxFontData *pfd = p->GetDataDef()->GetFontData(GFxResourceId(fontId));
+    if (pfd) pfd->ReadFontInfo(p->GetStream(), tagInfo.TagType);
+    else p->LogError("GFx_DefineFontInfoLoader: can't find GFxFontResource w/ id %d\n", fontId);
+}
+
+// ***** Display list
+
+void GFx_PlaceObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_PlaceObject || tagInfo.TagType == GFxTag_PlaceObject2 || tagInfo.TagType == GFxTag_PlaceObject3);
+
+    if (tagInfo.TagType == GFxTag_PlaceObject) p->LogParse("  PlaceObject\n");
+    else if (tagInfo.TagType == GFxTag_PlaceObject2) p->LogParse("  PlaceObject2\n");
+    else if (tagInfo.TagType == GFxTag_PlaceObject3) p->LogParse("  PlaceObject3\n");
+
+    GFxPlaceObject2 *ch = p->AllocTag<GFxPlaceObject2>();
+    ch->Read(p, tagInfo.TagType);
+    p->AddExecuteTag(ch);
+}
+
+// Movie clip with its own frames
+void GFx_SpriteLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_Sprite);
+
+    int characterId = p->ReadU16();
+    p->LogParse("  sprite\n  char id = %d\n", characterId);
+
+    GPtr<GFxSpriteDef> ch = *new GFxSpriteDef(p->GetDataDef());
+    ch->Read(p, GFxResourceId(characterId));
+    p->AddCharacter(GFxResourceId(characterId), ch);
+}
+
+void GFx_EndLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_End);
+    GASSERT(p->Tell() == p->GetTagEndPosition());
+}
+
+void GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_RemoveObject || tagInfo.TagType == GFxTag_RemoveObject2);
+
+    GFxRemoveObject2 *t = p->AllocTag<GFxRemoveObject2>();
+    t->Read(p, tagInfo.TagType);
+    p->LogParse("  RemoveObject2(%d)\n", t->GetDepth());
+    p->AddExecuteTag(t);
+}
+
+// ***** Buttons
+
+// Sounds of a button, for the sound handler
+void GFx_ButtonSoundLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_ButtonSound);
+    int buttonCharacterId = p->ReadU16();
+    p->LogError("Error: ButtonDef %d referenced in ButtonSound tag not found", buttonCharacterId);
+}
+
+void GFx_ButtonCharacterLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_ButtonCharacter || tagInfo.TagType == GFxTag_ButtonCharacter2);
+
+    int characterId = p->ReadU16();
+    p->LogParse("  button GFxCharacter loader: CharId = %d\n", characterId);
+
+    GPtr<GFxButtonCharacterDef> ch = *new GFxButtonCharacterDef;
+    ch->Read(p, tagInfo.TagType);
+    p->AddResource(GFxResourceId(characterId), ch);
+}
+
+// ***** Export and import
+
+void GFx_ExportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_Export);
+
+    UInt count = p->ReadU16();
+    p->LogParse("  export: count = %d\n", count);
+
+    for (UInt i = 0; i < count; i++) {
+        UInt16 id = p->ReadU16();
+        char *psymbolName = p->GetStream()->ReadString();
+        p->LogParse("  export: id = %d, name = %s\n", id, psymbolName);
+
+        GFxResourceHandle hres;
+        GFxResourceId rid(id);
+        if (p->GetResourceHandle(&hres, rid)) p->GetDataDef()->ExportResource(GFxString(psymbolName), rid, hres);
+        else p->LogError("Export error: don't know how to export GFxResource '%s'\n", psymbolName);
+
+        GFREE(psymbolName);
+    }
+}
+
+void GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_Import || tagInfo.TagType == GFxTag_Import2);
+
+    GFxStream *pin = p->GetStream();
+    GFxMovieDataDef *pdef = p->GetDataDef();
+    char *psourceUrl = pin->ReadString();
+    int count = pin->ReadU16();
+    p->LogParse((tagInfo.TagType != GFxTag_Import2) ? "  importAssets: SourceUrl = %s, count = %d\n" : "  importAssets2: SourceUrl = %s, count = %d\n", psourceUrl, count);
+
+    // The new tag has one more number
+    if (tagInfo.TagType == GFxTag_Import2) p->ReadU16();
+
+    GFxImportData *pimportData = new GFxImportData(psourceUrl, pdef->GetLoadingFrame());
+    for (int i = 0; i < count; i++) {
+        UInt16 id = pin->ReadU16();
+        char *psymbolName = pin->ReadString();
+        p->LogParse("  import: id = %d, name = %s\n", id, psymbolName);
+
+        pimportData->AddSymbol(psymbolName, id);
+        pdef->AddImportResource(GFxResourceId(id), pimportData);
+        GFREE(psymbolName);
+    }
+    pdef->AddImport(pimportData);
+    GFREE(psourceUrl);
+
+    // Actions of the other movie run with this frame
+    GFxInitImportActions *ptag = p->AllocTag<GFxInitImportActions>();
+    ptag->SetImportIndex((UInt)pdef->ImportData.size() - 1);
+    p->AddInitAction(GFxResourceId(), ptag);
+}
+
+// ***** Data of the file
+
+void GFx_FileAttributesLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_FileAttributes);
+
+    UInt attrs = p->ReadU16();
+    p->GetDataDef()->SetFileAttributes(attrs);
+
+    if (attrs) {
+        p->LogParse("  fileAttr:");
+        char separator = ' ';
+        if (attrs & 0x0001) {
+            p->LogParse("%cUseNetwork", separator);
+            separator = ',';
+        }
+        if (attrs & 0x0010) {
+            p->LogParse("%cHasMetadata", separator);
+            separator = ',';
+        }
+        p->LogParse("\n");
+    }
+}
+
+void GFx_MetadataLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_Metadata);
+
     int size = p->GetTagEndPosition() - p->Tell();
-    void *t1 = GASValue::operator new(size + 1);
-    unsigned char *pbuff = (unsigned char *)t1;
-    if (t1) {
-        if (size > 0) {
-            int i;
-            for (i = 0; i < size; i++) {
-                *(unsigned char *)((char *)t1 + i) = p->ReadU8();
+    UByte *pbuff = (UByte *)GALLOC(size + 1);
+    if (pbuff) {
+        for (int i = 0; i < size; i++) pbuff[i] = p->ReadU8();
+        p->GetDataDef()->SetMetadata(pbuff, size);
+
+        // The text for the log can't be longer
+        pbuff[std::gmin<int>(size, 255)] = 0;
+        p->LogParse("  metadata: %s\n", (const char *)pbuff);
+        GFREE(pbuff);
+    }
+}
+
+// ***** Tags of gfxexport
+
+// Is read together with the header of the file
+void GFx_ExporterInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_ExporterInfo);
+}
+
+static GFxResourceHandle GFx_CreateImageFileResourceHandle(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName, const char *pimageExportName, UInt16 bitmapFormat, UInt16 targetWidth,
+                                                           UInt16 targetHeight) {
+    GFxResourceHandle rh;
+    GPtr<GFxImageFileInfo> pfi = *new GFxImageFileInfo;
+    if (pfi) {
+        pfi->FileName = pimageFileName;
+        pfi->ExportName = pimageExportName;
+        pfi->pExporterInfo = p->GetExporterInfo();
+        pfi->Format = (GFxFileConstants::FileFormatType)bitmapFormat;
+        pfi->TargetWidth = targetWidth;
+        pfi->TargetHeight = targetHeight;
+        if (rid.GetIdType() == GFxResourceId::IdType_FontImage) pfi->Use = GFxResource::Use_FontTexture;
+
+        rh = p->AddDataResource(rid, GFxImageFileResourceCreator::CreateImageFileResourceData(pfi));
+    }
+    return rh;
+}
+
+void GFx_DefineExternalImageLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_DefineExternalImage);
+
+    GFxStream *pin = p->GetStream();
+    UInt bitmapResourceId = p->ReadU16();
+    UInt16 bitmapFormat = p->ReadU16();
+    UInt16 targetWidth = p->ReadU16();
+    UInt16 targetHeight = p->ReadU16();
+    char *pimageExportName = pin->ReadStringWithLength();
+    char *pimageFileName = pin->ReadStringWithLength();
+
+    pin->LogParse("  DefineExternalImage: tagInfo.TagType = %d, id = 0x%X, fmt = %d, name = '%s', exp = '%s', w = %d, h = %d\n", tagInfo.TagType, bitmapResourceId, bitmapFormat, pimageFileName,
+                  pimageExportName, targetWidth, targetHeight);
+
+    GFx_CreateImageFileResourceHandle(p, GFxResourceId(bitmapResourceId), pimageFileName, pimageExportName, bitmapFormat, targetWidth, targetHeight);
+
+    if (pimageFileName) GFREE(pimageFileName);
+    if (pimageExportName) GFREE(pimageExportName);
+}
+
+// Image with the glyphs of fonts
+void GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    GASSERT(tagInfo.TagType == GFxTag_FontTextureInfo);
+
+    GFxStream *pin = p->GetStream();
+    UInt textureId = p->ReadU32();
+    UInt16 bitmapFormat = pin->ReadU16();
+    char *pimageFileName = pin->ReadStringWithLength();
+
+    // Configuration that the glyphs were packed with
+    GFxFontPackParams::TextureConfig config;
+    config.TextureWidth = pin->ReadU16();
+    config.TextureHeight = pin->ReadU16();
+    config.PadPixels = pin->ReadU8();
+    config.NominalSize = pin->ReadU16();
+
+    pin->LogParse("  FontTextureInfo: tagInfo.TagType = %d, id = 0x%X, fmt = %d, name = '%s', w = %d, h = %d\n", tagInfo.TagType, textureId, bitmapFormat, pimageFileName, config.TextureWidth, config.TextureHeight);
+
+    GFxResourceHandle rh = GFx_CreateImageFileResourceHandle(p, GFxResourceId(textureId), pimageFileName, "", bitmapFormat, config.TextureWidth, config.TextureHeight);
+
+    std::garray<GPtr<GFxTextureGlyph> > texGlyphsInTexture;
+    UInt numTexGlyphs = pin->ReadU16();
+    UInt i;
+    pin->LogParse("  PadPixels = %d, nominal glyph size = %d, numTexGlyphs = %d\n", config.PadPixels, config.NominalSize, numTexGlyphs);
+
+    for (i = 0; i < numTexGlyphs; ++i) {
+        Float uvBoundsLeft = pin->ReadFloat();
+        Float uvBoundsTop = pin->ReadFloat();
+        Float uvBoundsRight = pin->ReadFloat();
+        Float uvBoundsBottom = pin->ReadFloat();
+        Float uvOriginX = pin->ReadFloat();
+        Float uvOriginY = pin->ReadFloat();
+
+        pin->LogParse("  TEXGLYPH[%d]: uvBnd.Left = %f, uvBnd.Top = %f, uvBnd.Right = %f, uvBnd.Bottom = %f\n", i, uvBoundsLeft, uvBoundsTop, uvBoundsRight, uvBoundsBottom);
+        pin->LogParse("                uvOrigin.x = %f, uvOrigin.y = %f\n", uvOriginX, uvOriginY);
+
+        GPtr<GFxTextureGlyph> ptg = *new GFxTextureGlyph;
+        ptg->SetImageResource(rh);
+        ptg->UvBounds = GRect<Float>(uvBoundsLeft, uvBoundsTop, uvBoundsRight, uvBoundsBottom);
+        ptg->UvOrigin = GPoint<Float>(uvOriginX, uvOriginY);
+        texGlyphsInTexture.push_back(ptg);
+    }
+
+    UInt numFonts = pin->ReadU16();
+    pin->LogParse("  NumFonts = %d\n", numFonts);
+
+    for (i = 0; i < numFonts; ++i) {
+        UInt16 fontId = pin->ReadU16();
+        GFxFontData *pfd = p->GetDataDef()->GetFontData(GFxResourceId(fontId));
+        if (pfd) {
+            GPtr<GFxTextureGlyphData> tgd = pfd->GetTextureGlyphData();
+            if (!tgd) {
+                // First image of this font
+                tgd = *new GFxTextureGlyphData(pfd->GetGlyphShapeCount(), true);
+                if (tgd) {
+                    tgd->SetTextureConfig(config);
+                    pfd->SetTextureGlyphData(tgd);
+                }
+            }
+            if (tgd) tgd->AddTexture(GFxResourceId(textureId), rh);
+
+            UInt numGlyphsInFont = pin->ReadU16();
+            for (UInt i = 0; i < numGlyphsInFont; ++i) {
+                UInt indexInFont = pin->ReadU16();
+                UInt indexInTexture = pin->ReadU16();
+                if (tgd) tgd->AddTextureGlyph(indexInFont, *texGlyphsInTexture[indexInTexture]);
             }
         }
-        p->pDataDef->SetMetadata(pbuff, size);
-        int v1 = 255;
-        if (size < 255) {
-            v1 = size;
-        }
-        pbuff[v1] = 0;
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  metadata: %s\n", pbuff);
-        GASValue::operator delete(pbuff);
     }
-}
-#endif
+    pin->LogParse("\n");
 
-// 0x805855F0, size 0x4, line 1177
-void GFx_ExporterInfoLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
+    if (pimageFileName) GFREE(pimageFileName);
 }
 
-// 0x80585600, size 0x208, TODO: GFx_CreateImageFileResourceHandle__FP14GFxLoadProcess13GFxResourceIdPCcPCcUsUsUs
-#ifdef NON_MATCHING
-// 0x80585810, size 0x1F8, line 1251. Compiles, but does not match the original code.
-void GFx_DefineExternalImageLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned short t1 = p->ReadU16();
-    unsigned int bitmapResourceId = t1;
-    unsigned int t2 = p->ProcessInfo.Stream.DataSize - (p->ProcessInfo.Stream.Pos + 2);
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)t2 < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t3 = p->ProcessInfo.Stream.Pos;
-    p->ProcessInfo.Stream.Pos += 2;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t4 = p->ProcessInfo.Stream.Pos;
-    p->ProcessInfo.Stream.Pos += 2;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    p->ProcessInfo.Stream.Pos += 2;
-    char *pimageExportName = ((GFxStream *)&p->ProcessInfo)->ReadStringWithLength();
-    char *pimageFileName = ((GFxStream *)&p->ProcessInfo)->ReadStringWithLength();
-    ((GFxLogBase<GFxStream> *)&p->ProcessInfo)->LogParse("  DefineExternalImage: tagInfo.TagType = %d, id = 0x%X, fmt = %d, name = '%s', exp = '%s', w = %d, h = %d\n", tagInfo.TagType, bitmapResourceId, (unsigned short)t1, pimageFileName, pimageExportName, (unsigned short)t1);
-    GFxResourceId tmp1;
-    tmp1.Id = bitmapResourceId;
-    {
-        GFxResourceHandle tmp2 = GFx_CreateImageFileResourceHandle(p, tmp1, pimageFileName, pimageExportName, (unsigned short)t1, (unsigned short)t1, (unsigned short)t1);
-    }
-    if (pimageFileName) {
-        GASValue::operator delete(pimageFileName);
-    }
-    if (pimageExportName) {
-        GASValue::operator delete(pimageExportName);
-    }
-}
-#endif
-
-// 0x80585A10, size 0xDAC, TODO: GFx_FontTextureInfoLoader__FP14GFxLoadProcessRC10GFxTagInfo
-#ifdef NON_MATCHING
-// 0x805867C0, size 0x188, line 1447. Compiles, but does not match the original code.
 void GFx_DefineExternalGradientImageLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned short t1 = p->ReadU16();
-    unsigned int bitmapResourceId = t1 | 0x50000;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - (p->ProcessInfo.Stream.Pos + 2)) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    unsigned int t2 = p->ProcessInfo.Stream.Pos;
-    p->ProcessInfo.Stream.Pos += 2;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-    }
-    p->ProcessInfo.Stream.Pos += 2;
-    char *pimageFileName = ((GFxStream *)&p->ProcessInfo)->ReadStringWithLength();
-    ((GFxLogBase<GFxStream> *)&p->ProcessInfo)->LogParse("  DefineExternalGradientImage: tagInfo.TagType = %d, id = 0x%X, fmt = %d, name = '%s', size = %d\n", tagInfo.TagType, bitmapResourceId, (unsigned short)t1, pimageFileName, (unsigned short)t1);
-    GFxResourceId tmp1;
-    tmp1.Id = bitmapResourceId;
-    {
-        GFxResourceHandle tmp2 = GFx_CreateImageFileResourceHandle(p, tmp1, pimageFileName, "", (unsigned short)t1, (unsigned short)t1, (unsigned short)t1);
-    }
-    if (pimageFileName) {
-        GASValue::operator delete(pimageFileName);
-    }
-}
-#endif
+    GASSERT(tagInfo.TagType == GFxTag_DefineExternalGradient);
 
-// 0x80586950, size 0x14, line 1486
-void GFx_DefineGradientMapLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
-    ((GFxLogBase<GFxLoadProcess> *)((char *)a0 + 0x10))->LogWarning("Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n");
+    GFxStream *pin = p->GetStream();
+    UInt16 gradientId = pin->ReadU16();
+    UInt bitmapResourceId = gradientId | GFxResourceId::IdType_GradientImage;
+    UInt16 bitmapFormat = pin->ReadU16();
+    UInt16 gradientSize = pin->ReadU16();
+    char *pimageFileName = pin->ReadStringWithLength();
+
+    pin->LogParse("  DefineExternalGradientImage: tagInfo.TagType = %d, id = 0x%X, fmt = %d, name = '%s', size = %d\n", tagInfo.TagType, bitmapResourceId, bitmapFormat, pimageFileName, gradientSize);
+
+    GFx_CreateImageFileResourceHandle(p, GFxResourceId(bitmapResourceId), pimageFileName, "", bitmapFormat, gradientSize, gradientSize);
+
+    if (pimageFileName) GFREE(pimageFileName);
 }
 
-// 0x80586970, size 0xB0, TODO: LogWarning__28GFxLogBase<14GFxLoadProcess>CFPCce
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x80585110, size 0x78
-#pragma dont_inline on
-void emit_1(GFxImportData::Symbol *p) { p->GFxImportData::Symbol::~Symbol(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80585190, size 0x208
-#pragma dont_inline on
-void emit_2(std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> > *p, const GFxImportData::Symbol &a0) { p->std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> >::push_back(a0); }
-#pragma dont_inline reset
-void flush_2() {}
+void GFx_DefineGradientMapLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) { p->LogWarning("Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n"); }

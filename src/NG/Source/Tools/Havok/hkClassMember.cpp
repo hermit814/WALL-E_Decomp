@@ -44,6 +44,7 @@ extern const unsigned char pool_0170[10]; const unsigned char pool_0170[10] = { 
 extern "C" int getAlignment__13hkClassMemberCFv(const hkClassMember *a0);
 extern "C" int getArrayType__13hkClassMemberCFv(hkClassMember *self);
 extern "C" int getCstyleArraySize__13hkClassMemberCFv(hkClassMember *self);
+extern "C" int getSizeInBytes__13hkClassMemberCFv(hkClassMember *a0);
 extern "C" int getStructClass__13hkClassMemberCFv(hkClassMember *self);
 typedef struct xS12_0f9a { char p0[10]; short xa; } xS12_0f9a;
 typedef struct xS12_2137 { char p0[8]; short x8; char pa[2]; } xS12_2137;
@@ -194,24 +195,19 @@ extern "C" int getCstyleArraySize__13hkClassMemberCFv(hkClassMember *self) {
     return self->m_cArraySize;
 }
 
-#ifdef NON_MATCHING
-// 0x8034A4C0, size 0x70, hkClassMember::getEnumValue. Compiles, but does not match the original code.
+// 0x8034A4C0, size 0x70, hkClassMember::getEnumValue
 extern "C" int getEnumValue__13hkClassMemberCFPCv(hkClassMember *a0, const void *a1) {
-    char v1 = 0;
+    int v1 = 0;
     switch (getSizeInBytes__13hkClassMemberCFv(a0)) {
-    case 1: {
+    case 1:
         v1 = *(char *)a1;
         break;
-    }
-    case 2: {
+    case 2:
         v1 = *(short *)a1;
         break;
-    }
-    case 4: {
+    case 4:
         v1 = *(int *)a1;
         break;
     }
-    }
     return v1;
 }
-#endif

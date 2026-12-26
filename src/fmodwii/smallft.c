@@ -1,20 +1,12 @@
-// smallft.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#define OGG_FILE "smallft.c"
+#include "os_types.h"
+#include "smallft.h"
 
-
-// Functions and globals defined in other units, or later in this one
-void FMOD_Memory_freeC(int, int, int);
-void *memset(void *, int, unsigned long);
-
-// 0x806996F0, size 0x78
-void drft_clear(int a0) {
-    if (a0) {
-        if (*(int *)((char *)a0 + 0x4)) {
-            FMOD_Memory_freeC(*(int *)((char *)a0 + 0x4), (int)"smallft.c", 1251);
-        }
-        if (*(int *)((char *)a0 + 0x8)) {
-            FMOD_Memory_freeC(*(int *)((char *)a0 + 0x8), (int)"smallft.c", 1252);
-        }
-        memset((void *)a0, 0, 12);
+void drft_clear(drft_lookup *l) {
+    if (l) {
+        if (l->trigcache) _ogg_free(l->trigcache, 1251);
+        if (l->splitcache) _ogg_free(l->splitcache, 1252);
+        memset(l, 0, sizeof(*l));
     }
 }

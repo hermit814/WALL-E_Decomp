@@ -104,10 +104,13 @@ void zUIText::DoInit() {
     this->dirty = true;
 }
 
-#ifdef NON_MATCHING
-// 0x8020F6A0, size 0x74, line 72. Compiles, but does not match the original code.
+// 0x8020F6A0, size 0x74, line 72
+static inline int DoReset_inl1(Sext::zUI *t2) {
+    return *(unsigned char *)((char *)(Sext::zUI *)t2 + 0xd4) << 16;
+}
 void zUIText::DoReset() {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     this->zUI::DoReset();
     this->text = 0;
     Sext::zUI *t1 = this->asset;
@@ -115,9 +118,8 @@ int d__ __attribute__((aligned(16))); (void)d__;
     this->clearLayoutCache = false;
     this->dirty = true;
     this->textID = *(int *)((char *)t1 + 0xb8);
-    this->shadowColor.rgbaU32 = ((*(unsigned char *)((char *)t1 + 0xd6) & 0xffff00ff) | ((*(unsigned char *)((char *)t1 + 0xd5) & 0xff) << 8)) | (((*(unsigned char *)((char *)t1 + 0xd4) << 16) & 0xffffff) | ((*(unsigned char *)((char *)t1 + 0xd3) & 0xff) << 24));
+    this->shadowColor.rgbaU32 = *(unsigned char *)((char *)t1 + 0xd6) & 0xffff00ff | (*(unsigned char *)((char *)(Sext::zUI *)t1 + 0xd5) & 0xff) << 8 | (DoReset_inl1(this->asset) & 0xffffff | (*(unsigned char *)((char *)(Sext::zUI *)this->asset + 0xd3) & 0xff) << 24);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8020F720, size 0x240, line 88. Compiles, but does not match the original code.

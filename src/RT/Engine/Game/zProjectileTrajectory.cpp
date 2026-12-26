@@ -143,24 +143,21 @@ void zProjectileTrajectory::ReapplyAllInputParameterForces() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8018C2B0, size 0xC8, line 205. Compiles, but does not match the original code.
+// 0x8018C2B0, size 0xC8, line 205
 void zProjectileTrajectory::GetCurrentPositionAndLinearVelocity(xVec3 &position, xVec3 &linearVelocity) {
     xMat4x3 transform;
-    hkVector4 tmp1;
     hkVector4 tmp2;
+    hkVector4 tmp1;
     hkTransform tmp3;
     if (xHavok_GetRigidBodyDynamicData(this->havokChild->havokSimObj.pRigidBody, &tmp3, &tmp1, &tmp2)) {
-        xMat4x3Init(&transform, (const xVec3 *)&tmp3, (const xVec3 *)&tmp3.m_rotation.m_col1, (const xVec3 *)&tmp3.m_rotation.m_col2, (const xVec3 *)&tmp3.m_translation);
+        xMat3x3Init(&transform, (const xVec3 *)&tmp3, (const xVec3 *)&tmp3.m_rotation.m_col1, (const xVec3 *)&tmp3.m_rotation.m_col2);
+        xVec3Copy(&transform.pos, (const xVec3 *)&tmp3.m_translation);
         if (&linearVelocity) {
             xVec3Copy(&linearVelocity, (const xVec3 *)&tmp1);
         }
     }
-    position.assign(transform.pos.x, transform.pos.y, transform.pos.z);
-    float t1 = transform.pos.y;
-    float t2 = transform.pos.z;
+    position = transform.pos;
 }
-#endif
 
 // 0x8018C380, size 0x94, line 219
 void zProjectileTrajectory::Update(float a0) {
@@ -461,31 +458,31 @@ void zProjectileTrajWALLECubeMagnetic::Update(float a0) {
 //            *phantom; hkpRigidBody *rBody; hkVector4 objDist; xBase *bodyOwner; int prop; xVec3 vel; hkpCharacterProxyCin
 //           fo info; hkpCharacterProxy *npcProxy; zNPCEntity *npcEnt; hkVector4 vel; hkpCharacterProxy *playerProxy
 
-#ifdef NON_MATCHING
-// 0x8018D9A0, size 0x1D4, line 554. Compiles, but does not match the original code.
-bool zProjectileTrajLinear::ComputeTrajectory(const xVec3 &a0, const xVec3 &a1, xVec3 &a2, float a3, float a4, float a5) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    float t1 = a1.y - a0.y;
-    float t2 = a1.z;
-    float t3 = a1.x - a0.x;
-    a2 = a1;
-    float t4 = (t2 - a0.z) * (t2 - a0.z) + (t3 * t3 + t1 * t1);
-    a2.x = t3;
-    a2.y = t1;
-    a2.z = t2 - a0.z;
+// 0x8018D9A0, size 0x1D4, line 554
+static inline float ComputeTrajectory_inl1(const xVec3 &t2) {
+    return t2.y;
+}
+static inline bool ComputeTrajectory_inl2(xVec3 &t3, float t4, float t6, zProjectileTrajLinear *t7) {
     if (t4 * xrsqrt(t4) > 0.0f) {
-        float t5 = a2.z * a2.z + (a2.x * a2.x + a2.y * a2.y);
-        float t6 = 1.0f / (t5 * xrsqrt(t5));
-        a2.x = a2.x * t6;
-        a2.y = a2.y * t6;
-        a2.z = a2.z * t6;
+        t6 = t3.z * t3.z + (t3.x * t3.x + t3.y * t3.y);
+        t3.Scale(t3, 1.0f / (t6 * xrsqrt(t6)));
     }
-    a2.x = a2.x * this->owner->m_dynamicData.trajLaunchSpeed;
-    a2.y = a2.y * this->owner->m_dynamicData.trajLaunchSpeed;
-    a2.z = a2.z * this->owner->m_dynamicData.trajLaunchSpeed;
+    v3smul(&t3, &t3, (&((zProjectile *)t7->owner)->m_dynamicData)->trajLaunchSpeed);
     return true;
 }
-#endif
+static inline bool ComputeTrajectory_inl3(float t8, const xVec3 &t9, const xVec3 &t10, xVec3 &t11, float t12, zProjectileTrajLinear *t13) {
+    float t14 = t10.z;
+    float t15 = t8 - t9.x;
+    float t1 = ComputeTrajectory_inl1(t10) - t9.y;
+    t11 = t10;
+    t11.assign(t15, t1, t14 - t9.z);
+    return ComputeTrajectory_inl2(t11, (t14 - t9.z) * (t14 - t9.z) + (t15 * t15 + t1 * t1), t12, t13);
+}
+bool zProjectileTrajLinear::ComputeTrajectory(const xVec3 &a0, const xVec3 &a1, xVec3 &a2, float a3, float a4, float a5) {
+    float t5;
+    int d__ __attribute__((aligned(16)));
+    return ComputeTrajectory_inl3((float)a1.x, a0, a1, a2, t5, this);
+}
 
 #ifdef NON_MATCHING
 // 0x8018DB80, size 0x424, line 568. Compiles, but does not match the original code.

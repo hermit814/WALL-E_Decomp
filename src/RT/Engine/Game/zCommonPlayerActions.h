@@ -179,23 +179,26 @@ unsigned int zPlayerIdle::anIdleCB(xAnimTransition *tran, xAnimSingle *anim, voi
 return 0; 
 }
 
-#ifdef NON_MATCHING
-// 0x800B6D00, size 0xC4, line 152. Compiles, but does not match the original code.
+// 0x800B6D00, size 0xC4, line 152
 unsigned int zPlayerIdle::anInactiveIdleCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     void *t1 = a1->State->CallbackData;
-    *(int *)((char *)t1 + 0xc) = *(int *)((char *)t1 + 0x10);
-    while (*(int *)((char *)t1 + 0x10) == *(int *)((char *)t1 + 0xc)) {
-        *(int *)((char *)t1 + 0x10) = (int)(4.0f * xrand_GenRandFloatLessThanOne()) + 2;
+    int *t2 = (int *)((char *)t1 + 0xc);
+    int *t3 = (int *)((char *)t1 + 0x10);
+    *t2 = *t3;
+    for (; *t3 == *t2; *t3 = (int)(xrand_GenRandFloatLessThanOne() * 4.0f) + 2) {
     }
     gOneLinerSystem.PlayEvent("idle");
-    if ((unsigned int)(*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x10ac) - 1) <= 1) {
-        *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x10ac) = -1;
+    t2 = (int *)((char *)t1 + 0x4);
+    t3 = (int *)((char *)*t2 + 0x10ac);
+    int t4 = *t3;
+    if ((unsigned int)(t4 - 1) <= 1) {
+        *t3 = -1;
     }
-    *(float *)((char *)*(int *)((char *)t1 + 0x4) + 0x110c) = 0.0f;
+    *(float *)((char *)*t2 + 0x110c) = 0.0f;
     return 0;
 }
-#endif
 
 // 0x800CCAE0, size 0x8, line 171
 unsigned int zPlayerSkidStop::GetID() {

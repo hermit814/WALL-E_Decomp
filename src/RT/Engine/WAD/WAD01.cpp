@@ -174,6 +174,7 @@ extern int debrisPileTypeIndex;
 namespace zCamNS { extern zCamFollow defaultCam[4]; }
 namespace Globals { extern float dt; }
 namespace xDecal { void emit(const xDecal::emit_context &, const xMat4x3 &, int); }
+namespace zCam2PlayerNS { namespace tweak { namespace spring { extern const float enable; } } }
 namespace  { int envCollisionCB(xEnt *, xSweptSphere *, xEnv *); }
 extern "C" double exp(double);
 
@@ -185,6 +186,7 @@ extern zBoneSwivelManager gBoneSwivelManager;
 namespace  { extern unsigned long long gCamFlySkipTable[16]; }
 extern zCamPoolBase *gCamPools[8];
 namespace  { extern unsigned long long gCineSkipTable[64]; }
+extern zOneLinerSystem gOneLinerSystem;
 extern zWalleCheats gWalleCheats;
 namespace Globals { extern Graphics::LightKit *g_EnviromentLightKit; }
 extern const xVec3 g_O3;
@@ -275,6 +277,7 @@ unsigned int xUpdateCull_AlwaysTrueCB(void *, void *);
 unsigned int xUpdateCull_DistanceSquaredCB(void *, void *);
 void xUpdateCull_SetCB(xUpdateCullMgr *, void *, unsigned int (*)(void *, void *), void *);
 extern xGlobals *xglobals;
+float xrand_GenRandFloatLessThanOne();
 #define xrsqrt Math::rsqrt
 
 void zCameraCurve_EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
@@ -304,6 +307,7 @@ void zShrapnel_Reset();
 void zSoundAsset_Unregister(zSoundAsset *);
 void zStaticCameraAsset_EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 extern const zVarEntry zVarEntryTable[62];
+Graphics::Viewport *zViewportGet3DViewport(int);
 int zViewportGetActiveCount();
 zCam *zViewportGetCamera(int);
 int zViewportGetNextPlayer(int, int);
@@ -374,12 +378,10 @@ extern "C" bool blending__4xCamCFv(void *);
 extern float camCollisionBlend;
 namespace zCamChaseNS { bool castConeRay(float, float, const xVec3 &, const xVec3 &, float, const xVec3 &, const xVec3 &, zCamRayHelper::rayInfo &, const zCamChaseBlendValues *); }
 namespace zCamFollowNS { bool castConeRay(float, float, const xVec3 &, const xVec3 &, float, const xVec3 &, const xVec3 &, zCamRayHelper::rayInfo &); }
-namespace zCam2PlayerNS { namespace tweak { namespace spring { extern const float enable; } } }
 extern zCinematicSyncTable gCinematicSyncTables[4];
 namespace  { extern zProjectileController gFoodItemParams; }
 namespace  { extern zProjectileController gHealthItemParams; }
 namespace  { extern zProjectileController gMissedHealthItemParams; }
-extern zOneLinerSystem gOneLinerSystem;
 extern xMat4x3 g_I3;
 extern const xVec3 g_Y3;
 void iBoxIsectVec(const xBox *, const xVec3 *, xIsect *);
@@ -438,7 +440,6 @@ bool xVec3Eq(const xVec3 &, const xVec3 &, float);
 extern "C" void xVec3Lerp__FP5xVec3PC5xVec3PC5xVec3f(void *, void *, void *, float);
 inline xVec3 xVec3Make(float x, float y, float z) { xVec3 r; r.x = x; r.y = y; r.z = z; return r; }
 extern "C" void xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(void *, void *, void *);
-float xrand_GenRandFloatLessThanOne();
 unsigned int xrand_GenRandInt32();
 extern "C" float xsqrt__Ff(float);
 void zCombatDamage(xEnt *, const zCombatDamageInfo &);
@@ -448,7 +449,6 @@ void zEntSimpleObj_MoveUpdate(zEntSimpleObj *);
 void zEntSimpleObj_Reset(zEntSimpleObj *, xScene *);
 void zGustAccumulate(xEnt *, xVec3 *, float);
 int zSceneInMultiplayerShootingGallery();
-Graphics::Viewport *zViewportGet3DViewport(int);
 bool zViewportIsAnyCheating(int);
 #endif
 

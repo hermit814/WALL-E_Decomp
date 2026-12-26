@@ -1,212 +1,106 @@
-// GFxBitmapData.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxBitmapData.cpp - ActionScript BitmapData class: images of the library and of files
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxBitmapData.h"
+#include "GFxRectangle.h"
+#include "GFxMovieDef.h"
+#include "GFxPlayerImpl.h"
 
+GASBitmapData::GASBitmapData(GASEnvironment *penv) { commonInit(penv); }
 
-// Functions and globals defined in other units, or later in this one
-template<class T0> GASBitmapData *GFx_LoadBitmap(GASEnvironment *, const GASString &);
-template<class T0> GASBitmapData *GFx_LoadBitmap(GASEnvironment *, const GFxString &);
-extern "C" void *__ct__13GASBitmapDataFP14GASEnvironment(void *, void *);
-extern "C" int __vt__13GASBitmapData[];
-extern "C" int __vt__25GASBitmapDataCtorFunction[];
-#ifdef NON_MATCHING
-extern "C" void *__ct__18GASRectangleObjectFP14GASEnvironment(void *, void *);
-extern "C" void *__ct__8GASValueFP9GASObject(void *, void *);
-#endif
+void GASBitmapData::commonInit(GASEnvironment *penv) { Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_BitmapData)); }
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+// Works for GFxString and GASString
+template<class StringType> GASBitmapData *GFx_LoadBitmap(GASEnvironment *penv, const StringType &linkageId) {
+    GASBitmapData *pobj = 0;
+    GPtr<GFxMovieDefImpl> md = penv->GetTarget()->GetResourceMovieDef();
+    if (md) {
+        // Names such as img://file come from the image callback of the user
+        const char *plinkageIdStr = linkageId.ToCStr();
+        bool userImageProtocol = false;
+        if (plinkageIdStr[0] == 'i' || plinkageIdStr[0] == 'I') {
+            StringType urlLowerCase = linkageId.ToLower();
+            if (urlLowerCase.Substring(0, 6) == "img://") userImageProtocol = true;
+            else if (urlLowerCase.Substring(0, 8) == "imgps://") userImageProtocol = true;
+        }
 
-// 0x80488CC0, size 0x68, line 29
-GASBitmapData::GASBitmapData(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
-    this->pImageRes.pObject = 0;
-    this->commonInit(penv);
-}
+        if (userImageProtocol) {
+            GFxSharedState *pss = penv->GetMovieRoot()->pSharedState;
+            GPtr<GFxImageResource> pimgRes = *GFxLoaderImpl::LoadMovieImage(plinkageIdStr, pss->GetImageLoader(), pss->GetLog());
+            if (pimgRes) {
+                pobj = new GASBitmapData(penv);
+                pobj->SetImage(penv, pimgRes);
+            } else {
+                penv->LogScriptWarning("GASBitmapData::LoadBitmap: LoadMovieImageCallback failed to load image \"%s\"\n", plinkageIdStr);
+            }
+        } else {
+            GFxResourceBindData resBindData;
+            if (!md->GetExportedResource(&resBindData, linkageId.ToCStr())) return 0;
+            GASSERT(resBindData.pResource.GetPtr() != 0);
+            if (resBindData.pResource->GetResourceType() != GFxResource::RT_Image) return 0;
 
-// 0x80488D30, size 0x60, TODO: __dt__24GPtr<16GFxImageResource>Fv
-// 0x80488D90, size 0x7C, line 34
-void GASBitmapData::commonInit(GASEnvironment *penv) {
-    GPtr<GASObject> tmp1 = penv->GetPrototype((GASBuiltinType)29);
-    this->Set__proto__(&penv->StringContext, tmp1.pObject);
-}
-
-// 0x80488E10, size 0x4, line 101
-GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *a0, const GFxString &a1) {
-    return GFx_LoadBitmap<GFxString>((GASEnvironment *)this, *(const GFxString *)a0);
-}
-
-// 0x80488E20, size 0x418, TODO: GFx_LoadBitmap<9GFxString>__FP14GASEnvironmentRC9GFxString_P13GASBitmapData
-// 0x804892B0, size 0x8, line 464
-unsigned int GFxResource::GetResourceTypeCode() const {
-    return 0;
-}
-
-// 0x804892C0, size 0xE4, TODO: LogScriptWarning__28GFxLogBase<14GASEnvironment>CFPCce
-// 0x80489400, size 0x14, line 196
-GFxMovieDefImpl *GFxCharacter::GetResourceMovieDef() const {
-    GFxASCharacter *t1 = this->pParent;
-    return t1->GetResourceMovieDef();
-}
-
-#ifdef NON_MATCHING
-// 0x80489420, size 0x2EC, line 106. Compiles, but does not match the original code.
-void GASBitmapData::SetImage(GASEnvironment *penv, GFxImageResource *pimg) {
-    this->pImageRes.operator=(pimg);
-    GASRectangleObject *v8 = new GASRectangleObject(penv);
-    GASValue params[4];
-    params[0].T.Type = 0;
-    *(unsigned char *)((char *)params + 0x10) = 0;
-    *(unsigned char *)((char *)params + 0x20) = 0;
-    *(unsigned char *)((char *)params + 0x30) = 0;
-    ((GASValue *)params)->operator=(GASValue(0.0));
-    ((GASValue *)((char *)params + 0x10))->operator=(GASValue(0.0));
-    unsigned int v9;
-    if (pimg->pImageInfo.pObject) {
-        v9 = pimg->pImageInfo.pObject->GetWidth();
-    } else {
-        v9 = 0;
-    }
-    ((GASValue *)((char *)params + 0x20))->operator=(GASValue((float)v9));
-    unsigned int v10;
-    if (pimg->pImageInfo.pObject) {
-        v10 = pimg->pImageInfo.pObject->GetHeight();
-    } else {
-        v10 = 0;
-    }
-    ((GASValue *)((char *)params + 0x30))->operator=(GASValue((float)v10));
-    ((GASRectangleObject *)v8)->SetProperties(&penv->StringContext, params);
-    this->SetMember(penv, penv->CreateConstString("rectangle"), GASValue(v8), GASPropFlags(4));
-    if (*(unsigned char *)((char *)params + 0x30) >= 4) {
-        ((GASValue *)((char *)params + 0x30))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x20) >= 4) {
-        ((GASValue *)((char *)params + 0x20))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x10) >= 4) {
-        ((GASValue *)((char *)params + 0x10))->DropRefs();
-    }
-    if (params[0].T.Type >= 4) {
-        ((GASValue *)params)->DropRefs();
-    }
-    if (v8) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v8 + 0x4) + 0x4))(v8, 0);
-    }
-}
-#endif
-
-// 0x80489780, size 0x38, line 121
-void GFx_BitmapDataFuncStub(const GASFnCall &a0) {
-    GASValue *t1 = a0.Result;
-    t1->DropRefs();
-    t1->T.Type = 0;
-}
-
-// 0x804897C0, size 0x2F8, line 132
-extern const GASNameFunction GASArrayFunctionTable[];
-extern const GASNameFunction GAS_AsBcFunctionTable[];
-extern const GASNameFunction GAS_BooleanFunctionTable[];
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-extern const GASNameFunction GAS_ColorFunctionTable[];
-extern const GASNameFunction GAS_DateFunctionTable[];
-extern const GASNameFunction GAS_FunctionObjectTable[];
-extern const GASNameFunction GAS_MatrixFunctionTable[];
-extern const GASNameFunction GAS_MouseFunctionTable[];
-extern const GASNameFunction GAS_MovieClipLoaderFuncTable[];
-extern const GASNameFunction GAS_SoundFunctionTable[];
-extern const GASNameFunction GAS_StringFunctionTable[];
-extern const GASNameFunction GAS_TextFieldExtFunctionTable[];
-extern const GASNameFunction GAS_TextFieldFunctionTable[];
-extern const GASNameFunction GAS_TextFormatFunctionTable[];
-extern const GASNameFunction GFx_BitmapDataFunctionTable[];
-extern const GASNameFunction GFx_StageFunctionTable[];
-extern const GASNameFunction MovieClipFunctionTable[];
-extern const GASNameFunction NumberFunctionTable[];
-GASBitmapDataProto::GASBitmapDataProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASBitmapData, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, GFx_BitmapDataFunctionTable, prototype);
-}
-
-// 0x80489AC0, size 0xC8, TODO: __dt__46GASPrototype<13GASBitmapData,14GASEnvironment>Fv
-// 0x80489B90, size 0xC8, TODO: __dt__13GASBitmapDataFv
-// 0x80489C60, size 0x12C, line 145. Does not match the original code yet.
-GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *psc) : GASFunctionObject(GASBitmapDataCtorFunction::GlobalCtor) {
-    const GASNameFunction *v5 = GASBitmapDataCtorFunction::StaticFunctionTable;
-    while (v5->Name) {
-        this->SetConstMemberRaw(psc, v5->Name, GASValue((void (*)(const GASFnCall &))v5->Function), GASPropFlags(7));
-        v5 = (const GASNameFunction *)((char *)v5 + 0x8);
-    }
-}
-
-// 0x80489D90, size 0x9C, line 155
-void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn) {
-    void *t1 = GMemory::Alloc(52);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    void *v1 = t1;
-    if (t1) {
-        GASEnvironment *t2 = fn.Env;
-        v1 = __ct__13GASBitmapDataFP14GASEnvironment(t1, t2);
-    }
-    fn.Result->SetAsObject((GASObject *)v1);
-    if (v1) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v1 + 0x4) + 0x4))(v1, 0);
-    }
-}
-
-// 0x80489E30, size 0xCC, line 161
-void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn) {
-    fn.Result->SetNull();
-    if (fn.NArgs >= 1) {
-        GASString linkageId = fn.Arg(0).ToString(fn.Env, -1);
-        GASEnvironment *t1 = fn.Env;
-        GPtr<GASBitmapData> t2 = *GFx_LoadBitmap<GASString>(t1, linkageId);
-        if (t2) {
-            fn.Result->SetAsObject(t2);
+            GFxImageResource *pbmpRes = (GFxImageResource *)resBindData.pResource.GetPtr();
+            if (pbmpRes) {
+                pobj = new GASBitmapData(penv);
+                pobj->SetImage(penv, pbmpRes);
+            }
         }
     }
+    return pobj;
 }
 
-// 0x80489F00, size 0x3F0, TODO: GFx_LoadBitmap<9GASString>__FP14GASEnvironmentRC9GASString_P13GASBitmapData
-// 0x8048A350, size 0xA4, TODO: __dt__18GASBitmapDataProtoFv
-// 0x8048A400, size 0x104, TODO: DoesImplement__46GASPrototype<13GASBitmapData,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x8048A510, size 0x300, TODO: AddInterface__46GASPrototype<13GASBitmapData,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8048A810, size 0x260, TODO: GetMemberRaw__46GASPrototype<13GASBitmapData,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8048AA70, size 0xC, TODO: GetConstructor__46GASPrototype<13GASBitmapData,14GASEnvironment>Fv
-// 0x8048AA80, size 0x14, TODO: GetMember__46GASPrototype<13GASBitmapData,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8048AAA0, size 0x8, line 50
-GASObjectInterface::ObjectType GASBitmapData::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)24;
+GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GFxString &linkageId) { return GFx_LoadBitmap(penv, linkageId); }
+
+void GASBitmapData::SetImage(GASEnvironment *penv, GFxImageResource *pimg) {
+    pImageRes = pimg;
+
+    GPtr<GASRectangleObject> rectObj = *new GASRectangleObject(penv);
+    GASValue params[4];
+    params[0] = GASValue(0);
+    params[1] = GASValue(0);
+    params[2] = GASValue(Float(pimg->GetWidth()));
+    params[3] = GASValue(Float(pimg->GetHeight()));
+    rectObj->SetProperties(penv->GetSC(), params);
+    SetMember(penv, penv->CreateConstString("rectangle"), GASValue(rectObj), GASPropFlags(GASPropFlags::PropFlag_ReadOnly));
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+// ***** Prototype
 
-// 0x80489240, size 0x64
-#pragma dont_inline on
-void emit_1(GFxResourceBindData *p) { p->GFxResourceBindData::~GFxResourceBindData(); }
-#pragma dont_inline reset
-void flush_1() {}
+static void GFx_BitmapDataFuncStub(const GASFnCall &fn) { fn.Result->SetUndefined(); }
 
-// 0x804893B0, size 0x44
-#pragma dont_inline on
-void emit_2(const GFxSharedState *p) { p->GFxSharedState::GetImageLoader(); }
-#pragma dont_inline reset
-void flush_2() {}
+static const GASNameFunction GFx_BitmapDataFunctionTable[] = {
+    {"loadBitmap", &GFx_BitmapDataFuncStub},
+    {0, 0},
+};
 
-// 0x80489710, size 0x70
-#pragma dont_inline on
-void emit_3(GPtr<GASRectangleObject> *p) { p->GPtr<GASRectangleObject>::~GPtr(); }
-#pragma dont_inline reset
-void flush_3() {}
+GASBitmapDataProto::GASBitmapDataProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor) : GASPrototype<GASBitmapData, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, GFx_BitmapDataFunctionTable, pprototype);
+}
 
-// 0x8048A2F0, size 0x58
-#pragma dont_inline on
-void emit_4(GASBitmapDataCtorFunction *p) { p->GASBitmapDataCtorFunction::~GASBitmapDataCtorFunction(); }
-#pragma dont_inline reset
-void flush_4() {}
+// ***** Constructor
 
-// virtual table of GASBitmapDataCtorFunction
-void emit_vt_5(GASBitmapDataCtorFunction *p) { p->GASBitmapDataCtorFunction::~GASBitmapDataCtorFunction(); }
+const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {
+    {"loadBitmap", &GASBitmapDataCtorFunction::LoadBitmap},
+    {0, 0},
+};
+
+GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *psc) : GASFunctionObject(GASBitmapDataCtorFunction::GlobalCtor) {
+    const GASNameFunction *ftable = &StaticFunctionTable[0];
+    while (ftable->Name) {
+        SetConstMemberRaw(psc, ftable->Name, GASValue(ftable->Function), GASPropFlags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+        ftable++;
+    }
+}
+
+void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn) {
+    GPtr<GASBitmapData> pobj = *new GASBitmapData(fn.Env);
+    fn.Result->SetAsObject(pobj.GetPtr());
+}
+
+void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn) {
+    fn.Result->SetNull();
+    if (fn.NArgs < 1) return;
+
+    GASString linkageId(fn.Arg(0).ToString(fn.Env));
+    GPtr<GASBitmapData> pobj = *GFx_LoadBitmap(fn.Env, linkageId);
+    if (pobj) fn.Result->SetAsObject(pobj.GetPtr());
+}

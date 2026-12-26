@@ -422,52 +422,34 @@ void Sext::xEntBoulderAsset::Fix(long addrOffset) {
 // 0x800742F0, size 0x9C, line 2651
 // Sext::zGustAsset::Fix(long): defined inline in a header, emitted at the end of WAD00.cpp
 
-#ifdef NON_MATCHING
-// 0x80074390, size 0xE8, line 2674. Compiles, but does not match the original code.
+// 0x80074390, size 0xE8, line 2674
 void Sext::zDebrisPileAsset::Fix(long addrOffset) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    unsigned int t7;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     unsigned int v2;
-    unsigned int t8;
-    unsigned int t1;
-    unsigned int t2;
-    unsigned int t3;
-    unsigned int t4;
-    unsigned int t5;
-    unsigned int v1;
-    unsigned int t6;
     int t9;
-    int t10;
-    t1 = this->FoodModels.count;
-    t2 = this->ModelInstance.renderCustomizers._p + addrOffset;
-    t3 = this->FoodModels.data._p + addrOffset;
-    this->ModelInstance.instanceParams._p = this->ModelInstance.instanceParams._p + addrOffset;
-    t4 = t1 << 6;
-    this->ModelInstance.renderCustomizers._p = t2;
-    t5 = t3 + t4;
-    this->FoodModels.data._p = t3;
-    v1 = t3;
-    while (v1 != t5) {
-        *(int *)((char *)v1 + 0x18) = *(int *)((char *)v1 + 0x18) + addrOffset;
-        *(int *)((char *)v1 + 0x1c) = *(int *)((char *)v1 + 0x1c) + addrOffset;
-        v1 += 64;
+    this->ModelInstance.instanceParams._p += addrOffset;
+    unsigned int t2 = this->ModelInstance.renderCustomizers._p + addrOffset;
+    unsigned int t3 = this->FoodModels.data._p + addrOffset;
+    unsigned int t4 = this->FoodModels.count * 64;
+    (&this->ModelInstance.renderCustomizers)->_p = t2;
+    t4 = t3 + (this->FoodModels.count << 6);
+    for (unsigned int v1 = this->FoodModels.data._p = t3; v1 == t4 == 0; v1 += 64) {
+        *(int *)((char *)v1 + 0x18) += addrOffset;
+        *(int *)((char *)v1 + 0x1c) += addrOffset;
     }
-    t6 = this->EventLinksNew.EventLinksArray.count * 40;
-    t7 = this->EventLinksNew.EventLinksArray.data._p + addrOffset;
+    unsigned int t7 = this->EventLinksNew.EventLinksArray.data._p + addrOffset;
     this->EventLinksNew.EventLinksArray.data._p = t7;
-    t8 = t7 + t6;
-    v2 = t7;
-    while (v2 != t8) {
-        t9 = *(int *)((char *)v2 + 0x4) + addrOffset;
-        *(int *)((char *)v2 + 0x4) = t9;
+    unsigned int t8 = t7 + this->EventLinksNew.EventLinksArray.count * 40;
+    for (v2 = t7; v2 != t8; v2 += 40) {
+        char *t1 = (char *)v2;
+        *(int *)(t1 + 0x4) = t9 = *(int *)(t1 + 4) + addrOffset;
         Sext::FixWmlType(addrOffset, *(int *)v2, (void *)t9);
-        t10 = *(int *)((char *)v2 + 0xc) + addrOffset;
-        *(int *)((char *)v2 + 0xc) = t10;
-        Sext::FixWmlType(addrOffset, *(int *)((char *)v2 + 0x8), (void *)t10);
-        v2 += 40;
+        int *t5 = (int *)(t1 + 0xc);
+        *t5 = t9 = *t5 + addrOffset;
+        Sext::FixWmlType(addrOffset, *(int *)(t1 + 0x8), (void *)t9);
     }
 }
-#endif
 
 // 0x80074480, size 0xB4, line 2730
 // Sext::zFloatingCollectibleAsset::Fix(long): defined inline in a header, emitted at the end of WAD00.cpp

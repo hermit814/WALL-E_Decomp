@@ -1,84 +1,111 @@
-#ifdef UNIT_GFxStaticText
-// 0x8054FE90, size 0x8, line 190
-unsigned int GFxStaticTextRecordList::GetSize() const {
-    return this->Records.Size;
-}
+#ifndef INC_GFXTEXT_H
+#define INC_GFXTEXT_H
 
-// 0x8054F860, size 0x28, line 221
-void GFxStaticTextCharacterDef::SetHasInstances(bool a0) {
-    if (a0) {
-        this->Flags = this->Flags | 2;
-        return;
-    } else {
-        this->Flags = this->Flags & -3;
-        return;
+#include "GFxCharacter.h"
+#include "GFxCharacterDef.h"
+#include "GFxResourceHandle.h"
+#include "GFxFontResource.h"
+#include "GFxObject.h"
+#include "GFxObjectProto.h"
+#include "GFxFunction.h"
+#include "GFxAction.h"
+
+struct GASTextFieldObject;
+struct GFxASCharacter;
+struct GFxLoadProcess;
+struct GFxMovieDataDef;
+
+struct GFxEditTextCharacterDef : public GFxCharacterDef {
+    enum alignment { ALIGN_LEFT = 0, ALIGN_RIGHT = 1, ALIGN_CENTER = 2, ALIGN_JUSTIFY = 3 };
+    enum {
+        Flags_WordWrap = 0x0001,
+        Flags_Multiline = 0x0002,
+        Flags_Password = 0x0004,
+        Flags_ReadOnly = 0x0008,
+        Flags_AutoSize = 0x0010,
+        Flags_Selectable = 0x0020,
+        Flags_Border = 0x0040,
+        Flags_Html = 0x0080,
+        Flags_UseDeviceFont = 0x0100,
+        Flags_HasLayout = 0x0200,
+        Flags_AAForReadability = 0x0400,
+        Flags_EmptyTextDef = 0x0800
+    };
+    GFxMovieDataDef *RootDef;
+    GFxResourcePtr<GFxFontResource> pFont;
+    GFxResourceId FontId;
+    GRect<Float> TextRect;
+    Float TextHeight;
+    GColor Color;
+    int MaxLength;
+    Float LeftMargin;
+    Float RightMargin;
+    Float Indent;
+    Float Leading;
+    GFxString DefaultText;
+    GFxString VariableName;
+    UInt16 Flags;
+    alignment Alignment;
+    virtual ~GFxEditTextCharacterDef();
+    virtual UInt GetResourceTypeCode() const { return MakeTypeCode(RT_EditTextDef); }
+    virtual GFxCharacter *CreateCharacterInstance(GFxASCharacter *, GFxResourceId, GFxMovieDefImpl *);
+    GFxEditTextCharacterDef(GFxMovieDataDef *prootDataDef);
+    void Read(GFxLoadProcess *, GFxTagType);
+    void InitEmptyTextDef();
+    bool IsPassword() const { return (Flags & Flags_Password) != 0; }
+    bool IsHtml() const { return (Flags & Flags_Html) != 0; }
+    bool IsBorder() const { return (Flags & Flags_Border) != 0; }
+    bool DoesUseDeviceFont() const { return (Flags & Flags_UseDeviceFont) != 0; }
+    bool IsMultiline() const { return (Flags & Flags_Multiline) != 0; }
+    bool IsAutoSize() const { return (Flags & Flags_AutoSize) != 0; }
+    bool IsWordWrap() const { return (Flags & Flags_WordWrap) != 0; }
+    bool IsAAForReadability() const { return (Flags & Flags_AAForReadability) != 0; }
+    bool IsSelectable() const { return (Flags & Flags_Selectable) != 0; }
+    bool IsEmptyTextDef() const { return (Flags & Flags_EmptyTextDef) != 0; }
+    bool HasLayout() const { return (Flags & Flags_HasLayout) != 0; }
+    void SetWordWrap(bool v = true) { v ? (Flags |= Flags_WordWrap) : (Flags &= ~Flags_WordWrap); }
+    void SetMultiline(bool v = true) { v ? (Flags |= Flags_Multiline) : (Flags &= ~Flags_Multiline); }
+    void SetPassword(bool v = true) { v ? (Flags |= Flags_Password) : (Flags &= ~Flags_Password); }
+    void SetReadOnly(bool v = true) { v ? (Flags |= Flags_ReadOnly) : (Flags &= ~Flags_ReadOnly); }
+    bool IsReadOnly() const { return (Flags & Flags_ReadOnly) != 0; }
+    void SetAutoSize(bool v = true) { v ? (Flags |= Flags_AutoSize) : (Flags &= ~Flags_AutoSize); }
+    void SetSelectable(bool v = true) { v ? (Flags |= Flags_Selectable) : (Flags &= ~Flags_Selectable); }
+    void SetBorder(bool v = true) { v ? (Flags |= Flags_Border) : (Flags &= ~Flags_Border); }
+    void SetHtml(bool v = true) { v ? (Flags |= Flags_Html) : (Flags &= ~Flags_Html); }
+    void SetUseDeviceFont(bool v = true) { v ? (Flags |= Flags_UseDeviceFont) : (Flags &= ~Flags_UseDeviceFont); }
+    void SetHasLayout(bool v = true) { v ? (Flags |= Flags_HasLayout) : (Flags &= ~Flags_HasLayout); }
+    void SetAAForReadability(bool v = true) { v ? (Flags |= Flags_AAForReadability) : (Flags &= ~Flags_AAForReadability); }
+    void SetEmptyTextDef(bool v = true) { v ? (Flags |= Flags_EmptyTextDef) : (Flags &= ~Flags_EmptyTextDef); }
+};
+
+struct GASTextField : public GFxASCharacter {
+    virtual void SetSelection(int beginIndex, int endIndex) = 0;
+    GASTextField(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id) : GFxASCharacter(pbindingDefImpl, pparent, id) {}
+    virtual int GetCaretIndex() = 0;
+};
+//? GASTextField::~GASTextField()  debug 0x58  GFxTextField
+
+// ***** ActionScript object of a text field
+
+struct GASTextFieldObject : public GASObject {
+    GWeakPtr<GFxASCharacter> pTextField;
+
+    GASTextFieldObject(GASStringContext *psc) {}
+    GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield) {
+        pTextField = ptextfield;
+        GASStringContext *psc = ptextfield->GetASEnvironment()->GetSC();
+        Set__proto__(psc, gCtxt->GetPrototype(GASBuiltin_TextField));
     }
-}
 
-// 0x8054FD70, size 0xC, line 223
-bool GFxStaticTextCharacterDef::HasInstances() const {
-    return (this->Flags >> 1) & 1;
-}
+    virtual GFxASCharacter *GetASCharacter() {
+        return GPtr<GFxASCharacter>(pTextField).GetPtr();
+    }
+    virtual ObjectType GetObjectType() const { return Object_TextFieldASObject; }
+};
 
-// 0x80550220, size 0x24, line 227
-// TODO: GFxStaticTextCharacterDef::GetBoundsLocal() const
-
-// 0x80550250, size 0xC, line 234
-unsigned int GFxStaticTextCharacterDef::GetResourceTypeCode() const {
-    return 33280;
-}
-
-#endif
-
-#ifdef UNIT_GFxTextField
-// 0x8058A0C0, size 0xC, line 82
-// TODO: bool GFxEditTextCharacterDef::IsWordWrap() const
-
-// 0x8058A100, size 0xC, line 86
-// TODO: bool GFxEditTextCharacterDef::IsMultiline() const
-
-// 0x8058B5D0, size 0xC, line 90
-// TODO: bool GFxEditTextCharacterDef::IsPassword() const
-
-// 0x8058A0D0, size 0xC, line 98
-// TODO: bool GFxEditTextCharacterDef::IsAutoSize() const
-
-// 0x8058A020, size 0xC, line 102
-// TODO: bool GFxEditTextCharacterDef::IsSelectable() const
-
-// 0x8058B4F0, size 0xC, line 106
-// TODO: bool GFxEditTextCharacterDef::IsBorder() const
-
-// 0x8058B590, size 0xC, line 110
-// TODO: bool GFxEditTextCharacterDef::IsHtml() const
-
-// 0x8058A130, size 0xC, line 114
-// TODO: bool GFxEditTextCharacterDef::DoesUseDeviceFont() const
-
-// 0x8058B140, size 0xC, line 118
-// TODO: bool GFxEditTextCharacterDef::HasLayout() const
-
-// 0x8058A090, size 0xC, line 122
-// TODO: bool GFxEditTextCharacterDef::IsAAForReadability() const
-
-// 0x80589E60, size 0xC, line 126
-// TODO: bool GFxEditTextCharacterDef::IsEmptyTextDef() const
-
-// 0x80591E70, size 0xC, line 136
-// TODO: unsigned int GFxEditTextCharacterDef::GetResourceTypeCode() const
-
-// 0x8058B650, size 0x58, line 241
-// TODO: GASTextField::GASTextField(GFxMovieDefImpl *, GFxASCharacter *, GFxResourceId)
-
-// 0x8058B3A0, size 0x140, line 259
-// TODO: GASTextFieldObject::GASTextFieldObject(GASGlobalContext *, GFxASCharacter *)
-
-// 0x80591F20, size 0x8, line 266
-GASObjectInterface::ObjectType GASTextFieldObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)12;
-}
-
-// 0x80591E80, size 0x9C, line 268
-// TODO: GFxASCharacter * GASTextFieldObject::GetASCharacter()
+struct GASTextFieldProto : public GASPrototype<GASTextFieldObject, GASEnvironment> {
+    GASTextFieldProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor);
+    static void GlobalCtor(const GASFnCall &fn);
+};
 
 #endif

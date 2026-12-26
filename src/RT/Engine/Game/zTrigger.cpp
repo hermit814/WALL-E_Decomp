@@ -50,38 +50,30 @@ void zTriggerInit(void *a0, void *a1) {
     zTriggerInit((zTrigger *)a0, (xEntAsset *)a1);
 }
 
-#ifdef NON_MATCHING
-// 0x801C5490, size 0x124, line 73. Compiles, but does not match the original code.
+// 0x801C5490, size 0x124, line 73
 namespace {
 void zTriggerSetFrameFromTransform(zTrigger *a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    Math::Vector4 row_3;
-    Math::Vector4 row_2;
-    Math::Vector4 row_1;
     float t2;
-    float t22;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
+    Math::Vector4 row_1;
+    Math::Vector4 row_2;
+    Math::Vector4 row_3;
     float t3;
-    float t23;
     float t4;
     float t13;
     xEntFrame *t17;
-    xEntFrame *t21;
     float t5;
     xEntFrame *t14;
-    xEntFrame *t15;
-    xEntFrame *t16;
-    xEntFrame *t19;
-    xEntFrame *t20;
-    float t6;
     xEntFrame *t18;
-    xEntAsset *t1;
+    float t6;
     float t7;
     float t8;
     float t9;
     float t10;
     float t11;
     float t12;
-    t1 = a0->asset;
+    xEntAsset *t1 = a0->asset;
     if (!a0->subType) {
         t2 = *(float *)((char *)t1 + 0x11c);
         t3 = *(float *)((char *)t1 + 0x118);
@@ -96,58 +88,40 @@ int d__ __attribute__((aligned(16))); (void)d__;
         t12 = *(float *)((char *)t1 + 0x130);
         t13 = *(float *)((char *)t1 + 0x110);
         t14 = a0->frame;
-        row_1.data.x = t13;
-        t14->mat.right.x = t13;
+        row_1.data.x = t14->mat.right.x = t13;
         t14->mat.right.y = t8;
         t14->mat.right.z = t12;
-        t15 = a0->frame;
-        row_1.data.y = t4;
-        t15->mat.up.x = t4;
-        t15->mat.up.y = t7;
-        t15->mat.up.z = t11;
-        t16 = a0->frame;
+        t14 = a0->frame;
+        t14->mat.up.assign(row_1.data.y = t4, t7, t11);
+        t14 = a0->frame;
         row_1.data.z = t3;
-        t16->mat.at.x = t3;
-        t16->mat.at.y = t6;
-        t16->mat.at.z = t10;
+        t14->mat.at.assign(t3, t6, t10);
         t17 = a0->frame;
-        row_1.data.w = t2;
-        t17->mat.pos.x = t2;
+        row_1.data.w = t17->mat.pos.x = t2;
         t17->mat.pos.y = t5;
         row_2.data.x = t8;
         row_2.data.y = t7;
         row_2.data.z = t6;
         row_2.data.w = t5;
-        row_3.data.x = t12;
+        row_3.data.x = (float)t12;
         row_3.data.y = t11;
         row_3.data.z = t10;
-        row_3.data.w = t9;
-        t17->mat.pos.z = t9;
-    } else {
-        if (a0->subType == 1) {
-            t18 = a0->frame;
-            t18->mat.right.x = 1.0f;
-            t18->mat.right.y = 0.0f;
-            t18->mat.right.z = 0.0f;
-            t19 = a0->frame;
-            t19->mat.up.x = 0.0f;
-            t19->mat.up.y = 1.0f;
-            t19->mat.up.z = 0.0f;
-            t20 = a0->frame;
-            t20->mat.at.x = 0.0f;
-            t20->mat.at.y = 0.0f;
-            t20->mat.at.z = 1.0f;
-            t21 = a0->frame;
-            t22 = *(float *)((char *)t1 + 0x118);
-            t23 = *(float *)((char *)t1 + 0x114);
-            t21->mat.pos.x = *(float *)((char *)t1 + 0x110);
-            t21->mat.pos.y = t23;
-            t21->mat.pos.z = t22;
-        }
+        t17->mat.pos.z = row_3.data.w = t9;
+    } else if (!(a0->subType != 1)) {
+        t18 = a0->frame;
+        xVec3Init(&t18->mat.right, 1.0f, 0.0f, 0.0f);
+        t14 = a0->frame;
+        t14->mat.up.assign(0.0f, 1.0f, 0.0f);
+        t14->mat.at.y = (t14 = a0->frame)->mat.at.x = 0.0f;
+        t14->mat.at.z = 1.0f;
+        t17 = a0->frame;
+        t2 = *(float *)(0x118 + (char *)t1);
+        t3 = *(float *)((char *)t1 + 0x114);
+        const float t15 = *(float *)((char *)t1 + 0x110);
+        t17->mat.pos.assign(t15, t3, t2);
     }
 }
 }
-#endif
 
 // 0x801C55C0, size 0xEC, line 105
 void zTriggerInit(zTrigger *ent, xEntAsset *a1) {

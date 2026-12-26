@@ -118,6 +118,49 @@ float offsetx;
 float offsety;
 float oldOffsetx;
 float oldOffsety;
+float menuOldOffsetx;
+float menuOldOffsety;
+int sSceneMemDepthStack[2];
+unsigned int gTransitionSceneID;
+bool gInSceneResetOrInit;
+bool gInSceneSetup;
+char zz_bss_7396;
+char zz_bss_7397;
+namespace  { eSceneInitState sceneInitState; }
+char zz_bss_739c[4];
+char zz_bss_73a0[12];
+int numResets;
+float gSceneUpdateTime;
+unsigned int sSuddenMove;
+void (*zSceneSpecialRender_curFunc[2])();
+int zSceneSpecialRender_numFuncs;
+IDBasePair *scobj_idbps;
+namespace  { bool gSwitchedPlayersOnInit; }
+char zz_bss_73c9;
+char zz_bss_73ca;
+char zz_bss_73cb;
+namespace  { unsigned int gLastSceneID; }
+namespace zSceneDependency { int sceneDependencyCount; }
+namespace zSceneDependency { int thisSceneLoadListCount; }
+namespace zSceneDependency { int nextSceneLoadListCount; }
+namespace zSceneDependency { int currentScene; }
+namespace zSceneDependency { DependencyEntry sceneDependencies[64]; }
+namespace zSceneDependency { zSceneDependency::SceneRecord thisSceneLoadList[2]; }
+namespace zSceneDependency { zSceneDependency::SceneRecord nextSceneLoadList[2]; }
+namespace zSceneDependency { int startLoadHere; }
+namespace zSceneDependency { int stopUnloadHere; }
+namespace zSceneDependency { bool isPartial; }
+char zz_bss_97f9;
+char zz_bss_97fa;
+char zz_bss_97fb;
+char zz_bss_97fc[4];
+namespace _OGScriptNS { World::_OGScriptSchema _OGScriptschema; }
+char zz_bss_9818[8];
+namespace _OGShrapnelAssetDefNS { World::_OGShrapnelAssetDefSchema _OGShrapnelAssetDefschema; }
+char zz_bss_9838[8];
+int sNumActiveFrags;
+zFrag sFragPool[256];
+zFrag *sFirstFreeFrag;
 
 // 0x8015C1D0, size 0xD4, line 55
 static inline xAnimState *NewState__(zPlayerAction *t, xAnimTable *a0, const char *a1, unsigned int a2, unsigned int a3, float a4, float *a5, float *a6, float a7, unsigned short *a8, void (*beforeEnter)(xAnimPlay *, xAnimState *, void *), void (*stateCallback)(xAnimState *, xAnimSingle *, void *), void (*beforeAnimMatrices)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), void *userData) {

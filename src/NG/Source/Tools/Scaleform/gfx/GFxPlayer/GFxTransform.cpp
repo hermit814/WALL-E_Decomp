@@ -1,95 +1,182 @@
-// GFxTransform.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxTransform.cpp - ActionScript Transform class: matrix, colours and bounds of a character
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxTransform.h"
+#include "GFxAction.h"
+#include "GFxFunction.h"
 
+GASTransformObject::GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter) {
+    TargetHandle = pcharacter->GetCharacterHandle();
+    MovieRoot = pcharacter->GetMovieRoot();
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Transform));
+    Matrix = *new GASMatrixObject(penv);
+    ColorTransform = *new GASColorTransformObject(penv);
+    PixelBounds = *new GASRectangleObject(penv);
+}
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__18GASTransformObjectFP14GASEnvironmentP14GFxASCharacter(void *, void *, void *);
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x805A3B90, size 0x2C0, TODO: __ct__18GASTransformObjectFP14GASEnvironmentP14GFxASCharacter
-// 0x805A3E50, size 0x7C4, TODO: GetMember__18GASTransformObjectFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x805A4620, size 0x354, TODO: SetMember__18GASTransformObjectFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x805A4980, size 0x4A8, TODO: __ct__17GASTransformProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
-// 0x805A50B0, size 0xEC, line 289
-void GASTransformProto::GlobalCtor(const GASFnCall &fn) {
-    GFxASCharacter *ptarget;
-    if (fn.NArgs >= 1) {
-        GASValue &t1 = fn.Arg(0);
-        GASEnvironment *t2 = fn.Env;
-        GFxASCharacter *t3 = t2->FindTargetByValue(t1);
-        ptarget = t3;
-        if (!t3) {
-            fn.Result->SetUndefined();
-            return;
+bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val) {
+    if (name == "pixelBounds") {
+        bool rv = true;
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GRect<Float> bounds = pchar->GetBounds(pchar->GetMatrix());
+                // Whole pixels
+                GRect<Double> r(int(TwipsToPixels(bounds.Left) + 0.5f), int(TwipsToPixels(bounds.Top) + 0.5f), GSize<Double>(int(TwipsToPixels(bounds.Width()) + 0.5f), int(TwipsToPixels(bounds.Height()) + 0.5f)));
+                PixelBounds->SetProperties(penv, r);
+                val->SetAsObject(PixelBounds);
+            } else {
+                rv = false;
+            }
+        } else {
+            rv = false;
         }
-        GPtr<GASTransformObject> v1 = *new GASTransformObject(fn.Env, ptarget);
-        fn.Result->SetAsObject((GASObject *)v1.GetPtr());
+        if (!rv) val->SetUndefined();
+        return rv;
+    } else if (name == "colorTransform") {
+        bool rv = true;
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GRenderer::Cxform ct = pchar->GetCxform();
+                ColorTransform->SetColorTransform(ct);
+                val->SetAsObject(ColorTransform);
+            } else {
+                rv = false;
+            }
+        } else {
+            rv = false;
+        }
+        if (!rv) val->SetUndefined();
+        return rv;
+    } else if (name == "matrix") {
+        bool rv = true;
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GMatrix2D m = pchar->GetMatrix();
+                Matrix->SetMatrixTwips(penv->GetSC(), m);
+                val->SetAsObject(Matrix);
+            } else {
+                rv = false;
+            }
+        } else {
+            rv = false;
+        }
+        if (!rv) val->SetUndefined();
+        return rv;
+    } else if (name == "concatenatedColorTransform") {
+        // Colours of the character and of all its parents
+        GRenderer::Cxform ct;
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GFxASCharacter *curr = pchar;
+                while (curr) {
+                    ct.Concatenate(curr->GetCxform());
+                    curr = curr->GetParent();
+                }
+            }
+        }
+        GPtr<GASColorTransformObject> pobj = *new GASColorTransformObject(penv);
+        pobj->SetColorTransform(ct);
+        *val = GASValue(pobj.GetPtr());
+        return true;
+    } else if (name == "concatenatedMatrix") {
+        GMatrix2D mt;
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GFxASCharacter *curr = pchar;
+                while (curr) {
+                    mt.Prepend(curr->GetMatrix());
+                    curr = curr->GetParent();
+                }
+            }
+        }
+        GPtr<GASMatrixObject> pobj = *new GASMatrixObject(penv);
+        pobj->SetMatrixTwips(penv->GetSC(), mt);
+        *val = GASValue(pobj.GetPtr());
+        return true;
+    }
+    return GASObject::GetMember(penv, name, val);
+}
+
+bool GASTransformObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags) {
+    if (name == "pixelBounds") {
+        return true;
+    } else if (name == "colorTransform") {
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GPtr<GASObject> pobj = val.ToObject();
+                if (pobj && pobj->GetObjectType() == Object_ColorTransform) {
+                    GASColorTransformObject *ctobj = static_cast<GASColorTransformObject *>(pobj.GetPtr());
+                    if (ctobj) {
+                        pchar->SetCxform(ctobj->GetColorTransform());
+                        pchar->SetAcceptAnimMoves(false);
+                    }
+                }
+            }
+        }
+        return true;
+    } else if (name == "matrix") {
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot) {
+            GPtr<GFxASCharacter> pchar = TargetHandle->ResolveCharacter(movieRoot);
+            if (pchar) {
+                GPtr<GASObject> pobj = val.ToObject();
+                if (pobj && pobj->GetObjectType() == Object_Matrix) {
+                    GASMatrixObject *mobj = static_cast<GASMatrixObject *>(pobj.GetPtr());
+                    if (mobj) {
+                        GMatrix2D m = mobj->GetMatrix(penv);
+                        m.M_[0][2] = PixelsToTwips(m.M_[0][2]);
+                        m.M_[1][2] = PixelsToTwips(m.M_[1][2]);
+                        pchar->SetMatrix(m);
+                    }
+                }
+            }
+        }
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}
+
+// ***** Prototype
+
+GASNameFunction GASTransformProto::FunctionTable[] = {
+    {0, 0},
+};
+
+GASTransformProto::GASTransformProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASTransformObject, GASEnvironment>(psc, pprototype, constructor) {
+    const GASNameFunction *ftable = &FunctionTable[0];
+    while (ftable->Name) {
+        GASObject::SetMemberRaw(psc, psc->CreateConstString(ftable->Name), GASValue(*new GASFunctionObject(psc, pprototype, ftable->Function)), GASPropFlags(GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+        ftable++;
+    }
+
+    GASValue undef;
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("matrix"), undef, GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("concatenatedMatrix"), undef, GASPropFlags(GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("colorTransform"), undef, GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("concatenatedColorTransform"), undef, GASPropFlags(GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("pixelBounds"), undef, GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+}
+
+void GASTransformProto::GlobalCtor(const GASFnCall &fn) {
+    if (fn.NArgs >= 1) {
+        GFxASCharacter *ptarget = fn.Env->FindTargetByValue(fn.Arg(0));
+        if (ptarget == 0) {
+            fn.Result->SetUndefined();
+        } else {
+            GPtr<GASTransformObject> pobj = *new GASTransformObject(fn.Env, ptarget);
+            fn.Result->SetAsObject(pobj.GetPtr());
+        }
     }
 }
-
-// 0x805A58F0, size 0x8, line 46
-GASObjectInterface::ObjectType GASTransformObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)18;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x805A4E30, size 0xF8
-#pragma dont_inline on
-void emit_1(GASPrototype<GASTransformObject, GASEnvironment> *p) { p->GASPrototype<GASTransformObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x805A4F30, size 0x180
-#pragma dont_inline on
-void emit_2(GASTransformObject *p) { p->GASTransformObject::~GASTransformObject(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x805A51A0, size 0xA4
-#pragma dont_inline on
-void emit_3(GASTransformProto *p) { p->GASTransformProto::~GASTransformProto(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x805A5250, size 0x104
-#pragma dont_inline on
-void emit_4(const GASPrototype<GASTransformObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASTransformObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x805A5360, size 0x300
-#pragma dont_inline on
-void emit_5(GASPrototype<GASTransformObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASTransformObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x805A5660, size 0x260
-#pragma dont_inline on
-void emit_6(GASPrototype<GASTransformObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTransformObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x805A58C0, size 0xC
-#pragma dont_inline on
-void emit_7(GASPrototype<GASTransformObject, GASEnvironment> *p) { p->GASPrototype<GASTransformObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x805A58D0, size 0x14
-#pragma dont_inline on
-void emit_8(GASPrototype<GASTransformObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTransformObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// virtual table of GASTransformProto
-void emit_vt_9(GASTransformProto *p) { p->GASTransformProto::~GASTransformProto(); }
-
-// virtual table of GASTransformObject
-void emit_vt_10(GASTransformObject *p) { p->GASTransformObject::~GASTransformObject(); }

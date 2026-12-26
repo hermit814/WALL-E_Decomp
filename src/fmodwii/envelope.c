@@ -1,21 +1,42 @@
-// envelope.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#define OGG_FILE "envelope.c"
+#include "codec.h"
+#include "codec_internal.h"
 
+typedef struct {
+    int begin;
+    int end;
+    float *window;
+    float total;
+} envelope_band;
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xE16 { char b[16]; } xE16;
-void FMOD_Memory_freeC(int, int, int);
-void mdct_clear(void *);
-void *memset(void *, int, unsigned long);
+struct envelope_lookup {
+    int ch;
+    int winlength;
+    int searchstep;
+    float minenergy;
 
-// 0x806941C0, size 0xAC
-void _ve_envelope_clear(void *a0) {
-    mdct_clear((void *)((char *)a0 + 0x10));
-    for (int v1 = 0; v1 < 7; v1++) {
-        FMOD_Memory_freeC(*(int *)((char *)&((xE16 *)a0)[v1] + 0x30), (int)"envelope.c", 36);
-    }
-    FMOD_Memory_freeC(*(int *)((char *)a0 + 0x24), (int)"envelope.c", 37);
-    FMOD_Memory_freeC(*(int *)((char *)a0 + 0x98), (int)"envelope.c", 38);
-    FMOD_Memory_freeC(*(int *)((char *)a0 + 0xa0), (int)"envelope.c", 39);
-    memset(a0, 0, 180);
+    mdct_lookup mdct;
+    float *mdct_win;
+
+    envelope_band band[VE_BANDS];
+    void *filter;
+    int stretch;
+
+    int *mark;
+
+    int storage;
+    int current;
+    int curmark;
+    int cursor;
+};
+
+void _ve_envelope_clear(envelope_lookup *e) {
+    int i;
+    mdct_clear(&e->mdct);
+    for (i = 0; i < VE_BANDS; i++) _ogg_free(e->band[i].window, 36);
+    _ogg_free(e->mdct_win, 37);
+    _ogg_free(e->filter, 38);
+    _ogg_free(e->mark, 39);
+    memset(e, 0, sizeof(*e));
 }

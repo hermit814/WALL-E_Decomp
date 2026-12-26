@@ -701,41 +701,53 @@ void zLaunch::WindupGrab() {
 //   locals: float newAlpha; bool renderMarker; float alphaDiff; float maxUp; float maxDown; int i; float yawDiff; float ya
 //           w; float currYaw; float factor; float reelInBegin
 
-#ifdef NON_MATCHING
-// 0x800E2850, size 0x248, line 1328. Compiles, but does not match the original code.
+// 0x800E2850, size 0x248, line 1328
+static inline float GotoLiftState_inl1(float p1011) {
+    return p1011 - 0.5f * sLaunchFlipLength;
+}
 void zLaunch::GotoLiftState() {
+    float p197;
+    float t2;
+    float p317;
     zInteractionAsset *t1 = this->asset;
     this->launchState = (zLaunchState)6;
+    xMat4x3 &p905 = this->interactingPlayer->model->Mat;
     float peak;
-    peak = this->interactingPlayer->model->Mat.pos.y;
-    float t2 = this->interactingPlayer->model->Mat.pos.z;
-    this->path.initPos.assign(this->interactingPlayer->model->Mat.pos.x, peak, t2);
-    if (peak < ((const zLaunch *)this)->target->y) {
-        peak = ((const zLaunch *)this)->target->y;
+    p317 = p905.pos.y;
+    float p1948 = p905.pos.z;
+    float p58 = p905.pos.x;
+    xVec3Init(&this->path.initPos, p58, p317, p1948);
+    xVec3 *const p533 = ((const zLaunch *)this)->target;
+    if (p317 < p533->y) {
+        const zLaunch *p1108 = (const zLaunch *)this;
+        p317 = p1108->target->y;
     }
-    peak += ((zLaunchAsset *)t1)->height;
-    float t3 = Math::sqrt(2.0f * (peak - ((const zLaunch *)this)->path.initPos.y) / ((const zLaunchAsset *)((zLaunchAsset *)t1))->gravity);
-    float fallTime = this->target->y;
-    float airTime = t3 + Math::sqrt(2.0f * (peak - fallTime) / ((zLaunchAsset *)t1)->gravity);
-    this->path.initVel.y = ((zLaunchAsset *)t1)->gravity * t3;
-    this->path.initVel.x = (this->target->x - ((const zLaunch *)this)->path.initPos.x) / airTime;
-    this->path.initVel.z = (this->target->z - ((const zLaunch *)this)->path.initPos.z) / airTime;
+    p317 += ((zLaunchAsset *)t1)->height;
+    const float t3 = Math::sqrt(2.0f * (p317 - ((const zLaunch *)this)->path.initPos.y) / ((const zLaunchAsset *)(zLaunchAsset *)t1)->gravity);
+    xVec3 *const p1208 = this->target;
+    float p2207 = p1208->y;
+    zLaunchAsset *p2831 = (zLaunchAsset *)t1;
+    p317 = t3 + Math::sqrt(2.0f * (p317 - p2207) / p2831->gravity);
     float v1;
-    if (((zLaunchAsset *)t1)->gravity < 0.0f) {
-        v1 = -((zLaunchAsset *)t1)->gravity;
-    } else {
-        v1 = ((zLaunchAsset *)t1)->gravity;
+    const zLaunchAsset *const p1147 = (const zLaunchAsset *)p2831;
+    this->path.initVel.y = p1147->gravity * t3;
+    float p2444 = this->path.initPos.x;
+    this->path.initVel.x = (this->target->x - this->path.initPos.x) / p317;
+    this->path.initVel.z = (this->target->z - ((const zLaunch *)this)->path.initPos.z) / p317;
+    float p2147;
+    float p2985 = p2831->gravity;
+    if (p2831->gravity < 0.0f) {
+        p2985 = -p2831->gravity;
     }
-    this->path.gravity = v1;
-    float t4 = sLaunchFlipLength;
-    this->path.minTime = t3 - 0.5f * t4;
-    this->path.maxTime = airTime;
-    float t5 = globals.update_dt;
-    this->param = t5;
-    this->playerMat.pos.assign(this->path.initVel.x * t5 + this->path.initPos.x, this->path.initVel.y * t5 + this->path.initPos.y - t5 * (0.5f * (float)(double)v1 * t5), this->path.initVel.z * t5 + this->path.initPos.z);
-    float t6 = this->path.initVel.z * t5 + this->path.initPos.z;
+    this->path.gravity = p2985;
+    this->path.minTime = GotoLiftState_inl1(t3);
+    this->path.maxTime = p317;
+    const float p1093 = globals.update_dt;
+    this->param = (float)p1093;
+    this->playerMat.pos.x = this->path.initVel.x * (float)p1093 + ((const zLaunch *)this)->path.initPos.x;
+    this->playerMat.pos.y = p197 = this->path.initPos.y + ((const zLaunch *)this)->path.initVel.y * (float)p1093 - (float)(double)p2985 * 0.5f * (float)p1093 * (float)p1093;
+    float p1646 = this->playerMat.pos.z = this->path.initVel.z * (float)p1093 + this->path.initPos.z;
 }
-#endif
 
 // 0x800E2AA0, size 0x1C0, line 1390
 // TODO: void zLaunch::EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)

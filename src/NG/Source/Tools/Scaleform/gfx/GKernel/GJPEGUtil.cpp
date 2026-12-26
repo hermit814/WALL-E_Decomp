@@ -1,121 +1,261 @@
-// GJPEGUtil.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GJPEGUtil.h"
+#include "GFile.h"
+#include "GStd.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+extern "C" {
+typedef long jmp_buf[100];
+int __setjmp(jmp_buf env);
+void longjmp(jmp_buf env, int val);
+#define setjmp(env) __setjmp(env)
 
-
-// Functions and globals defined in other units, or later in this one
-extern "C" void longjmp(void *, int);
-extern "C" char *strcpy(char *, const char *);
-#ifdef NON_MATCHING
-struct VObj_C_10_E327 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(void *, int); };
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x805D1000, size 0x4, line 178
-void GJPEGRwSource::TermSource(jpeg_decompress_struct *a0) {
+#define JPEG_INTERNALS
+#include "jpeglib.h"
 }
 
-#ifdef NON_MATCHING
-// 0x805D1010, size 0x118, line 157. Compiles, but does not match the original code.
-void GJPEGRwSource::SkipInputData(jpeg_decompress_struct *cinfo, long numBytes) {
-    GJPEGRwSource *psrc = (GJPEGRwSource *)cinfo->src;
-    if (numBytes > 0) {
-        while (numBytes > (int)psrc->SMgr.bytes_in_buffer) {
-            numBytes -= psrc->SMgr.bytes_in_buffer;
-            jpeg_source_mgr *t1 = cinfo->src;
-            unsigned int v1 = ((VObj_C_10_E327 *)*(int *)((char *)t1 + 0x1c))->f10((void *)((char *)t1 + 0x21), 4096);
-            if (!v1) {
-                if (!*(unsigned char *)((char *)t1 + 0x20)) {
-                    *(unsigned char *)((char *)t1 + 0x21) = 255;
-                    v1 = 2;
-                    *(unsigned char *)((char *)t1 + 0x22) = 217;
-                    if (*(unsigned char *)((char *)t1 + 0x20) && v1 >= 4 && *(unsigned char *)((char *)t1 + 0x21) == 255 && *(unsigned char *)((char *)t1 + 0x22) == 217 && *(unsigned char *)((char *)t1 + 0x23) == 255 && *(unsigned char *)((char *)t1 + 0x24) == 216) {
-                        *(unsigned char *)((char *)t1 + 0x22) = 216;
-                        *(unsigned char *)((char *)t1 + 0x24) = 217;
-                    }
-                    t1->next_input_byte = (unsigned char *)((char *)t1 + 0x21);
-                    t1->bytes_in_buffer = v1;
-                    *(unsigned char *)((char *)t1 + 0x20) = 0;
-                }
-            } else {
-                unsigned char t2 = *(unsigned char *)((char *)t1 + 0x20);
-                if (t2 && v1 >= 4 && *(unsigned char *)((char *)t1 + 0x21) == 255 && *(unsigned char *)((char *)t1 + 0x22) == 217 && *(unsigned char *)((char *)t1 + 0x23) == 255 && *(unsigned char *)((char *)t1 + 0x24) == 216) {
-                    *(unsigned char *)((char *)t1 + 0x22) = 216;
-                    *(unsigned char *)((char *)t1 + 0x24) = 217;
-                }
-                t1->next_input_byte = (unsigned char *)((char *)t1 + 0x21);
-                t1->bytes_in_buffer = v1;
-                *(unsigned char *)((char *)t1 + 0x20) = 0;
+enum { IO_BUF_SIZE = 4096 };
+
+// Gives the data of a GFile to the JPEG library
+class GJPEGRwSource : public GNewOverrideBase {
+public:
+    jpeg_source_mgr SMgr;
+    GPtr<GFile> pInStream;
+    bool StartOfFile;
+    UByte Buffer[IO_BUF_SIZE];
+
+    GJPEGRwSource(GFile *pin) {
+        pInStream = pin;
+        StartOfFile = true;
+        SMgr.init_source = InitSource;
+        SMgr.fill_input_buffer = FillInputBuffer;
+        SMgr.skip_input_data = SkipInputData;
+        SMgr.resync_to_restart = jpeg_resync_to_restart;
+        SMgr.term_source = TermSource;
+        SMgr.bytes_in_buffer = 0;
+        SMgr.next_input_byte = 0;
+    }
+
+    static void InitSource(j_decompress_ptr cinfo) {
+        GJPEGRwSource *psrc = (GJPEGRwSource *)cinfo->src;
+        psrc->StartOfFile = true;
+    }
+
+    static boolean FillInputBuffer(j_decompress_ptr cinfo) {
+        GJPEGRwSource *psrc = (GJPEGRwSource *)cinfo->src;
+
+        UPInt bytesRead = psrc->pInStream->Read(psrc->Buffer, IO_BUF_SIZE);
+        if (bytesRead <= 0) {
+            // An empty file is an error
+            if (psrc->StartOfFile) return FALSE;
+
+            // Insert a fake end of image
+            psrc->Buffer[0] = (UByte)0xFF;
+            psrc->Buffer[1] = (UByte)JPEG_EOI;
+            bytesRead = 2;
+        }
+
+        // Some SWF files start with FF D9 FF D8 instead of FF D8 FF D9
+        if (psrc->StartOfFile && bytesRead >= 4) {
+            if (psrc->Buffer[0] == 0xFF && psrc->Buffer[1] == 0xD9 && psrc->Buffer[2] == 0xFF && psrc->Buffer[3] == 0xD8) {
+                psrc->Buffer[1] = 0xD8;
+                psrc->Buffer[3] = 0xD9;
             }
         }
-        psrc->SMgr.next_input_byte = &psrc->SMgr.next_input_byte[numBytes];
-        psrc->SMgr.bytes_in_buffer -= numBytes;
+
+        psrc->SMgr.next_input_byte = psrc->Buffer;
+        psrc->SMgr.bytes_in_buffer = bytesRead;
+        psrc->StartOfFile = false;
+        return TRUE;
     }
-}
-#endif
 
-// 0x805D1230, size 0x50, line 326
-void JpegErrorExit(jpeg_common_struct *a0) {
-    jpeg_error_mgr *t1 = a0->err;
-    char buffer[200];
-    t1->format_message(a0, buffer);
-    strcpy(((char *)t1 + 0x84), buffer);
-    longjmp((void *)*(int *)((char *)t1 + 0x14c), 1);
-}
+    static void SkipInputData(j_decompress_ptr cinfo, long numBytes) {
+        GJPEGRwSource *psrc = (GJPEGRwSource *)cinfo->src;
 
-// 0x805D1280, size 0x1C4, TODO: Create__10GJPEGInputFP5GFile
-// 0x805D1450, size 0x98, TODO: StartImage__14GJPEGInputImplFv
-// 0x805D14F0, size 0x1D8, TODO: CreateSwfJpeg2HeaderOnly__10GJPEGInputFP5GFile
-// 0x805D16D0, size 0xCC, TODO: __dt__14GJPEGInputImplFv
-// 0x805D17A0, size 0x8, line 482
-bool GJPEGInputImpl::IsErrorOccurred() const {
-    return this->ErrorOccurred;
-}
-
-// 0x805D17B0, size 0x1C, line 487
-void GJPEGInputImpl::DiscardPartialBuffer() {
-    jpeg_source_mgr *t1 = this->CInfo.src;
-    if (!t1) {
-        return;
+        if (numBytes > 0) {
+            while (numBytes > (long)psrc->SMgr.bytes_in_buffer) {
+                numBytes -= (long)psrc->SMgr.bytes_in_buffer;
+                FillInputBuffer(cinfo);
+            }
+            psrc->SMgr.next_input_byte += (UPInt)numBytes;
+            psrc->SMgr.bytes_in_buffer -= (UPInt)numBytes;
+        }
     }
-    t1->bytes_in_buffer = 0;
-    t1->next_input_byte = 0;
+
+    static void TermSource(j_decompress_ptr cinfo) {}
+
+    void DiscardPartialBuffer() {
+        SMgr.bytes_in_buffer = 0;
+        SMgr.next_input_byte = 0;
+    }
+};
+
+void GJPEGUtil_SetupRwSource(jpeg_decompress_struct *pcinfo, GFile *pinstream) {
+    pcinfo->src = (jpeg_source_mgr *)(new GJPEGRwSource(pinstream));
 }
 
-// 0x805D17D0, size 0x90, TODO: StartRawImage__14GJPEGInputImplFv
-// 0x805D1860, size 0x8C, TODO: FinishImage__14GJPEGInputImplFv
-// 0x805D18F0, size 0x8, line 548
-unsigned int GJPEGInputImpl::GetHeight() const {
-    return this->CInfo.output_height;
+struct GFxJpegErrorHandler {
+    jpeg_error_mgr pub;
+    char errorMessage[JMSG_LENGTH_MAX];
+    jmp_buf *psetjmp_buffer;
+
+    GFxJpegErrorHandler() { psetjmp_buffer = (jmp_buf *)GALLOC_ALIGN(sizeof(jmp_buf), 32); }
+    ~GFxJpegErrorHandler() { GFREE_ALIGN(psetjmp_buffer); }
+};
+
+static void JpegErrorExit(j_common_ptr cinfo) {
+    GFxJpegErrorHandler *myerr = (GFxJpegErrorHandler *)cinfo->err;
+    char buffer[JMSG_LENGTH_MAX];
+
+    myerr->pub.format_message(cinfo, buffer);
+    strcpy(myerr->errorMessage, buffer);
+    longjmp(*myerr->psetjmp_buffer, 1);
 }
 
-// 0x805D1900, size 0x8, line 555
-unsigned int GJPEGInputImpl::GetWidth() const {
-    return this->CInfo.output_width;
+static jpeg_error_mgr *SetupJpegErr(GFxJpegErrorHandler *jerr) {
+    jpeg_error_mgr *perr = jpeg_std_error(&jerr->pub);
+    jerr->pub.error_exit = JpegErrorExit;
+    return perr;
 }
 
-// 0x805D1910, size 0x84, TODO: ReadScanline__14GJPEGInputImplFPUc
-// 0x805D19A0, size 0x8C, TODO: ReadRawData__14GJPEGInputImplFPPv
-// 0x805D1A30, size 0x8, line 596
-void *GJPEGInputImpl::GetCInfo() {
-    return &this->CInfo;
+class GJPEGInputImpl : public GJPEGInput {
+public:
+    enum SWF_DEFINE_BITS_JPEG2 { SWF_JPEG2 };
+    enum SWF_DEFINE_BITS_JPEG2_HEADER_ONLY { SWF_JPEG2_HEADER_ONLY };
+
+    jpeg_decompress_struct CInfo;
+    GFxJpegErrorHandler JErr;
+    bool CompressorOpened;
+    bool ErrorOccurred;
+
+    static bool JpegCreateDecompress(jpeg_decompress_struct *pcinfo, GFxJpegErrorHandler *pjerr) {
+        if (setjmp(*pjerr->psetjmp_buffer)) {
+            jpeg_destroy_decompress(pcinfo);
+            return false;
+        }
+        jpeg_create_decompress(pcinfo);
+        return true;
+    }
+
+    static bool JpegReadHeader(jpeg_decompress_struct *pcinfo, GFxJpegErrorHandler *pjerr, bool require_image) {
+        if (setjmp(*pjerr->psetjmp_buffer)) {
+            jpeg_destroy_decompress(pcinfo);
+            return false;
+        }
+        jpeg_read_header(pcinfo, require_image);
+        return true;
+    }
+
+    // Reads the header and gets ready to read data
+    GJPEGInputImpl(GFile *pin) {
+        CompressorOpened = ErrorOccurred = false;
+        CInfo.err = SetupJpegErr(&JErr);
+        if (!JpegCreateDecompress(&CInfo, &JErr)) return;
+        GJPEGUtil_SetupRwSource(&CInfo, pin);
+        StartImage();
+    }
+
+    // Reads only the tables; the program calls StartImage() for every picture
+    GJPEGInputImpl(SWF_DEFINE_BITS_JPEG2_HEADER_ONLY e, GFile *pin) {
+        CompressorOpened = ErrorOccurred = false;
+        CInfo.err = SetupJpegErr(&JErr);
+        if (!JpegCreateDecompress(&CInfo, &JErr)) return;
+        GJPEGUtil_SetupRwSource(&CInfo, pin);
+        JpegReadHeader(&CInfo, &JErr, false);
+    }
+
+    ~GJPEGInputImpl() {
+        FinishImage();
+        GJPEGRwSource *psrc = (GJPEGRwSource *)CInfo.src;
+        delete psrc;
+        CInfo.src = 0;
+        jpeg_destroy_decompress(&CInfo);
+    }
+
+    virtual bool IsErrorOccurred() const { return ErrorOccurred; }
+
+    virtual void DiscardPartialBuffer() {
+        GJPEGRwSource *psrc = (GJPEGRwSource *)CInfo.src;
+        if (psrc) psrc->DiscardPartialBuffer();
+    }
+
+    virtual int StartImage() {
+        if (ErrorOccurred) return 0;
+        if (setjmp(*JErr.psetjmp_buffer)) {
+            jpeg_destroy_decompress(&CInfo);
+            CompressorOpened = false;
+            ErrorOccurred = true;
+            return 0;
+        }
+        if (CInfo.global_state != DSTATE_READY) jpeg_read_header(&CInfo, TRUE);
+        jpeg_start_decompress(&CInfo);
+        CompressorOpened = true;
+        return 1;
+    }
+
+    virtual int StartRawImage() {
+        if (ErrorOccurred) return 0;
+        if (setjmp(*JErr.psetjmp_buffer)) {
+            jpeg_destroy_decompress(&CInfo);
+            CompressorOpened = false;
+            ErrorOccurred = true;
+            return 0;
+        }
+        if (CInfo.global_state != DSTATE_READY) jpeg_read_header(&CInfo, TRUE);
+        CompressorOpened = true;
+        return 1;
+    }
+
+    virtual int FinishImage() {
+        if (ErrorOccurred) return 0;
+        if (CompressorOpened) {
+            if (setjmp(*JErr.psetjmp_buffer)) {
+                jpeg_destroy_decompress(&CInfo);
+                CompressorOpened = false;
+                ErrorOccurred = true;
+                return 0;
+            }
+            jpeg_finish_decompress(&CInfo);
+            CompressorOpened = false;
+        }
+        return 1;
+    }
+
+    virtual UInt GetHeight() const { return CInfo.output_height; }
+    virtual UInt GetWidth() const { return CInfo.output_width; }
+
+    virtual int ReadScanline(UByte *prgbData) {
+        if (ErrorOccurred) return 0;
+        if (setjmp(*JErr.psetjmp_buffer)) {
+            jpeg_destroy_decompress(&CInfo);
+            CompressorOpened = false;
+            ErrorOccurred = true;
+            return 0;
+        }
+        jpeg_read_scanlines(&CInfo, &prgbData, 1);
+        return 1;
+    }
+
+    virtual int ReadRawData(void **pprawData) {
+        if (ErrorOccurred) return 0;
+        if (setjmp(*JErr.psetjmp_buffer)) {
+            jpeg_destroy_decompress(&CInfo);
+            CompressorOpened = false;
+            ErrorOccurred = true;
+            return 0;
+        }
+        jvirt_barray_ptr *src_coef_arrays = jpeg_read_coefficients(&CInfo);
+        *(jvirt_barray_ptr **)pprawData = src_coef_arrays;
+        return 1;
+    }
+
+    virtual void *GetCInfo() { return &CInfo; }
+};
+
+GJPEGInput *GJPEGInput::Create(GFile *pin) {
+    if (!pin || !pin->IsValid()) return 0;
+    return new GJPEGInputImpl(pin);
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x805D1130, size 0xE4
-#pragma dont_inline on
-void emit_1(GJPEGRwSource *p, jpeg_decompress_struct *a0) { p->GJPEGRwSource::FillInputBuffer(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x805D1220, size 0x10
-#pragma dont_inline on
-void emit_2(GJPEGRwSource *p, jpeg_decompress_struct *a0) { p->GJPEGRwSource::InitSource(a0); }
-#pragma dont_inline reset
-void flush_2() {}
+GJPEGInput *GJPEGInput::CreateSwfJpeg2HeaderOnly(GFile *pin) {
+    if (!pin || !pin->IsValid()) return 0;
+    return new GJPEGInputImpl(GJPEGInputImpl::SWF_JPEG2_HEADER_ONLY, pin);
+}

@@ -1035,64 +1035,76 @@ void zZeroPointHoldAction::Deactivate() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8014AB50, size 0x418, line 427. Compiles, but does not match the original code.
-zNPCStateResult zZeroPointHoldAction::ActionUpdate(float dt) {
-    zCommonPlayer *t1 = this->info.target;
-    xEntFrame *t2 = t1->frame;
-    xMat4x3 newTransform = t2->mat;
-    newTransform.pos.assign(this->info.pos.x, this->info.pos.y, this->info.pos.z);
-    float t3 = this->info.pos.y;
-    float t4 = this->info.pos.z;
-    t1->SetPlayerTransform(&newTransform, 0, 0);
-    xEntFrame *t5 = t1->frame;
-    if (((const xEntFrame *)t5)->rot.axis.y < 0.0f) {
-        t5->rot.axis.negate();
-        t1->frame->rot.angle = -t1->frame->rot.angle;
+// 0x8014AB50, size 0x418, line 427
+static inline xAnimSingle *ActionUpdate_inl1_6(zZeroPointHoldAction *p894) {
+    return p894->npcBase->npcEntity->model->Anim->Single;
+}
+static inline zNPCStateResult ActionUpdate_inl2_4(float p920, xMat4x3 &p921, zCommonPlayer *p922, zZeroPointHoldAction *p923) {
+    p922->SetPlayerTransform(&p921, 0, 0);
+    float t3 = p923->info.pos.z;
+    zCommonPlayer *p802 = p922;
+    if (p802->frame->rot.axis.y < 0.0f) {
+        p802->frame->rot.axis.negate();
+        p802->frame->rot.angle = -p802->frame->rot.angle;
     }
-    this->vfx.newPos.assign(this->info.pos.x, this->info.pos.y, this->info.pos.z);
-    this->vfx.dpos.Sub(this->info.pos, this->vfx.oldPos);
-    this->vfx.oldPos.assign(this->info.pos.x, this->info.pos.y, this->info.pos.z);
-    xEntFrame *t6 = this->info.target->frame;
-    xVec3Copy(&t6->vel, &xVec3::m_Null);
-    xEntFrame *t7 = this->info.target->frame;
-    xVec3Copy(&t7->dpos, &xVec3::m_Null);
-    this->npcBase->npcSteering->ApplySteering(dt);
-    zNPCEntity *t8 = this->npcBase->npcEntity;
-    float t9 = this->npcBase->npcSteering->curTurnRate;
-    if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v4 = this->actionAnim.FindLeanAmt(t9);
-        if (t8->model && t8->model->Anim && t8->model->Anim->Single) {
-            t8->model->Anim->Single->BilinearLerp[0] = 1.0f + v4;
+    xVec3 &p715 = p923->vfx.newPos;
+    p715.x = p923->info.pos.x;
+    p715.y = p923->info.pos.y;
+    p715.z = p923->info.pos.z;
+    p923->vfx.dpos.x = p923->info.pos.x - p923->vfx.oldPos.x;
+    p923->vfx.dpos.y = p923->info.pos.y - p923->vfx.oldPos.y;
+    p923->vfx.dpos.z = p923->info.pos.z - p923->vfx.oldPos.z;
+    p923->vfx.oldPos.x = p923->info.pos.x;
+    p923->vfx.oldPos.y = p923->info.pos.y;
+    p923->vfx.oldPos.z = p923->info.pos.z;
+    p923->info.target->frame->vel = xVec3::m_Null;
+    xVec3Copy(&p923->info.target->frame->dpos, &xVec3::m_Null);
+    p923->npcBase->npcSteering->ApplySteering(p920);
+    zNPCEntity *t4 = p923->npcBase->npcEntity;
+    float t5 = ((const zNPCSteering *)p923->npcBase->npcSteering)->curTurnRate;
+    zNPCActionAnim *p824 = &p923->actionAnim;
+    if (p824->enabled != false) {
+        if (p824->usingLean) {
+            const float v4 = p824->FindLeanAmt(t5);
+            if (t4->model && t4->model->Anim && t4->model->Anim->Single) {
+                *(t4->model->Anim->Single->BilinearLerp + 0) = 1.0f + v4;
+            }
         }
-        float v1;
     }
-    int v7 = this->timer.Update(dt);
+    int v7 = (short)p923->timer.Update(p920);
     if (v7 == 2) {
         return zNPCStateResult::TimerDone;
     }
-    unsigned int t10 = this->actionAnim.animStateID;
-    int v8;
-    if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t10 && t10 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-            v8 = 0;
-        } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
-            v8 = 0;
+    const unsigned int t6 = (&p923->actionAnim)->animStateID;
+    if ((unsigned int)(!(p923->npcBase->npcEntity->model && p923->npcBase->npcEntity->model->Anim) || !ActionUpdate_inl1_6(p923)) || !ActionUpdate_inl1_6(p923)->State || !ActionUpdate_inl1_6(p923)->State->Data) {
+        v7 = 0;
+    } else {
+        xAnimState *p47 = ActionUpdate_inl1_6(p923)->State;
+        if ((int)t6 && p824->animStateID != ActionUpdate_inl1_6(p923)->State->ID) {
+            v7 = 0;
+        } else if ((112 & p47->Flags) != 0) {
+            v7 = 0;
         } else {
-            v8 = 0;
-            if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                v8 = 1;
+            v7 = 0;
+            if (ActionUpdate_inl1_6(p923)->Time >= p47->Data->Duration) {
+                if (0.0f == ActionUpdate_inl1_6(p923)->CurrentSpeed) {
+                    v7 = 1;
+                }
             }
         }
-    } else {
-        v8 = 0;
     }
-    if (v8) {
-        return zNPCStateResult::Done;
-    }
-    return zNPCStateResult::NotDone;
+    return v7 ? zNPCStateResult::Done : zNPCStateResult::NotDone;
 }
-#endif
+static inline float ActionUpdate_inl3(zZeroPointHoldAction *p1155) {
+    return p1155->info.pos.z;
+}
+zNPCStateResult zZeroPointHoldAction::ActionUpdate(float dt) {
+    xMat4x3 newTransform = this->info.target->frame->mat;
+    newTransform.pos.x = this->info.pos.x;
+    newTransform.pos.y = this->info.pos.y;
+    newTransform.pos.z = ActionUpdate_inl3(this);
+    return ActionUpdate_inl2_4(dt, newTransform, this->info.target, this);
+}
 
 #ifdef NON_MATCHING
 // 0x8014AF70, size 0x6DC, line 456. Compiles, but does not match the original code.

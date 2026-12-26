@@ -941,40 +941,37 @@ bool zNPCPerceptionTarget::zPerceptionType::CheckInNPCWallsPerception(const Sext
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80128A10, size 0x214, line 525. Compiles, but does not match the original code.
+// 0x80128A10, size 0x214, line 525
 bool zNPCPerceptionTarget::zLOSCache::CheckLineOfSight(const zNPCEntity *npcEnt, zNPCPerceptionTarget *a1, bool a2) {
     void *v1;
     xEnt *t2;
     int playerExtraSpheres;
     int i;
-    bool needsUpdate;
-    bool t1;
     unsigned int t3;
-    bool t4;
-    needsUpdate = true;
+    bool t1 = 1;
     if (a2) {
-        needsUpdate = true;
+        t1 = true;
     } else if (this->LOSTimer < 0.0f) {
-        needsUpdate = true;
+        t1 = true;
     }
     xVec3 npcCPos;
-    if (!needsUpdate) {
+    if (t1 == 0) {
         t1 = this->isInLOS;
     } else {
         this->LOSTimer = 0.5f;
         npcCPos.Add(npcEnt->npcBound.center, npcEnt->frame->mat.pos);
         t2 = a1->targetEnt;
-        t3 = t2->baseType;
-        if (t3 == 0x49840000) {
+        if ((t3 = t2->baseType) == 0x49840000) {
             xVec3 targetCPos;
             if (t3 == 0x49840000) {
                 xModelGetBoneLocation(targetCPos, *t2->model, 17);
             } else {
-                targetCPos.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+                targetCPos = xVec3::m_Null;
             }
-            if (zNPCPerception::CheckLineOfSight(&npcCPos, &targetCPos, npcEnt, t2)) {
+            t1 = zNPCPerception::CheckLineOfSight(&npcCPos, &targetCPos, npcEnt, t2);
+            if (t1) {
                 this->isInLOS = true;
+                return true;
             } else {
                 playerExtraSpheres = ((zPlayer *)t2)->numExtraSpheres;
                 i = 0;
@@ -983,9 +980,10 @@ bool zNPCPerceptionTarget::zLOSCache::CheckLineOfSight(const zNPCEntity *npcEnt,
                     if (zNPCPerception::CheckLineOfSight(&npcCPos, (const xVec3 *)v1, npcEnt, t2)) {
                         this->isInLOS = true;
                         return true;
+                    } else {
+                        v1 = (void *)((char *)v1 + 0x10);
+                        i++;
                     }
-                    i++;
-                    v1 = (void *)((char *)v1 + 0x10);
                 }
                 xVec3 bonePos;
                 xModelGetBoneLocation(bonePos, *t2->model, 3);
@@ -995,22 +993,20 @@ bool zNPCPerceptionTarget::zLOSCache::CheckLineOfSight(const zNPCEntity *npcEnt,
                 }
                 this->isInLOS = false;
                 return false;
+                return true;
             }
-            return true;
         }
         xVec3 targetCPos_2;
         if (t3 == 0x49840000) {
             xModelGetBoneLocation(targetCPos_2, *t2->model, 17);
         } else {
-            targetCPos_2.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+            targetCPos_2 = xVec3::m_Null;
         }
         this->isInLOS = zNPCPerception::CheckLineOfSight(&npcCPos, &targetCPos_2, npcEnt, t2);
-        t4 = this->isInLOS;
-        return t4;
+        return this->isInLOS;
     }
     return t1;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80128C30, size 0x220, line 714. Compiles, but does not match the original code.

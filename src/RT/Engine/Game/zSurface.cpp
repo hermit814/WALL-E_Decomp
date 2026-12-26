@@ -1,88 +1,86 @@
-#ifdef NON_MATCHING
-// 0x801C3DC0, size 0x314, line 56. Compiles, but does not match the original code.
+// 0x801C3DC0, size 0x314, line 56
+static inline void zSurfaceInit_inl1(zSurfAssetIN * &t4, unsigned short &t5, zSurfaceProps * &t6, unsigned short t7, unsigned int &t8, xSurface *t9, void *t10, zSurfAssetIN *t11, zSurfaceProps * &t12) {
+    for (; t5 < t7; t5++) {
+        xSurface *t2 = xSurfaceGetByIdx(t5);
+        t9 = t2;
+        t2->moprops = t6 = &zsps[t5];
+        void *t3 = xSTFindAssetByType(0x49c90000, t5, &t8);
+        t4 = (zSurfAssetIN *)t3;
+        if (t3 == t10) {
+            pDefaultSurface = t9;
+        }
+        t6->asset = t4;
+        xBaseInit(t9, t4);
+        t9->eventFunc = zSurfaceEventCB;
+        t9->friction = t4->friction;
+        t9->state = __cntlzw(t4->on) >> 5 & 255;
+        t6->uvfx_flags = t4->uvfx_flags;
+        t6->texanim_flags = t4->texture_anim_flags;
+        t11 = t4;
+        t12 = t6;
+        for (int i4 = 0; i4 < 2; i4++) {
+            t6->texanim[0].mode = t4->texture_anim[0].mode;
+            t6->texanim[0].speed = t4->texture_anim[0].speed;
+            t6->texanim[0].group = (unsigned long long)t4->texture_anim[0].group;
+            t6->texanim[0].group_idx = 0;
+            t12->uvfx[0].mode = t11->uvfx[0].mode;
+            if (t12->uvfx[0].rot <= 360.0f) {
+                t12->uvfx[0].rot = 360.0f;
+            }
+            if (t12->uvfx[0].rot >= 0.0f) {
+                t12->uvfx[0].rot = 0.0f;
+            }
+            t4 = (zSurfAssetIN *)&t4->linkCount;
+            t12->uvfx[0].rot = t11->uvfx[0].rot;
+            t6 = (zSurfaceProps *)&t6->texanim[0].group_idx;
+            t12->uvfx[0].rot_spd = t11->uvfx[0].rot_spd;
+            t12->uvfx[0].trans = t11->uvfx[0].trans;
+            t12->uvfx[0].trans_spd = t11->uvfx[0].trans_spd;
+            t12->uvfx[0].scale = t11->uvfx[0].scale;
+            t12->uvfx[0].scale_spd = t11->uvfx[0].scale_spd;
+            t12->uvfx[0].min = t11->uvfx[0].min;
+            t12->uvfx[0].max = t11->uvfx[0].max;
+            t12->uvfx[0].minmax_spd = t11->uvfx[0].minmax_spd;
+            t12->uvfx[0].minmax_timer[1] = t12->uvfx[0].minmax_timer[0] = 0.0f;
+            t11 = (zSurfAssetIN *)&t11->uvfx[0].rot;
+            t12 = (zSurfaceProps *)&t12->uvfx[0].trans.z;
+        }
+    }
+}
 void zSurfaceInit() {
     unsigned int size;
-    unsigned short nsurfs = (unsigned short)xSTAssetCountByType(0x49c90000);
+    unsigned short nsurfs = xSTAssetCountByType(0x49c90000);
     xSurfaceInit(nsurfs);
     void *t1 = xUIDMgrFindAsset(0x58da240e, 0);
     if (nsurfs) {
-        zsps = (zSurfaceProps *)xMemAlloc((Memory::GlobalHeapEnum)0, nsurfs * 288, 0, (eMemMgrTag)20);
+        zsps = (zSurfaceProps *)xMemAlloc((Memory::GlobalHeapEnum)0, 288 * nsurfs, 0, (eMemMgrTag)20);
         unsigned short i = 0;
         zSurfAssetIN *asset;
         xSurface *surf;
         zSurfaceProps *moprops;
-        zSurfAssetIN *v1;
         zSurfaceProps *v2;
-        for (; i < nsurfs; i++) {
-            xSurface *t2 = xSurfaceGetByIdx(i);
-            surf = t2;
-            moprops = &zsps[i];
-            t2->moprops = moprops;
-            void *t3 = xSTFindAssetByType(0x49c90000, i, &size);
-            asset = (zSurfAssetIN *)t3;
-            if (t3 == t1) {
-                pDefaultSurface = surf;
-            }
-            moprops->asset = (zSurfAssetIN *)t3;
-            xBaseInit(surf, asset);
-            surf->eventFunc = zSurfaceEventCB;
-            surf->friction = asset->friction;
-            surf->state = (__cntlzw(asset->on) >> 5) & 255;
-            moprops->uvfx_flags = asset->uvfx_flags;
-            moprops->texanim_flags = asset->texture_anim_flags;
-            v1 = asset;
-            v2 = moprops;
-            for (int i4 = 0; i4 < 2; i4++) {
-                moprops->texanim[0].mode = asset->texture_anim[0].mode;
-                moprops->texanim[0].speed = asset->texture_anim[0].speed;
-                moprops->texanim[0].group = (unsigned long long)asset->texture_anim[0].group;
-                moprops->texanim[0].group_idx = 0;
-                v2->uvfx[0].mode = v1->uvfx[0].mode;
-                if (v2->uvfx[0].rot <= 360.0f) {
-                    v2->uvfx[0].rot = 360.0f;
-                }
-                if (v2->uvfx[0].rot >= 0.0f) {
-                    v2->uvfx[0].rot = 0.0f;
-                }
-                asset = (zSurfAssetIN *)&asset->linkCount;
-                v2->uvfx[0].rot = v1->uvfx[0].rot;
-                moprops = (zSurfaceProps *)&moprops->texanim[0].group_idx;
-                v2->uvfx[0].rot_spd = v1->uvfx[0].rot_spd;
-                v2->uvfx[0].trans = v1->uvfx[0].trans;
-                v2->uvfx[0].trans_spd = v1->uvfx[0].trans_spd;
-                v2->uvfx[0].scale = v1->uvfx[0].scale;
-                v2->uvfx[0].scale_spd = v1->uvfx[0].scale_spd;
-                v2->uvfx[0].min = v1->uvfx[0].min;
-                v2->uvfx[0].max = v1->uvfx[0].max;
-                v2->uvfx[0].minmax_spd = v1->uvfx[0].minmax_spd;
-                v2->uvfx[0].minmax_timer[0] = 0.0f;
-                v2->uvfx[0].minmax_timer[1] = 0.0f;
-                v1 = (zSurfAssetIN *)&v1->uvfx[0].rot;
-                v2 = (zSurfaceProps *)&v2->uvfx[0].trans.z;
-            }
-        }
+        zSurfaceInit_inl1(asset, i, moprops, nsurfs, size, surf, t1, asset, v2);
     } else {
         zsps = 0;
     }
-    if (!pDefaultSurface) {
-        memset(&sDefaultSurfaceAsset, 0, 504);
-        memset(&sDefaultSurfaceProps, 0, 288);
-        sDefaultSurface.friction = 1.0f;
-        sDefaultSurface.state = 0;
-        sDefaultSurface.moprops = &sDefaultSurfaceProps;
-        sDefaultSurfaceProps.asset = &sDefaultSurfaceAsset;
-        sDefaultSurfaceAsset.game_damage_type = 0;
-        sDefaultSurfaceAsset.game_sticky = 0;
-        sDefaultSurfaceAsset.game_damage_flags = 0;
-        sDefaultSurfaceAsset.sld_start = 20;
-        sDefaultSurfaceAsset.sld_stop = 10;
-        sDefaultSurfaceAsset.phys_flags = 0;
-        sDefaultSurfaceAsset.friction = 1.0f;
-        sDefaultSurfaceAsset.oob_delay = -1.0f;
-        pDefaultSurface = &sDefaultSurface;
+    if (pDefaultSurface) {
+        return;
     }
+    memset(&sDefaultSurfaceAsset, 0, 504);
+    memset(&sDefaultSurfaceProps, 0, 288);
+    sDefaultSurface.friction = 1.0f;
+    sDefaultSurface.state = 0;
+    sDefaultSurface.moprops = &sDefaultSurfaceProps;
+    sDefaultSurfaceProps.asset = &sDefaultSurfaceAsset;
+    sDefaultSurfaceAsset.game_sticky = sDefaultSurfaceAsset.game_damage_type = 0;
+    sDefaultSurfaceAsset.game_damage_flags = 0;
+    sDefaultSurfaceAsset.sld_start = 20;
+    sDefaultSurfaceAsset.sld_stop = 10;
+    sDefaultSurfaceAsset.phys_flags = 0;
+    sDefaultSurfaceAsset.friction = 1.0f;
+    sDefaultSurfaceAsset.oob_delay = -1.0f;
+    pDefaultSurface = &sDefaultSurface;
 }
-#endif
 
 // 0x801C40E0, size 0xC0, line 543
 void zSurfaceEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {

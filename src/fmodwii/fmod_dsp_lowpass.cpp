@@ -1,177 +1,340 @@
-// fmod_dsp_lowpass.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_dsp_lowpass.h"
+#include "fmod_globals.h"
+#include "fmod_math.h"
+#include "fmod_os.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int createCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int createInternal__Q24FMOD10DSPLowPassFv(void *self);
-extern "C" int getParameterCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4);
-extern "C" int getParameterInternal__Q24FMOD10DSPLowPassFiPfPc(void *a0, int a1, float *a2, char *a3);
-extern "C" int readCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6);
-extern "C" int setParameterCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3);
-extern "C" int setParameterInternal__Q24FMOD10DSPLowPassFif(void *self, int a1, float a2);
-struct VObj_14_10_7839 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(int, float); };
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" double atan(double);
-extern "C" int dsplowpass__4FMOD[];
-extern "C" int dsplowpass_param__4FMOD[];
-extern "C" int gGlobal__4FMOD;
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int readInternal__Q24FMOD10DSPLowPassFPfPfUiii(void *, float *, float *, unsigned int, int, int);
-extern "C" int sprintf(char *, const char *, ...);
-extern "C" double tan(double);
-extern "C" int updateState__Q24FMOD10DSPLowPassFff(void *, float, float);
+#define FMOD_FILE "fmod_dsp_lowpass.cpp"
 
-// 0x8062B0E0, size 0xB4, FMOD::DSPLowPass::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD10DSPLowPassFv(void) {
-    memset(dsplowpass__4FMOD, 0, 136);
-    FMOD_strcpy(dsplowpass__4FMOD, (void *)"FMOD Lowpass");
-    dsplowpass__4FMOD[8] = 0x10100;
-    dsplowpass__4FMOD[10] = (int)createCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATE;
-    dsplowpass__4FMOD[13] = (int)readCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEPfPfUiii;
-    dsplowpass__4FMOD[15] = 2;
-    dsplowpass__4FMOD[16] = (int)dsplowpass_param__4FMOD;
-    dsplowpass__4FMOD[17] = (int)setParameterCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEif;
-    dsplowpass__4FMOD[18] = (int)getParameterCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEiPfPc;
-    dsplowpass__4FMOD[27] = 3;
-    dsplowpass__4FMOD[29] = 0;
-    dsplowpass__4FMOD[28] = 628;
-    return (int)dsplowpass__4FMOD;
+namespace FMOD {
+
+FMOD_DSP_DESCRIPTION_EX dsplowpass;
+
+FMOD_DSP_PARAMETERDESC dsplowpass_param[2] = {
+    {10.0f, 22000.0f, 5000.0f, "Cutoff freq", "hz", "Lowpass cutoff frequency in hz.   1.0 to output 22000.0.  Default = 5000.0."},
+    {1.0f, 10.0f, 1.0f, "Resonance", "", "Lowpass resonance Q value. 1.0 to 10.0.  Default = 1.0."},
+};
+
+FMOD_DSP_DESCRIPTION_EX *DSPLowPass::getDescriptionEx() {
+    memset(&dsplowpass, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+
+    FMOD_strcpy(dsplowpass.name, "FMOD Lowpass");
+    dsplowpass.version = 0x00010100;
+    dsplowpass.create = DSPLowPass::createCallback;
+    dsplowpass.read = DSPLowPass::readCallback;
+    dsplowpass.numparameters = sizeof(dsplowpass_param) / sizeof(dsplowpass_param[0]);
+    dsplowpass.paramdesc = dsplowpass_param;
+    dsplowpass.setparameter = DSPLowPass::setParameterCallback;
+    dsplowpass.getparameter = DSPLowPass::getParameterCallback;
+
+    dsplowpass.mType = FMOD_DSP_TYPE_LOWPASS;
+    dsplowpass.mCategory = FMOD_DSP_CATEGORY_FILTER;
+    dsplowpass.mSize = sizeof(DSPLowPass);
+
+    return &dsplowpass;
 }
 
-// 0x8062B1A0, size 0xEC, FMOD::DSPLowPass::createInternal
-extern "C" int createInternal__Q24FMOD10DSPLowPassFv(void *self) {
-    gGlobal__4FMOD = *(int *)((char *)self + 0x10);
-    *(float *)((char *)self + 0x244) = 1.0f;
-    *(float *)((char *)self + 0x248) = 0.0f;
-    *(float *)((char *)self + 0x24c) = 0.0f;
-    *(float *)((char *)self + 0x250) = 1.0f;
-    *(float *)((char *)self + 0x254) = 0.765367f;
-    *(float *)((char *)self + 0x258) = 1.0f;
-    *(float *)((char *)self + 0x118) = 1.0f;
-    *(float *)((char *)self + 0x25c) = 1.0f;
-    *(float *)((char *)self + 0x260) = 0.0f;
-    *(float *)((char *)self + 0x264) = 0.0f;
-    *(float *)((char *)self + 0x268) = 1.0f;
-    *(float *)((char *)self + 0x26c) = 1.847759f;
-    *(float *)((char *)self + 0x270) = 1.0f;
-    *(float *)((char *)self + 0x11c) = 1.0f;
-    int v1 = 0;
-    while (v1 < *(int *)((char *)self + 0x88)) {
-        float t1 = *(float *)((char *)(*(int *)((char *)self + 0x8c) + v1 * 48) + 0x8);
-        int t2 = ((VObj_14_10_7839 *)self)->f10(v1, t1);
-        if (t2) {
-            return t2;
-        }
-        v1++;
-    }
-    float t3 = *(float *)((char *)self + 0x10c);
-    float t4 = *(float *)((char *)self + 0x114);
-    *(float *)((char *)self + 0x108) = t3;
-    *(float *)((char *)self + 0x110) = t4;
-    updateState__Q24FMOD10DSPLowPassFff(self, t3, t4);
-    return 0;
-}
+FMOD_RESULT DSPLowPass::createInternal() {
+    int count;
+    FMOD_RESULT result;
 
-// 0x8062B290, size 0x7F8, TODO: readInternal__Q24FMOD10DSPLowPassFPfPfUiii
-// 0x8062BA90, size 0xAC, FMOD::DSPLowPass::prewarp
-extern "C" int prewarp__Q24FMOD10DSPLowPassFPfPfPfff(void *a0, float *a1, float *a2, float *a3, float a4, float a5) {
-    double t2 = atan(1.0);
-    float t1 = a5 * 2.0f * (float)tan((float)t2 * 4.0f * a4 / a5);
-    *a3 /= t1 * t1;
-    *a2 /= t1;
-    return 0;
-}
+    gGlobal = mGlobal;
 
-#ifdef NON_MATCHING
-// 0x8062BB40, size 0xB4, FMOD::DSPLowPass::bilinear. Compiles, but does not match the original code.
-extern "C" void bilinear__Q24FMOD10DSPLowPassFffffffPffPf(void *a0, float a1, float a2, float a3, float a4, float a5, float a6, float *a7, float a8, float *a9) {
-    float t1 = 2.0f * a2 * a8;
-    float t2 = a8 * (4.0f * a3 * a8);
-    float t3 = a8 * (4.0f * a6 * a8);
-    float t4 = 2.0f * a5 * a8;
-    float t5 = a1 + (t2 + t1);
-    float t6 = a4 + (t3 + t4);
-    *a7 = *a7 * (t5 / t6);
-    *a9 = (2.0f * a4 - a8 * (8.0f * a6 * a8)) / t6;
-    a9[1] = (a4 + (t3 - t4)) / t6;
-    a9[2] = (2.0f * a1 - a8 * (8.0f * a3 * a8)) / t5;
-    a9[3] = (a1 + (t2 - t1)) / t5;
-}
-#endif
+    mProtoCoef[0].a0 = 1.0f;
+    mProtoCoef[0].a1 = 0.0f;
+    mProtoCoef[0].a2 = 0.0f;
+    mProtoCoef[0].b0 = 1.0f;
+    mProtoCoef[0].b1 = 0.765367f;
+    mProtoCoef[0].b2 = 1.0f;
+    mGain[0] = 1.0f;
 
-// 0x8062BC00, size 0x24, FMOD::DSPLowPass::setParameterInternal
-extern "C" int setParameterInternal__Q24FMOD10DSPLowPassFif(void *self, int a1, float a2) {
-    if (!a1) {
-        *(float *)((char *)self + 0x114) = a2;
-    } else {
-        if (a1 == 1) {
-            *(float *)((char *)self + 0x10c) = a2;
+    mProtoCoef[1].a0 = 1.0f;
+    mProtoCoef[1].a1 = 0.0f;
+    mProtoCoef[1].a2 = 0.0f;
+    mProtoCoef[1].b0 = 1.0f;
+    mProtoCoef[1].b1 = 1.847759f;
+    mProtoCoef[1].b2 = 1.0f;
+    mGain[1] = 1.0f;
+
+    for (count = 0; count < mDescription.numparameters; count++) {
+        result = setParameter(count, mDescription.paramdesc[count].defaultval);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    return 0;
+
+    mResonance = mResonanceNew;
+    mCutoffHz = mCutoffHzNew;
+    updateState(mResonance, mCutoffHz);
+
+    return FMOD_OK;
 }
 
-// 0x8062BC30, size 0x74, FMOD::DSPLowPass::getParameterInternal
-extern "C" int getParameterInternal__Q24FMOD10DSPLowPassFiPfPc(void *a0, int a1, float *a2, char *a3) {
-    switch (a1) {
-    case 0: {
-        *a2 = *(float *)((char *)a0 + 0x114);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x114));
-        break;
-    }
-    case 1: {
-        *a2 = *(float *)((char *)a0 + 0x10c);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x10c));
-        break;
-    }
-    }
-    return 0;
-}
+FMOD_RESULT DSPLowPass::readInternal(float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    static float dc = 1e-20f;
 
-// 0x8062BCB0, size 0x1F8, TODO: updateState__Q24FMOD10DSPLowPassFff
-// 0x8062BEB0, size 0x10, FMOD::DSPLowPass::createCallback
-extern "C" int createCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    if (mResonance != mResonanceNew || mCutoffHz != mCutoffHzNew) {
+        mResonance = mResonanceNew;
+        mCutoffHz = mCutoffHzNew;
+        updateState(mResonance, mCutoffHz);
+    }
+
+    if (inchannels == 1) {
+        while (length) {
+            float n1;
+            float n2;
+            float n3;
+
+            n1 = (mCoefficients[0] * (*inbuffer++ + dc)) - (mHistory[0][0] * mCoefficients[1]) - (mHistory[0][1] * mCoefficients[2]);
+            n2 = (mHistory[0][0] * mCoefficients[3]) + (mHistory[0][1] * mCoefficients[4]) - (mHistory[0][2] * mCoefficients[5]) - (mHistory[0][3] * mCoefficients[6]);
+            n3 = (mHistory[0][2] * mCoefficients[7]) + (mHistory[0][3] * mCoefficients[8]);
+
+            mHistory[0][1] = mHistory[0][0];
+            mHistory[0][3] = mHistory[0][2];
+            dc = -dc;
+            mHistory[0][0] = n1;
+            mHistory[0][2] = n1 + n2;
+            *outbuffer++ = n3 + (n1 + n2);
+            length--;
+        }
+    } else if (inchannels == 2) {
+        while (length) {
+            float n1_0, n2_0, n3_0;
+            float n1_1, n2_1, n3_1;
+
+            n1_0 = (mCoefficients[0] * (inbuffer[0] + dc)) - (mHistory[0][0] * mCoefficients[1]) - (mHistory[0][1] * mCoefficients[2]);
+            n1_1 = (mCoefficients[0] * (inbuffer[1] + dc)) - (mHistory[1][0] * mCoefficients[1]) - (mHistory[1][1] * mCoefficients[2]);
+
+            n2_0 = (mHistory[0][0] * mCoefficients[3]) + (mHistory[0][1] * mCoefficients[4]) - (mHistory[0][2] * mCoefficients[5]) - (mHistory[0][3] * mCoefficients[6]);
+            n2_1 = (mHistory[1][0] * mCoefficients[3]) + (mHistory[1][1] * mCoefficients[4]) - (mHistory[1][2] * mCoefficients[5]) - (mHistory[1][3] * mCoefficients[6]);
+
+            n3_0 = (mHistory[0][2] * mCoefficients[7]) + (mHistory[0][3] * mCoefficients[8]);
+            n3_1 = (mHistory[1][2] * mCoefficients[7]) + (mHistory[1][3] * mCoefficients[8]);
+
+            dc = -dc;
+
+            mHistory[0][1] = mHistory[0][0];
+            mHistory[0][3] = mHistory[0][2];
+            mHistory[0][0] = n1_0;
+            mHistory[0][2] = n1_0 + n2_0;
+            mHistory[1][1] = mHistory[1][0];
+            mHistory[1][3] = mHistory[1][2];
+            mHistory[1][0] = n1_1;
+            mHistory[1][2] = n1_1 + n2_1;
+
+            outbuffer[0] = n3_0 + (n1_0 + n2_0);
+            outbuffer[1] = n3_1 + (n1_1 + n2_1);
+
+            inbuffer += 2;
+            outbuffer += 2;
+            length--;
+        }
+    } else if (inchannels == 6) {
+        while (length) {
+            float n1_0, n2_0, n3_0;
+            float n1_1, n2_1, n3_1;
+            float n1_2, n2_2, n3_2;
+            float n1_3, n2_3, n3_3;
+            float n1_4, n2_4, n3_4;
+            float n1_5, n2_5, n3_5;
+
+            n1_0 = (mCoefficients[0] * (inbuffer[0] + dc)) - (mHistory[0][0] * mCoefficients[1]) - (mHistory[0][1] * mCoefficients[2]);
+            n1_1 = (mCoefficients[0] * (inbuffer[1] + dc)) - (mHistory[1][0] * mCoefficients[1]) - (mHistory[1][1] * mCoefficients[2]);
+            n1_2 = (mCoefficients[0] * (inbuffer[2] + dc)) - (mHistory[2][0] * mCoefficients[1]) - (mHistory[2][1] * mCoefficients[2]);
+            n1_3 = (mCoefficients[0] * (inbuffer[3] + dc)) - (mHistory[3][0] * mCoefficients[1]) - (mHistory[3][1] * mCoefficients[2]);
+            n1_4 = (mCoefficients[0] * (inbuffer[4] + dc)) - (mHistory[4][0] * mCoefficients[1]) - (mHistory[4][1] * mCoefficients[2]);
+            n1_5 = (mCoefficients[0] * (inbuffer[5] + dc)) - (mHistory[5][0] * mCoefficients[1]) - (mHistory[5][1] * mCoefficients[2]);
+
+            n2_0 = (mHistory[0][0] * mCoefficients[3]) + (mHistory[0][1] * mCoefficients[4]) - (mHistory[0][2] * mCoefficients[5]) - (mHistory[0][3] * mCoefficients[6]);
+            n2_1 = (mHistory[1][0] * mCoefficients[3]) + (mHistory[1][1] * mCoefficients[4]) - (mHistory[1][2] * mCoefficients[5]) - (mHistory[1][3] * mCoefficients[6]);
+            n2_2 = (mHistory[2][0] * mCoefficients[3]) + (mHistory[2][1] * mCoefficients[4]) - (mHistory[2][2] * mCoefficients[5]) - (mHistory[2][3] * mCoefficients[6]);
+            n2_3 = (mHistory[3][0] * mCoefficients[3]) + (mHistory[3][1] * mCoefficients[4]) - (mHistory[3][2] * mCoefficients[5]) - (mHistory[3][3] * mCoefficients[6]);
+            n2_4 = (mHistory[4][0] * mCoefficients[3]) + (mHistory[4][1] * mCoefficients[4]) - (mHistory[4][2] * mCoefficients[5]) - (mHistory[4][3] * mCoefficients[6]);
+            n2_5 = (mHistory[5][0] * mCoefficients[3]) + (mHistory[5][1] * mCoefficients[4]) - (mHistory[5][2] * mCoefficients[5]) - (mHistory[5][3] * mCoefficients[6]);
+
+            n3_0 = (mHistory[0][2] * mCoefficients[7]) + (mHistory[0][3] * mCoefficients[8]);
+            n3_1 = (mHistory[1][2] * mCoefficients[7]) + (mHistory[1][3] * mCoefficients[8]);
+            n3_2 = (mHistory[2][2] * mCoefficients[7]) + (mHistory[2][3] * mCoefficients[8]);
+            n3_3 = (mHistory[3][2] * mCoefficients[7]) + (mHistory[3][3] * mCoefficients[8]);
+            n3_4 = (mHistory[4][2] * mCoefficients[7]) + (mHistory[4][3] * mCoefficients[8]);
+            n3_5 = (mHistory[5][2] * mCoefficients[7]) + (mHistory[5][3] * mCoefficients[8]);
+
+            dc = -dc;
+            inbuffer += 6;
+            outbuffer += 6;
+
+            mHistory[0][1] = mHistory[0][0];
+            mHistory[0][3] = mHistory[0][2];
+            mHistory[0][0] = n1_0;
+            mHistory[0][2] = n1_0 + n2_0;
+            mHistory[1][1] = mHistory[1][0];
+            mHistory[1][3] = mHistory[1][2];
+            mHistory[1][0] = n1_1;
+            mHistory[1][2] = n1_1 + n2_1;
+            mHistory[2][1] = mHistory[2][0];
+            mHistory[2][3] = mHistory[2][2];
+            mHistory[2][0] = n1_2;
+            mHistory[2][2] = n1_2 + n2_2;
+            mHistory[3][1] = mHistory[3][0];
+            mHistory[3][3] = mHistory[3][2];
+            mHistory[3][0] = n1_3;
+            mHistory[3][2] = n1_3 + n2_3;
+            mHistory[4][1] = mHistory[4][0];
+            mHistory[4][3] = mHistory[4][2];
+            mHistory[4][0] = n1_4;
+            mHistory[4][2] = n1_4 + n2_4;
+            mHistory[5][1] = mHistory[5][0];
+            mHistory[5][3] = mHistory[5][2];
+            mHistory[5][0] = n1_5;
+            mHistory[5][2] = n1_5 + n2_5;
+
+            outbuffer[-6] = n3_0 + (n1_0 + n2_0);
+            outbuffer[-5] = n3_1 + (n1_1 + n2_1);
+            outbuffer[-4] = n3_2 + (n1_2 + n2_2);
+            outbuffer[-3] = n3_3 + (n1_3 + n2_3);
+            outbuffer[-2] = n3_4 + (n1_4 + n2_4);
+            outbuffer[-1] = n3_5 + (n1_5 + n2_5);
+
+            length--;
+        }
     } else {
-        v1 = self;
+        unsigned int count;
+
+        for (count = 0; count < length; count++) {
+            int channel;
+
+            for (channel = 0; channel < inchannels; channel++) {
+                outbuffer[(count * inchannels) + channel] = filter(inbuffer[(count * inchannels) + channel], channel);
+            }
+        }
     }
-    return createInternal__Q24FMOD10DSPLowPassFv(v1);
+
+    return FMOD_OK;
 }
 
-// 0x8062BEC0, size 0x10, FMOD::DSPLowPass::readCallback
-extern "C" int readCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return readInternal__Q24FMOD10DSPLowPassFPfPfUiii(v1, (float *)a1, a2, (unsigned int)a3, a4, a5);
+FMOD_RESULT DSPLowPass::prewarp(float *a0, float *a1, float *a2, float fc, float fs) {
+    float wp, pi;
+
+    pi = 4.0f * FMOD_ATAN(1.0f);
+    wp = 2.0f * fs * FMOD_TAN(pi * fc / fs);
+
+    *a2 = *a2 / (wp * wp);
+    *a1 = *a1 / wp;
+
+    return FMOD_OK;
 }
 
-// 0x8062BED0, size 0x10, FMOD::DSPLowPass::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return setParameterInternal__Q24FMOD10DSPLowPassFif(v1, (int)a1, a3);
+FMOD_RESULT DSPLowPass::bilinear(float a0, float a1, float a2, float b0, float b1, float b2, float *k, float fs, float *coef) {
+    float ad, bd;
+
+    ad = 4.0f * a2 * fs * fs + 2.0f * a1 * fs + a0;
+    bd = 4.0f * b2 * fs * fs + 2.0f * b1 * fs + b0;
+
+    *k *= ad / bd;
+
+    *coef++ = (2.0f * b0 - 8.0f * b2 * fs * fs) / bd;
+    *coef++ = (4.0f * b2 * fs * fs - 2.0f * b1 * fs + b0) / bd;
+
+    *coef++ = (2.0f * a0 - 8.0f * a2 * fs * fs) / ad;
+    *coef = (4.0f * a2 * fs * fs - 2.0f * a1 * fs + a0) / ad;
+
+    return FMOD_OK;
 }
 
-// 0x8062BEE0, size 0x10, FMOD::DSPLowPass::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD10DSPLowPassFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT DSPLowPass::setParameterInternal(int index, float value) {
+    if (index == 0) {
+        mCutoffHzNew = value;
+    } else if (index == 1) {
+        mResonanceNew = value;
     }
-    return getParameterInternal__Q24FMOD10DSPLowPassFiPfPc(v1, (int)a1, (float *)a2, (char *)a3);
+
+    return FMOD_OK;
 }
 
-// 0x8062BEF0, size 0xC, TODO: __sinit_\fmod_dsp_lowpass_cpp
+FMOD_RESULT DSPLowPass::getParameterInternal(int index, float *value, char *valuestr) {
+    switch (index) {
+        case 0:
+            *value = mCutoffHzNew;
+            sprintf(valuestr, "%.02f", mCutoffHzNew);
+            break;
+        case 1:
+            *value = mResonanceNew;
+            sprintf(valuestr, "%.02f", mResonanceNew);
+            break;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPLowPass::updateState(float resonance, float cutoff) {
+    FMOD_RESULT result;
+    int outputrate;
+
+    result = mSystem->getSoftwareFormat(&outputrate, 0, 0, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (resonance >= 1.0f) {
+        int count;
+        float *coef;
+        float fs = (float)outputrate;
+        float k = 1.0f;
+        float gain[2];
+
+        gain[0] = 1.0f;
+        gain[1] = 1.0f;
+
+        coef = &mCoefficients[1];
+
+        for (count = 0; count < 2; count++) {
+            int channel;
+            float a0, a1, a2, b0, b1, b2;
+
+            a0 = mProtoCoef[count].a0;
+            a1 = mProtoCoef[count].a1;
+            a2 = mProtoCoef[count].a2;
+            b0 = mProtoCoef[count].b0;
+            b1 = mProtoCoef[count].b1 / resonance;
+            b2 = mProtoCoef[count].b2;
+
+            prewarp(&a0, &a1, &a2, cutoff, fs);
+            prewarp(&b0, &b1, &b2, cutoff, fs);
+            bilinear(a0, a1, a2, b0, b1, b2, &gain[count], fs, coef);
+
+            if (mGain[count] != 0.0f) {
+                for (channel = 0; channel < 16; channel++) {
+                    mHistory[channel][count] *= gain[count] / mGain[count];
+                }
+            }
+
+            mGain[count] = gain[count];
+            k *= gain[count];
+            coef += 4;
+        }
+
+        mCoefficients[0] = k;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPLowPass::createCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPLowPass *)dsp)->createInternal();
+}
+
+FMOD_RESULT DSPLowPass::readCallback(FMOD_DSP_STATE *dsp, float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    return ((DSPLowPass *)dsp)->readInternal(inbuffer, outbuffer, length, inchannels, outchannels);
+}
+
+FMOD_RESULT DSPLowPass::setParameterCallback(FMOD_DSP_STATE *dsp, int index, float value) {
+    return ((DSPLowPass *)dsp)->setParameterInternal(index, value);
+}
+
+FMOD_RESULT DSPLowPass::getParameterCallback(FMOD_DSP_STATE *dsp, int index, float *value, char *valuestr) {
+    return ((DSPLowPass *)dsp)->getParameterInternal(index, value, valuestr);
+}
+
+}

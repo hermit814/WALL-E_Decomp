@@ -1,88 +1,84 @@
-// GFxExternalInterface.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxExternalInterface.cpp - ActionScript ExternalInterface class: calls functions of the program
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxExternalInterface.h"
+#include "GFxPlayerImpl.h"
 
+// ***** Prototype
 
-// Functions and globals defined in other units, or later in this one
+static const GASNameFunction GFx_EIFunctionTable[] = {
+    {0, 0},
+};
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x804B3B50, size 0x2F0, line 41
-extern const GASNameFunction GFx_EIFunctionTable[1];
-GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASExternalInterface, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, GFx_EIFunctionTable, prototype);
+GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASExternalInterface, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, GFx_EIFunctionTable, pprototype);
 }
 
-// 0x804B3E40, size 0xBC, TODO: __dt__53GASPrototype<20GASExternalInterface,14GASEnvironment>Fv
-// 0x804B3F00, size 0xB0, TODO: __dt__20GASExternalInterfaceFv
-#ifdef NON_MATCHING
-// 0x804B3FB0, size 0x38, line 47. Compiles, but does not match the original code.
-void GASExternalInterfaceProto::GlobalCtor(const GASFnCall &a0) {
-    GASValue *t1 = a0.Result;
-    t1->DropRefs();
-    t1->T.Type = 0;
-}
-#endif
+void GASExternalInterfaceProto::GlobalCtor(const GASFnCall &fn) { fn.Result->SetUndefined(); }
 
-// 0x804B3FF0, size 0x1D4, TODO: __ct__32GASExternalInterfaceCtorFunctionFP16GASStringContext
-#ifdef NON_MATCHING
-// 0x804B41D0, size 0x124, line 71. Compiles, but does not match the original code.
+// ***** ExternalInterface itself is the constructor function
+
+const GASNameFunction GASExternalInterfaceCtorFunction::StaticFunctionTable[] = {
+    {"addCallback", &GASExternalInterfaceCtorFunction::AddCallback},
+    {"call", &GASExternalInterfaceCtorFunction::Call},
+    {0, 0},
+};
+
+GASExternalInterfaceCtorFunction::GASExternalInterfaceCtorFunction(GASStringContext *psc) : GASFunctionObject(GASExternalInterfaceProto::GlobalCtor) {
+    SetConstMemberRaw(psc, "available", GASValue(GASValue::UNSET));
+
+    const GASNameFunction *ftable = &StaticFunctionTable[0];
+    while (ftable->Name) {
+        SetConstMemberRaw(psc, ftable->Name, GASValue(ftable->Function), GASPropFlags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+        ftable++;
+    }
+}
+
 bool GASExternalInterfaceCtorFunction::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val) {
-    GASString tmp1 = penv->StringContext.CreateConstString("available");
-    GASStringNode *v2;
-    bool v3;
-    if (penv->StringContext.SWFVersion > 6) {
-        v2 = tmp1.pNode;
-        v3 = v2 == name.pNode;
-    } else {
-        tmp1.pNode->ResolveLowercase();
-        name.pNode->ResolveLowercase();
-        v2 = tmp1.pNode;
-        v3 = v2->pLower == name.pNode->pLower;
-    }
-    unsigned long t1 = v2->RefCount;
-    v2->RefCount--;
-    if (!v2->RefCount) {
-        tmp1.pNode->ReleaseNode();
-    }
-    if (v3) {
-        val->SetBool(penv->GetMovieRoot()->pExtIntfHandler.pObject != 0);
+    if (penv->GetSC()->CompareConstString_CaseCheck(name, "available")) {
+        GFxMovieRoot *proot = penv->GetMovieRoot();
+        val->SetBool(proot->pExtIntfHandler ? true : false);
         return true;
     }
-    return this->GASObject::GetMember(penv, name, val);
+    return GASObject::GetMember(penv, name, val);
 }
-#endif
 
-// 0x804B4300, size 0x58, line 85
 void GASExternalInterfaceCtorFunction::AddCallback(const GASFnCall &fn) {
     fn.Result->SetUndefined();
     fn.LogScriptWarning("Warning: ExternalInterface.addCallback is not implemented yet.\n");
 }
 
-// 0x804B4360, size 0xE4, TODO: LogScriptWarning__22GFxLogBase<9GASFnCall>CFPCce
-// 0x804B4450, size 0x1F4, TODO: Call__32GASExternalInterfaceCtorFunctionFRC9GASFnCall
-// 0x804B46B0, size 0xA4, TODO: __dt__25GASExternalInterfaceProtoFv
-// 0x804B4760, size 0x104, TODO: DoesImplement__53GASPrototype<20GASExternalInterface,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x804B4870, size 0x300, TODO: AddInterface__53GASPrototype<20GASExternalInterface,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804B4B70, size 0x260, TODO: GetMemberRaw__53GASPrototype<20GASExternalInterface,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804B4DD0, size 0xC, TODO: GetConstructor__53GASPrototype<20GASExternalInterface,14GASEnvironment>Fv
-// 0x804B4DE0, size 0x14, TODO: GetMember__53GASPrototype<20GASExternalInterface,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804B4E00, size 0x8, line 50
-GASObjectInterface::ObjectType GASExternalInterface::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)22;
+// ExternalInterface.call(methodName[, parameters ..])
+void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn) {
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    if (proot->pExtIntfHandler) {
+        UInt nArgs = 0;
+        GASString methodName(fn.Env->GetBuiltin(GASBuiltin_empty_));
+        if (fn.NArgs >= 1) {
+            methodName = fn.Arg(0).ToString(fn.Env);
+            nArgs = fn.NArgs - 1;
+        }
+
+        // Short argument lists stand on the stack
+        void *argArrayOnStack[10 * sizeof(GFxValue) / sizeof(void *)];
+        GFxValue *pargArray;
+        if (nArgs > sizeof(argArrayOnStack) / sizeof(GFxValue)) pargArray = (GFxValue *)GALLOC(sizeof(GFxValue) * nArgs);
+        else pargArray = (GFxValue *)argArrayOnStack;
+
+        proot->pRetValHolder->ResetPos();
+        for (UInt i = 0; i < nArgs; ++i) {
+            const GASValue &val = fn.Arg(i + 1);
+            std::gconstruct<GFxValue>(&pargArray[i]);
+            proot->ASValue2GFxValue(fn.Env, val, &pargArray[i]);
+        }
+
+        proot->ExternalIntfRetVal.SetUndefined();
+        proot->pExtIntfHandler->Callback(proot, methodName.IsEmpty() ? 0 : methodName.ToCStr(), pargArray, nArgs);
+        *fn.Result = proot->ExternalIntfRetVal;
+
+        if (nArgs > sizeof(argArrayOnStack) / sizeof(argArrayOnStack[0])) GFREE(pargArray);
+    } else {
+        fn.LogScriptWarning("Warning, ExternalInterface.call: handler is not installed.\n");
+        fn.Result->SetUndefined();
+    }
 }
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x804B4650, size 0x58
-#pragma dont_inline on
-void emit_1(GASExternalInterfaceCtorFunction *p) { p->GASExternalInterfaceCtorFunction::~GASExternalInterfaceCtorFunction(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// virtual table of GASExternalInterfaceCtorFunction
-void emit_vt_2(GASExternalInterfaceCtorFunction *p) { p->GASExternalInterfaceCtorFunction::~GASExternalInterfaceCtorFunction(); }

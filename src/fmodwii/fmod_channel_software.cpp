@@ -1,1134 +1,1227 @@
-// fmod_channel_software.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_channel_software.h"
+#include "fmod_channelgroupi.h"
+#include "fmod_channeli.h"
+#include "fmod_codec_fsb.h"
+#include "fmod_codec_mpeg.h"
+#include "fmod_codec_raw.h"
+#include "fmod_codec_wav.h"
+#include "fmod_dsp_codecpool.h"
+#include "fmod_dsp_fft.h"
+#include "fmod_os.h"
+#include "fmod_sample_software.h"
+#include "fmod_soundgroupi.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int updateDirectMix__Q24FMOD15ChannelSoftwareFf(void *a0, float a1);
-struct VObj_9C_12_ACEE { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(int, int, int); };
-struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
-extern "C" void *__ct__Q24FMOD19ChannelRealManual3DFv(void *);
-extern "C" void *__ct__Q24FMOD4DSPIFv(void *);
-extern "C" void __dl__FPv(void *);
-extern "C" void *__dt__Q24FMOD19ChannelRealManual3DFv(void *, int);
-extern "C" int __vt__Q24FMOD12DSPWaveTable[];
-extern "C" int __vt__Q24FMOD15ChannelSoftware[];
-extern "C" int __vt__Q24FMOD9DSPFilter[];
-extern "C" int addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection(void *, void *, bool, void *, void **);
-extern "C" int close__Q24FMOD11ChannelRealFv(void *);
-extern "C" int disconnectAll__Q24FMOD4DSPIFbb(void *, bool, bool);
-extern "C" int disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI(void *, void *);
-extern "C" int getFinished__Q24FMOD4DSPIFPb(void *, bool *);
-extern "C" int getInput__Q24FMOD4DSPIFiPPQ24FMOD4DSPIb(void *, int, void **, bool);
-extern "C" int getNumInputs__Q24FMOD4DSPIFPib(void *, int *, bool);
-extern "C" int getNumOutputs__Q24FMOD4DSPIFPib(void *, int *, bool);
-extern "C" int getOutput__Q24FMOD4DSPIFiPPQ24FMOD4DSPIb(void *, int, void **, bool);
-extern "C" int setFinished__Q24FMOD4DSPIFbb(void *, bool, bool);
-extern "C" int setFrequency__Q24FMOD12DSPResamplerFf(void *, float);
-extern "C" int setFrequency__Q24FMOD12DSPWaveTableFf(void *, float);
-extern "C" int setLoopCount__Q24FMOD11ChannelRealFi(void *, int);
-extern "C" int setLoopPoints__Q24FMOD11ChannelRealFUiUi(void *, unsigned int, unsigned int);
-extern "C" int setMode__Q24FMOD11ChannelRealFUi(void *, unsigned int);
-extern "C" int stop__Q24FMOD11ChannelRealFbb(void *, bool, bool);
-#ifdef NON_MATCHING
-typedef struct xE64 { char b[64]; } xE64;
-struct VObj_9C_19_977A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual int f19(float, float); };
-struct VObj_9C_19_01D2 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual int f19(float); };
-struct VObj_9C_19_005A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual int f19(); };
-struct VObj_9C_24_0600 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual int f24(int, int); };
-struct VObj_14_10_4D16 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(int, float); };
-struct VObj_14_19_E2EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual int f19(int); };
-extern "C" int FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
-extern "C" int FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" void *__ct__Q24FMOD23FMOD_DSP_DESCRIPTION_EXFv(void *);
-extern "C" int alloc__Q24FMOD11ChannelRealFv(void *);
-extern "C" int allocateDSPCodec__Q24FMOD7SystemIF17FMOD_SOUND_FORMATPPQ24FMOD8DSPCodec(FMOD::SystemI *, int, void **);
-extern "C" int createDSPByType__Q24FMOD7SystemIF13FMOD_DSP_TYPEPPQ24FMOD4DSPI(FMOD::SystemI *, int, void **);
-extern "C" int createDSP__Q24FMOD7SystemIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXPPQ24FMOD4DSPIb(FMOD::SystemI *, void *, void **, bool);
-extern "C" int getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(int, int *);
-extern "C" int getHistoryBuffer__Q24FMOD9DSPFilterFPPfPUiPUi(void *, float **, unsigned int *, unsigned int *);
-extern "C" int getLevels__Q24FMOD13DSPConnectionFPfi(void *, float *, int);
-extern "C" int getParameterCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEiPfPc(void *, void *, int, float *, char *);
-extern "C" int init__Q24FMOD11ChannelRealFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(void *, int, FMOD::SystemI *, void *, void *);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int setLevels__Q24FMOD13DSPConnectionFPfi(void *, float *, int);
-extern "C" int setMix__Q24FMOD13DSPConnectionFf(void *, float);
-extern "C" int setParameterCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEif(void *, void *, int, float);
-extern "C" int setPaused__Q24FMOD11ChannelRealFb(void *, bool);
-extern "C" int setPositionCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEUi(void *, void *, unsigned int);
-extern "C" int setUserData__Q24FMOD4DSPIFPv(void *, void *);
-extern "C" int setupDSPCodec__Q24FMOD15ChannelSoftwareFPQ24FMOD4DSPI(void *, void *);
-extern "C" double sqrt(double);
-extern "C" int startBuffering__Q24FMOD9DSPFilterFUi(void *, unsigned int);
-#endif
+namespace FMOD {
 
-// 0x8066C360, size 0x88, FMOD::ChannelSoftware::constructor
-extern "C" void *__ct__Q24FMOD15ChannelSoftwareFv(void *self) {
-    __ct__Q24FMOD19ChannelRealManual3DFv(self);
-    *(int *)((char *)self + 0x9c) = (int)__vt__Q24FMOD15ChannelSoftware;
-    __ct__Q24FMOD4DSPIFv(((char *)self + 0xa8));
-    *(int *)((char *)self + 0xbc) = (int)__vt__Q24FMOD9DSPFilter;
-    __ct__Q24FMOD4DSPIFv(((char *)self + 0x1b8));
-    *(int *)((char *)self + 0x1cc) = (int)__vt__Q24FMOD12DSPWaveTable;
-    *(int *)((char *)self + 0x1b0) = 0;
-    *(int *)((char *)self + 0xa4) = 0;
-    *(int *)((char *)self + 0x2d0) = 0;
-    *(int *)((char *)self + 0x2dc) = 0;
-    *(int *)((char *)self + 0x2d4) = 0;
-    *(int *)((char *)self + 0x5c) = 0;
-    *(int *)((char *)self + 0x2e0) = 0;
-    *(int *)((char *)self + 0x2d8) = 0;
-    return self;
+ChannelSoftware::ChannelSoftware() {
+    mDSPWaveTable = 0;
+    mDSPHead = 0;
+    mDSPResampler = 0;
+    mDSPCodec = 0;
+    mDSPLowPass = 0;
+    mDSP = 0;
+    mDSPConnection = 0;
+    mDSPReverb = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8066C3F0, size 0x204, FMOD::ChannelSoftware::init. Compiles, but does not match the original code.
-extern "C" int init__Q24FMOD15ChannelSoftwareFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(void *a0, int a1, FMOD::SystemI *a2, void *a3, void *a4) {
-    int tmp1[37];
-    __ct__Q24FMOD23FMOD_DSP_DESCRIPTION_EXFv(tmp1);
-    init__Q24FMOD11ChannelRealFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(a0, a1, a2, a3, a4);
-    memset(tmp1, 0, 136);
-    FMOD_strcpy(tmp1, (void *)"FMOD Channel DSPHead Unit");
-    tmp1[8] = 0x10100;
-    tmp1[29] = 0;
-    tmp1[26] = 5;
-    *(void **)((char *)a0 + 0xa4) = (void *)((char *)a0 + 0xa8);
-    int t1 = *(int *)a0;
-    int v2 = createDSP__Q24FMOD7SystemIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXPPQ24FMOD4DSPIb((FMOD::SystemI *)t1, tmp1, (void **)((char *)a0 + 0xa4), false);
-    if (v2) {
-        return v2;
+FMOD_RESULT ChannelSoftware::init(int index, SystemI *system, Output *output, DSPI *dspmixtarget) {
+    FMOD_RESULT result;
+    FMOD_DSP_DESCRIPTION_EX description;
+
+    ChannelReal::init(index, system, output, dspmixtarget);
+
+    memset(&description, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+    FMOD_strcpy(description.name, "FMOD Channel DSPHead Unit");
+    description.version = 0x00010100;
+    description.mCategory = FMOD_DSP_CATEGORY_FILTER;
+    description.mFormat = FMOD_SOUND_FORMAT_PCMFLOAT;
+
+    mDSPHead = &mDSPHeadMemory;
+
+    result = mSystem->createDSP(&description, (DSPI **)&mDSPHead, false);
+    if (result != FMOD_OK) {
+        return result;
     }
-    setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0xa4), true, true);
-    void *t2 = *(void **)a0;
-    if (*(int *)((char *)t2 + 0x14) & 8 || *(int *)((char *)t2 + 0x14) & 16) {
-        v2 = createDSPByType__Q24FMOD7SystemIF13FMOD_DSP_TYPEPPQ24FMOD4DSPI((FMOD::SystemI *)t2, 19, (void **)((char *)a0 + 0x2d4));
-        if (v2) {
-            return v2;
+
+    mDSPHead->setFinished(true, true);
+
+    if (mSystem->mFlags & FMOD_INIT_SOFTWARE_OCCLUSION || mSystem->mFlags & FMOD_INIT_SOFTWARE_HRTF) {
+        result = mSystem->createDSPByType(FMOD_DSP_TYPE_LOWPASS_SIMPLE, &mDSPLowPass);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    memset(tmp1, 0, 136);
-    FMOD_strcpy(tmp1, (void *)"FMOD WaveTable Unit");
-    tmp1[8] = 0x10100;
-    tmp1[9] = *(int *)((char *)a4 + 0x70);
-    tmp1[13] = 0;
-    tmp1[17] = (int)setParameterCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEif;
-    tmp1[18] = (int)getParameterCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEiPfPc;
-    tmp1[14] = (int)setPositionCallback__Q24FMOD12DSPWaveTableFP14FMOD_DSP_STATEUi;
-    tmp1[29] = 6;
-    tmp1[26] = *(int *)((char *)a4 + 0xb4);
-    *(void **)((char *)a0 + 0x1b0) = (void *)((char *)a0 + 0x1b8);
-    int t3 = *(int *)a0;
-    v2 = createDSP__Q24FMOD7SystemIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXPPQ24FMOD4DSPIb((FMOD::SystemI *)t3, tmp1, (void **)((char *)a0 + 0x1b0), false);
-    if (v2) {
-        return v2;
-    }
-    setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x1b0), true, true);
-    int t4 = *(int *)((char *)a0 + 0x1b0);
-    v2 = setUserData__Q24FMOD4DSPIFPv((void *)t4, a0);
-    if (v2) {
-        return v2;
-    }
-    void *t5 = *(void **)((char *)a0 + 0x1b0);
-    int t6 = tmp1[35];
-    v2 = ((VObj_14_19_E2EA *)t5)->f19(t6);
-    if (v2) {
-        return v2;
-    }
-    v2 = 0;
-    *(float *)((char *)a0 + 0x90) = -(*(float *)((char *)a0 + 0x8c));
-    return v2;
-}
-#endif
 
-// 0x8066C600, size 0xE4, FMOD::ChannelSoftware::close
-extern "C" int close__Q24FMOD15ChannelSoftwareFv(void *self) {
-    int t1 = close__Q24FMOD11ChannelRealFv(self);
-    if (t1) {
-        return t1;
+    memset(&description, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+    FMOD_strcpy(description.name, "FMOD WaveTable Unit");
+    description.version = 0x00010100;
+    description.channels = dspmixtarget->mDescription.channels;
+    description.read = 0;
+    description.setparameter = DSPWaveTable::setParameterCallback;
+    description.getparameter = DSPWaveTable::getParameterCallback;
+    description.setposition = DSPWaveTable::setPositionCallback;
+    description.mCategory = FMOD_DSP_CATEGORY_WAVETABLE;
+    description.mFormat = dspmixtarget->mDescription.mFormat;
+
+    mDSPWaveTable = &mDSPWaveTableMemory;
+
+    result = mSystem->createDSP(&description, (DSPI **)&mDSPWaveTable, false);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(void **)((char *)self + 0x1b0)) {
-        ((VObj_14_5_E8EA *)*(void **)((char *)self + 0x1b0))->f5(0);
-        *(int *)((char *)self + 0x1b0) = 0;
+
+    mDSPWaveTable->setFinished(true, true);
+
+    result = mDSPWaveTable->setUserData(this);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(void **)((char *)self + 0xa4)) {
-        ((VObj_14_5_E8EA *)*(void **)((char *)self + 0xa4))->f5(0);
-        *(int *)((char *)self + 0xa4) = 0;
+
+    result = mDSPWaveTable->setTargetFrequency((int)dspmixtarget->mDefaultFrequency);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(void **)((char *)self + 0x2d0)) {
-        ((VObj_14_5_E8EA *)*(void **)((char *)self + 0x2d0))->f5(1);
-        *(int *)((char *)self + 0x2d0) = 0;
-    }
-    if (*(void **)((char *)self + 0x2d4)) {
-        ((VObj_14_5_E8EA *)*(void **)((char *)self + 0x2d4))->f5(1);
-        *(int *)((char *)self + 0x2d4) = 0;
-    }
-    *(int *)((char *)self + 0x2dc) = 0;
-    return 0;
+
+    mMinFrequency = -mMaxFrequency;
+
+    return FMOD_OK;
 }
 
-// 0x8066C6F0, size 0x278, TODO: setupDSPCodec__Q24FMOD15ChannelSoftwareFPQ24FMOD4DSPI
-#ifdef NON_MATCHING
-// 0x8066C970, size 0x460, FMOD::ChannelSoftware::alloc. Compiles, but does not match the original code.
-extern "C" int alloc__Q24FMOD15ChannelSoftwareFv(void *a0) {
-    bool tmp1;
-    void *tmp2;
-    int t1 = alloc__Q24FMOD11ChannelRealFv(a0);
-    if (t1) {
-        return t1;
+FMOD_RESULT ChannelSoftware::close() {
+    FMOD_RESULT result;
+
+    result = ChannelReal::close();
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (!(*(int *)((char *)a0 + 0x60) & 512)) {
-        void *t2 = *(void **)((char *)a0 + 0x1b0);
-        if (!t2) {
-            return 33;
-        }
-        *(int *)((char *)a0 + 0x2dc) = 0;
-        int t3 = *(int *)((char *)a0 + 0xa4);
-        int t4 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t3, 0);
-        if (t4) {
-            return t4;
-        }
-        int t5 = *(int *)((char *)a0 + 0x2d4);
-        if (t5) {
-            int t6 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t5, 0);
-            if (t6) {
-                return t6;
-            }
-        }
-        int t7 = *(int *)((char *)a0 + 0x1b0);
-        int t8 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t7, 0);
-        if (t8) {
-            return t8;
-        }
-        if (*(int *)((char *)a0 + 0x2d4)) {
-            int t9 = *(int *)((char *)a0 + 0xa4);
-            int t10 = *(int *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x14);
-            int t11 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t10, (void *)t9, false, 0, (void **)((char *)a0 + 0x2e0));
-            if (t11) {
-                return t11;
-            }
-            int t12 = *(int *)((char *)a0 + 0xa4);
-            int t13 = *(int *)((char *)a0 + 0x2d4);
-            int t14 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t12, (void *)t13, false, 0, 0);
-            if (t14) {
-                return t14;
-            }
-            int t15 = *(int *)((char *)a0 + 0x2d4);
-            int t16 = *(int *)((char *)a0 + 0x1b0);
-            int t17 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t15, (void *)t16, false, 0, 0);
-            if (t17) {
-                return t17;
-            }
-        } else {
-            int t18 = *(int *)((char *)a0 + 0xa4);
-            int t19 = *(int *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x14);
-            int t20 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t19, (void *)t18, false, 0, (void **)((char *)a0 + 0x2e0));
-            if (t20) {
-                return t20;
-            }
-            int t21 = *(int *)((char *)a0 + 0xa4);
-            int t22 = *(int *)((char *)a0 + 0x1b0);
-            int t23 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t21, (void *)t22, false, 0, 0);
-            if (t23) {
-                return t23;
-            }
-        }
-        if (!(*(int *)((char *)a0 + 0x64) & 2048)) {
-            *(int *)((char *)a0 + 0x2d8) = *(int *)((char *)a0 + 0x1b0);
-        }
-        int t24 = *(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x28);
-        int t25 = *(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x2c);
-        int t26 = ((VObj_9C_24_0600 *)a0)->f24(t24, t25);
-        if (t26) {
-            return t26;
-        }
-        *(float *)((char *)a0 + 0x90) = -(*(float *)((char *)a0 + 0x8c));
-        *(void **)((char *)t2 + 0x110) = a0;
-        *(int *)((char *)t2 + 0x114) = *(int *)((char *)a0 + 0x58);
-        *(int *)((char *)t2 + 0xf8) = 0;
-        *(int *)((char *)t2 + 0xfc) = 0;
-        *(int *)((char *)t2 + 0x108) = 0;
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0xa4), false, false);
-        *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0xec) &= -3;
-        if (*(void **)((char *)a0 + 0x2d4)) {
-            *(int *)((char *)*(void **)((char *)a0 + 0x2d4) + 0xec) &= -3;
-        }
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x1b0), false, false);
-        *(int *)((char *)*(void **)((char *)a0 + 0x1b0) + 0xec) &= -3;
+
+    if (mDSPWaveTable) {
+        mDSPWaveTable->release(false);
+        mDSPWaveTable = 0;
+    }
+
+    if (mDSPHead) {
+        mDSPHead->release(false);
+        mDSPHead = 0;
+    }
+
+    if (mDSPResampler) {
+        mDSPResampler->release();
+        mDSPResampler = 0;
+    }
+
+    if (mDSPLowPass) {
+        mDSPLowPass->release();
+        mDSPLowPass = 0;
+    }
+
+    mDSPCodec = 0;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setupDSPCodec(DSPI *dsp) {
+    FMOD_RESULT result;
+    Codec *codec, *soundcodec;
+    DSPCodec *dspcodec = (DSPCodec *)dsp;
+    SampleSoftware *sample = (SampleSoftware *)mSound;
+
+    codec = dspcodec->mCodec;
+
+    if (sample->mCodec) {
+        soundcodec = sample->mCodec;
     } else {
-        tmp1 = true;
-        getFinished__Q24FMOD4DSPIFPb((void *)*(int *)((char *)a0 + 0xa4), &tmp1);
-        int t27 = *(int *)((char *)a0 + 0xa4);
-        int t28 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t27, 0);
-        if (t28) {
-            return t28;
+        soundcodec = sample->mSubSoundParent->mCodec;
+    }
+
+    if (!soundcodec) {
+        return FMOD_ERR_INTERNAL;
+    }
+
+    codec->mPCMBufferLength = soundcodec->mPCMBufferLength;
+    codec->mPCMBufferLengthBytes = dspcodec->mDescription.channels * (soundcodec->mPCMBufferLength * sizeof(short));
+
+    if (!codec->waveformat) {
+        return FMOD_ERR_INTERNAL;
+    }
+
+    soundcodec->mDescription.getwaveformat(soundcodec, mSound->mSubSoundIndex, codec->waveformat);
+
+    codec->mFlags = soundcodec->mFlags;
+
+    dspcodec->mNewPosition = (unsigned int)-1;
+    dspcodec->mCodec->mFile = &dspcodec->mMemoryFile;
+    dspcodec->mMemoryFile.init(mSound->mLengthBytes, 0);
+    dspcodec->mMemoryFile.mPosition = 0;
+    dspcodec->mMemoryFile.mMem = sample->mBuffer;
+
+    if (mSound->mType == FMOD_SOUND_TYPE_WAV && mSound->mFormat == FMOD_SOUND_FORMAT_IMAADPCM) {
+        ((CodecWav *)codec)->mSamplesPerADPCMBlock = ((CodecWav *)soundcodec)->mSamplesPerADPCMBlock;
+        codec->mReadBufferLength = soundcodec->mReadBufferLength;
+    } else if (mSound->mType == FMOD_SOUND_TYPE_RAW && mSound->mFormat == FMOD_SOUND_FORMAT_IMAADPCM) {
+        ((CodecWav *)codec)->mSamplesPerADPCMBlock = ((CodecRaw *)soundcodec)->mSamplesPerADPCMBlock;
+        codec->mReadBufferLength = soundcodec->mReadBufferLength;
+    } else if (mSound->mType == FMOD_SOUND_TYPE_FSB) {
+        if (mSound->mFormat == FMOD_SOUND_FORMAT_MPEG) {
+            ((CodecMPEG *)codec)->mPCMFrameLengthBytes = codec->waveformat->channels * (1152 * sizeof(short));
+        } else if (mSound->mFormat == FMOD_SOUND_FORMAT_IMAADPCM) {
+            ((CodecWav *)codec)->mSamplesPerADPCMBlock = ((CodecFSB *)soundcodec)->mADPCM->mSamplesPerADPCMBlock;
+            codec->mReadBufferLength = codec->waveformat->channels * 36;
         }
-        int t29 = *(int *)((char *)a0 + 0x2d4);
-        if (t29) {
-            int t30 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t29, 0);
-            if (t30) {
-                return t30;
+
+        soundcodec->mDescription.getwaveformat(soundcodec, mSound->mSubSoundIndex, codec->waveformat);
+    } else if (mSound->mFormat == FMOD_SOUND_FORMAT_MPEG) {
+        ((CodecMPEG *)codec)->mPCMFrameLengthBytes = ((CodecMPEG *)soundcodec)->mPCMFrameLengthBytes;
+    }
+
+    dspcodec->mDescription.channels = mSound->mChannels;
+
+    result = dspcodec->setTargetFrequency((int)mParent->mChannelGroup->mDSPMixTarget->mDefaultFrequency);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mMinFrequency = 0;
+
+    mDSPCodec = dspcodec;
+    mDSPCodec->mLength = mSound->mLength;
+    mDSPCodec->mLoopStart = mLoopStart;
+    mDSPCodec->mLoopLength = mLoopLength;
+    mDSPCodec->mLoopCount = mLoopCount;
+    mDSPCodec->mMode = mMode;
+    mDSPCodec->mDefaultFrequency = mSound->mDefaultFrequency;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::alloc() {
+    FMOD_RESULT result;
+
+    result = ChannelReal::alloc();
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (!(mMode & FMOD_CREATECOMPRESSEDSAMPLE)) {
+        DSPWaveTable *wavetable = mDSPWaveTable;
+
+        if (!wavetable) {
+            return FMOD_ERR_INTERNAL;
+        }
+
+        mDSPCodec = 0;
+
+        result = mDSPHead->disconnectFrom(0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (mDSPLowPass) {
+            result = mDSPLowPass->disconnectFrom(0);
+            if (result != FMOD_OK) {
+                return result;
             }
         }
-        int t31 = *(int *)((char *)a0 + 0x1b0);
-        if (t31) {
-            int t32 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t31, 0);
-            if (t32) {
-                return t32;
+
+        result = mDSPWaveTable->disconnectFrom(0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (mDSPLowPass) {
+            result = mParent->mChannelGroup->mDSPMixTarget->addInputQueued(mDSPHead, false, 0, &mDSPConnection);
+            if (result != FMOD_OK) {
+                return result;
             }
-        }
-        int t33 = *(int *)a0;
-        int t34 = *(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x10);
-        int t35 = allocateDSPCodec__Q24FMOD7SystemIF17FMOD_SOUND_FORMATPPQ24FMOD8DSPCodec((FMOD::SystemI *)t33, t34, &tmp2);
-        if (t35) {
-            return t35;
-        }
-        if (!tmp1) {
-            FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)*(void **)a0 + 0x110c));
-        }
-        void *t36 = tmp2;
-        int t37 = setupDSPCodec__Q24FMOD15ChannelSoftwareFPQ24FMOD4DSPI(a0, t36);
-        if (!tmp1) {
-            FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)*(void **)a0 + 0x110c));
-        }
-        if (t37) {
-            return t37;
-        }
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0xa4), false, false);
-        *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0xec) &= -3;
-        setFinished__Q24FMOD4DSPIFbb(tmp2, false, false);
-        *(int *)((char *)tmp2 + 0xec) &= -3;
-        if (*(int *)((char *)a0 + 0x2d4)) {
-            int t38 = *(int *)((char *)a0 + 0xa4);
-            int t39 = *(int *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x14);
-            int t40 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t39, (void *)t38, false, 0, (void **)((char *)a0 + 0x2e0));
-            if (t40) {
-                return t40;
+
+            result = mDSPHead->addInputQueued(mDSPLowPass, false, 0, 0);
+            if (result != FMOD_OK) {
+                return result;
             }
-            int t41 = *(int *)((char *)a0 + 0xa4);
-            int t42 = *(int *)((char *)a0 + 0x2d4);
-            int t43 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t41, (void *)t42, false, 0, 0);
-            if (t43) {
-                return t43;
-            }
-            int t44 = *(int *)((char *)a0 + 0x2d4);
-            void *t45 = tmp2;
-            int t46 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t44, t45, false, 0, 0);
-            if (t46) {
-                return t46;
+
+            result = mDSPLowPass->addInputQueued(mDSPWaveTable, false, 0, 0);
+            if (result != FMOD_OK) {
+                return result;
             }
         } else {
-            int t47 = *(int *)((char *)a0 + 0xa4);
-            int t48 = *(int *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x14);
-            int t49 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t48, (void *)t47, false, 0, (void **)((char *)a0 + 0x2e0));
-            if (t49) {
-                return t49;
+            result = mParent->mChannelGroup->mDSPMixTarget->addInputQueued(mDSPHead, false, 0, &mDSPConnection);
+            if (result != FMOD_OK) {
+                return result;
             }
-            int t50 = *(int *)((char *)a0 + 0xa4);
-            void *t51 = tmp2;
-            int t52 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t50, t51, false, 0, 0);
-            if (t52) {
-                return t52;
+
+            result = mDSPHead->addInputQueued(mDSPWaveTable, false, 0, 0);
+            if (result != FMOD_OK) {
+                return result;
             }
         }
-        if (!(*(int *)((char *)a0 + 0x64) & 2048)) {
-            *(void **)((char *)a0 + 0x2d8) = tmp2;
-            return 0;
-        }
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8066CDD0, size 0x280, FMOD::ChannelSoftware::alloc. Compiles, but does not match the original code.
-extern "C" int alloc__Q24FMOD15ChannelSoftwareFPQ24FMOD4DSPI(void *a0, void *a1) {
-    int tmp1[9];
-    int t1 = alloc__Q24FMOD11ChannelRealFv(a0);
-    if (t1) {
-        return t1;
-    }
-    *(int *)((char *)a0 + 0x2dc) = 0;
-    __ct__Q24FMOD23FMOD_DSP_DESCRIPTION_EXFv(tmp1);
-    memset(tmp1, 0, 136);
-    FMOD_strcpy(tmp1, (void *)"FMOD Resampler Unit");
-    tmp1[8] = 0x10100;
-    int t2 = *(int *)a0;
-    int t3 = createDSP__Q24FMOD7SystemIFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXPPQ24FMOD4DSPIb((FMOD::SystemI *)t2, tmp1, (void **)((char *)a0 + 0x2d0), true);
-    if (t3) {
-        return t3;
-    }
-    int t4 = *(int *)((char *)a0 + 0x2d0);
-    int t5 = setUserData__Q24FMOD4DSPIFPv((void *)t4, a0);
-    if (t5) {
-        return t5;
-    }
-    void *t6 = *(void **)((char *)a0 + 0x2d0);
-    int t7 = (int)*(float *)((char *)*(void **)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x14) + 0xd8);
-    int t8 = ((VObj_14_19_E2EA *)t6)->f19(t7);
-    if (t8) {
-        return t8;
-    }
-    *(float *)((char *)a0 + 0x90) = 0.0f;
-    int t9 = *(int *)((char *)a0 + 0xa4);
-    int t10 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t9, 0);
-    if (t10) {
-        return t10;
-    }
-    int t11 = *(int *)((char *)a0 + 0x2d4);
-    if (t11) {
-        int t12 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t11, 0);
-        if (t12) {
-            return t12;
+        if (!(mFlags & CHANNELREAL_FLAG_NOREVERB)) {
+            result = addToReverbs(mDSPWaveTable);
+            if (result != FMOD_OK) {
+                return result;
+            }
         }
-    }
-    int t13 = *(int *)((char *)a0 + 0x1b0);
-    if (t13) {
-        int t14 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)t13, 0);
-        if (t14) {
-            return t14;
-        }
-    }
-    int t15 = *(int *)((char *)a0 + 0xa4);
-    int t16 = *(int *)((char *)a0 + 0x2d0);
-    int t17 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t15, (void *)t16, false, 0, 0);
-    if (t17) {
-        return t17;
-    }
-    int t18 = *(int *)((char *)a0 + 0x2d0);
-    int t19 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t18, a1, false, 0, 0);
-    if (t19) {
-        return t19;
-    }
-    int t20 = *(int *)((char *)a0 + 0xa4);
-    int t21 = *(int *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x14);
-    int t22 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t21, (void *)t20, false, 0, (void **)((char *)a0 + 0x2e0));
-    if (t22) {
-        return t22;
-    }
-    void *t23 = *(void **)((char *)a0 + 0x2d0);
-    *(void **)((char *)a0 + 0x2d8) = t23;
-    *(int *)((char *)t23 + 0x150) = *(int *)((char *)a0 + 0x80);
-    *(int *)((char *)t23 + 0x154) = *(int *)((char *)a0 + 0x78);
-    *(int *)((char *)t23 + 0x158) = *(int *)((char *)a0 + 0x7c);
-    *(int *)((char *)t23 + 0x15c) = *(int *)((char *)a0 + 0x74);
-    *(int *)((char *)t23 + 0x160) = *(int *)((char *)a0 + 0x60);
-    if (*(void **)((char *)a0 + 0x1b0)) {
-        *(int *)((char *)*(void **)((char *)a0 + 0x1b0) + 0x114) = 0;
-    }
-    setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0xa4), false, false);
-    *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0xec) &= -3;
-    setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x2d0), false, false);
-    *(int *)((char *)*(void **)((char *)a0 + 0x2d0) + 0xec) &= -3;
-    setFinished__Q24FMOD4DSPIFbb(a1, false, false);
-    *(int *)((char *)a1 + 0xec) &= -3;
-    return 0;
-}
-#endif
 
-// 0x8066D050, size 0xA8, FMOD::ChannelSoftware::start
-extern "C" int start__Q24FMOD15ChannelSoftwareFv(void *self) {
-    if (!(*(int *)((char *)self + 0x64) & 32)) {
-        *(int *)((char *)*(int *)((char *)self + 0xa4) + 0xec) = *(int *)((char *)*(int *)((char *)self + 0xa4) + 0xec) | 2;
+        result = setLoopPoints(mSound->mLoopStart, mSound->mLoopLength);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        mMinFrequency = -mMaxFrequency;
+
+        wavetable->mChannel = this;
+        wavetable->mSound = (SampleSoftware *)mSound;
+        wavetable->mPosition.mHi = 0;
+        wavetable->mPosition.mLo = 0;
+        wavetable->mDirection = 0;
+
+        mDSPHead->setFinished(false, false);
+        mDSPHead->setActive(false);
+
+        if (mDSPLowPass) {
+            mDSPLowPass->setActive(false);
+        }
+
+        mDSPWaveTable->setFinished(false, false);
+        mDSPWaveTable->setActive(false);
+    } else {
+        DSPCodec *dspcodec;
+        bool finished = true;
+
+        mDSPHead->getFinished(&finished);
+
+        result = mDSPHead->disconnectFrom(0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (mDSPLowPass) {
+            result = mDSPLowPass->disconnectFrom(0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+
+        if (mDSPWaveTable) {
+            result = mDSPWaveTable->disconnectFrom(0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+
+        result = mSystem->allocateDSPCodec(mSound->mFormat, &dspcodec);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (!finished) {
+            FMOD_OS_CriticalSection_Enter(mSystem->mDSPConnectionCrit);
+        }
+
+        result = setupDSPCodec(dspcodec);
+
+        if (!finished) {
+            FMOD_OS_CriticalSection_Leave(mSystem->mDSPConnectionCrit);
+        }
+
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        mDSPHead->setFinished(false, false);
+        mDSPHead->setActive(false);
+        dspcodec->setFinished(false, false);
+        dspcodec->setActive(false);
+
+        if (mDSPLowPass) {
+            result = mParent->mChannelGroup->mDSPMixTarget->addInputQueued(mDSPHead, false, 0, &mDSPConnection);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mDSPHead->addInputQueued(mDSPLowPass, false, 0, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mDSPLowPass->addInputQueued(dspcodec, false, 0, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        } else {
+            result = mParent->mChannelGroup->mDSPMixTarget->addInputQueued(mDSPHead, false, 0, &mDSPConnection);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mDSPHead->addInputQueued(dspcodec, false, 0, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+
+        if (!(mFlags & CHANNELREAL_FLAG_NOREVERB)) {
+            result = addToReverbs(dspcodec);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
     }
-    if (*(int *)((char *)self + 0x58) && *(int *)((char *)self + 0x1b0)) {
-        *(int *)((char *)*(int *)((char *)self + 0x1b0) + 0xec) = *(int *)((char *)*(int *)((char *)self + 0x1b0) + 0xec) | 2;
-    }
-    if (*(int *)((char *)self + 0x2d0)) {
-        *(int *)((char *)*(int *)((char *)self + 0x2d0) + 0xec) = *(int *)((char *)*(int *)((char *)self + 0x2d0) + 0xec) | 2;
-    }
-    if (*(int *)((char *)self + 0x2d4)) {
-        *(int *)((char *)*(int *)((char *)self + 0x2d4) + 0xec) = *(int *)((char *)*(int *)((char *)self + 0x2d4) + 0xec) | 2;
-    }
-    if (*(int *)((char *)self + 0x2dc)) {
-        *(int *)((char *)*(int *)((char *)self + 0x2dc) + 0xec) = *(int *)((char *)*(int *)((char *)self + 0x2dc) + 0xec) | 2;
-    }
-    if (*(int *)((char *)self + 0x5c)) {
-        *(int *)((char *)*(int *)((char *)self + 0x5c) + 0xec) = *(int *)((char *)*(int *)((char *)self + 0x5c) + 0xec) | 2;
-    }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8066D100, size 0x1FC, FMOD::ChannelSoftware::stop
-extern "C" int stop__Q24FMOD15ChannelSoftwareFbbb(void *a0, bool a1, bool a2, bool a3) {
-    void *tmp2;
-    int tmp1;
-    if (*(int *)((char *)a0 + 0x64) & 1024 && !a1) {
-        return 0;
+FMOD_RESULT ChannelSoftware::alloc(DSPI *dsp) {
+    FMOD_RESULT result;
+    DSPResampler *resampler;
+
+    result = ChannelReal::alloc();
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)a0 + 0xa4)) {
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0xa4), true, a3);
-        *(int *)((char *)*(void **)((char *)a0 + 0xa4) + 0xec) &= -3;
-        disconnectAll__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0xa4), false, true);
+
+    mDSPCodec = 0;
+
+    FMOD_DSP_DESCRIPTION_EX description;
+
+    memset(&description, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+    FMOD_strcpy(description.name, "FMOD Resampler Unit");
+    description.version = 0x00010100;
+    description.channels = 0;
+    description.mCategory = FMOD_DSP_CATEGORY_RESAMPLER;
+
+    result = mSystem->createDSP(&description, (DSPI **)&mDSPResampler, true);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)a0 + 0x2dc)) {
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x2dc), true, a3);
-        *(int *)((char *)*(void **)((char *)a0 + 0x2dc) + 0xec) &= -3;
-        disconnectAll__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x2dc), false, true);
-        *(unsigned char *)((char *)(*(int *)((char *)*(void **)((char *)a0 + 0x2dc) + 0x164) + *(int *)((char *)*(void **)((char *)a0 + 0x2dc) + 0x30c)) + 0xc) = 0;
-        *(int *)((char *)a0 + 0x2dc) = 0;
+
+    result = mDSPResampler->setUserData(this);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)a0 + 0x2d0)) {
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x2d0), true, a3);
-        *(int *)((char *)*(void **)((char *)a0 + 0x2d0) + 0xec) &= -3;
-        ((VObj_14_5_E8EA *)*(void **)((char *)a0 + 0x2d0))->f5(1);
-        *(int *)((char *)a0 + 0x2d0) = 0;
+
+    result = mDSPResampler->setTargetFrequency((int)mParent->mChannelGroup->mDSPMixTarget->mDefaultFrequency);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (*(int *)((char *)a0 + 0x1b0)) {
-        setFinished__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x1b0), true, a3);
-        *(int *)((char *)*(void **)((char *)a0 + 0x1b0) + 0xec) &= -3;
-        disconnectAll__Q24FMOD4DSPIFbb((void *)*(int *)((char *)a0 + 0x1b0), false, true);
-        *(int *)((char *)*(void **)((char *)a0 + 0x1b0) + 0xec) &= 0xfffffffe;
+
+    mMinFrequency = 0;
+
+    result = mDSPHead->disconnectFrom(0);
+    if (result != FMOD_OK) {
+        return result;
     }
-    int t1 = *(int *)((char *)a0 + 0x5c);
-    if (t1) {
-        int t2 = getNumOutputs__Q24FMOD4DSPIFPib((void *)t1, &tmp1, true);
-        if (t2) {
-            return t2;
+
+    if (mDSPLowPass) {
+        result = mDSPLowPass->disconnectFrom(0);
+        if (result != FMOD_OK) {
+            return result;
         }
-        for (int v3 = 0; v3 < tmp1; v3++) {
-            int t3 = *(int *)((char *)a0 + 0x5c);
-            if (!getOutput__Q24FMOD4DSPIFiPPQ24FMOD4DSPIb((void *)t3, v3, &tmp2, true)) {
-                void *t4 = tmp2;
-                int t5 = *(int *)((char *)a0 + 0x5c);
-                int t6 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI(t4, (void *)t5);
-                if (t6) {
-                    return t6;
+    }
+
+    if (mDSPWaveTable) {
+        result = mDSPWaveTable->disconnectFrom(0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    }
+
+    result = mDSPHead->addInputQueued(mDSPResampler, false, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mDSPResampler->addInputQueued(dsp, false, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mParent->mChannelGroup->mDSPMixTarget->addInputQueued(mDSPHead, false, 0, &mDSPConnection);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = addToReverbs(mDSPResampler);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    resampler = mDSPResampler;
+    resampler->mLength = mLength;
+    resampler->mLoopStart = mLoopStart;
+    resampler->mLoopLength = mLoopLength;
+    resampler->mLoopCount = mLoopCount;
+    resampler->mMode = mMode;
+
+    if (mDSPWaveTable) {
+        mDSPWaveTable->mSound = 0;
+    }
+
+    mDSPHead->setFinished(false, false);
+    mDSPHead->setActive(false);
+    mDSPResampler->setFinished(false, false);
+    mDSPResampler->setActive(false);
+    dsp->setFinished(false, false);
+    dsp->setActive(false);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::start() {
+    if (!(mFlags & CHANNELREAL_FLAG_PAUSED)) {
+        mDSPHead->setActive(true);
+    }
+
+    if (mSound && mDSPWaveTable) {
+        mDSPWaveTable->setActive(true);
+    }
+
+    if (mDSPResampler) {
+        mDSPResampler->setActive(true);
+    }
+
+    if (mDSPLowPass) {
+        mDSPLowPass->setActive(true);
+    }
+
+    if (mDSPCodec) {
+        mDSPCodec->setActive(true);
+    }
+
+    if (mDSP) {
+        mDSP->setActive(true);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::stop(bool keepsubchannel, bool useramp, bool resetdsp) {
+    FMOD_RESULT result;
+
+    if (mFlags & CHANNELREAL_FLAG_FINISHED && !keepsubchannel) {
+        return FMOD_OK;
+    }
+
+    if (mDSPHead) {
+        mDSPHead->setFinished(true, resetdsp);
+        mDSPHead->setActive(false);
+        mDSPHead->disconnectAll(false, true);
+    }
+
+    if (mDSPCodec) {
+        mDSPCodec->setFinished(true, resetdsp);
+        mDSPCodec->setActive(false);
+        mDSPCodec->disconnectAll(false, true);
+        mDSPCodec->mPool->mAllocated[mDSPCodec->mPoolIndex] = false;
+        mDSPCodec = 0;
+    }
+
+    if (mDSPResampler) {
+        mDSPResampler->setFinished(true, resetdsp);
+        mDSPResampler->setActive(false);
+        mDSPResampler->release();
+        mDSPResampler = 0;
+    }
+
+    if (mDSPWaveTable) {
+        mDSPWaveTable->setFinished(true, resetdsp);
+        mDSPWaveTable->setActive(false);
+        mDSPWaveTable->disconnectAll(false, true);
+        mDSPWaveTable->mFlags &= ~FMOD_DSP_FLAG_VISITED;
+    }
+
+    if (mDSP) {
+        DSPI *output;
+        int numoutputs, count;
+
+        result = mDSP->getNumOutputs(&numoutputs, true);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        for (count = 0; count < numoutputs; count++) {
+            result = mDSP->getOutput(count, &output, true);
+            if (result == FMOD_OK) {
+                result = output->disconnectFrom(mDSP);
+                if (result != FMOD_OK) {
+                    return result;
                 }
             }
         }
     }
-    *(int *)((char *)a0 + 0x2d8) = 0;
-    stop__Q24FMOD11ChannelRealFbb(a0, a1, true);
-    return 0;
+
+    mDSPReverb = 0;
+
+    ChannelReal::stop(keepsubchannel, true);
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x8066D300, size 0x60, FMOD::ChannelSoftware::setPaused. Compiles, but does not match the original code.
-extern "C" int setPaused__Q24FMOD15ChannelSoftwareFb(void *self, bool a1) {
-    void *t1 = *(void **)((char *)self + 0xa4);
-    if (a1 == 0) {
-        *(int *)((char *)t1 + 0xec) = *(int *)((char *)t1 + 0xec) | 2;
-    } else {
-        *(int *)((char *)t1 + 0xec) = *(int *)((char *)t1 + 0xec) & -3;
-    }
-    void *t2 = *(void **)((char *)self + 0x2d8);
-    if (t2) {
-        if (a1 == 0) {
-            *(int *)((char *)t2 + 0xec) = *(int *)((char *)t2 + 0xec) | 2;
-        } else {
-            *(int *)((char *)t2 + 0xec) = *(int *)((char *)t2 + 0xec) & -3;
-        }
-    }
-    return setPaused__Q24FMOD11ChannelRealFb(self, a1);
-}
-#endif
+FMOD_RESULT ChannelSoftware::setPaused(bool paused) {
+    mDSPHead->setActive(!paused);
 
-// 0x8066D360, size 0x8, FMOD::ChannelSoftware::setReverbProperties
-extern "C" int setReverbProperties__Q24FMOD15ChannelSoftwareFPC29FMOD_REVERB_CHANNELPROPERTIES(void *self, void *a1) {
-    return 76;
+    if (mDSPReverb) {
+        mDSPReverb->setActive(!paused);
+    }
+
+    return ChannelReal::setPaused(paused);
 }
 
-#ifdef NON_MATCHING
-// 0x8066D370, size 0x200, FMOD::ChannelSoftware::updateDirectMix. Compiles, but does not match the original code.
-extern "C" int updateDirectMix__Q24FMOD15ChannelSoftwareFf(void *a0, float a1) {
-    float v1 = a1 * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x9c) * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x118) * (1.0f - *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x180) + *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x11c) * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x180)) * *(float *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x3c) * (1.0f - *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x180) + *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x148) * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x180));
-    if (*(void **)((char *)a0 + 0x58) && *(void **)((char *)*(void **)((char *)a0 + 0x58) + 0x110)) {
-        v1 *= *(float *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x58) + 0x110) + 0x34);
+FMOD_RESULT ChannelSoftware::setReverbProperties(const FMOD_REVERB_CHANNELPROPERTIES *prop) {
+    return FMOD_ERR_UNSUPPORTED;
+}
+
+FMOD_RESULT ChannelSoftware::updateDirectMix(float volume) {
+    FMOD_RESULT result;
+    float occlusion;
+
+    volume *= mParent->mFadeVolume;
+    volume *= mParent->unk118;
+    volume *= ((1.0f - mParent->mPanLevel3D) + (mParent->mVolume3D * mParent->mPanLevel3D));
+    volume *= mParent->mChannelGroup->mRealVolume;
+    volume *= ((1.0f - mParent->mPanLevel3D) + (mParent->mConeVolume3D * mParent->mPanLevel3D));
+
+    if (mSound && mSound->mSoundGroup) {
+        volume *= mSound->mSoundGroup->mVolume;
     }
-    void *t1 = *(void **)((char *)a0 + 0x2d4);
-    float t2 = *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x114) * *(float *)((char *)*(void **)((char *)*(void **)((char *)a0 + 0x50) + 0x8c) + 0x48);
-    if (t1) {
-        float v2 = 22050.0f;
-        if (*(int *)((char *)*(void **)a0 + 0x14) & 16) {
-            float t3 = *(float *)((char *)*(void **)a0 + 0x84a8) * 0.5f;
-            float t4 = *(float *)((char *)*(void **)a0 + 0x84ac) * 0.5f;
-            float v3;
-            if (*(float *)((char *)a0 + 0xa0) <= 180.0f) {
-                v3 = *(float *)((char *)a0 + 0xa0);
+
+    occlusion = mParent->mOcclusionVolume3D * mParent->mChannelGroup->mRealDirectOcclusion;
+
+    if (mDSPLowPass) {
+        float hrtffreq = 22050.0f;
+
+        if (mSystem->mFlags & FMOD_INIT_SOFTWARE_HRTF) {
+            float angle = mLastAngle;
+            float minangle = mSystem->mAdvancedSettings.HRTFMinAngle / 2.0f;
+            float maxangle = mSystem->mAdvancedSettings.HRTFMaxAngle / 2.0f;
+
+            angle = angle <= 180.0f ? angle : 360.0f - angle;
+
+            if (angle <= minangle) {
+                hrtffreq = 22050.0f;
+            } else if (angle >= maxangle) {
+                hrtffreq = mSystem->mAdvancedSettings.HRTFFreq;
             } else {
-                v3 = 360.0f - *(float *)((char *)a0 + 0xa0);
+                float factor = (angle - minangle) / (maxangle - minangle);
+                float range = 22050.0f - mSystem->mAdvancedSettings.HRTFFreq;
+
+                hrtffreq = mSystem->mAdvancedSettings.HRTFFreq + range * (1.0f - factor);
             }
-            if (v3 <= t3) {
-                v2 = 22050.0f;
-            } else if (v3 >= t4) {
-                v2 = *(float *)((char *)*(void **)a0 + 0x84b0);
+        }
+
+        hrtffreq = 22050.0f * (1.0f - mParent->mPanLevel3D) + hrtffreq * mParent->mPanLevel3D;
+
+        if (occlusion < 1.0f || hrtffreq < 22050.0f) {
+            float cutoff;
+
+            mDSPLowPass->mFlags &= ~FMOD_DSP_FLAG_BYPASS;
+
+            cutoff = 22050.0f * occlusion * occlusion;
+            if (hrtffreq < cutoff) {
+                cutoff = hrtffreq;
+            }
+
+            mDSPLowPass->setParameter(0, cutoff);
+        } else {
+            mDSPLowPass->mFlags |= FMOD_DSP_FLAG_BYPASS;
+        }
+    } else {
+        volume *= occlusion;
+    }
+
+    result = mDSPConnection->setMix(volume);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::getReverbProperties(FMOD_REVERB_CHANNELPROPERTIES *prop) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::set3DOcclusion(float directOcclusion, float reverbOcclusion) {
+    FMOD_RESULT result;
+
+    if (mSubChannelIndex > 0) {
+        return FMOD_OK;
+    }
+
+    mParent->mReverbOcclusion = reverbOcclusion;
+    mParent->mDirectOcclusion = directOcclusion;
+    mParent->mOcclusionVolume3D = 1.0f - directOcclusion;
+
+    result = updateDirectMix(mParent->mVolume);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setVolume(float volume) {
+    FMOD_RESULT result;
+
+    if (mSubChannelIndex > 0) {
+        return FMOD_OK;
+    }
+
+    result = updateDirectMix(volume);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (!(mFlags & CHANNELREAL_FLAG_NOREVERB)) {
+        result = updateReverbMix(volume);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setFrequency(float frequency) {
+    if (mDSPResampler || mDSPCodec) {
+        DSPResampler *resampler = mDSPCodec ? mDSPCodec : mDSPResampler;
+
+        if (!resampler) {
+            return FMOD_ERR_INVALID_PARAM;
+        }
+
+        frequency *= ((1.0f - mParent->mPanLevel3D) + (mParent->mPitch3D * mParent->mPanLevel3D));
+        frequency *= mParent->mChannelGroup->mRealPitch;
+
+        if (frequency > mMaxFrequency) {
+            frequency = mMaxFrequency;
+        }
+        if (frequency < mMinFrequency) {
+            frequency = mMinFrequency;
+        }
+
+        return resampler->setFrequency(frequency);
+    } else if (mDSPWaveTable) {
+        DSPWaveTable *wavetable = mDSPWaveTable;
+
+        if (!wavetable) {
+            return FMOD_ERR_INTERNAL;
+        }
+
+        frequency *= ((1.0f - mParent->mPanLevel3D) + (mParent->mPitch3D * mParent->mPanLevel3D));
+        frequency *= mParent->mChannelGroup->mRealPitch;
+
+        if (frequency > mMaxFrequency) {
+            frequency = mMaxFrequency;
+        }
+        if (frequency < mMinFrequency) {
+            frequency = mMinFrequency;
+        }
+
+        return wavetable->setFrequency(frequency);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setPan(float pan, float fbpan) {
+    int channels;
+    unsigned int channelmask = 0;
+    float normalisedpan = (1.0f + pan) / 2.0f;
+
+    if (mSound) {
+        channels = mSound->mChannels;
+        channelmask = mSound->mDefaultChannelMask;
+    } else if (mDSP) {
+        channels = mDSP->mDescription.channels;
+    } else {
+        return FMOD_ERR_INVALID_HANDLE;
+    }
+
+    if (channels == 1) {
+        float l, r;
+
+        l = FMOD_SQRT(1.0f - normalisedpan);
+        r = FMOD_SQRT(normalisedpan);
+
+        return setSpeakerMix(l, r, 0, 0, 0, 0, 0, 0);
+    } else {
+        float l, r;
+
+        if (normalisedpan <= 0.5f) {
+            l = 1.0f;
+            r = normalisedpan * 2.0f;
+        } else {
+            l = (1.0f - normalisedpan) * 2.0f;
+            r = 1.0f;
+        }
+
+        if (channels == 2 && !(channelmask & 0x10000000)) {
+            return setSpeakerMix(l, r, 0, 0, 0, 0, 0, 0);
+        } else {
+            return setSpeakerMix(l, r, 1.0f, 1.0f, l, r, l, r);
+        }
+    }
+}
+
+FMOD_RESULT ChannelSoftware::setSpeakerMix(float frontleft, float frontright, float center, float lfe, float backleft, float backright, float sideleft, float sideright) {
+    FMOD_RESULT result;
+    float levels[DSP_MAXSPEAKERLEVELS_OUT * 16];
+    int numinputlevels;
+    int channels;
+    FMOD_SPEAKERMAPTYPE speakermaptype = FMOD_SPEAKERMAPTYPE_DEFAULT;
+
+    if (mSubChannelIndex > 0) {
+        return FMOD_OK;
+    }
+
+    if (mSound) {
+        channels = mSound->mChannels;
+        if (mSound->mDefaultChannelMask & 0x10000000) {
+            speakermaptype = FMOD_SPEAKERMAPTYPE_ALLMONO;
+        } else if (mSound->mDefaultChannelMask & 0x20000000) {
+            speakermaptype = FMOD_SPEAKERMAPTYPE_ALLSTEREO;
+        }
+    } else if (mDSP) {
+        channels = mDSP->mDescription.channels;
+    } else {
+        return FMOD_ERR_INVALID_HANDLE;
+    }
+
+    result = DSPI::calculateSpeakerLevels(frontleft, frontright, center, lfe, backleft, backright, sideleft, sideright, mSystem->mSpeakerMode, channels, speakermaptype, levels, &numinputlevels);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (mParent->mFlags & CHANNELI_FLAG_USEDINPUTMIX) {
+        int count, count2;
+
+        for (count = 0; count < mSystem->mMaxOutputChannels; count++) {
+            for (count2 = 0; count2 < numinputlevels; count2++) {
+                levels[count * numinputlevels + count2] *= mParent->mInputMix[count2];
+            }
+        }
+    }
+
+    return mDSPConnection->setLevels(levels, numinputlevels);
+}
+
+FMOD_RESULT ChannelSoftware::setSpeakerLevels(int speaker, float *levels, int numlevels) {
+    FMOD_RESULT result;
+    int count;
+    float finallevels[DSP_MAXSPEAKERLEVELS_OUT * 16];
+
+    if (mSubChannelIndex > 0) {
+        return FMOD_OK;
+    }
+
+    result = mDSPConnection->getLevels(finallevels, 16);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    for (count = 0; count < numlevels; count++) {
+        finallevels[(speaker * 16) + count] = levels[count] * mParent->mInputMix[count];
+    }
+
+    return mDSPConnection->setLevels(finallevels, 16);
+}
+
+FMOD_RESULT ChannelSoftware::setPosition(unsigned int position, FMOD_TIMEUNIT postype) {
+    unsigned int pcm = 0;
+    unsigned int length;
+    int channels;
+    FMOD_SOUND_FORMAT format;
+    float frequency;
+
+    if (mSubChannelIndex > 0) {
+        return FMOD_OK;
+    }
+
+    if (postype != FMOD_TIMEUNIT_MS && postype != FMOD_TIMEUNIT_PCM && postype != FMOD_TIMEUNIT_PCMBYTES) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    if (mDSPCodec) {
+        channels = mDSPCodec->mDescription.channels;
+        format = FMOD_SOUND_FORMAT_PCMFLOAT;
+        frequency = mDSPCodec->mDefaultFrequency;
+    } else if (mSound) {
+        channels = mSound->mChannels;
+        format = mSound->mFormat;
+        frequency = mSound->mDefaultFrequency;
+    } else if (mDSPResampler) {
+        channels = mDSPResampler->mDescription.channels;
+        format = FMOD_SOUND_FORMAT_PCMFLOAT;
+        frequency = mDSPResampler->mDefaultFrequency;
+    } else {
+        return FMOD_ERR_INVALID_HANDLE;
+    }
+
+    if (postype == FMOD_TIMEUNIT_PCM) {
+        pcm = position;
+    } else if (postype == FMOD_TIMEUNIT_PCMBYTES) {
+        SoundI::getSamplesFromBytes(position, &pcm, channels, format);
+    } else if (postype == FMOD_TIMEUNIT_MS) {
+        pcm = (unsigned int)((float)position / 1000.0f * frequency);
+    }
+
+    if (mSound) {
+        if (mMode & FMOD_LOOP_OFF) {
+            length = mSound->mLength - 1;
+        } else {
+            length = mLoopStart + mLoopLength - 1;
+        }
+    } else {
+        length = (unsigned int)-1;
+    }
+
+    if (pcm > length) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (mDSPCodec) {
+        return mDSPCodec->setPosition(pcm, false);
+    } else if (mDSPWaveTable) {
+        return mDSPWaveTable->setPosition(pcm, false);
+    } else if (mDSPResampler) {
+        return mDSPResampler->setPosition(pcm, true);
+    } else {
+        return mDSPHead->setPosition(pcm, true);
+    }
+}
+
+FMOD_RESULT ChannelSoftware::getPosition(unsigned int *position, FMOD_TIMEUNIT postype) {
+    int channels;
+    FMOD_SOUND_FORMAT format;
+    float frequency;
+
+    if (!position) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (postype != FMOD_TIMEUNIT_MS && postype != FMOD_TIMEUNIT_PCM && postype != FMOD_TIMEUNIT_PCMBYTES) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    if (mDSPCodec) {
+        DSPCodec *dspcodec = mDSPCodec;
+
+        if (!dspcodec) {
+            return FMOD_ERR_INVALID_PARAM;
+        }
+
+        channels = dspcodec->mDescription.channels;
+        format = FMOD_SOUND_FORMAT_PCMFLOAT;
+        frequency = mSound->mDefaultFrequency;
+        mPosition = dspcodec->mPosition.mHi;
+    } else if (mSound && mDSPWaveTable) {
+        DSPWaveTable *wavetable = mDSPWaveTable;
+
+        if (!wavetable) {
+            return FMOD_ERR_INTERNAL;
+        }
+
+        channels = mSound->mChannels;
+        format = mSound->mFormat;
+        frequency = mSound->mDefaultFrequency;
+        mPosition = wavetable->mPosition.mHi;
+    } else if (mDSPResampler) {
+        channels = mDSPResampler->mDescription.channels;
+        format = FMOD_SOUND_FORMAT_PCMFLOAT;
+        frequency = mDSPResampler->mDefaultFrequency;
+    } else {
+        return FMOD_ERR_INVALID_HANDLE;
+    }
+
+    if (postype == FMOD_TIMEUNIT_PCM) {
+        *position = mPosition;
+    } else if (postype == FMOD_TIMEUNIT_PCMBYTES) {
+        SoundI::getBytesFromSamples(mPosition, position, channels, format);
+    } else if (postype == FMOD_TIMEUNIT_MS) {
+        *position = (unsigned int)((float)mPosition / frequency * 1000.0f);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setLoopPoints(unsigned int loopstart, unsigned int looplength) {
+    FMOD_RESULT result;
+
+    result = ChannelReal::setLoopPoints(loopstart, looplength);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (mDSPCodec) {
+        mDSPCodec->mLoopStart = mLoopStart;
+        mDSPCodec->mLoopLength = mLoopLength;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setLoopCount(int loopcount) {
+    FMOD_RESULT result;
+
+    result = ChannelReal::setLoopCount(loopcount);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (mDSPCodec) {
+        mDSPCodec->mLoopCount = mLoopCount;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::setMode(FMOD_MODE mode) {
+    FMOD_RESULT result;
+
+    result = ChannelReal::setMode(mode);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (mDSPCodec) {
+        mDSPCodec->mMode = mMode;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::isPlaying(bool *isplaying, bool includethreadlatency) {
+    FMOD_RESULT result;
+
+    if (!isplaying) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (mFlags & CHANNELREAL_FLAG_PLAYING) {
+        *isplaying = true;
+    } else if (mDSPCodec) {
+        mDSPCodec->getFinished(isplaying);
+        *isplaying = !*isplaying;
+    } else if (mDSPResampler) {
+        int numinputs;
+
+        result = mDSPResampler->getNumInputs(&numinputs, true);
+        if (result != FMOD_OK) {
+            *isplaying = false;
+        } else {
+            int count, numfinished = 0;
+
+            for (count = 0; count < numinputs; count++) {
+                DSPI *input;
+                bool finished;
+
+                result = mDSPResampler->getInput(count, &input, true);
+                if (result != FMOD_OK) {
+                    numfinished = numinputs;
+                    break;
+                }
+
+                input->getFinished(&finished);
+                if (finished) {
+                    numfinished++;
+                }
+            }
+
+            if (numfinished == numinputs) {
+                *isplaying = false;
             } else {
-                v2 = *(float *)((char *)*(void **)a0 + 0x84b0) + (22050.0f - *(float *)((char *)*(void **)a0 + 0x84b0)) * (1.0f - (v3 - t3) / (t4 - t3));
+                *isplaying = true;
             }
         }
-        float t5 = 22050.0f * (1.0f - *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x180)) + v2 * *(float *)((char *)*(void **)((char *)a0 + 0x50) + 0x180);
-        if (t2 >= 1.0f && t5 >= 22050.0f) {
-            *(int *)((char *)t1 + 0xec) |= 4;
+    } else if (mDSPWaveTable) {
+        if (!mSound) {
+            *isplaying = false;
         } else {
-            int t6 = *(int *)((char *)t1 + 0xec);
-            *(int *)((char *)t1 + 0xec) &= -5;
-            float v4 = 22050.0f * t2 * t2;
-            if (t5 < v4) {
-                v4 = t5;
-            }
-            ((VObj_14_10_4D16 *)*(void **)((char *)a0 + 0x2d4))->f10(0, v4);
+            mDSPWaveTable->getFinished(isplaying);
+            *isplaying = !*isplaying;
         }
+    } else if (mDSPHead) {
+        mDSPHead->getFinished(isplaying);
+        *isplaying = !*isplaying;
     } else {
-        v1 *= t2;
+        *isplaying = false;
     }
-    int t7 = *(int *)((char *)a0 + 0x2e0);
-    int t8 = setMix__Q24FMOD13DSPConnectionFf((void *)t7, v1);
-    int v5 = 0;
-    if (t8) {
-        v5 = t8;
-    }
-    return v5;
-}
-#endif
 
-// 0x8066D570, size 0x8, FMOD::ChannelSoftware::getReverbProperties
-extern "C" int getReverbProperties__Q24FMOD15ChannelSoftwareFP29FMOD_REVERB_CHANNELPROPERTIES(void *self, void *a1) {
-    return 0;
-}
+    if (!*isplaying) {
+        if (mEndDelay) {
+            mFlags |= CHANNELREAL_FLAG_FINISHED;
+            *isplaying = true;
+            return FMOD_OK;
+        }
 
-// 0x8066D580, size 0x70, FMOD::ChannelSoftware::set3DOcclusion
-extern "C" int set3DOcclusion__Q24FMOD15ChannelSoftwareFff(void *self, float a1, float a2) {
-    if (*(int *)((char *)self + 0x48) > 0) {
-        return 0;
+        mFlags &= ~CHANNELREAL_FLAG_PLAYING;
+        mFlags &= ~CHANNELREAL_FLAG_ALLOCATED;
     }
-    *(float *)((char *)*(void **)((char *)self + 0x50) + 0x168) = a2;
-    *(float *)((char *)*(void **)((char *)self + 0x50) + 0x164) = a1;
-    *(float *)((char *)*(void **)((char *)self + 0x50) + 0x114) = 1.0f - a1;
-    float t1 = *(float *)((char *)*(void **)((char *)self + 0x50) + 0xa4);
-    int t2 = updateDirectMix__Q24FMOD15ChannelSoftwareFf(self, t1);
-    int v1 = 0;
-    if (t2) {
-        v1 = t2;
-    }
-    return v1;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x8066D5F0, size 0x64, FMOD::ChannelSoftware::setVolume. Compiles, but does not match the original code.
-extern "C" int setVolume__Q24FMOD15ChannelSoftwareFf(void *self, float a1) {
-    if (*(int *)((char *)self + 0x48) > 0) {
-        return 0;
-    }
-    int t1 = updateDirectMix__Q24FMOD15ChannelSoftwareFf(self, a1);
-    if (t1) {
-        return t1;
-    }
-    if (!(*(int *)((char *)self + 0x64) & 2048)) {
-        return 0;
-    }
-    return 0;
-}
-#endif
+FMOD_RESULT ChannelSoftware::getSpectrum(float *spectrumarray, int numvalues, int channeloffset, FMOD_DSP_FFT_WINDOW windowtype) {
+    static DSPFFT fft;
+    FMOD_RESULT result;
+    float *buffer;
+    unsigned int position, length, blocksize;
+    DSPFilter *dsp = mDSPHead;
+    int numchannels, windowsize;
 
-// 0x8066D660, size 0x104, FMOD::ChannelSoftware::setFrequency
-static inline char *setFrequency__Q24FMOD15ChannelSoftwareFf_inl1(void *t1) {
-    return (char *)t1;
-}
-static inline char *setFrequency__Q24FMOD15ChannelSoftwareFf_inl2(void *t2) {
-    return (char *)*(void **)((char *)t2 + 0x50) + 0x8c;
-}
-static inline char *setFrequency__Q24FMOD15ChannelSoftwareFf_inl3(void *t3) {
-    return (char *)t3 + 0x50;
-}
-extern "C" int setFrequency__Q24FMOD15ChannelSoftwareFf(void *a0, float a1) {
-    if (*(int *)((char *)a0 + 0x2d0) || *(int *)((char *)a0 + 0x2dc)) {
-        int *t4 = (int *)((char *)a0 + 0x2dc);
-        void *t5 = *(int *)((char *)a0 + 0x2dc) ? (void *)*t4 : (void *)*(int *)((char *)a0 + 0x2d0);
-        if (!t5) {
-            return 37;
-        }
-        void **t6 = (void **)((char *)a0 + 0x50);
-        float v2 = a1 * (1.0f - *(float *)((char *)*t6 + 0x180) + *(float *)((char *)*t6 + 0x120) * *(float *)((char *)*t6 + 0x180)) * *(float *)((char *)*(void **)setFrequency__Q24FMOD15ChannelSoftwareFf_inl2(a0) + 0x54);
-        if (v2 > *(float *)((char *)a0 + 0x8c)) {
-            v2 = *(float *)((char *)a0 + 0x8c);
-        }
-        float *t7 = (float *)((char *)a0 + 0x90);
-        if (v2 < *t7) {
-            v2 = *t7;
-        }
-        return setFrequency__Q24FMOD12DSPResamplerFf((void *)t5, v2);
+    if (!dsp) {
+        return FMOD_ERR_INITIALIZATION;
     }
-    if (*(int *)(setFrequency__Q24FMOD15ChannelSoftwareFf_inl1(a0) + 0x1b0)) {
-        if (!*(int *)((char *)a0 + 0x1b0)) {
-            return 33;
-        }
-        void **t8 = (void **)((char *)a0 + 0x50);
-        float *t9 = (float *)((char *)*t8 + 0x180);
-        float v3 = *(float *)((char *)*(void **)((char *)*(void **)setFrequency__Q24FMOD15ChannelSoftwareFf_inl3(a0) + 0x8c) + 84U) * (a1 * (1.0f - *t9 + *(float *)((char *)*t8 + 0x120) * *t9));
-        if (v3 > *(float *)((char *)a0 + 0x8c)) {
-            v3 = *(float *)((char *)a0 + 0x8c);
-        }
-        if (v3 < *(float *)((char *)a0 + 0x90)) {
-            v3 = *(float *)((char *)a0 + 0x90);
-        }
-        return setFrequency__Q24FMOD12DSPWaveTableFf((void *)*(int *)((char *)a0 + 0x1b0), v3);
-    }
-    return 0;
-}
 
-#ifdef NON_MATCHING
-// 0x8066D770, size 0x184, FMOD::ChannelSoftware::setPan. Compiles, but does not match the original code.
-extern "C" int setPan__Q24FMOD15ChannelSoftwareFff(void *a0, float a1, float a2) {
-    int v1 = 0;
-    float t1 = (1.0f + a1) * 0.5f;
-    int v2;
-    if (*(void **)((char *)a0 + 0x58)) {
-        v2 = *(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x3c);
-        v1 = *(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x50);
+    windowsize = numvalues * 2;
+
+    switch (windowsize) {
+        case 128:
+        case 256:
+        case 512:
+        case 1024:
+        case 2048:
+        case 4096:
+        case 8192:
+        case 16384:
+            break;
+        default:
+            return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (mSound) {
+        numchannels = mSound->mChannels;
+    } else if (mDSP) {
+        numchannels = mDSP->mDescription.channels;
     } else {
-        if (!*(void **)((char *)a0 + 0x5c)) {
-            return 36;
-        }
-        v2 = *(int *)((char *)*(void **)((char *)a0 + 0x5c) + 0x70);
+        return FMOD_ERR_INVALID_HANDLE;
     }
-    if (v2 == 1) {
-        float t2 = (float)sqrt(1.0f - t1);
-        return ((VObj_9C_19_977A *)a0)->f19(t2, (float)sqrt(t1));
+
+    if (channeloffset >= numchannels) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    float v4;
-    float v3;
-    if (t1 <= 0.5f) {
-        v3 = 2.0f * t1;
-        v4 = 1.0f;
+
+    result = dsp->startBuffering(16384);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = dsp->getHistoryBuffer(&buffer, &position, &length);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (windowsize > (int)length) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    mSystem->getDSPBufferSize(&blocksize, 0);
+
+    position -= windowsize;
+    if ((int)position < 0) {
+        position += length;
+    }
+
+    return fft.getSpectrum(buffer, position, length, spectrumarray, windowsize, channeloffset, numchannels, windowtype);
+}
+
+FMOD_RESULT ChannelSoftware::getWaveData(float *wavearray, int numvalues, int channeloffset) {
+    FMOD_RESULT result;
+    float *buffer;
+    unsigned int position, length;
+    DSPFilter *dsp = mDSPHead;
+    int count, numchannels;
+
+    if (!dsp) {
+        return FMOD_ERR_INITIALIZATION;
+    }
+
+    if (mSound) {
+        numchannels = mSound->mChannels;
+    } else if (mDSP) {
+        numchannels = mDSP->mDescription.channels;
     } else {
-        v3 = 1.0f;
-        v4 = 2.0f * (v3 - t1);
+        return FMOD_ERR_INVALID_HANDLE;
     }
-    if (v2 == 2 && !(v1 & 0x10000000)) {
-        return ((VObj_9C_19_01D2 *)a0)->f19(v4);
-    }
-    return ((VObj_9C_19_005A *)a0)->f19();
-}
-#endif
 
-// 0x8066D900, size 0x134, TODO: setSpeakerMix__Q24FMOD15ChannelSoftwareFffffffff
-#ifdef NON_MATCHING
-// 0x8066DA40, size 0xB8, FMOD::ChannelSoftware::setSpeakerLevels. Compiles, but does not match the original code.
-extern "C" int setSpeakerLevels__Q24FMOD15ChannelSoftwareFiPfi(void *a0, int a1, float *a2, int a3) {
-    if (*(int *)((char *)a0 + 0x48) > 0) {
-        return 0;
+    if (channeloffset >= numchannels) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    int t1 = *(int *)((char *)a0 + 0x2e0);
-    float tmp1;
-    int t2 = getLevels__Q24FMOD13DSPConnectionFPfi((void *)t1, &tmp1, 16);
-    if (t2) {
-        return t2;
-    }
-    int i;
-    for (i = 0; i < a3; i++) {
-        ((float *)((char *)&((xE64 *)&tmp1)[a1]))[i] = a2[i] * *(float *)((char *)(*(int *)((char *)a0 + 0x50) + i * 4) + 0xd0);
-    }
-    return setLevels__Q24FMOD13DSPConnectionFPfi((void *)*(int *)((char *)a0 + 0x2e0), &tmp1, 16);
-}
-#endif
 
-// 0x8066DB00, size 0x2B0, TODO: setPosition__Q24FMOD15ChannelSoftwareFUiUi
-#ifdef NON_MATCHING
-// 0x8066DDB0, size 0x228, FMOD::ChannelSoftware::getPosition. Compiles, but does not match the original code.
-extern "C" int getPosition__Q24FMOD15ChannelSoftwareFPUiUi(void *self, unsigned int *a1, unsigned int a2) {
-    int tmp1;
-    if (!a1) {
-        return 37;
+    result = dsp->startBuffering(16384);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if ((a2 == 1 || a2 == 2) || a2 == 4) {
-        if (*(void **)((char *)self + 0x2dc)) {
-            if (!*(void **)((char *)self + 0x2dc)) {
-                return 37;
-            }
-            int t1 = *(int *)((char *)*(void **)((char *)self + 0x2dc) + 0x70);
-            float t2 = *(float *)((char *)*(void **)((char *)self + 0x58) + 0x44);
-            *(int *)((char *)self + 0x6c) = *(int *)((char *)*(void **)((char *)self + 0x2dc) + 0x108);
-            if (a2 == 2) {
-                *a1 = *(int *)((char *)self + 0x6c);
-            } else {
-                if (a2 == 4) {
-                    int t3 = *(int *)((char *)self + 0x6c);
-                    tmp1 = 0;
-                    getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(5, &tmp1);
-                    if (tmp1) {
-                        *a1 = (unsigned int)(t3 * tmp1) >> 3;
-                        *a1 = *a1 * t1;
-                    } else {
-                        if (5 != 6) {
-                            if (5 != 7) {
-                                if (5 != 8) {
-                                    if (5 != 9) {
-                                        if (5 != 10) {
-                                            if (!5) {
-                                                *a1 = 0;
-                                                *a1 = *a1 * t1;
-                                            }
-                                        } else {
-                                            *a1 = t3;
-                                        }
-                                    } else {
-                                        *a1 = t3;
-                                    }
-                                } else {
-                                    *a1 = (t3 + 27) / 28 * 448 / 28;
-                                    *a1 = *a1 * t1;
-                                }
-                            } else {
-                                *a1 = ((unsigned int)(t3 + 63) >> 6) * 2304 >> 6;
-                                *a1 = *a1 * t1;
-                            }
-                        } else {
-                            *a1 = (t3 + 13) / 14 * 112 / 14;
-                            *a1 = *a1 * t1;
-                        }
-                    }
-                } else {
-                    if (a2 == 1) {
-                        *a1 = (unsigned int)(1000.0f * ((float)*(int *)((char *)self + 0x6c) / t2));
-                    }
-                }
-            }
-            return 0;
-        } else {
-            if (*(void **)((char *)self + 0x58) && *(void **)((char *)self + 0x1b0)) {
-                if (!*(void **)((char *)self + 0x1b0)) {
-                    return 33;
-                }
-                int t4 = *(int *)((char *)*(void **)((char *)self + 0x58) + 0x3c);
-                int t5 = *(int *)((char *)*(void **)((char *)self + 0x58) + 0x10);
-                float t6 = *(float *)((char *)*(void **)((char *)self + 0x58) + 0x44);
-                *(int *)((char *)self + 0x6c) = *(int *)((char *)*(void **)((char *)self + 0x1b0) + 0xf8);
-                if (a2 == 2) {
-                    *a1 = *(int *)((char *)self + 0x6c);
-                } else {
-                    if (a2 == 4) {
-                        int t7 = *(int *)((char *)self + 0x6c);
-                        tmp1 = 0;
-                        getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(t5, &tmp1);
-                        if (tmp1) {
-                            *a1 = (unsigned int)(t7 * tmp1) >> 3;
-                            *a1 = *a1 * t4;
-                        } else {
-                            if (t5 != 6) {
-                                if (t5 != 7) {
-                                    if (t5 != 8) {
-                                        if (t5 != 9) {
-                                            if (t5 != 10) {
-                                                if (!t5) {
-                                                    *a1 = 0;
-                                                    *a1 = *a1 * t4;
-                                                }
-                                            } else {
-                                                *a1 = t7;
-                                            }
-                                        } else {
-                                            *a1 = t7;
-                                        }
-                                    } else {
-                                        *a1 = (t7 + 27) / 28 * 448 / 28;
-                                        *a1 = *a1 * t4;
-                                    }
-                                } else {
-                                    *a1 = ((unsigned int)(t7 + 63) >> 6) * 2304 >> 6;
-                                    *a1 = *a1 * t4;
-                                }
-                            } else {
-                                *a1 = (t7 + 13) / 14 * 112 / 14;
-                                *a1 = *a1 * t4;
-                            }
-                        }
-                    } else {
-                        if (a2 == 1) {
-                            *a1 = (unsigned int)(1000.0f * ((float)*(int *)((char *)self + 0x6c) / t6));
-                        }
-                    }
-                }
-                return 0;
-            } else {
-                if (*(void **)((char *)self + 0x2d0)) {
-                    int t8 = *(int *)((char *)*(void **)((char *)self + 0x2d0) + 0x70);
-                    float t9 = *(float *)((char *)*(void **)((char *)self + 0x2d0) + 0xd8);
-                    if (a2 == 2) {
-                        *a1 = *(int *)((char *)self + 0x6c);
-                    } else {
-                        if (a2 == 4) {
-                            int t10 = *(int *)((char *)self + 0x6c);
-                            tmp1 = 0;
-                            getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(5, &tmp1);
-                            if (tmp1) {
-                                *a1 = (unsigned int)(t10 * tmp1) >> 3;
-                                *a1 = *a1 * t8;
-                            } else {
-                                if (5 != 6) {
-                                    if (5 != 7) {
-                                        if (5 != 8) {
-                                            if (5 != 9) {
-                                                if (5 != 10) {
-                                                    if (!5) {
-                                                        *a1 = 0;
-                                                        *a1 = *a1 * t8;
-                                                    }
-                                                } else {
-                                                    *a1 = t10;
-                                                }
-                                            } else {
-                                                *a1 = t10;
-                                            }
-                                        } else {
-                                            *a1 = (t10 + 27) / 28 * 448 / 28;
-                                            *a1 = *a1 * t8;
-                                        }
-                                    } else {
-                                        *a1 = ((unsigned int)(t10 + 63) >> 6) * 2304 >> 6;
-                                        *a1 = *a1 * t8;
-                                    }
-                                } else {
-                                    *a1 = (t10 + 13) / 14 * 112 / 14;
-                                    *a1 = *a1 * t8;
-                                }
-                            }
-                        } else {
-                            if (a2 == 1) {
-                                *a1 = (unsigned int)(1000.0f * ((float)*(int *)((char *)self + 0x6c) / t9));
-                            }
-                        }
-                    }
-                    return 0;
-                }
-                return 36;
+
+    result = dsp->getHistoryBuffer(&buffer, &position, &length);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (numvalues > (int)length) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    position -= numvalues;
+    if ((int)position < 0) {
+        position += length;
+    }
+
+    for (count = 0; count < numvalues; count++) {
+        wavearray[count] = buffer[(position * numchannels) + channeloffset];
+
+        position++;
+        if (position >= length) {
+            position = 0;
+        }
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelSoftware::getDSPHead(DSPI **dsp) {
+    *dsp = mDSPHead;
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelSoftware::moveChannelGroup(ChannelGroupI *oldchannelgroup, ChannelGroupI *newchannelgroup) {
+    FMOD_RESULT result;
+
+    if (oldchannelgroup == newchannelgroup) {
+        return FMOD_OK;
+    }
+
+    if (mDSPLowPass) {
+        if (oldchannelgroup && oldchannelgroup->mDSPMixTarget) {
+            result = oldchannelgroup->mDSPMixTarget->disconnectFrom(mDSPHead);
+            if (result != FMOD_OK) {
+                return result;
             }
         }
-    }
-    return 25;
-}
-#endif
 
-// 0x8066DFE0, size 0x5C, FMOD::ChannelSoftware::setLoopPoints
-extern "C" int setLoopPoints__Q24FMOD15ChannelSoftwareFUiUi(void *self, unsigned int a1, unsigned int a2) {
-    int t1 = setLoopPoints__Q24FMOD11ChannelRealFUiUi(self, a1, a2);
-    if (t1) {
-        return t1;
-    }
-    if (*(void **)((char *)self + 0x2dc)) {
-        *(int *)((char *)*(void **)((char *)self + 0x2dc) + 0x154) = *(int *)((char *)self + 0x78);
-        *(int *)((char *)*(void **)((char *)self + 0x2dc) + 0x158) = *(int *)((char *)self + 0x7c);
-    }
-    return 0;
-}
-
-// 0x8066E040, size 0x50, FMOD::ChannelSoftware::setLoopCount
-extern "C" int setLoopCount__Q24FMOD15ChannelSoftwareFi(void *self, int a1) {
-    int t1 = setLoopCount__Q24FMOD11ChannelRealFi(self, a1);
-    if (t1) {
-        return t1;
-    }
-    if (*(void **)((char *)self + 0x2dc)) {
-        *(int *)((char *)*(void **)((char *)self + 0x2dc) + 0x15c) = *(int *)((char *)self + 0x74);
-    }
-    return 0;
-}
-
-// 0x8066E090, size 0x50, FMOD::ChannelSoftware::setMode
-extern "C" int setMode__Q24FMOD15ChannelSoftwareFUi(void *self, unsigned int a1) {
-    int t1 = setMode__Q24FMOD11ChannelRealFUi(self, a1);
-    if (t1) {
-        return t1;
-    }
-    if (*(void **)((char *)self + 0x2dc)) {
-        *(int *)((char *)*(void **)((char *)self + 0x2dc) + 0x160) = *(int *)((char *)self + 0x60);
-    }
-    return 0;
-}
-
-// 0x8066E0E0, size 0x1E8, FMOD::ChannelSoftware::isPlaying
-extern "C" int isPlaying__Q24FMOD15ChannelSoftwareFPbb(void *a0, bool *a1, bool a2) {
-    int tmp3;
-    void *tmp2;
-    bool tmp1;
-    if (!a1) {
-        return 37;
-    }
-    int *t1 = (int *)((char *)a0 + 0x64);
-    if (*t1 & 16) {
-        *a1 = true;
+        result = newchannelgroup->mDSPMixTarget->addInputQueued(mDSPHead, false, mDSPConnection, &mDSPConnection);
+        if (result != FMOD_OK) {
+            return result;
+        }
     } else {
-        int *t2 = (int *)((char *)a0 + 0x2dc);
-        if (*t2) {
-            getFinished__Q24FMOD4DSPIFPb((void *)*t2, a1);
-            *a1 = *a1 == 0;
-        } else {
-            int *t3 = (int *)((char *)a0 + 0x2d0);
-            if (*t3) {
-                if (getNumInputs__Q24FMOD4DSPIFPib((void *)*t3, &tmp3, true)) {
-                    *a1 = false;
-                } else {
-                    int v5;
-                    int v4 = 0;
-                    v5 = 0;
-                    int v6;
-                    for (; v5 < (v6 = tmp3); v5++) {
-                        if (getInput__Q24FMOD4DSPIFiPPQ24FMOD4DSPIb((void *)*t3, v5, &tmp2, true)) {
-                            v4 = v6 = tmp3;
-                            break;
-                        }
-                        getFinished__Q24FMOD4DSPIFPb(tmp2, &tmp1);
-                        if (tmp1) {
-                            v4++;
-                        }
-                    }
-                    if (v4 == v6) {
-                        *a1 = false;
-                    } else {
-                        *a1 = true;
-                    }
-                }
-            } else {
-                int *t4 = (int *)((char *)a0 + 0x1b0);
-                if (*t4) {
-                    if (*(int *)((char *)a0 + 0x58) == 0) {
-                        *a1 = false;
-                    } else {
-                        getFinished__Q24FMOD4DSPIFPb((void *)*t4, a1);
-                        *a1 = *a1 == 0;
-                    }
-                } else {
-                    int *t5 = (int *)((char *)a0 + 0xa4);
-                    if (*t5) {
-                        getFinished__Q24FMOD4DSPIFPb((void *)*t5, a1);
-                        *a1 = *a1 == 0;
-                    } else {
-                        *a1 = false;
-                    }
-                }
+        if (oldchannelgroup && oldchannelgroup->mDSPMixTarget) {
+            result = oldchannelgroup->mDSPMixTarget->disconnectFrom(mDSPHead);
+            if (result != FMOD_OK) {
+                return result;
             }
         }
-    }
-    if (!*a1) {
-        if (*(int *)((char *)a0 + 0x88)) {
-            *(int *)t1 |= 1024;
-            *a1 = true;
-            return 0;
-        } else {
-            *t1 = (unsigned int)(-17 & *t1) & -65;
+
+        result = newchannelgroup->mDSPMixTarget->addInputQueued(mDSPHead, false, mDSPConnection, &mDSPConnection);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8066E2D0, size 0x1C0, TODO: getSpectrum__Q24FMOD15ChannelSoftwareFPfii19FMOD_DSP_FFT_WINDOW
-#ifdef NON_MATCHING
-// 0x8066E490, size 0x144, FMOD::ChannelSoftware::getWaveData. Compiles, but does not match the original code.
-extern "C" int getWaveData__Q24FMOD15ChannelSoftwareFPfii(void *a0, float *a1, int a2, int a3) {
-    int t1 = *(int *)((char *)a0 + 0xa4);
-    if (!t1) {
-        return 31;
-    }
-    int v4;
-    if (*(void **)((char *)a0 + 0x58)) {
-        v4 = *(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x3c);
-    } else {
-        if (!*(void **)((char *)a0 + 0x5c)) {
-            return 36;
-        }
-        v4 = *(int *)((char *)*(void **)((char *)a0 + 0x5c) + 0x70);
-    }
-    if (a3 >= v4) {
-        return 37;
-    }
-    int t2 = startBuffering__Q24FMOD9DSPFilterFUi((void *)t1, 16384);
-    if (t2) {
-        return t2;
-    }
-    unsigned int tmp1;
-    unsigned int tmp2;
-    float *tmp3;
-    int t3 = getHistoryBuffer__Q24FMOD9DSPFilterFPPfPUiPUi((void *)t1, &tmp3, &tmp2, &tmp1);
-    if (t3) {
-        return t3;
-    }
-    if (a2 > (int)tmp1) {
-        return 37;
-    }
-    unsigned int t4 = tmp2;
-    tmp2 -= a2;
-    unsigned int v5;
-    if ((int)tmp2 < 0) {
-        tmp2 = tmp2 + tmp1;
-        v5 = tmp2 + tmp1;
-    } else {
-        v5 = tmp2;
-    }
-    unsigned int v6 = v5;
-    int i;
-    unsigned int v7;
-    for (i = 0; i < a2; i++) {
-        a1[i] = (&tmp3[a3])[v6 * v4];
-        unsigned int t5 = tmp2;
-        tmp2++;
-        if (tmp2 >= tmp1) {
-            tmp2 = 0;
-            v7 = 0;
-        } else {
-            v7 = tmp2;
-        }
-        v6 = v7;
-    }
-    return t3;
-}
-#endif
-
-// 0x8066E5E0, size 0x10, FMOD::ChannelSoftware::getDSPHead
-extern "C" int getDSPHead__Q24FMOD15ChannelSoftwareFPPQ24FMOD4DSPI(void *self, void **a1) {
-    *a1 = (void *)*(int *)((char *)self + 0xa4);
-    return 0;
-}
-
-// 0x8066E5F0, size 0xEC, FMOD::ChannelSoftware::moveChannelGroup
-extern "C" int moveChannelGroup__Q24FMOD15ChannelSoftwareFPQ24FMOD13ChannelGroupIPQ24FMOD13ChannelGroupI(void *a0, void *a1, void *a2) {
-    if (a1 == a2) {
-        return 0;
-    }
-    if (*(int *)((char *)a0 + 0x2d4)) {
-        if (a1 && *(int *)((char *)a1 + 0x14)) {
-            int t1 = *(int *)((char *)a0 + 0xa4);
-            int t2 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)*(int *)((char *)a1 + 0x14), (void *)t1);
-            if (t2) {
-                return t2;
-            }
-        }
-        int t3 = *(int *)((char *)a2 + 0x14);
-        int t4 = *(int *)((char *)a0 + 0xa4);
-        int t5 = *(int *)((char *)a0 + 0x2e0);
-        int t6 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t3, (void *)t4, false, (void *)t5, (void **)((char *)a0 + 0x2e0));
-        if (t6) {
-            return t6;
-        }
-    } else {
-        if (a1 && *(int *)((char *)a1 + 0x14)) {
-            int t7 = *(int *)((char *)a0 + 0xa4);
-            int t8 = disconnectFrom__Q24FMOD4DSPIFPQ24FMOD4DSPI((void *)*(int *)((char *)a1 + 0x14), (void *)t7);
-            if (t8) {
-                return t8;
-            }
-        }
-        int t9 = *(int *)((char *)a2 + 0x14);
-        int t10 = *(int *)((char *)a0 + 0xa4);
-        int t11 = *(int *)((char *)a0 + 0x2e0);
-        int t12 = addInputQueued__Q24FMOD4DSPIFPQ24FMOD4DSPIbPQ24FMOD13DSPConnectionPPQ24FMOD13DSPConnection((void *)t9, (void *)t10, false, (void *)t11, (void **)((char *)a0 + 0x2e0));
-        if (t12) {
-            return t12;
-        }
-    }
-    return 0;
-}
-
-// 0x8066E6E0, size 0x14, FMOD::ChannelSoftware::stop
-extern "C" void stop__Q24FMOD15ChannelSoftwareFbb(void *self, bool a1, bool a2) {
-    ((VObj_9C_12_ACEE *)self)->f12(a1, a2, 0);
-}
-
-// 0x8066E700, size 0x58, FMOD::ChannelSoftware::destructor
-extern "C" void *__dt__Q24FMOD15ChannelSoftwareFv(void *self, int a1) {
-    if (self) {
-        __dt__Q24FMOD19ChannelRealManual3DFv(self, 0);
-        if (a1 > 0) {
-            __dl__FPv(self);
-        }
-    }
-    return self;
-}
+}  // namespace FMOD

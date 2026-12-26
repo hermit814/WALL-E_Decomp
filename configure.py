@@ -149,7 +149,7 @@ config.dtk_path = args.dtk
 config.objdiff_path = args.objdiff
 config.binutils_path = args.binutils
 config.compilers_path = args.compilers
-# The game, Havok and the C library need variants of stock compilers, see tools/patch_compilers.py
+# The game, Havok, Scaleform and the C library need variants of stock compilers, see tools/patch_compilers.py
 config.patch_compilers = config.tools_dir / "patch_compilers.py"
 if args.compilers:
     subprocess.run([sys.executable, str(config.patch_compilers), str(args.compilers)], check=True)
@@ -251,8 +251,21 @@ cflags_game = [
     "-ipa file",
     "-use_lmw_stmw on",
 ]
-# Prebuilt middleware and SDK libraries, linked from archives.
-cflags_middleware = [*cflags_base, "-func_align 16"]
+# Scaleform GFx: no fused multiply-add, and structures are copied in a way that needs a variant of
+# the compiler, see tools/patch_compilers.py
+SCALEFORM = "src/NG/Source/Tools/Scaleform/gfx"
+cflags_scaleform = [
+    *(f for f in cflags_base if f != "-fp_contract on"),
+    "-fp_contract off",
+    "-func_align 16",
+    "-str reuse",
+    f"-i {SCALEFORM}/GFxPlayer",
+    f"-i {SCALEFORM}/GKernel",
+    f"-i {SCALEFORM}/GRenderer",
+    f"-i {SCALEFORM}/3rdParty/jpeg-6b",
+    f"-i {SCALEFORM}/3rdParty/zlib-1.2.3",
+    f"-i {SCALEFORM}/3rdParty/libc",
+]
 # libjpeg and zlib were built with -O2 and without automatic inlining
 cflags_thirdparty = [
     *(f for f in cflags_base if f not in ("-O4,p", "-inline auto", "-fp_contract on", "-align powerpc")),
@@ -265,21 +278,56 @@ cflags_thirdparty = [
 cflags_jpeg = [*cflags_thirdparty, "-align powerpc", "-i src/NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b"]
 cflags_zlib = [*cflags_thirdparty, "-align powerpc,array", "-i src/NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3"]
 # FMOD Ex was optimised for size
-cflags_fmod = [*(f for f in cflags_base if f not in ("-O4,p", "-fp_contract on")), "-O4,s", "-func_align 16"]
+cflags_fmod = [
+    *(f for f in cflags_base if f not in ("-O4,p", "-fp_contract on", "-RTTI off")),
+    "-O4,s",
+    "-RTTI on",
+    "-func_align 16",
+    "-ipa file",
+    "-i src/fmodwii/include",
+]
 # Havok only expands what is marked inline
 cflags_havok = [
-    *(f for f in cflags_base if f != "-inline auto"),
+    *(f for f in cflags_base if f not in ("-inline auto", "-RTTI off")),
     "-inline noauto",
+    "-RTTI on",
     "-func_align 4",
     "-sdata 0",
     "-sdata2 0",
     "-str pool,readonly",
     "-ipa file",
     "-use_lmw_stmw on",
+    "-i src/NG/Source/Tools/Havok/include",
 ]
-cflags_bink = [*cflags_base, "-func_align 4"]
+cflags_bink = [
+    *(f for f in cflags_base if f not in ("-inline auto", "-fp_contract on")),
+    "-fp_contract off",
+    "-func_align 4",
+    "-str reuse,pool,readonly",
+    "-use_lmw_stmw on",
+    "-i src/binkwii/include",
+]
 cflags_sdk = [*cflags_base, "-func_align 4", "-ipa file", "-str reuse", "-i src/RVL_SDK/include"]
-cflags_runtime = [*(f for f in cflags_base if f != "-fp_contract on"), "-func_align 4", "-str reuse"]
+# The library of the Home Menu
+cflags_hbm = [
+    *(f for f in cflags_base if f not in ("-fp_contract on", "-RTTI off")),
+    "-fp_contract off",
+    "-RTTI on",
+    "-sdata 0",
+    "-sdata2 0",
+    "-func_align 4",
+    "-ipa file",
+    "-str reuse",
+    "-i src/homebuttonLib/include",
+]
+# The debugger stub
+cflags_trk = [
+    *(f for f in cflags_base if f != "-fp_contract on"),
+    "-func_align 4",
+    "-str pool,reuse",
+    "-use_lmw_stmw on",
+    "-i src/TRK_Hollywood_Revolution/include",
+]
 # The C library copies structures in a way that needs a variant of the compiler, see
 # tools/patch_compilers.py
 cflags_msl = [
@@ -321,19 +369,19 @@ config.warn_missing_source = False
 LIBS = {
     "Game": ("Wii/0x4201_127_game", cflags_game, "game"),
     "Havok": ("Wii/1.0a_havok", cflags_havok, "middleware"),
-    "Scaleform": ("Wii/1.0a", cflags_middleware, "middleware"),
+    "Scaleform": ("Wii/1.0a_scaleform", cflags_scaleform, "middleware"),
     "jpeg-6b": ("Wii/1.0a", cflags_jpeg, "middleware"),
     "zlib-1.2.3": ("Wii/1.0a", cflags_zlib, "middleware"),
     "fmodwii": ("Wii/1.0a", cflags_fmod, "middleware"),
     "fmod_event": ("Wii/1.0a", cflags_fmod, "middleware"),
     "binkwii": ("GC/3.0a5.2", cflags_bink, "middleware"),
     "RVL_SDK": ("GC/3.0a5.2", cflags_sdk, "sdk"),
-    "homebuttonLib": ("GC/3.0a5.2", cflags_sdk, "sdk"),
+    "homebuttonLib": ("GC/3.0a5.2", cflags_hbm, "sdk"),
     "arc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "wenc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "Runtime.PPCEABI.H": ("Wii/0x4201_127_msl", cflags_msl, "sdk"),
     "MSL_C": ("Wii/0x4201_127_msl", cflags_msl, "sdk"),
-    "TRK_Hollywood_Revolution": ("Wii/1.0", cflags_runtime, "sdk"),
+    "TRK_Hollywood_Revolution": ("Wii/1.0", cflags_trk, "sdk"),
 }
 
 # config/objects.json lists every translation unit in the original link, by library.

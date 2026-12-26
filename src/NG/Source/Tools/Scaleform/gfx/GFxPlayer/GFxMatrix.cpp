@@ -1,577 +1,321 @@
-// GFxMatrix.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxMatrix.cpp - ActionScript Matrix class
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxMatrix.h"
+#include "GFxPoint.h"
+#include "GFxAction.h"
+#include "GFxFunction.h"
+#include "GRenderer.h"
 
+// ***** GASMatrixObject
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int __vt__15GASMatrixObject[];
-#ifdef NON_MATCHING
-template<class T0> double TwipsToPixels(double);
-extern "C" void *__ct__14GASPointObjectFP14GASEnvironment(void *, void *);
-extern "C" void *__ct__15GASMatrixObjectFP14GASEnvironment(void *, void *);
-extern "C" double cos(double);
-extern "C" double sin(double);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x804E8560, size 0xB8, line 31
-GASMatrixObject::GASMatrixObject(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
-    this->Set__proto__(&penv->StringContext, penv->GetPrototype((GASBuiltinType)13).pObject);
-    GMatrix2D tmp2;
-    this->SetMatrix(penv, tmp2);
+GASMatrixObject::GASMatrixObject(GASEnvironment *penv) {
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Matrix));
+    SetMatrix(penv, GMatrix2D());
 }
 
-// 0x804E8620, size 0x498, line 37
-GASValue *GASMatrixObject::GetMatrixAsValuesArray(GASStringContext *psc, GASValue (*marr)[6]) {
-    if (!this->GetConstMemberRaw(psc, "a", (GASValue *)marr)) {
-        ((GASValue *)marr)-> operator=(GASValue(1.0));
-    }
-    char *t1 = (char *)marr;
-    if (!this->GetConstMemberRaw(psc, "b", (GASValue *)(t1 + 0x10))) {
-        ((GASValue *)((char *)marr+0x10))-> operator=(GASValue(0.0));
-    }
-    if (!this->GetConstMemberRaw(psc, "c", (GASValue *)(t1 + 0x20))) {
-        ((GASValue *)((char *)marr+0x20))-> operator=(GASValue(0.0));
-    }
-    if (!this->GetConstMemberRaw(psc, "d", (GASValue *)(t1 + 0x30))) {
-        ((GASValue *)((char *)marr+0x30))-> operator=(GASValue(1.0));
-    }
-    if (!this->GetConstMemberRaw(psc, "tx", (GASValue *)(t1 + 0x40))) {
-        ((GASValue *)((char *)marr+0x40))-> operator=(GASValue(0.0));
-    }
-    if (!this->GetConstMemberRaw(psc, "ty", (GASValue *)(t1 + 0x50))) {
-        ((GASValue *)((char *)marr+0x50))-> operator=(GASValue(0.0));
-    }
-    return (GASValue *)marr;
+GASMatrixObject::ValuesArray *GASMatrixObject::GetMatrixAsValuesArray(GASStringContext *psc, ValuesArray *marr) {
+    if (!GetConstMemberRaw(psc, "a", &(*marr)[0])) (*marr)[0] = GASValue(1.0);
+    if (!GetConstMemberRaw(psc, "b", &(*marr)[1])) (*marr)[1] = GASValue(0.0);
+    if (!GetConstMemberRaw(psc, "c", &(*marr)[2])) (*marr)[2] = GASValue(0.0);
+    if (!GetConstMemberRaw(psc, "d", &(*marr)[3])) (*marr)[3] = GASValue(1.0);
+    if (!GetConstMemberRaw(psc, "tx", &(*marr)[4])) (*marr)[4] = GASValue(0.0);
+    if (!GetConstMemberRaw(psc, "ty", &(*marr)[5])) (*marr)[5] = GASValue(0.0);
+    return marr;
 }
 
-// 0x804E8AC0, size 0x44C, TODO: GetMatrix__15GASMatrixObjectFP14GASEnvironment
-// 0x804E8F10, size 0x448, line 75
-void GASMatrixObject::SetMatrix(GASEnvironment *a0, const GMatrix2D &m) {
-    GASStringContext *t1 = &a0->StringContext;
-    this->SetConstMemberRaw(t1, "a", GASValue(m.M_[0][0]));
-    this->SetConstMemberRaw(t1, "b", GASValue(m.M_[1][0]));
-    this->SetConstMemberRaw(t1, "c", GASValue(m.M_[0][1]));
-    this->SetConstMemberRaw(t1, "d", GASValue(m.M_[1][1]));
-    this->SetConstMemberRaw(t1, "tx", GASValue(m.M_[0][2]));
-    this->SetConstMemberRaw(t1, "ty", GASValue(m.M_[1][2]));
+GMatrix2D GASMatrixObject::GetMatrix(GASEnvironment *penv) {
+    GMatrix2D m;
+    GASStringContext *psc = penv->GetSC();
+    GASValue v;
+    if (GetConstMemberRaw(psc, "a", &v)) m.M_[0][0] = (Float)v.ToNumber(penv);
+    else m.M_[0][0] = 1.0f;
+    if (GetConstMemberRaw(psc, "b", &v)) m.M_[1][0] = (Float)v.ToNumber(penv);
+    else m.M_[1][0] = 0.0f;
+    if (GetConstMemberRaw(psc, "c", &v)) m.M_[0][1] = (Float)v.ToNumber(penv);
+    else m.M_[0][1] = 0.0f;
+    if (GetConstMemberRaw(psc, "d", &v)) m.M_[1][1] = (Float)v.ToNumber(penv);
+    else m.M_[1][1] = 1.0f;
+    if (GetConstMemberRaw(psc, "tx", &v)) m.M_[0][2] = (Float)v.ToNumber(penv);
+    else m.M_[0][2] = 0.0f;
+    if (GetConstMemberRaw(psc, "ty", &v)) m.M_[1][2] = (Float)v.ToNumber(penv);
+    else m.M_[1][2] = 0.0f;
+    return m;
 }
 
-#ifdef NON_MATCHING
-// 0x804E9360, size 0x44C, line 92. Compiles, but does not match the original code.
+void GASMatrixObject::SetMatrix(GASEnvironment *penv, const GMatrix2D &m) {
+    GASStringContext *psc = penv->GetSC();
+    SetConstMemberRaw(psc, "a", GASValue(m.M_[0][0]));
+    SetConstMemberRaw(psc, "b", GASValue(m.M_[1][0]));
+    SetConstMemberRaw(psc, "c", GASValue(m.M_[0][1]));
+    SetConstMemberRaw(psc, "d", GASValue(m.M_[1][1]));
+    SetConstMemberRaw(psc, "tx", GASValue(m.M_[0][2]));
+    SetConstMemberRaw(psc, "ty", GASValue(m.M_[1][2]));
+}
+
 void GASMatrixObject::SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m) {
-    this->SetConstMemberRaw(psc, "a", GASValue(m.M_[0][0]));
-    this->SetConstMemberRaw(psc, "b", GASValue(m.M_[1][0]));
-    this->SetConstMemberRaw(psc, "c", GASValue(m.M_[0][1]));
-    this->SetConstMemberRaw(psc, "d", GASValue(m.M_[1][1]));
-    TwipsToPixels<double>(m.M_[0][2]);
-    this->SetConstMemberRaw(psc, "tx", GASValue(TwipsToPixels<double>(m.M_[0][2])));
-    TwipsToPixels<double>(m.M_[1][2]);
-    this->SetConstMemberRaw(psc, "ty", GASValue(TwipsToPixels<double>(m.M_[1][2])));
+    SetConstMemberRaw(psc, "a", GASValue(m.M_[0][0]));
+    SetConstMemberRaw(psc, "b", GASValue(m.M_[1][0]));
+    SetConstMemberRaw(psc, "c", GASValue(m.M_[0][1]));
+    SetConstMemberRaw(psc, "d", GASValue(m.M_[1][1]));
+    SetConstMemberRaw(psc, "tx", GASValue(TwipsToPixels((double)m.M_[0][2])));
+    SetConstMemberRaw(psc, "ty", GASValue(TwipsToPixels((double)m.M_[1][2])));
 }
-#endif
 
-// 0x804E97B0, size 0x420, TODO: ToString__14GASMatrixProtoFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x804E9BD0, size 0xF4, line 146. Compiles, but does not match the original code.
+// ***** Matrix prototype
+
+void GASMatrixProto::ToString(const GASFnCall &fn) {
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (!pthis) return;
+
+    GASValue matrix[6];
+    pthis->GetMatrixAsValuesArray(fn.Env->GetSC(), &matrix);
+    GASString mxs[6] = {matrix[0].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+                        matrix[1].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+                        matrix[2].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+                        matrix[3].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+                        matrix[4].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+                        matrix[5].ToPrimitive(fn.Env).ToString(fn.Env, 6)};
+    GFxString str;
+    str += "(a=";
+    str += mxs[0].ToCStr();
+    str += ", b=";
+    str += mxs[1].ToCStr();
+    str += ", c=";
+    str += mxs[2].ToCStr();
+    str += ", d=";
+    str += mxs[3].ToCStr();
+    str += ", tx=";
+    str += mxs[4].ToCStr();
+    str += ", ty=";
+    str += mxs[5].ToCStr();
+    str += ")";
+    fn.Result->SetString(fn.Env->CreateString(str));
+}
+
 void GASMatrixProto::Clone(const GASFnCall &fn) {
-    GASMatrixObject *pthis = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
     if (!pthis) {
         fn.Result->SetUndefined();
         return;
     }
-    GPtr<GASMatrixObject> v2 = *new GASMatrixObject(fn.Env);
-    ((GASMatrixObject *)v2.GetPtr())->SetMatrix(fn.Env, GASMatrixObject::GetMatrix((GASEnvironment *)pthis));
-    fn.Result->SetAsObject((GASObject *)v2.GetPtr());
+    GPtr<GASMatrixObject> pobj = *new GASMatrixObject(fn.Env);
+    pobj->SetMatrix(fn.Env, pthis->GetMatrix(fn.Env));
+    fn.Result->SetAsObject(pobj.GetPtr());
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804E9D40, size 0xC4, line 163. Compiles, but does not match the original code.
 void GASMatrixProto::Concat(const GASFnCall &fn) {
-    GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
-    if (c1 && fn.NArgs > 0) {
-        GASValue &t1 = fn.Arg(0);
-        GASObject *t2 = t1.ToObject();
-        GASObject *arg = t2;
-        if (t2->GetObjectType() == 13) {
-            GMatrix2D m;
-            m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
-            m.Append(GASMatrixObject::GetMatrix((GASEnvironment *)arg));
-            c1->SetMatrix(fn.Env, m);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis && fn.NArgs > 0) {
+        GASObject *arg = fn.Arg(0).ToObject();
+        if (arg->GetObjectType() == GASObjectInterface::Object_Matrix) {
+            GMatrix2D m = pthis->GetMatrix(fn.Env);
+            m.Append(((GASMatrixObject *)arg)->GetMatrix(fn.Env));
+            pthis->SetMatrix(fn.Env, m);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804E9E10, size 0x208, line 182. Compiles, but does not match the original code.
 void GASMatrixProto::CreateBox(const GASFnCall &fn) {
-    GASMatrixObject *pthis = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
     if (pthis && fn.NArgs > 1) {
         GMatrix2D m;
-        GASValue &t1 = fn.Arg(0);
-        float sx = (float)t1.ToNumber(fn.Env);
-        GASValue &t2 = fn.Arg(1);
-        float sy = (float)t2.ToNumber(fn.Env);
-        float r = 0.0f;
-        float tx = r;
-        float ty = r;
+        Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
+        Float r = 0.0f;
+        Float tx = 0.0f;
+        Float ty = 0.0f;
         if (fn.NArgs > 2) {
-            GASValue &t3 = fn.Arg(2);
-            r = (float)t3.ToNumber(fn.Env);
+            r = (Float)fn.Arg(2).ToNumber(fn.Env);
             if (fn.NArgs > 3) {
-                GASValue &t4 = fn.Arg(3);
-                tx = (float)t4.ToNumber(fn.Env);
-                if (fn.NArgs > 4) {
-                    GASValue &t5 = fn.Arg(4);
-                    ty = (float)t5.ToNumber(fn.Env);
-                }
+                tx = (Float)fn.Arg(3).ToNumber(fn.Env);
+                if (fn.NArgs > 4) ty = (Float)fn.Arg(4).ToNumber(fn.Env);
             }
         }
-        float t6 = (float)cos(r);
-        float t7 = (float)sin(r);
-        GMatrix2D tmp1;
-        tmp1.M_[0][0] = t6;
-        tmp1.M_[0][2] = 0.0f;
-        tmp1.M_[0][1] = -t7;
-        tmp1.M_[1][0] = t7;
-        tmp1.M_[1][1] = t6;
-        tmp1.M_[1][2] = 0.0f;
-        m.Append(tmp1);
-        m.M_[0][0] *= sx;
-        m.M_[0][1] *= sx;
-        m.M_[1][0] *= sy;
-        m.M_[1][1] *= sy;
-        m.M_[0][2] = m.M_[0][2] * sx + tx;
-        m.M_[1][2] = m.M_[1][2] * sy + ty;
+        m.AppendRotation(r);
+        m.AppendScaling(sx, sy);
+        m.AppendTranslation(tx, ty);
         pthis->SetMatrix(fn.Env, m);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA020, size 0x220, line 218. Compiles, but does not match the original code.
 void GASMatrixProto::CreateGradientBox(const GASFnCall &fn) {
-    GASMatrixObject *pthis = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
     if (pthis && fn.NArgs > 1) {
         GMatrix2D m;
-        GASValue &t1 = fn.Arg(0);
-        float w = (float)t1.ToNumber(fn.Env);
-        GASValue &t2 = fn.Arg(1);
-        float h = (float)t2.ToNumber(fn.Env);
-        float r = 0.0f;
-        float tx = w * 0.5f;
-        float ty = h * 0.5f;
+        Float w = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float h = (Float)fn.Arg(1).ToNumber(fn.Env);
+        Float r = 0.0f;
+        Float tx = w / 2.0f;
+        Float ty = h / 2.0f;
         if (fn.NArgs > 2) {
-            GASValue &t3 = fn.Arg(2);
-            r = (float)t3.ToNumber(fn.Env);
+            r = (Float)fn.Arg(2).ToNumber(fn.Env);
             if (fn.NArgs > 3) {
-                GASValue &t4 = fn.Arg(3);
-                tx += (float)t4.ToNumber(fn.Env);
-                if (fn.NArgs > 4) {
-                    GASValue &t5 = fn.Arg(4);
-                    ty += (float)t5.ToNumber(fn.Env);
-                }
+                tx += (Float)fn.Arg(3).ToNumber(fn.Env);
+                if (fn.NArgs > 4) ty += (Float)fn.Arg(4).ToNumber(fn.Env);
             }
         }
+        // Gradients are 1638.4 pixels wide
         w *= 0.00061035156f;
         h *= 0.00061035156f;
-        float t6 = (float)cos(r);
-        float t7 = (float)sin(r);
-        GMatrix2D tmp1;
-        tmp1.M_[0][0] = t6;
-        tmp1.M_[0][2] = 0.0f;
-        tmp1.M_[0][1] = -t7;
-        tmp1.M_[1][0] = t7;
-        tmp1.M_[1][1] = t6;
-        tmp1.M_[1][2] = 0.0f;
-        m.Append(tmp1);
-        m.M_[0][0] *= w;
-        m.M_[0][1] *= w;
-        m.M_[1][0] *= h;
-        m.M_[1][1] *= h;
-        m.M_[0][2] = m.M_[0][2] * w + tx;
-        m.M_[1][2] = m.M_[1][2] * h + ty;
+        m.AppendRotation(r);
+        m.AppendScaling(w, h);
+        m.AppendTranslation(tx, ty);
         pthis->SetMatrix(fn.Env, m);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA240, size 0x60, line 257. Compiles, but does not match the original code.
 void GASMatrixProto::Identity(const GASFnCall &fn) {
-    GMatrix2D tmp1;
-    void *v2;
-    if (fn.ThisPtr) {
-        v2 = ((char *)fn.ThisPtr + -0x10);
-    } else {
-        v2 = fn.ThisPtr;
-    }
-    if (v2) {
-        tmp1.SetIdentity();
-        ((GASMatrixObject *)v2)->SetMatrix(fn.Env, tmp1);
-    }
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis) pthis->SetMatrix(fn.Env, GMatrix2D());
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA2A0, size 0xB0, line 267. Compiles, but does not match the original code.
 void GASMatrixProto::Invert(const GASFnCall &fn) {
-    GASObjectInterface *v3 = fn.ThisPtr;
-    if (v3) {
-        v3 = (GASObjectInterface *)((char *)v3 + -0x10);
-    }
-    if (v3) {
-        GMatrix2D tmp2 = GASMatrixObject::GetMatrix((GASEnvironment *)v3);
-        GMatrix2D tmp1;
-        tmp1.SetMatrix(tmp2);
-        tmp2.SetInverse(tmp1);
-        ((GASMatrixObject *)v3)->SetMatrix(fn.Env, tmp2);
-    }
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis) pthis->SetMatrix(fn.Env, pthis->GetMatrix(fn.Env).Invert());
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA350, size 0xF0, line 277. Compiles, but does not match the original code.
 void GASMatrixProto::Rotate(const GASFnCall &fn) {
-    GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
-    if (c1 && fn.NArgs > 0) {
-        GASValue &t1 = fn.Arg(0);
-        GASEnvironment *t2 = fn.Env;
-        float r = (float)t1.ToNumber(t2);
-        GMatrix2D m;
-        m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
-        float t3 = (float)cos(r);
-        GMatrix2D tmp1;
-        tmp1.M_[0][0] = t3;
-        tmp1.M_[0][2] = 0.0f;
-        tmp1.M_[0][1] = -((float)sin(r));
-        tmp1.M_[1][0] = (float)sin(r);
-        tmp1.M_[1][1] = t3;
-        tmp1.M_[1][2] = 0.0f;
-        m.Append(tmp1);
-        c1->SetMatrix(fn.Env, m);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis && fn.NArgs > 0) {
+        Float r = (Float)fn.Arg(0).ToNumber(fn.Env);
+        GMatrix2D m = pthis->GetMatrix(fn.Env);
+        m.AppendRotation(r);
+        pthis->SetMatrix(fn.Env, m);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA440, size 0x10C, line 295. Compiles, but does not match the original code.
 void GASMatrixProto::Scale(const GASFnCall &fn) {
-    GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
-    if (c1 && fn.NArgs > 1) {
-        GASValue &t1 = fn.Arg(0);
-        float sx = (float)t1.ToNumber(fn.Env);
-        GASValue &t2 = fn.Arg(1);
-        float sy = (float)t2.ToNumber(fn.Env);
-        GMatrix2D m;
-        m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
-        m.M_[0][0] *= sx;
-        m.M_[0][1] *= sx;
-        m.M_[0][2] *= sx;
-        m.M_[1][0] *= sy;
-        m.M_[1][1] *= sy;
-        m.M_[1][2] *= sy;
-        c1->SetMatrix(fn.Env, m);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis && fn.NArgs > 1) {
+        Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
+        GMatrix2D m = pthis->GetMatrix(fn.Env);
+        m.AppendScaling(sx, sy);
+        pthis->SetMatrix(fn.Env, m);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA550, size 0xDC, line 340. Compiles, but does not match the original code.
 void GASMatrixProto::Translate(const GASFnCall &fn) {
-    GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
-    if (c1 && fn.NArgs > 1) {
-        GASValue &t1 = fn.Arg(0);
-        float tx = (float)t1.ToNumber(fn.Env);
-        GASValue &t2 = fn.Arg(1);
-        float ty = (float)t2.ToNumber(fn.Env);
-        GMatrix2D m;
-        m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
-        m.M_[0][2] += tx;
-        m.M_[1][2] += ty;
-        c1->SetMatrix(fn.Env, m);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis && fn.NArgs > 1) {
+        Float tx = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float ty = (Float)fn.Arg(1).ToNumber(fn.Env);
+        GMatrix2D m = pthis->GetMatrix(fn.Env);
+        m.AppendTranslation(tx, ty);
+        pthis->SetMatrix(fn.Env, m);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EA630, size 0x3EC, line 359. Compiles, but does not match the original code.
 void GASMatrixProto::TransformPoint(const GASFnCall &fn) {
-    GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
-    GASObject *arg;
-    if (c1 && fn.NArgs > 0) {
-        GASValue &t1 = fn.Arg(0);
-        GASObject *t2 = t1.ToObject();
-        arg = t2;
-        if (t2->GetObjectType() == 14) {
-            GMatrix2D m;
-            m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis && fn.NArgs > 0) {
+        GASObject *arg = fn.Arg(0).ToObject();
+        if (arg->GetObjectType() == GASObjectInterface::Object_Point) {
+            GMatrix2D m = pthis->GetMatrix(fn.Env);
             GASValue ptprop[2];
-            ptprop[0].T.Type = 0;
-            *(unsigned char *)((char *)ptprop + 0x10) = 0;
-            ((GASPointObject *)arg)->GetProperties(&fn.Env->StringContext, ptprop);
-            void *t3 = GMemory::Alloc(48);
-            if (t3) {
-                ((GASMatrixObject *)t3)->RefCount = 0x56471e89;
-                ((GASMatrixObject *)t3)->pRefCountImpl = (GRefCountImpl *)0x9fe1234a;
-            }
-            arg = (GASObject *)t3;
-            if (t3) {
-                arg = (GASObject *)__ct__14GASPointObjectFP14GASEnvironment(t3, fn.Env);
-            }
+            ((GASPointObject *)arg)->GetProperties(fn.Env->GetSC(), ptprop);
+            GPtr<GASPointObject> pnewpt = *new GASPointObject(fn.Env);
             GASValue nptprop[2];
-            nptprop[0].T.Type = 0;
-            *(unsigned char *)((char *)nptprop + 0x10) = 0;
-            GASValue x1;
-            x1.T.Type = 3;
-            x1.NV.NumberValue = m.M_[0][0];
-            GASEnvironment *t4 = fn.Env;
-            double t6 = x1.ToNumber(t4) * ((GASValue *)ptprop)->ToNumber(t4);
-            if (x1.T.Type >= 4) {
-                x1.DropRefs();
-            }
-            x1.T.Type = 3;
-            x1.NV.NumberValue = t6;
-            GASValue x2;
-            x2.T.Type = 3;
-            x2.NV.NumberValue = m.M_[0][1];
-            GASEnvironment *t7 = fn.Env;
-            double t9 = x2.ToNumber(t7) * ((GASValue *)((char *)ptprop + 0x10))->ToNumber(t7);
-            if (x2.T.Type >= 4) {
-                x2.DropRefs();
-            }
-            x2.T.Type = 3;
-            x2.NV.NumberValue = t9;
-            GASValue tmp4;
-            tmp4.T.Type = 3;
-            tmp4.NV.NumberValue = m.M_[0][2];
-            ((GASValue *)nptprop)->operator=(tmp4);
-            if (tmp4.T.Type >= 4) {
-                tmp4.DropRefs();
-            }
-            ((GASValue *)nptprop)->Add(fn.Env, x1);
-            ((GASValue *)nptprop)->Add(fn.Env, x2);
-            GASValue tmp3;
-            tmp3.T.Type = 3;
-            tmp3.NV.NumberValue = m.M_[1][0];
-            x1.operator=(tmp3);
-            if (tmp3.T.Type >= 4) {
-                tmp3.DropRefs();
-            }
-            GASEnvironment *t10 = fn.Env;
-            double t12 = x1.ToNumber(t10) * ((GASValue *)ptprop)->ToNumber(t10);
-            if (x1.T.Type >= 4) {
-                x1.DropRefs();
-            }
-            x1.T.Type = 3;
-            x1.NV.NumberValue = t12;
-            GASValue tmp2;
-            tmp2.T.Type = 3;
-            tmp2.NV.NumberValue = m.M_[1][1];
-            x2.operator=(tmp2);
-            if (tmp2.T.Type >= 4) {
-                tmp2.DropRefs();
-            }
-            GASEnvironment *t13 = fn.Env;
-            double t15 = x2.ToNumber(t13) * ((GASValue *)((char *)ptprop + 0x10))->ToNumber(t13);
-            if (x2.T.Type >= 4) {
-                x2.DropRefs();
-            }
-            x2.T.Type = 3;
-            x2.NV.NumberValue = t15;
-            GASValue tmp1;
-            tmp1.T.Type = 3;
-            tmp1.NV.NumberValue = m.M_[1][2];
-            ((GASValue *)((char *)nptprop + 0x10))->operator=(tmp1);
-            if (tmp1.T.Type >= 4) {
-                tmp1.DropRefs();
-            }
-            ((GASValue *)((char *)nptprop + 0x10))->Add(fn.Env, x1);
-            ((GASValue *)((char *)nptprop + 0x10))->Add(fn.Env, x2);
-            ((GASPointObject *)arg)->SetProperties(&fn.Env->StringContext, nptprop);
-            fn.Result->SetAsObject(arg);
-            if (x2.T.Type >= 4) {
-                x2.DropRefs();
-            }
-            if (x1.T.Type >= 4) {
-                x1.DropRefs();
-            }
-            if (*(unsigned char *)((char *)nptprop + 0x10) >= 4) {
-                ((GASValue *)((char *)nptprop + 0x10))->DropRefs();
-            }
-            if (nptprop[0].T.Type >= 4) {
-                ((GASValue *)nptprop)->DropRefs();
-            }
-            if (arg) {
-                arg->pRefCountImpl->pRelease(arg, 0);
-            }
-            if (*(unsigned char *)((char *)ptprop + 0x10) >= 4) {
-                ((GASValue *)((char *)ptprop + 0x10))->DropRefs();
-            }
-            if (ptprop[0].T.Type >= 4) {
-                ((GASValue *)ptprop)->DropRefs();
-            }
+            // x
+            GASValue x1(m.M_[0][0]);
+            x1.Mul(fn.Env, ptprop[0]);
+            GASValue x2(m.M_[0][1]);
+            x2.Mul(fn.Env, ptprop[1]);
+            nptprop[0] = GASValue(m.M_[0][2]);
+            nptprop[0].Add(fn.Env, x1);
+            nptprop[0].Add(fn.Env, x2);
+            // y
+            x1 = GASValue(m.M_[1][0]);
+            x1.Mul(fn.Env, ptprop[0]);
+            x2 = GASValue(m.M_[1][1]);
+            x2.Mul(fn.Env, ptprop[1]);
+            nptprop[1] = GASValue(m.M_[1][2]);
+            nptprop[1].Add(fn.Env, x1);
+            nptprop[1].Add(fn.Env, x2);
+            pnewpt->SetProperties(fn.Env->GetSC(), nptprop);
+            fn.Result->SetAsObject(pnewpt.GetPtr());
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EAA20, size 0x37C, line 404. Compiles, but does not match the original code.
 void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn) {
-    GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
-    GASObject *arg;
-    if (c1 && fn.NArgs > 0) {
-        GASValue &t1 = fn.Arg(0);
-        GASObject *t2 = t1.ToObject();
-        arg = t2;
-        if (t2->GetObjectType() == 14) {
-            GMatrix2D m;
-            m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
+    GASMatrixObject *pthis = (GASMatrixObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis && fn.NArgs > 0) {
+        GASObject *arg = fn.Arg(0).ToObject();
+        if (arg->GetObjectType() == GASObjectInterface::Object_Point) {
+            GMatrix2D m = pthis->GetMatrix(fn.Env);
             GASValue ptprop[2];
-            ptprop[0].T.Type = 0;
-            *(unsigned char *)((char *)ptprop + 0x10) = 0;
-            ((GASPointObject *)arg)->GetProperties(&fn.Env->StringContext, ptprop);
-            void *t3 = GMemory::Alloc(48);
-            if (t3) {
-                ((GASMatrixObject *)t3)->RefCount = 0x56471e89;
-                ((GASMatrixObject *)t3)->pRefCountImpl = (GRefCountImpl *)0x9fe1234a;
-            }
-            arg = (GASObject *)t3;
-            if (t3) {
-                arg = (GASObject *)__ct__14GASPointObjectFP14GASEnvironment(t3, fn.Env);
-            }
+            ((GASPointObject *)arg)->GetProperties(fn.Env->GetSC(), ptprop);
+            GPtr<GASPointObject> pnewpt = *new GASPointObject(fn.Env);
             GASValue nptprop[2];
-            nptprop[0].T.Type = 0;
-            *(unsigned char *)((char *)nptprop + 0x10) = 0;
-            GASValue x1;
-            x1.T.Type = 3;
-            x1.NV.NumberValue = m.M_[0][0];
-            GASEnvironment *t4 = fn.Env;
-            double t6 = x1.ToNumber(t4) * ((GASValue *)ptprop)->ToNumber(t4);
-            if (x1.T.Type >= 4) {
-                x1.DropRefs();
-            }
-            x1.T.Type = 3;
-            x1.NV.NumberValue = t6;
-            GASValue tmp3;
-            tmp3.T.Type = 3;
-            tmp3.NV.NumberValue = m.M_[0][1];
-            ((GASValue *)nptprop)->operator=(tmp3);
-            if (tmp3.T.Type >= 4) {
-                tmp3.DropRefs();
-            }
-            GASEnvironment *t7 = fn.Env;
-            ((GASValue *)((char *)ptprop + 0x10))->ToNumber(t7);
-            ((GASValue *)nptprop)->ToNumber(t7);
-            if (nptprop[0].T.Type >= 4) {
-                ((GASValue *)nptprop)->DropRefs();
-            }
-            nptprop[0].T.Type = 3;
-            ((GASValue *)nptprop)->Add(fn.Env, x1);
-            GASValue tmp2;
-            tmp2.T.Type = 3;
-            tmp2.NV.NumberValue = m.M_[1][0];
-            x1.operator=(tmp2);
-            if (tmp2.T.Type >= 4) {
-                tmp2.DropRefs();
-            }
-            GASEnvironment *t8 = fn.Env;
-            double t10 = x1.ToNumber(t8) * ((GASValue *)ptprop)->ToNumber(t8);
-            if (x1.T.Type >= 4) {
-                x1.DropRefs();
-            }
-            x1.T.Type = 3;
-            x1.NV.NumberValue = t10;
-            GASValue tmp1;
-            tmp1.T.Type = 3;
-            tmp1.NV.NumberValue = m.M_[1][1];
-            ((GASValue *)((char *)nptprop + 0x10))->operator=(tmp1);
-            if (tmp1.T.Type >= 4) {
-                tmp1.DropRefs();
-            }
-            GASEnvironment *t11 = fn.Env;
-            ((GASValue *)((char *)ptprop + 0x10))->ToNumber(t11);
-            ((GASValue *)((char *)nptprop + 0x10))->ToNumber(t11);
-            if (*(unsigned char *)((char *)nptprop + 0x10) >= 4) {
-                ((GASValue *)((char *)nptprop + 0x10))->DropRefs();
-            }
-            *(unsigned char *)((char *)nptprop + 0x10) = 3;
-            ((GASValue *)((char *)nptprop + 0x10))->Add(fn.Env, x1);
-            ((GASPointObject *)arg)->SetProperties(&fn.Env->StringContext, nptprop);
-            fn.Result->SetAsObject(arg);
-            if (x1.T.Type >= 4) {
-                x1.DropRefs();
-            }
-            if (*(unsigned char *)((char *)nptprop + 0x10) >= 4) {
-                ((GASValue *)((char *)nptprop + 0x10))->DropRefs();
-            }
-            if (nptprop[0].T.Type >= 4) {
-                ((GASValue *)nptprop)->DropRefs();
-            }
-            if (arg) {
-                arg->pRefCountImpl->pRelease(arg, 0);
-            }
-            if (*(unsigned char *)((char *)ptprop + 0x10) >= 4) {
-                ((GASValue *)((char *)ptprop + 0x10))->DropRefs();
-            }
-            if (ptprop[0].T.Type >= 4) {
-                ((GASValue *)ptprop)->DropRefs();
+            GASValue x1(m.M_[0][0]);
+            x1.Mul(fn.Env, ptprop[0]);
+            nptprop[0] = GASValue(m.M_[0][1]);
+            nptprop[0].Mul(fn.Env, ptprop[1]);
+            nptprop[0].Add(fn.Env, x1);
+            x1 = GASValue(m.M_[1][0]);
+            x1.Mul(fn.Env, ptprop[0]);
+            nptprop[1] = GASValue(m.M_[1][1]);
+            nptprop[1].Mul(fn.Env, ptprop[1]);
+            nptprop[1].Add(fn.Env, x1);
+            pnewpt->SetProperties(fn.Env->GetSC(), nptprop);
+            fn.Result->SetAsObject(pnewpt.GetPtr());
+        }
+    }
+}
+
+static const GASNameFunction GAS_MatrixFunctionTable[] = {
+    {"toString", GASMatrixProto::ToString},
+    {"valueOf", GASMatrixProto::ToString},
+    {"clone", GASMatrixProto::Clone},
+    {"concat", GASMatrixProto::Concat},
+    {"createBox", GASMatrixProto::CreateBox},
+    {"createGradientBox", GASMatrixProto::CreateGradientBox},
+    {"deltaTransformPoint", GASMatrixProto::DeltaTransformPoint},
+    {"identity", GASMatrixProto::Identity},
+    {"invert", GASMatrixProto::Invert},
+    {"rotate", GASMatrixProto::Rotate},
+    {"scale", GASMatrixProto::Scale},
+    {"transformPoint", GASMatrixProto::TransformPoint},
+    {"translate", GASMatrixProto::Translate},
+    {0, 0},
+};
+
+GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASMatrixObject, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, GAS_MatrixFunctionTable, pprototype);
+}
+
+void GASMatrixProto::GlobalCtor(const GASFnCall &fn) {
+    GPtr<GASMatrixObject> pobj = *new GASMatrixObject(fn.Env);
+    fn.Result->SetAsObject(pobj.GetPtr());
+    if (fn.NArgs > 0) {
+        GASStringContext *psc = fn.Env->GetSC();
+        pobj->SetConstMemberRaw(psc, "a", fn.Arg(0));
+        if (fn.NArgs > 1) {
+            pobj->SetConstMemberRaw(psc, "b", fn.Arg(1));
+            if (fn.NArgs > 2) {
+                pobj->SetConstMemberRaw(psc, "c", fn.Arg(2));
+                if (fn.NArgs > 3) {
+                    pobj->SetConstMemberRaw(psc, "d", fn.Arg(3));
+                    if (fn.NArgs > 4) {
+                        pobj->SetConstMemberRaw(psc, "tx", fn.Arg(4));
+                        if (fn.NArgs > 5) pobj->SetConstMemberRaw(psc, "ty", fn.Arg(5));
+                    }
+                }
             }
         }
     }
 }
-#endif
-
-// 0x804EADA0, size 0x2F4, line 468
-extern const GASNameFunction GASArrayFunctionTable[];
-extern const GASNameFunction GAS_AsBcFunctionTable[];
-extern const GASNameFunction GAS_BooleanFunctionTable[];
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-extern const GASNameFunction GAS_ColorFunctionTable[];
-extern const GASNameFunction GAS_DateFunctionTable[];
-extern const GASNameFunction GAS_FunctionObjectTable[];
-extern const GASNameFunction GAS_MatrixFunctionTable[];
-extern const GASNameFunction GAS_MouseFunctionTable[];
-extern const GASNameFunction GAS_MovieClipLoaderFuncTable[];
-extern const GASNameFunction GAS_SoundFunctionTable[];
-extern const GASNameFunction GAS_StringFunctionTable[];
-extern const GASNameFunction GAS_TextFieldExtFunctionTable[];
-extern const GASNameFunction GAS_TextFieldFunctionTable[];
-extern const GASNameFunction GAS_TextFormatFunctionTable[];
-extern const GASNameFunction GFx_BitmapDataFunctionTable[];
-extern const GASNameFunction GFx_StageFunctionTable[];
-extern const GASNameFunction MovieClipFunctionTable[];
-extern const GASNameFunction NumberFunctionTable[];
-GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASMatrixObject, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, GAS_MatrixFunctionTable, prototype);
-}
-
-// 0x804EB0A0, size 0xBC, TODO: __dt__48GASPrototype<15GASMatrixObject,14GASEnvironment>Fv
-// 0x804EB160, size 0xB0, TODO: __dt__15GASMatrixObjectFv
-// 0x804EB210, size 0x494, TODO: GlobalCtor__14GASMatrixProtoFRC9GASFnCall
-// 0x804EB6B0, size 0xA4, TODO: __dt__14GASMatrixProtoFv
-// 0x804EB760, size 0x104, TODO: DoesImplement__48GASPrototype<15GASMatrixObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x804EB870, size 0x300, TODO: AddInterface__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804EBB70, size 0x260, TODO: GetMemberRaw__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804EBDD0, size 0xC, TODO: GetConstructor__48GASPrototype<15GASMatrixObject,14GASEnvironment>Fv
-// 0x804EBDE0, size 0x14, TODO: GetMember__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804EBE00, size 0x8, line 59
-GASObjectInterface::ObjectType GASMatrixObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)13;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x804E9CD0, size 0x70
-#pragma dont_inline on
-void emit_1(GPtr<GASMatrixObject> *p) { p->GPtr<GASMatrixObject>::~GPtr(); }
-#pragma dont_inline reset
-void flush_1() {}

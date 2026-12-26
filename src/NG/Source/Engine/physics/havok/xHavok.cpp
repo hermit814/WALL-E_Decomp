@@ -552,13 +552,13 @@ void xHavok_TestRayInSimWorldPerFace(const hkVector4 &a0, const hkVector4 &a1, h
 // TODO: void xHavok_SphereCastInSimWorldPerFace(const hkVector4 &, const hkVector4 &, float, hkpCdPointCollector &, const E_HAVOK_COLLIDE_FILTER_LAYER)
 //   locals: hkTransform hkCastPos; hkpSphereShape *sphereShape; hkpCollidable tempCollidable; hkpLinearCastInput input
 
-#ifdef NON_MATCHING
-// 0x80295760, size 0x34, line 1636. Compiles, but does not match the original code.
+// 0x80295760, size 0x34, line 1636
 bool xHavok_IsShapeTypeConvex(hkpShapeType a0, hkpShapeType a1) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    return ((1 << a1) & *(int *)((char *)ghkSimWorld->m_collisionDispatcher + a0 * 4 + 0x110)) != 0;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
+    char *t1 = (char *)ghkSimWorld->m_collisionDispatcher;
+    return (true << a1 & *(int *)(t1 + a0 * 4 + 0x110)) != 0;
 }
-#endif
 
 // 0x80295794, size 0x24, line 1645
 void xHavok_LinearCast(const hkpCollidable *a0, const hkpLinearCastInput &a1, hkpCdPointCollector &a2) {

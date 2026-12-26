@@ -1,1837 +1,1111 @@
-// GFxGlyphCache.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxGlyphCache.cpp - glyphs that are drawn into textures at run time
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxGlyphCache.h"
+#include "GFxFontResource.h"
+#include "GFxShape.h"
+#include "GStd.h"
 
+GFxGlyphSlotQueue::GFxGlyphSlotQueue()
+    : MinSlotSpace(10), FirstTexture(0), NumTextures(0), TextureWidth(0), TextureHeight(0), MaxSlotHeight(0), NumBandsInTexture(0), SlotQueueSize(0), NumUsedBands(0) {}
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_3_6EC5 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual bool f3(unsigned int, unsigned int, int, int, int, int); };
-#ifdef NON_MATCHING
-struct VObj_C_10_E8EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(int); };
-struct VObj_C_10_61DE { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GFxGlyphRasterCache::TextureEventHandler *, int); };
-extern const unsigned short GFx_StackBlurMul[255];
-extern const unsigned char GFx_StackBlurShr[255];
-extern "C" int __vt__Q219GFxGlyphRasterCache19TextureEventHandler[];
-extern "C" double floor(double);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-#ifdef NON_MATCHING
-// 0x804D3C10, size 0x7C, line 34. Compiles, but does not match the original code.
-GFxGlyphSlotQueue::GFxGlyphSlotQueue() {
-    this->MinSlotSpace = 10;
-    this->FirstTexture = 0;
-    this->NumTextures = 0;
-    this->TextureWidth = 0;
-    this->TextureHeight = 0;
-    this->MaxSlotHeight = 0;
-    this->NumBandsInTexture = 0;
-    this->Slots.FirstBlock = 0;
-    this->Slots.LastBlock = 0;
-    this->Slots.NumElementsInBlock = 127;
-    this->Slots.FirstEmptySlot = 0;
-    this->SlotQueue.Root.pPrev = (GFxSpriteRootNode *)&this->SlotQueue;
-    this->SlotQueue.Root.pNext = (GFxSpriteRootNode *)&this->SlotQueue;
-    this->SlotQueueSize = 0;
-    this->ActiveSlots.Root.pPrevActive = (GFxGlyphDynaSlot *)&this->ActiveSlots;
-    this->ActiveSlots.Root.pNextActive = (GFxGlyphDynaSlot *)&this->ActiveSlots;
-    this->Glyphs.FirstBlock = 0;
-    this->Glyphs.LastBlock = 0;
-    this->Glyphs.NumElementsInBlock = 127;
-    this->Glyphs.FirstEmptySlot = 0;
-    this->Bands.Size = 0;
-    this->Bands.Capacity = 0;
-    this->Bands.Array = 0;
-    this->GlyphHTable.Hash.pTable = 0;
-    this->NumUsedBands = 0;
+void GFxGlyphSlotQueue::RemoveAll() {
+    GlyphHTable.clear();
+    SlotQueue.RemoveAll();
+    ActiveSlots.RemoveAll();
+    for (UInt i = 0; i < NumUsedBands; ++i) Bands[i].Slots.RemoveAll();
+    Slots.FreeAll();
+    Glyphs.FreeAll();
+    SlotQueueSize = 0;
+    NumUsedBands = 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804D3D40, size 0x4D4, line 81. Compiles, but does not match the original code.
-GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(unsigned int w, unsigned int h, GFxGlyphNode *glyph) {
-    GFxGlyphNode *newGlyph;
+void GFxGlyphSlotQueue::Init(UInt texId, UInt numTextures, UInt texWidth, UInt texHeight, UInt maxSlotHeight) {
+    RemoveAll();
+    FirstTexture = texId;
+    NumTextures = numTextures;
+    TextureWidth = texWidth;
+    TextureHeight = texHeight;
+    MaxSlotHeight = maxSlotHeight;
+    NumBandsInTexture = TextureHeight / MaxSlotHeight;
+    Bands.allocate(NumBandsInTexture * NumTextures);
+}
+
+// Finds an empty node that is large enough and cuts the place out of it
+GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt w, UInt h, GFxGlyphNode *glyph) {
     if (glyph->Param.pFont) {
-        newGlyph = 0;
-        if (glyph->pNext) {
-            newGlyph = this->packGlyph(w, h, glyph->pNext);
-        }
-        if (newGlyph) {
-            return newGlyph;
-        }
-        if (glyph->pNex2) {
-            newGlyph = this->packGlyph(w, h, glyph->pNex2);
-        }
+        GFxGlyphNode *newGlyph = 0;
+        if (glyph->pNext) newGlyph = packGlyph(w, h, glyph->pNext);
+        if (newGlyph) return newGlyph;
+        if (glyph->pNex2) newGlyph = packGlyph(w, h, glyph->pNex2);
         return newGlyph;
     }
-    newGlyph = (GFxGlyphNode *)glyph->Rect.w;
-    if ((unsigned int)w <= (unsigned int)newGlyph && h <= glyph->Rect.h) {
-        unsigned int dw = (int)newGlyph - w;
-        unsigned int dh = glyph->Rect.h - h;
-        if (dw >= this->MinSlotSpace || dh >= this->MinSlotSpace) {
+
+    if (w <= glyph->Rect.w && h <= glyph->Rect.h) {
+        UInt dw = glyph->Rect.w - w;
+        UInt dh = glyph->Rect.h - h;
+
+        if (dw >= MinSlotSpace || dh >= MinSlotSpace) {
             if (dw > dh) {
-                GFxGlyphNode *v1 = this->Glyphs.FirstEmptySlot;
-                if (v1) {
-                    this->Glyphs.FirstEmptySlot = v1->pNext;
-                } else {
-                    unsigned int t1 = this->Glyphs.NumElementsInBlock;
-                    if (t1 < 127) {
-                        this->Glyphs.NumElementsInBlock++;
-                        v1 = (GFxGlyphNode *)((char *)this->Glyphs.LastBlock + t1 * 36);
-                    } else {
-                        void *t2 = GASValue::operator new(4576);
-                        *(int *)((char *)(GFxGlyphNode *)t2 + 0x11dc) = 0;
-                        if (this->Glyphs.LastBlock) {
-                            this->Glyphs.LastBlock->pNext = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t2;
-                        } else {
-                            this->Glyphs.FirstBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t2;
-                        }
-                        this->Glyphs.LastBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t2;
-                        v1 = (GFxGlyphNode *)t2;
-                        this->Glyphs.NumElementsInBlock = 1;
-                    }
-                }
-                ((GRange *)v1)->operator=(*(const GRange *)glyph);
-                ((GRange *)&v1->Param.BlurX)->operator=(*(const GRange *)&glyph->Param.BlurX);
-                ((GRange *)&v1->pNext)->operator=(*(const GRange *)&glyph->pNext);
-                unsigned short t3 = glyph->Rect.y;
-                v1->Rect.x = glyph->Rect.x;
-                v1->Rect.y = t3;
-                unsigned short t4 = glyph->Rect.h;
-                v1->Rect.w = glyph->Rect.w;
-                v1->Rect.h = t4;
-                short t5 = glyph->Origin.y;
-                v1->Origin.x = glyph->Origin.x;
-                v1->Origin.y = t5;
-                glyph->pNext = v1;
-                v1->Rect.x = glyph->Rect.x + w;
-                glyph->pNext->Rect.w = dw;
-                if (dh >= this->MinSlotSpace) {
-                    GFxGlyphNode *t6 = this->Glyphs.FirstEmptySlot;
-                    char *v2;
-                    if (t6) {
-                        this->Glyphs.FirstEmptySlot = t6->pNext;
-                        v2 = (char *)t6;
-                    } else {
-                        unsigned int t7 = this->Glyphs.NumElementsInBlock;
-                        if (t7 < 127) {
-                            GPodStructAllocator<GFxGlyphNode, 127>::BlockType *t8 = this->Glyphs.LastBlock;
-                            this->Glyphs.NumElementsInBlock++;
-                            v2 = ((char *)t8 + t7 * 36);
-                        } else {
-                            void *t9 = GASValue::operator new(4576);
-                            *(int *)((char *)(GFxGlyphNode *)t9 + 0x11dc) = 0;
-                            if (this->Glyphs.LastBlock) {
-                                this->Glyphs.LastBlock->pNext = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t9;
-                            } else {
-                                this->Glyphs.FirstBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t9;
-                            }
-                            this->Glyphs.LastBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t9;
-                            this->Glyphs.NumElementsInBlock = 1;
-                            v2 = (char *)t9;
-                        }
-                    }
-                    ((GRange *)v2)->operator=(*(const GRange *)glyph);
-                    ((GRange *)(v2 + 8))->operator=(*(const GRange *)&glyph->Param.BlurX);
-                    ((GRange *)(v2 + 16))->operator=(*(const GRange *)&glyph->pNext);
-                    unsigned short t10 = glyph->Rect.y;
-                    *(unsigned short *)((char *)v2 + 0x18) = glyph->Rect.x;
-                    *(unsigned short *)((char *)v2 + 0x1a) = t10;
-                    unsigned short t11 = glyph->Rect.h;
-                    *(unsigned short *)((char *)v2 + 0x1c) = glyph->Rect.w;
-                    *(unsigned short *)((char *)v2 + 0x1e) = t11;
-                    short t12 = glyph->Origin.y;
-                    *(unsigned short *)((char *)v2 + 0x20) = glyph->Origin.x;
-                    *(unsigned short *)((char *)v2 + 0x22) = t12;
-                    glyph->pNex2 = (GFxGlyphNode *)v2;
-                    *(int *)((char *)v2 + 0x10) = 0;
-                    glyph->pNex2->Rect.y = glyph->Rect.y + h;
-                    glyph->pNex2->Rect.h = dh;
-                    glyph->pNex2->Rect.w = w;
+                glyph->pNext = Glyphs.Clone(*glyph);
+                glyph->pNext->Rect.x = UInt16(glyph->Rect.x + w);
+                glyph->pNext->Rect.w = UInt16(dw);
+                if (dh >= MinSlotSpace) {
+                    glyph->pNex2 = Glyphs.Clone(*glyph);
+                    glyph->pNex2->pNext = 0;
+                    glyph->pNex2->Rect.y = UInt16(glyph->Rect.y + h);
+                    glyph->pNex2->Rect.h = UInt16(dh);
+                    glyph->pNex2->Rect.w = UInt16(w);
                 }
             } else {
-                GFxGlyphNode *v3 = this->Glyphs.FirstEmptySlot;
-                if (v3) {
-                    this->Glyphs.FirstEmptySlot = v3->pNext;
-                } else {
-                    unsigned int t13 = this->Glyphs.NumElementsInBlock;
-                    if (t13 < 127) {
-                        this->Glyphs.NumElementsInBlock++;
-                        v3 = (GFxGlyphNode *)((char *)this->Glyphs.LastBlock + t13 * 36);
-                    } else {
-                        void *t14 = GASValue::operator new(4576);
-                        *(int *)((char *)(GFxGlyphNode *)t14 + 0x11dc) = 0;
-                        if (this->Glyphs.LastBlock) {
-                            this->Glyphs.LastBlock->pNext = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t14;
-                        } else {
-                            this->Glyphs.FirstBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t14;
-                        }
-                        this->Glyphs.LastBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t14;
-                        v3 = (GFxGlyphNode *)t14;
-                        this->Glyphs.NumElementsInBlock = 1;
-                    }
-                }
-                ((GRange *)v3)->operator=(*(const GRange *)glyph);
-                ((GRange *)&v3->Param.BlurX)->operator=(*(const GRange *)&glyph->Param.BlurX);
-                ((GRange *)&v3->pNext)->operator=(*(const GRange *)&glyph->pNext);
-                unsigned short t15 = glyph->Rect.y;
-                v3->Rect.x = glyph->Rect.x;
-                v3->Rect.y = t15;
-                unsigned short t16 = glyph->Rect.h;
-                v3->Rect.w = glyph->Rect.w;
-                v3->Rect.h = t16;
-                short t17 = glyph->Origin.y;
-                v3->Origin.x = glyph->Origin.x;
-                v3->Origin.y = t17;
-                glyph->pNext = v3;
-                v3->Rect.y = glyph->Rect.y + h;
-                glyph->pNext->Rect.h = dh;
-                if (dw >= this->MinSlotSpace) {
-                    GFxGlyphNode *t18 = this->Glyphs.FirstEmptySlot;
-                    char *v4;
-                    if (t18) {
-                        this->Glyphs.FirstEmptySlot = t18->pNext;
-                        v4 = (char *)t18;
-                    } else {
-                        unsigned int t19 = this->Glyphs.NumElementsInBlock;
-                        if (t19 < 127) {
-                            GPodStructAllocator<GFxGlyphNode, 127>::BlockType *t20 = this->Glyphs.LastBlock;
-                            this->Glyphs.NumElementsInBlock++;
-                            v4 = ((char *)t20 + t19 * 36);
-                        } else {
-                            void *t21 = GASValue::operator new(4576);
-                            *(int *)((char *)(GFxGlyphNode *)t21 + 0x11dc) = 0;
-                            if (this->Glyphs.LastBlock) {
-                                this->Glyphs.LastBlock->pNext = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t21;
-                            } else {
-                                this->Glyphs.FirstBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t21;
-                            }
-                            this->Glyphs.LastBlock = (GPodStructAllocator<GFxGlyphNode, 127>::BlockType *)t21;
-                            this->Glyphs.NumElementsInBlock = 1;
-                            v4 = (char *)t21;
-                        }
-                    }
-                    ((GRange *)v4)->operator=(*(const GRange *)glyph);
-                    ((GRange *)(v4 + 8))->operator=(*(const GRange *)&glyph->Param.BlurX);
-                    ((GRange *)(v4 + 16))->operator=(*(const GRange *)&glyph->pNext);
-                    unsigned short t22 = glyph->Rect.y;
-                    *(unsigned short *)((char *)v4 + 0x18) = glyph->Rect.x;
-                    *(unsigned short *)((char *)v4 + 0x1a) = t22;
-                    unsigned short t23 = glyph->Rect.h;
-                    *(unsigned short *)((char *)v4 + 0x1c) = glyph->Rect.w;
-                    *(unsigned short *)((char *)v4 + 0x1e) = t23;
-                    short t24 = glyph->Origin.y;
-                    *(unsigned short *)((char *)v4 + 0x20) = glyph->Origin.x;
-                    *(unsigned short *)((char *)v4 + 0x22) = t24;
-                    glyph->pNex2 = (GFxGlyphNode *)v4;
-                    *(int *)((char *)v4 + 0x10) = 0;
-                    glyph->pNex2->Rect.x = glyph->Rect.x + w;
-                    glyph->pNex2->Rect.w = dw;
-                    glyph->pNex2->Rect.h = h;
+                glyph->pNext = Glyphs.Clone(*glyph);
+                glyph->pNext->Rect.y = UInt16(glyph->Rect.y + h);
+                glyph->pNext->Rect.h = UInt16(dh);
+                if (dw >= MinSlotSpace) {
+                    glyph->pNex2 = Glyphs.Clone(*glyph);
+                    glyph->pNex2->pNext = 0;
+                    glyph->pNex2->Rect.x = UInt16(glyph->Rect.x + w);
+                    glyph->pNex2->Rect.w = UInt16(dw);
+                    glyph->pNex2->Rect.h = UInt16(h);
                 }
             }
         }
-        glyph->Rect.w = w;
-        glyph->Rect.h = h;
+        glyph->Rect.w = UInt16(w);
+        glyph->Rect.h = UInt16(h);
         return glyph;
     }
     return 0;
 }
-#endif
 
-// 0x804D4220, size 0x100, line 171
-void GFxGlyphSlotQueue::splitGlyph(GFxGlyphDynaSlot *slot, bool a1, unsigned int w) {
-    GFxGlyphNode *t2 = slot->pRoot;
-    unsigned int t4 = t2->Rect.w - w;
+// Splits an empty slot; the new one is on the right
+void GFxGlyphSlotQueue::splitSlot(GFxGlyphDynaSlot *slot, UInt w) {
+    GFxGlyphDynaSlot *newSlot = initNewSlot(slot->pBand, slot->x + w, slot->w - w);
+    slot->w = UInt16(w);
+    slot->pRoot->Rect.w = UInt16(w);
+    SlotQueue.PushFront(newSlot);
+    ++SlotQueueSize;
+    slot->pBand->Slots.InsertAfter(slot, newSlot);
+    ActiveSlots.PushFront(newSlot);
+}
+
+// Splits a slot whose root is empty, but has a glyph beside it
+void GFxGlyphSlotQueue::splitGlyph(GFxGlyphDynaSlot *slot, bool left, UInt w) {
+    GFxGlyphNode *root = slot->pRoot;
     GFxGlyphDynaSlot *newSlot;
-    if (a1) {
-        GFxGlyphDynaSlot *t7 = this->initNewSlot(slot->pBand, t2->Rect.x, t4);
-        newSlot = slot->pPrevInBand;
-        t7->pNextInBand = slot;
-        t7->pPrevInBand = newSlot;
-        slot->pPrevInBand = newSlot->pNextInBand = t7;
-        t2->Rect.x = slot->x += t4;
-        newSlot = t7;
+    UInt newW = root->Rect.w - w;
+
+    if (left) {
+        newSlot = initNewSlot(slot->pBand, root->Rect.x, newW);
+        slot->pBand->Slots.InsertBefore(slot, newSlot);
+        slot->x = UInt16(slot->x + newW);
+        root->Rect.x = slot->x;
     } else {
-        GFxGlyphDynaSlot *t13 = this->initNewSlot(slot->pBand, t2->Rect.x + w, t4);
-        newSlot = slot->pNextInBand;
-        t13->pPrevInBand = slot;
-        t13->pNextInBand = newSlot;
-        newSlot->pPrevInBand = t13;
-        slot->pNextInBand = newSlot = t13;
+        newSlot = initNewSlot(slot->pBand, root->Rect.x + w, newW);
+        slot->pBand->Slots.InsertAfter(slot, newSlot);
     }
-    t2->Rect.w = w;
-    slot->w -= t4;
-    newSlot->pNext = this->SlotQueue.Root.pNext;
-    newSlot->pPrev = (GFxGlyphDynaSlot *)&this->SlotQueue;
-    this->SlotQueue.Root.pNext->pPrev = newSlot;
-    this->SlotQueueSize++;
-    this->SlotQueue.Root.pNext = newSlot;
-    newSlot->pNextActive = this->ActiveSlots.Root.pNextActive;
-    newSlot->pPrevActive = (GFxGlyphDynaSlot *)&this->ActiveSlots;
-    this->ActiveSlots.Root.pNextActive = this->ActiveSlots.Root.pNextActive->pPrevActive = newSlot;
+    root->Rect.w = UInt16(w);
+    slot->w = UInt16(slot->w - newW);
+    SlotQueue.PushFront(newSlot);
+    ++SlotQueueSize;
+    ActiveSlots.PushFront(newSlot);
 }
 
-#ifdef NON_MATCHING
-// 0x804D4320, size 0x19C, line 294. Compiles, but does not match the original code.
-GFxGlyphDynaSlot *GFxGlyphSlotQueue::initNewSlot(GFxGlyphBand *band, unsigned int x, unsigned int w) {
-    GFxBatchPackage *v1 = this->Slots.FirstEmptySlot;
-    if (v1) {
-        this->Slots.FirstEmptySlot = (GFxBatchPackage *)v1->pNext;
-    } else {
-        unsigned int t1 = this->Slots.NumElementsInBlock;
-        if (t1 < 127) {
-            this->Slots.NumElementsInBlock++;
-            v1 = (GFxBatchPackage *)((char *)this->Slots.LastBlock + t1 * 40);
-        } else {
-            void *t2 = GMemory::Alloc(5084);
-            *(int *)((char *)t2 + 0x13d8) = 0;
-            if (this->Slots.LastBlock) {
-                *(void **)((char *)this->Slots.LastBlock + 0x13d8) = t2;
-            } else {
-                this->Slots.FirstBlock = (BlockType *)t2;
-            }
-            this->Slots.LastBlock = (BlockType *)t2;
-            v1 = (GFxBatchPackage *)t2;
-            this->Slots.NumElementsInBlock = 1;
-        }
-    }
-    GFxBatchPackage *v2 = this->Glyphs.FirstEmptySlot;
-    if (v2) {
-        this->Glyphs.FirstEmptySlot = (GFxBatchPackage *)*(int *)((char *)v2 + 0x10);
-    } else {
-        unsigned int t3 = this->Glyphs.NumElementsInBlock;
-        if (t3 < 127) {
-            this->Glyphs.NumElementsInBlock++;
-            v2 = (GFxBatchPackage *)((char *)this->Glyphs.LastBlock + t3 * 36);
-        } else {
-            void *t4 = GMemory::Alloc(4576);
-            *(int *)((char *)t4 + 0x11dc) = 0;
-            if (this->Glyphs.LastBlock) {
-                *(void **)((char *)this->Glyphs.LastBlock + 0x11dc) = t4;
-            } else {
-                this->Glyphs.FirstBlock = (BlockType *)t4;
-            }
-            this->Glyphs.LastBlock = (BlockType *)t4;
-            v2 = (GFxBatchPackage *)t4;
-            this->Glyphs.NumElementsInBlock = 1;
-        }
-    }
-    v1->Package = (GFxBatchPackageData *)v2;
-    *(GFxGlyphBand **)((char *)v1 + 0x1c) = band;
-    *(unsigned short *)((char *)v1 + 0x20) = band->TextureId;
-    *(unsigned short *)((char *)v1 + 0x22) = x;
-    *(unsigned short *)((char *)v1 + 0x24) = w;
-    *(unsigned short *)((char *)v1 + 0x26) = 0;
-    v2->pPrev = 0;
-    *(unsigned short *)((char *)v2 + 0x4) = 0;
-    *(unsigned char *)((char *)v2 + 0x6) = 0;
-    *(unsigned char *)((char *)v2 + 0x7) = 0;
-    *(unsigned char *)((char *)v2 + 0x8) = 0;
-    *(unsigned char *)((char *)v2 + 0x9) = 0;
-    *(unsigned char *)((char *)v2 + 0xa) = 0;
-    *(unsigned char *)((char *)v2 + 0xb) = 0;
-    v2->Owner = (GFxFontCacheManagerImpl *)v1;
-    *(int *)((char *)v2 + 0x10) = 0;
-    *(int *)((char *)v2 + 0x14) = 0;
-    *(unsigned short *)((char *)v2 + 0x18) = *(unsigned short *)((char *)v1 + 0x22);
-    *(unsigned short *)((char *)v2 + 0x1a) = band->y;
-    *(unsigned short *)((char *)v2 + 0x1c) = *(unsigned short *)((char *)v1 + 0x24);
-    *(unsigned short *)((char *)v2 + 0x1e) = band->h;
-    *(unsigned short *)((char *)v2 + 0x20) = 0;
-    *(unsigned short *)((char *)v2 + 0x22) = 0;
-    return (GFxGlyphDynaSlot *)v1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x804D44C0, size 0x344, line 320. Compiles, but does not match the original code.
-GFxGlyphNode *GFxGlyphSlotQueue::allocateNewSlot(unsigned int w, unsigned int h) {
-    unsigned int t1 = this->NumUsedBands;
-    if (!(int)t1 || this->Bands.Array[t1 - 1].RightSpace < w) {
-        if (t1 < this->Bands.Size) {
-            unsigned int t2 = t1 / this->NumBandsInTexture;
-            unsigned int t4 = t2 * this->NumBandsInTexture;
-            this->Bands.Array[t1].TextureId = this->FirstTexture + t2;
-            unsigned int t5 = t1 - t4;
-            unsigned int t6 = t5 + 1;
-            this->Bands.Array[t1].y = t5 * this->MaxSlotHeight;
-            unsigned int v1;
-            if (t6 == this->NumBandsInTexture) {
-                v1 = this->TextureHeight - this->Bands.Array[t1].y;
-            } else {
-                v1 = this->MaxSlotHeight;
-            }
-            this->Bands.Array[t1].h = v1;
-            this->Bands.Array[t1].RightSpace = this->TextureWidth;
-            this->Bands.Array[t1].Slots.Root.pPrevInBand = (GFxGlyphDynaSlot *)&this->Bands.Array[t1].Slots;
-            this->Bands.Array[t1].Slots.Root.pNextInBand = (GFxGlyphDynaSlot *)&this->Bands.Array[t1].Slots;
-            this->NumUsedBands = this->NumUsedBands + 1;
-        }
-    }
-    if (w <= this->Bands.Array[this->NumUsedBands - 1].RightSpace) {
-        unsigned int t7 = this->TextureWidth - this->Bands.Array[this->NumUsedBands - 1].RightSpace;
-        unsigned short v2;
-        if (w > this->Bands.Array[this->NumUsedBands - 1].RightSpace - w) {
-            v2 = this->Bands.Array[this->NumUsedBands - 1].RightSpace;
-        } else {
-            v2 = w;
-        }
-        GFxGlyphDynaSlot *t8 = this->initNewSlot(&this->Bands.Array[this->NumUsedBands - 1], t7, v2);
-        this->Bands.Array[this->NumUsedBands - 1].RightSpace = this->Bands.Array[this->NumUsedBands - 1].RightSpace - t8->w;
-        t8->pPrev = this->SlotQueue.Root.pPrev;
-        t8->pNext = (GFxGlyphDynaSlot *)&this->SlotQueue;
-        this->SlotQueue.Root.pPrev->pNext = t8;
-        unsigned int t9 = this->SlotQueueSize;
-        this->SlotQueue.Root.pPrev = t8;
-        this->SlotQueueSize = t9 + 1;
-        t8->pPrevInBand = this->Bands.Array[this->NumUsedBands - 1].Slots.Root.pPrevInBand;
-        t8->pNextInBand = (GFxGlyphDynaSlot *)&this->Bands.Array[this->NumUsedBands - 1].Slots;
-        this->Bands.Array[this->NumUsedBands - 1].Slots.Root.pPrevInBand->pNextInBand = t8;
-        this->Bands.Array[this->NumUsedBands - 1].Slots.Root.pPrevInBand = t8;
-        t8->pNextActive = this->ActiveSlots.Root.pNextActive;
-        t8->pPrevActive = (GFxGlyphDynaSlot *)&this->ActiveSlots;
-        this->ActiveSlots.Root.pNextActive->pPrevActive = t8;
-        this->ActiveSlots.Root.pNextActive = t8;
-        GFxGlyphNode *t10 = t8->pRoot;
-        if (!t10->Param.pFont && t8->w > w << 1) {
-            if (!t10->pNext && !t10->pNex2) {
-                GFxGlyphBand *t11 = t8->pBand;
-                unsigned int t12 = t8->w - w;
-                unsigned int t13 = t8->x + w;
-                GFxGlyphDynaSlot *t14 = this->initNewSlot(t11, t13, t12);
-                t8->w = w;
-                t8->pRoot->Rect.w = w;
-                t14->pNext = this->SlotQueue.Root.pNext;
-                t14->pPrev = (GFxGlyphDynaSlot *)&this->SlotQueue;
-                this->SlotQueue.Root.pNext->pPrev = t14;
-                unsigned int t15 = this->SlotQueueSize;
-                this->SlotQueue.Root.pNext = t14;
-                this->SlotQueueSize = t15 + 1;
-                GFxGlyphDynaSlot *t16 = t8->pNextInBand;
-                t14->pPrevInBand = t8;
-                t14->pNextInBand = t16;
-                t16->pPrevInBand = t14;
-                t8->pNextInBand = t14;
-                t14->pNextActive = this->ActiveSlots.Root.pNextActive;
-                t14->pPrevActive = (GFxGlyphDynaSlot *)&this->ActiveSlots;
-                this->ActiveSlots.Root.pNextActive->pPrevActive = t14;
-                this->ActiveSlots.Root.pNextActive = t14;
-            } else {
-                if (!t10->pNex2 && t10->Rect.h == t8->pBand->h && t10->Rect.w > w << 1 && t8->x == t10->Rect.x != (t8->x + t8->w == t10->Rect.x + t10->Rect.w)) {
-                    this->splitGlyph(t8, t8->x == t10->Rect.x, w);
-                }
-            }
-        }
-        GFxGlyphNode *t17 = t8->pRoot;
-        GFxGlyphNode *t18 = this->packGlyph(w, h, t17);
-        if (!t18) {
-            t8->Failures = t8->Failures + 1;
-        }
-        unsigned short t19 = t8->Failures;
-        if (t19 > 16) {
-            t8->pPrevActive->pNextActive = t8->pNextActive;
-            t8->pNextActive->pPrevActive = t8->pPrevActive;
-            t8->TextureId = t8->TextureId | 16384;
-        } else {
-            if (t19 && t18) {
-                t8->Failures = t19 - 1;
-            }
-        }
-        return t18;
+GFxGlyphNode *GFxGlyphSlotQueue::findSpaceInSlots(UInt w, UInt h) {
+    GFxGlyphDynaSlot *slot = ActiveSlots.GetFirst();
+    while (!ActiveSlots.IsNull(slot)) {
+        GFxGlyphDynaSlot *next = ActiveSlots.GetNext(slot);
+        GFxGlyphNode *glyph = packGlyph(w, h, slot);
+        if (glyph) return glyph;
+        slot = next;
     }
     return 0;
 }
-#endif
 
-// 0x804D4810, size 0x900, TODO: releaseGlyphTree__17GFxGlyphSlotQueueFP12GFxGlyphNode
-// 0x804D58B0, size 0x38C, TODO: releaseSlot__17GFxGlyphSlotQueueFP16GFxGlyphDynaSlot
-// 0x804D5C40, size 0x124, line 417
-void GFxGlyphSlotQueue::mergeSlots(GFxGlyphDynaSlot *from, GFxGlyphDynaSlot *to, unsigned int w) {
-    GFxGlyphDynaSlot *t1;
-    for (GFxGlyphDynaSlot *slot = from; true; slot = t1) {
-        t1 = slot->pNextInBand;
-        this->releaseSlot(slot);
-        if (slot != from) {
-            GFxGlyphNode *t2 = slot->pRoot;
-            t2->pNext = this->Glyphs.FirstEmptySlot;
-            this->Glyphs.FirstEmptySlot = t2;
-            slot->pPrev->pNext = slot->pNext;
-            slot->pNext->pPrev = slot->pPrev;
-            this->SlotQueueSize--;
-            if (!(slot->TextureId & 16384)) {
-                slot->pPrevActive->pNextActive = slot->pNextActive;
-                slot->pNextActive->pPrevActive = slot->pPrevActive;
-            }
-            slot->pPrevInBand->pNextInBand = slot->pNextInBand;
-            slot->pNextInBand->pPrevInBand = slot->pPrevInBand;
-            slot->pNext = this->Slots.FirstEmptySlot;
-            this->Slots.FirstEmptySlot = slot;
-        }
-        if (slot == to) {
-            break;
+inline GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt w, UInt h, GFxGlyphDynaSlot *slot) {
+    GFxGlyphNode *root = slot->pRoot;
+
+    if (root->Param.pFont == 0 && slot->w > w * 2) {
+        if (root->pNext == 0 && root->pNex2 == 0) {
+            splitSlot(slot, w);
+        } else if (root->pNex2 == 0 && root->Rect.h == slot->pBand->h && root->Rect.w > w * 2) {
+            bool left = root->Rect.x == slot->x;
+            bool right = root->Rect.x + root->Rect.w == slot->x + slot->w;
+            if (left != right) splitGlyph(slot, left, w);
         }
     }
-    from->pRoot->Rect.w = from->w = w;
-    from->pPrev->pNext = from->pNext;
-    from->pNext->pPrev = from->pPrev;
-    from->pNext = this->SlotQueue.Root.pNext;
-    from->pPrev = (GFxGlyphDynaSlot *)&this->SlotQueue;
-    this->SlotQueue.Root.pNext = this->SlotQueue.Root.pNext->pPrev = from;
+
+    GFxGlyphNode *glyph = packGlyph(w, h, slot->pRoot);
+    if (glyph == 0) ++slot->Failures;
+
+    if (slot->Failures > MaxFailures) {
+        ActiveSlots.Remove(slot);
+        slot->TextureId |= GFxGlyphDynaSlot::Full;
+    } else if (slot->Failures && glyph) {
+        --slot->Failures;
+    }
+    return glyph;
 }
 
-// 0x804D5D70, size 0x208, line 450
-static inline void mergeSlotWithNeighbor_inl1(unsigned short t1, GFxGlyphRect &t2, unsigned short t3, unsigned short t4, unsigned int t5, unsigned int t6) {
-    t2.x = t6;
-    t4 = t1;
-    t2.y = t3;
-    t2.w = t5;
-    t2.h = t4;
+GFxGlyphDynaSlot *GFxGlyphSlotQueue::initNewSlot(GFxGlyphBand *band, UInt x, UInt w) {
+    GFxGlyphDynaSlot *slot = Slots.Allocate();
+    GFxGlyphNode *glyph = Glyphs.Allocate();
+    slot->pRoot = glyph;
+    slot->pBand = band;
+    slot->TextureId = band->TextureId;
+    slot->x = UInt16(x);
+    slot->w = UInt16(w);
+    slot->Failures = 0;
+    glyph->Param.Clear();
+    glyph->pSlot = slot;
+    glyph->pNext = 0;
+    glyph->pNex2 = 0;
+    glyph->Rect = GFxGlyphRect(slot->x, band->y, slot->w, band->h);
+    glyph->Origin.x = 0;
+    glyph->Origin.y = 0;
+    return slot;
 }
-GFxGlyphDynaSlot *GFxGlyphSlotQueue::mergeSlotWithNeighbor(GFxGlyphDynaSlot *slot) {
-    unsigned short t7;
+
+GFxGlyphNode *GFxGlyphSlotQueue::allocateNewSlot(UInt w, UInt h) {
+    if (NumUsedBands == 0 || Bands[NumUsedBands - 1].RightSpace < w) {
+        if (NumUsedBands < Bands.size()) {
+            UInt bandInTexture = NumUsedBands % NumBandsInTexture;
+            GFxGlyphBand &band = Bands[NumUsedBands];
+            band.TextureId = UInt16(FirstTexture + NumUsedBands / NumBandsInTexture);
+            band.y = UInt16(bandInTexture * MaxSlotHeight);
+            band.h = UInt16((bandInTexture + 1 == NumBandsInTexture) ? TextureHeight - band.y : MaxSlotHeight);
+            band.RightSpace = UInt16(TextureWidth);
+            band.Slots.RemoveAll();
+            ++NumUsedBands;
+        }
+    }
+
+    GFxGlyphBand &band = Bands[NumUsedBands - 1];
+    if (w <= band.RightSpace) {
+        GFxGlyphDynaSlot *slot = initNewSlot(&band, TextureWidth - band.RightSpace, (band.RightSpace - w < w) ? band.RightSpace : w);
+        band.RightSpace = UInt16(band.RightSpace - slot->w);
+        SlotQueue.PushBack(slot);
+        ++SlotQueueSize;
+        band.Slots.PushBack(slot);
+        ActiveSlots.PushFront(slot);
+        return packGlyph(w, h, slot);
+    }
+    return 0;
+}
+
+void GFxGlyphSlotQueue::releaseGlyphTree(GFxGlyphNode *glyph) {
+    if (glyph) {
+        releaseGlyphTree(glyph->pNext);
+        releaseGlyphTree(glyph->pNex2);
+        if (glyph->Param.pFont) GlyphHTable.remove(glyph->Param);
+        glyph->Param.pFont = 0;
+        Glyphs.Free(glyph);
+    }
+}
+
+// Makes a slot empty
+void GFxGlyphSlotQueue::releaseSlot(GFxGlyphDynaSlot *slot) {
+    releaseGlyphTree(slot->pRoot->pNext);
+    releaseGlyphTree(slot->pRoot->pNex2);
+    if (slot->pRoot->Param.pFont) GlyphHTable.remove(slot->pRoot->Param);
+
+    // The last slot of a band gets the rest of it
     GFxGlyphBand *band = slot->pBand;
-    GFxGlyphDynaSlot *target = slot->pNextInBand;
+    if (band->RightSpace && band->Slots.IsLast(slot)) {
+        slot->w = UInt16(slot->w + band->RightSpace);
+        band->RightSpace = 0;
+    }
+
+    slot->pRoot->Param.pFont = 0;
+    slot->pRoot->Rect = GFxGlyphRect(slot->x, slot->pBand->y, slot->w, slot->pBand->h);
+    slot->pRoot->pNext = 0;
+    slot->pRoot->pNex2 = 0;
+    slot->Failures = 0;
+    if (slot->TextureId & GFxGlyphDynaSlot::Full) {
+        slot->TextureId &= ~GFxGlyphDynaSlot::Full;
+        ActiveSlots.PushFront(slot);
+    }
+}
+
+// Makes one slot of several neighbors
+void GFxGlyphSlotQueue::mergeSlots(GFxGlyphDynaSlot *from, GFxGlyphDynaSlot *to, UInt w) {
+    GFxGlyphDynaSlot *slot = from;
+    for (;;) {
+        GFxGlyphDynaSlot *next = slot->pBand->Slots.GetNext(slot);
+        releaseSlot(slot);
+        if (slot != from) {
+            Glyphs.Free(slot->pRoot);
+            SlotQueue.Remove(slot);
+            --SlotQueueSize;
+            if ((slot->TextureId & GFxGlyphDynaSlot::Full) == 0) ActiveSlots.Remove(slot);
+            slot->pBand->Slots.Remove(slot);
+            Slots.Free(slot);
+        }
+        if (slot == to) break;
+        slot = next;
+    }
+    from->w = UInt16(w);
+    from->pRoot->Rect.w = UInt16(w);
+    SlotQueue.BringToFront(from);
+}
+
+GFxGlyphDynaSlot *GFxGlyphSlotQueue::mergeSlotWithNeighbor(GFxGlyphDynaSlot *slot) {
+    GFxGlyphBand *band = slot->pBand;
+    GFxGlyphDynaSlot *target = band->Slots.GetNext(slot);
     bool toRight = true;
-    if (target == (GFxGlyphDynaSlot *)&band->Slots) {
-        target = slot->pPrevInBand;
+
+    if (band->Slots.IsNull(target)) {
+        target = band->Slots.GetPrev(slot);
         toRight = false;
     }
-    if (target != (GFxGlyphDynaSlot *)&band->Slots) {
+
+    if (!band->Slots.IsNull(target)) {
         GFxGlyphNode *slotGlyph = slot->pRoot;
         GFxGlyphNode *targetGlyph = target->pRoot;
-        this->releaseSlot(slot);
-        unsigned int x = slot->x;
-        unsigned int w = slot->w;
-        slot->pPrev->pNext = slot->pNext;
-        slot->pNext->pPrev = slot->pPrev;
-        this->SlotQueueSize--;
-        if (!(slot->TextureId & 16384)) {
-            slot->pPrevActive->pNextActive = slot->pNextActive;
-            slot->pNextActive->pPrevActive = slot->pPrevActive;
-        }
-        slot->pPrevInBand->pNextInBand = slot->pNextInBand;
-        slot->pNextInBand->pPrevInBand = slot->pPrevInBand;
-        slot->pNext = this->Slots.FirstEmptySlot;
-        this->Slots.FirstEmptySlot = slot;
+
+        releaseSlot(slot);
+        UInt x = slot->x;
+        UInt w = slot->w;
+
+        SlotQueue.Remove(slot);
+        --SlotQueueSize;
+        if ((slot->TextureId & GFxGlyphDynaSlot::Full) == 0) ActiveSlots.Remove(slot);
+        slot->pBand->Slots.Remove(slot);
+        Slots.Free(slot);
+
+        // Two empty rectangles side by side become one
         bool mergeRect = false;
-        if (!targetGlyph->Param.pFont && !targetGlyph->pNex2 && targetGlyph->Rect.h == band->h) {
-            mergeRect = toRight ? targetGlyph->Rect.x == x + w : x == targetGlyph->Rect.x + targetGlyph->Rect.w;
+        if (targetGlyph->Param.pFont == 0 && targetGlyph->pNex2 == 0 && targetGlyph->Rect.h == band->h) {
+            if (toRight) mergeRect = (x + w == targetGlyph->Rect.x);
+            else mergeRect = (targetGlyph->Rect.x + targetGlyph->Rect.w == x);
         }
+
         if (mergeRect) {
-            slotGlyph->pNext = this->Glyphs.FirstEmptySlot;
-            this->Glyphs.FirstEmptySlot = slotGlyph;
-            if (toRight) {
-                targetGlyph->Rect.x = x;
-            }
-            targetGlyph->Rect.w += w;
+            Glyphs.Free(slotGlyph);
+            if (toRight) targetGlyph->Rect.x = UInt16(x);
+            targetGlyph->Rect.w = UInt16(targetGlyph->Rect.w + w);
         } else {
             slotGlyph->pNext = targetGlyph;
             slotGlyph->pNex2 = 0;
             slotGlyph->pSlot = target;
-            mergeSlotWithNeighbor_inl1(band->h, slotGlyph->Rect, band->y, t7, w, x);
+            slotGlyph->Rect = GFxGlyphRect(x, band->y, w, band->h);
             target->pRoot = slotGlyph;
         }
-        if (toRight) {
-            target->x = x;
-        }
-        target->w += w;
-        if (target->TextureId & 16384) {
+
+        if (toRight) target->x = UInt16(x);
+        target->w = UInt16(target->w + w);
+        if (target->TextureId & GFxGlyphDynaSlot::Full) {
             target->Failures = 0;
-            target->TextureId &= 0xffffbfff;
-            target->pNextActive = this->ActiveSlots.Root.pNextActive;
-            target->pPrevActive = (GFxGlyphDynaSlot *)&this->ActiveSlots;
-            this->ActiveSlots.Root.pNextActive = this->ActiveSlots.Root.pNextActive->pPrevActive = target;
+            target->TextureId &= ~GFxGlyphDynaSlot::Full;
+            ActiveSlots.PushFront(target);
         }
         return target;
     }
     return 0;
 }
 
-// 0x804D5F80, size 0x820, TODO: extrudeOldSlot__17GFxGlyphSlotQueueFUiUi
-// 0x804D67A0, size 0x274, TODO: FindGlyph__17GFxGlyphSlotQueueFRC13GFxGlyphParam
-// 0x804D6A20, size 0x554, TODO: AllocateGlyph__17GFxGlyphSlotQueueFRC13GFxGlyphParamUiUi
-// 0x804D8760, size 0x2C, line 683
-void GFxGlyphSlotQueue::UnlockAllGlyphs() {
-    GFxGlyphDynaSlot *slot = (GFxGlyphDynaSlot *)this->SlotQueue.Root.pNext;
-    while (slot != (GFxGlyphDynaSlot *)&this->SlotQueue) {
-        slot->TextureId &= 32767;
-        slot = (GFxGlyphDynaSlot *)slot->pNext;
+// Is the slot in the front (old) half of the queue?
+bool GFxGlyphSlotQueue::checkDistance(GFxGlyphDynaSlot *slot) const {
+    GFxGlyphDynaSlot *prev = slot;
+    GFxGlyphDynaSlot *next = slot;
+    for (;;) {
+        if (SlotQueue.IsNull(prev)) return true;
+        if (SlotQueue.IsNull(next)) break;
+        prev = SlotQueue.GetPrev(prev);
+        next = SlotQueue.GetNext(next);
     }
+    return false;
 }
 
-// 0x804D8790, size 0x83C, line 739
-GFxGlyphNode *GFxGlyphSlotQueue::findFontInSlot(GFxGlyphNode *glyph, const GFxFontResource *font) {
-    if (glyph) {
-        if (glyph->Param.pFont == font) {
-            return glyph;
-        }
-        GFxGlyphNode *t1 = glyph->pNext;
-        GFxGlyphNode *v1;
-        if (t1) {
-            if (t1->Param.pFont == font) {
-                v1 = t1;
-            } else {
-                GFxGlyphNode *t2 = t1->pNext;
-                GFxGlyphNode *v2;
-                if (t2) {
-                    if (t2->Param.pFont == font) {
-                        v2 = t2;
-                    } else {
-                        GFxGlyphNode *t3 = t2->pNext;
-                        GFxGlyphNode *v3;
-                        if (t3) {
-                            if (t3->Param.pFont == font) {
-                                v3 = t3;
-                            } else {
-                                GFxGlyphNode *t4 = t3->pNext;
-                                GFxGlyphNode *v4;
-                                if (t4) {
-                                    if (t4->Param.pFont == font) {
-                                        v4 = t4;
-                                    } else {
-                                        GFxGlyphNode *t5 = t4->pNext;
-                                        GFxGlyphNode *t6 = GFxGlyphSlotQueue::findFontInSlot(t5, font);
-                                        if (t6) {
-                                            v4 = t6;
-                                        } else {
-                                            GFxGlyphNode *t7 = t4->pNex2;
-                                            v4 = GFxGlyphSlotQueue::findFontInSlot(t7, font);
-                                        }
-                                    }
-                                } else {
-                                    v4 = 0;
-                                }
-                                if (v4) {
-                                    v3 = v4;
-                                } else {
-                                    GFxGlyphNode *t8 = t3->pNex2;
-                                    if (t8) {
-                                        if (t8->Param.pFont == font) {
-                                            v3 = t8;
-                                        } else {
-                                            GFxGlyphNode *t9 = t8->pNext;
-                                            GFxGlyphNode *t10 = GFxGlyphSlotQueue::findFontInSlot(t9, font);
-                                            if (t10) {
-                                                v3 = t10;
-                                            } else {
-                                                GFxGlyphNode *t11 = t8->pNex2;
-                                                v3 = GFxGlyphSlotQueue::findFontInSlot(t11, font);
-                                            }
-                                        }
-                                    } else {
-                                        v3 = 0;
-                                    }
-                                }
-                            }
-                        } else {
-                            v3 = 0;
-                        }
-                        if (v3) {
-                            v2 = v3;
-                        } else {
-                            GFxGlyphNode *t12 = t2->pNex2;
-                            if (t12) {
-                                if (t12->Param.pFont == font) {
-                                    v2 = t12;
-                                } else {
-                                    GFxGlyphNode *t13 = t12->pNext;
-                                    GFxGlyphNode *v5;
-                                    if (t13) {
-                                        if (t13->Param.pFont == font) {
-                                            v5 = t13;
-                                        } else {
-                                            GFxGlyphNode *t14 = t13->pNext;
-                                            GFxGlyphNode *t15 = GFxGlyphSlotQueue::findFontInSlot(t14, font);
-                                            if (t15) {
-                                                v5 = t15;
-                                            } else {
-                                                GFxGlyphNode *t16 = t13->pNex2;
-                                                v5 = GFxGlyphSlotQueue::findFontInSlot(t16, font);
-                                            }
-                                        }
-                                    } else {
-                                        v5 = 0;
-                                    }
-                                    if (v5) {
-                                        v2 = v5;
-                                    } else {
-                                        GFxGlyphNode *t17 = t12->pNex2;
-                                        if (t17) {
-                                            if (t17->Param.pFont == font) {
-                                                v2 = t17;
-                                            } else {
-                                                GFxGlyphNode *t18 = t17->pNext;
-                                                GFxGlyphNode *t19 = GFxGlyphSlotQueue::findFontInSlot(t18, font);
-                                                if (t19) {
-                                                    v2 = t19;
-                                                } else {
-                                                    GFxGlyphNode *t20 = t17->pNex2;
-                                                    v2 = GFxGlyphSlotQueue::findFontInSlot(t20, font);
-                                                }
-                                            }
-                                        } else {
-                                            v2 = 0;
-                                        }
-                                    }
-                                }
-                            } else {
-                                v2 = 0;
-                            }
-                        }
-                    }
-                } else {
-                    v2 = 0;
-                }
-                if (v2) {
-                    v1 = v2;
-                } else {
-                    GFxGlyphNode *t21 = t1->pNex2;
-                    if (t21) {
-                        if (t21->Param.pFont == font) {
-                            v1 = t21;
-                        } else {
-                            GFxGlyphNode *t22 = t21->pNext;
-                            GFxGlyphNode *v6;
-                            if (t22) {
-                                if (t22->Param.pFont == font) {
-                                    v6 = t22;
-                                } else {
-                                    GFxGlyphNode *t23 = t22->pNext;
-                                    GFxGlyphNode *v7;
-                                    if (t23) {
-                                        if (t23->Param.pFont == font) {
-                                            v7 = t23;
-                                        } else {
-                                            GFxGlyphNode *t24 = t23->pNext;
-                                            GFxGlyphNode *t25 = GFxGlyphSlotQueue::findFontInSlot(t24, font);
-                                            if (t25) {
-                                                v7 = t25;
-                                            } else {
-                                                GFxGlyphNode *t26 = t23->pNex2;
-                                                v7 = GFxGlyphSlotQueue::findFontInSlot(t26, font);
-                                            }
-                                        }
-                                    } else {
-                                        v7 = 0;
-                                    }
-                                    if (v7) {
-                                        v6 = v7;
-                                    } else {
-                                        GFxGlyphNode *t27 = t22->pNex2;
-                                        if (t27) {
-                                            if (t27->Param.pFont == font) {
-                                                v6 = t27;
-                                            } else {
-                                                GFxGlyphNode *t28 = t27->pNext;
-                                                GFxGlyphNode *t29 = GFxGlyphSlotQueue::findFontInSlot(t28, font);
-                                                if (t29) {
-                                                    v6 = t29;
-                                                } else {
-                                                    GFxGlyphNode *t30 = t27->pNex2;
-                                                    v6 = GFxGlyphSlotQueue::findFontInSlot(t30, font);
-                                                }
-                                            }
-                                        } else {
-                                            v6 = 0;
-                                        }
-                                    }
-                                }
-                            } else {
-                                v6 = 0;
-                            }
-                            if (v6) {
-                                v1 = v6;
-                            } else {
-                                GFxGlyphNode *t31 = t21->pNex2;
-                                if (t31) {
-                                    if (t31->Param.pFont == font) {
-                                        v1 = t31;
-                                    } else {
-                                        GFxGlyphNode *t32 = t31->pNext;
-                                        GFxGlyphNode *v8;
-                                        if (t32) {
-                                            if (t32->Param.pFont == font) {
-                                                v8 = t32;
-                                            } else {
-                                                GFxGlyphNode *t33 = t32->pNext;
-                                                GFxGlyphNode *t34 = GFxGlyphSlotQueue::findFontInSlot(t33, font);
-                                                if (t34) {
-                                                    v8 = t34;
-                                                } else {
-                                                    GFxGlyphNode *t35 = t32->pNex2;
-                                                    v8 = GFxGlyphSlotQueue::findFontInSlot(t35, font);
-                                                }
-                                            }
-                                        } else {
-                                            v8 = 0;
-                                        }
-                                        if (v8) {
-                                            v1 = v8;
-                                        } else {
-                                            GFxGlyphNode *t36 = t31->pNex2;
-                                            if (t36) {
-                                                if (t36->Param.pFont == font) {
-                                                    v1 = t36;
-                                                } else {
-                                                    GFxGlyphNode *t37 = t36->pNext;
-                                                    GFxGlyphNode *t38 = GFxGlyphSlotQueue::findFontInSlot(t37, font);
-                                                    if (t38) {
-                                                        v1 = t38;
-                                                    } else {
-                                                        GFxGlyphNode *t39 = t36->pNex2;
-                                                        v1 = GFxGlyphSlotQueue::findFontInSlot(t39, font);
-                                                    }
-                                                }
-                                            } else {
-                                                v1 = 0;
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    v1 = 0;
-                                }
-                            }
-                        }
-                    } else {
-                        v1 = 0;
-                    }
-                }
+// Makes room for a glyph where the oldest ones are
+GFxGlyphNode *GFxGlyphSlotQueue::extrudeOldSlot(UInt w, UInt h) {
+    GFxGlyphDynaSlot *slot = SlotQueue.GetFirst();
+    UInt i;
+    UInt queueLimit = SlotQueueSize / 2;
+
+    for (i = 0; i <= queueLimit && !SlotQueue.IsNull(slot); ++i) {
+        if ((slot->TextureId & GFxGlyphDynaSlot::Locked) == 0) {
+            if (slot->w >= w) {
+                releaseSlot(slot);
+                return packGlyph(w, h, slot);
             }
-        } else {
-            v1 = 0;
-        }
-        if (v1) {
-            return v1;
-        }
-        GFxGlyphNode *t40 = glyph->pNex2;
-        GFxGlyphNode *v9;
-        if (t40) {
-            if (t40->Param.pFont == font) {
-                v9 = t40;
-            } else {
-                GFxGlyphNode *t41 = t40->pNext;
-                GFxGlyphNode *v10;
-                if (t41) {
-                    if (t41->Param.pFont == font) {
-                        v10 = t41;
-                    } else {
-                        GFxGlyphNode *t42 = t41->pNext;
-                        GFxGlyphNode *v11;
-                        if (t42) {
-                            if (t42->Param.pFont == font) {
-                                v11 = t42;
-                            } else {
-                                GFxGlyphNode *t43 = t42->pNext;
-                                GFxGlyphNode *v12;
-                                if (t43) {
-                                    if (t43->Param.pFont == font) {
-                                        v12 = t43;
-                                    } else {
-                                        GFxGlyphNode *t44 = t43->pNext;
-                                        GFxGlyphNode *t45 = GFxGlyphSlotQueue::findFontInSlot(t44, font);
-                                        if (t45) {
-                                            v12 = t45;
-                                        } else {
-                                            GFxGlyphNode *t46 = t43->pNex2;
-                                            v12 = GFxGlyphSlotQueue::findFontInSlot(t46, font);
-                                        }
-                                    }
-                                } else {
-                                    v12 = 0;
-                                }
-                                if (v12) {
-                                    v11 = v12;
-                                } else {
-                                    GFxGlyphNode *t47 = t42->pNex2;
-                                    if (t47) {
-                                        if (t47->Param.pFont == font) {
-                                            v11 = t47;
-                                        } else {
-                                            GFxGlyphNode *t48 = t47->pNext;
-                                            GFxGlyphNode *t49 = GFxGlyphSlotQueue::findFontInSlot(t48, font);
-                                            if (t49) {
-                                                v11 = t49;
-                                            } else {
-                                                GFxGlyphNode *t50 = t47->pNex2;
-                                                v11 = GFxGlyphSlotQueue::findFontInSlot(t50, font);
-                                            }
-                                        }
-                                    } else {
-                                        v11 = 0;
-                                    }
-                                }
-                            }
-                        } else {
-                            v11 = 0;
-                        }
-                        if (v11) {
-                            v10 = v11;
-                        } else {
-                            GFxGlyphNode *t51 = t41->pNex2;
-                            if (t51) {
-                                if (t51->Param.pFont == font) {
-                                    v10 = t51;
-                                } else {
-                                    GFxGlyphNode *t52 = t51->pNext;
-                                    GFxGlyphNode *v13;
-                                    if (t52) {
-                                        if (t52->Param.pFont == font) {
-                                            v13 = t52;
-                                        } else {
-                                            GFxGlyphNode *t53 = t52->pNext;
-                                            GFxGlyphNode *t54 = GFxGlyphSlotQueue::findFontInSlot(t53, font);
-                                            if (t54) {
-                                                v13 = t54;
-                                            } else {
-                                                GFxGlyphNode *t55 = t52->pNex2;
-                                                v13 = GFxGlyphSlotQueue::findFontInSlot(t55, font);
-                                            }
-                                        }
-                                    } else {
-                                        v13 = 0;
-                                    }
-                                    if (v13) {
-                                        v10 = v13;
-                                    } else {
-                                        GFxGlyphNode *t56 = t51->pNex2;
-                                        if (t56) {
-                                            if (t56->Param.pFont == font) {
-                                                v10 = t56;
-                                            } else {
-                                                GFxGlyphNode *t57 = t56->pNext;
-                                                GFxGlyphNode *t58 = GFxGlyphSlotQueue::findFontInSlot(t57, font);
-                                                if (t58) {
-                                                    v10 = t58;
-                                                } else {
-                                                    GFxGlyphNode *t59 = t56->pNex2;
-                                                    v10 = GFxGlyphSlotQueue::findFontInSlot(t59, font);
-                                                }
-                                            }
-                                        } else {
-                                            v10 = 0;
-                                        }
-                                    }
-                                }
-                            } else {
-                                v10 = 0;
-                            }
-                        }
-                    }
-                } else {
-                    v10 = 0;
-                }
-                if (v10) {
-                    v9 = v10;
-                } else {
-                    GFxGlyphNode *t60 = t40->pNex2;
-                    if (t60) {
-                        if (t60->Param.pFont == font) {
-                            v9 = t60;
-                        } else {
-                            GFxGlyphNode *t61 = t60->pNext;
-                            GFxGlyphNode *v14;
-                            if (t61) {
-                                if (t61->Param.pFont == font) {
-                                    v14 = t61;
-                                } else {
-                                    GFxGlyphNode *t62 = t61->pNext;
-                                    GFxGlyphNode *v15;
-                                    if (t62) {
-                                        if (t62->Param.pFont == font) {
-                                            v15 = t62;
-                                        } else {
-                                            GFxGlyphNode *t63 = t62->pNext;
-                                            GFxGlyphNode *t64 = GFxGlyphSlotQueue::findFontInSlot(t63, font);
-                                            if (t64) {
-                                                v15 = t64;
-                                            } else {
-                                                GFxGlyphNode *t65 = t62->pNex2;
-                                                v15 = GFxGlyphSlotQueue::findFontInSlot(t65, font);
-                                            }
-                                        }
-                                    } else {
-                                        v15 = 0;
-                                    }
-                                    if (v15) {
-                                        v14 = v15;
-                                    } else {
-                                        GFxGlyphNode *t66 = t61->pNex2;
-                                        if (t66) {
-                                            if (t66->Param.pFont == font) {
-                                                v14 = t66;
-                                            } else {
-                                                GFxGlyphNode *t67 = t66->pNext;
-                                                GFxGlyphNode *t68 = GFxGlyphSlotQueue::findFontInSlot(t67, font);
-                                                if (t68) {
-                                                    v14 = t68;
-                                                } else {
-                                                    GFxGlyphNode *t69 = t66->pNex2;
-                                                    v14 = GFxGlyphSlotQueue::findFontInSlot(t69, font);
-                                                }
-                                            }
-                                        } else {
-                                            v14 = 0;
-                                        }
-                                    }
-                                }
-                            } else {
-                                v14 = 0;
-                            }
-                            if (v14) {
-                                v9 = v14;
-                            } else {
-                                GFxGlyphNode *t70 = t60->pNex2;
-                                if (t70) {
-                                    if (t70->Param.pFont == font) {
-                                        v9 = t70;
-                                    } else {
-                                        GFxGlyphNode *t71 = t70->pNext;
-                                        GFxGlyphNode *v16;
-                                        if (t71) {
-                                            if (t71->Param.pFont == font) {
-                                                v16 = t71;
-                                            } else {
-                                                GFxGlyphNode *t72 = t71->pNext;
-                                                GFxGlyphNode *t73 = GFxGlyphSlotQueue::findFontInSlot(t72, font);
-                                                if (t73) {
-                                                    v16 = t73;
-                                                } else {
-                                                    GFxGlyphNode *t74 = t71->pNex2;
-                                                    v16 = GFxGlyphSlotQueue::findFontInSlot(t74, font);
-                                                }
-                                            }
-                                        } else {
-                                            v16 = 0;
-                                        }
-                                        if (v16) {
-                                            v9 = v16;
-                                        } else {
-                                            GFxGlyphNode *t75 = t70->pNex2;
-                                            if (t75) {
-                                                if (t75->Param.pFont == font) {
-                                                    v9 = t75;
-                                                } else {
-                                                    GFxGlyphNode *t76 = t75->pNext;
-                                                    GFxGlyphNode *t77 = GFxGlyphSlotQueue::findFontInSlot(t76, font);
-                                                    if (t77) {
-                                                        v9 = t77;
-                                                    } else {
-                                                        GFxGlyphNode *t78 = t75->pNex2;
-                                                        v9 = GFxGlyphSlotQueue::findFontInSlot(t78, font);
-                                                    }
-                                                }
-                                            } else {
-                                                v9 = 0;
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    v9 = 0;
-                                }
-                            }
-                        }
-                    } else {
-                        v9 = 0;
-                    }
-                }
+
+            GFxGlyphDynaSlot *mergedWith = mergeSlotWithNeighbor(slot);
+            if (mergedWith) {
+                if (mergedWith->pRoot->Rect.w >= w) return packGlyph(w, h, mergedWith);
+                break;
             }
-        } else {
-            v9 = 0;
         }
-        return v9;
+        slot = SlotQueue.GetNext(slot);
+    }
+
+    slot = SlotQueue.GetFirst();
+    while (!SlotQueue.IsNull(slot)) {
+        if ((slot->TextureId & GFxGlyphDynaSlot::Locked) == 0) {
+            UInt w2 = 0;
+            GFxGlyphDynaSlot *to = slot;
+            GFxGlyphBand *band = slot->pBand;
+
+            while (!band->Slots.IsNull(to) && (to->TextureId & GFxGlyphDynaSlot::Locked) == 0) {
+                if (to != slot && !checkDistance(to)) break;
+
+                if (to->w >= w) {
+                    releaseSlot(to);
+                    return packGlyph(w, h, to);
+                }
+
+                w2 += to->w;
+                if (band->RightSpace && band->Slots.IsLast(to) && w2 + band->RightSpace >= w) {
+                    w2 += band->RightSpace;
+                    band->RightSpace = 0;
+                }
+                if (w2 >= w) {
+                    mergeSlots(slot, to, w2);
+                    return packGlyph(w, h, slot);
+                }
+                to = band->Slots.GetNext(to);
+            }
+        }
+        slot = SlotQueue.GetNext(slot);
     }
     return 0;
 }
 
-// 0x804D8FD0, size 0xA0, line 757
+GFxGlyphNode *GFxGlyphSlotQueue::FindGlyph(const GFxGlyphParam &gp) {
+    GFxGlyphNode **glyph = GlyphHTable.get(gp);
+    return glyph ? *glyph : 0;
+}
+
+GFxGlyphNode *GFxGlyphSlotQueue::AllocateGlyph(const GFxGlyphParam &gp, UInt w, UInt h) {
+    if (h > MaxSlotHeight || w == 0 || h == 0) return 0;
+
+    if (h < MinSlotSpace) MinSlotSpace = h;
+    if (w < MinSlotSpace) MinSlotSpace = w;
+
+    GFxGlyphNode *glyph = findSpaceInSlots(w, h);
+    if (glyph == 0) {
+        glyph = allocateNewSlot(w, h);
+        if (glyph == 0) glyph = extrudeOldSlot(w, h);
+    }
+
+    if (glyph) {
+        glyph->Param = gp;
+        glyph->Origin.x = 0;
+        glyph->Origin.y = 0;
+        SlotQueue.SendToBack(glyph->pSlot);
+        if (GlyphHTable.get(gp) == 0) GlyphHTable.add(gp, glyph);
+    }
+    return glyph;
+}
+
+void GFxGlyphSlotQueue::UnlockAllGlyphs() {
+    GFxGlyphDynaSlot *slot = SlotQueue.GetFirst();
+    while (!SlotQueue.IsNull(slot)) {
+        UnlockSlot(slot);
+        slot = SlotQueue.GetNext(slot);
+    }
+}
+
+void GFxGlyphSlotQueue::CleanUpTexture(UInt textureId) {
+    GFxGlyphDynaSlot *slot = SlotQueue.GetFirst();
+    while (!SlotQueue.IsNull(slot)) {
+        GFxGlyphDynaSlot *next = SlotQueue.GetNext(slot);
+        if ((slot->TextureId & ~(GFxGlyphDynaSlot::Locked | GFxGlyphDynaSlot::Full)) == textureId) {
+            releaseSlot(slot);
+            SlotQueue.BringToFront(slot);
+        }
+        slot = next;
+    }
+}
+
+GFxGlyphNode *GFxGlyphSlotQueue::findFontInSlot(GFxGlyphNode *glyph, const GFxFontResource *font) {
+    if (glyph) {
+        if (glyph->Param.pFont == font) return glyph;
+        GFxGlyphNode *node = findFontInSlot(glyph->pNext, font);
+        if (node) return node;
+        return findFontInSlot(glyph->pNex2, font);
+    }
+    return 0;
+}
+
 void GFxGlyphSlotQueue::CleanUpFont(const GFxFontResource *font) {
-    GFxGlyphDynaSlot *t1;
-    GPodDListNode<GFxGlyphDynaSlot> &t2 = this->SlotQueue.Root;
-    for (GFxGlyphDynaSlot *slot = t2.pNext; slot != (GFxGlyphDynaSlot *)&this->SlotQueue; slot = t1) {
-        t1 = slot->pNext;
-        if (GFxGlyphSlotQueue::findFontInSlot(slot->pRoot, font)) {
-            this->releaseSlot(slot);
-            slot->pPrev->pNext = slot->pNext;
-            slot->pNext->pPrev = slot->pPrev;
-            slot->pNext = t2.pNext;
-            slot->pPrev = (GFxGlyphDynaSlot *)&this->SlotQueue;
-            t2.pNext = t2.pNext->pPrev = slot;
+    GFxGlyphDynaSlot *slot = SlotQueue.GetFirst();
+    while (!SlotQueue.IsNull(slot)) {
+        GFxGlyphDynaSlot *next = SlotQueue.GetNext(slot);
+        if (findFontInSlot(slot->pRoot, font)) {
+            releaseSlot(slot);
+            SlotQueue.BringToFront(slot);
         }
+        slot = next;
     }
 }
 
-// 0x804D9070, size 0x374, TODO: __ct__19GFxGlyphRasterCacheFv
-#ifdef NON_MATCHING
-// 0x804D9470, size 0x20. Compiles, but does not match the original code.
-GFxGlyphRasterCache::TextureType::TextureType() {
-    *(int *)((char *)this + 0x4) = (int)__vt__Q219GFxGlyphRasterCache19TextureEventHandler;
-    this->Handler.pCache = 0;
-    this->Handler.TextureId = -1;
+GFxGlyphRasterCache::GFxGlyphRasterCache()
+    : TextureWidth(0),
+      TextureHeight(0),
+      MaxNumTextures(0),
+      MaxSlotHeight(0),
+      SlotPadding(0),
+      ScaleU(0),
+      ScaleV(0),
+      TexUpdPacker(0, 0),
+      ScanlineFilter(0.5f, 2.0f / 9.0f, 1.0f / 19.0f),
+      Fitter(NominalFontHeight) {
+    for (UInt i = 0; i < MaxTextures; ++i) {
+        Textures[i].pTexture = 0;
+        Textures[i].NumGlyphsToUpdate = 0;
+    }
 }
-#endif
 
-// 0x804D9490, size 0x56C, TODO: __dt__19GFxGlyphRasterCacheFv
-// 0x804D9A00, size 0x178, TODO: RemoveAll__19GFxGlyphRasterCacheFv
-// 0x804D9B80, size 0x464, TODO: Init__19GFxGlyphRasterCacheFUiUiUiUiUiUiUi
-#ifdef NON_MATCHING
-// 0x804D9FF0, size 0x9C, line 880. Compiles, but does not match the original code.
+GFxGlyphRasterCache::~GFxGlyphRasterCache() { RemoveAll(); }
+
+void GFxGlyphRasterCache::RemoveAll() {
+    releaseAllTextures();
+    GlyphsToUpdate.removeAll();
+    RectsToUpdate.removeAll();
+    TexUpdPacker.Reset();
+    SlotQueue.RemoveAll();
+}
+
+void GFxGlyphRasterCache::Init(UInt texWidth, UInt texHeight, UInt maxNumTextures, UInt maxSlotHeight, UInt slotPadding, UInt texUpdWidth, UInt texUpdHeight) {
+    RemoveAll();
+
+    // Textures have a power of two as width and height
+    UInt w = (texWidth < 64) ? 63 : texWidth - 1;
+    UInt h = (texHeight < 64) ? 63 : texHeight - 1;
+    UInt sw = 0;
+    UInt sh = 0;
+    while (w) {
+        w >>= 1;
+        ++sw;
+    }
+    while (h) {
+        h >>= 1;
+        ++sh;
+    }
+    if (maxNumTextures > MaxTextures) maxNumTextures = MaxTextures;
+
+    TextureWidth = 1 << sw;
+    TextureHeight = 1 << sh;
+    MaxNumTextures = maxNumTextures;
+    MaxSlotHeight = maxSlotHeight;
+    SlotPadding = slotPadding;
+    ScaleU = 1.0f / Float(TextureWidth);
+    ScaleV = 1.0f / Float(TextureHeight);
+    TexUpdBuffer = *new GImage(GImage::Image_A_8, (texUpdWidth + 3) & ~3, texUpdHeight);
+    TexUpdPacker = GFxTextureUpdatePacker(texUpdWidth, texUpdHeight);
+    SlotQueue.Init(0, maxNumTextures, texWidth, texHeight, maxSlotHeight);
+}
+
 void GFxGlyphRasterCache::releaseAllTextures() {
-    unsigned int i = 0;
-    for (; i < this->MaxNumTextures; i++) {
-        if (this->Textures[i].pTexture) {
-            ((VObj_C_10_E8EA *)this->Textures[i].pTexture)->f10((int)((char *)&this->Textures[0].Handler + i * 20));
-            this->Textures[i].pTexture->pRefCountImpl->pRelease(this->Textures[i].pTexture, 0);
-            this->Textures[i].pTexture = 0;
+    for (UInt i = 0; i < MaxNumTextures; ++i) {
+        if (Textures[i].pTexture) {
+            Textures[i].pTexture->RemoveChangeHandler(&Textures[i].Handler);
+            Textures[i].pTexture->Release();
+            Textures[i].pTexture = 0;
         }
-        this->Textures[i].NumGlyphsToUpdate = 0;
+        Textures[i].NumGlyphsToUpdate = 0;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804DA090, size 0x8, line 946. Compiles, but does not match the original code.
-void GFxGlyphRasterCache::CleanUpFont(const GFxFontResource *a0) {
-    this->SlotQueue.CleanUpFont(a0);
+bool GFxGlyphRasterCache::RecreateTexture(UInt textureId) { return Textures[textureId].pTexture->InitTexture(TextureWidth, TextureHeight, GImage::Image_A_8); }
+
+void GFxGlyphRasterCache::CleanUpTexture(UInt textureId, bool release) {
+    SlotQueue.CleanUpTexture(textureId);
+
+    UInt i;
+    UInt j = 0;
+    for (i = 0; i < GlyphsToUpdate.size(); ++i) {
+        if (GlyphsToUpdate[i].TextureId != textureId) GlyphsToUpdate[j++] = GlyphsToUpdate[i];
+    }
+    Textures[textureId].NumGlyphsToUpdate = 0;
+
+    if (release) {
+        Textures[textureId].pTexture->RemoveChangeHandler(&Textures[textureId].Handler);
+        Textures[textureId].pTexture->Release();
+        Textures[textureId].pTexture = 0;
+    }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804DA0A0, size 0x6EC, line 1016. Compiles, but does not match the original code.
-void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int sy, unsigned int w, unsigned int h, unsigned int rx, unsigned int ry) {
-    unsigned int x;
-    unsigned int xp;
-    unsigned int i;
-    unsigned int y;
-    unsigned int yp;
-    unsigned int stackPtr;
-    unsigned int stackStart;
-    unsigned char *srcPixPtr;
-    unsigned char *dstPixPtr;
-    unsigned int pix;
-    unsigned int stackPix;
-    unsigned int sum;
-    unsigned int sumIn;
-    unsigned int sumOut;
-    unsigned int wm = w - 1;
-    unsigned int hm = h - 1;
-    unsigned int div;
-    unsigned int mulSum;
-    unsigned int shrSum;
-    unsigned int v5;
-    if ((int)rx) {
-        if (rx > 254) {
-            rx = 254;
-        }
-        yp = rx << 1;
-        div = yp + 1;
-        mulSum = *(unsigned short *)((char *)GFx_StackBlurMul + yp);
+bool GFxGlyphRasterCache::initTextureIfRequired(GRenderer *ren, UInt textureId) {
+    TextureType &tex = Textures[textureId];
+    if (tex.pTexture == 0) {
+        tex.pTexture = ren->CreateTexture();
+        if (tex.pTexture == 0) return false;
+        tex.Handler.Bind(this, textureId);
+        tex.pTexture->AddChangeHandler(&tex.Handler);
+        if (!tex.pTexture->InitTexture(TextureWidth, TextureHeight, GImage::Image_A_8)) return false;
+    }
+    return true;
+}
+
+void GFxGlyphRasterCache::CleanUpFont(const GFxFontResource *font) { SlotQueue.CleanUpFont(font); }
+
+void GFxGlyphRasterCache::filterScanline(const UByte *src, UByte *dst, UInt w) {
+    for (UInt i = 2; i + 2 < w; ++i, ++src, ++dst) ScanlineFilter.Filter(src, dst);
+}
+
+// Factors and shifts that replace the divisions by the sum of the weights
+static const UInt16 GFx_StackBlurMul[255] = {
+    512, 512, 456, 512, 328, 456, 335, 512, 405, 328, 271, 456, 388, 335, 292, 512,
+    454, 405, 364, 328, 298, 271, 496, 456, 420, 388, 360, 335, 312, 292, 273, 512,
+    482, 454, 428, 405, 383, 364, 345, 328, 312, 298, 284, 271, 259, 496, 475, 456,
+    437, 420, 404, 388, 374, 360, 347, 335, 323, 312, 302, 292, 282, 273, 265, 512,
+    497, 482, 468, 454, 441, 428, 417, 405, 394, 383, 373, 364, 354, 345, 337, 328,
+    320, 312, 305, 298, 291, 284, 278, 271, 265, 259, 507, 496, 485, 475, 465, 456,
+    446, 437, 428, 420, 412, 404, 396, 388, 381, 374, 367, 360, 354, 347, 341, 335,
+    329, 323, 318, 312, 307, 302, 297, 292, 287, 282, 278, 273, 269, 265, 261, 512,
+    505, 497, 489, 482, 475, 468, 461, 454, 447, 441, 435, 428, 422, 417, 411, 405,
+    399, 394, 389, 383, 378, 373, 368, 364, 359, 354, 350, 345, 341, 337, 332, 328,
+    324, 320, 316, 312, 309, 305, 301, 298, 294, 291, 287, 284, 281, 278, 274, 271,
+    268, 265, 262, 259, 257, 507, 501, 496, 491, 485, 480, 475, 470, 465, 460, 456,
+    451, 446, 442, 437, 433, 428, 424, 420, 416, 412, 408, 404, 400, 396, 392, 388,
+    385, 381, 377, 374, 370, 367, 363, 360, 357, 354, 350, 347, 344, 341, 338, 335,
+    332, 329, 326, 323, 320, 318, 315, 312, 310, 307, 304, 302, 299, 297, 294, 292,
+    289, 287, 285, 282, 280, 278, 275, 273, 271, 269, 267, 265, 263, 261, 259
+};
+
+static const UByte GFx_StackBlurShr[255] = {
+     9, 11, 12, 13, 13, 14, 14, 15, 15, 15, 15, 16, 16, 16, 16, 17,
+    17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19,
+    19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21,
+    21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
+    21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22,
+    22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22,
+    22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23,
+    23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+    23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+    23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+    23, 23, 23, 23, 23, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
+    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
+    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
+    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
+    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24
+};
+
+// Fast blur by Mario Klingemann
+void GFxGlyphRasterCache::stackBlur(GImage &img, UInt sx, UInt sy, UInt w, UInt h, UInt rx, UInt ry) {
+    UInt x, y, xp, yp, i;
+    UInt stackPtr;
+    UInt stackStart;
+
+    const UByte *srcPixPtr;
+    UByte *dstPixPtr;
+
+    UInt pix;
+    UInt stackPix;
+    UInt sum;
+    UInt sumIn;
+    UInt sumOut;
+
+    UInt wm = w - 1;
+    UInt hm = h - 1;
+
+    UInt div;
+    UInt mulSum;
+    UInt shrSum;
+
+    if (rx > 0) {
+        if (rx > 254) rx = 254;
+        div = rx * 2 + 1;
+        mulSum = GFx_StackBlurMul[rx];
         shrSum = GFx_StackBlurShr[rx];
-        this->BlurStack.Size = 0;
-        if (div > this->BlurStack.Capacity) {
-            if (this->BlurStack.Array) {
-                GMemory::Free(this->BlurStack.Array);
+        BlurStack.allocate(div);
+
+        for (y = 0; y < h; y++) {
+            sum = sumIn = sumOut = 0;
+
+            srcPixPtr = img.GetScanline(sy + y) + sx;
+            pix = *srcPixPtr;
+            for (i = 0; i <= rx; i++) {
+                BlurStack[i] = UByte(pix);
+                sum += pix * (i + 1);
+                sumOut += pix;
             }
-            this->BlurStack.Capacity = div;
-            void *v1;
-            if (div) {
-                void *t1 = GMemory::Alloc(div);
-                v1 = t1;
-            } else {
-                v1 = 0;
-            }
-            this->BlurStack.Array = (unsigned char *)v1;
-        }
-        stackPix = rx - 8;
-        this->BlurStack.Size = div;
-        y = 0;
-        unsigned int v2;
-        int v3;
-        unsigned int v4;
-        unsigned int v6;
-        int v7;
-        unsigned char *v8;
-        unsigned int i1;
-        unsigned int v9;
-        unsigned int v10;
-        unsigned int i2;
-        unsigned int v11;
-        unsigned char *v12;
-        for (; y < h; y++) {
-            sumOut = 0;
-            sumIn = 0;
-            sum = 0;
-            v2 = stackPix;
-            stackPix = (unsigned int)&img.pData[sx];
-            unsigned int t2 = img.Pitch * (sy + y) + stackPix;
-            pix = *(unsigned char *)((char *)stackPix + (img.Pitch * (sy + y)));
-            i = 0;
-            if (rx + 1 > 8) {
-                v3 = 0;
-                v4 = t2;
-                stackPix = 0;
-                if (rx < -1 && rx + 1 >= 1) {
-                    stackPix = 1;
-                }
-                if (stackPix && rx <= rx + 1) {
-                    v3 = 1;
-                }
-                if (v3) {
-                    stackPix = pix << 2;
-                    xp = pix;
-                    stackPtr = stackPix - pix;
-                    stackStart = (pix << 3) - pix;
-                    yp = pix * 6;
-                    v5 = sumOut;
-                    v6 = sum;
-                    v7 = 0;
-                    for (x = 0; x < (v2 + 8) >> 3; x++) {
-                        this->BlurStack.Array[i] = pix;
-                        (&this->BlurStack.Array[i])[1] = pix;
-                        (&this->BlurStack.Array[i])[2] = pix;
-                        (&this->BlurStack.Array[i])[3] = pix;
-                        (&this->BlurStack.Array[i])[4] = pix;
-                        (&this->BlurStack.Array[i])[5] = pix;
-                        (&this->BlurStack.Array[i])[6] = pix;
-                        v8 = &this->BlurStack.Array[i];
-                        i += 8;
-                        v8[7] = pix;
-                        sum = (pix << 3) + (stackStart + (yp + (stackPix + pix + (stackPix + (stackPtr + ((xp << 1) + (pix + (v6 + v7) + v7) + v7) + v7) + v7) + v7) + v7) + v7);
-                        sumOut = v5 + pix + pix + pix + pix + pix + pix + pix + pix;
-                        v5 = sumOut;
-                        v6 = sum;
-                        v7 += pix << 3;
-                    }
-                } else {
-                    v6 = sum;
-                    v5 = sumOut;
-                }
-            } else {
-                v4 = t2;
-                v6 = sum;
-                v5 = sumOut;
-            }
-            xp = i * pix;
-            for (i1 = 0; i1 < rx + 1 - i; i1++) {
-                this->BlurStack.Array[i] = pix;
-                sum = pix + (v6 + xp);
-                xp += pix;
-                sumOut = v5 + pix;
-                i++;
-            }
-            stackPtr = 1;
-            v9 = v4;
-            for (int i3 = 0; i3 < rx; i3++) {
-                if (stackPtr <= wm) {
-                    v9++;
-                }
-                pix = *(unsigned char *)v9;
-                this->BlurStack.Array[stackPtr + rx] = pix;
+            for (i = 1; i <= rx; i++) {
+                if (i <= wm) ++srcPixPtr;
+                pix = *srcPixPtr;
+                BlurStack[i + rx] = UByte(pix);
+                sum += pix * (rx + 1 - i);
                 sumIn += pix;
-                v10 = pix * (rx + 1 - stackPtr);
-                sum += v10;
-                stackPtr++;
             }
+
             stackPtr = rx;
             xp = rx;
-            if (rx > wm) {
-                xp = wm;
-            }
-            dstPixPtr = &(&img.pData[img.Pitch * (sy + y)])[sx];
-            stackPix = w;
-            for (i2 = 0; i2 < stackPix; i2++) {
-                v11 = sum * mulSum;
-                *dstPixPtr = v11 >> shrSum;
-                v12 = &dstPixPtr[xp];
-                dstPixPtr++;
+            if (xp > wm) xp = wm;
+            srcPixPtr = img.GetScanline(sy + y) + sx + xp;
+            dstPixPtr = img.GetScanline(sy + y) + sx;
+            for (x = 0; x < w; x++) {
+                *dstPixPtr = UByte((sum * mulSum) >> shrSum);
+                ++dstPixPtr;
+
                 sum -= sumOut;
+
                 stackStart = stackPtr + div - rx;
-                if (stackStart >= div) {
-                    stackStart -= div;
-                }
-                yp = (unsigned int)this->BlurStack.Array;
-                sumOut -= *(unsigned char *)((char *)yp + stackStart);
+                if (stackStart >= div) stackStart -= div;
+                sumOut -= BlurStack[stackStart];
+
                 if (xp < wm) {
-                    pix = v12[1];
-                    v12++;
-                    xp++;
+                    ++srcPixPtr;
+                    pix = *srcPixPtr;
+                    ++xp;
                 }
-                *(unsigned char *)((char *)yp + stackStart) = pix;
+
+                BlurStack[stackStart] = UByte(pix);
+
                 sumIn += pix;
                 sum += sumIn;
-                stackPtr++;
-                if (stackPtr >= div) {
-                    stackPtr = 0;
-                }
-                stackPix = this->BlurStack.Array[stackPtr];
+
+                ++stackPtr;
+                if (stackPtr >= div) stackPtr = 0;
+                stackPix = BlurStack[stackPtr];
+
                 sumOut += stackPix;
                 sumIn -= stackPix;
             }
         }
     }
-    if ((int)ry) {
-        if (ry > 254) {
-            ry = 254;
-        }
-        this->BlurStack.Size = 0;
-        if ((ry << 1) + 1 > this->BlurStack.Capacity) {
-            if (this->BlurStack.Array) {
-                GMemory::Free(this->BlurStack.Array);
-            }
-            this->BlurStack.Capacity = (ry << 1) + 1;
-            void *v13;
-            if ((ry << 1) + 1) {
-                void *t4 = GMemory::Alloc((ry << 1) + 1);
-                v13 = t4;
-            } else {
-                v13 = 0;
-            }
-            this->BlurStack.Array = (unsigned char *)v13;
-        }
-        this->BlurStack.Size = (ry << 1) + 1;
+
+    if (ry > 0) {
+        if (ry > 254) ry = 254;
+        div = ry * 2 + 1;
+        mulSum = GFx_StackBlurMul[ry];
+        shrSum = GFx_StackBlurShr[ry];
+        BlurStack.allocate(div);
+
         int stride = img.Pitch;
-        wm = -1;
-        rx = 0;
-        mulSum = ry + 1;
-        unsigned int v14;
-        unsigned int i3;
-        unsigned char *v16;
-        unsigned int i4;
-        unsigned int i5;
-        unsigned char *v17;
-        unsigned int i6;
-        unsigned int v18;
-        unsigned int v19;
-        unsigned int v20;
-        for (; rx < w; rx++) {
-            i = 0;
-            sumOut = 0;
-            xp = (unsigned int)&img.pData[sx];
-            stackPix = rx + img.Pitch * sy;
-            sumIn = xp + stackPix;
-            sum = *(unsigned char *)((char *)xp + stackPix);
-            pix = 0;
-            if (mulSum > 8) {
-                xp = 0;
-                stackPix = 0;
-                if (ry < wm && mulSum >= 1) {
-                    stackPix = 1;
-                }
-                if (stackPix && ry <= ry + 1) {
-                    xp = 1;
-                }
-                if (xp) {
-                    stackPix = sum << 2;
-                    y = sum << 3;
-                    stackPtr = sum;
-                    yp = stackPix + sum;
-                    stackStart = sum * 6;
-                    xp = 0;
-                    v14 = i;
-                    v5 = sumOut;
-                    for (i3 = 0; i3 < (ry - 8 + 8) >> 3; i3++) {
-                        this->BlurStack.Array[pix] = sum;
-                        (&this->BlurStack.Array[pix])[1] = sum;
-                        (&this->BlurStack.Array[pix])[2] = sum;
-                        (&this->BlurStack.Array[pix])[3] = sum;
-                        sumOut = y + (y - sum + (stackStart + (yp + (stackPix + (stackPix - sum + ((stackPtr << 1) + (sum + (v5 + xp) + xp) + xp) + xp) + xp) + xp) + xp) + xp);
-                        xp += y;
-                        (&this->BlurStack.Array[pix])[4] = sum;
-                        (&this->BlurStack.Array[pix])[5] = sum;
-                        (&this->BlurStack.Array[pix])[6] = sum;
-                        v16 = &this->BlurStack.Array[pix];
-                        pix += 8;
-                        v16[7] = sum;
-                        i = v14 + sum + sum + sum + sum + sum + sum + sum + sum;
-                        v14 = i;
-                        v5 = sumOut;
-                    }
-                } else {
-                    v14 = i;
-                    v5 = sumOut;
-                }
-            } else {
-                v14 = i;
-                v5 = sumOut;
+        for (x = 0; x < w; x++) {
+            sum = sumIn = sumOut = 0;
+
+            srcPixPtr = img.GetScanline(sy) + sx + x;
+            pix = *srcPixPtr;
+            for (i = 0; i <= ry; i++) {
+                BlurStack[i] = UByte(pix);
+                sum += pix * (i + 1);
+                sumOut += pix;
             }
-            stackPtr = pix * sum;
-            for (i4 = 0; i4 < ry + 1 - pix; i4++) {
-                this->BlurStack.Array[pix] = sum;
-                sumOut = sum + (v5 + stackPtr);
-                stackPtr += sum;
-                i = v14 + sum;
-                pix++;
+            for (i = 1; i <= ry; i++) {
+                if (i <= hm) srcPixPtr += stride;
+                pix = *srcPixPtr;
+                BlurStack[i + ry] = UByte(pix);
+                sum += pix * (ry + 1 - i);
+                sumIn += pix;
             }
-            srcPixPtr = 0;
-            for (i5 = 0; i5 < ry; i5++) {
-                if ((unsigned int)(i5 + 1) <= hm) {
-                    sumIn += stride;
-                }
-                sum = *(unsigned char *)sumIn;
-                this->BlurStack.Array[i5 + 1 + ry] = sum;
-                sumOut += sum * (mulSum - (i5 + 1));
-                srcPixPtr += sum;
-            }
+
             stackPtr = ry;
             yp = ry;
-            if (ry > hm) {
-                yp = hm;
-            }
-            stackStart = img.Pitch;
-            dstPixPtr = &img.pData[sx];
-            xp = (unsigned int)&dstPixPtr[rx + stackStart * (sy + yp)];
-            dstPixPtr += rx + stackStart * sy;
-            unsigned int t5 = h;
-            v17 = srcPixPtr;
-            for (i6 = 0; i6 < t5; i6++) {
-                v18 = sumOut * GFx_StackBlurMul[ry];
-                *dstPixPtr = v18 >> GFx_StackBlurShr[ry];
+            if (yp > hm) yp = hm;
+            srcPixPtr = img.GetScanline(sy + yp) + sx + x;
+            dstPixPtr = img.GetScanline(sy) + sx + x;
+            for (y = 0; y < h; y++) {
+                *dstPixPtr = UByte((sum * mulSum) >> shrSum);
                 dstPixPtr += stride;
-                sumOut -= i;
-                if (stackPtr + ((ry << 1) + 1) - ry >= (ry << 1) + 1) {
-                    v19 = stackPtr + ((ry << 1) + 1) - ry - ((ry << 1) + 1);
-                } else {
-                    v19 = stackPtr + ((ry << 1) + 1) - ry;
-                }
-                stackStart = (unsigned int)this->BlurStack.Array;
-                i -= *(unsigned char *)((char *)stackStart + v19);
+
+                sum -= sumOut;
+
+                stackStart = stackPtr + div - ry;
+                if (stackStart >= div) stackStart -= div;
+                sumOut -= BlurStack[stackStart];
+
                 if (yp < hm) {
-                    sum = *(unsigned char *)(xp + stride);
-                    v20 = xp + stride;
-                    yp++;
-                } else {
-                    v20 = xp;
+                    srcPixPtr += stride;
+                    pix = *srcPixPtr;
+                    ++yp;
                 }
-                *(unsigned char *)((char *)stackStart + v19) = sum;
-                srcPixPtr = &v17[sum];
-                sumOut = (unsigned int)&srcPixPtr[sumOut];
-                stackPtr++;
-                if (stackPtr >= (ry << 1) + 1) {
-                    stackPtr = 0;
-                }
-                stackPix = this->BlurStack.Array[stackPtr];
-                i += stackPix;
-                v17 = (unsigned char *)((int)srcPixPtr - stackPix);
+
+                BlurStack[stackStart] = UByte(pix);
+
+                sumIn += pix;
+                sum += sumIn;
+
+                ++stackPtr;
+                if (stackPtr >= div) stackPtr = 0;
+                stackPix = BlurStack[stackPtr];
+
+                sumOut += stackPix;
+                sumIn -= stackPix;
             }
         }
     }
 }
-#endif
 
-// 0x804DA790, size 0x8A8, TODO: GFx_RecursiveBlur<18GFxImgBlurWrapperX,13GPodVector<f>,14GPodVector<Uc>>__FR18GFxImgBlurWrapperXfR13GPodVector<f>R14GPodVector<Uc>_v
-// 0x804DB040, size 0x8A4, TODO: GFx_RecursiveBlur<18GFxImgBlurWrapperY,13GPodVector<f>,14GPodVector<Uc>>__FR18GFxImgBlurWrapperYfR13GPodVector<f>R14GPodVector<Uc>_v
-#ifdef NON_MATCHING
-// 0x804DB8F0, size 0xB0, line 1320. Compiles, but does not match the original code.
-void GFxGlyphRasterCache::strengthenImage(GImage &a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, float a5, int a6) {
-    if (1.0f != a5) {
-        unsigned int x;
-        unsigned int y;
-        y = 0;
-        unsigned char *p;
-        int v;
-        for (; y < a4; y++) {
-            p = &(&a0.pData[a1])[a0.Pitch * (a2 + y)];
-            for (x = 0; x < a3; x++) {
-                v = a6 + (int)(0.5f + a5 * (float)(*p - a6));
-                if (v < 0) {
-                    v = 0;
-                }
-                if (v > 255) {
-                    v = 255;
-                }
-                *p = v;
-                p++;
+// Rows and columns of a part of an image for the recursive blur
+class GFxImgBlurWrapperX {
+public:
+    GFxImgBlurWrapperX(GImage &img, UInt x, UInt y, UInt w, UInt h) : Img(img), Sx(x), Sy(y), W(w), H(h) {}
+
+    UInt GetWidth() const { return W; }
+    UInt GetHeight() const { return H; }
+    UInt GetPixel(UInt x, UInt y) const { return Img.GetScanline(Sy + y)[Sx + x]; }
+    void CopySpanTo(UInt x, UInt y, UInt len, const UByte *buf) { memcpy(Img.GetScanline(Sy + y) + Sx + x, buf, len); }
+
+private:
+    GImage &Img;
+    UInt Sx, Sy, W, H;
+};
+
+class GFxImgBlurWrapperY {
+public:
+    GFxImgBlurWrapperY(GImage &img, UInt x, UInt y, UInt w, UInt h) : Img(img), Sx(x), Sy(y), W(w), H(h) {}
+
+    UInt GetWidth() const { return H; }
+    UInt GetHeight() const { return W; }
+    UInt GetPixel(UInt x, UInt y) const { return Img.GetScanline(Sy + x)[Sx + y]; }
+    void CopySpanTo(UInt x, UInt y, UInt len, const UByte *buf) {
+        UByte *p = Img.GetScanline(Sy + x) + Sx + y;
+        do {
+            *p = *buf++;
+            p += Img.Pitch;
+        } while (--len);
+    }
+
+private:
+    GImage &Img;
+    UInt Sx, Sy, W, H;
+};
+
+// Recursive (IIR) approximation of the Gaussian blur by I.T. Young and L.J. van Vliet
+template<class ImgBlurWrapper, class SumBuf, class ByteBuf> void GFx_RecursiveBlur(ImgBlurWrapper &img, Float radius, SumBuf &sum, ByteBuf &buf) {
+    if (radius < 0.62f) radius = 0.62f;
+
+    int w = img.GetWidth();
+    int h = img.GetHeight();
+    int wb = w + int(ceilf(radius));
+    int x, y;
+
+    if (wb < 3) return;
+
+    Float s = radius * 0.5f;
+    Float q = (s < 2.5f) ? 3.97156f - 4.14554f * sqrtf(1.0f - 0.26891f * s) : 0.98711f * s - 0.96330f;
+
+    Float q2 = q * q;
+    Float q3 = q2 * q;
+
+    Float b0 = 1.0f / (1.578250f + 2.444130f * q + 1.428100f * q2 + 0.422205f * q3);
+
+    Float b2 = 2.44413f * q + 2.85619f * q2 + 1.26661f * q3;
+
+    Float b3 = -1.42810f * q2 + -1.26661f * q3;
+
+    Float b4 = 0.422205f * q3;
+
+    Float b1 = 1.0f - (b2 + b3 + b4) * b0;
+
+    b2 *= b0;
+    b3 *= b0;
+    b4 *= b0;
+
+    sum.allocate(wb * 2);
+    buf.allocate(wb);
+
+    Float *sum1 = &sum[0];
+    Float *sum2 = &sum[wb];
+
+    for (y = 0; y < h; y++) {
+        UInt p = img.GetPixel(0, y);
+        sum1[0] = b1 * p + b2 * p + b3 * p + b4 * p;
+        p = img.GetPixel(1, y);
+        sum1[1] = b1 * p + b2 * sum1[0] + b3 * sum1[0] + b4 * sum1[0];
+        p = img.GetPixel(2, y);
+        sum1[2] = b1 * p + b2 * sum1[1] + b3 * sum1[0] + b4 * sum1[0];
+        for (x = 3; x < wb; ++x) {
+            p = (x < w) ? img.GetPixel(x, y) : 0;
+            sum1[x] = b1 * p + b2 * sum1[x - 1] + b3 * sum1[x - 2] + b4 * sum1[x - 3];
+        }
+
+        sum2[wb - 1] = b1 * sum1[wb - 1] + b2 * sum1[wb - 1] + b3 * sum1[wb - 1] + b4 * sum1[wb - 1];
+        sum2[wb - 2] = b1 * sum1[wb - 2] + b2 * sum2[wb - 1] + b3 * sum2[wb - 1] + b4 * sum2[wb - 1];
+        sum2[wb - 3] = b1 * sum1[wb - 3] + b2 * sum2[wb - 2] + b3 * sum2[wb - 1] + b4 * sum2[wb - 1];
+        buf[wb - 1] = UByte(sum2[wb - 1] + 0.5f);
+        buf[wb - 2] = UByte(sum2[wb - 2] + 0.5f);
+        buf[wb - 3] = UByte(sum2[wb - 3] + 0.5f);
+        for (x = wb - 4; x >= 0; --x) {
+            sum2[x] = b1 * sum1[x] + b2 * sum2[x + 1] + b3 * sum2[x + 2] + b4 * sum2[x + 3];
+            buf[x] = UByte(sum2[x] + 0.5f);
+        }
+        img.CopySpanTo(0, y, w, &buf[0]);
+    }
+}
+
+void GFxGlyphRasterCache::recursiveBlur(GImage &img, UInt x, UInt y, UInt w, UInt h, Float rx, Float ry) {
+    GFxImgBlurWrapperX imgX(img, x, y, w, h);
+    GFx_RecursiveBlur(imgX, rx, BlurSum, BlurStack);
+
+    GFxImgBlurWrapperY imgY(img, x, y, w, h);
+    GFx_RecursiveBlur(imgY, ry, BlurSum, BlurStack);
+}
+
+void GFxGlyphRasterCache::strengthenImage(GImage &img, UInt sx, UInt sy, UInt w, UInt h, Float ratio, int bias) {
+    if (ratio != 1.0f) {
+        UInt x, y;
+        for (y = 0; y < h; ++y) {
+            UByte *p = img.GetScanline(sy + y) + sx;
+            for (x = 0; x < w; ++x) {
+                int v = int(Float(int(*p) - bias) * ratio + 0.5f) + bias;
+                if (v < 0) v = 0;
+                if (v > 255) v = 255;
+                *p++ = UByte(v);
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804DB9A0, size 0x358, line 1389. Compiles, but does not match the original code.
-void GFxGlyphRasterCache::CalcGlyphParam(float a0, unsigned int a1, float a2, float a3, const GFxGlyphParam &textParam, GFxGlyphParam *glyphParam, unsigned short *subpixelSize, unsigned short *glyphScale) const {
-    unsigned char t1 = textParam.Flags;
-    unsigned char t2 = textParam.BlurStrength;
-    float t4 = (float)a1 / a0;
-    glyphParam->FontSize = a1;
-    glyphParam->Flags = t1;
-    glyphParam->BlurStrength = t2;
-    *subpixelSize = (a1 & 4095) << 4;
-    float k;
-    if (t4 < 1.0f) {
-        k = 1.0f;
-    } else {
-        k = t4;
+// Keeps the shape of the glyph that is cut out of its shadow
+void GFxGlyphRasterCache::makeKnockOutCopy(const GImage &img, UInt x, UInt y, UInt w, UInt h) {
+    if (!KnockOutCopy || KnockOutCopy->Width < w || KnockOutCopy->Height < h) KnockOutCopy = *new GImage(GImage::Image_A_8, w + 16, h + 16);
+    for (UInt i = 0; i < h; ++i) memcpy(KnockOutCopy->GetScanline(i), img.GetScanline(y + i) + x, w);
+}
+
+void GFxGlyphRasterCache::knockOut(GImage &img, UInt x, UInt y, UInt w, UInt h) {
+    if (KnockOutCopy) {
+        UInt j, i;
+        for (i = 0; i < h; ++i) {
+            const UByte *src = KnockOutCopy->GetScanline(i);
+            UByte *dst = img.GetScanline(y + i) + x;
+            for (j = 0; j < w; ++j) {
+                UInt v = *dst;
+                v = (255 - *src++) * v + 255;
+                *dst++ = UByte(v >> 8);
+            }
+        }
     }
-    float t5 = (float)textParam.BlurX * 0.0625f;
-    float t6 = k * (a2 * ((float)textParam.BlurY * 0.0625f));
-    unsigned int t7 = this->MaxSlotHeight - (this->SlotPadding << 1) - 2;
-    float t8 = 0.1f * ((float)a1 * ((float)textParam.Outline * 0.125f));
+}
+
+// Size, blur and outline of a glyph in the cache for a glyph of a text
+void GFxGlyphRasterCache::CalcGlyphParam(Float originalFontSize, UInt snappedFontSize, Float heightRatio, Float maxHeight, const GFxGlyphParam &textParam, GFxGlyphParam *glyphParam,
+                                         UInt16 *subpixelSize, UInt16 *glyphScale) const {
+    glyphParam->SetFontSize(snappedFontSize);
+    glyphParam->Flags = textParam.Flags;
+    glyphParam->BlurStrength = textParam.BlurStrength;
+    *subpixelSize = UInt16(snappedFontSize * SubpixelScale);
+
+    Float k = Float(snappedFontSize) / originalFontSize;
+    if (k < 1.0f) k = 1.0f;
+
+    Float blurX = textParam.GetBlurX() * heightRatio * k;
+    Float blurY = textParam.GetBlurY() * heightRatio * k;
+    Float outline = textParam.GetOutline() * Float(snappedFontSize) * 0.1f;
+    k = Float(snappedFontSize) / Float(NominalFontHeight);
+    Float d = blurY + outline;
+    Float height = 2.0f * d + maxHeight * k;
+    Float maxH = Float(GetMaxGlyphHeight() - 2);
     *glyphScale = 256;
-    float t10 = (float)t7;
-    float t11 = k * (a2 * t5);
-    float t12 = 2.0f * (t6 + t8) + a3 * ((float)a1 * 0.0009765625f);
-    float outline;
-    float blurX;
-    float blurY;
-    if (t12 > t10) {
-        float t13 = t10 / t12;
-        float t14 = t11 * t13;
-        float t15 = 0.5f + 256.0f * t13;
-        float t16 = t6 * t13;
-        float t17 = t8 * t13;
-        glyphParam->FontSize = (int)((float)glyphParam->FontSize * t13);
-        int t18 = (int)t15;
-        *subpixelSize = (int)((float)*subpixelSize * t13);
-        *glyphScale = t18;
-        glyphParam->Flags = glyphParam->Flags & -3;
-        outline = t17;
-        blurX = t14;
-        blurY = t16;
-    } else {
-        outline = t8;
-        blurX = t11;
-        blurY = t6;
+
+    if (height > maxH) {
+        k = maxH / height;
+        glyphParam->FontSize = UByte(Float(glyphParam->FontSize) * k);
+        *subpixelSize = UInt16(Float(*subpixelSize) * k);
+        *glyphScale = UInt16(256.0f * k + 0.5f);
+        blurX *= k;
+        blurY *= k;
+        outline *= k;
+        glyphParam->SetAutoFit(false);
     }
-    float v1;
-    if (blurX > 15.75f) {
-        v1 = 15.75f;
-    } else {
-        v1 = blurX;
+
+    if (blurX > GFxGlyphParam::GetMaxBlur()) blurX = GFxGlyphParam::GetMaxBlur();
+    if (blurY > GFxGlyphParam::GetMaxBlur()) blurY = GFxGlyphParam::GetMaxBlur();
+    if (outline > GFxGlyphParam::GetMaxOutline()) outline = GFxGlyphParam::GetMaxOutline();
+    if (outline < GFxGlyphParam::GetMinOutline()) outline = GFxGlyphParam::GetMinOutline();
+    glyphParam->SetBlurX(blurX);
+    glyphParam->SetBlurY(blurY);
+    glyphParam->SetOutline(outline);
+
+    // The fast blur has only whole pixels, so the glyph is drawn a little smaller
+    if (!textParam.IsFineBlur() && !textParam.IsOptRead()) {
+        UInt intBlurY = UInt(glyphParam->GetBlurY() + 0.5f);
+        if (intBlurY == 0 && glyphParam->BlurY) intBlurY = 1;
+        if (Float(intBlurY) < blurY) {
+            *subpixelSize = UInt16(Float(*subpixelSize * intBlurY) / blurY);
+            *glyphScale = UInt16(Float(*glyphScale * intBlurY) / blurY);
+        }
     }
-    float v2;
-    if (blurY > 15.75f) {
-        v2 = 15.75f;
-    } else {
-        v2 = blurY;
+}
+
+GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *ren, const GFxGlyphParam &gp, const GFxShapeCharacterDef *shape, UInt subpixelSize, GFxLog *log) {
+    UInt i, j;
+    UInt stretch = gp.GetStretch();
+
+    if (shape == 0) return 0;
+
+    shape->MakeCompoundShape(&Shape, 0.5f * (GFxFontPackParams::GlyphBoundBox / Float(MaxSlotHeight)));
+
+    UInt intBlurX = UInt(gp.GetBlurX() + 0.5f);
+    UInt intBlurY = UInt(gp.GetBlurY() + 0.5f);
+    if (intBlurX == 0 && gp.BlurX) intBlurX = 1;
+    if (intBlurY == 0 && gp.BlurY) intBlurY = 1;
+
+    Float dx = 0;
+    Float dy = 0;
+
+    int lowerCaseTop = 0;
+    int upperCaseTop = 0;
+    bool autoFit = false;
+    if (gp.IsOptRead() && gp.IsAutoFit() && subpixelSize > 6 * SubpixelScale) {
+        lowerCaseTop = gp.pFont->GetLowerCaseTop(log);
+        upperCaseTop = gp.pFont->GetUpperCaseTop(log);
+        if (lowerCaseTop && upperCaseTop) autoFit = true;
     }
-    float v3;
-    if (outline > 15.75f) {
-        v3 = 15.75f;
+
+    if (autoFit) {
+        Fitter.Reset();
+        int nominalSize = subpixelSize * 4;
+        if (nominalSize > 2048) nominalSize = 2048;
+        Fitter.SetNominalFontHeight(nominalSize);
+        Float k = Float(nominalSize) / Float(NominalFontHeight);
+
+        for (i = 0; i < Shape.GetNumPaths(); i++) {
+            const GCompoundShape::SPath &path = Shape.GetPath(i);
+            if (path.GetNumVertices() > 2) {
+                Fitter.MoveTo(SInt16(path.GetVertex(0).x * k), -SInt16(path.GetVertex(0).y * k));
+                for (j = 1; j < path.GetNumVertices(); j++) {
+                    Fitter.LineTo(SInt16(path.GetVertex(j).x * k), -SInt16(path.GetVertex(j).y * k));
+                }
+            }
+        }
+
+        Fitter.FitGlyph(subpixelSize / SubpixelScale, 0, int(Float(lowerCaseTop) * k), int(Float(upperCaseTop) * k));
+        k = 1.0f / Float(Fitter.GetUnitsPerPixelY());
+        Rasterizer.Reset();
+
+        for (i = 0; i < Fitter.GetNumContours(); i++) {
+            const GFxGlyphFitter::ContourType &c = Fitter.GetContour(i);
+            if (c.NumVertices > 2) {
+                GFxGlyphFitter::VertexType v = Fitter.GetVertex(c, 0);
+                Fitter.SnapVertex(v);
+                Rasterizer.MoveTo(dx + Float(stretch) * (Float(v.x) * k), dy + Float(-v.y) * k);
+                for (j = 1; j < c.NumVertices; j++) {
+                    v = Fitter.GetVertex(c, j);
+                    Fitter.SnapVertex(v);
+                    Rasterizer.LineTo(dx + Float(stretch) * (Float(v.x) * k), dy + Float(-v.y) * k);
+                }
+                Rasterizer.ClosePolygon();
+            }
+        }
     } else {
-        v3 = outline;
+        Rasterizer.Reset();
+        Rasterizer.AddShapeScaled(Shape, Float(subpixelSize * stretch) / Float(NominalFontHeight * SubpixelScale), Float(subpixelSize) / Float(NominalFontHeight * SubpixelScale), dx, dy, -1);
     }
-    float v4;
-    if (v3 < -15.75f) {
-        v4 = -15.75f;
-    } else {
-        v4 = v3;
+
+    GFxGlyphNode *glyph;
+
+    int padX = SlotPadding + intBlurX;
+    int padY = SlotPadding + intBlurY;
+
+    int imgX1 = -padX;
+    int imgX2 = padX;
+    int imgY1 = -padY;
+    int imgY2 = padY;
+
+    bool cellsToSweep = false;
+    if (Rasterizer.SortCells()) {
+        cellsToSweep = true;
+        imgX1 = Rasterizer.GetMinX() - padX;
+        imgX2 = Rasterizer.GetMaxX() + padX;
+        imgY1 = Rasterizer.GetMinY() - padY;
+        imgY2 = Rasterizer.GetMaxY() + padY;
     }
-    float t19 = 0.5f + 8.0f * v4;
-    glyphParam->BlurX = (int)(0.5f + 16.0f * v1);
-    glyphParam->BlurY = (int)(0.5f + 16.0f * v2);
-    unsigned char t20 = textParam.Flags;
-    int t21 = t20 & 128;
-    glyphParam->Outline = (int)(float)floor(t19);
-    if (!t21 && !(t20 & 1)) {
-        unsigned int t22 = (unsigned int)(0.5f + (float)glyphParam->BlurY * 0.0625f);
-        unsigned int intBlurY;
-        if (!t22 && glyphParam->BlurY) {
-            intBlurY = 1;
+
+    GImage &img = *TexUpdBuffer;
+    UInt imgW = imgX2 - imgX1 + 1;
+    UInt imgH = imgY2 - imgY1 + 1;
+    if (imgH > GetMaxSlotHeight()) imgH = GetMaxSlotHeight();
+    if (imgW > img.Width) imgW = img.Width;
+
+    glyph = SlotQueue.AllocateGlyph(gp, imgW, imgH);
+    if (glyph == 0) return 0;
+
+    UInt textureId = GetTextureId(glyph);
+    if (!initTextureIfRequired(ren, textureId)) return 0;
+
+    UInt imgX, imgY;
+    if (!TexUpdPacker.Allocate(imgW, imgH, &imgX, &imgY)) {
+        UpdateTextures(ren);
+        if (!TexUpdPacker.Allocate(imgW, imgH, &imgX, &imgY)) return 0;
+    }
+
+    glyph->Origin.x = SInt16(glyph->Rect.x - imgX1);
+    glyph->Origin.y = SInt16(glyph->Rect.y - imgY1);
+
+    for (i = 0; i < imgH; ++i) memset(img.GetScanline(imgY + i) + imgX, 0, imgW);
+
+    if (cellsToSweep) {
+        if (imgW < 5 || stretch < 3) {
+            for (i = 0; i < Rasterizer.GetNumScanlines(); ++i) Rasterizer.SweepScanline(i, img.GetScanline(imgY + padY + i) + imgX + padX, 1);
         } else {
-            intBlurY = t22;
+            // The first line of the place is used for the wide scanline
+            for (i = 0; i < Rasterizer.GetNumScanlines(); ++i) {
+                memset(img.GetScanline(imgY) + imgX, 0, imgW);
+                Rasterizer.SweepScanline(i, img.GetScanline(imgY) + imgX + padX, 1);
+                filterScanline(img.GetScanline(imgY) + imgX, img.GetScanline(imgY + padY + i) + imgX, imgW);
+            }
+            memset(img.GetScanline(imgY) + imgX, 0, imgW);
         }
-        if ((float)intBlurY < v2) {
-            *subpixelSize = (int)((float)(*subpixelSize * intBlurY) / v2);
-            *glyphScale = (int)((float)(*glyphScale * intBlurY) / v2);
+
+        if (gp.BlurX || gp.BlurY) {
+            if (gp.IsKnockOut()) makeKnockOutCopy(img, imgX, imgY, imgW, imgH);
+
+            int bias;
+            if (gp.IsFineBlur()) {
+                recursiveBlur(img, imgX, imgY, imgW, imgH, gp.GetBlurX(), gp.GetBlurY());
+                bias = 8;
+            } else {
+                stackBlur(img, imgX, imgY, imgW, imgH, intBlurX, intBlurY);
+                bias = 2;
+            }
+
+            if (gp.BlurStrength) {
+                if (gp.GetBlurStrength() <= 1.0f) bias = 0;
+                strengthenImage(img, imgX, imgY, imgW, imgH, gp.GetBlurStrength(), bias);
+            }
+            if (gp.IsKnockOut()) knockOut(img, imgX, imgY, imgW, imgH);
         }
     }
-}
-#endif
 
-// 0x804DBD00, size 0xF84, TODO: rasterizeAndPack__19GFxGlyphRasterCacheFP9GRendererRC13GFxGlyphParamPC20GFxShapeCharacterDefUiP6GFxLog
-// 0x804DCC90, size 0x228, TODO: UpdateTextures__19GFxGlyphRasterCacheFP9GRenderer
-#ifdef NON_MATCHING
-// 0x804DCEC0, size 0xB0, line 1726. Compiles, but does not match the original code.
-GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *ren, const GFxGlyphParam &gp, const GFxShapeCharacterDef *shape, unsigned int subpixelSize, GFxLog *log) {
-    GFxGlyphNode *t1 = this->SlotQueue.FindGlyph(gp);
-    if (t1) {
-        GFxGlyphDynaSlot *t2 = t1->pSlot;
-        t2->pPrev->pNext = t2->pNext;
-        t2->pNext->pPrev = t2->pPrev;
-        t2->pPrev = this->SlotQueue.SlotQueue.Root.pPrev;
-        t2->pNext = (GFxSpriteRootNode *)&this->SlotQueue.SlotQueue;
-        this->SlotQueue.SlotQueue.Root.pPrev->pNext = (GFxSpriteRootNode *)t2;
-        this->SlotQueue.SlotQueue.Root.pPrev = (GFxSpriteRootNode *)t2;
-        return t1;
-    } else {
-        GFxGlyphNode *t3 = this->rasterizeAndPack(ren, gp, shape, subpixelSize, log);
-        return t3;
+    GlyphUpdateType gu;
+    gu.Rect.src.Left = imgX;
+    gu.Rect.src.Top = imgY;
+    gu.Rect.src.Right = imgX + imgW;
+    gu.Rect.src.Bottom = imgY + imgH;
+    gu.Rect.dest.x = glyph->Rect.x;
+    gu.Rect.dest.y = glyph->Rect.y;
+    gu.TextureId = GetTextureId(glyph);
+    GlyphsToUpdate.add(gu);
+    ++Textures[gu.TextureId].NumGlyphsToUpdate;
+    return glyph;
+}
+
+// Copies the new glyphs from the update image to the textures
+void GFxGlyphRasterCache::UpdateTextures(GRenderer *ren) {
+    UInt i, j;
+    for (i = 0; i < MaxNumTextures; ++i) {
+        TextureType &tex = Textures[i];
+        if (tex.NumGlyphsToUpdate) {
+            if (initTextureIfRequired(ren, i)) {
+                RectsToUpdate.allocate(tex.NumGlyphsToUpdate, 32);
+                UInt numRects = 0;
+                for (j = 0; j < GlyphsToUpdate.size(); ++j) {
+                    if (GlyphsToUpdate[j].TextureId == i && numRects < RectsToUpdate.size()) RectsToUpdate[numRects++] = GlyphsToUpdate[j].Rect;
+                }
+                Textures[i].pTexture->Update(0, numRects, &RectsToUpdate[0], TexUpdBuffer);
+            }
+            tex.NumGlyphsToUpdate = 0;
+        }
     }
+    GlyphsToUpdate.removeAll();
+    TexUpdPacker.Reset();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804DCF70, size 0x294, line 296. Compiles, but does not match the original code.
-void GFxGlyphRasterCache::TextureEventHandler::OnChange(GRenderer *a0, GTexture::ChangeHandler::EventType a1) {
-    GFxGlyphDynaSlot *v1;
-    if (a1 == 1) {
-        GFxGlyphRasterCache *t1 = this->pCache;
-        unsigned int t2 = this->TextureId;
-        GFxGlyphDynaSlot *t3;
-        for (v1 = t1->SlotQueue.SlotQueue.Root.pNext; v1 != (GFxGlyphDynaSlot *)&t1->SlotQueue.SlotQueue; v1 = t3) {
-            t3 = v1->pNext;
-            if ((unsigned int)(v1->TextureId & 0xffff3fff) == t2) {
-                t1->SlotQueue.releaseSlot(v1);
-                v1->pPrev->pNext = v1->pNext;
-                v1->pNext->pPrev = v1->pPrev;
-                v1->pNext = t1->SlotQueue.SlotQueue.Root.pNext;
-                v1->pPrev = (GFxGlyphDynaSlot *)&t1->SlotQueue.SlotQueue;
-                t1->SlotQueue.SlotQueue.Root.pNext->pPrev = v1;
-                t1->SlotQueue.SlotQueue.Root.pNext = v1;
-            }
-        }
-        int v2 = 0;
-        unsigned int v3;
-        for (v3 = 0; v3 < t1->GlyphsToUpdate.Size; v3++) {
-            unsigned int t4 = *(int *)((char *)t1->GlyphsToUpdate.Blocks + ((v3 >> 4) & 0xffffffc)) + (v3 & 63) * 28;
-            if (t2 != *(int *)((char *)t4 + 0x18)) {
-                int t5 = *(int *)((char *)t1->GlyphsToUpdate.Blocks + ((v2 >> 4) & 0xffffffc));
-                int t6 = *(int *)((char *)t4 + 0x4);
-                *(int *)((char *)t5 + (v2 & 63) * 28) = *(int *)t4;
-                *(int *)((char *)(t5 + (v2 & 63) * 28) + 0x4) = t6;
-                int t7 = *(int *)((char *)t4 + 0x14);
-                int t8 = *(int *)((char *)t4 + 0x10);
-                int t9 = *(int *)((char *)t4 + 0xc);
-                *(int *)((char *)(t5 + (v2 & 63) * 28) + 0x8) = *(int *)((char *)t4 + 0x8);
-                *(int *)((char *)(t5 + (v2 & 63) * 28) + 0xc) = t9;
-                *(int *)((char *)(t5 + (v2 & 63) * 28) + 0x10) = t8;
-                *(int *)((char *)(t5 + (v2 & 63) * 28) + 0x14) = t7;
-                *(int *)((char *)(t5 + (v2 & 63) * 28) + 0x18) = *(int *)((char *)t4 + 0x18);
-                v2++;
-            }
-        }
-        t1->Textures[t2].NumGlyphsToUpdate = 0;
-        return;
+GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *ren, const GFxGlyphParam &gp, const GFxShapeCharacterDef *shape, UInt subpixelSize, GFxLog *log) {
+    GFxGlyphNode *glyph = SlotQueue.FindGlyph(gp);
+    if (glyph) {
+        SlotQueue.SendGlyphToBack(glyph);
+        return glyph;
     }
-    if (a1 == 2) {
-        GFxGlyphRasterCache *t10 = this->pCache;
-        unsigned int t11 = this->TextureId;
-        GFxGlyphDynaSlot *t12;
-        for (v1 = t10->SlotQueue.SlotQueue.Root.pNext; v1 != (GFxGlyphDynaSlot *)&t10->SlotQueue.SlotQueue; v1 = t12) {
-            t12 = v1->pNext;
-            if ((unsigned int)(v1->TextureId & 0xffff3fff) == t11) {
-                t10->SlotQueue.releaseSlot(v1);
-                v1->pPrev->pNext = v1->pNext;
-                v1->pNext->pPrev = v1->pPrev;
-                v1->pNext = t10->SlotQueue.SlotQueue.Root.pNext;
-                v1->pPrev = (GFxGlyphDynaSlot *)&t10->SlotQueue.SlotQueue;
-                t10->SlotQueue.SlotQueue.Root.pNext->pPrev = v1;
-                t10->SlotQueue.SlotQueue.Root.pNext = v1;
-            }
-        }
-        int v5 = 0;
-        unsigned int v6;
-        for (v6 = 0; v6 < t10->GlyphsToUpdate.Size; v6++) {
-            unsigned int t13 = *(int *)((char *)t10->GlyphsToUpdate.Blocks + ((v6 >> 4) & 0xffffffc)) + (v6 & 63) * 28;
-            if (t11 != *(int *)((char *)t13 + 0x18)) {
-                int t14 = *(int *)((char *)t10->GlyphsToUpdate.Blocks + ((v5 >> 4) & 0xffffffc));
-                int t15 = *(int *)((char *)t13 + 0x4);
-                *(int *)((char *)t14 + (v5 & 63) * 28) = *(int *)t13;
-                *(int *)((char *)(t14 + (v5 & 63) * 28) + 0x4) = t15;
-                int t16 = *(int *)((char *)t13 + 0x14);
-                int t17 = *(int *)((char *)t13 + 0x10);
-                int t18 = *(int *)((char *)t13 + 0xc);
-                *(int *)((char *)(t14 + (v5 & 63) * 28) + 0x8) = *(int *)((char *)t13 + 0x8);
-                *(int *)((char *)(t14 + (v5 & 63) * 28) + 0xc) = t18;
-                *(int *)((char *)(t14 + (v5 & 63) * 28) + 0x10) = t17;
-                *(int *)((char *)(t14 + (v5 & 63) * 28) + 0x14) = t16;
-                *(int *)((char *)(t14 + (v5 & 63) * 28) + 0x18) = *(int *)((char *)t13 + 0x18);
-                v5++;
-            }
-        }
-        t10->Textures[t11].NumGlyphsToUpdate = 0;
-        ((VObj_C_10_61DE *)t10->Textures[t11].pTexture)->f10(&t10->Textures[t11].Handler, v5);
-        t10->Textures[t11].pTexture->pRefCountImpl->pRelease(t10->Textures[t11].pTexture, 0);
-        t10->Textures[t11].pTexture = 0;
-    }
-}
-#endif
-
-// 0x804DD210, size 0x3C, line 304
-bool GFxGlyphRasterCache::TextureEventHandler::Recreate(GRenderer *a0) {
-    unsigned int t1 = this->pCache->TextureWidth;
-    unsigned int t2 = this->pCache->TextureHeight;
-    GTexture *t3 = this->pCache->Textures[this->TextureId].pTexture;
-    return ((VObj_C_3_6EC5 *)t3)->f3(t1, t2, 9, 0, 0, 0);
+    return rasterizeAndPack(ren, gp, shape, subpixelSize, log);
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+void GFxGlyphRasterCache::TextureEventHandler::OnChange(GRenderer *prenderer, EventType changeType) {
+    if (changeType == Event_DataLost) pCache->CleanUpTexture(TextureId, false);
+    else if (changeType == Event_RendererReleased) pCache->CleanUpTexture(TextureId, true);
+}
 
-// 0x804D3C90, size 0xAC
-#pragma dont_inline on
-void emit_1(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x804D5110, size 0x2C
-#pragma dont_inline on
-void emit_2(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804D5140, size 0xC
-#pragma dont_inline on
-void emit_3(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804D5150, size 0x14
-#pragma dont_inline on
-void emit_4(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::is_end_of_chain(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804D5170, size 0x98
-#pragma dont_inline on
-void emit_5(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const GFxGlyphParam &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::operator==(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804D5210, size 0x68
-#pragma dont_inline on
-void emit_6(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804D5280, size 0x14
-#pragma dont_inline on
-void emit_7(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804D52A0, size 0x14
-#pragma dont_inline on
-void emit_8(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804D52C0, size 0x64
-#pragma dont_inline on
-void emit_9(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf *p, const GFxGlyphParam &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804D5330, size 0x2B4
-#pragma dont_inline on
-void emit_10(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const GFxGlyphParam &a0) { p->remove_alt<GFxGlyphParam>(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x804D55F0, size 0x10
-#pragma dont_inline on
-void emit_11(GPodStructAllocator<GFxGlyphNode, 127> *p, GFxGlyphNode *a0) { p->GPodStructAllocator<GFxGlyphNode, 127>::Free(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804D5600, size 0x2AC
-#pragma dont_inline on
-void emit_12(std::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghashset_cached_entry<GFxGlyphParam, GFxGlyphParam> > *p, const GFxGlyphParam &a0) { p->std::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghashset_cached_entry<GFxGlyphParam, GFxGlyphParam> >::remove(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x804D6F80, size 0x1F8
-#pragma dont_inline on
-void emit_13(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { p->add<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref>(a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x804D7180, size 0x4
-#pragma dont_inline on
-void emit_14(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x804D7190, size 0x54
-#pragma dont_inline on
-void emit_15(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::operator=(a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x804D71F0, size 0x28
-#pragma dont_inline on
-void emit_16(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x804D7220, size 0x2C
-#pragma dont_inline on
-void emit_17(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>(a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804D7250, size 0x7E4
-#pragma dont_inline on
-void emit_18(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804D7A40, size 0x64
-#pragma dont_inline on
-void emit_19(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x804D7AB0, size 0x24
-#pragma dont_inline on
-void emit_20(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>(a0); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804D7AE0, size 0x69C
-#pragma dont_inline on
-void emit_21(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x804D8180, size 0x64
-#pragma dont_inline on
-void emit_22(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::get_hash(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x804D81F0, size 0x464
-#pragma dont_inline on
-void emit_23(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { p->add<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> >(a0); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x804D8660, size 0xC
-#pragma dont_inline on
-void emit_24(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x804D8670, size 0x84
-#pragma dont_inline on
-void emit_25(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x804D8700, size 0x4C
-#pragma dont_inline on
-void emit_26(const GFxGlyphParam *p, const GFxGlyphParam &a0) { p->GFxGlyphParam::operator()(a0); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x804D8750, size 0xC
-#pragma dont_inline on
-void emit_27(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref *p, const GFxGlyphParam &a0, GFxGlyphNode *const &a1) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x804D93F0, size 0x40
-#pragma dont_inline on
-void emit_28(GFxGlyphRasterCache::TextureType *p) { p->GFxGlyphRasterCache::TextureType::~TextureType(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x804D9430, size 0x40
-#pragma dont_inline on
-void emit_29(GFxGlyphRasterCache::TextureEventHandler *p) { p->GFxGlyphRasterCache::TextureEventHandler::~TextureEventHandler(); }
-#pragma dont_inline reset
-void flush_29() {}
+bool GFxGlyphRasterCache::TextureEventHandler::Recreate(GRenderer *prenderer) { return pCache->RecreateTexture(TextureId); }

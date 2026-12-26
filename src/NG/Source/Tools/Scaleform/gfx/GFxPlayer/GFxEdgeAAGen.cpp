@@ -1,324 +1,419 @@
-// GFxEdgeAAGen.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxEdgeAAGen.cpp - meshes with smooth edges: a transparent border around every shape
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxEdgeAAGen.h"
+#include "GTessellator.h"
+#include "GMath.h"
 
+// Vertices of a textured fill carry this bit in the id
+#define GFX_EDGEAA_TEXTURED 0x40000000
+#define GFX_EDGEAA_IS_TEXTURED(id) (((id) & GFX_EDGEAA_TEXTURED) && ((id) != -1))
+#define GFX_EDGEAA_STYLE(id) (((id) == -1) ? -1 : ((id) & ~GFX_EDGEAA_TEXTURED))
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_14_496B { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(GRenderer::CachedData *, int); };
-void UpdateTriangleColors(GRenderer::VertexXY16iC32 &, GRenderer::VertexXY16iC32 &, GRenderer::VertexXY16iC32 &, int, int, int);
-void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &, GRenderer::VertexXY16iCF32 &, GRenderer::VertexXY16iCF32 &, int, int, int);
-#ifdef NON_MATCHING
-template<class T0> float CalcTriangleColorWeight(const GRenderer::VertexXY16iC32 &, const GRenderer::VertexXY16iC32 &, const GRenderer::VertexXY16iC32 &);
-template<class T0> float CalcTriangleColorWeight(const GRenderer::VertexXY16iCF32 &, const GRenderer::VertexXY16iCF32 &, const GRenderer::VertexXY16iCF32 &);
-#endif
+GFxEdgeAAGenerator::GFxEdgeAAGenerator(GTessellator &tess, const std::garray<GFxFillStyle> *pfills) {
+    DefFactorRGB = 0;
+    pFills = pfills;
+    if (pFills && (pFills->size() == 0)) pFills = 0;
+    UsingTextures = false;
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+    UInt i;
+    for (i = 0; i < tess.GetNumVertices(); i++) EdgeAA.AddVertex(tess.GetVertex(i));
 
-#ifdef NON_MATCHING
-// 0x804B01B0, size 0x1F4, line 32. Compiles, but does not match the original code.
-GFxEdgeAAGenerator::GFxEdgeAAGenerator(GTessellator &tess, const std::garray<GFxFillStyle> *a1) {
-    this->EdgeAA.Vertices.Size = 0;
-    this->EdgeAA.Vertices.NumBlocks = 0;
-    this->EdgeAA.Vertices.MaxBlocks = 0;
-    this->EdgeAA.Vertices.Blocks = 0;
-    this->EdgeAA.Vertices.BlockPtrInc = 64;
-    this->EdgeAA.Edges.Size = 0;
-    this->EdgeAA.Edges.NumBlocks = 0;
-    this->EdgeAA.Edges.MaxBlocks = 0;
-    this->EdgeAA.Edges.Blocks = 0;
-    this->EdgeAA.Edges.BlockPtrInc = 64;
-    this->EdgeAA.MeshTriangles.Size = 0;
-    this->EdgeAA.MeshTriangles.NumBlocks = 0;
-    this->EdgeAA.MeshTriangles.MaxBlocks = 0;
-    this->EdgeAA.MeshTriangles.Blocks = 0;
-    this->EdgeAA.MeshTriangles.BlockPtrInc = 64;
-    this->EdgeAA.EdgeIdx.Size = 0;
-    this->EdgeAA.EdgeIdx.Capacity = 0;
-    this->EdgeAA.EdgeIdx.Array = 0;
-    this->EdgeAA.FanEdges.Size = 0;
-    this->EdgeAA.FanEdges.NumBlocks = 0;
-    this->EdgeAA.FanEdges.MaxBlocks = 0;
-    this->EdgeAA.FanEdges.Blocks = 0;
-    this->EdgeAA.FanEdges.BlockPtrInc = 64;
-    this->EdgeAA.TmpStarVer.Size = 0;
-    this->EdgeAA.TmpStarVer.NumBlocks = 0;
-    this->EdgeAA.TmpStarVer.MaxBlocks = 0;
-    this->EdgeAA.TmpStarVer.Blocks = 0;
-    this->EdgeAA.TmpStarVer.BlockPtrInc = 64;
-    this->EdgeAA.Triangles.Size = 0;
-    this->EdgeAA.Triangles.NumBlocks = 0;
-    this->EdgeAA.Triangles.MaxBlocks = 0;
-    this->EdgeAA.Triangles.Blocks = 0;
-    this->EdgeAA.Triangles.BlockPtrInc = 64;
-    this->DefFactorRGB = 0;
-    this->pFills = (std::garray<GFxFillStyle> *)a1;
-    if (a1 && !(int)a1->Size) {
-        this->pFills = 0;
-    }
-    this->UsingTextures = false;
-    unsigned int i;
-    i = 0;
-    for (; i < tess.EventVertices.Size; i++) {
-        ((GEdgeAA *)this)->AddVertex(*(const GPointType *)(*(int *)((char *)tess.EventVertices.Blocks + ((i >> 8) & 0xfffffc)) + ((i & 1023) << 3)));
-    }
-    int fillSize;
-    if (this->pFills) {
-        fillSize = this->pFills->Size;
-    } else {
-        fillSize = 0;
-    }
-    int style;
-    unsigned int triangleCount;
-    unsigned int triangle;
-    unsigned int v1;
-    for (v1 = 0; v1 < tess.Monotones.Size; v1++) {
-        style = *(int *)((char *)(*(int *)((char *)tess.Monotones.Blocks + ((v1 >> 4) & 0xffffffc)) + (v1 & 63) * 24) + 0x10) - 1;
-        if (style < fillSize && this->pFills->Buffer[style].Type) {
-            style |= 0x40000000;
-            this->UsingTextures = true;
+    int fillSize = pFills ? (int)pFills->size() : 0;
+    for (i = 0; i < tess.GetNumMonotones(); i++) {
+        int style = tess.GetMonotone(i).style - 1;
+        if (style < fillSize) {
+            if ((*pFills)[style].GetType() != GFxFill_Solid) {
+                style |= GFX_EDGEAA_TEXTURED;
+                UsingTextures = true;
+            }
         }
-        tess.TriangulateMonotone(v1);
-        triangleCount = tess.Triangles.Size;
-        triangle = 0;
-        for (; triangle < triangleCount; triangle++) {
-            ((GEdgeAA *)this)->AddTriangle(*(int *)((char *)*(int *)((char *)tess.Triangles.Blocks + ((triangle >> 8) & 0xfffffc)) + (triangle & 1023) * 12), *(int *)((char *)(*(int *)((char *)tess.Triangles.Blocks + ((triangle >> 8) & 0xfffffc)) + (triangle & 1023) * 12) + 0x4), *(int *)((char *)(*(int *)((char *)tess.Triangles.Blocks + ((triangle >> 8) & 0xfffffc)) + (triangle & 1023) * 12) + 0x8), style);
+
+        tess.TriangulateMonotone(i);
+        UInt triangleCount = tess.GetNumTriangles();
+        UInt triangle;
+        for (triangle = 0; triangle < triangleCount; triangle++) {
+            const GTessellator::TriangleType &t = tess.GetTriangle(triangle);
+            EdgeAA.AddTriangle(t.v1, t.v2, t.v3, style);
         }
     }
 }
-#endif
 
-// 0x804B0410, size 0x2B4, TODO: __dt__18GFxEdgeAAGeneratorFv
-// 0x804B06D0, size 0x40, line 95
-void GFxEdgeAAGenerator::ProcessAndSortEdges(float a0, GEdgeAA::AA_Method a1) {
-    ((GEdgeAA *)this)->ProcessEdges(a0, a1);
-    if (this->UsingTextures) {
-        ((GEdgeAA *)this)->SortTrianglesByStyle();
-    }
+GFxEdgeAAGenerator::~GFxEdgeAAGenerator() {}
+
+void GFxEdgeAAGenerator::ProcessAndSortEdges(Float antiAliasWidth, GEdgeAA::AA_Method method) {
+    EdgeAA.ProcessEdges(antiAliasWidth, method);
+    if (UsingTextures) EdgeAA.SortTrianglesByStyle();
 }
 
-// 0x804B0710, size 0x8, line 103
-unsigned int GFxEdgeAAGenerator::GetVertexCount() const {
-    return this->EdgeAA.Vertices.Size;
+UInt GFxEdgeAAGenerator::GetVertexCount() const { return EdgeAA.GetNumVertices(); }
+
+// Position of the point of the line (v2, v3) that is next to v1
+template<class Vertex> static Float CalcTriangleColorWeight(const Vertex &v1, const Vertex &v2, const Vertex &v3) {
+    Float ratio = 0.5f;
+
+    Float dxB = Float(v3.x) - Float(v2.x);
+    Float dyB = Float(v3.y) - Float(v2.y);
+    Float dxA = Float(v1.x) - Float(v2.x);
+    Float dyA = Float(v1.y) - Float(v2.y);
+
+    Float dotAB = dxA * dxB + dyA * dyB;
+    Float lenBsq = dxB * dxB + dyB * dyB;
+    if (fabsf(lenBsq) > 0.0001) ratio = std::gclamp<Float>(dotAB / lenBsq, 0.0f, 1.0f);
+    return ratio;
 }
 
-#ifdef NON_MATCHING
-// 0x804B0720, size 0x40C, line 167. Compiles, but does not match the original code.
-void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2, GRenderer::VertexXY16iC32 &v3, int a3, int a4, int a5) {
-    if (a3 & 0xc0000000) {
-        if (a4 & 0xc0000000) {
-            if (!(a5 & 0xc0000000)) {
-                v1.Color = v1.Color | (v3.Color & 0xffffff);
-                v2.Color = v2.Color | (v3.Color & 0xffffff);
+static inline UPInt LerpColorChannel(UPInt c1, UPInt c2, UPInt mask, UPInt shift, Float ratio) {
+    return ((UPInt)gflerp((Float)((c1 & mask) >> shift), (Float)((c2 & mask) >> shift), ratio)) << shift;
+}
+
+static inline UPInt LerpColorRGB(UPInt c1, UPInt c2, Float ratio) {
+    return LerpColorChannel(c1, c2, 0x000000FF, 0, ratio) | LerpColorChannel(c1, c2, 0x0000FF00, 8, ratio) | LerpColorChannel(c1, c2, 0x00FF0000, 16, ratio);
+}
+
+// Vertices of the border get their color from the vertices of the shape
+void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2, GRenderer::VertexXY16iC32 &v3, int id1, int id2, int id3) {
+    if (id1 & 0xC0000000) {
+        if (id2 & 0xC0000000) {
+            if (id3 & 0xC0000000) {
+                // All of them are without color
+            } else {
+                v1.Color |= v3.Color & 0x00FFFFFF;
+                v2.Color |= v3.Color & 0x00FFFFFF;
             }
         } else {
-            if (a5 & 0xc0000000) {
-                v1.Color = v1.Color | (v2.Color & 0xffffff);
-                v3.Color = v3.Color | (v2.Color & 0xffffff);
+            if (id3 & 0xC0000000) {
+                v1.Color |= v2.Color & 0x00FFFFFF;
+                v3.Color |= v2.Color & 0x00FFFFFF;
             } else {
-                float t1 = CalcTriangleColorWeight<GRenderer::VertexXY16iC32>(v1, v2, v3);
-                int t2 = (v2.Color >> 8) & 255;
-                unsigned char t3 = (unsigned char)v2.Color;
-                int t4 = (v2.Color >> 16) & 255;
-                v1.Color = v1.Color | ((((unsigned int)((float)t4 + t1 * ((float)((v3.Color >> 16) & 255) - (float)t4)) << 16) | (unsigned int)((float)t3 + t1 * ((float)(unsigned char)v3.Color - (float)t3))) | ((unsigned int)((float)t2 + t1 * ((float)((v3.Color >> 8) & 255) - (float)t2)) << 8));
+                Float ratio = CalcTriangleColorWeight(v1, v2, v3);
+                v1.Color |= LerpColorRGB(v2.Color, v3.Color, ratio);
             }
         }
     } else {
-        if (a4 & 0xc0000000) {
-            if (a5 & 0xc0000000) {
-                v2.Color = v2.Color | (v1.Color & 0xffffff);
-                v3.Color = v3.Color | (v1.Color & 0xffffff);
+        if (id2 & 0xC0000000) {
+            if (id3 & 0xC0000000) {
+                v2.Color |= v1.Color & 0x00FFFFFF;
+                v3.Color |= v1.Color & 0x00FFFFFF;
             } else {
-                float t5 = CalcTriangleColorWeight<GRenderer::VertexXY16iC32>(v2, v1, v3);
-                int t6 = (v1.Color >> 8) & 255;
-                unsigned char t7 = (unsigned char)v1.Color;
-                int t8 = (v1.Color >> 16) & 255;
-                v2.Color = v2.Color | ((((unsigned int)((float)t8 + t5 * ((float)((v3.Color >> 16) & 255) - (float)t8)) << 16) | (unsigned int)((float)t7 + t5 * ((float)(unsigned char)v3.Color - (float)t7))) | ((unsigned int)((float)t6 + t5 * ((float)((v3.Color >> 8) & 255) - (float)t6)) << 8));
+                Float ratio = CalcTriangleColorWeight(v2, v1, v3);
+                v2.Color |= LerpColorRGB(v1.Color, v3.Color, ratio);
             }
         } else {
-            if (a5 & 0xc0000000) {
-                float t9 = CalcTriangleColorWeight<GRenderer::VertexXY16iC32>(v3, v1, v2);
-                int t10 = (v1.Color >> 8) & 255;
-                unsigned char t11 = (unsigned char)v1.Color;
-                int t12 = (v1.Color >> 16) & 255;
-                v3.Color = v3.Color | ((((unsigned int)((float)t12 + t9 * ((float)((v2.Color >> 16) & 255) - (float)t12)) << 16) | (unsigned int)((float)t11 + t9 * ((float)(unsigned char)v2.Color - (float)t11))) | ((unsigned int)((float)t10 + t9 * ((float)((v2.Color >> 8) & 255) - (float)t10)) << 8));
+            if (id3 & 0xC0000000) {
+                Float ratio = CalcTriangleColorWeight(v3, v1, v2);
+                v3.Color |= LerpColorRGB(v1.Color, v2.Color, ratio);
             }
         }
     }
 }
-#endif
 
-// 0x804B0B30, size 0x118, TODO: CalcTriangleColorWeight<Q29GRenderer14VertexXY16iC32>__FRCQ29GRenderer14VertexXY16iC32RCQ29GRenderer14VertexXY16iC32RCQ29GRenderer14VertexXY16iC32_f
-#ifdef NON_MATCHING
-// 0x804B0C50, size 0x4BC, line 225. Compiles, but does not match the original code.
-void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2, GRenderer::VertexXY16iCF32 &v3, int a3, int a4, int a5) {
-    if (a3 & 0xc0000000) {
-        if (!(a4 & 0xc0000000)) {
-            if (a5 & 0xc0000000) {
+void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2, GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3) {
+    if (id1 & 0xC0000000) {
+        if (id2 & 0xC0000000) {
+            if (id3 & 0xC0000000) {
+                // All of them are without color
+            } else {
+                v1.Color = v3.Color;
+                v2.Color = v3.Color;
+            }
+        } else {
+            if (id3 & 0xC0000000) {
                 v1.Color = v2.Color;
                 v3.Color = v2.Color;
-                return;
+            } else {
+                if (v2.Color == v3.Color) {
+                    v1.Color = v2.Color;
+                } else {
+                    Float ratio = CalcTriangleColorWeight(v1, v2, v3);
+                    v1.Color = LerpColorChannel(v2.Color, v3.Color, 0x000000FF, 0, ratio) | LerpColorChannel(v2.Color, v3.Color, 0x0000FF00, 8, ratio) | LerpColorChannel(v2.Color, v3.Color, 0x00FF0000, 16, ratio) |
+                               LerpColorChannel(v2.Color, v3.Color, 0xFF000000, 24, ratio);
+                }
             }
-            if (v2.Color == v3.Color) {
-                v1.Color = v2.Color;
-                return;
-            }
-            float t1 = CalcTriangleColorWeight<GRenderer::VertexXY16iCF32>(v1, v2, v3);
-            unsigned long t2 = v2.Color;
-            unsigned long t3 = v3.Color;
-            v1.Color = (((unsigned int)((float)(t2 >> 24) + t1 * ((float)(t3 >> 24) - (float)(t2 >> 24))) << 24) | ((unsigned int)((float)((t2 >> 8) & 255) + t1 * ((float)((t3 >> 8) & 255) - (float)((t2 >> 8) & 255))) << 8)) | (((unsigned int)((float)((t2 >> 16) & 255) + t1 * ((float)((t3 >> 16) & 255) - (float)((t2 >> 16) & 255))) << 16) | (unsigned int)((float)(unsigned char)t2 + t1 * ((float)(unsigned char)t3 - (float)(unsigned char)t2)));
-            return;
-        }
-        if (!(a5 & 0xc0000000)) {
-            unsigned long t4 = v3.Color;
-            v1.Color = t4;
-            unsigned long t5 = v3.Color;
-            v2.Color = t5;
         }
     } else {
-        if (a4 & 0xc0000000) {
-            if (a5 & 0xc0000000) {
+        if (id2 & 0xC0000000) {
+            if (id3 & 0xC0000000) {
                 v2.Color = v1.Color;
                 v3.Color = v1.Color;
-                return;
+            } else {
+                if (v1.Color == v3.Color) {
+                    v2.Color = v1.Color;
+                } else {
+                    Float ratio = CalcTriangleColorWeight(v2, v1, v3);
+                    v2.Color = LerpColorChannel(v1.Color, v3.Color, 0x000000FF, 0, ratio) | LerpColorChannel(v1.Color, v3.Color, 0x0000FF00, 8, ratio) | LerpColorChannel(v1.Color, v3.Color, 0x00FF0000, 16, ratio) |
+                               LerpColorChannel(v1.Color, v3.Color, 0xFF000000, 24, ratio);
+                }
             }
-            if (v1.Color == v3.Color) {
-                v2.Color = v1.Color;
-                return;
-            }
-            float t6 = CalcTriangleColorWeight<GRenderer::VertexXY16iCF32>(v2, v1, v3);
-            unsigned long t7 = v1.Color;
-            unsigned long t8 = v3.Color;
-            v2.Color = (((unsigned int)((float)(t7 >> 24) + t6 * ((float)(t8 >> 24) - (float)(t7 >> 24))) << 24) | ((unsigned int)((float)((t7 >> 8) & 255) + t6 * ((float)((t8 >> 8) & 255) - (float)((t7 >> 8) & 255))) << 8)) | (((unsigned int)((float)((t7 >> 16) & 255) + t6 * ((float)((t8 >> 16) & 255) - (float)((t7 >> 16) & 255))) << 16) | (unsigned int)((float)(unsigned char)t7 + t6 * ((float)(unsigned char)t8 - (float)(unsigned char)t7)));
-            return;
-        }
-        if (a5 & 0xc0000000) {
-            if (v1.Color == v2.Color) {
-                v3.Color = v1.Color;
-                return;
-            }
-            float t9 = CalcTriangleColorWeight<GRenderer::VertexXY16iCF32>(v3, v1, v2);
-            unsigned long t10 = v1.Color;
-            unsigned long t11 = v2.Color;
-            v3.Color = (((unsigned int)((float)(t10 >> 24) + t9 * ((float)(t11 >> 24) - (float)(t10 >> 24))) << 24) | ((unsigned int)((float)((t10 >> 8) & 255) + t9 * ((float)((t11 >> 8) & 255) - (float)((t10 >> 8) & 255))) << 8)) | (((unsigned int)((float)((t10 >> 16) & 255) + t9 * ((float)((t11 >> 16) & 255) - (float)((t10 >> 16) & 255))) << 16) | (unsigned int)((float)(unsigned char)t10 + t9 * ((float)(unsigned char)t11 - (float)(unsigned char)t10)));
-        }
-    }
-}
-#endif
-
-// 0x804B1110, size 0x118, TODO: CalcTriangleColorWeight<Q29GRenderer15VertexXY16iCF32>__FRCQ29GRenderer15VertexXY16iCF32RCQ29GRenderer15VertexXY16iCF32RCQ29GRenderer15VertexXY16iC...
-// 0x804B1230, size 0x1B4, line 310
-static inline unsigned int UpdateEdgeAATriangleColors_inl1(GEdgeAA::TriangleType **t1, unsigned int t2) {
-    return *(int *)((char *)t1 + (t2 >> 4 & 0xffffffc)) + (t2 & 63) * 12;
-}
-void GFxEdgeAAGenerator::UpdateEdgeAATriangleColors(GFxVertexArray *a0) {
-    GRenderer::VertexFormat vf = a0->pVertexDesc->VFormat;
-    unsigned int i;
-    if (a0->Size) {
-        switch (vf) {
-        case (GRenderer::VertexFormat)3:
-            GRenderer::VertexXY16iC32 *prawVertices = (GRenderer::VertexXY16iC32 *)a0->pData;
-            i = 0;
-            for (; i < this->EdgeAA.Triangles.Size; i++) {
-                GEdgeAA *t3 = &this->EdgeAA;
-                UpdateTriangleColors(prawVertices[*(int *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i)], prawVertices[*(int *)((char *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) + 0x4)], prawVertices[*(int *)((char *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) + 0x8)], *(int *)((char *)(*(int *)((char *)t3->Vertices.Blocks + (*(int *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) >> 4 & 0xffffffc)) + (*(int *)(*(int *)((char *)t3->Triangles.Blocks + (i >> 4 & 0xffffffc)) + (i & 63) * 12) & 63) * 12) + 0x8), *(int *)((char *)(*(int *)((char *)t3->Vertices.Blocks + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) + 0x4) >> 4 & 0xffffffc)) + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) + 0x4) & 63) * 12) + 0x8), *(int *)((char *)(*(int *)((char *)t3->Vertices.Blocks + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) + 0x8) >> 4 & 0xffffffc)) + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(t3->Triangles.Blocks, i) + 0x8) & 63) * 12) + 0x8));
-            }
-            break;
-        case (GRenderer::VertexFormat)4:
-            GRenderer::VertexXY16iCF32 *prawVertices_2 = (GRenderer::VertexXY16iCF32 *)a0->pData;
-            i = 0;
-            for (; i < this->EdgeAA.Triangles.Size; i++) {
-                UpdateTriangleColors(prawVertices_2[*(int *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i)], prawVertices_2[*(int *)((char *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) + 0x4)], prawVertices_2[*(int *)((char *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) + 0x8)], *(int *)((char *)(*(int *)((char *)this->EdgeAA.Vertices.Blocks + (*(int *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) >> 4 & 0xffffffc)) + (*(int *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) & 63) * 12) + 0x8), *(int *)((char *)(*(int *)((char *)this->EdgeAA.Vertices.Blocks + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) + 0x4) >> 4 & 0xffffffc)) + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) + 0x4) & 63) * 12) + 0x8), *(int *)((char *)(*(int *)((char *)this->EdgeAA.Vertices.Blocks + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) + 0x8) >> 4 & 0xffffffc)) + (*(int *)((char *)UpdateEdgeAATriangleColors_inl1(this->EdgeAA.Triangles.Blocks, i) + 0x8) & 63) * 12) + 0x8));
-            }
-            break;
-        }
-    }
-}
-
-#ifdef NON_MATCHING
-// 0x804B13F0, size 0xC0, line 357. Compiles, but does not match the original code.
-void GFxEdgeAAGenerator::AddTrianglesAndUpdateColors(GFxVertexArray *pvertices, GFxMesh *pmesh) {
-    unsigned int i;
-    i = 0;
-    for (; i < this->EdgeAA.Triangles.Size; i++) {
-        unsigned int t1 = *(int *)((char *)this->EdgeAA.Triangles.Blocks + ((i >> 4) & 0xffffffc)) + (i & 63) * 12;
-        unsigned short tmp1;
-        tmp1 = *(int *)((char *)t1 + 0x8);
-        unsigned short tmp2;
-        tmp2 = *(int *)((char *)t1 + 0x4);
-        unsigned short tmp3;
-        tmp3 = *(int *)t1;
-        pmesh->TriangleIndices.push_back(tmp3);
-        pmesh->TriangleIndices.push_back(tmp2);
-        pmesh->TriangleIndices.push_back(tmp1);
-    }
-    this->UpdateEdgeAATriangleColors(pvertices);
-}
-#endif
-
-// 0x804B14B0, size 0x168, TODO: push_back__Q23std34garray_base<Us,Q23std10garray<Us>>FRCUs
-#ifdef NON_MATCHING
-// 0x804B1620, size 0x1C4, line 371. Compiles, but does not match the original code.
-bool GFxEdgeAAGenerator::GenerateSolidMesh(GFxVertexArray *pvertices, GFxMesh *pmesh, float scaleMultiplier) {
-    pvertices->Resize(this->EdgeAA.Vertices.Size);
-    int fillsSize;
-    if (this->pFills) {
-        fillsSize = this->pFills->Size;
-    } else {
-        fillsSize = 0;
-    }
-    unsigned int i;
-    i = 0;
-    int id;
-    for (; i < this->EdgeAA.Vertices.Size; i++) {
-        unsigned int t1 = *(int *)((char *)this->EdgeAA.Vertices.Blocks + ((i >> 4) & 0xffffffc)) + (i & 63) * 12;
-        GFxVertexInterface *t2 = pvertices->pVertexDesc->pInterface;
-        t2->InitVertex((GFxVertexType *)&pvertices->pData[i * pvertices->pVertexDesc->VertexSize], *(float *)t1 * scaleMultiplier, *(float *)((char *)t1 + 0x4) * scaleMultiplier, 0);
-        int t3 = *(int *)((char *)t1 + 0x8);
-        if (t3 == -1) {
-            t2->SetFactor((GFxVertexType *)&pvertices->pData[i * pvertices->pVertexDesc->VertexSize], this->DefFactorRGB);
         } else {
-            id = t3 & 0xbfffffff;
-            if (id >= fillsSize) {
-                t2->SetColor((GFxVertexType *)&pvertices->pData[i * pvertices->pVertexDesc->VertexSize], -1);
-            } else if (!this->pFills->Buffer[id].Type) {
-                id = this->pFills->Buffer[id].RawColor;
-                char loc_9[39];
-                *(int *)((char *)loc_9 + 0x3) = id;
-                loc_9[6] = loc_9[0];
-                loc_9[4] = loc_9[2];
-                t2->SetColor((GFxVertexType *)&pvertices->pData[i * pvertices->pVertexDesc->VertexSize], *(int *)((char *)loc_9 + 0x3));
+            if (id3 & 0xC0000000) {
+                if (v1.Color == v2.Color) {
+                    v3.Color = v1.Color;
+                } else {
+                    Float ratio = CalcTriangleColorWeight(v3, v1, v2);
+                    v3.Color = LerpColorChannel(v1.Color, v2.Color, 0x000000FF, 0, ratio) | LerpColorChannel(v1.Color, v2.Color, 0x0000FF00, 8, ratio) | LerpColorChannel(v1.Color, v2.Color, 0x00FF0000, 16, ratio) |
+                               LerpColorChannel(v1.Color, v2.Color, 0xFF000000, 24, ratio);
+                }
             }
-            t2->SetFactor((GFxVertexType *)&pvertices->pData[i * pvertices->pVertexDesc->VertexSize], this->DefFactorRGB | 0xff000000);
         }
     }
-    this->AddTrianglesAndUpdateColors(pvertices, pmesh);
+}
+
+void GFxEdgeAAGenerator::UpdateEdgeAATriangleColors(GFxVertexArray *pvertices) {
+    GRenderer::VertexFormat vf = pvertices->GetFormat();
+    UInt i;
+
+    if (pvertices->GetSize() == 0) return;
+
+    switch (vf) {
+        case GRenderer::Vertex_XY16iC32: {
+            GRenderer::VertexXY16iC32 *prawVertices = (GRenderer::VertexXY16iC32 *)pvertices->GetVertexPtr(0);
+            for (i = 0; i < EdgeAA.GetNumTriangles(); i++) {
+                const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+                UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id, EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
+            }
+            break;
+        }
+
+        case GRenderer::Vertex_XY16iCF32: {
+            GRenderer::VertexXY16iCF32 *prawVertices = (GRenderer::VertexXY16iCF32 *)pvertices->GetVertexPtr(0);
+            for (i = 0; i < EdgeAA.GetNumTriangles(); i++) {
+                const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+                UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id, EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
+            }
+            break;
+        }
+
+        default: break;
+    }
+}
+
+void GFxEdgeAAGenerator::AddTrianglesAndUpdateColors(GFxVertexArray *pvertices, GFxMesh *pmesh) {
+    UInt i;
+    for (i = 0; i < EdgeAA.GetNumTriangles(); i++) {
+        const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+        pmesh->AddTriangle((UInt16)t.v1, (UInt16)t.v2, (UInt16)t.v3);
+    }
+    UpdateEdgeAATriangleColors(pvertices);
+}
+
+// Does not match the original code yet.
+bool GFxEdgeAAGenerator::GenerateSolidMesh(GFxVertexArray *pvertices, GFxMesh *pmesh, Float scaleMultiplier) {
+    pvertices->Resize(EdgeAA.GetNumVertices());
+
+    int fillsSize = pFills ? (int)pFills->size() : 0;
+    UInt i;
+    for (i = 0; i < EdgeAA.GetNumVertices(); i++) {
+        const GEdgeAA::VertexType &v = EdgeAA.GetVertex(i);
+        GFxVertexRef vr = pvertices->GetVertexRef(i);
+        vr.InitVertex(v.x * scaleMultiplier, v.y * scaleMultiplier);
+
+        if (v.id == -1) {
+            vr.SetFactor(DefFactorRGB);
+        } else {
+            int id = v.id & ~GFX_EDGEAA_TEXTURED;
+            if (id >= fillsSize) {
+                vr.SetColor(0xFFFFFFFF);
+            } else {
+                if ((*pFills)[id].IsSolidFill()) vr.SetColor(GetProcessedColor(id));
+            }
+            vr.SetFactor(DefFactorRGB | 0xFF000000);
+        }
+    }
+
+    AddTrianglesAndUpdateColors(pvertices, pmesh);
     return true;
 }
-#endif
 
-// 0x804B17F0, size 0x238, TODO: GenerateSolidMesh__18GFxEdgeAAGeneratorFP14GFxVertexArrayP7GFxMeshRC9GMatrix2D
-// 0x804B1A30, size 0xFA4, TODO: GenerateTexturedMeshes__18GFxEdgeAAGeneratorFP14GFxVertexArrayPQ23std16garray<7GFxMesh>f
-// 0x804B29E0, size 0xB0, TODO: __dt__Q23std10garray<Ui>Fv
-// 0x804B2A90, size 0x1B4, TODO: resize_impl__Q23std16garray<7GFxMesh>FUl
-// 0x804B2C50, size 0xB0, TODO: __dt__Q23std10garray<Us>Fv
-// 0x804B2D00, size 0x40, TODO: __dt__Q29GRenderer10CachedDataFv
-// 0x804B2D40, size 0x5C, line 726
-void GRenderer::CachedData::ReleaseData(GRenderer::CachedDataType a0) {
-    if (*(int *)this) {
-        ((VObj_C_14_496B *)*(int *)this)->f14(this, a0);
+bool GFxEdgeAAGenerator::GenerateSolidMesh(GFxVertexArray *pvertices, GFxMesh *pmesh, const GMatrix2D &mat) {
+    pvertices->Resize(EdgeAA.GetNumVertices());
+
+    int fillsSize = pFills ? (int)pFills->size() : 0;
+    UInt i;
+    GPoint<Float> pt;
+    for (i = 0; i < EdgeAA.GetNumVertices(); i++) {
+        const GEdgeAA::VertexType &v = EdgeAA.GetVertex(i);
+        GFxVertexRef vr = pvertices->GetVertexRef(i);
+        mat.Transform(&pt, GPoint<Float>(v.x, v.y));
+
+        // Coordinates have 16 bits
+        if (fabsf(pt.x) > 32767.0f) pt.x = (pt.x > 32767.0f) ? 32767.0f : -32768.0f;
+        if (fabsf(pt.y) > 32767.0f) pt.y = (pt.y > 32767.0f) ? 32767.0f : -32768.0f;
+        vr.InitVertex(pt.x, pt.y);
+
+        if (v.id == -1) {
+            vr.SetFactor(DefFactorRGB);
+        } else {
+            int id = v.id & ~GFX_EDGEAA_TEXTURED;
+            if (id >= fillsSize) {
+                vr.SetColor(0xFFFFFFFF);
+            } else {
+                if ((*pFills)[id].IsSolidFill()) vr.SetColor(GetProcessedColor(id));
+            }
+            vr.SetFactor(DefFactorRGB | 0xFF000000);
+        }
     }
-    *(int *)this = 0;
-    *(int *)((char *)this + 0x4) = 0;
+
+    AddTrianglesAndUpdateColors(pvertices, pmesh);
+    return true;
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+// Vertices that are used with several factors are stored several times
+class GFxEdgeAAGenerator_VertexCollector {
+    GFxVertexArray &NewVertices;
+    // Index of the next copy of each vertex, the last one points to itself
+    std::garray<UInt> UsedVertices;
 
-// 0x804B03B0, size 0x60
-#pragma dont_inline on
-void emit_1(GPodVector<unsigned int> *p) { p->GPodVector<unsigned int>::~GPodVector(); }
-#pragma dont_inline reset
-void flush_1() {}
+public:
+    GFxEdgeAAGenerator_VertexCollector(GFxVertexArray *pvertices, UInt size) : NewVertices(*pvertices) {
+        NewVertices.Resize(size);
+        UsedVertices.resize(size);
+        for (UInt i = 0; i < UsedVertices.size(); i++) UsedVertices[i] = 0xFFFFFFFF;
+    }
+
+    GFxVertexRef operator[](UInt index) const { return NewVertices[index]; }
+
+    // Index of a copy of the vertex that has this factor
+    UInt AssignFactor(UInt index, UPInt factor) {
+        GFxVertexRef vr = NewVertices[index];
+        if (UsedVertices[index] == 0xFFFFFFFF) {
+            UsedVertices[index] = index;
+            vr.SetFactor(factor);
+            return index;
+        }
+        if (factor == vr.GetFactor()) return index;
+
+        while (index != UsedVertices[index]) {
+            index = UsedVertices[index];
+            if (factor == NewVertices[index].GetFactor()) return index;
+        }
+
+        // There is none, add one to the chain
+        Float x, y;
+        vr = NewVertices[index];
+        UInt32 color = vr.GetColor();
+        vr.GetXY(&x, &y);
+
+        UsedVertices[index] = NewVertices.GetSize();
+        index = NewVertices.GetSize();
+        UsedVertices.push_back(index);
+        vr = NewVertices.AppendVertex();
+        vr.InitVertex(x, y, color);
+        vr.SetFactor(factor);
+        return index;
+    }
+};
+
+UInt GFxEdgeAAGenerator::GenerateTexturedMeshes(GFxVertexArray *pvertices, std::garray<GFxMesh> *pmeshes, Float scaleMultiplier) {
+    GFxEdgeAAGenerator_VertexCollector vertices(pvertices, EdgeAA.GetNumVertices());
+
+    UInt i;
+    for (i = 0; i < EdgeAA.GetNumVertices(); i++) {
+        const GEdgeAA::VertexType &v = EdgeAA.GetVertex(i);
+        GFxVertexRef vr = pvertices->GetVertexRef(i);
+        vr.InitVertex(v.x * scaleMultiplier, v.y * scaleMultiplier);
+
+        if (v.id == -1) {
+            vr.SetFactor(0);
+        } else {
+            int id = v.id & ~GFX_EDGEAA_TEXTURED;
+            if (id >= (int)pFills->size()) {
+                vr.SetColor(0xFFFFFFFF);
+            } else {
+                if ((*pFills)[id].IsSolidFill()) vr.SetColor(GetProcessedColor(id));
+            }
+            vr.SetFactor(0xFF000000);
+        }
+    }
+    UpdateEdgeAATriangleColors(pvertices);
+
+    // Triangles are sorted by style, a new mesh starts when the textures change
+    int s1 = -1;
+    int s2 = -1;
+    int s3 = -1;
+    UInt meshCount = 0;
+
+    for (i = 0; i < EdgeAA.GetNumTriangles(); i++) {
+        const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+        const GEdgeAA::VertexType &v1 = EdgeAA.GetVertex(t.v1);
+        const GEdgeAA::VertexType &v2 = EdgeAA.GetVertex(t.v2);
+        const GEdgeAA::VertexType &v3 = EdgeAA.GetVertex(t.v3);
+        bool v1Textured = GFX_EDGEAA_IS_TEXTURED(v1.id);
+        bool v2Textured = GFX_EDGEAA_IS_TEXTURED(v2.id);
+        bool v3Textured = GFX_EDGEAA_IS_TEXTURED(v3.id);
+        bool haveTextures = v1Textured | v2Textured | v3Textured;
+
+        if (((s1 != v1.id) && v1Textured) || ((s2 != v2.id) && v2Textured) || ((s3 != v3.id) && v3Textured) || (i == 0)) {
+            GRenderer::GouraudFillType gft = GRenderer::GFill_Color;
+            if (haveTextures) {
+                gft = GRenderer::GFill_1TextureColor;
+                if (v1Textured && v2Textured && v3Textured && ((v3.id != v2.id) || (v3.id != v1.id))) gft = GRenderer::GFill_2Texture;
+            }
+
+            // The triangle fits into the last mesh when its textures are the same
+            bool sharePrimitives = false;
+            if ((gft == GRenderer::GFill_1TextureColor) || (gft == GRenderer::GFill_2Texture)) {
+                bool s1Textured = GFX_EDGEAA_IS_TEXTURED(s1);
+                if ((s3 == v3.id) && ((s1 == v1.id) || (v1.id == v3.id) || ((gft == GRenderer::GFill_1TextureColor) && (!v1Textured || !s1Textured)))) {
+                    if (v2Textured) {
+                        if ((v2.id == v3.id) || (v2.id == v1.id)) {
+                            bool s2Textured = GFX_EDGEAA_IS_TEXTURED(s2);
+                            if (!s2Textured) sharePrimitives = true;
+                            else if ((s2 == v3.id) || (s2 == v1.id) || (gft != GRenderer::GFill_2Texture)) sharePrimitives = true;
+                        }
+                    } else {
+                        if (!s1Textured && (s1 == s3)) sharePrimitives = true;
+                    }
+                }
+            }
+            s1 = v1.id;
+            s2 = v2.id;
+            s3 = v3.id;
+
+            if (!sharePrimitives) {
+                pmeshes->resize(pmeshes->size() + 1);
+                meshCount++;
+                pmeshes->back().SetGouraudFillType(gft);
+                switch (gft) {
+                    case GRenderer::GFill_1TextureColor: pmeshes->back().SetEdgeAAStyles(1, GFX_EDGEAA_STYLE(s3), 0xFFFFFFFF, 0xFFFFFFFF); break;
+                    case GRenderer::GFill_2Texture: {
+                        int other = (s3 != s2) ? s2 : s1;
+                        pmeshes->back().SetEdgeAAStyles(2, GFX_EDGEAA_STYLE(s3), GFX_EDGEAA_STYLE(other), 0xFFFFFFFF);
+                        break;
+                    }
+                    default: pmeshes->back().SetEdgeAAStyles(0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF); break;
+                }
+            }
+        }
+
+        if (haveTextures) {
+            UInt iv1 = t.v1;
+            UInt iv2 = t.v2;
+            UInt iv3 = t.v3;
+            // The first texture is mixed with the RGB factor
+            UPInt v1Factor = vertices[iv1].GetFactor() & 0xFF000000;
+            UPInt v2Factor = vertices[iv2].GetFactor() & 0xFF000000;
+            UPInt v3Factor = vertices[iv3].GetFactor() & 0xFF000000;
+
+            if (v3Textured) {
+                v3Factor |= 0x00FFFFFF;
+                if ((v2.id == v3.id) || (v2.id == -1)) {
+                    v2Factor |= 0x00FFFFFF;
+                    if ((v1.id == v2.id) || (v1.id == -1)) v1Factor |= 0x00FFFFFF;
+                } else {
+                    if ((v1.id == v3.id) || (v1.id == -1)) v1Factor |= 0x00FFFFFF;
+                }
+            }
+
+            iv1 = vertices.AssignFactor(iv1, v1Factor);
+            iv2 = vertices.AssignFactor(iv2, v2Factor);
+            iv3 = vertices.AssignFactor(iv3, v3Factor);
+            pmeshes->back().AddTriangle((UInt16)iv1, (UInt16)iv2, (UInt16)iv3);
+        } else {
+            UInt iv1 = t.v1;
+            UInt iv2 = t.v2;
+            UInt iv3 = t.v3;
+            pmeshes->back().AddTriangle((UInt16)iv1, (UInt16)iv2, (UInt16)iv3);
+        }
+    }
+    return meshCount;
+}

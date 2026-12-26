@@ -942,23 +942,22 @@ void zNPCManager::_EventByNPCType(xBase *a0, eNPCType a1, unsigned int a2, Sext:
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8011F5F0, size 0xBC, line 537. Compiles, but does not match the original code.
+// 0x8011F5F0, size 0xBC, line 537
 bool zNPCManager::_IsNPCInsideCylinderByType(eNPCType a0, xVec3 *a1, float a2, float a3, float a4) {
-    int numNPCs = this->numberOfNPCs[a0];
     zNPCBase **v1 = this->NPCs[a0];
-    for (int i1 = 0; i1 < numNPCs; i1++) {
-        if ((*v1)->npcEntity && a1->Distance2XZ((*v1)->npcEntity->frame->mat.pos) < a2 * a2) {
-            float npcDistY = (*v1)->npcEntity->frame->mat.pos.y - a1->y;
-            if (npcDistY < a3 && npcDistY > -a4) {
-                return true;
+    for (int i1 = 0; i1 < this->numberOfNPCs[a0]; i1++) {
+        if ((*v1)->npcEntity && !(a1->Distance2XZ((*v1)->npcEntity->frame->mat.pos) >= a2 * a2)) {
+            float t1 = (*v1)->npcEntity->frame->mat.pos.y;
+            if (!(t1 - a1->y >= a3)) {
+                if (!(t1 - a1->y <= -a4)) {
+                    return true;
+                }
             }
         }
         v1++;
     }
     return false;
 }
-#endif
 
 // 0x8011F6B0, size 0x8, line 567
 unsigned int sAnimationErrorStateCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {

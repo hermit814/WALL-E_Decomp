@@ -347,13 +347,10 @@ int zPlayerInput::Released(zPlayerInputNS::Action a0, bool a1, bool a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80177650, size 0x110, line 876. Compiles, but does not match the original code.
+// 0x80177650, size 0x110, line 876
 xVec2 zPlayerInput::GetStickOffset(unsigned int a0, zPlayerInputNS::PadType a1) {
     xVec2 tmp1;
-    xVec2 tmp;
-    tmp.x = 0.0f;
-    tmp.y = 0.0f;
+    tmp1.y = tmp1.x = 0.0f;
     int v2;
     if (this->isDisabled) {
         v2 = 0;
@@ -369,21 +366,26 @@ xVec2 zPlayerInput::GetStickOffset(unsigned int a0, zPlayerInputNS::PadType a1) 
         v2 = 1;
     }
     if (!v2) {
-        return tmp;
+        return tmp1;
     }
-    if ((int)a0 && this->curPad->istate.padLayout == 4) {
-        tmp1 = this->GetScreenAsStick();
-        tmp = tmp1;
+    if (!a0 || this->curPad->istate.padLayout != 4) {
+        float t1;
+        IO::PadInput *const &t2 = &this->curPad->istate;
+        float &t3 = t1;
+        tmp1.x = t2->stick[a0].off.data.x;
+        t3 = t2->stick[a0].off.data.y;
+        tmp1.y = t1;
     } else {
-        tmp.x = this->curPad->istate.stick[a0].off.data.x;
-        tmp.y = this->curPad->istate.stick[a0].off.data.y;
+        tmp1 = tmp1 = this->GetScreenAsStick();
     }
-    return tmp;
+    return tmp1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80177760, size 0x16C, line 914. Compiles, but does not match the original code.
+// 0x80177760, size 0x16C, line 914
+static inline float GetStickMag_inl1(zPlayerInput *t1) {
+    xVec2 t2 = t1->GetScreenAsStick();
+    return Math::sqrt(t2.x * t2.x + t2.y * t2.y);
+}
 float zPlayerInput::GetStickMag(unsigned int a0, zPlayerInputNS::PadType a1) {
     int v2;
     if (this->isDisabled) {
@@ -402,14 +404,11 @@ float zPlayerInput::GetStickMag(unsigned int a0, zPlayerInputNS::PadType a1) {
     if (!v2) {
         return 0.0f;
     }
-    if (!(int)a0 || this->curPad->istate.padLayout != 4) {
+    if (!a0 || this->curPad->istate.padLayout != 4) {
         return this->curPad->istate.stick[a0].mag;
     }
-    xVec2 tmp1;
-    tmp1 = this->GetScreenAsStick();
-    return Math::sqrt(tmp1.x * tmp1.x + tmp1.y * tmp1.y);
+    return GetStickMag_inl1(this);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801778D0, size 0x514, line 947. Compiles, but does not match the original code.
@@ -608,51 +607,49 @@ xVec3 zPlayerInput::GetTiltAxisAccel(unsigned int a0, zPlayerInputNS::PadType a1
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80178000, size 0x1F4, line 1191. Compiles, but does not match the original code.
-bool zPlayerInput::GetAccelAsDigital(zPlayerInputNS::PadTiltIndex pad, zPlayerInputNS::PadTiltDirection dir, float threshold) {
-    if (this->isDisabled) {
-        return false;
-    }
-    xVec3 tmp;
-    tmp = this->GetTiltAxisAccel(pad, (zPlayerInputNS::PadType)2);
-    Math::Vector3 currentAccel;
-    currentAccel.data.x = tmp.x;
-    currentAccel.data.y = tmp.y;
-    currentAccel.data.z = tmp.z;
-    switch (dir) {
+// 0x80178000, size 0x1F4, line 1191
+static inline bool GetAccelAsDigital_inl1(float t1, const zPlayerInputNS::PadTiltDirection &t2, const xVec3 &t3, Math::Vector3 &t4) {
+    float t5;
+    t4.data.x = t3.x;
+    DataType__v2 &t6 = t4.data;
+    float t7 = t3.y;
+    t5 = t3.z;
+    t6.y = t7;
+    t6.z = t5;
+    switch (t2) {
     case (zPlayerInputNS::PadTiltDirection)4:
-        currentAccel.data.z = 0.0f;
+        t6.z = 0.0f;
         break;
     case (zPlayerInputNS::PadTiltDirection)5:
-        currentAccel.data.x = 0.0f;
+        t6.x = 0.0f;
         break;
     }
-    bool accelerating = threshold < (currentAccel.data.z * currentAccel.data.z + (currentAccel.data.x * currentAccel.data.x + currentAccel.data.y * currentAccel.data.y)) * xrsqrt(currentAccel.data.z * currentAccel.data.z + (currentAccel.data.x * currentAccel.data.x + currentAccel.data.y * currentAccel.data.y));
+    t5 = t6.z * t6.z + (t6.x * t6.x + t6.y * t6.y);
+    int accelerating = t1 < t5 * xrsqrt(t5);
     bool correctDirection = false;
-    switch (dir) {
-    case (zPlayerInputNS::PadTiltDirection)4: {
-        correctDirection = false;
-        if (currentAccel.data.x < -threshold || threshold < currentAccel.data.x) {
-            correctDirection = true;
-        }
+    switch (t2) {
+    case (zPlayerInputNS::PadTiltDirection)4:
+        correctDirection = t6.x < -t1 || t1 < t6.x;
         break;
-    }
-    case (zPlayerInputNS::PadTiltDirection)5: {
+    case (zPlayerInputNS::PadTiltDirection)5:
         correctDirection = false;
-        if (currentAccel.data.y < -threshold || threshold < currentAccel.data.y) {
-            correctDirection = true;
-        }
+        correctDirection = t6.y < -t1 || !!(t1 < t6.y) ? true : correctDirection;
         break;
-    }
-    case (zPlayerInputNS::PadTiltDirection)6: {
+    case (zPlayerInputNS::PadTiltDirection)6:
         correctDirection = true;
         break;
     }
-    }
-    return accelerating && correctDirection;
+    return false != accelerating && correctDirection;
 }
-#endif
+bool zPlayerInput::GetAccelAsDigital(zPlayerInputNS::PadTiltIndex pad, zPlayerInputNS::PadTiltDirection dir, float threshold) {
+    if (this->isDisabled) {
+        return false;
+    } else {
+        xVec3 t8 = this->GetTiltAxisAccel(pad, (zPlayerInputNS::PadType)2);
+        Math::Vector3 currentAccel;
+        return GetAccelAsDigital_inl1(threshold, dir, t8, currentAccel);
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x80178200, size 0x20C, line 1272. Compiles, but does not match the original code.

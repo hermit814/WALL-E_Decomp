@@ -429,6 +429,7 @@ extern unsigned int sGameMode_DispatchTable[12];
 namespace  { extern int sGustTypeIndex; }
 extern int sInMenu;
 namespace zJSPExtraData { extern jspGroupPair sJspGroupPairs[10]; }
+namespace  { extern float sLaunchFlipLength; }
 namespace  { extern int sLaunchTypeIndex; }
 namespace zJSPExtraData { extern int sNumPairs; }
 extern float sOneLiner_timer;
@@ -437,6 +438,7 @@ namespace  { extern int sSwitchLeverTypeIndex; }
 extern float sTimeElapsed;
 extern "C" double sin(double);
 namespace Math { float sin(float); }
+namespace std { template<class T0, class T1> void sort(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &); }
 namespace  { void sort_generators(); }
 namespace  { extern float spawnFXWaitTimer; }
 extern "C" int sprintf(char *, const char *, ...);
@@ -479,6 +481,7 @@ void xMat3x3Mul(xMat3x3 *, const xMat3x3 *, const xMat3x3 *);
 void xMat3x3RotY(xMat3x3 *, float);
 void xMat3x3ScaleC(xMat3x3 *, float, float, float);
 void *xMemAlloc(Memory::GlobalHeapEnum, unsigned int, int, eMemMgrTag);
+void xModelGetBoneLocation(xVec3 &, const xModelInstance &, unsigned long);
 void xModelGetBoneMat(xMat4x3 &, const xModelInstance &, unsigned long);
 void xModelHide(xModelInstance *);
 xModelInstance *xModelInstanceAllocReuse(void *, unsigned short, unsigned char, unsigned char *, xModelInstance *);
@@ -499,6 +502,7 @@ void *xUIDMgrFindAsset(unsigned int, unsigned int *);
 World::ModelInstanceAsset *xUIDMgrFindModelInstanceAsset(unsigned int);
 unsigned long long xUIDMgrFindUID(unsigned int);
 extern xGlobals *xglobals;
+float xrand_GenRandFloatLessThanOne();
 float xrand_GenRandFloat();
 #define xrsqrt Math::rsqrt
 void zEntEventAllOfType(xBase *, unsigned int, unsigned int, Sext::EventAny *, unsigned int);
@@ -705,7 +709,6 @@ extern int noDTRMovies;
 extern "C" double pow(double, double);
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 extern "C" void qsort(void *, unsigned long, unsigned long, int (*)(const void *, const void *));
-namespace  { extern float sLaunchFlipLength; }
 extern int sShowMenuOnBoot;
 namespace tweak { extern float scalingSqrt; }
 namespace tweak { extern float scaling; }
@@ -713,7 +716,6 @@ bool setup_attach_fixed(zObjectLocator::activity_data &, const Sext::object_gene
 bool setup_attach_fixed(zParticleLocator::activity_data &, const Sext::particle_generator &, zParticleGeneratorSpawnPt &);
 extern "C" int snprintf(char *, unsigned long, const char *, ...);
 extern char **soaklevels;
-namespace std { template<class T0, class T1> void sort(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &); }
 namespace zObjectGeneratorNS { void sort_generators(); }
 void sphere_damage(xEnt *, const xVec3 &, float, float, float, float, float, float, zHitSource, zHitTarget, unsigned int, const xVec3 *);
 extern "C" double sqrt(double);
@@ -762,7 +764,6 @@ void xMat3x3RotC(xMat3x3 *, float, float, float, float);
 void xMat3x3RotX(xMat3x3 *, float);
 void xMat4x3Mul(xMat4x3 *, const xMat4x3 *, const xMat4x3 *);
 int xMemPopBase(int);
-void xModelGetBoneLocation(xVec3 &, const xModelInstance &, unsigned long);
 void xModelSetLightKit(xModelInstance *, Graphics::LightKit *, float);
 float xParticleBatchRequest(int, float, int);
 void xProjectedTextureShutdown();
@@ -794,7 +795,6 @@ int xUtilShutdown();
 extern "C" float xVec3Length__FPC5xVec3(void *);
 void xVec3RotateOnAxis(xVec3 &, const xVec3 &, const xVec3 &, float);
 extern "C" void xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(void *, void *, void *);
-float xrand_GenRandFloatLessThanOne();
 unsigned int xrand_GenRandInt32();
 void zAchievementsMgr_Shutdown();
 void zBoneSwivelManager_Startup();

@@ -477,127 +477,136 @@ void zNPCFXLoopFXScript::Run(zNPCEntity *ent) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80114A40, size 0x208, line 397. Compiles, but does not match the original code.
+// 0x80114A40, size 0x208, line 397
+static inline void Stop_inl1_2(zNPCFXLoopFXScript *t1, int &t3, int t4) {
+    int t2;
+    int t5;
+    int v1;
+    int *t8 = (int *)((char *)t1 + 0x14);
+    xBase *t6;
+    int t7;
+    int t9 = *t8;
+    if ((unsigned int)*t8) {
+        for (v1 = 0; !(v1 >= *(int *)((char *)t9 + 0x44)); v1++) {
+            if (*(int *)((char *)*(int *)(0x40 + (char *)t9) + v1 * 4) == 1) {
+                ((zFXScriptSpawnPt *)t9)->StopFX(v1);
+            }
+        }
+        *(unsigned char *)((char *)t9 + 0x48) = 0;
+        int *t10 = (int *)((char *)t9 + 0x34);
+        if (*t10) {
+            t3 = 0;
+            while (t3 < *(int *)((char *)*t10 + 0x38)) {
+                t2 = *(int *)((char *)t9 + 0xb0) + t3 * 136;
+                if (*(int *)((char *)t2 + 0x3c) >= 0) {
+                    *(xBase **)((char *)t2 + 0x28) = t6 = zSceneFindObject(*(const unsigned long long *)((char *)*(int *)((char *)t2 + 0x24) + 0x28));
+                    int t11 = ((VObj_1C_10_005A *)t6)->f10();
+                    int *t12 = (int *)((char *)t2 + 0x3c);
+                    int *t13 = (int *)((char *)t11 + 0x14);
+                    *(int *)((char *)*t13 + 4 * *t12) = *(int *)((char *)(*t13 + (*(int *)((char *)t11 + 0x18) << 2)) - 0x4);
+                    *(int *)((char *)t11 + 0x18) -= 1;
+                    *(int *)((char *)*(int *)((char *)*t13 + *t12 * 4) + 0x3c) = *t12;
+                    *t12 = -1;
+                }
+                t3 = t3 + 1;
+            }
+            t4 = 0;
+            while (t4 < *(int *)((char *)*t10 + 0x3c)) {
+                t5 = *(int *)((char *)t9 + 0xb4) + t4 * 144;
+                int *t14 = (int *)((char *)t5 + 0x8c);
+                if (*t14 >= 0) {
+                    t6 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t5 + 0x30) + 0x28));
+                    *(xBase **)((char *)t5 + 0x34) = t6;
+                    t7 = ((VObj_1C_10_005A *)t6)->f10();
+                    int *t15 = (int *)((char *)t7 + 0x14);
+                    *(int *)((char *)*t15 + *t14 * 4) = *(int *)((char *)(*t15 + (*(int *)((char *)t7 + 0x18) << 2)) - 0x4);
+                    *(int *)((char *)t7 + 0x18) -= 1;
+                    *(int *)((char *)*(int *)((char *)*t15 + *(int *)(0x8c + (char *)t5) * 4) + 0x8c) = *t14;
+                    *t14 = -1;
+                    *(float *)((char *)t5 + 0x28) = -1.0f;
+                }
+                t4++;
+            }
+        }
+        *(unsigned char *)((char *)*t8 + 0x20) = *(int *)((char *)t9 + 0x38) = 1;
+        *t8 = 0;
+    }
+}
 void zNPCFXLoopFXScript::Stop() {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
+    bool v3;
     int v2;
-    int v3;
-    int t2;
-    int t5;
-    int t1;
-    int v1;
-    xBase *t3;
-    int t4;
-    xBase *t6;
-    int t7;
-    t1 = *(int *)((char *)this + 0x14);
-    if (t1) {
-        v1 = 0;
-        while (v1 < *(int *)((char *)t1 + 0x44)) {
-            if (*(int *)((char *)*(int *)((char *)t1 + 0x40) + v1 * 4) == 1) {
-                ((zFXScriptSpawnPt *)t1)->StopFX(v1);
-            }
-            v1++;
-        }
-        *(unsigned char *)((char *)t1 + 0x48) = 0;
-        if (*(int *)((char *)t1 + 0x34)) {
-            v2 = 0;
-            while (v2 < *(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x38)) {
-                t2 = *(int *)((char *)t1 + 0xb0) + v2 * 136;
-                if (*(int *)((char *)t2 + 0x3c) >= 0) {
-                    t3 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t2 + 0x24) + 0x28));
-                    *(xBase **)((char *)t2 + 0x28) = t3;
-                    t4 = ((VObj_1C_10_005A *)t3)->f10();
-                    *(int *)((char *)*(int *)((char *)t4 + 0x14) + *(int *)((char *)t2 + 0x3c) * 4) = *(int *)((char *)(*(int *)((char *)t4 + 0x14) + (*(int *)((char *)t4 + 0x18) << 2)) - 0x4);
-                    *(int *)((char *)t4 + 0x18) = *(int *)((char *)t4 + 0x18) - 1;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t4 + 0x14) + *(int *)((char *)t2 + 0x3c) * 4) + 0x3c) = *(int *)((char *)t2 + 0x3c);
-                    *(int *)((char *)t2 + 0x3c) = -1;
-                }
-                v2++;
-            }
-            v3 = 0;
-            while (v3 < *(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x3c)) {
-                t5 = *(int *)((char *)t1 + 0xb4) + v3 * 144;
-                if (*(int *)((char *)t5 + 0x8c) >= 0) {
-                    t6 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t5 + 0x30) + 0x28));
-                    *(xBase **)((char *)t5 + 0x34) = t6;
-                    t7 = ((VObj_1C_10_005A *)t6)->f10();
-                    *(int *)((char *)*(int *)((char *)t7 + 0x14) + *(int *)((char *)t5 + 0x8c) * 4) = *(int *)((char *)(*(int *)((char *)t7 + 0x14) + (*(int *)((char *)t7 + 0x18) << 2)) - 0x4);
-                    *(int *)((char *)t7 + 0x18) = *(int *)((char *)t7 + 0x18) - 1;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t7 + 0x14) + *(int *)((char *)t5 + 0x8c) * 4) + 0x8c) = *(int *)((char *)t5 + 0x8c);
-                    *(int *)((char *)t5 + 0x8c) = -1;
-                    *(float *)((char *)t5 + 0x28) = -1.0f;
-                }
-                v3++;
-            }
-        }
-        *(int *)((char *)t1 + 0x38) = 1;
-        *(unsigned char *)((char *)*(int *)((char *)this + 0x14) + 0x20) = 1;
-        *(int *)((char *)this + 0x14) = 0;
-    }
+    Stop_inl1_2(this, v2, v3);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80114C50, size 0x1F4, line 409. Compiles, but does not match the original code.
+// 0x80114C50, size 0x1F4, line 409
+static inline void Pause_inl1(int t7, int &t8, int &t9, xBase *t10, int &t11, xBase * &t12, int &t13, int &t14, int &t15) {
+    while (t14 < *(int *)((char *)t7 + 0x44)) {
+        if (*(int *)((char *)*(int *)((char *)t7 + 0x40) + t14 * 4) == 1) {
+            ((zFXScriptSpawnPt *)t7)->StopFX(t14);
+        }
+        t14++;
+    }
+    *(unsigned char *)((char *)t7 + 0x48) = 0;
+    if (*(int *)((char *)t7 + 0x34)) {
+        t15 = 0;
+        while (t15 < *(int *)((char *)*(int *)((char *)t7 + 0x34) + 0x38)) {
+            t8 = *(int *)((char *)t7 + 0xb0) + t15 * 136;
+            if (*(int *)((char *)t8 + 0x3c) >= 0) {
+                t10 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t8 + 0x24) + 0x28));
+                int *t16 = (int *)((char *)t8 + 0x3c);
+                *(xBase **)((char *)t8 + 0x28) = t10;
+                t9 = ((VObj_1C_10_005A *)t10)->f10();
+                int *t17 = (int *)((char *)t9 + 0x14);
+                *(int *)((char *)*t17 + *t16 * 4) = *(int *)((char *)(*t17 + (*(int *)((char *)t9 + 0x18) << 2)) - 0x4);
+                *(int *)((char *)t9 + 0x18) -= 1;
+                *(int *)((char *)*(int *)((char *)*t17 + *t16 * 4) + 0x3c) = *t16;
+                *t16 = -1;
+            }
+            t15++;
+        }
+        int t18 = 0;
+        while ((bool)(t18 < *(int *)((char *)*(int *)((char *)t7 + 0x34) + 0x3c))) {
+            t11 = *(int *)((char *)t7 + 0xb4) + t18 * 144;
+            int *t19 = (int *)((char *)t11 + 0x8c);
+            if (*t19 >= 0) {
+                t12 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t11 + 0x30) + 0x28));
+                *(xBase **)((char *)t11 + 0x34) = t12;
+                t13 = ((VObj_1C_10_005A *)t12)->f10();
+                int *t20 = (int *)((char *)t13 + 0x14);
+                *(int *)((char *)*t20 + 4 * *t19) = *(int *)((char *)(*t20 + (*(int *)((char *)t13 + 0x18) << 2)) - 0x4);
+                *(int *)((char *)t13 + 0x18) -= 1;
+                *(int *)((char *)*(int *)((char *)*t20 + *t19 * 4) + 0x8c) = *t19;
+                *t19 = -1;
+                *(float *)((char *)t11 + 0x28) = -1.0f;
+            }
+            t18++;
+        }
+    }
+    *(int *)((char *)t7 + 0x38) = 1;
+}
+static inline void Pause_inl2(int t21, int t22, xBase *t23, int t24, int t25, xBase *t26, int t27, int t28, int t29) {
+    Pause_inl1(t21, t22, t24, t23, t25, t26, t27, t28, t29);
+}
+static inline void Pause_inl3(int &t30, int t31, xBase *t32, int t33, zNPCFXLoopFXScript *t34, int &t35, int t36) {
+    int t4;
+    xBase *t6;
+    t30 = *(int *)((char *)t34 + 0x14);
+    if (t30) {
+        t35 = 0;
+        Pause_inl2(t30, t31, t32, t4, (unsigned int)t33, t6, t4, t35, t36);
+    }
+}
 void zNPCFXLoopFXScript::Pause() {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
     int v2;
-    int v3;
     int t2;
     int t5;
     int t1;
     int v1;
     xBase *t3;
-    int t4;
-    xBase *t6;
-    int t7;
-    t1 = *(int *)((char *)this + 0x14);
-    if (t1) {
-        v1 = 0;
-        while (v1 < *(int *)((char *)t1 + 0x44)) {
-            if (*(int *)((char *)*(int *)((char *)t1 + 0x40) + v1 * 4) == 1) {
-                ((zFXScriptSpawnPt *)t1)->StopFX(v1);
-            }
-            v1++;
-        }
-        *(unsigned char *)((char *)t1 + 0x48) = 0;
-        if (*(int *)((char *)t1 + 0x34)) {
-            v2 = 0;
-            while (v2 < *(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x38)) {
-                t2 = *(int *)((char *)t1 + 0xb0) + v2 * 136;
-                if (*(int *)((char *)t2 + 0x3c) >= 0) {
-                    t3 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t2 + 0x24) + 0x28));
-                    *(xBase **)((char *)t2 + 0x28) = t3;
-                    t4 = ((VObj_1C_10_005A *)t3)->f10();
-                    *(int *)((char *)*(int *)((char *)t4 + 0x14) + *(int *)((char *)t2 + 0x3c) * 4) = *(int *)((char *)(*(int *)((char *)t4 + 0x14) + (*(int *)((char *)t4 + 0x18) << 2)) - 0x4);
-                    *(int *)((char *)t4 + 0x18) = *(int *)((char *)t4 + 0x18) - 1;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t4 + 0x14) + *(int *)((char *)t2 + 0x3c) * 4) + 0x3c) = *(int *)((char *)t2 + 0x3c);
-                    *(int *)((char *)t2 + 0x3c) = -1;
-                }
-                v2++;
-            }
-            v3 = 0;
-            while (v3 < *(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x3c)) {
-                t5 = *(int *)((char *)t1 + 0xb4) + v3 * 144;
-                if (*(int *)((char *)t5 + 0x8c) >= 0) {
-                    t6 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t5 + 0x30) + 0x28));
-                    *(xBase **)((char *)t5 + 0x34) = t6;
-                    t7 = ((VObj_1C_10_005A *)t6)->f10();
-                    *(int *)((char *)*(int *)((char *)t7 + 0x14) + *(int *)((char *)t5 + 0x8c) * 4) = *(int *)((char *)(*(int *)((char *)t7 + 0x14) + (*(int *)((char *)t7 + 0x18) << 2)) - 0x4);
-                    *(int *)((char *)t7 + 0x18) = *(int *)((char *)t7 + 0x18) - 1;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t7 + 0x14) + *(int *)((char *)t5 + 0x8c) * 4) + 0x8c) = *(int *)((char *)t5 + 0x8c);
-                    *(int *)((char *)t5 + 0x8c) = -1;
-                    *(float *)((char *)t5 + 0x28) = -1.0f;
-                }
-                v3++;
-            }
-        }
-        *(int *)((char *)t1 + 0x38) = 1;
-    }
+    Pause_inl3(t1, t2, t3, t5, this, v1, v2);
 }
-#endif
 
 // 0x80114E50, size 0xAC, line 417
 void zNPCFXLoopFXScript::Resume() {

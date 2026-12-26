@@ -1,9 +1,6 @@
-// flush_cache.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk.h"
 
-
-// 0x806C0E08, size 0x38
-asm void TRK_flush_cache(int a0, int a1) {
+asm void TRK_flush_cache(u32 addr, int length) {
     nofralloc
     lis r5, 0xffff
     ori r5, r5, 0xfff1

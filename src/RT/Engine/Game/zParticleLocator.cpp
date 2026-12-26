@@ -166,42 +166,54 @@ void edge_emit_circle(zParticleLocator::activity_data &a0, bool a1) {
     edge_emit_circle_inl1_2(a0, a1, t5);
 }
 
-#ifdef NON_MATCHING
-// 0x80209D90, size 0xB0, line 215. Compiles, but does not match the original code.
+// 0x80209D90, size 0xB0, line 215
+static inline void setup_volume_circle_inl1(float p3492, volume_data *p3493) {
+    p3493->circle.ang_delta = p3492;
+}
+static inline float setup_volume_circle_inl2(float p3533, float p3534) {
+    return p3534 = p3533;
+}
 bool setup_volume_circle(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1) {
-int d__ __attribute__((aligned(16))); (void)d__;
+    float p127;
+    volume_data *p2260;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     float t1;
-    float t4;
     float t3;
+    float t4;
+    const CircleVolume *const p3024 = &a1.volume_data.Circle;
     float t2;
     float v1;
-    if (a1.volume_data.Sphere.radius > a1.volume_data.Circle.yRadius) {
-        v1 = a1.volume_data.Sphere.radius;
+    const CircleVolume *p2813 = p3024;
+    if (a1.volume_data.Sphere.radius > (float)p2813->yRadius) {
+        const SphereVolume &p4222 = a1.volume_data.Sphere;
+        float p2974 = p4222.radius;
+        v1 = p2974;
     } else {
-        v1 = a1.volume_data.Circle.yRadius;
+        v1 = setup_volume_circle_inl2(p2813->yRadius, v1);
     }
-    t1 = a1.volume_data.Circle.height;
     t2 = a1.volume_data.Sphere.radius;
-    t3 = a1.volume_data.Circle.yRadius;
-    a0.volume.radius = v1;
-    a0.volume.circle.xRadius = t2;
-    a0.volume.circle.yRadius = t3;
-    a0.volume.circle.height = t1;
+    t3 = p2813->yRadius;
+    float p2973 = p2813->height;
+    t1 = p2813->height;
+    volume_data &p2472 = a0.volume;
+    p2472.radius = v1;
+    (p2260 = &p2472)->circle.xRadius = t2;
+    p2260->circle.yRadius = t3;
+    p2260->circle.height = t1;
     a0.edge_only = false;
-    if (t1 != 0.0f) {
+    if (t1 != (float)(p127 = 0.0f)) {
         a0.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_circle_cylinder;
     } else {
         a0.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_circle;
     }
-    t4 = a1.volume_data.Circle.arc_length;
-    if (t4 >= 6.2821856f) {
-        a0.volume.circle.ang_delta = 6.2831855f * PL_RAND_SCALE;
+    if ((t4 = p3024->arc_length) >= 6.2821856f) {
+        (&p2472)->circle.ang_delta = 6.2831855f * PL_RAND_SCALE;
     } else {
-        a0.volume.circle.ang_delta = t4 * PL_RAND_SCALE;
+        setup_volume_circle_inl1(t4 * PL_RAND_SCALE, p2260);
     }
-    return true;
+    return 1;
 }
-#endif
 
 // 0x80209E40, size 0x7C, line 237
 void get_offset_line(xVec3 &offset, volume_data &data) {

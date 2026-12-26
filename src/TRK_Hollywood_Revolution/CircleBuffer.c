@@ -1,83 +1,70 @@
-// CircleBuffer.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk_types.h"
 
+typedef struct CircleBuffer {
+    u8 *readPtr;
+    u8 *writePtr;
+    u8 *buffer;
+    u32 size;
+    u32 bytesToRead;
+    u32 bytesToWrite;
+    u32 criticalSection;
+} CircleBuffer;
 
-// Functions and globals defined in other units, or later in this one
-#ifdef NON_MATCHING
-void MWEnterCriticalSection(void *);
-void MWExitCriticalSection(void *);
-void MWInitializeCriticalSection(void);
-void *memcpy(void *, const void *, unsigned long);
-#endif
+void MWInitializeCriticalSection(u32 *section);
+void MWEnterCriticalSection(u32 *section);
+void MWExitCriticalSection(u32 *section);
+void *memcpy(void *dst, const void *src, size_t n);
 
-// 0x806C0138, size 0x8
-int CBGetBytesAvailableForRead(int a0) {
-    return *(int *)((char *)a0 + 0x10);
+u32 CBGetBytesAvailableForRead(CircleBuffer *cb) {
+    return cb->bytesToRead;
 }
 
-#ifdef NON_MATCHING
-// 0x806C0140, size 0x24. Compiles, but does not match the original code.
-void CircleBufferInitialize(void *a0, int a1, int a2) {
-    *(int *)a0 = a1;
-    *(int *)((char *)a0 + 0x4) = a1;
-    *(int *)((char *)a0 + 0x8) = a1;
-    *(int *)((char *)a0 + 0xc) = a2;
-    *(int *)((char *)a0 + 0x10) = 0;
-    *(int *)((char *)a0 + 0x14) = a2;
-    MWInitializeCriticalSection();
+void CircleBufferInitialize(CircleBuffer *cb, u8 *buf, u32 size) {
+    cb->buffer = buf;
+    cb->size = size;
+    cb->readPtr = cb->buffer;
+    cb->writePtr = cb->buffer;
+    cb->bytesToRead = 0;
+    cb->bytesToWrite = cb->size;
+    MWInitializeCriticalSection(&cb->criticalSection);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x806C0164, size 0x108. Compiles, but does not match the original code.
-int CircleBufferWriteBytes(void *a0, int a1, int a2) {
-    if ((unsigned int)a2 > *(int *)((char *)a0 + 0x14)) {
-        return -1;
-    }
-    MWEnterCriticalSection((void *)((char *)a0 + 0x18));
-    int t1 = *(int *)((char *)a0 + 0x4);
-    int t2 = *(int *)((char *)a0 + 0xc) - (t1 - *(int *)((char *)a0 + 0x8));
-    if ((unsigned int)t2 >= a2) {
-        memcpy((void *)t1, (const void *)a1, a2);
-        *(int *)((char *)a0 + 0x4) += a2;
+s32 CircleBufferWriteBytes(CircleBuffer *cb, u8 *buf, u32 size) {
+    u32 bytes;
+    if (size > cb->bytesToWrite) return -1;
+    MWEnterCriticalSection(&cb->criticalSection);
+    bytes = cb->size - (cb->writePtr - cb->buffer);
+    if (bytes >= size) {
+        memcpy(cb->writePtr, buf, size);
+        cb->writePtr += size;
     } else {
-        memcpy((void *)t1, (const void *)a1, t2);
-        memcpy((void *)*(int *)((char *)a0 + 0x8), (const void *)(a1 + t2), a2 - t2);
-        *(int *)((char *)a0 + 0x4) = *(int *)((char *)a0 + 0x8) + a2 - t2;
+        memcpy(cb->writePtr, buf, bytes);
+        memcpy(cb->buffer, buf + bytes, size - bytes);
+        cb->writePtr = cb->buffer + size - bytes;
     }
-    if ((unsigned int)*(int *)((char *)a0 + 0xc) == (unsigned int)(*(int *)((char *)a0 + 0x4) - *(int *)((char *)a0 + 0x8))) {
-        *(int *)((char *)a0 + 0x4) = *(int *)((char *)a0 + 0x8);
-    }
-    *(int *)((char *)a0 + 0x14) -= a2;
-    *(int *)((char *)a0 + 0x10) += a2;
-    MWExitCriticalSection((void *)((char *)a0 + 0x18));
+    if (cb->size == cb->writePtr - cb->buffer) cb->writePtr = cb->buffer;
+    cb->bytesToWrite -= size;
+    cb->bytesToRead += size;
+    MWExitCriticalSection(&cb->criticalSection);
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x806C026C, size 0x108. Compiles, but does not match the original code.
-int CircleBufferReadBytes(void *a0, int a1, int a2) {
-    if ((unsigned int)a2 > *(int *)((char *)a0 + 0x10)) {
-        return -1;
-    }
-    MWEnterCriticalSection((void *)((char *)a0 + 0x18));
-    int t1 = *(int *)a0;
-    int t2 = *(int *)((char *)a0 + 0xc) - (t1 - *(int *)((char *)a0 + 0x8));
-    if ((unsigned int)a2 < t2) {
-        memcpy((void *)a1, (const void *)t1, a2);
-        *(int *)a0 += a2;
+s32 CircleBufferReadBytes(CircleBuffer *cb, u8 *buf, u32 size) {
+    u32 bytes;
+    if (size > cb->bytesToRead) return -1;
+    MWEnterCriticalSection(&cb->criticalSection);
+    bytes = cb->size - (cb->readPtr - cb->buffer);
+    if (size < bytes) {
+        memcpy(buf, cb->readPtr, size);
+        cb->readPtr += size;
     } else {
-        memcpy((void *)a1, (const void *)t1, t2);
-        memcpy((void *)(a1 + t2), (const void *)*(int *)((char *)a0 + 0x8), a2 - t2);
-        *(int *)a0 = *(int *)((char *)a0 + 0x8) + a2 - t2;
+        memcpy(buf, cb->readPtr, bytes);
+        memcpy(buf + bytes, cb->buffer, size - bytes);
+        cb->readPtr = cb->buffer + size - bytes;
     }
-    if ((unsigned int)*(int *)((char *)a0 + 0xc) == (unsigned int)(*(int *)a0 - *(int *)((char *)a0 + 0x8))) {
-        *(int *)a0 = *(int *)((char *)a0 + 0x8);
-    }
-    *(int *)((char *)a0 + 0x14) += a2;
-    *(int *)((char *)a0 + 0x10) -= a2;
-    MWExitCriticalSection((void *)((char *)a0 + 0x18));
+    if (cb->size == cb->readPtr - cb->buffer) cb->readPtr = cb->buffer;
+    cb->bytesToWrite += size;
+    cb->bytesToRead -= size;
+    MWExitCriticalSection(&cb->criticalSection);
     return 0;
 }
-#endif

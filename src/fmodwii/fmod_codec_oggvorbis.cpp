@@ -1,123 +1,342 @@
-// fmod_codec_oggvorbis.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_codec_oggvorbis.h"
+#include "fmod_codec_wav.h"
+#include "fmod_globals.h"
+#include "fmod_os.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int closeCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATE(void *a1);
-extern "C" int openCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *a1, unsigned int a2, void *a3);
-extern "C" int readCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEPvUiPUi(void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" int setPositionCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEiUiUi(void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int setPositionInternal__Q24FMOD14CodecOggVorbisFiUiUi(int a1, unsigned int a2, unsigned int a3);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int oggvorbiscodec__4FMOD[];
-extern "C" int openInternal__Q24FMOD14CodecOggVorbisFUiP22FMOD_CREATESOUNDEXINFO(unsigned int, void *);
-extern "C" int ov_clear(void *);
-extern "C" int readInternal__Q24FMOD14CodecOggVorbisFPvUiPUi(void *, void *, unsigned int, unsigned int *);
-extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
-extern "C" int seek__Q24FMOD4FileFii(void *, int, int);
-extern "C" int tell__Q24FMOD4FileFPUi(void *, unsigned int *);
-#ifdef NON_MATCHING
-extern "C" int ov_pcm_seek(void *, int, int, int);
-#endif
+extern "C" void _vorbis_window_init(void);
 
-// 0x8064C800, size 0x5C, FMOD::FMOD_OggVorbis_ReadCallback
-extern "C" int FMOD_OggVorbis_ReadCallback__4FMODFPvUlUlPv(void *a1, unsigned long a2, unsigned long a3, void *a4) {
-    unsigned int tmp1;
-    int t1 = read__Q24FMOD4FileFPvUiUiPUi(a4, a1, a2, a3, &tmp1);
-    if (t1 && t1 != 22) {
+#define FMOD_FILE "fmod_codec_oggvorbis.cpp"
+
+#define WAVE_FORMAT_OGGVORBIS 0x6750
+
+namespace FMOD {
+
+FMOD_CODEC_DESCRIPTION_EX oggvorbiscodec;
+
+bool CodecOggVorbis::gInitialized;
+
+size_t FMOD_OggVorbis_ReadCallback(void *ptr, size_t size, size_t nmemb, void *datasource) {
+    File *file = (File *)datasource;
+    FMOD_RESULT result;
+    unsigned int bytesread;
+
+    result = file->read(ptr, size, nmemb, &bytesread);
+    if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
         return -1;
     }
-    return tmp1;
+
+    return bytesread;
 }
 
-// 0x8064C860, size 0x20, FMOD::FMOD_OggVorbis_SeekCallback
-extern "C" int FMOD_OggVorbis_SeekCallback__4FMODFPvxi(void *a0, void *a1, long long a2, int a3) {
-    if (*(int *)((char *)a0 + 0x180) & 1) {
-        return seek__Q24FMOD4FileFii(a0, (unsigned int)a2, (signed char)a3);
+int FMOD_OggVorbis_SeekCallback(void *datasource, ogg_int64_t offset, int whence) {
+    File *file = (File *)datasource;
+
+    if (!(file->mFlags & FILE_SEEKABLE)) {
+        return -1;
     }
-    return -1;
+
+    return file->seek((int)offset, (signed char)whence);
 }
 
-// 0x8064C880, size 0x28, FMOD::FMOD_OggVorbis_TellCallback
-extern "C" int FMOD_OggVorbis_TellCallback__4FMODFPv(void *a1) {
-    unsigned int tmp1;
-    tell__Q24FMOD4FileFPUi(a1, &tmp1);
-    return tmp1;
+int FMOD_OggVorbis_TellCallback(void *datasource) {
+    File *file = (File *)datasource;
+    unsigned int position;
+
+    file->tell(&position);
+
+    return position;
 }
 
-// 0x8064C8B0, size 0x9C, FMOD::CodecOggVorbis::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD14CodecOggVorbisFv(void) {
-    memset(oggvorbiscodec__4FMOD, 0, 80);
-    oggvorbiscodec__4FMOD[0] = (int)"FMOD Ogg Vorbis Codec";
-    oggvorbiscodec__4FMOD[1] = 0x10100;
-    oggvorbiscodec__4FMOD[3] = 2;
-    oggvorbiscodec__4FMOD[4] = (int)openCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    oggvorbiscodec__4FMOD[5] = (int)closeCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATE;
-    oggvorbiscodec__4FMOD[6] = (int)readCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEPvUiPUi;
-    oggvorbiscodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEiUiUi;
-    oggvorbiscodec__4FMOD[15] = 14;
-    oggvorbiscodec__4FMOD[16] = 1240;
-    return (int)oggvorbiscodec__4FMOD;
+FMOD_CODEC_DESCRIPTION_EX *CodecOggVorbis::getDescriptionEx() {
+    memset(&oggvorbiscodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    oggvorbiscodec.name = "FMOD Ogg Vorbis Codec";
+    oggvorbiscodec.version = 0x00010100;
+    oggvorbiscodec.timeunits = FMOD_TIMEUNIT_PCM;
+    oggvorbiscodec.open = &CodecOggVorbis::openCallback;
+    oggvorbiscodec.close = &CodecOggVorbis::closeCallback;
+    oggvorbiscodec.read = &CodecOggVorbis::readCallback;
+    oggvorbiscodec.setposition = &CodecOggVorbis::setPositionCallback;
+
+    oggvorbiscodec.mType = FMOD_SOUND_TYPE_OGGVORBIS;
+    oggvorbiscodec.mSize = sizeof(CodecOggVorbis);
+
+    return &oggvorbiscodec;
 }
 
-// 0x8064C950, size 0x568, TODO: openInternal__Q24FMOD14CodecOggVorbisFUiP22FMOD_CREATESOUNDEXINFO
-// 0x8064CEC0, size 0x134, TODO: readInternal__Q24FMOD14CodecOggVorbisFPvUiPUi
-#ifdef NON_MATCHING
-// 0x8064D000, size 0x3C, FMOD::CodecOggVorbis::setPositionInternal. Compiles, but does not match the original code.
-extern "C" int setPositionInternal__Q24FMOD14CodecOggVorbisFiUiUi(int a1, unsigned int a2, unsigned int a3) {
-    int t1 = a1 + 224;
-    if (ov_pcm_seek((void *)t1, a2, 0, a3) < 0) {
-        return 42;
+FMOD_RESULT CodecOggVorbis::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+    vorbis_info *vi;
+    char id[4];
+    unsigned int lengthbytes = 0;
+    bool rawlength = false;
+    ov_callbacks callbacks = {FMOD_OggVorbis_ReadCallback, FMOD_OggVorbis_SeekCallback, 0, FMOD_OggVorbis_TellCallback};
+
+    init(FMOD_SOUND_TYPE_OGGVORBIS);
+
+    numsubsounds = 0;
+    waveformat = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return 0;
-}
-#endif
 
-// 0x8064D040, size 0xF0, TODO: readVorbisComments__Q24FMOD14CodecOggVorbisFv
-// 0x8064D130, size 0x10, FMOD::CodecOggVorbis::openCallback
-extern "C" int openCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
+    mSrcDataOffset = 0;
+
+    {
+        CodecWav wav;
+        FMOD_CODEC_WAVEFORMAT wavwaveformat;
+        WAVE_CHUNK chunk;
+
+        memset(&wav, 0, sizeof(CodecWav));
+        memset(&wavwaveformat, 0, sizeof(FMOD_CODEC_WAVEFORMAT));
+
+        wav.mFile = mFile;
+        wav.mSrcDataOffset = (unsigned int)-1;
+        wav.waveformat = &wavwaveformat;
+
+        result = mFile->read(&chunk, 1, 8, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (!FMOD_strncmp(chunk.id, "RIFF", 4)) {
+            char id[4];
+
+            result = mFile->read(id, 1, 4, 0);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (!FMOD_strncmp(id, "WAVE", 4)) {
+                chunk.size = FMOD_SWAPENDIAN_DWORD(chunk.size);
+
+                result = wav.parseChunk(chunk.size);
+                if (result == FMOD_OK && wav.mSrcFormat && wav.mSrcDataOffset == (unsigned int)-1) {
+                    int tag = wav.mSrcFormat->wFormatTag;
+
+                    if (tag == WAVE_FORMAT_OGGVORBIS) {
+                        mSrcDataOffset = wav.mSrcDataOffset;
+                        lengthbytes = wav.waveformat->lengthbytes;
+                        mLoopPoints[0] = wav.mLoopPoints[0];
+                        mLoopPoints[1] = wav.mLoopPoints[1];
+                        mSyncPoint = wav.mSyncPoint;
+                        mNumSyncPoints = wav.mNumSyncPoints;
+                    } else {
+                        result = FMOD_ERR_FORMAT;
+                    }
+
+                    if (result != FMOD_OK) {
+                        if (wav.mSrcFormat) {
+                            FMOD_Memory_Free(wav.mSrcFormat, 381);
+                            wav.mSrcFormat = 0;
+                        }
+
+                        if (wav.mSyncPoint && mSyncPoint != wav.mSyncPoint) {
+                            FMOD_Memory_Free(wav.mSyncPoint, 386);
+                            wav.mSyncPoint = 0;
+                        }
+
+                        return result;
+                    }
+                }
+
+                if (wav.mSrcFormat) {
+                    FMOD_Memory_Free(wav.mSrcFormat, 395);
+                    wav.mSrcFormat = 0;
+                }
+
+                if (wav.mSyncPoint && mSyncPoint != wav.mSyncPoint) {
+                    FMOD_Memory_Free(wav.mSyncPoint, 400);
+                    wav.mSyncPoint = 0;
+                }
+            }
+        }
+    }
+
+    mFile->seek(mSrcDataOffset, SEEK_SET);
+
+    result = mFile->read(id, 1, 4, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (FMOD_strncmp(id, "OggS", 4)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    if (!gInitialized) {
+        _vorbis_window_init();
+        gInitialized = true;
+    }
+
+    if (!lengthbytes) {
+        result = mFile->getSize(&lengthbytes);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        rawlength = true;
+    }
+
+    result = mFile->seek(mSrcDataOffset, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    {
+        int ret = ov_open_callbacks(mFile, &mVorbisFile, 0, 0, callbacks);
+        if (ret < 0) {
+            return ret == OV_EMEMORY ? FMOD_ERR_MEMORY : FMOD_ERR_FORMAT;
+        }
+    }
+
+    vi = ov_info(&mVorbisFile, -1);
+
+    result = readVorbisComments();
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    waveformat = &mWaveFormat;
+
+    waveformat->lengthbytes = lengthbytes;
+    waveformat->format = FMOD_SOUND_FORMAT_PCM16;
+    waveformat->channels = vi->channels;
+    waveformat->frequency = vi->rate;
+    waveformat->blockalign = waveformat->channels * 2;
+
+    if (rawlength && waveformat->lengthbytes != (unsigned int)-1) {
+        waveformat->lengthbytes -= mSrcDataOffset;
+    }
+
+    if (mFile->mFlags & FILE_SEEKABLE) {
+        int count;
+        int numstreams = ov_streams(&mVorbisFile);
+
+        waveformat->lengthpcm = 0;
+
+        for (count = 0; count < numstreams; count++) {
+            waveformat->lengthpcm += (unsigned int)ov_pcm_total(&mVorbisFile, count);
+        }
+
+        if (!waveformat->lengthpcm) {
+            waveformat->lengthpcm = 0;
+            return FMOD_ERR_FORMAT;
+        }
     } else {
-        v1 = a1;
+        waveformat->lengthpcm = 0x7fffffff;
     }
-    return openInternal__Q24FMOD14CodecOggVorbisFUiP22FMOD_CREATESOUNDEXINFO((unsigned int)v1, (void *)a2);
+
+    if (!mSrcDataOffset) {
+        mSrcDataOffset = (unsigned int)ov_raw_tell(&mVorbisFile);
+    }
+
+    numsubsounds = 0;
+
+    return result;
 }
 
-// 0x8064D140, size 0x38, FMOD::CodecOggVorbis::closeCallback
-extern "C" int closeCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATE(void *a1) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
+FMOD_RESULT CodecOggVorbis::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    vorbis_comment *vc;
+
+    *bytesread = ov_read(&mVorbisFile, (char *)buffer, sizebytes, 1, 2, 1, 0);
+    if (*bytesread == 0) {
+        return FMOD_ERR_FILE_EOF;
     }
-    *(int *)((char *)v1 + 0xe0) = 0;
-    ov_clear(((char *)v1 + 0xe0));
-    return 0;
+
+    vc = ov_comment(&mVorbisFile, -1);
+    if (vc && vc->comments) {
+        char *name;
+        char *value;
+        int count;
+
+        for (count = 0; count < vc->comments; count++) {
+            name = vc->user_comments[count];
+            value = name;
+
+            while (*value && *value != '=') {
+                value++;
+            }
+
+            if (*value == '=') {
+                *value = 0;
+                value++;
+            } else {
+                value = name;
+                name = "NONAME";
+            }
+
+            metadata(this, FMOD_TAGTYPE_VORBISCOMMENT, name, value, FMOD_strlen(value) + 1, FMOD_TAGDATATYPE_STRING, true);
+        }
+
+        vorbis_comment_clear(vc);
+    }
+
+    return FMOD_OK;
 }
 
-// 0x8064D180, size 0x10, FMOD::CodecOggVorbis::readCallback
-extern "C" int readCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEPvUiPUi(void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
+FMOD_RESULT CodecOggVorbis::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    int ret;
+
+    ret = ov_pcm_seek(&mVorbisFile, position);
+    if (ret < 0) {
+        return FMOD_ERR_MEMORY;
     }
-    return readInternal__Q24FMOD14CodecOggVorbisFPvUiPUi(v1, a2, a3, a4);
+
+    return FMOD_OK;
 }
 
-// 0x8064D190, size 0x10, FMOD::CodecOggVorbis::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD14CodecOggVorbisFP16FMOD_CODEC_STATEiUiUi(void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
+FMOD_RESULT CodecOggVorbis::readVorbisComments() {
+    FMOD_RESULT result;
+    vorbis_comment *vc;
+    char *value;
+    int count;
+
+    vc = ov_comment(&mVorbisFile, -1);
+    if (!vc) {
+        return FMOD_OK;
     }
-    return setPositionInternal__Q24FMOD14CodecOggVorbisFiUiUi((int)v1, a2, a3);
+
+    for (count = 0; count < vc->comments; count++) {
+        if (vc->comment_lengths[count]) {
+            value = vc->user_comments[count];
+
+            while (*value && *value != '=') {
+                value++;
+            }
+
+            if (*value == '=') {
+                *value++ = 0;
+
+                result = metaData(FMOD_TAGTYPE_VORBISCOMMENT, vc->user_comments[count], value, FMOD_strlen(value) + 1, FMOD_TAGDATATYPE_STRING, false);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+            }
+        }
+    }
+
+    return FMOD_OK;
 }
 
-// 0x8064D1A0, size 0xC, TODO: __sinit_\fmod_codec_oggvorbis_cpp
+FMOD_RESULT CodecOggVorbis::openCallback(FMOD_CODEC_STATE *codec_state, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecOggVorbis *)codec_state)->openInternal(usermode, userexinfo);
+}
+
+FMOD_RESULT CodecOggVorbis::closeCallback(FMOD_CODEC_STATE *codec_state) {
+    return ((CodecOggVorbis *)codec_state)->closeInternal();
+}
+
+FMOD_RESULT CodecOggVorbis::readCallback(FMOD_CODEC_STATE *codec_state, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return ((CodecOggVorbis *)codec_state)->readInternal(buffer, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecOggVorbis::setPositionCallback(FMOD_CODEC_STATE *codec_state, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return ((CodecOggVorbis *)codec_state)->setPositionInternal(subsound, position, postype);
+}
+
+}

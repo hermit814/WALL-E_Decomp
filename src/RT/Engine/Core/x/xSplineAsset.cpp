@@ -226,47 +226,56 @@ float xNurbs::end() const {
 
 #ifdef NON_MATCHING
 // 0x80060910, size 0x260, line 231. Compiles, but does not match the original code.
+static inline float evaluate_inl1(const int t1, const xNurbs *t2) {
+    return ((const float *)t2->knot)[t1];
+}
 void xNurbs::evaluate(float u, xVec3 &point) const {
-    int t1 = this->controlMaxIndex + 1;
-    float curEnd = this->knot[t1];
-    if (u >= ((const float *)this->knot)[this->degree] - 1e-05f && u < ((const float *)this->knot)[this->degree]) {
+    const float curEnd = this->knot[this->controlMaxIndex - -1];
+    if (u >= evaluate_inl1(this->degree, this) - 1e-05f && u < ((const float *)this->knot)[this->degree]) {
         u = ((const float *)this->knot)[this->degree];
-    } else if (u <= 1e-05f + curEnd && u > curEnd) {
-        u = curEnd;
+    } else if (u <= curEnd + 1e-05f) {
+        if (u > curEnd) {
+            u = curEnd;
+        }
     }
     if (u == this->knot[this->degree]) {
         point = *this->control;
         return;
     }
-    if (u == this->knot[t1]) {
+    if (u == this->knot[this->controlMaxIndex - -1]) {
         point = this->control[this->controlMaxIndex];
         return;
     }
-    if (this->isBezier) {
+    if (this->isBezier != 0) {
         Math::Vector4 U;
-        U.data.w = 1.0f;
-        U.data.z = u;
-        U.data.y = u * (float)(double)u;
-        U.data.x = u * (u * (float)(double)u);
-        point.x = 1.0f * this->BPx.data.w + ((float)(double)u * this->BPx.data.z + (u * (u * (float)(double)u) * this->BPx.data.x + u * (float)(double)u * this->BPx.data.y));
-        point.y = 1.0f * this->BPy.data.w + ((float)(double)u * this->BPy.data.z + (U.data.x * this->BPy.data.x + U.data.y * this->BPy.data.y));
-        point.z = 1.0f * this->BPz.data.w + ((float)(double)u * this->BPz.data.z + (U.data.x * this->BPz.data.x + U.data.y * this->BPz.data.y));
+        DataType *t3 = &U.data;
+        t3->w = 1.0f;
+        t3->z = u;
+        t3->y = u * (float)(double)u;
+        t3->x = u * t3->y;
+        float t4 = 1.0f;
+        double t5 = (double)u;
+        float t6 = u * (float)t5;
+        t4 = 1.0f;
+        point.x = t4 * this->BPx.data.w + ((float)t5 * this->BPx.data.z + (t3->x * this->BPx.data.x + t6 * this->BPx.data.y));
+        point.y = t4 * this->BPy.data.w + ((float)t5 * this->BPy.data.z + (t3->x * this->BPy.data.x + t3->y * this->BPy.data.y));
+        point.z = t4 * this->BPz.data.w + (t3->x * this->BPz.data.x + t3->y * this->BPz.data.y + (float)t5 * this->BPz.data.z);
         return;
     }
-    int span = this->find_span(u);
+    int t7 = this->find_span(u);
     float N[5];
-    this->find_basis_functions(u, span, N);
+    this->find_basis_functions(u, t7, N);
     point = xVec3::m_Null;
     int i = 0;
-    int v1;
-    float v2;
     for (; i <= this->degree; i++) {
-        float t2 = N[i];
-        v1 = (i + (span - this->degree)) * 12;
-        v2 = t2;
-        point.x = *(float *)((char *)this->control + v1) * v2 + point.x;
-        point.y = *(float *)((char *)this->control + v1 + 0x4) * v2 + point.y;
-        point.z = *(float *)((char *)this->control + v1 + 0x8) * v2 + point.z;
+        int t8 = (i + (t7 - this->degree)) * 12;
+        float t9 = N[i];
+        char *t10 = (char *)this->control + t8 + 0x8;
+        float *t11 = (float *)(t8 + 0x4 + (char *)this->control);
+        float *t12 = (float *)((char *)this->control + t8);
+        point.x += *t12 * t9;
+        point.y += *t11 * t9;
+        point.z += *(float *)t10 * t9;
     }
 }
 #endif

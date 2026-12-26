@@ -38,26 +38,23 @@ World::Entity *Overseer::ScadMgr::FindEntityByType(int a0, unsigned int a1) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80237464, size 0x30, line 491. Compiles, but does not match the original code.
+// 0x80237464, size 0x30, line 491
+static inline Util::PoolListBase::NodeHeader *CountEntityByType_inl1(Util::PoolListBase::NodeHeader *t1) {
+    Util::PoolListBase::NodeHeader *t2 = t1;
+    return t1;
+}
 unsigned int Overseer::ScadMgr::CountEntityByType(int a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    unk::NodeHeader *t1 = this->goodieList.tail.next;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     unsigned int count = 0;
-    unk::NodeHeader *v1 = t1;
-    while (v1 != &this->goodieList.tail) {
-        unsigned int v2;
-        if (a0 == *(int *)((char *)v1 + 0x10)) {
-            v2 = count + 1;
-        } else {
-            v2 = count;
-        }
-        count = v2;
-        v1 = v1->next;
+    unk::NodeHeader *v1 = this->goodieList.tail.next;
+    for (Util::PoolListBase::NodeHeader *t2 = CountEntityByType_inl1(&this->goodieList.tail); v1 != t2; v1 = v1->next) {
+        unsigned int v2 = count;
+        int t3 = *(int *)((char *)v1 + 0x10);
+        count = v2 = a0 == t3 ? count + 1 : v2;
     }
     return count;
 }
-#endif
 
 // 0x80237494, size 0x10, line 512
 unsigned long long Overseer::Goodie::GetAssetID() const {

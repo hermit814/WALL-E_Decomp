@@ -331,37 +331,16 @@ void xSTUnLoadSceneMany(unsigned int sceneID, int type) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800623E0, size 0xD4, line 539. Compiles, but does not match the original code.
+// 0x800623E0, size 0xD4, line 539
 int sortAssets(const void *a0, const void *a2) {
     Overseer::Goodie *t1 = ((st_STRAN_ASSET *)a0)->goodie;
-    unsigned int v1;
-    if (t1->schema) {
-        v1 = t1->schema->typeID;
-    } else {
-        v1 = 0;
-    }
-    unsigned int v2;
-    if (((st_STRAN_ASSET *)a2)->goodie->schema) {
-        v2 = ((st_STRAN_ASSET *)a2)->goodie->schema->typeID;
-    } else {
-        v2 = 0;
-    }
+    unsigned int v1 = t1->schema ? t1->schema->typeID : 0;
+    st_STRAN_ASSET *t3 = (st_STRAN_ASSET *)a2;
+    int v2 = t3->goodie->schema ? t3->goodie->schema->typeID : 0;
     unsigned long long t2 = t1->GetAssetID();
-    Overseer::Goodie *t3 = ((st_STRAN_ASSET *)a2)->goodie;
-    unsigned long long t4 = t3->GetAssetID();
-    if (v1 >= v2) {
-        if (v1 <= v2) {
-            if (!(t2 < t4)) {
-                return t4 < t2;
-            }
-            return -1;
-        }
-        return 1;
-    }
-    return -1;
+    unsigned long long t4 = t3->goodie->GetAssetID();
+    return v1 >= v2 == 0 ? -1 : v1 <= v2 == 0 ? 1 : t2 < t4 ? -1 : t4 < t2;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800624C0, size 0x614, line 573. Compiles, but does not match the original code.
@@ -2136,42 +2115,40 @@ int xSTGetAssetInfoByType(unsigned int type, int idx, PKRAssetTOCInfo *tocainfo)
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80064400, size 0x9C, line 1850. Compiles, but does not match the original code.
+// 0x80064400, size 0x9C, line 1850
 st_STRAN_SCENE *XST_lock_next() {
     st_STRAN_SCENE *sdata = 0;
     int i;
     int uselock = -1;
     i = 0;
-    st_STRAN_SCENE *v1;
-    int v2;
-    for (v1 = sdata, v2 = uselock; i < 32; i++) {
-        if (!(g_xstdata.loadlock & (1 << i))) {
+    for (sdata = sdata, uselock = uselock; i < 32; i++) {
+        if (!(g_xstdata.loadlock & 1 << i)) {
             g_xstdata.loadlock |= 1 << i;
             g_xstdata.hipscn[i].scnid = 0;
-            g_xstdata.hipscn[i].lockid = 0;
-            g_xstdata.hipscn[i].loadSet = 0;
-            g_xstdata.hipscn[i].numAssets = 0;
-            g_xstdata.hipscn[i].initialized = false;
-            g_xstdata.hipscn[i].assetList = 0;
-            g_xstdata.hipscn[i].numTypes = 0;
-            g_xstdata.hipscn[i].typeList = 0;
-            g_xstdata.hipscn[i].flgHipHop = 0;
-            g_xstdata.hipscn[i].userdata = 0;
-            g_xstdata.hipscn[i].fnam[0] = 0;
+            st_STRAN_SCENE &t1 = g_xstdata.hipscn[i];
+            t1.lockid = 0;
+            t1.loadSet = 0;
+            t1.numAssets = 0;
+            t1.initialized = false;
+            t1.assetList = 0;
+            t1.numTypes = 0;
+            t1.typeList = 0;
+            t1.flgHipHop = 0;
+            t1.userdata = 0;
+            t1.fnam[0] = 0;
             uselock = i;
-            v1 = (st_STRAN_SCENE *)((char *)&g_xstdata + i * 296);
-            v2 = uselock;
+            sdata = (st_STRAN_SCENE *)((char *)&g_xstdata + i * 296);
+            uselock = (int)uselock;
             break;
         }
     }
-    if (!v1) {
-        return v1;
+    if (sdata) {
+        sdata->lockid = uselock;
+        return sdata;
+    } else {
+        return sdata;
     }
-    v1->lockid = v2;
-    return v1;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800644A0, size 0x114, line 1962. Compiles, but does not match the original code.

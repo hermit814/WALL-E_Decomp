@@ -103,6 +103,7 @@ extern unsigned int PLAYER_RUMBLE_ID;
 namespace  { void PLYMChrAssetSetupFunc(unsigned int, int); }
 namespace  { void PLYVChrAssetSetupFunc(unsigned int, int); }
 namespace zPOWManagerNS { extern int POWGroupTID; }
+extern "C" void PSMTXConcat(void *, void *, void *);
 namespace  { extern float RETAIN_DOT_DAMAGE_TIME; }
 namespace PerfDisplay { void RenderBar(float, int, const char *, unsigned char, unsigned char, unsigned char); }
 namespace PerfDisplay { void RenderPercent(float, int, unsigned char, unsigned char, unsigned char); }
@@ -135,6 +136,12 @@ namespace _OGRibbonEmitterNS { extern World::_OGRibbonEmitterSchema _OGRibbonEmi
 namespace _OGRibbonNS { extern World::_OGRibbonSchema _OGRibbonschema; }
 namespace _OGRuntimeEntityAssetNS { extern World::_OGRuntimeEntityAssetSchema _OGRuntimeEntityAssetschema; }
 namespace _OGSceneNS { extern World::_OGSceneSchema _OGSceneschema; }
+namespace _OGScriptNS { extern World::_OGScriptSchema _OGScriptschema; }
+namespace _OGShrapnelAssetDefNS { extern World::_OGShrapnelAssetDefSchema _OGShrapnelAssetDefschema; }
+namespace _OGShrapnelLauncherNS { extern World::_OGShrapnelLauncherSchema _OGShrapnelLauncherschema; }
+namespace _OGShrapnelSpawnPtAssetNS { extern World::_OGShrapnelSpawnPtAssetSchema _OGShrapnelSpawnPtAssetschema; }
+namespace _OGSoundFXNS { extern World::_OGSoundFXSchema _OGSoundFXschema; }
+namespace _OGSoundsNamedNS { extern World::_OGSoundsNamedSchema _OGSoundsNamedschema; }
 extern "C" void *__ct__11zProjectileFv(void *);
 extern "C" void *__ct__12zSoundsNamedFRQ24Sext17zSoundsNamedAsset(void *, void *);
 extern "C" void *__ct__12zSpringboardFPQ24Sext11Springboard(void *, void *);
@@ -273,6 +280,7 @@ extern int bytesNeeded;
 extern const float cFragThrottleCeiling;
 extern int cFragThrottleThreshold;
 template<class T> inline const T &cref(const T &x) { return x; }
+namespace zSceneDependency { extern int currentScene; }
 namespace zPlayerInputNS { extern const ButtonMap defaultButtonMap[107]; }
 namespace PerfDisplay { extern int display; }
 extern const dynamic_type_data dynamic_types[44];
@@ -288,15 +296,22 @@ namespace  { extern System *fmodSys; }
 namespace  { extern bool gAllowPortActivationThisFrame[4]; }
 extern zProjectileController gDefaultProjectileParameters;
 namespace PerfDisplay { extern int gFrameSkip; }
+extern bool gInSceneResetOrInit;
+extern bool gInSceneSetup;
+extern bool gMuteOneliners;
 namespace  { extern unsigned int gNextSceneID; }
 extern zPOWManager gPOWManager;
 namespace  { extern int gPlayerCharacterAssetMap[4][4]; }
 namespace  { extern const unsigned int gPlayerTags[4]; }
 extern zProjectileManager gProjectileManager;
 extern zProjectileTypesTable gProjectileTypesTable[24];
+extern float gSceneUpdateTime;
 extern unsigned int gSoak;
 namespace PerfDisplay { extern int gSuperSlow; }
+extern unsigned int gTransitionSceneID;
 namespace  { extern zTriggerEntityMgr gTriggerEntityMgr; }
+extern bool gUnmuteOneliners;
+extern bool gUnmuteRequested;
 extern zWalleCheats gWalleCheats;
 extern xMat4x3 g_I3;
 extern const xQuat g_IQ;
@@ -307,13 +322,19 @@ extern zGlobals globals;
 void iSystemEnterCriticalSection();
 void iSystemLeaveCriticalSection();
 float iTimeGetGame();
+namespace zSceneDependency { extern bool isPartial; }
 extern "C" double log(double);
 extern "C" void *memset(void *, int, unsigned long);
+extern float menuOldOffsetx;
+extern float menuOldOffsety;
 extern void *moppHavokBuffer;
 extern bool moppHavokBufferReady;
 namespace  { FMOD_RESULT myseek(void *, unsigned int, void *); }
 extern int neededFiles;
+namespace zSceneDependency { extern int nextSceneLoadListCount; }
+namespace zSceneDependency { extern zSceneDependency::SceneRecord nextSceneLoadList[2]; }
 extern int nidbps;
+extern int numResets;
 namespace ObjectSystemUber { extern zQueue__v6 objPool; }
 namespace ObjectSystemUber { extern object_instance objStorage[256]; }
 namespace ObjectSystemUber { extern zObjectGeneratorUber *obj_gen_systems[128]; }
@@ -322,6 +343,7 @@ extern float offsetx;
 extern float offsety;
 extern float oldOffsetx;
 extern float oldOffsety;
+extern xSurface *pDefaultSurface;
 namespace zPlayerInputNS { extern zPlayerInputPadMgr padManager; }
 namespace  { void parse_tag_blahblah(xtextbox::jot &, const xtextbox &, const xtextbox &, const xtextbox::split_tag &); }
 void parse_tag_var(xtextbox::jot &, const xtextbox &, const xtextbox &, const xtextbox::split_tag &);
@@ -339,18 +361,30 @@ extern int roomCnt;
 namespace zWallePlayerRumble { extern xRumble::compositeEffect rumbleEffects[1]; }
 namespace  { namespace zEvePlayerRumble { extern xRumble::compositeEffect rumbleEffects[1]; } }
 namespace  { extern World::ImmediatePrototypeEntity *sActiveEntity; }
+extern xSurface sDefaultSurface;
+extern zSurfAssetIN sDefaultSurfaceAsset;
+extern zSurfaceProps sDefaultSurfaceProps;
 extern zFrag *sFirstActiveFrag;
 extern zFrag *sFirstFreeFrag;
+extern zFrag sFragPool[256];
+extern zMaterialMapAsset *sMapper[20];
+extern int sMapperCount;
+extern int sMemDepthJustHIPStartPlayer;
 namespace  { extern zSoundModule *sMod; }
 extern int sNumActiveFrags;
 extern xBox sPOWUnitBox;
 namespace  { extern zQueue__v8 sPhysQueue; }
 namespace  { extern zQueue sQueue; }
 extern xRumble::effect *sRumbleBreakaway;
+extern int sSceneMemDepthStack[2];
 extern int sScriptTypeIndex;
+extern unsigned int sSuddenMove;
 extern unsigned int s_fragPhysicsSoundCounter;
+extern zSoundsNamed *s_pSoundsNamedInSceneHead;
+extern zSoundsNamed *s_pSoundsNamedInSceneTail;
 namespace  { extern zSoundAssetPreloadRunnable s_soundAssetPreloadRunner; }
 namespace  { extern System::Thread s_soundAssetPreloadThread; }
+extern bool s_soundWrappersUpdatePaused;
 namespace zSceneDependency { extern DependencyEntry sceneDependencies[64]; }
 namespace zSceneDependency { extern int sceneDependencyCount; }
 extern IDBasePair *scobj_idbps;
@@ -358,16 +392,21 @@ extern int scobj_size;
 extern bool screenLetterBoxActive;
 namespace  { extern void (*signalHandler)(zUI *, unsigned long long, unsigned int, Sext::EventAny *, void *); }
 namespace  { extern void *signalUser; }
+extern "C" double sin(double);
 extern zSoundModule soundMod;
 void sphere_damage(xEnt *, const xVec3 &, float, float, float, float, float, float, zHitSource, zHitTarget, unsigned int, const xVec3 *);
 extern "C" int sprintf(char *, const char *, ...);
+namespace zSceneDependency { extern int startLoadHere; }
 namespace  { extern void *(*staticAllocator)(unsigned int, void *); }
 namespace  { extern void *staticUser; }
+namespace zSceneDependency { extern int stopUnloadHere; }
 extern "C" int strcmp(const char *, const char *);
 extern "C" char *strcpy(char *, const char *);
 extern "C" int stricmp(const char *, const char *);
 extern "C" unsigned long strlen(const char *);
 extern "C" char *strncpy(char *, const char *, unsigned long);
+namespace zSceneDependency { extern int thisSceneLoadListCount; }
+namespace zSceneDependency { extern zSceneDependency::SceneRecord thisSceneLoadList[2]; }
 extern zProjectileTrajectory *(*trajectoryBuilders[9])(zFactory *);
 extern bool uiAnyActive;
 extern int uiElementCount;
@@ -404,6 +443,11 @@ void xEntRender(xEnt *);
 void xEntReset(xEnt *);
 void xEntReset(xEnt *, const xVec3 &, const xVec3 &);
 void xEntStoreCheckPoint();
+short xFFXAddEffect(xEnt *, xFFX *);
+xFFX *xFFXAlloc();
+xFFXShakeState *xFFXShakeAlloc();
+void xFFXShakeFree(xFFXShakeState *);
+void xFFXShakeUpdateEnt(xEnt *, xScene *, float, void *);
 Sext::SurfaceGamePlay *xGetSurface(xEnt *, unsigned int, bool *);
 void xHavok_AddToSimWorldConstraint(hkpConstraintInstance *);
 bool xHavok_GetRigidBodyDynamicData(const hkpRigidBody *, hkTransform *, hkVector4 *, hkVector4 *);
@@ -424,6 +468,7 @@ float xMat3x3LookVec5(xMat3x3 &, float, float, float, const xVec3 &);
 void xMat3x3Mul(xMat3x3 *, const xMat3x3 *, const xMat3x3 *);
 void xMat4x3Orthonormalize(xMat4x3 *, const xMat4x3 *);
 void *xMemAlloc(Memory::GlobalHeapEnum, unsigned int, int, eMemMgrTag);
+int xMemPopBase(int);
 void xModelEval(xModelInstance *);
 unsigned long xModelGetBoneCount(const xModelInstance *);
 void xModelGetBoneLocation(xVec3 &, const xModelInstance &, unsigned long);
@@ -451,15 +496,19 @@ unsigned short xSTGetLocalizationEnum();
 float xSTLoadStep(unsigned int);
 int xSTPreLoadScene(unsigned int, void *, int, int, const char *);
 int xSTQueueSceneAssets(unsigned int, int);
+void xSTUnLoadSceneMany(unsigned int, int);
 void xSceneAddEnt(xScene *, xEnt *);
 void xSerialWipeMainBuffer();
 void xSkyDome_EmptyRender(xEnt *);
 unsigned int xStrHash(const char *);
 char *xStrupr(char *);
+xSurface *xSurfaceGetByIdx(unsigned short);
+void xSurfaceInit(unsigned short);
 void xSurfaceReset(xSurface *);
 void xSweptSpherePrepare(xSweptSphere *, const xVec3 *, const xVec3 *, float, int, unsigned int);
 bool xTRCPadFindFirstPadState(int &, _tagTRCPadState);
 int xTRCPadGetPadPort(int);
+void *xUIDMgrFindAsset(unsigned int, unsigned int *);
 unsigned long long xUIDMgrFindUID(unsigned int);
 char *xUtil_idtag2string(unsigned int, int);
 extern xGlobals *xglobals;
@@ -469,6 +518,8 @@ unsigned int xrand_GenRandInt32();
 #define xrsqrt Math::rsqrt
 int zAnimListGetNumUsed(unsigned long long);
 xAnimTable *zAnimListGetTable(unsigned long long, int &);
+xBase *zBase_GetChildBase(const xBase *, int);
+int zBase_GetChildrenBaseCount(const xBase *);
 bool zCheatGetSaveAllowed();
 void zCombatDamage(xEnt *, const zCombatDamageInfo &);
 void zDestructible_Init(unsigned long long, zDestructible *&, xEnt *, unsigned int);
@@ -502,11 +553,14 @@ xBase *zSceneFindObject(unsigned long long);
 void zSceneObjHashtableAdd(unsigned long long, xBase *);
 void zSceneReset();
 void zSceneSave(zScene *, bool);
+extern void (*zSceneSpecialRender_curFunc[2])();
+extern int zSceneSpecialRender_numFuncs;
 void zScriptEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 bool zScriptExecuteEvents(zScript *, float, float);
 void zScriptInit(xBase *, Sext::Script *);
 void zShrapnel_DefaultInit(zFXScriptSpawnPt *, Sext::ShrapnelAssetDef *, xModelInstance *, World::ModelInstanceAsset *);
 void zSoundAsset_Unregister(zSoundAsset *);
+void zSurfaceEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zTriggerEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zTriggerInit(zTrigger *, xEntAsset *);
 namespace  { void zTriggerSetFrameFromTransform(zTrigger *); }
@@ -515,6 +569,7 @@ void zUIGroupEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zUIGroupInit(xBase *, Sext::UI_Group *);
 zCam *zViewportGetCamera(int);
 Graphics::Viewport *zViewportGetUIViewport(int);
+extern zSurfaceProps *zsps;
 #ifdef NON_MATCHING
 inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
 inline __vec2x32float__ ps_neg(register __vec2x32float__ a) { register __vec2x32float__ r; asm { ps_neg r, a } return r; }
@@ -589,7 +644,6 @@ extern float MOVE_SPEED;
 extern "C" void MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(void *, void *);
 extern "C" long long OSGetTime(void);
 void POWGroupEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
-extern "C" void PSMTXConcat(void *, void *, void *);
 namespace zSceneDependency { void ParseSceneDependencies(xIniFile *); }
 namespace zSceneDependency { void PrepareForUnload(unsigned int); }
 namespace  { extern float REGENERATION_SPAN; }
@@ -645,19 +699,16 @@ extern "C" int atoi(const char *);
 namespace  { void cb_dispatch(xBase *, xBase *, unsigned int, Sext::EventAny *); }
 extern "C" double cos(double);
 extern "C" float cosf(float);
-namespace zSceneDependency { extern int currentScene; }
 namespace tweak { extern float distanceThreshold; }
 namespace Globals { extern float dt; }
 extern zBombManager gBombManager;
 extern unsigned int gFrameCount;
-extern bool gInSceneResetOrInit;
 extern zNGLoadingScreen gNGLoadingScreen;
 namespace  { extern const Sext::AnimationSet::eAnimSetType gPlayerAnimSetTypeMap[4]; }
 namespace  { extern void (*const gPlayerChrAssetSetupFuncs[4])(unsigned int, int); }
 namespace  { extern zPlayer *(*const gPlayerCreateFuncs[4])(Sext::AnimationSet::eAnimSetType, int); }
 namespace  { extern char *gPlayerLayers[4]; }
 extern unsigned long long gThisPlayer;
-extern bool gUnmuteRequested;
 extern _tagGameVidMode gVidMode;
 extern const unsigned int gWorldTags[6];
 extern xColor_tag g_BLACK;
@@ -673,43 +724,23 @@ void iFMV_Open(const char *, iRect &, iRect &, BINK *&);
 void iFMV_Play(Graphics::MovieData *);
 void iSphereIsectVec(const xSphere *, const xVec3 *, xIsect *);
 int icompare(const substr &, const substr &);
-namespace zSceneDependency { extern bool isPartial; }
 extern "C" void *memcpy(void *, const void *, unsigned long);
 namespace  { FMOD_RESULT myclose(void *, void *); }
 namespace  { FMOD_RESULT myopen(const char *, int, unsigned int *, void **, void **); }
 namespace  { FMOD_RESULT myread(void *, void *, unsigned int, unsigned int *, void *); }
-namespace zSceneDependency { extern int nextSceneLoadListCount; }
-namespace zSceneDependency { extern zSceneDependency::SceneRecord nextSceneLoadList[2]; }
-extern int numResets;
-extern xSurface *pDefaultSurface;
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 namespace xDecal { void reset(); }
 namespace UIMgr { extern bool returningToTitle; }
-extern xSurface sDefaultSurface;
-extern zSurfAssetIN sDefaultSurfaceAsset;
-extern zSurfaceProps sDefaultSurfaceProps;
-extern zFrag sFragPool[256];
-extern int sMemDepthJustHIPStartPlayer;
 extern xBox sUnitBox;
-extern zSoundsNamed *s_pSoundsNamedInSceneHead;
-extern zSoundsNamed *s_pSoundsNamedInSceneTail;
-extern bool s_soundWrappersUpdatePaused;
 extern const basic_rect<float> screen_bounds;
 namespace hkpInertiaTensorComputer { int setShapeVolumeMassProperties(const hkpShape *, float, hkpRigidBodyCinfo &); }
-extern "C" double sin(double);
 extern "C" float sinf(float);
 extern "C" int snprintf(char *, unsigned long, const char *, ...);
-namespace  { extern int soundBanksCount; }
-namespace  { extern struct { unsigned long long aid; char *name; } soundBanks[64]; }
 extern "C" double sqrt(double);
-namespace zSceneDependency { extern int startLoadHere; }
-namespace zSceneDependency { extern int stopUnloadHere; }
 extern "C" char *strcat(char *, const char *);
 extern "C" char *strstr(const char *, const char *);
 extern "C" char *strtok(char *, const char *);
 extern "C" double tan(double);
-namespace zSceneDependency { extern int thisSceneLoadListCount; }
-namespace zSceneDependency { extern zSceneDependency::SceneRecord thisSceneLoadList[2]; }
 namespace tweak { extern float timeoutThreshold; }
 extern var_type vars[12];
 namespace Math { extern Math::Vector4 vec4OneW; }
@@ -729,11 +760,6 @@ void xEntLoadCheckPoint();
 void xEntMove(xEnt *, xScene *, float);
 void xEntSetup(xEnt *);
 void xEntUpdate(xEnt *, xScene *, float);
-short xFFXAddEffect(xEnt *, xFFX *);
-xFFX *xFFXAlloc();
-xFFXShakeState *xFFXShakeAlloc();
-void xFFXShakeFree(xFFXShakeState *);
-void xFFXShakeUpdateEnt(xEnt *, xScene *, float, void *);
 void xHavok_ApplyLinearImpulse(hkpRigidBody *, const hkVector4 &);
 void xHavok_ImmediateAddToSimWorldPhantomObject(hkpPhantom *);
 void xHavok_ImmediateAddToSimWorldPhantom(hkpShapePhantom *);
@@ -751,7 +777,6 @@ void xMat3x3RotZ(xMat3x3 *, float);
 extern "C" void xMat3x3Rot__FP7xMat3x3PC5xVec3f(void *, void *, float);
 void xMat3x3ScaleC(xMat3x3 *, float, float, float);
 void xMat4x3Mul(xMat4x3 *, const xMat4x3 *, const xMat4x3 *);
-int xMemPopBase(int);
 int xMemPushBase();
 int xParticleBatchAddSystem(const xParticleBatchSystem &);
 int xParticleBatchEmit(int, int, unsigned char **);
@@ -760,16 +785,12 @@ void xQuatFromAxisAngleC(xQuat *, float, float, float, float);
 void xQuatMul(xQuat *, const xQuat *, const xQuat *);
 bool xRayHitsTrigger(const xVec3 &, const xVec3 &, const xMat4x3 &, bool &);
 char *xSTGetLocalizationCode();
-void xSTUnLoadSceneMany(unsigned int, int);
 int xScreenFade_FadeInProgress();
 void xSerialTraverse(int (*)(unsigned int, xSerial *));
 int xStrParseFloatList(float *, const char *, int);
-xSurface *xSurfaceGetByIdx(unsigned short);
-void xSurfaceInit(unsigned short);
 void xTRCPadInsert(int);
 void xTRCPadRemove(int);
 char *xTextFindString(unsigned int, unsigned int *);
-void *xUIDMgrFindAsset(unsigned int, unsigned int *);
 void xUpdateCull_Reset(xUpdateCullMgr *);
 void xUpdateCull_Update(xUpdateCullMgr *, unsigned int);
 extern "C" float xVec3Length2__FPC5xVec3(void *);
@@ -780,8 +801,6 @@ extern "C" void xVec3Sub__FR5xVec3RC5xVec3RC5xVec3(void *, void *, void *);
 extern "C" float xatan2__Fff(float, float);
 extern "C" float xrand_RandomBipolarUnitFloat__Fv(void);
 float xurand();
-xBase *zBase_GetChildBase(const xBase *, int);
-int zBase_GetChildrenBaseCount(const xBase *);
 void zCamMarkerReset();
 void zCameraTweakGlobal_Reset();
 void zCheatReset();
@@ -816,7 +835,6 @@ void zReferenceEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zSceneLoad(zScene *, bool);
 int zSceneSetup_serialTraverseCB(unsigned int, xSerial *);
 void zSceneSwitch(int, bool, int);
-void zSurfaceEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zViewportAddPlayer(int, int);
 int zViewportGetActiveCount();
 Graphics::Viewport *zViewportGetFullscreenUIViewport();
@@ -824,7 +842,6 @@ extern "C" void *zViewportHackGetCamera0__Fv(void);
 void zViewportReset();
 void zViewportSceneSetup();
 bool zViewportWorldToScreen(int, const xVec3 &, xVec2 &);
-extern zSurfaceProps *zsps;
 #endif
 
 // The original unit shares one constant pool. Until every function is written, this

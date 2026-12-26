@@ -1,74 +1,63 @@
-// window.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#include "math.h"
+#include "window.h"
 
+/* the windows are calculated at the start, not stored as tables */
+static float vwin64[32];
+static float vwin128[64];
+static float vwin256[128];
+static float vwin512[256];
+static float vwin1024[512];
+static float vwin2048[1024];
+static float vwin4096[2048];
+static float vwin8192[4096];
 
-// Functions and globals defined in other units, or later in this one
-extern int vwin[];
-#ifdef NON_MATCHING
-double sin(double);
-extern int vwin1024[];
-extern int vwin2048[];
-extern int vwin256[];
-extern int vwin4096[];
-extern int vwin512[];
-extern int vwin64[];
-extern int vwin8192[];
-#endif
+static float *vwin[8] = {
+    vwin64, vwin128, vwin256, vwin512, vwin1024, vwin2048, vwin4096, vwin8192,
+};
 
-#ifdef NON_MATCHING
-// 0x8069CC30, size 0x1B4. Compiles, but does not match the original code.
 void _vorbis_window_init(void) {
-    int v1 = 32;
-    while (v1 <= 4096) {
-        int *v2 = 0;
-        switch (v1) {
-        case 32: {
-            v2 = vwin64;
+    int i, n;
+
+    for (n = 32; n <= 4096; n <<= 1) {
+        float *win = NULL;
+
+        switch (n) {
+        case 32:
+            win = vwin64;
+            break;
+        case 64:
+            win = vwin128;
+            break;
+        case 128:
+            win = vwin256;
+            break;
+        case 256:
+            win = vwin512;
+            break;
+        case 512:
+            win = vwin1024;
+            break;
+        case 1024:
+            win = vwin2048;
+            break;
+        case 2048:
+            win = vwin4096;
+            break;
+        case 4096:
+            win = vwin8192;
             break;
         }
-        case 64: {
-            v2 = vwin64 + 32;
-            break;
-        }
-        case 128: {
-            v2 = (int *)&vwin256;
-            break;
-        }
-        case 256: {
-            v2 = (int *)&vwin512;
-            break;
-        }
-        case 512: {
-            v2 = (int *)&vwin1024;
-            break;
-        }
-        case 1024: {
-            v2 = (int *)&vwin2048;
-            break;
-        }
-        case 2048: {
-            v2 = (int *)&vwin4096;
-            break;
-        }
-        case 4096: {
-            v2 = (int *)&vwin8192;
-            break;
-        }
-        }
-        if (v2) {
-            for (int v3 = 0; v3 < v1; v3++) {
-                double t1 = sin(3.1415927f * ((0.5f + (float)v3) / (float)v1) * 0.5f);
-                float t2 = (float)t1 * (float)t1 * 1.5707964f;
-                double t3 = sin(t2);
-                *(float *)&v2[v3] = (float)t3;
+
+        if (win) {
+            for (i = 0; i < n; i++) {
+                float x = sinf((M_PI * ((i + 0.5f) / n)) / 2.0f);
+                x *= x;
+                x *= (M_PI * 0.5f);
+                win[i] = sinf(x);
             }
         }
-        v1 <<= 1;
     }
 }
-#endif
 
-// 0x8069CDF0, size 0x14
-int _vorbis_window_get(int a0) {
-    return vwin[a0];
-}
+float *_vorbis_window_get(int n) { return vwin[n]; }

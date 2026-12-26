@@ -104,17 +104,16 @@ hkpSimpleConstraintContactMgr::~hkpSimpleConstraintContactMgr() {
     m_constraint.m_data = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x803C8070, size 0x3C, hkpSimpleConstraintContactMgr::reserveContactPointsImpl. Compiles, but does not match the original code.
+// 0x803C8070, size 0x3C, hkpSimpleConstraintContactMgr::reserveContactPointsImpl
 extern "C" int reserveContactPointsImpl__29hkpSimpleConstraintContactMgrFi(void *a0, int a1) {
-    int t1 = *(unsigned short *)((char *)a0 + 0x10) + a1;
-    if (*(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0x4) + t1 > *(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0xc) - 2) {
+    void **t1 = (void **)((char *)a0 + 0x3c);
+    unsigned short *t2 = (unsigned short *)((char *)a0 + 0x10);
+    if (a1 + *(unsigned short *)((char *)*t1 + 0x4) + *t2 > *(unsigned short *)((char *)*t1 + 0xc) - 2) {
         return 1;
     }
-    *(unsigned short *)((char *)a0 + 0x10) = (unsigned char)t1;
+    *t2 = (unsigned char)(a1 + *t2);
     return 0;
 }
-#endif
 
 // 0x803C80AC, size 0x90, hkpSimpleConstraintContactMgr::removeToiImpl
 extern "C" void removeToiImpl__29hkpSimpleConstraintContactMgrFR18hkpConstraintOwnerR25hkpContactPointProperties(void *a0, hkpConstraintOwner *a1, hkpContactPointProperties *a2) {
@@ -329,12 +328,10 @@ extern "C" void removeContactPointImpl__29hkpSimpleConstraintContactMgrFUsR18hkp
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803C9044, size 0x1C, hkpSimpleConstraintContactMgr::getContactPoint. Compiles, but does not match the original code.
+// 0x803C9044, size 0x1C, hkpSimpleConstraintContactMgr::getContactPoint
 extern "C" int getContactPoint__29hkpSimpleConstraintContactMgrFUs(void *a0, unsigned short a1) {
-    return *(int *)((char *)a0 + 0x3c) + ((*(unsigned char **)((char *)a0 + 0x20))[a1] << 5) + 48;
+    return *(int *)((char *)a0 + 0x3c) + (((*(unsigned char **)((char *)a0 + 0x20))[a1] << 5) + 48);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x803C9060, size 0x44, hkpSimpleConstraintContactMgr::getContactPointProperties. Compiles, but does not match the original code.

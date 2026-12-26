@@ -1,60 +1,45 @@
-// GFxStringBuiltins.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxStringBuiltins.cpp - names the ActionScript interpreter needs itself
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxStringBuiltins.h"
 
+// In the order of GASBuiltinType
+const char *GFx_pASBuiltinTable[GASBuiltinConst_Count_] = {
+    "", "Object", "Array", "String", "Number", "Boolean", "MovieClip", "Function", "Sound", "Button", "TextField",
+    "Color", "Transform", "Matrix", "Point", "Rectangle", "ColorTransform", "capabilities", "Stage", "AsBroadcaster",
+    "Date", "Selection", "XML", "XMLSoket", "Math", "Key", "Mouse", "ExternalInterface", "MovieClipLoader",
+    "BitmapData", "LoadVars", "TextFormat", "<unknown>", "<bad type>", "<undefined>", ".", "..", "undefined", "null",
+    "true", "false", "string", "number", "boolean", "movieclip", "object", "function", "this", "super", "_global",
+    "_root", "_parent", "_level0", "_level0.", "arguments", "callee", "caller", "gfxExtensions", "NaN", "Infinity",
+    "-Infinity", "prototype", "__proto__", "constructor", "__constructor__", "_listeners", "__resolve",
+    "[type Function]", "[type Object]", "[object Object]", "toString", "valueOf", "onSetFocus", "onKillFocus",
+    "INVALID", "onPress", "onRelease", "onReleaseOutside", "onRollOver", "onRollOut", "onDragOver", "onDragOut",
+    "@keyPress@", "@initialize@", "onLoad", "onUnload", "onEnterFrame", "onMouseDown", "onMouseUp", "onMouseMove",
+    "onMouseWheel", "onKeyDown", "onKeyUp", "onData", "@construct@", "onLoadStart", "onLoadError", "onLoadProgress",
+    "onLoadInit", "onSockClose", "onSockConnect", "onSockData", "onSockXML", "onXMLLoad", "onXMLData", "width",
+    "height", "useHandCursor", "x", "y", "xMin", "xMax", "yMin", "yMax", "setCursorType", "LEFT", "RIGHT", "MIDDLE",
+    "ARROW", "HAND", "IBEAM", "0", "1", "2", "3", "4", "5", "6", "7", "length",
+};
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__dt__16GASStringManagerFv(void *, int);
-#ifdef NON_MATCHING
-extern char *GFx_pASBuiltinTable[130];
-extern "C" unsigned long strlen(const char *);
-#endif
+GASStringBuiltinManager::GASStringBuiltinManager() { InitBuiltins(); }
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+GASStringBuiltinManager::~GASStringBuiltinManager() { ReleaseBuiltins(); }
 
-// 0x80554510, size 0x3C, line 24
-GASStringBuiltinManager::GASStringBuiltinManager() {
-    this->InitBuiltins();
-}
+const char *GASStringBuiltinManager::GetBuiltinCStr(GASBuiltinType t) { return GFx_pASBuiltinTable[t]; }
 
-// 0x80554550, size 0x60, line 28
-GASStringBuiltinManager::~GASStringBuiltinManager() {
-    this->ReleaseBuiltins();
-}
-
-// 0x805545B0, size 0x14, TODO: GetBuiltinCStr__23GASStringBuiltinManagerF14GASBuiltinType
-#ifdef NON_MATCHING
-// 0x805545D0, size 0xB4, line 202. Compiles, but does not match the original code.
 void GASStringBuiltinManager::InitBuiltins() {
-    unsigned int i = 0;
-    for (; i < 130; i++) {
-        char *t1 = GFx_pASBuiltinTable[i];
-        GASString str = this->StringManager.CreateConstString(t1, strlen(GFx_pASBuiltinTable[i]), 0x80000000);
-        this->Builtins[i].pNode = str.pNode;
-        str.pNode->RefCount++;
+    const char *pstr;
+    for (UInt i = 0; i < GASBuiltinConst_Count_; i++) {
+        pstr = GFx_pASBuiltinTable[i];
+        GASString str = StringManager.CreateConstString(pstr, gfc_strlen(pstr), GASString::Flag_Builtin);
+        Builtins[i].pNode = str.pNode;
+        str.pNode->AddRef();
         str.pNode->ResolveLowercase_Impl();
     }
 }
-#endif
 
-// 0x80554690, size 0x6C, line 221
 void GASStringBuiltinManager::ReleaseBuiltins() {
-    unsigned int i = 0;
-    GASStringBuiltinManager *v1 = this;
-    do {
-        GASStringNode *t1 = v1->Builtins[0].pNode;
-        int t2 = t1->RefCount - 1;
-        t1->RefCount = t2;
-        if (!t2) {
-            t1->ReleaseNode();
-        }
-        unsigned int t3 = i + 1;
-        v1->Builtins[0].pNode = 0;
-        i = t3;
-        v1 = (GASStringBuiltinManager *)&v1->Builtins[1];
-    } while (i < 130);
+    for (UInt i = 0; i < GASBuiltinConst_Count_; i++) {
+        Builtins[i].pNode->Release();
+        Builtins[i].pNode = 0;
+    }
 }

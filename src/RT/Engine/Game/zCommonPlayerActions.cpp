@@ -66,16 +66,13 @@ void zCommonPlayerAction::ApplyBasicPhysics(const xVec3 &a0) {
 void zPlayerIdle::AddTweaks() {
 }
 
-#ifdef NON_MATCHING
-// 0x800B66B0, size 0xA8, line 203. Compiles, but does not match the original code.
+// 0x800B66B0, size 0xA8, line 203
 void zPlayerIdle::Reset() {
-int d__ __attribute__((aligned(16))); (void)d__;
-    xAnimTable *t1 = this->player->model->Anim->Table;
-    xAnimPlaySetState(this->player->model->Anim->Single, xAnimTableGetState(t1, "Idle01"), 0.0f);
+    xAnimPlaySetState(this->player->model->Anim->Single, xAnimTableGetState(this->player->model->Anim->Table, "Idle01"), 0.0f);
     this->manager->SetCurrentAction(this);
-    this->nextExtraIdle = (int)(4.0f * xrand_GenRandFloatLessThanOne()) + 2;
+    float t1 = 4.0f;
+    this->nextExtraIdle = (int)(t1 * xrand_GenRandFloatLessThanOne()) + 2;
 }
-#endif
 
 // 0x800B6760, size 0x68, line 214
 void zPlayerIdle::AddStates(xAnimTable *a0) {
@@ -155,26 +152,20 @@ unsigned int zPlayerIdle::IdleAnyCheck(xAnimTransition *a0, xAnimSingle *a1) {
     return (signed char)*(unsigned char *)((char *)this->player + 0x1154) == 0;
 }
 
-#ifdef NON_MATCHING
-// 0x800B7340, size 0x6C, line 520. Compiles, but does not match the original code.
+// 0x800B7340, size 0x6C, line 520
 void zPlayerIdle::ApplyGust(xVec3 &a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    xVec3 gustXZ;
     if (this->player->zPlayerFlags & 2 && this->player->pSurface) {
         xEntFrame *t1 = this->player->frame;
-        float t2 = a0.z;
-        float t3 = t1->dpos.x + a0.x;
+        xVec3 gustXZ;
         gustXZ.x = a0.x;
-        t1->dpos.x = t3;
-        float t4 = t1->dpos.y;
-        gustXZ.z = t2;
-        float t5 = t4 + 0.0f;
+        gustXZ.z = a0.z;
         gustXZ.y = 0.0f;
-        t1->dpos.y = t5;
-        t1->dpos.z = t1->dpos.z + t2;
+        t1->dpos.x += a0.x;
+        float t2 = 0.0f;
+        t1->dpos.y += t2;
+        t1->dpos.z += gustXZ.z;
     }
 }
-#endif
 
 // 0x800B73B0, size 0x70, line 538
 void zPlayerSkidStop::AddStates(xAnimTable *a0) {

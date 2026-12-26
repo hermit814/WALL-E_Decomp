@@ -1,30 +1,40 @@
-// dolphin_trk_glue.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk.h"
 
+typedef struct DBCommTable {
+    int (*initialize)(volatile u8 **pending, void *callback);
+    int (*initinterrupts)(void);
+    int (*shutdown)(void);
+    int (*peek)(void);
+    int (*read)(void *data, u32 length);
+    int (*write)(const void *data, u32 length);
+    int (*open)(void);
+    int (*close)(void);
+    int (*pre_continue)(void);
+    int (*post_stop)(void);
+} DBCommTable;
 
-// Functions and globals defined in other units, or later in this one
-void TRKEXICallBack(int a0, int a1);
-int OSEnableScheduler(void);
-void TRKLoadContext(void *, int);
-void TRK_InterruptHandler(int);
-extern int TRK_Use_BBA;
-extern int gDBCommTable[];
-#ifdef NON_MATCHING
-void OSReport(const char *, ...);
-int gdev_cc_close(void);
-int gdev_cc_initialize(void);
+int gdev_cc_initialize(volatile u8 **pending, void *callback);
 int gdev_cc_initinterrupts(void);
-int gdev_cc_open(void);
-int gdev_cc_peek(void);
-int gdev_cc_post_stop(void);
-int gdev_cc_pre_continue(void);
-int gdev_cc_read(int, int);
 int gdev_cc_shutdown(void);
-int gdev_cc_write(int, int);
-#endif
+int gdev_cc_peek(void);
+int gdev_cc_read(void *data, u32 length);
+int gdev_cc_write(const void *data, u32 length);
+int gdev_cc_open(void);
+int gdev_cc_close(void);
+int gdev_cc_pre_continue(void);
+int gdev_cc_post_stop(void);
+void OSReport(const char *msg, ...);
+void OSEnableScheduler(void);
+void PPCHalt(void);
+void ICInvalidateRange(void *addr, u32 length);
+void DCFlushRange(void *addr, u32 length);
+void TRK_InterruptHandler(void);
 
-// 0x806C0A6C, size 0x88
-asm void TRKLoadContext(void * a0, int a1) {
+DBCommTable gDBCommTable;
+u8 TRK_Use_BBA;
+int _MetroTRK_Has_Framing;
+
+asm void TRKLoadContext(void *context, int exception) {
     nofralloc
     lwz r0, 0x0(r3)
     lwz r1, 0x4(r3)
@@ -64,98 +74,83 @@ L_806C0A98:
     b TRK_InterruptHandler
 }
 
-// 0x806C0AF4, size 0x38
-void TRKEXICallBack(int a0, int a1) {
+void TRKEXICallBack(int interrupt, void *context) {
     OSEnableScheduler();
-    TRKLoadContext((void *)a1, 1280);
+    TRKLoadContext(context, 0x500);
 }
 
-#ifdef NON_MATCHING
-// 0x806C0B2C, size 0x138. Compiles, but does not match the original code.
-int InitMetroTRKCommTable(int a0) {
-    OSReport("Devkit set to : %ld\012\000MetroTRK : Sizeof Reply - %ld bytes\012\000MetroTRK : Set to NDEV hardware\012\000MetroTRK : Set to UNKNOWN hardware. (%ld)\012\000MetroTRK : Invalid hardware ID passed from OS\012\000MetroTRK : Defaulting to GDEV Hardware\012\000%s\012", a0);
-    OSReport("MetroTRK : Sizeof Reply - %ld bytes\012\000MetroTRK : Set to NDEV hardware\012\000MetroTRK : Set to UNKNOWN hardware. (%ld)\012\000MetroTRK : Invalid hardware ID passed from OS\012\000MetroTRK : Defaulting to GDEV Hardware\012\000%s\012", 64);
-    *(unsigned char *)&TRK_Use_BBA = 0;
-    if (a0 == 2) {
-        return 0;
+int InitMetroTRKCommTable(int hwId) {
+    int result;
+    OSReport("Devkit set to : %ld\n", hwId);
+    OSReport("MetroTRK : Sizeof Reply - %ld bytes\n", sizeof(TRKMessage));
+    TRK_Use_BBA = 0;
+    if (hwId == 2) {
+        result = 0;
+    } else if (hwId == 1) {
+        OSReport("MetroTRK : Set to NDEV hardware\n");
+        gDBCommTable.initialize = gdev_cc_initialize;
+        gDBCommTable.open = gdev_cc_open;
+        gDBCommTable.close = gdev_cc_close;
+        gDBCommTable.read = gdev_cc_read;
+        gDBCommTable.write = gdev_cc_write;
+        gDBCommTable.shutdown = gdev_cc_shutdown;
+        gDBCommTable.peek = gdev_cc_peek;
+        gDBCommTable.pre_continue = gdev_cc_pre_continue;
+        gDBCommTable.post_stop = gdev_cc_post_stop;
+        gDBCommTable.initinterrupts = gdev_cc_initinterrupts;
+        result = 0;
+    } else {
+        OSReport("MetroTRK : Set to UNKNOWN hardware. (%ld)\n", hwId);
+        OSReport("MetroTRK : Invalid hardware ID passed from OS\n");
+        OSReport("MetroTRK : Defaulting to GDEV Hardware\n");
+        result = 1;
     }
-    if (a0 == 1) {
-        OSReport("MetroTRK : Set to NDEV hardware\012\000MetroTRK : Set to UNKNOWN hardware. (%ld)\012\000MetroTRK : Invalid hardware ID passed from OS\012\000MetroTRK : Defaulting to GDEV Hardware\012\000%s\012");
-        gDBCommTable[0] = (int)gdev_cc_initialize;
-        gDBCommTable[6] = (int)gdev_cc_open;
-        gDBCommTable[7] = (int)gdev_cc_close;
-        gDBCommTable[4] = (int)gdev_cc_read;
-        gDBCommTable[5] = (int)gdev_cc_write;
-        gDBCommTable[2] = (int)gdev_cc_shutdown;
-        gDBCommTable[3] = (int)gdev_cc_peek;
-        gDBCommTable[8] = (int)gdev_cc_pre_continue;
-        gDBCommTable[9] = (int)gdev_cc_post_stop;
-        gDBCommTable[1] = (int)gdev_cc_initinterrupts;
-        return 0;
-    }
-    OSReport("MetroTRK : Set to UNKNOWN hardware. (%ld)\012\000MetroTRK : Invalid hardware ID passed from OS\012\000MetroTRK : Defaulting to GDEV Hardware\012\000%s\012", a0);
-    OSReport("MetroTRK : Invalid hardware ID passed from OS\012\000MetroTRK : Defaulting to GDEV Hardware\012\000%s\012");
-    OSReport("MetroTRK : Defaulting to GDEV Hardware\012\000%s\012");
-    return 1;
+    return result;
 }
-#endif
 
-// 0x806C0C64, size 0x4
 void TRKUARTInterruptHandler(void) {
 }
 
-// 0x806C0C68, size 0x54
-int TRK_InitializeIntDrivenUART(int a0, int a1, int a2) {
-    ((void (*)(int, void *))gDBCommTable[0])(a2, TRKEXICallBack);
-    ((void (*)(int *))gDBCommTable[6])(gDBCommTable);
+int TRK_InitializeIntDrivenUART(u32 baud, u32 mode, volatile u8 **pending) {
+    gDBCommTable.initialize(pending, TRKEXICallBack);
+    gDBCommTable.open();
     return 0;
 }
 
-// 0x806C0CBC, size 0x2C
 void EnableEXI2Interrupts(void) {
-    if (*(unsigned char *)&TRK_Use_BBA) {
-        return;
+    if (!TRK_Use_BBA) {
+        if (gDBCommTable.initinterrupts != 0) gDBCommTable.initinterrupts();
     }
-    if (!gDBCommTable[1]) {
-        return;
-    }
-    ((void (*)(int *))gDBCommTable[1])(gDBCommTable);
 }
 
-// 0x806C0CE8, size 0x14
 int TRKPollUART(void) {
-    return ((int (*)(int *))gDBCommTable[3])(gDBCommTable);
+    return gDBCommTable.peek();
 }
 
-#ifdef NON_MATCHING
-// 0x806C0CFC, size 0x3C. Compiles, but does not match the original code.
-int TRKReadUARTN(int a0) {
-    int t1 = ((int (*)(int))gDBCommTable[4])(a0);
-    return (-t1 | t1) >> 31;
-}
-#endif
-
-// 0x806C0D38, size 0x3C
-int TRK_WriteUARTN(int a0, int a1) {
-    int t1 = ((int (*)(int, int))gDBCommTable[5])(a0, a1);
-    return (-t1 | t1) >> 31;
+int TRKReadUARTN(void *data, u32 length) {
+    return gDBCommTable.read(data, length) == 0 ? 0 : -1;
 }
 
-// 0x806C0D74, size 0x14
+int TRK_WriteUARTN(const void *data, u32 length) {
+    return gDBCommTable.write(data, length) == 0 ? 0 : -1;
+}
+
 void ReserveEXI2Port(void) {
-    ((void (*)(int *))gDBCommTable[9])(gDBCommTable);
+    gDBCommTable.post_stop();
 }
 
-// 0x806C0D88, size 0x14
 void UnreserveEXI2Port(void) {
-    ((void (*)(int *))gDBCommTable[8])(gDBCommTable);
+    gDBCommTable.pre_continue();
 }
 
-#ifdef NON_MATCHING
-// 0x806C0D9C, size 0x18. Compiles, but does not match the original code.
-void TRK_board_display(int a0) {
-    OSReport("%s\n", a0);
+void TRK_board_display(const char *s) {
+    OSReport("%s\n", s);
 }
-#endif
 
-// 0x806C0DB4, size 0x54, TODO: InitializeProgramEndTrap
+void InitializeProgramEndTrap(void) {
+    static const u32 EndofProgramInstruction = 0x00454E44;
+    u8 *halt = (u8 *)PPCHalt;
+    TRK_memcpy(halt + 4, &EndofProgramInstruction, 4);
+    ICInvalidateRange(halt + 4, 4);
+    DCFlushRange(halt + 4, 4);
+}

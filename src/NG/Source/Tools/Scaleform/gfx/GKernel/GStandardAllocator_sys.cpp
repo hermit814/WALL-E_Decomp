@@ -1,530 +1,604 @@
-// GStandardAllocator_sys.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GStandardAllocator.h"
+#include "GMemory.h"
+#include "GDebug.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+// The distance to the start of the block is stored in front of the data
+void *GAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra) {
+    if (align == 0) align = 4;
 
+    UPInt headerSize = extra + sizeof(UInt16);
+    UPInt addr = (UPInt)Alloc(size + (headerSize + align - 1));
+    if (addr == 0) return 0;
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_0_2_E8EA { virtual void f0(); virtual void f1(); virtual void f2(int); };
-extern GAllocator *GFC_pBaseAllocator;
-extern "C" void OSInitMutex(OSMutex *);
-extern "C" int __vt__18GStandardAllocator[];
-extern "C" int __vt__23GStandardBlockAllocator[];
-extern "C" void free(void *);
-extern "C" void *malloc(unsigned long);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" void *realloc(void *, unsigned long);
-#ifdef NON_MATCHING
-struct VObj_0_1_53E6 { virtual void f0(); virtual int f1(unsigned int); };
-extern CheckedStaticLock AllocListLock;
-extern GAllocList *GFC_pAllocList;
-extern "C" void OSLockMutex(OSMutex *);
-extern "C" void OSUnlockMutex(OSMutex *);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-#ifdef NON_MATCHING
-// 0x805D2700, size 0x9C, line 44. Compiles, but does not match the original code.
-void *GAllocator::AllocAligned(unsigned long a0, unsigned long align, unsigned long extra) {
-    if (!(int)align) {
-        align = 4;
-    }
-    unsigned long headerSize = extra + 2;
-    unsigned long addr = headerSize + align;
-    int t1 = ((VObj_0_1_53E6 *)this)->f1(a0 + addr - 1);
-    unsigned long userAddr;
-    if (t1) {
-        userAddr = ((headerSize + align + t1 - 1) & ~(align - 1)) - extra;
-        *(unsigned short *)((char *)userAddr - 0x2) = userAddr - t1;
-        return (void *)userAddr;
-    }
-    return 0;
-}
-#endif
-
-// 0x805D27A0, size 0x24, line 74
-void GAllocator::FreeAligned(void *a0) {
-    if (!a0) {
-        return;
-    }
-    ((VObj_0_2_E8EA *)this)->f2((int)a0 - *(unsigned short *)((char *)a0 - 0x2));
+    UPInt userAddr = ((headerSize + (align + addr) - 1) & ~(align - 1)) - extra;
+    ((UInt16 *)userAddr)[-1] = (UInt16)(userAddr - addr);
+    return (void *)userAddr;
 }
 
-// 0x805D27D0, size 0x48, line 87
+void GAllocator::FreeAligned(void *pmem) {
+    if (pmem) Free((UByte *)pmem - ((UInt16 *)pmem)[-1]);
+}
+
 GStandardBlockAllocator::GStandardBlockAllocator() {
-    memset(&this->Stats, 0, 64);
+    GMemUtil::Set(&Stats, 0, sizeof(Stats));
 }
 
-// 0x805D2820, size 0x8, line 92
-void GStandardBlockAllocator::Free(void *a0) {
-    free(a0);
+void GStandardBlockAllocator::Free(void *pmem) {
+    free(pmem);
 }
 
-// 0x805D2830, size 0x8, line 101
-void *GStandardBlockAllocator::Alloc(unsigned long a0) {
-    return malloc(a0);
+void *GStandardBlockAllocator::Alloc(UPInt size) {
+    return malloc(size);
 }
 
-// 0x805D2840, size 0xC, line 110
-void *GStandardBlockAllocator::Realloc(void *a0, unsigned long a1) {
-    return realloc(a0, a1);
+void *GStandardBlockAllocator::Realloc(void *pmem, UPInt newSize) {
+    return realloc(pmem, newSize);
 }
 
-// 0x805D2850, size 0x64, line 123
 GStandardAllocator::GStandardAllocator() {
-    memset(&this->Stats, 0, 64);
-    this->InitBlockTable();
-    this->pBlockAllocator = 0;
-    this->pSystemAllocator = 0;
+    GMemUtil::Set(&Stats, 0, sizeof(Stats));
+    InitBlockTable();
+    pBlockAllocator = 0;
+    pSystemAllocator = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x805D28C0, size 0xD0, line 133. Compiles, but does not match the original code.
 void GStandardAllocator::InitBlockTable() {
-    GStandardAllocator::IndexEntry *v1 = this->BlockTable;
-    GStandardAllocator::Node *v2 = &this->BlockTable[0].Tail;
-    for (int i1 = 0; i1 < 16; i1++) {
-        this->BlockTable[0].Head.pPrev = (GStandardAllocator::Node *)v1;
-        this->BlockTable[0].Head.pNext = v2;
-        this->BlockTable[0].Tail.pPrev = (GStandardAllocator::Node *)v1;
-        this->BlockTable[0].Tail.pNext = v2;
-        this->BlockTable[0].BlockSize = 0;
-        this->BlockTable[1].Head.pPrev = (GStandardAllocator::Node *)((char *)v1 + 0x14);
-        this->BlockTable[1].Head.pNext = (GStandardAllocator::Node *)((char *)v2 + 0x14);
-        this->BlockTable[1].Tail.pPrev = (GStandardAllocator::Node *)((char *)v1 + 0x14);
-        this->BlockTable[1].Tail.pNext = (GStandardAllocator::Node *)((char *)v2 + 0x14);
-        this->BlockTable[1].BlockSize = 0;
-        this->BlockTable[2].Head.pPrev = (GStandardAllocator::Node *)((char *)v1 + 0x28);
-        this->BlockTable[2].Head.pNext = (GStandardAllocator::Node *)((char *)v2 + 0x28);
-        this->BlockTable[2].Tail.pPrev = (GStandardAllocator::Node *)((char *)v1 + 0x28);
-        this->BlockTable[2].Tail.pNext = (GStandardAllocator::Node *)((char *)v2 + 0x28);
-        this->BlockTable[2].BlockSize = 0;
-        this->BlockTable[3].Head.pPrev = (GStandardAllocator::Node *)((char *)v1 + 0x3c);
-        this->BlockTable[3].Head.pNext = (GStandardAllocator::Node *)((char *)v2 + 0x3c);
-        this->BlockTable[3].Tail.pPrev = (GStandardAllocator::Node *)((char *)v1 + 0x3c);
-        this->BlockTable[3].Tail.pNext = (GStandardAllocator::Node *)((char *)v2 + 0x3c);
-        this->BlockTable[3].BlockSize = 0;
-        v1 = (GStandardAllocator::IndexEntry *)((char *)v1 + 0x50);
-        v2 = (GStandardAllocator::Node *)((char *)v2 + 0x50);
-    }
-    int sz = 12;
-    for (int i2 = 0; i2 < 17; i2++) {
-        this->BlockTable[0].BlockSize = sz;
-        sz = sz << 1;
-    }
-    int v3 = 16;
-    for (int i3 = 0; i3 < 17; i3++) {
-        this->BlockTable[32].BlockSize = v3;
-        v3 = v3 << 1;
-    }
-}
-#endif
+    int i, sz;
 
-// 0x805D2990, size 0xE0, line 161
-bool GStandardAllocator::AllocBlock(unsigned int index) {
-    if (!this->pBlockAllocator) {
-        this->pBlockAllocator = GMemory::GetBlockAllocator();
+    for (i = 0; i < BlockTableSize; i++) {
+        BlockTable[i].Head.pPrev = &BlockTable[i].Head;
+        BlockTable[i].Head.pNext = &BlockTable[i].Tail;
+        BlockTable[i].Tail.pPrev = &BlockTable[i].Head;
+        BlockTable[i].Tail.pNext = &BlockTable[i].Tail;
+        BlockTable[i].BlockSize = 0;
     }
-    void *t2 = this->pBlockAllocator->AllocAligned((int)(void *)this->BlockTable[index].BlockSize << 1, 4, 4);
-    if (t2) {
-        GStandardAllocator::Node *pfirst = (GStandardAllocator::Node *)((char *)t2 + 0x4);
-        int t3 = this->BlockTable[index].BlockSize;
-        GStandardAllocator::Node &t1 = this->BlockTable[index].Head;
-        t1.pNext->pPrev = (GStandardAllocator::Node *)((char *)pfirst + t3);
-        char *t4 = (char *)pfirst + t3;
-        *(GStandardAllocator::Node **)t4 = t1.pNext;
-        *(GStandardAllocator::Node **)(t4 + 0x4) = pfirst;
-        pfirst->pNext = (GStandardAllocator::Node *)t4;
-        pfirst->pPrev = (GStandardAllocator::Node *)(this->BlockTable + index);
-        t1.pNext = pfirst;
-        *(unsigned char *)((char *)pfirst - 0x2) = index;
-        *(unsigned char *)((char *)pfirst - 0x1) = 1;
-        *(unsigned char *)(t4 - 0x2) = index;
-        *(unsigned char *)(t4 - 0x1) = 0;
+    for (i = 0, sz = 12; i <= Index_MaxBlock; i++, sz <<= 1) BlockTable[i].BlockSize = sz;
+    for (i = 32, sz = 16; i <= Index_MaxBlock2; i++, sz <<= 1) BlockTable[i].BlockSize = sz;
+}
+
+// Gets two blocks of this size for the list
+bool GStandardAllocator::AllocBlock(UInt index) {
+    if (!pBlockAllocator) pBlockAllocator = GMemory::GetBlockAllocator();
+
+    void *pmem = pBlockAllocator->AllocAligned(BlockTable[index].BlockSize << 1, 4, 4);
+    if (pmem) {
+        Node *pfirst = (Node *)((UByte *)pmem + 4);
+        Node *psecond = pfirst->GetRightNode(BlockTable[index].BlockSize);
+
+        BlockTable[index].Head.pNext->pPrev = psecond;
+        psecond->pNext = BlockTable[index].Head.pNext;
+        psecond->pPrev = pfirst;
+        pfirst->pNext = psecond;
+        pfirst->pPrev = &BlockTable[index].Head;
+        BlockTable[index].Head.pNext = pfirst;
+
+        pfirst->SetValue(index, 0, 1);
+        psecond->SetValue(index, 0, 0);
         return true;
     }
     return false;
 }
 
-// 0x805D2A70, size 0xD0, line 212
-void *GStandardAllocator::SystemAlloc(unsigned long size, unsigned long align, unsigned long uextra) {
-    if (!this->pSystemAllocator) {
-        this->pSystemAllocator = GMemory::GetBlockAllocator();
-    }
-    unsigned char *pmem;
-    if ((int)align) {
-        GAllocator *t1 = this->pSystemAllocator;
-        pmem = (unsigned char *)t1->AllocAligned(size, align, uextra + 8);
+void GStandardAllocator::FreeBlock(Node *pnode) {
+    pBlockAllocator->FreeAligned((UByte *)pnode - 4);
+}
+
+// For blocks that are too big for the table
+void *GStandardAllocator::SystemAlloc(UPInt size, UPInt align, UPInt extra) {
+    if (!pSystemAllocator) pSystemAllocator = GMemory::GetBlockAllocator();
+
+    UByte *pmem;
+    if (align) {
+        extra += 8;
+        pmem = (UByte *)pSystemAllocator->AllocAligned(size, align, extra);
     } else {
-        size += uextra;
-        GAllocator *t2 = this->pSystemAllocator;
-        pmem = (unsigned char *)t2->Alloc(size + 8);
+        size += extra;
+        UPInt fullSize = size + 8;
+        pmem = (UByte *)pSystemAllocator->Alloc(fullSize);
     }
-    unsigned char *puser;
-    if (!pmem) {
-        puser = 0;
-        return puser;
-    }
-    puser = pmem + 8;
-    *(int *)pmem = size;
-    puser[-2] = 177;
-    puser[-1] = 0;
+    if (!pmem) return 0;
+
+    *(UPInt *)pmem = size;
+    UByte *puser = pmem + 8;
+    Header *pheader = (Header *)puser - 1;
+    pheader->SetValue(Index_System, 1, 0);
     return puser;
 }
 
-// 0x805D2B40, size 0x478, TODO: AllocImpl__18GStandardAllocatorFUlUlUl
-// 0x805D2FC0, size 0x1F8, TODO: FreeImpl__18GStandardAllocatorFPvb
-// 0x805D31C0, size 0x1D4, TODO: Realloc__18GStandardAllocatorFPvUl
-// 0x805D33A0, size 0xC, line 688
-void *GStandardAllocator::Alloc(unsigned long a0) {
-    return this->AllocImpl(a0, 0, 0);
+void GStandardAllocator::SystemFree(void *pmem, bool aligned) {
+    pmem = (UByte *)pmem - 8;
+    if (!aligned) pSystemAllocator->Free(pmem);
+    else pSystemAllocator->FreeAligned(pmem);
 }
 
-// 0x805D33B0, size 0x8, line 692
-void GStandardAllocator::Free(void *a0) {
-    this->FreeImpl(a0, false);
-}
+// In front of the user's data
+enum { TrackSize = 4 };
 
-#ifdef NON_MATCHING
-// 0x805D33C0, size 0x10, line 696. Compiles, but does not match the original code.
-void *GStandardAllocator::AllocAligned(unsigned long a0, unsigned long a1, unsigned long a2) {
-    unsigned long v1;
-    if (!(int)a1) {
-        v1 = 4;
+void *GStandardAllocator::AllocImpl(UPInt usize, UPInt align, UPInt extra) {
+    void *pret;
+    UPInt size = usize;
+
+    if (align) {
+        if (align > 4096) {
+            pret = SystemAlloc(usize, align, extra + TrackSize);
+            if (pret) {
+                GLock::Locker lock(&Lock);
+                size = usize + extra + TrackSize;
+                Stats.AllocSizeUsed += size;
+                UPInt trackedSize = size - TrackSize;
+                Stats.AllocSize += trackedSize;
+                *(UPInt *)pret = trackedSize;
+                return (UByte *)pret + TrackSize;
+            }
+            return 0;
+        }
+        if (align < 4) align = 4;
+    }
+
+    size = TrackSize + extra + align + size;
+    SPInt i, maxIndex;
+    // Find the highest bit
+    SPInt roundedIndex = (size + sizeof(Header) - 1) | 15;
+    {
+        int j, k;
+        if (roundedIndex & 0xFFFF8000) {
+            j = 31;
+            k = 0x80000000;
+        } else {
+            j = 14;
+            k = 0x4000;
+        }
+        do {
+            if (roundedIndex & k) {
+                roundedIndex = j;
+                break;
+            }
+            k >>= 1;
+        } while (--j >= 0);
+    }
+    roundedIndex -= 3;
+
+    GLock::Locker lock(&Lock);
+    Stats.AllocCount++;
+
+    if (BlockTable[roundedIndex].GetAllocSize() >= (SPInt)size) {
+        maxIndex = Index_MaxBlock;
     } else {
-        v1 = a1;
+        maxIndex = Index_MaxBlock2;
+        roundedIndex += 32;
     }
-    return this->AllocImpl(a0, v1, a2);
-}
-#endif
 
-// 0x805D33D0, size 0x8, line 705
-void GStandardAllocator::FreeAligned(void *a0) {
-    this->FreeImpl(a0, true);
-}
+    i = roundedIndex;
+    while (BlockTable[i].Head.pNext == BlockTable[i].Tail.pNext && i <= maxIndex) i++;
 
-// 0x805D33E0, size 0xAC, line 1024
-GAllocList::AllocInfo *GAllocList::AllocInfoNode() {
-    GAllocList::AllocInfo *v1;
-    if (!this->pFree) {
-        GAllocator *t1 = GMemory::GetBlockAllocator();
-        void *t2 = t1->Alloc(8196);
-        if (!t2) {
-            v1 = 0;
-            return v1;
+    if (i > maxIndex) {
+        if (roundedIndex > maxIndex) {
+            pret = SystemAlloc(usize, align, extra + TrackSize);
+            if (pret) {
+                size = usize + extra + TrackSize;
+                Stats.AllocSizeUsed += size;
+                UPInt trackedSize = size - TrackSize;
+                Stats.AllocSize += trackedSize;
+                *(UPInt *)pret = trackedSize;
+                return (UByte *)pret + TrackSize;
+            }
+            return 0;
         }
-        ((AllocInfoBlock *)t2)->pPrev = this->pBlocks;
-        this->pBlocks = (AllocInfoBlock *)t2;
-        unsigned int i = 0;
-        for (; i < 256; i++) {
-            this->FreeInfoNode((GAllocList::AllocInfo *)((char *)this->pBlocks + i * 32));
+        i--;
+        if (!AllocBlock(i)) return 0;
+    }
+
+    // Take the first block of the list
+    Node *p = BlockTable[i].Head.pNext;
+    BlockTable[i].Head.pNext = p->pNext;
+    p->pNext->pPrev = p->pPrev;
+
+    // Split it until the size fits
+    while (i > roundedIndex) {
+        p->GetHeader()->SplitCount++;
+        i--;
+        Node *pright = p->GetRightNode(BlockTable[i].BlockSize);
+        pright->SetValue(i, 0, 0);
+        pright->pNext = BlockTable[i].Head.pNext;
+        BlockTable[i].Head.pNext->pPrev = pright;
+        pright->pPrev = &BlockTable[i].Head;
+        BlockTable[i].Head.pNext = pright;
+    }
+    p->SetIndex_And_AllocatedFlag(i, 1);
+
+    if (align) {
+        UPInt userAddr = ((((UPInt)p + (extra + TrackSize)) + (align - 1)) & ~(align - 1)) - (extra + TrackSize);
+        UPInt offset = userAddr - (UPInt)p;
+        if (offset) {
+            AlignHeader *ph = (AlignHeader *)userAddr - 1;
+            ph->SetAligned((UInt16)offset);
+            p = (Node *)userAddr;
         }
     }
-    v1 = this->pFree;
-    this->pFree = (GAllocList::AllocInfo *)v1->pNext;
-    return v1;
+
+    Stats.AllocSizeUsed += BlockTable[i].BlockSize;
+    Stats.AllocSize += size - TrackSize;
+    *(UPInt *)p = size - TrackSize;
+    return (UByte *)p + TrackSize;
 }
 
-// 0x805D3490, size 0x18, line 1051
-void GAllocList::FreeInfoNode(GAllocList::AllocInfo *a0) {
-    a0->pPrev = 0;
-    a0->pNext = this->pFree;
-    this->pFree = a0;
-}
+void GStandardAllocator::FreeImpl(void *pmem, bool aligned) {
+    if (!pmem) return;
 
-// 0x805D34B0, size 0xCC, line 1148
-void GAllocList::AddBlock(unsigned char *pnew, unsigned long size, int blocktype, const char *pfilename, int line, const char *pclassname) {
-    GAllocList::AllocInfo *t1;
-    if (pnew) {
-        if (!blocktype) {
-            ((GAllocList::AllocInfo *)pnew)->pPrev = 0;
-            return;
-        }
-        memset(pnew + 4, 204, 4);
-        unsigned char *t2 = pnew + size;
-        t2 += 8;
-        unsigned char * &t3 = t2;
-        GAllocList::AllocInfo * &t4 = t1;
-        t3 = t2;
-        memset(t3, 204, 4);
-        t4 = this->AllocInfoNode();
-        t4->pBlock = pnew;
-        t4->Size = size;
-        t4->BlockType = blocktype;
-        t1->Line = line;
-        t1->pFilename = (char *)pfilename;
-        t1->pClassname = (char *)pclassname;
-        t1->pNext = 0;
-        ((GAllocList::AllocInfo *)pnew)->pPrev = t1;
-        t1->pNext = this->Allocations.pNext;
-        t1->pPrev = (GAllocList::AllocNode *)this;
-        this->Allocations.pNext = this->Allocations.pNext->pPrev = t1;
-    }
-}
+    UPInt sizeFreed = ((UPInt *)pmem)[-1];
+    pmem = (UByte *)pmem - TrackSize;
+    AlignHeader *palign = (AlignHeader *)pmem - 1;
+    Node *pnode = (Node *)((UByte *)pmem - palign->GetOffset());
+    UInt i = pnode->GetIndex();
 
-// 0x805D3580, size 0x28, line 1245
-void GAllocList::DumpBlocks() {
-    if (this->Allocations.pPrev == (AllocNode *)this) {
+    GLock::Locker lock(&Lock);
+    Stats.FreeCount++;
+    Stats.FreeSize += sizeFreed;
+
+    if (i > Index_MaxBlock2) {
+        Stats.FreeSizeUsed += sizeFreed;
+        SystemFree(pnode, aligned);
         return;
     }
-    GAllocList::AllocInfo *pinfo = (GAllocList::AllocInfo *)this->Allocations.pNext;
-    while (pinfo != (GAllocList::AllocInfo *)this) {
-        pinfo = (GAllocList::AllocInfo *)pinfo->pNext;
-    }
-}
 
-#ifdef NON_MATCHING
-// 0x805D35B0, size 0x108, line 1287. Compiles, but does not match the original code.
-void *GDebugAllocator::Alloc(unsigned long size, int blocktype, const char *pfilename, int line, const char *pclassname) {
-    if (!GFC_pBaseAllocator) {
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-    }
-    GAllocator *t1 = GFC_pBaseAllocator;
-    void *t2 = t1->Alloc(size + 12);
-    void *pnewMem = t2;
-    if (!t2) {
-        return 0;
-    }
-    OSLockMutex((int)&AllocListLock);
-    if (!GFC_pAllocList && !GFC_pAllocList) {
-        GAllocator *t3 = GMemory::GetBlockAllocator();
-        void *t4 = t3->Alloc(16);
-        GFC_pAllocList = (GAllocList *)t4;
-        *(void **)t4 = t4;
-        *(void **)((char *)t4 + 0x4) = t4;
-        GFC_pAllocList->pFree = 0;
-        GFC_pAllocList->pBlocks = 0;
-    }
-    GFC_pAllocList->AddBlock((unsigned char *)pnewMem, size, blocktype, pfilename, line, pclassname);
-    OSUnlockMutex((int)&AllocListLock);
-    return (void *)((char *)pnewMem + 0x8);
-}
-#endif
+    Stats.FreeSizeUsed += BlockTable[i].BlockSize;
+    UInt maxIndex = (i & 32) + Index_MaxBlock;
+    SPInt size;
 
-#ifdef NON_MATCHING
-// 0x805D36C0, size 0x32C, line 1299. Compiles, but does not match the original code.
-void *GDebugAllocator::Realloc(void *pmem, unsigned long size, int blocktype, const char *pfilename, int line, const char *pclassname) {
-    if (!GFC_pBaseAllocator) {
-        GFC_pBaseAllocator = GMemory::GetAllocator();
+    while (1) {
+        size = BlockTable[i].BlockSize;
+        Node *pbuddy = pnode->IsRightNode() ? pnode->GetLeftNode(size) : pnode->GetRightNode(size);
+        if (i > maxIndex || !pbuddy->IsFree_And_IndexIs(i)) break;
+
+        // Join the two halves
+        pbuddy->pPrev->pNext = pbuddy->pNext;
+        pbuddy->pNext->pPrev = pbuddy->pPrev;
+        if (pbuddy < pnode) pnode = pbuddy;
+        Header *pheader = pnode->GetHeader();
+        pheader->SplitCount--;
+        i++;
     }
-    if (!pmem) {
-        GAllocator *t1 = GFC_pBaseAllocator;
-        void *pnewMem_2 = t1->Alloc(size + 12);
-        OSLockMutex((int)&AllocListLock);
-        if (!GFC_pAllocList && !GFC_pAllocList) {
-            GAllocator *t2 = GMemory::GetBlockAllocator();
-            void *t3 = t2->Alloc(16);
-            GFC_pAllocList = (GAllocList *)t3;
-            ((GAllocList::AllocInfo *)t3)->pPrev = (GAllocList::AllocNode *)t3;
-            ((GAllocList::AllocInfo *)t3)->pNext = (GAllocList::AllocNode *)t3;
-            GFC_pAllocList->pFree = 0;
-            GFC_pAllocList->pBlocks = 0;
-        }
-        GFC_pAllocList->AddBlock((unsigned char *)pnewMem_2, size, blocktype, pfilename, line, pclassname);
-        OSUnlockMutex((int)&AllocListLock);
-        return (void *)((char *)pnewMem_2 + 0x8);
-    }
-    unsigned char *poldMem;
-    if (!(int)size) {
-        pfilename = (const char *)((char *)pmem + -0x8);
-        OSLockMutex((int)&AllocListLock);
-        if (GFC_pAllocList && blocktype && ((GAllocList::AllocInfo *)pfilename)->pPrev) {
-            ((GAllocList::AllocInfo *)pfilename)->pPrev->pPrev->pNext = ((GAllocList::AllocInfo *)pfilename)->pPrev->pNext;
-            ((GAllocList::AllocInfo *)pfilename)->pPrev->pNext->pPrev = ((GAllocList::AllocInfo *)pfilename)->pPrev->pPrev;
-            ((GAllocList::AllocInfo *)pfilename)->pPrev->pNext = 0;
-            ((GAllocList::AllocInfo *)pfilename)->pPrev->pPrev = 0;
-            ((GAllocList::AllocInfo *)pfilename)->pPrev->pNext = GFC_pAllocList->pFree;
-            GFC_pAllocList->pFree = (GAllocList::AllocInfo *)((GAllocList::AllocInfo *)pfilename)->pPrev;
-            if (GFC_pAllocList->Allocations.pPrev == (GAllocList::AllocNode *)GFC_pAllocList && GFC_pAllocList) {
-                GAllocator *t4 = GMemory::GetBlockAllocator();
-                AllocInfoBlock *t5 = GFC_pAllocList->pBlocks;
-                int t6;
-                for (poldMem = (unsigned char *)t5; poldMem; poldMem = (unsigned char *)t6) {
-                    t6 = *(int *)((char *)poldMem + 0x2000);
-                    t4->Free(poldMem);
-                }
-                GFC_pAllocList->pBlocks = 0;
-                GFC_pAllocList->pFree = 0;
-                t4->Free(GFC_pAllocList);
-                GFC_pAllocList = 0;
-            }
-        }
-        OSUnlockMutex((int)&AllocListLock);
-        GFC_pBaseAllocator->Free((void *)pfilename);
-        return 0;
-    }
-    GAllocList::AllocInfo *poldInfo = (GAllocList::AllocInfo *)*(int *)((char *)(GAllocList::AllocInfo *)pmem - 0x8);
-    GAllocator *t7 = GFC_pBaseAllocator;
-    void *t8 = t7->Realloc((void *)((char *)pmem + -0x8), size + 12);
-    void *pnewMem = t8;
-    if (!t8) {
-        return 0;
-    }
-    void *v1;
-    if (!blocktype) {
-        ((GAllocList::AllocInfo *)t8)->pPrev = 0;
-        v1 = (void *)((char *)t8 + 0x8);
-    } else if (!poldInfo) {
-        OSLockMutex((int)&AllocListLock);
-        if (!GFC_pAllocList && !GFC_pAllocList) {
-            GAllocator *t9 = GMemory::GetBlockAllocator();
-            void *t10 = t9->Alloc(16);
-            GFC_pAllocList = (GAllocList *)t10;
-            ((GAllocList::AllocInfo *)t10)->pPrev = (GAllocList::AllocNode *)t10;
-            ((GAllocList::AllocInfo *)t10)->pNext = (GAllocList::AllocNode *)t10;
-            GFC_pAllocList->pFree = 0;
-            GFC_pAllocList->pBlocks = 0;
-        }
-        GFC_pAllocList->AddBlock((unsigned char *)pnewMem, size, blocktype, pfilename, line, pclassname);
-        v1 = (void *)((char *)pnewMem + 0x8);
-        OSUnlockMutex((int)&AllocListLock);
+
+    if (i > maxIndex) {
+        FreeBlock(pnode);
     } else {
-        poldInfo->pBlock = t8;
-        poldInfo->Size = size;
-        memset((void *)((char *)t8 + 0x4), 204, 4);
-        memset((void *)(((char *)pnewMem + size) + 8), 204, 4);
-        v1 = (void *)((char *)pnewMem + 0x8);
-    }
-    return v1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805D39F0, size 0x160, line 1332. Compiles, but does not match the original code.
-void GDebugAllocator::Free(void *a0, int blocktype, const char *a2, int a3, const char *a4) {
-    if (a0) {
-        OSLockMutex((OSMutex *)&AllocListLock);
-        GAllocList *t1 = GFC_pAllocList;
-        if (t1 && blocktype && *(int *)((char *)a0 - 0x8)) {
-            *(int *)((char *)*(int *)*(int *)((char *)a0 - 0x8) + 0x4) = *(int *)((char *)*(int *)((char *)a0 - 0x8) + 0x4);
-            *(int *)*(int *)((char *)*(int *)((char *)a0 - 0x8) + 0x4) = *(int *)*(int *)((char *)a0 - 0x8);
-            *(int *)((char *)*(int *)((char *)a0 - 0x8) + 0x4) = 0;
-            *(int *)*(int *)((char *)a0 - 0x8) = 0;
-            *(GAllocList::AllocInfo **)((char *)*(int *)((char *)a0 - 0x8) + 0x4) = t1->pFree;
-            t1->pFree = (GAllocList::AllocInfo *)*(int *)((char *)a0 - 0x8);
-            if (t1->Allocations.pPrev == (GAllocList::AllocNode *)t1 && GFC_pAllocList) {
-                GAllocator *t2 = GMemory::GetBlockAllocator();
-                AllocInfoBlock *t3 = GFC_pAllocList->pBlocks;
-                AllocInfoBlock *v1;
-                AllocInfoBlock *t4;
-                for (v1 = t3; v1; v1 = t4) {
-                    t4 = v1->pPrev;
-                    t2->Free(v1);
-                }
-                GFC_pAllocList->pBlocks = 0;
-                GFC_pAllocList->pFree = 0;
-                t2->Free(GFC_pAllocList);
-                GFC_pAllocList = 0;
-            }
-        }
-        OSUnlockMutex((OSMutex *)&AllocListLock);
-        if (!GFC_pBaseAllocator) {
-            GFC_pBaseAllocator = GMemory::GetAllocator();
-        }
-        GFC_pBaseAllocator->Free((void *)((char *)a0 + -0x8));
+        pnode->SetIndex_And_AllocatedFlag(i, 0);
+        pnode->pNext = BlockTable[i].Head.pNext;
+        pnode->pPrev = &BlockTable[i].Head;
+        BlockTable[i].Head.pNext->pPrev = pnode;
+        BlockTable[i].Head.pNext = pnode;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805D3B50, size 0x118, line 1345. Compiles, but does not match the original code.
-void *GDebugAllocator::AllocAligned(unsigned long size, unsigned long align, unsigned long extra, int blocktype, const char *pfilename, int line, const char *pclassname) {
-    if (!GFC_pBaseAllocator) {
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-    }
-    GAllocator *t1 = GFC_pBaseAllocator;
-    void *t2 = t1->AllocAligned(size + 4, align, extra + 8);
-    void *pnewMem = t2;
-    if (!t2) {
+void *GStandardAllocator::Realloc(void *pmem, UPInt size) {
+    UPInt trackedSize = 0;
+    if (pmem) trackedSize = ((UPInt *)pmem)[-1];
+
+    if (size == 0) {
+        Free(pmem);
         return 0;
     }
-    OSLockMutex((int)&AllocListLock);
-    if (!GFC_pAllocList && !GFC_pAllocList) {
-        GAllocator *t3 = GMemory::GetBlockAllocator();
-        void *t4 = t3->Alloc(16);
-        GFC_pAllocList = (GAllocList *)t4;
-        *(void **)t4 = t4;
-        *(void **)((char *)t4 + 0x4) = t4;
+
+    UPInt oldSize, copySize;
+    if (pmem) {
+        Node *pnode = (Node *)((UByte *)pmem - TrackSize);
+        if ((int)pnode->GetIndex() > Index_MaxBlock2) oldSize = ((UPInt *)pnode)[-2];
+        else oldSize = BlockTable[pnode->GetIndex()].GetAllocSize();
+        oldSize -= TrackSize;
+    } else {
+        oldSize = 0;
+    }
+
+    if (size <= oldSize) {
+        // Keep the block if more than half of it is used
+        if (size > (oldSize >> 1)) {
+            GLock::Locker lock(&Lock);
+            Stats.ReallocCount++;
+            if (size > trackedSize) Stats.AllocSize += size - trackedSize;
+            else Stats.FreeSize += trackedSize - size;
+            ((UPInt *)pmem)[-1] += size - trackedSize;
+            return pmem;
+        }
+        copySize = size;
+    } else {
+        copySize = oldSize;
+    }
+
+    {
+        GLock::Locker lock(&Lock);
+        Stats.ReallocCount++;
+    }
+
+    void *pnewMem = Alloc(size);
+    if (!pnewMem) {
+        if (size <= oldSize) return pmem;
+        return 0;
+    }
+    GMemUtil::Copy(pnewMem, pmem, copySize);
+    if (oldSize) Free(pmem);
+    return pnewMem;
+}
+
+void *GStandardAllocator::Alloc(UPInt size) {
+    return AllocImpl(size, 0, 0);
+}
+
+void GStandardAllocator::Free(void *pmem) {
+    FreeImpl(pmem, false);
+}
+
+void *GStandardAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra) {
+    if (align == 0) align = 4;
+    return AllocImpl(size, align, extra);
+}
+
+void GStandardAllocator::FreeAligned(void *pmem) {
+    FreeImpl(pmem, true);
+}
+
+// The list of all blocks of the debug allocator
+struct AllocInfoBlock;
+
+class GAllocList {
+public:
+    struct AllocNode {
+        union {
+            AllocNode *pPrev;
+            AllocNode *pLast;
+        };
+        union {
+            AllocNode *pNext;
+            AllocNode *pFirst;
+        };
+
+        void EmptyList() { pNext = pPrev = this; }
+        bool IsEmpty() const { return pPrev == this; }
+        void AddToList(AllocNode *pnode) {
+            pnode->pNext = pNext;
+            pnode->pPrev = this;
+            pNext->pPrev = pnode;
+            pNext = pnode;
+        }
+        void RemoveNode() {
+            pPrev->pNext = pNext;
+            pNext->pPrev = pPrev;
+            pPrev = pNext = 0;
+        }
+    };
+    struct AllocInfo : public AllocNode {
+        void *pBlock;
+        UPInt Size;
+        int BlockType;
+        int Line;
+        const char *pFilename;
+        const char *pClassname;
+    };
+
+    AllocNode Allocations;
+    AllocInfo *pFree;
+    AllocInfoBlock *pBlocks;
+
+    AllocInfo *AllocInfoNode();
+    void FreeInfoNode(AllocInfo *pinfo);
+
+    static void AllocList();
+    static void FreeList();
+
+    void AddBlock(UByte *pnew, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname);
+    void RemoveBlock(UByte *pmem, int blocktype);
+    void DumpBlocks();
+
+    static void AddCanary(UByte *pmem, UPInt size);
+    static void AddCanaries(UByte *pmem, UPInt size);
+
+    static void *Add(void *pnew, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname);
+    static void *Update(AllocInfo *poldInfo, void *pnew, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname);
+    static void *Remove(void *pmem, int blocktype, const char *pfilename, int line, const char *pclassname);
+    static void Dump();
+};
+
+struct AllocInfoBlock {
+    enum { NumInfos = 256 };
+    GAllocList::AllocInfo Info[NumInfos];
+    AllocInfoBlock *pPrev;
+};
+
+// The lock may be used before or after its life
+struct CheckedStaticLock {
+    GLock Lock;
+    bool Initialized;
+
+    CheckedStaticLock() { Initialized = true; }
+    ~CheckedStaticLock() { Initialized = false; }
+    GLock *GetLock() { return &Lock; }
+};
+
+static CheckedStaticLock AllocListLock;
+static GAllocList *GFC_pAllocList = 0;
+static GAllocator *GFC_pBaseAllocator = 0;
+
+GAllocList::AllocInfo *GAllocList::AllocInfoNode() {
+    if (!pFree) {
+        GAllocator *pinfoAllocator = GMemory::GetBlockAllocator();
+        AllocInfoBlock *pblock = (AllocInfoBlock *)pinfoAllocator->Alloc(sizeof(AllocInfoBlock));
+        if (!pblock) return 0;
+        pblock->pPrev = pBlocks;
+        pBlocks = pblock;
+        for (UInt i = 0; i < AllocInfoBlock::NumInfos; i++) FreeInfoNode(&pBlocks->Info[i]);
+    }
+    AllocInfo *pinfo = pFree;
+    pFree = (AllocInfo *)pinfo->pNext;
+    return pinfo;
+}
+
+void GAllocList::FreeInfoNode(AllocInfo *pinfo) {
+    pinfo->pPrev = 0;
+    pinfo->pNext = pFree;
+    pFree = pinfo;
+}
+
+inline void GAllocList::AllocList() {
+    if (!GFC_pAllocList) {
+        GFC_pAllocList = (GAllocList *)GMemory::GetBlockAllocator()->Alloc(sizeof(GAllocList));
+        GFC_pAllocList->Allocations.EmptyList();
         GFC_pAllocList->pFree = 0;
         GFC_pAllocList->pBlocks = 0;
     }
-    GFC_pAllocList->AddBlock((unsigned char *)pnewMem, size, blocktype, pfilename, line, pclassname);
-    align = (unsigned long)((char *)pnewMem + 0x8);
-    OSUnlockMutex((int)&AllocListLock);
-    return (void *)align;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805D3C70, size 0x160, line 1358. Compiles, but does not match the original code.
-void GDebugAllocator::FreeAligned(void *a0, int blocktype, const char *a2, int a3, const char *a4) {
-    if (a0) {
-        OSLockMutex((OSMutex *)&AllocListLock);
-        GAllocList *t1 = GFC_pAllocList;
-        if (t1 && blocktype && *(int *)((char *)a0 - 0x8)) {
-            *(int *)((char *)*(int *)*(int *)((char *)a0 - 0x8) + 0x4) = *(int *)((char *)*(int *)((char *)a0 - 0x8) + 0x4);
-            *(int *)*(int *)((char *)*(int *)((char *)a0 - 0x8) + 0x4) = *(int *)*(int *)((char *)a0 - 0x8);
-            *(int *)((char *)*(int *)((char *)a0 - 0x8) + 0x4) = 0;
-            *(int *)*(int *)((char *)a0 - 0x8) = 0;
-            *(GAllocList::AllocInfo **)((char *)*(int *)((char *)a0 - 0x8) + 0x4) = t1->pFree;
-            t1->pFree = (GAllocList::AllocInfo *)*(int *)((char *)a0 - 0x8);
-            if (t1->Allocations.pPrev == (GAllocList::AllocNode *)t1 && GFC_pAllocList) {
-                GAllocator *t2 = GMemory::GetBlockAllocator();
-                AllocInfoBlock *t3 = GFC_pAllocList->pBlocks;
-                AllocInfoBlock *v1;
-                AllocInfoBlock *t4;
-                for (v1 = t3; v1; v1 = t4) {
-                    t4 = v1->pPrev;
-                    t2->Free(v1);
-                }
-                GFC_pAllocList->pBlocks = 0;
-                GFC_pAllocList->pFree = 0;
-                t2->Free(GFC_pAllocList);
-                GFC_pAllocList = 0;
-            }
-        }
-        OSUnlockMutex((OSMutex *)&AllocListLock);
-        if (!GFC_pBaseAllocator) {
-            GFC_pBaseAllocator = GMemory::GetAllocator();
-        }
-        GFC_pBaseAllocator->FreeAligned((void *)((char *)a0 + -0x8));
-    }
-}
-#endif
-
-// 0x805D3DD0, size 0x44, line 1371
-GAllocatorStats *GDebugAllocator::GetStats() const {
-    if (!GFC_pBaseAllocator) {
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-    }
-    GAllocator *t1 = GFC_pBaseAllocator;
-    return t1->GetStats();
 }
 
-#ifdef NON_MATCHING
-// 0x805D3E20, size 0x4C, line 1378. Compiles, but does not match the original code.
-void GDebugAllocator::Dump() {
-    OSLockMutex((OSMutex *)&AllocListLock);
+inline void GAllocList::FreeList() {
     if (GFC_pAllocList) {
-        GFC_pAllocList->DumpBlocks();
+        GAllocator *pallocator = GMemory::GetBlockAllocator();
+        AllocInfoBlock *pblock = GFC_pAllocList->pBlocks;
+        while (pblock) {
+            AllocInfoBlock *pprev = pblock->pPrev;
+            pallocator->Free(pblock);
+            pblock = pprev;
+        }
+        GFC_pAllocList->pBlocks = 0;
+        GFC_pAllocList->pFree = 0;
+        pallocator->Free(GFC_pAllocList);
+        GFC_pAllocList = 0;
     }
-    OSUnlockMutex((OSMutex *)&AllocListLock);
-}
-#endif
-
-// 0x805D3E70, size 0x8, line 186
-GAllocatorStats *GStandardAllocator::GetStats() const {
-    return (GAllocatorStats *)&this->Stats;
 }
 
-// 0x805D3E80, size 0x8, line 200
-GAllocatorStats *GStandardBlockAllocator::GetStats() const {
-    return (GAllocatorStats *)&this->Stats;
+inline void GAllocList::AddCanary(UByte *pmem, UPInt size) {
+    GMemUtil::Set(pmem, 0xCC, size);
 }
 
-// 0x805D3E90, size 0x50, TODO: __sinit_\GStandardAllocator_sys_cpp
-// 0x805D3EE0, size 0x48, TODO: __dt__17CheckedStaticLockFv
+// Marks in front of and behind the data
+inline void GAllocList::AddCanaries(UByte *pmem, UPInt size) {
+    AddCanary(pmem + 4, 4);
+    AddCanary(pmem + 8 + size, 4);
+}
+
+void GAllocList::AddBlock(UByte *pnew, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (!pnew) return;
+    if (blocktype == 0) {
+        *(AllocInfo **)pnew = 0;
+        return;
+    }
+    AddCanaries(pnew, size);
+
+    AllocInfo *pinfo = AllocInfoNode();
+    pinfo->pBlock = pnew;
+    pinfo->Size = size;
+    pinfo->BlockType = blocktype;
+    pinfo->Line = line;
+    pinfo->pFilename = pfilename;
+    pinfo->pClassname = pclassname;
+    pinfo->pNext = 0;
+    *(AllocInfo **)pnew = pinfo;
+    Allocations.AddToList(pinfo);
+}
+
+inline void GAllocList::RemoveBlock(UByte *pmem, int blocktype) {
+    AllocInfo *pinfo = *(AllocInfo **)pmem;
+    if (blocktype == 0) return;
+    if (pinfo) {
+        pinfo->RemoveNode();
+        FreeInfoNode(pinfo);
+        if (Allocations.IsEmpty()) FreeList();
+    }
+}
+
+void GAllocList::DumpBlocks() {
+    if (Allocations.IsEmpty()) return;
+    GFC_DEBUG_MESSAGE(1, "Memory leaks detected!");
+    AllocInfo *pinfo = (AllocInfo *)Allocations.pFirst;
+    while (pinfo != &Allocations) {
+        if (pinfo->pFilename) GFC_DEBUG_MESSAGE2(1, "%s(%d) : ", pinfo->pFilename, pinfo->Line);
+        else GFC_DEBUG_MESSAGE(1, "(unknown file) : ");
+        if (pinfo->pClassname) GFC_DEBUG_MESSAGE2(1, "Leak in %s, %d bytes", pinfo->pClassname, pinfo->Size);
+        else GFC_DEBUG_MESSAGE2(1, "Leak at %p, %d bytes", pinfo->pBlock, pinfo->Size);
+        pinfo = (AllocInfo *)pinfo->pNext;
+    }
+}
+
+inline void *GAllocList::Add(void *pnew, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    GLock::Locker lock(AllocListLock.GetLock());
+    if (!GFC_pAllocList) AllocList();
+    GFC_pAllocList->AddBlock((UByte *)pnew, size, blocktype, pfilename, line, pclassname);
+    return (UByte *)pnew + 8;
+}
+
+inline void *GAllocList::Update(AllocInfo *poldInfo, void *pnew, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (blocktype == 0) {
+        *(AllocInfo **)pnew = 0;
+        return (UByte *)pnew + 8;
+    }
+    if (!poldInfo) return Add(pnew, size, blocktype, pfilename, line, pclassname);
+    poldInfo->pBlock = pnew;
+    poldInfo->Size = size;
+    AddCanaries((UByte *)pnew, size);
+    return (UByte *)pnew + 8;
+}
+
+inline void *GAllocList::Remove(void *pmem, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    UByte *prealMem = (UByte *)pmem - 8;
+    GLock::Locker lock(AllocListLock.GetLock());
+    if (GFC_pAllocList) GFC_pAllocList->RemoveBlock(prealMem, blocktype);
+    return prealMem;
+}
+
+inline void GAllocList::Dump() {
+    GLock::Locker lock(AllocListLock.GetLock());
+    if (GFC_pAllocList) GFC_pAllocList->DumpBlocks();
+}
+
+void *GDebugAllocator::Alloc(UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (!GFC_pBaseAllocator) GFC_pBaseAllocator = GMemory::GetAllocator();
+    void *pnewMem = GFC_pBaseAllocator->Alloc(size + 12);
+    if (!pnewMem) return 0;
+    return GAllocList::Add(pnewMem, size, blocktype, pfilename, line, pclassname);
+}
+
+void *GDebugAllocator::Realloc(void *pmem, UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (!GFC_pBaseAllocator) GFC_pBaseAllocator = GMemory::GetAllocator();
+
+    if (!pmem) {
+        void *pnewMem = GFC_pBaseAllocator->Alloc(size + 12);
+        return GAllocList::Add(pnewMem, size, blocktype, pfilename, line, pclassname);
+    }
+    if (size == 0) {
+        pmem = GAllocList::Remove(pmem, blocktype, pfilename, line, pclassname);
+        GFC_pBaseAllocator->Free(pmem);
+        return 0;
+    }
+
+    UByte *poldMem = (UByte *)pmem - 8;
+    GAllocList::AllocInfo *poldInfo = *(GAllocList::AllocInfo **)poldMem;
+    void *pnewMem = GFC_pBaseAllocator->Realloc(poldMem, size + 12);
+    if (!pnewMem) return 0;
+    return GAllocList::Update(poldInfo, pnewMem, size, blocktype, pfilename, line, pclassname);
+}
+
+void GDebugAllocator::Free(void *pmem, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (!pmem) return;
+    pmem = GAllocList::Remove(pmem, blocktype, pfilename, line, pclassname);
+    if (!GFC_pBaseAllocator) GFC_pBaseAllocator = GMemory::GetAllocator();
+    GFC_pBaseAllocator->Free(pmem);
+}
+
+void *GDebugAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (!GFC_pBaseAllocator) GFC_pBaseAllocator = GMemory::GetAllocator();
+    void *pnewMem = GFC_pBaseAllocator->AllocAligned(size + 4, align, extra + 8);
+    if (!pnewMem) return 0;
+    return GAllocList::Add(pnewMem, size, blocktype, pfilename, line, pclassname);
+}
+
+void GDebugAllocator::FreeAligned(void *pmem, int blocktype, const char *pfilename, int line, const char *pclassname) {
+    if (!pmem) return;
+    pmem = GAllocList::Remove(pmem, blocktype, pfilename, line, pclassname);
+    if (!GFC_pBaseAllocator) GFC_pBaseAllocator = GMemory::GetAllocator();
+    GFC_pBaseAllocator->FreeAligned(pmem);
+}
+
+const GAllocatorStats *GDebugAllocator::GetStats() const {
+    if (!GFC_pBaseAllocator) GFC_pBaseAllocator = GMemory::GetAllocator();
+    return GFC_pBaseAllocator->GetStats();
+}
+
+void GDebugAllocator::Dump() {
+    GAllocList::Dump();
+}

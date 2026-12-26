@@ -3214,44 +3214,40 @@ zNPCStateResult zNPCEveAimState::Enter() {
     return zNPCStateResult::NotDone;
 }
 
-#ifdef NON_MATCHING
-// 0x80111CB0, size 0x19C, line 3704. Compiles, but does not match the original code.
+// 0x80111CB0, size 0x19C, line 3704
 zNPCStateResult zNPCEveAimState::ActionUpdate(float dt) {
     zNPCBase *t1 = this->npcBase;
     zPlayer *t2 = ((zNPCEve *)t1)->attachedPlayer;
     xVec3 tmp1;
     if (this->strafe) {
-        int t3 = t2->viewportIndex;
-        tmp1 = zViewportGetCamera(t3)->camGroup.mat.at;
+        tmp1 = zViewportGetCamera(t2->viewportIndex)->camGroup.mat.at;
     } else {
         tmp1 = t2->frame->mat.at;
     }
-    t1->npcSteering->ApplyHeadingToNPC(tmp1, t1->npcEntity, dt, true);
+    t1->npcSteering->ApplyHeadingToNPC(tmp1, t1->npcEntity, dt, 1);
     this->UpdatePosition(dt);
     this->UpdateLean(dt);
     unsigned int t4 = this->actionAnim.animStateID;
     xModelInstance *t5 = this->npcBase->npcEntity->model;
     int v2;
-    if (t5 && t5->Anim && t5->Anim->Single && t5->Anim->Single->State && t5->Anim->Single->State->Data) {
-        if ((int)t4 && t4 != t5->Anim->Single->State->ID) {
+    if (!(t5 && t5->Anim && t5->Anim->Single && t5->Anim->Single->State && t5->Anim->Single->State->Data)) {
+        v2 = 0;
+    } else {
+        xAnimState *t3 = t5->Anim->Single->State;
+        if (this->actionAnim.animStateID && t4 != t3->ID) {
             v2 = 0;
-        } else if (t5->Anim->Single->State->Flags & 112) {
+        } else if (t3->Flags & 112) {
             v2 = 0;
         } else {
             v2 = 0;
-            if (t5->Anim->Single->Time >= t5->Anim->Single->State->Data->Duration && 0.0f == t5->Anim->Single->CurrentSpeed) {
+            xAnimPlay *t6 = t5->Anim;
+            if (t6->Single->Time >= t3->Data->Duration && t6->Single->CurrentSpeed == 0.0f) {
                 v2 = 1;
             }
         }
-    } else {
-        v2 = 0;
     }
-    if (v2) {
-        return zNPCStateResult::Done;
-    }
-    return zNPCStateResult::NotDone;
+    return v2 ? zNPCStateResult::Done : zNPCStateResult::NotDone;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80111E50, size 0x458, line 3720. Compiles, but does not match the original code.

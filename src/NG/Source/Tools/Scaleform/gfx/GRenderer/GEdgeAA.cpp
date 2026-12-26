@@ -1,393 +1,342 @@
-// GEdgeAA.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GEdgeAA.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+const UInt GEdgeAA::VertexIdx[6] = { 0, 1, 2, 0, 1, 2 };
 
-
-// Functions and globals defined in other units, or later in this one
-namespace GAlg { template<class T0, class T1> void QuickSort(GPodVector<unsigned int> &, GEdgeAA::EdgeIdxLess, int); }
-#ifdef NON_MATCHING
-namespace GMath2D { template<class T0, class T1> float CalcPointToSegmentPos(const GEdgeAA::VertexType &, const GEdgeAA::VertexType &, const GEdgeAA::VertexType &); }
-namespace GAlg { template<class T0> void ReverseContainer(GPodBVector<int, 6> &); }
-extern "C" void *memcpy(void *, const void *, unsigned long);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-#ifdef NON_MATCHING
-// 0x805AA260, size 0x11C, line 37. Compiles, but does not match the original code.
-static inline void AddVertex_l1(GEdgeAA *self, GEdgeAA::VertexType tv) {
-    unsigned int t1 = self->Vertices.Size >> 6;
-    if (t1 >= self->Vertices.NumBlocks) {
-        if (t1 >= self->Vertices.MaxBlocks) {
-            unsigned int t2 = (self->Vertices.MaxBlocks + self->Vertices.BlockPtrInc) << 2;
-            void *t3 = GASValue::operator new(t2);
-            if (self->Vertices.Blocks) {
-                memcpy(t3, self->Vertices.Blocks, self->Vertices.NumBlocks << 2);
-                if (self->Vertices.Blocks) {
-                    GASValue::operator delete(self->Vertices.Blocks);
-                }
-            }
-            self->Vertices.Blocks = (GEdgeAA::VertexType **)t3;
-            self->Vertices.MaxBlocks += self->Vertices.BlockPtrInc;
-        }
-        self->Vertices.Blocks[t1] = (GEdgeAA::VertexType *)GASValue::operator new(768);
-        self->Vertices.NumBlocks++;
-    }
-    self->Vertices.Blocks[t1][self->Vertices.Size & 63] = tv;
-    self->Vertices.Size++;
+void GEdgeAA::AddVertex(const GPointType &v) {
+    VertexType ver;
+    ver.x = v.x;
+    ver.y = v.y;
+    ver.id = -1;
+    Vertices.add(ver);
 }
-void GEdgeAA::AddVertex(const GPointType &a0) {
-    GEdgeAA::VertexType tv;
-    tv.x = a0.x;
-    tv.y = a0.y;
-    tv.id = -1;
-    AddVertex_l1(this, tv);
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x805AA380, size 0x414, line 47. Compiles, but does not match the original code.
-void GEdgeAA::AddTriangle(unsigned int v1, unsigned int v2, unsigned int v3, unsigned int a3) {
-    GEdgeAA::MeshTriType tri;
+void GEdgeAA::AddTriangle(UInt v1, UInt v2, UInt v3, UInt style) {
+    MeshTriType tri;
+    EdgeType edge;
+
     tri.iniVer[0] = v1;
     tri.iniVer[1] = v2;
     tri.iniVer[2] = v3;
     tri.newVer[0] = v1;
     tri.newVer[1] = v2;
     tri.newVer[2] = v3;
-    tri.startEdge = this->Edges.Size;
-    tri.adjTri[2] = -1;
-    tri.adjTri[1] = -1;
-    tri.adjTri[0] = -1;
-    tri.extVer[2] = -1;
-    tri.extVer[1] = -1;
-    tri.extVer[0] = -1;
-    tri.edgeStat[2] = 0;
-    tri.edgeStat[1] = 0;
-    tri.edgeStat[0] = 0;
-    tri.style = a3;
-    unsigned int t1 = this->MeshTriangles.Size << 2;
-    unsigned int t2 = this->Edges.Size >> 6;
-    if (t2 >= this->Edges.NumBlocks) {
-        if (t2 >= this->Edges.MaxBlocks) {
-            unsigned int t3 = (this->Edges.MaxBlocks + this->Edges.BlockPtrInc) << 2;
-            void *t4 = GASValue::operator new(t3);
-            if (this->Edges.Blocks) {
-                memcpy(t4, this->Edges.Blocks, this->Edges.NumBlocks << 2);
-                if (this->Edges.Blocks) {
-                    GASValue::operator delete(this->Edges.Blocks);
-                }
-            }
-            this->Edges.Blocks = (EdgeType__v2 **)t4;
-            this->Edges.MaxBlocks += this->Edges.BlockPtrInc;
-        }
-        this->Edges.Blocks[t2] = (EdgeType__v2 *)GASValue::operator new(768);
-        this->Edges.NumBlocks++;
-    }
-    this->Edges.Blocks[t2][this->Edges.Size & 63].v1 = v1;
-    this->Edges.Blocks[t2][this->Edges.Size & 63].v2 = v2;
-    this->Edges.Blocks[t2][this->Edges.Size & 63].tri = t1;
-    unsigned int t5 = this->Edges.Size;
-    this->Edges.Size++;
-    unsigned int t6 = this->Edges.Size >> 6;
-    if (t6 >= this->Edges.NumBlocks) {
-        if (t6 >= this->Edges.MaxBlocks) {
-            unsigned int t7 = (this->Edges.MaxBlocks + this->Edges.BlockPtrInc) << 2;
-            void *t8 = GASValue::operator new(t7);
-            if (this->Edges.Blocks) {
-                memcpy(t8, this->Edges.Blocks, this->Edges.NumBlocks << 2);
-                if (this->Edges.Blocks) {
-                    GASValue::operator delete(this->Edges.Blocks);
-                }
-            }
-            this->Edges.Blocks = (EdgeType__v2 **)t8;
-            this->Edges.MaxBlocks += this->Edges.BlockPtrInc;
-        }
-        this->Edges.Blocks[t6] = (EdgeType__v2 *)GASValue::operator new(768);
-        this->Edges.NumBlocks++;
-    }
-    this->Edges.Blocks[t6][this->Edges.Size & 63].v1 = v2;
-    this->Edges.Blocks[t6][this->Edges.Size & 63].v2 = v3;
-    this->Edges.Blocks[t6][this->Edges.Size & 63].tri = t1 + 1;
-    unsigned int t9 = this->Edges.Size;
-    this->Edges.Size++;
-    v2 = this->Edges.Size >> 6;
-    if (v2 >= this->Edges.NumBlocks) {
-        if (v2 >= this->Edges.MaxBlocks) {
-            unsigned int t10 = (this->Edges.MaxBlocks + this->Edges.BlockPtrInc) << 2;
-            void *t11 = GASValue::operator new(t10);
-            if (this->Edges.Blocks) {
-                memcpy(t11, this->Edges.Blocks, this->Edges.NumBlocks << 2);
-                if (this->Edges.Blocks) {
-                    GASValue::operator delete(this->Edges.Blocks);
-                }
-            }
-            this->Edges.Blocks = (EdgeType__v2 **)t11;
-            this->Edges.MaxBlocks += this->Edges.BlockPtrInc;
-        }
-        this->Edges.Blocks[v2] = (EdgeType__v2 *)GASValue::operator new(768);
-        this->Edges.NumBlocks++;
-    }
-    this->Edges.Blocks[v2][this->Edges.Size & 63].v1 = v3;
-    this->Edges.Blocks[v2][this->Edges.Size & 63].v2 = v1;
-    this->Edges.Blocks[v2][this->Edges.Size & 63].tri = t1 + 2;
-    this->Edges.Size++;
-    v1 = this->MeshTriangles.Size >> 6;
-    if (v1 >= this->MeshTriangles.NumBlocks) {
-        if (v1 >= this->MeshTriangles.MaxBlocks) {
-            unsigned int t12 = (this->MeshTriangles.MaxBlocks + this->MeshTriangles.BlockPtrInc) << 2;
-            void *t13 = GASValue::operator new(t12);
-            if (this->MeshTriangles.Blocks) {
-                memcpy(t13, this->MeshTriangles.Blocks, this->MeshTriangles.NumBlocks << 2);
-                if (this->MeshTriangles.Blocks) {
-                    GASValue::operator delete(this->MeshTriangles.Blocks);
-                }
-            }
-            this->MeshTriangles.Blocks = (GEdgeAA::MeshTriType **)t13;
-            this->MeshTriangles.MaxBlocks += this->MeshTriangles.BlockPtrInc;
-        }
-        this->MeshTriangles.Blocks[v1] = (GEdgeAA::MeshTriType *)GASValue::operator new(3840);
-        this->MeshTriangles.NumBlocks++;
-    }
-    ((GRange *)&this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63])->operator=(*(const GRange *)&tri);
-    ((GRange *)&this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].iniVer[2])->operator=(*(const GRange *)&tri.iniVer[2]);
-    ((GRange *)&this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].newVer[1])->operator=(*(const GRange *)&tri.newVer[1]);
-    ((GRange *)&this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].startEdge)->operator=(*(const GRange *)&tri.startEdge);
-    ((GRange *)&this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].adjTri[1])->operator=(*(const GRange *)&tri.adjTri[1]);
-    ((GRange *)this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].extVer)->operator=(*(const GRange *)tri.extVer);
-    this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].extVer[2] = tri.extVer[2];
-    this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].edgeStat[0] = tri.edgeStat[0];
-    this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].edgeStat[1] = tri.edgeStat[1];
-    this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].edgeStat[2] = tri.edgeStat[2];
-    this->MeshTriangles.Blocks[v1][this->MeshTriangles.Size & 63].style = tri.style;
-    this->MeshTriangles.Size++;
-}
-#endif
+    tri.startEdge = Edges.size();
+    tri.adjTri[0] = tri.adjTri[1] = tri.adjTri[2] = -1;
+    tri.extVer[0] = tri.extVer[1] = tri.extVer[2] = -1;
+    tri.edgeStat[0] = tri.edgeStat[1] = tri.edgeStat[2] = 0;
+    tri.style = style;
 
-// 0x805AA7A0, size 0x13C, line 88
+    edge.v1 = v1;
+    edge.v2 = v2;
+    edge.tri = MeshTriangles.size() << 2;
+    Edges.add(edge);
+    edge.v1 = v2;
+    edge.v2 = v3;
+    edge.tri++;
+    Edges.add(edge);
+    edge.v1 = v3;
+    edge.v2 = v1;
+    edge.tri++;
+    Edges.add(edge);
+    MeshTriangles.add(tri);
+}
+
 void GEdgeAA::buildAdjacencyTable() {
-    unsigned int t1 = this->Edges.Size;
-    this->EdgeIdx.Size = 0;
-    if (t1 > this->EdgeIdx.Capacity) {
-        if (this->EdgeIdx.Array) {
-            GASValue::operator delete(this-> EdgeIdx.Array);
-        }
-        this->EdgeIdx.Capacity = t1;
-        void *v2;
-        if (t1) {
-            unsigned int t2 = t1 << 2;
-            void *t3=GASValue::operator new(t2);
-            v2 = t3;
-        } else {
-            v2 = 0;
-        }
-        this->EdgeIdx.Array = (unsigned int *)v2;
-    }
-    this->EdgeIdx.Size = t1;
-    t1 = 0;
-    for (; t1 < this->Edges.Size; t1++) {
-        this->EdgeIdx.Array[t1] = t1;
-    }
-    GEdgeAA::EdgeIdxLess edgeLess(this->Vertices, this->Edges);
-    GAlg::QuickSort<GPodVector<unsigned int>, GEdgeAA::EdgeIdxLess>(this->EdgeIdx, edgeLess, 0);
-    unsigned int v3 = 0;
-    for (; v3 < this->MeshTriangles.Size; v3++) {
-        t1 = *(int *)((char *)this->MeshTriangles.Blocks + (v3 / 16 & 0xffffffc)) + (v3 & 63) * 60;
-        int *t4 = (int *)((char *)t1 + 0x18);
-        *(int *)((char *)t1 + 0x1c) = this->findAdjacentTriangle(*t4);
-        *(int *)((char *)t1 + 0x20) = this->findAdjacentTriangle(*t4 + 1);
-        *(int *)((char *)t1 + 0x24) = this->findAdjacentTriangle(*t4 + 2);
+    UInt i;
+
+    EdgeIdx.allocate(Edges.size());
+    for (i = 0; i < Edges.size(); i++) EdgeIdx[i] = i;
+    EdgeIdxLess less(Vertices, Edges);
+    GAlg::QuickSort(EdgeIdx, less);
+    for (i = 0; i < MeshTriangles.size(); i++) {
+        MeshTriType &tri = MeshTriangles[i];
+        tri.adjTri[0] = findAdjacentTriangle(tri.startEdge);
+        tri.adjTri[1] = findAdjacentTriangle(tri.startEdge + 1);
+        tri.adjTri[2] = findAdjacentTriangle(tri.startEdge + 2);
     }
 }
 
-// 0x805AA8E0, size 0x454, TODO: QuickSort<14GPodVector<Ui>,Q27GEdgeAA11EdgeIdxLess>__4GAlgFR14GPodVector<Ui>Q27GEdgeAA11EdgeIdxLessi_v
-#ifdef NON_MATCHING
-// 0x805AAD40, size 0x450, line 110. Compiles, but does not match the original code.
-static inline int buildEdgesFan_l1(GEdgeAA *self, int v1) {
-    int adj;
-    adj = (v1 & 0xfffffffc) | (&GEdgeAA::VertexIdx[v1 & 3])[2];
-    unsigned int t5 = self->FanEdges.Size >> 6;
-    if (t5 >= self->FanEdges.NumBlocks) {
-        if (t5 >= self->FanEdges.MaxBlocks) {
-            unsigned int t6 = (self->FanEdges.MaxBlocks + self->FanEdges.BlockPtrInc) << 2;
-            void *t7 = GASValue::operator new(t6);
-            if (self->FanEdges.Blocks) {
-                memcpy(t7, self->FanEdges.Blocks, self->FanEdges.NumBlocks << 2);
-                if (self->FanEdges.Blocks) {
-                    GASValue::operator delete(self->FanEdges.Blocks);
-                }
-            }
-            self->FanEdges.Blocks = (int **)t7;
-            self->FanEdges.MaxBlocks += self->FanEdges.BlockPtrInc;
-        }
-        self->FanEdges.Blocks[t5] = (int *)GASValue::operator new(256);
-        self->FanEdges.NumBlocks++;
-    }
-    self->FanEdges.Blocks[t5][self->FanEdges.Size & 63] = adj;
-    self->FanEdges.Size++;
-    return adj;
-}
-static inline void buildEdgesFan_l2(GEdgeAA *self, int t8) {
-    unsigned int t9 = self->FanEdges.Size >> 6;
-    if (t9 >= self->FanEdges.NumBlocks) {
-        if (t9 >= self->FanEdges.MaxBlocks) {
-            unsigned int t10 = (self->FanEdges.MaxBlocks + self->FanEdges.BlockPtrInc) << 2;
-            void *t11 = GASValue::operator new(t10);
-            if (self->FanEdges.Blocks) {
-                memcpy(t11, self->FanEdges.Blocks, self->FanEdges.NumBlocks << 2);
-                if (self->FanEdges.Blocks) {
-                    GASValue::operator delete(self->FanEdges.Blocks);
-                }
-            }
-            self->FanEdges.Blocks = (int **)t11;
-            self->FanEdges.MaxBlocks += self->FanEdges.BlockPtrInc;
-        }
-        self->FanEdges.Blocks[t9] = (int *)GASValue::operator new(256);
-        self->FanEdges.NumBlocks++;
-    }
-    self->FanEdges.Blocks[t9][self->FanEdges.Size & 63] = t8;
-    unsigned int t12 = self->FanEdges.Size;
-    self->FanEdges.Size++;
-}
-bool GEdgeAA::buildEdgesFan(unsigned int a0) {
-    int adjStart;
-    adjStart = a0;
-    int adj;
-    int v1 = adjStart;
-    bool cyclic = false;
-    int lastEdge = 0x7fffffff;
-    unsigned int lastIdx = 0;
-    this->FanEdges.Size = cyclic;
-    bool v2 = cyclic;
-    while (true) {
-        unsigned int t1 = this->FanEdges.Size >> 6;
-        if (t1 >= this->FanEdges.NumBlocks) {
-            if (t1 >= this->FanEdges.MaxBlocks) {
-                unsigned int t2 = (this->FanEdges.MaxBlocks + this->FanEdges.BlockPtrInc) << 2;
-                void *t3 = GASValue::operator new(t2);
-                if (this->FanEdges.Blocks) {
-                    memcpy(t3, this->FanEdges.Blocks, this->FanEdges.NumBlocks << 2);
-                    if (this->FanEdges.Blocks) {
-                        GASValue::operator delete(this->FanEdges.Blocks);
-                    }
-                }
-                this->FanEdges.Blocks = (int **)t3;
-                this->FanEdges.MaxBlocks += this->FanEdges.BlockPtrInc;
-            }
-            this->FanEdges.Blocks[t1] = (int *)GASValue::operator new(256);
-            this->FanEdges.NumBlocks++;
-        }
-        this->FanEdges.Blocks[t1][this->FanEdges.Size & 63] = v1;
-        unsigned int t4 = this->FanEdges.Size;
-        this->FanEdges.Size++;
-        adj = buildEdgesFan_l1(this, v1);
-        if (v1 == lastEdge || adj == lastEdge) {
-            this->FanEdges.Size = 0;
+// Collects the edges around a vertex. The result is true for a closed fan.
+bool GEdgeAA::buildEdgesFan(UInt start) {
+    int first = start;
+    int edge = first;
+    int edge2;
+    bool closed = false;
+    int slow = 0x7FFFFFFF;
+    UInt slowIdx = 0;
+
+    FanEdges.removeAll();
+    for (;;) {
+        FanEdges.add(edge);
+        edge2 = triangleNextIdx(edge, 2);
+        FanEdges.add(edge2);
+        if (edge == slow || edge2 == slow) {
+            FanEdges.removeAll();
             return true;
         }
-        v1 = *(int *)((char *)(((adj & 3) << 2) + (*(int *)((char *)this->MeshTriangles.Blocks + (((adj >> 2) >> 4) & 0xffffffc)) + ((adj >> 2) & 63) * 60)) + 0x1c);
-        if (v1 == adjStart) {
-            cyclic = true;
-            v2 = cyclic;
+        edge = adjacentTriangle(edge2);
+        if (edge == first) {
+            closed = true;
             break;
         }
-        if (v1 < 0) {
-            break;
-        }
-        int v3 = (lastIdx >> 4) & 0xffffffc;
-        int v4 = (lastIdx & 63) << 2;
-        lastIdx++;
-        lastEdge = *(int *)((char *)*(int *)((char *)this->FanEdges.Blocks + v3) + v4);
+        if (edge < 0) break;
+        slow = FanEdges[slowIdx++];
     }
-    GAlg::ReverseContainer<GPodBVector<int, 6> >(this->FanEdges);
-    if (v2) {
-        return true;
-    }
-    while (true) {
-        int t8 = *(int *)((char *)(((adjStart & 3) << 2) + (*(int *)((char *)this->MeshTriangles.Blocks + (((adjStart >> 2) >> 4) & 0xffffffc)) + ((adjStart >> 2) & 63) * 60)) + 0x1c);
-        if (t8 < 0) {
-            break;
-        }
-        buildEdgesFan_l2(this, t8);
-        unsigned int t13 = (&GEdgeAA::VertexIdx[t8 & 3])[1];
-        int v5 = t8;
-        adjStart = (t8 & 0xfffffffc) | t13;
-        unsigned int t14 = this->FanEdges.Size >> 6;
-        if (t14 >= this->FanEdges.NumBlocks) {
-            if (t14 >= this->FanEdges.MaxBlocks) {
-                unsigned int t15 = (this->FanEdges.MaxBlocks + this->FanEdges.BlockPtrInc) << 2;
-                void *t16 = GASValue::operator new(t15);
-                if (this->FanEdges.Blocks) {
-                    memcpy(t16, this->FanEdges.Blocks, this->FanEdges.NumBlocks << 2);
-                    if (this->FanEdges.Blocks) {
-                        GASValue::operator delete(this->FanEdges.Blocks);
-                    }
-                }
-                this->FanEdges.Blocks = (int **)t16;
-                this->FanEdges.MaxBlocks += this->FanEdges.BlockPtrInc;
-            }
-            this->FanEdges.Blocks[t14] = (int *)GASValue::operator new(256);
-            this->FanEdges.NumBlocks++;
-        }
-        this->FanEdges.Blocks[t14][this->FanEdges.Size & 63] = adjStart;
-        this->FanEdges.Size++;
-        if (v5 == lastEdge || adjStart == lastEdge) {
-            this->FanEdges.Size = 0;
+
+    GAlg::ReverseContainer(FanEdges);
+    if (closed) return true;
+
+    for (;;) {
+        edge = adjacentTriangle(first);
+        if (edge < 0) break;
+        FanEdges.add(edge);
+        first = triangleNextIdx(edge, 1);
+        FanEdges.add(first);
+        if (edge == slow || first == slow) {
+            FanEdges.removeAll();
             return true;
         }
-        int v6 = (lastIdx >> 4) & 0xffffffc;
-        int v7 = (lastIdx & 63) << 2;
-        lastIdx++;
-        lastEdge = *(int *)((char *)*(int *)((char *)this->FanEdges.Blocks + v6) + v7);
+        slow = FanEdges[slowIdx++];
     }
     return false;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805AB190, size 0x50, line 996. Compiles, but does not match the original code.
-template<> void GAlg::ReverseContainer<GPodBVector<int, 6> >(GPodBVector<int, 6> &a0) {
-    unsigned int t1 = a0.Size - 1;
-    int to = t1;
-    int from = 0;
-    while (from < to) {
-        int t2 = *(int *)((char *)a0.Blocks + ((to >> 4) & 0xffffffc));
-        int t3 = *(int *)((char *)*(int *)((char *)a0.Blocks + ((from >> 4) & 0xffffffc)) + (from & 63) * 4);
-        *(int *)((char *)*(int *)((char *)a0.Blocks + ((from >> 4) & 0xffffffc)) + (from & 63) * 4) = *(int *)((char *)t2 + (to & 63) * 4);
-        *(int *)((char *)t2 + (to & 63) * 4) = t3;
-        to--;
-        from++;
-    }
-}
-#endif
+void GEdgeAA::calcIntersectionPoint(Float width, Float miterLimit, UInt edge1, UInt edge2, Float *x, Float *y) const {
+    VertexType a = triangleVertex(FanEdges[edge1], 0);
+    VertexType b = triangleVertex(FanEdges[edge1], 1);
+    VertexType c = triangleVertex(FanEdges[edge2], 0);
+    VertexType d = triangleVertex(FanEdges[edge2], 1);
+    Float xc = b.x;
+    Float yc = b.y;
+    Float dx1 = fabsf(a.x - b.x);
+    Float dy1 = fabsf(a.y - b.y);
+    Float dx2 = fabsf(c.x - d.x);
+    Float dy2 = fabsf(c.y - d.y);
+    Float epsilon = (dx1 + dy1 + dx2 + dy2) * 0.01f;
 
-// 0x805AB1E0, size 0x4A0, TODO: calcIntersectionPoint__7GEdgeAACFffUiUiPfPf
-// 0x805AB680, size 0xD0, TODO: findAdjacentTriangle__7GEdgeAACFUi
-// 0x805AB750, size 0xA0, TODO: LowerBound<14GPodVector<Ui>,Q27GEdgeAA8EdgeType,Q27GEdgeAA8EdgeLess>__4GAlgFRC14GPodVector<Ui>RCQ27GEdgeAA8EdgeTypeQ27GEdgeAA8EdgeLess_Ui
-// 0x805AB7F0, size 0x15F8, TODO: ProcessEdges__7GEdgeAAFfQ27GEdgeAA9AA_Method
-// 0x805ACDF0, size 0x584, TODO: ShrinkTriangle<Q27GEdgeAA10VertexType>__7GMath2DFPQ27GEdgeAA10VertexTypePQ27GEdgeAA10VertexTypePQ27GEdgeAA10VertexTypeff_b
-#ifdef NON_MATCHING
-// 0x805AD380, size 0x5C, line 324. Compiles, but does not match the original code.
-template<> float GMath2D::CalcPointToSegmentPos<GEdgeAA::VertexType, GEdgeAA::VertexType>(const GEdgeAA::VertexType &a0, const GEdgeAA::VertexType &a1, const GEdgeAA::VertexType &a2) {
-    float t1 = a0.x;
-    float t2 = a1.x - t1;
-    float t3 = a0.y;
-    float t4 = a1.y - t3;
-    float t5 = a2.y;
-    float t6 = a2.x;
-    if (0.0f == t2) {
-        if (0.0f == t4) {
-            return 0.0f;
+    GMath2D::CalcParallel(&a, &b, width);
+    GMath2D::CalcParallel(&c, &d, width);
+    if (GMath2D::CalcIntersection(a, b, c, d, x, y, epsilon)) {
+        Float dist = GMath2D::CalcDistance(*x, *y, xc, yc);
+        Float limit = fabsf(width) * miterLimit;
+        if (dist > limit) {
+            limit /= dist;
+            *x = xc + (*x - xc) * limit;
+            *y = yc + (*y - yc) * limit;
         }
-        return (t2 * (t6 - t1) + t4 * (t5 - t3)) / (t2 * t2 + t4 * t4);
+    } else {
+        if (dx1 + dy1 > dx2 + dy2) {
+            *x = b.x;
+            *y = b.y;
+        } else {
+            *x = c.x;
+            *y = c.y;
+        }
     }
-    return (t2 * (t6 - t1) + t4 * (t5 - t3)) / (t2 * t2 + t4 * t4);
 }
-#endif
 
-// 0x805AD3E0, size 0x140, TODO: SortTrianglesByStyle__7GEdgeAAFv
-// 0x805AD520, size 0x9D0, TODO: QuickSort<39GPodBVector<Q27GEdgeAA12TriangleType,6>,Q27GEdgeAA12TriangleLess>__4GAlgFR39GPodBVector<Q27GEdgeAA12TriangleType,6>Q27GEdgeAA12Triangle...
+// Moves the vertex if it lies behind the opposite edge
+void GEdgeAA::correctCrossIntersection(const VertexType &v0, const MeshTriType &tri, UInt edge, VertexType *ver, Float k) const {
+    const VertexType &a = Vertices[tri.newVer[VertexIdx[edge + 1]]];
+    const VertexType &b = Vertices[tri.newVer[VertexIdx[edge + 2]]];
+    if (GMath2D::CrossProduct(*ver, a, b) < -0.1) return;
+
+    Float x, y;
+    Float epsilon = (fabsf(v0.x - ver->x) + fabsf(v0.y - ver->y) + fabsf(a.x - b.x) + fabsf(a.y - b.y)) * 0.01f;
+    if (GMath2D::CalcIntersection(v0, *ver, a, b, &x, &y, epsilon)) {
+        x += (v0.x - x) * k;
+        y += (v0.y - y) * k;
+        ver->x = x;
+        ver->y = y;
+    }
+}
+
+int GEdgeAA::findAdjacentTriangle(UInt edge) const {
+    EdgeType key;
+    key.v1 = Edges[edge].v2;
+    key.v2 = Edges[edge].v1;
+    EdgeLess less(Vertices, Edges);
+    UInt pos = GAlg::LowerBound(EdgeIdx, key, less);
+    if (pos < EdgeIdx.size()) {
+        const EdgeType &e = Edges[EdgeIdx[pos]];
+        if (e.v1 == key.v1 && e.v2 == key.v2) return e.tri;
+    }
+    return -1;
+}
+
+void GEdgeAA::ProcessEdges(Float width, AA_Method aaMethod) {
+    UInt i, j, k;
+
+    Triangles.removeAll();
+    buildAdjacencyTable();
+    if (width >= 0) return;
+    if (aaMethod == AA_OuterEdges) width *= 2;
+
+    for (i = 0; i < MeshTriangles.size(); i++) {
+        MeshTriType &tri = MeshTriangles[i];
+        for (j = 0; j < 3; j++) {
+            if (tri.edgeStat[j] & 1) continue;
+
+            bool cyclic = buildEdgesFan((i << 2) + j);
+            if (FanEdges.size() == 0) continue;
+            if (cyclic && MeshTriangles[FanEdges[0] >> 2].style == MeshTriangles[FanEdges.last() >> 2].style) continue;
+
+            Float x, y;
+            UInt adjVal;
+            TmpStarVer.removeAll();
+            const VertexType &v0 = Vertices[tri.iniVer[j]];
+            if (!cyclic) {
+                // The outer vertex
+                calcIntersectionPoint(-width, 10.0f, 0, FanEdges.size() - 1, &x, &y);
+                UInt ver = Vertices.size();
+                Vertices.add(VertexType(x, y));
+                TmpStarVer.add(ver);
+                adjVal = FanEdges[0];
+                MeshTriangles[adjVal >> 2].extVer[VertexIdx[(adjVal & 3) + 1]] = ver;
+                adjVal = FanEdges.last();
+                MeshTriangles[adjVal >> 2].extVer[adjVal & 3] = ver;
+            }
+
+            if (aaMethod == AA_OuterEdges) continue;
+            if (aaMethod == AA_AllEdges) {
+                // One new vertex for all neighbours of the same style
+                UInt start, end;
+                start = 0;
+                while (start < FanEdges.size()) {
+                    const MeshTriType &first = MeshTriangles[FanEdges[start] >> 2];
+                    for (end = start + 1; end < FanEdges.size(); end++) {
+                        if (first.style != MeshTriangles[FanEdges[end] >> 2].style) break;
+                    }
+                    calcIntersectionPoint(width, 10.0f, start, end - 1, &x, &y);
+                    UInt ver = Vertices.size();
+                    Vertices.add(VertexType(x, y));
+                    TmpStarVer.add(ver);
+                    VertexType &newVertex = Vertices.last();
+                    for (k = start; k < end; k += 2) {
+                        adjVal = triangleNextIdx(FanEdges[k], 1);
+                        MeshTriType &t = MeshTriangles[adjVal >> 2];
+                        correctCrossIntersection(Vertices[tri.iniVer[j]], t, adjVal & 3, &newVertex, 0.25f);
+                        t.newVer[adjVal & 3] = ver;
+                        t.edgeStat[adjVal & 3] |= 1;
+                    }
+                    start = end;
+                }
+            } else {
+                // Every triangle becomes smaller
+                for (k = 0; k < FanEdges.size(); k += 2) {
+                    adjVal = triangleNextIdx(FanEdges[k], 1);
+                    MeshTriType &t = MeshTriangles[FanEdges[k] >> 2];
+                    UInt triVerIdx = adjVal & 3;
+                    if (t.newVer[triVerIdx] == t.iniVer[triVerIdx]) {
+                        VertexType v1 = Vertices[t.iniVer[0]];
+                        VertexType v2 = Vertices[t.iniVer[1]];
+                        VertexType v3 = Vertices[t.iniVer[2]];
+                        if (GMath2D::ShrinkTriangle(&v1, &v2, &v3, width, 0.01f)) {
+                            t.newVer[0] = Vertices.size();
+                            Vertices.add(v1);
+                            t.newVer[1] = Vertices.size();
+                            Vertices.add(v2);
+                            t.newVer[2] = Vertices.size();
+                            Vertices.add(v3);
+                        } else {
+                            t.newVer[0] = t.newVer[1] = t.newVer[2] = Vertices.size();
+                            Vertices.add(v1);
+                        }
+                    }
+                    t.edgeStat[triVerIdx] |= 1;
+                    TmpStarVer.add(t.newVer[triVerIdx]);
+                }
+            }
+
+            // Triangulate the polygon around the vertex: always cut off the
+            // vertex with the largest distance
+            while (TmpStarVer.size() > 2) {
+                UInt n = TmpStarVer.size();
+                Float maxDist = 0;
+                UInt maxIdx = 0;
+                for (k = 0; k < n; k++) {
+                    Float d = GMath2D::CalcDistance(Vertices[TmpStarVer[k]], v0);
+                    if (d > maxDist) {
+                        maxDist = d;
+                        maxIdx = k;
+                    }
+                }
+                UInt i1 = (maxIdx + n - 1) % n;
+                UInt i2 = maxIdx;
+                UInt i3 = (maxIdx + 1) % n;
+                TriangleType t;
+                t.v1 = TmpStarVer[i1];
+                t.v2 = TmpStarVer[i2];
+                t.v3 = TmpStarVer[i3];
+                Triangles.add(t);
+                TmpStarVer.removeAt(maxIdx);
+            }
+        }
+    }
+
+    for (i = 0; i < MeshTriangles.size(); i++) {
+        MeshTriType &tri = MeshTriangles[i];
+        TriangleType t;
+        if (tri.newVer[0] != tri.newVer[1] && tri.newVer[1] != tri.newVer[2] && tri.newVer[2] != tri.newVer[0]) {
+            t.v1 = tri.newVer[0];
+            t.v2 = tri.newVer[1];
+            t.v3 = tri.newVer[2];
+            Triangles.add(t);
+        }
+
+        for (j = 0; j < 3; j++) {
+            Vertices[tri.newVer[j]].id = tri.style;
+            if (tri.edgeStat[j] & 2) continue;
+
+            int adj = tri.adjTri[j];
+            int v1, v2, v3, v4;
+            if (adj < 0) {
+                // The border of the mesh
+                v3 = tri.extVer[VertexIdx[j + 1]];
+                v4 = tri.extVer[j];
+                if (v3 >= 0 && v4 >= 0) {
+                    v1 = triangleNewVerIdx((i << 2) | j);
+                    v2 = triangleNewVerIdx((i << 2) | j, 1);
+                    t.v1 = v1;
+                    t.v2 = v2;
+                    t.v3 = v4;
+                    Triangles.add(t);
+                    t.v1 = v4;
+                    t.v2 = v2;
+                    t.v3 = v3;
+                    Triangles.add(t);
+                }
+            } else {
+                // The border between two styles
+                MeshTriType &tri2 = MeshTriangles[adj >> 2];
+                if (tri2.style != tri.style || aaMethod == AA_AllTriangles) {
+                    v1 = triangleNewVerIdx((i << 2) | j);
+                    v2 = triangleNewVerIdx((i << 2) | j, 1);
+                    v3 = triangleNewVerIdx(adj);
+                    v4 = triangleNewVerIdx(adj, 1);
+                    t.v1 = v1;
+                    t.v2 = v2;
+                    t.v3 = v4;
+                    Triangles.add(t);
+                    t.v1 = v4;
+                    t.v2 = v2;
+                    t.v3 = v3;
+                    Triangles.add(t);
+                    tri2.edgeStat[adj & 3] |= 2;
+                }
+            }
+            tri.edgeStat[j] |= 2;
+        }
+    }
+}
+
+void GEdgeAA::SortTrianglesByStyle() {
+    UInt i;
+    for (i = 0; i < Triangles.size(); i++) {
+        TriangleType &tri = Triangles[i];
+        if (Vertices[tri.v2].id < Vertices[tri.v1].id) GAlg::SwapElements(tri.v2, tri.v1);
+        if (Vertices[tri.v3].id < Vertices[tri.v2].id) GAlg::SwapElements(tri.v3, tri.v2);
+        if (Vertices[tri.v2].id < Vertices[tri.v1].id) GAlg::SwapElements(tri.v2, tri.v1);
+    }
+    GAlg::QuickSort(Triangles, TriangleLess(Vertices));
+}

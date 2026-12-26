@@ -1,1216 +1,1923 @@
-// fmod_codec_midi.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_codec_midi.h"
+#include "fmod_globals.h"
+#include "fmod_localcriticalsection.h"
+#include "fmod_math.h"
+#include "fmod_memory.h"
+#include "fmod_os.h"
+#include "fmod_soundi.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int closeCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" int closeInternal__Q24FMOD9CodecMIDIFv(void *self);
-extern "C" int openCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3);
-extern "C" void play__Q24FMOD9CodecMIDIFv(void *a0);
-extern "C" int readCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" int read__Q24FMOD14CodecMIDITrackFPvi(void *a0, void *a1, int a2);
-extern "C" int setPositionCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int setPositionInternal__Q24FMOD9CodecMIDIFiUiUi(void *self, int a1, unsigned int a2, unsigned int a3);
-extern "C" int updatePan__Q24FMOD19CodecMIDISubChannelFv(void *a0);
-extern "C" void updateVolume__Q24FMOD19CodecMIDISubChannelFv(void *a0);
-extern "C" int update__Q24FMOD16CodecMIDIChannelFv(void *a0);
-extern "C" int update__Q24FMOD9CodecMIDIFb(void *self, bool a1);
-typedef struct xE688 { char b[688]; } xE688;
-struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
-struct VObj_130_1_E8EA { char pad[304]; virtual void f0(); virtual void f1(int); };
-extern "C" void addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void *, void *);
-extern "C" int calloc__Q24FMOD7MemPoolFiPCciUi(FMOD::MemPool *, int, const char *, int, unsigned int);
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" void *memcpy(void *, const void *, unsigned long);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(void *, int, const char *, void *, unsigned int, int, bool);
-extern "C" int midicodec__4FMOD[];
-extern "C" int openInternal__Q24FMOD9CodecMIDIFUiP22FMOD_CREATESOUNDEXINFO(void *, unsigned int, void *);
-extern "C" int process__Q24FMOD14CodecMIDITrackFb(void *, bool);
-extern "C" int readInternal__Q24FMOD9CodecMIDIFPvUiPUi(void *, void *, unsigned int, unsigned int *);
-extern "C" int release__Q24FMOD11ChannelPoolFv(void *);
-extern "C" void removeNode__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" int setPan__Q24FMOD8ChannelIFfb(void *, float, bool);
-extern "C" int stopEx__Q24FMOD8ChannelIFbbbbbbb(void *, bool, bool, bool, bool, bool, bool, bool);
-extern "C" int updatePitch__Q24FMOD19CodecMIDISubChannelFv(void *);
-#ifdef NON_MATCHING
-extern "C" int getSound__Q24FMOD16CodecMIDIChannelFiPPQ24FMOD6SoundIPPQ24FMOD18CodecDLSInstrumentPiPiPiPbPiPiPPQ24FMOD19DLS_CONNECTIONBLOCK(void *a0, int a1, void **a2, void **a3, int *a4, int *a5, int *a6, bool *a7, int *a8, int *a9, void **a10);
-extern "C" int readByte__Q24FMOD14CodecMIDITrackFPUc(void *a0, unsigned char *a1);
-extern "C" int stop__Q24FMOD19CodecMIDISubChannelFv(void *self);
-typedef struct xE12 { char b[12]; } xE12;
-typedef struct xS12_03f0 { unsigned short x0; char p2[10]; } xS12_03f0;
-typedef struct xS688_c546 { char p0[348]; void *x15c; char p160[336]; } xS688_c546;
-typedef struct xS688_da61 { char p0[344]; int x158; char p15c[340]; } xS688_da61;
-typedef struct xS68_1db0 { unsigned short x0; char p2[66]; } xS68_1db0;
-struct VObj_130_16_B535 { char pad[304]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual int f16(int, void **); };
-extern "C" int allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib(void *, void **, int, int, int *, bool);
-extern "C" int gDBToLinearTable__4FMOD[];
-extern "C" int gTimeCentsTable__4FMOD[];
-extern "C" int getVolume__Q24FMOD8ChannelIFPf(void *, float *);
-extern "C" void initNode__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" double log10(double);
-extern "C" int play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb(void *, void *, bool, bool, bool);
-extern "C" double pow(double, double);
-extern "C" int printf(const char *, ...);
-extern "C" int setPaused__Q24FMOD8ChannelIFb(void *, bool);
-extern "C" int setUpArticulators__Q24FMOD19CodecMIDISubChannelFv(void *);
-extern "C" int setVolume__Q24FMOD8ChannelIFfb(void *, float, bool);
-extern "C" double sin(double);
-#endif
+#define FMOD_FILE "fmod_codec_midi.cpp"
 
-// 0x80661A00, size 0xA4, FMOD::CodecMIDI::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD9CodecMIDIFv(void) {
-    memset(midicodec__4FMOD, 0, 80);
-    midicodec__4FMOD[0] = (int)"FMOD MIDI Codec";
-    midicodec__4FMOD[1] = 0x10100;
-    midicodec__4FMOD[3] = 2;
-    midicodec__4FMOD[2] = 1;
-    midicodec__4FMOD[4] = (int)openCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    midicodec__4FMOD[5] = (int)closeCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATE;
-    midicodec__4FMOD[6] = (int)readCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEPvUiPUi;
-    midicodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEiUiUi;
-    midicodec__4FMOD[15] = 11;
-    midicodec__4FMOD[16] = 12036;
-    return (int)midicodec__4FMOD;
+namespace FMOD {
+
+FMOD_CODEC_DESCRIPTION_EX midicodec;
+
+char *note[] = {
+    "C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0",
+    "C1", "C#1", "D1", "D#1", "E1", "F1", "F#1", "G1", "G#1", "A1", "A#1", "B1",
+    "C2", "C#2", "D2", "D#2", "E2", "F2", "F#2", "G2", "G#2", "A2", "A#2", "B2",
+    "C3", "C#3", "D3", "D#3", "E3", "F3", "F#3", "G3", "G#3", "A3", "A#3", "B3",
+    "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4",
+    "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5", "G#5", "A5", "A#5", "B5",
+    "C6", "C#6", "D6", "D#6", "E6", "F6", "F#6", "G6", "G#6", "A6", "A#6", "B6",
+    "C7", "C#7", "D7", "D#7", "E7", "F7", "F#7", "G7", "G#7", "A7", "A#7", "B7",
+    "C8", "C#8", "D8", "D#8", "E8", "F8", "F#8", "G8", "G#8", "A8", "A#8", "B8",
+    "C9", "C#9", "D9", "D#9", "E9", "F9", "F#9", "G9", "G#9", "A9", "A#9", "B9"
+    "C10", "C#10", "D10", "D#10", "E10", "F10", "F#10", "G10", "G#10",
+};
+
+FMOD_CODEC_DESCRIPTION_EX *CodecMIDI::getDescriptionEx() {
+    memset(&midicodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    midicodec.name = "FMOD MIDI Codec";
+    midicodec.version = 0x00010100;
+    midicodec.timeunits = FMOD_TIMEUNIT_PCM;
+    midicodec.defaultasstream = 1;
+    midicodec.open = &CodecMIDI::openCallback;
+    midicodec.close = &CodecMIDI::closeCallback;
+    midicodec.read = &CodecMIDI::readCallback;
+    midicodec.setposition = &CodecMIDI::setPositionCallback;
+
+    midicodec.mType = FMOD_SOUND_TYPE_MIDI;
+    midicodec.mSize = sizeof(CodecMIDI);
+
+    return &midicodec;
 }
 
-#ifdef NON_MATCHING
-// 0x80661AB0, size 0x4C, FMOD::CodecMIDISubChannel::findArticulator. Compiles, but does not match the original code.
-extern "C" void findArticulator__Q24FMOD19CodecMIDISubChannelFii(void *a0, int a1, int a2) {
-    int i;
-    for (i = 0; i < *(int *)((char *)a0 + 0x244); i++) {
-        int t1 = *(int *)((char *)a0 + 0x248) + i * 12;
-        if ((*(xS12_03f0 **)((char *)a0 + 0x248))[i].x0 == a1 && *(unsigned short *)((char *)t1 + 0x4) == a2) {
-            return;
+// The code of this function was removed by the linker; only its strings are left in the data section of the original.
+FMOD_RESULT CodecMIDISubChannel::dumpArticulators() {
+    int count;
+
+    for (count = 0; count < mNumArticulators; count++) {
+        const char *source = 0;
+        const char *control = 0;
+        const char *destination = 0;
+
+        switch (mArticulator[count].usSource) {
+        case CONN_SRC_NONE:
+            source = "SRC_NONE";
+            break;
+        case CONN_SRC_LFO:
+            source = "SRC_LFO";
+            break;
+        case CONN_SRC_KEYONVELOCITY:
+            source = "SRC_KEYONVELOCITY";
+            break;
+        case CONN_SRC_KEYNUMBER:
+            source = "SRC_KEYNUMBER";
+            break;
+        case CONN_SRC_EG1:
+            source = "SRC_EG1";
+            break;
+        case CONN_SRC_EG2:
+            source = "SRC_EG2";
+            break;
+        case CONN_SRC_PITCHWHEEL:
+            source = "SRC_PITCHWHEEL";
+            break;
+        case CONN_SRC_CC1:
+            source = "SRC_CC1";
+            break;
+        case CONN_SRC_CC7:
+            source = "SRC_CC7";
+            break;
+        case CONN_SRC_CC10:
+            source = "SRC_CC10";
+            break;
+        case CONN_SRC_CC11:
+            source = "SRC_CC11";
+            break;
+        }
+
+        switch (mArticulator[count].usControl) {
+        case CONN_SRC_NONE:
+            control = "SRC_NONE";
+            break;
+        case CONN_SRC_LFO:
+            control = "SRC_LFO";
+            break;
+        case CONN_SRC_KEYONVELOCITY:
+            control = "SRC_KEYONVELOCITY";
+            break;
+        case CONN_SRC_KEYNUMBER:
+            control = "SRC_KEYNUMBER";
+            break;
+        case CONN_SRC_EG1:
+            control = "SRC_EG1";
+            break;
+        case CONN_SRC_EG2:
+            control = "SRC_EG2";
+            break;
+        case CONN_SRC_PITCHWHEEL:
+            control = "SRC_PITCHWHEEL";
+            break;
+        case CONN_SRC_CC1:
+            control = "SRC_CC1";
+            break;
+        case CONN_SRC_CC7:
+            control = "SRC_CC7";
+            break;
+        case CONN_SRC_CC10:
+            control = "SRC_CC10";
+            break;
+        case CONN_SRC_CC11:
+            control = "SRC_CC11";
+            break;
+        }
+
+        switch (mArticulator[count].usDestination) {
+        case CONN_DST_NONE:
+            destination = "DST_NONE";
+            break;
+        case CONN_DST_ATTENUATION:
+            destination = "DST_ATTENUATION";
+            break;
+        case CONN_DST_RESERVED:
+            destination = "DST_RESERVED";
+            break;
+        case CONN_DST_PITCH:
+            destination = "DST_PITCH";
+            break;
+        case CONN_DST_PAN:
+            destination = "DST_PAN";
+            break;
+        case CONN_DST_LFO_FREQUENCY:
+            destination = "DST_LFO_FREQUENCY";
+            break;
+        case CONN_DST_LFO_STARTDELAY:
+            destination = "DST_LFO_STARTDELAY";
+            break;
+        case CONN_DST_EG1_ATTACKTIME:
+            destination = "DST_EG1_ATTACKTIME";
+            break;
+        case CONN_DST_EG1_DECAYTIME:
+            destination = "DST_EG1_DECAYTIME";
+            break;
+        case CONN_DST_EG1_RESERVED:
+            destination = "DST_EG1_RESERVED";
+            break;
+        case CONN_DST_EG1_RELEASETIME:
+            destination = "DST_EG1_RELEASETIME";
+            break;
+        case CONN_DST_EG1_SUSTAINLEVEL:
+            destination = "DST_EG1_SUSTAINLEVEL";
+            break;
+        case CONN_DST_EG2_ATTACKTIME:
+            destination = "DST_EG2_ATTACKTIME";
+            break;
+        case CONN_DST_EG2_DECAYTIME:
+            destination = "DST_EG2_DECAYTIME";
+            break;
+        case CONN_DST_EG2_RESERVED:
+            destination = "DST_EG2_RESERVED";
+            break;
+        case CONN_DST_EG2_RELEASETIME:
+            destination = "DST_EG2_RELEASETIME";
+            break;
+        case CONN_DST_EG2_SUSTAINLEVEL:
+            destination = "DST_EG2_SUSTAINLEVEL";
+            break;
+        }
+
+        printf("%2d | %-13s | %-8s | %-20s | %08x | %-10s\n", count, source, control, destination, mArticulator[count].lScale, mArticulator[count].usTransform == CONN_TRN_CONCAVE ? "TRN_CONCAVE" : "TRN_NONE");
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDISubChannel::findArticulator(int src, int dst) {
+    int count;
+
+    for (count = 0; count < mNumArticulators; count++) {
+        DLS_CONNECTIONBLOCK *connection = &mArticulator[count];
+
+        if (connection->usSource == src && connection->usDestination == dst) {
+            return FMOD_OK;
         }
     }
-}
-#endif
 
-// 0x80661B00, size 0x334, TODO: articulateDest__Q24FMOD19CodecMIDISubChannelFQ24FMOD14CONN_SRC_FLAGSiPi
-#ifdef NON_MATCHING
-// 0x80661E40, size 0x94, FMOD::CodecMIDISubChannel::getTimeCentsFromlScale. Compiles, but does not match the original code.
-extern "C" float getTimeCentsFromlScale__Q24FMOD19CodecMIDISubChannelFi(void *a0, int a1) {
-    if ((unsigned int)a1 == 0x80000000) {
+    return FMOD_ERR_INVALID_PARAM;
+}
+
+FMOD_RESULT CodecMIDISubChannel::articulateDest(CONN_SRC_FLAGS srcflags, int dst, int *value) {
+    bool found = false;
+    int count;
+
+    *value = 0;
+
+    for (count = 0; count < mNumArticulators; count++) {
+        DLS_CONNECTIONBLOCK *connection = &mArticulator[count];
+        float source = 1.0f;
+        float control = 1.0f;
+
+        if (connection->usDestination != dst) {
+            continue;
+        }
+
+        switch (connection->usSource) {
+        case CONN_SRC_NONE: {
+            if (!(srcflags & SRC_FLAG_NONE)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_LFO: {
+            if (!(srcflags & SRC_FLAG_LFO)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_KEYONVELOCITY: {
+            source = (float)mVelocity / 128.0f;
+            if (!(srcflags & SRC_FLAG_KEYONVELOCITY)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_KEYNUMBER: {
+            source = (float)mNoteNumber / 128.0f;
+            if (!(srcflags & SRC_FLAG_KEYNUMBER)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_EG1: {
+            if (!(srcflags & SRC_FLAG_EG1)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_EG2: {
+            if (!(srcflags & SRC_FLAG_EG2)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_PITCHWHEEL: {
+            if (!(srcflags & SRC_FLAG_PITCHWHEEL)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_CC1: {
+            if (!(srcflags & SRC_FLAG_CC1)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_CC7: {
+            if (!(srcflags & SRC_FLAG_CC7)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_CC10: {
+            if (!(srcflags & SRC_FLAG_CC10)) {
+                continue;
+            }
+            break;
+        }
+        case CONN_SRC_CC11: {
+            if (!(srcflags & SRC_FLAG_CC11)) {
+                continue;
+            }
+            break;
+        }
+        }
+
+        switch (connection->usControl) {
+        case CONN_SRC_NONE: {
+            control = 1.0f;
+            break;
+        }
+        case CONN_SRC_LFO: {
+            control = 1.0f;
+            break;
+        }
+        case CONN_SRC_KEYONVELOCITY: {
+            control = (float)mVelocity / 128.0f;
+            break;
+        }
+        case CONN_SRC_KEYNUMBER: {
+            control = (float)mNoteNumber / 128.0f;
+            break;
+        }
+        case CONN_SRC_CC1: {
+            control = (float)mMIDIChannel->mModulation / 128.0f;
+            break;
+        }
+        case CONN_SRC_CC7: {
+            control = (float)mMIDIChannel->mVolume / 128.0f;
+            break;
+        }
+        case CONN_SRC_CC10: {
+            control = (float)mMIDIChannel->mPan / 128.0f;
+            break;
+        }
+        case CONN_SRC_CC11: {
+            control = (float)mMIDIChannel->mExpression / 128.0f;
+            break;
+        }
+        }
+
+        if (connection->usTransform != CONN_TRN_CONCAVE) {
+            *value += (int)(source * (control * (float)connection->lScale));
+        }
+
+        found = true;
+    }
+
+    if (!found) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    return FMOD_OK;
+}
+
+static float gTimeCentsTable[128] = {
+    0.977f, 1.062f, 1.155f, 1.256f, 1.366f, 1.486f, 1.616f, 1.757f,
+    1.911f, 2.079f, 2.261f, 2.459f, 2.674f, 2.908f, 3.163f, 3.439f,
+    3.741f, 4.068f, 4.424f, 4.812f, 5.233f, 5.691f, 6.19f, 6.732f,
+    7.321f, 7.962f, 8.659f, 9.417f, 10.242f, 11.139f, 12.114f, 13.175f,
+    14.328f, 15.583f, 16.947f, 18.431f, 20.045f, 21.8f, 23.709f, 25.785f,
+    28.042f, 30.498f, 33.168f, 36.072f, 39.231f, 42.666f, 46.401f, 50.464f,
+    54.883f, 59.688f, 64.915f, 70.598f, 76.78f, 83.503f, 90.814f, 98.766f,
+    107.414f, 116.819f, 127.047f, 138.171f, 150.27f, 163.427f, 177.737f, 193.299f,
+    210.224f, 228.631f, 248.65f, 270.421f, 294.099f, 319.85f, 347.856f, 378.314f,
+    411.439f, 447.464f, 486.644f, 529.254f, 575.595f, 625.993f, 680.805f, 740.415f,
+    805.245f, 875.752f, 952.432f, 1035.826f, 1126.522f, 1225.159f, 1332.433f, 1449.099f,
+    1575.981f, 1713.972f, 1864.046f, 2027.26f, 2204.765f, 2397.812f, 2607.763f, 2836.096f,
+    3084.422f, 3354.491f, 3648.207f, 3967.64f, 4315.043f, 4692.864f, 5103.767f, 5550.648f,
+    6036.658f, 6565.222f, 7140.066f, 7765.244f, 8445.161f, 9184.612f, 9988.808f, 10863.418f,
+    11814.609f, 12849.085f, 13974.139f, 15197.702f, 16528.398f, 17975.61f, 19549.537f, 21261.275f,
+    23122.893f, 25147.512f, 27349.404f, 29744.092f, 32348.457f, 35180.86f, 38261.26f, 41611.383f,
+};
+
+float CodecMIDISubChannel::getTimeCentsFromlScale(int scale) {
+    float timecents;
+
+    if (scale == DLS_INFINITELYSMALL) {
         return 0.0f;
     }
-    float v1 = ((float)a1 / 7.86432e+07f + 10.0f) * 8.533334f;
-    if (v1 < 0.0f) {
-        v1 = 0.0f;
-    }
-    if (v1 >= 128.0f) {
-        v1 = 127.0f;
-    }
-    return *(float *)&gTimeCentsTable__4FMOD[(int)v1];
-}
-#endif
 
-// 0x80661EE0, size 0x52C, TODO: setUpArticulators__Q24FMOD19CodecMIDISubChannelFv
-// 0x80662410, size 0x7C, FMOD::CodecMIDISubChannel::stop
-extern "C" int stop__Q24FMOD19CodecMIDISubChannelFv(void *self) {
-    stopEx__Q24FMOD8ChannelIFbbbbbbb(((char *)self + 0x10), false, false, true, true, false, false, false);
-    *(int *)((char *)self + 0x1b0) = 0;
-    *(unsigned char *)((char *)self + 0x258) = 0;
-    *(int *)((char *)self + 0x230) = -1;
-    removeNode__Q24FMOD14LinkedListNodeFv(self);
-    addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(self, (void *)(*(int *)((char *)self + 0xc) + 11416));
-    return 0;
+    timecents = (float)scale / (1200.0f * 65536.0f);
+    timecents += 10.0f;
+    timecents *= 128.0f / 15.0f;
+
+    if (timecents < 0.0f) {
+        timecents = 0.0f;
+    }
+    if (timecents >= 128.0f) {
+        timecents = 127.0f;
+    }
+
+    return gTimeCentsTable[(int)timecents];
 }
 
-#ifdef NON_MATCHING
-// 0x80662490, size 0x3A4, FMOD::CodecMIDISubChannel::updateVolume. Compiles, but does not match the original code.
-extern "C" void updateVolume__Q24FMOD19CodecMIDISubChannelFv(void *a0) {
-    float v1 = 1.0f;
-    float v2 = v1;
-    if (*(unsigned char *)((char *)a0 + 0x1f4)) {
-        if (*(unsigned char *)((char *)a0 + 0x258) && !*(unsigned char *)((char *)*(void **)((char *)a0 + 0x268) + 0x29c)) {
-            int t1 = *(int *)((char *)a0 + 0x1e4);
-            if (t1 != 2) {
-                float v3 = *(float *)((char *)&((xE12 *)a0)[t1] + 0x1c4) + *(float *)((char *)a0 + 0x1e8) * ((*(float *)((char *)&((xE12 *)a0)[t1] + 0x1c8) - *(float *)((char *)&((xE12 *)a0)[t1] + 0x1c4)) / *(float *)((char *)&((xE12 *)a0)[t1] + 0x1c0));
-                if (!t1) {
-                    v3 = 20.0f * (float)log10(v1 - v3 / -96.0f);
-                }
-                if (t1 == 1 && v3 < *(float *)((char *)a0 + 0x1ec)) {
-                    v3 = *(float *)((char *)a0 + 0x1ec);
-                }
-                *(int *)((char *)a0 + 0x1e4) = 2;
-                *(float *)((char *)a0 + 0x1e8) = (v3 - *(float *)((char *)&((xE12 *)a0)[2] + 0x1c4)) / ((*(float *)((char *)&((xE12 *)a0)[2] + 0x1c8) - *(float *)((char *)&((xE12 *)a0)[2] + 0x1c4)) / *(float *)((char *)&((xE12 *)a0)[2] + 0x1c0));
-            }
-        }
-        while (*(float *)((char *)a0 + 0x1e8) >= *(float *)((char *)&((xE12 *)a0)[*(int *)((char *)a0 + 0x1e4)] + 0x1c0) && *(int *)((char *)a0 + 0x1e4) < 3) {
-            if (*(int *)((char *)a0 + 0x1e4) == 1) {
-                if (!*(unsigned char *)((char *)a0 + 0x258) || *(unsigned char *)((char *)*(void **)((char *)a0 + 0x268) + 0x29c)) {
-                    *(float *)((char *)a0 + 0x1e8) = *(float *)((char *)&((xE12 *)a0)[*(int *)((char *)a0 + 0x1e4)] + 0x1c0);
-                    break;
-                }
-            }
-            float t2 = *(float *)((char *)a0 + 0x1e8) - *(float *)((char *)&((xE12 *)a0)[*(int *)((char *)a0 + 0x1e4)] + 0x1c0);
-            (*(int *)((char *)a0 + 0x1e4))++;
-            *(float *)((char *)a0 + 0x1e8) = t2;
-        }
-        int t3 = *(int *)((char *)a0 + 0x1e4);
-        if (t3 >= 3) {
-            stop__Q24FMOD19CodecMIDISubChannelFv(a0);
-            return;
-        }
-        float v4;
-        if (*(float *)((char *)&((xE12 *)a0)[t3] + 0x1c0) > 0.0f) {
-            v4 = *(float *)((char *)&((xE12 *)a0)[t3] + 0x1c4) + *(float *)((char *)a0 + 0x1e8) * ((*(float *)((char *)&((xE12 *)a0)[t3] + 0x1c8) - *(float *)((char *)&((xE12 *)a0)[t3] + 0x1c4)) / *(float *)((char *)&((xE12 *)a0)[t3] + 0x1c0));
-        } else {
-            v4 = *(float *)((char *)&((xE12 *)a0)[t3] + 0x1c4);
-        }
-        if (t3 == 1 && v4 < *(float *)((char *)a0 + 0x1ec)) {
-            v4 = *(float *)((char *)a0 + 0x1ec);
-        }
-        if (!t3) {
-            v1 = 1.0f - v4 / -96.0f;
-        } else {
-            v1 = *(float *)&gDBToLinearTable__4FMOD[192 - (int)(-2.0f * v4)];
-        }
-    }
-    float t4 = (float)(*(unsigned char *)((char *)a0 + 0x240) * *(unsigned char *)((char *)a0 + 0x240)) / 16129.0f;
-    float t5 = (float)(*(int *)((char *)*(void **)((char *)a0 + 0x268) + 0x2a4) * *(int *)((char *)*(void **)((char *)a0 + 0x268) + 0x2a4)) / 16129.0f;
-    float t6 = (float)(*(int *)((char *)*(void **)((char *)a0 + 0x268) + 0x2ac) * *(int *)((char *)*(void **)((char *)a0 + 0x268) + 0x2ac)) / 16129.0f;
-    if (*(float *)((char *)a0 + 0x1b8) >= *(float *)((char *)a0 + 0x1b4)) {
-        v2 = 1.0f + *(float *)((char *)a0 + 0x24c) * (float)sin(*(float *)((char *)a0 + 0x1bc) * (6.2831855f * ((*(float *)((char *)a0 + 0x1b8) - *(float *)((char *)a0 + 0x1b4)) / 1000.0f)));
-        if (v2 < 0.0f) {
-            v2 = 0.0f;
-        }
-        if (v2 > 1.0f) {
-            v2 = 1.0f;
-        }
-    }
-    float t7 = v2 * (*(float *)((char *)a0 + 0x264) * (t6 * (t5 * (v1 * t4))));
-    if (*(int *)((char *)a0 + 0x1e4) == 2 && t7 < 0.0009765625f) {
-        stop__Q24FMOD19CodecMIDISubChannelFv(a0);
-        return;
-    }
-    setVolume__Q24FMOD8ChannelIFfb((void *)((char *)a0 + 0x10), t7, false);
-}
-#endif
+FMOD_RESULT CodecMIDISubChannel::setUpArticulators() {
+    int value;
 
-// 0x80662840, size 0x384, TODO: updatePitch__Q24FMOD19CodecMIDISubChannelFv
-// 0x80662BD0, size 0x60, FMOD::CodecMIDISubChannel::updatePan
-extern "C" int updatePan__Q24FMOD19CodecMIDISubChannelFv(void *a0) {
-    setPan__Q24FMOD8ChannelIFfb((void *)((char *)a0 + 0x10), (float)*(int *)((char *)*(void **)((char *)a0 + 0x268) + 0x2a8) / 64.0f - 1.0f, true);
-    return 0;
+    mRelease = false;
+    mKeyScale = 12800;
+
+    mLFOStartDelay = 0.0f;
+    mLFOTick = 0.0f;
+    mLFOFrequency = 0.0f;
+
+    mEG1Stage = 0;
+    mEG1Tick = 0.0f;
+    mEG1Sustain = 0.0f;
+    mEG1Active = true;
+    mEG1Scale = 0.0f;
+    mEG1[0].mTime = 0.0f;
+    mEG1[0].mStart = -96.0f;
+    mEG1[0].mEnd = 0.0f;
+    mEG1[1].mTime = 0.0f;
+    mEG1[1].mStart = 0.0f;
+    mEG1[1].mEnd = -96.0f;
+    mEG1[2].mTime = 0.0f;
+    mEG1[2].mStart = 0.0f;
+    mEG1[2].mEnd = -96.0f;
+
+    mEG2Stage = 0;
+    mEG2Tick = 0.0f;
+    mEG2Sustain = 1.0f;
+    mEG2Active = false;
+    mEG2Scale = 0.0f;
+    mEG2[0].mTime = 0.0f;
+    mEG2[0].mStart = 0.0f;
+    mEG2[0].mEnd = 1.0f;
+    mEG2[1].mTime = 0.0f;
+    mEG2[1].mStart = 1.0f;
+    mEG2[1].mEnd = 0.0f;
+    mEG2[2].mTime = 0.0f;
+    mEG2[2].mStart = 0.0f;
+    mEG2[2].mEnd = 0.0f;
+
+    if (articulateDest(SRC_FLAG_LFO, CONN_DST_ATTENUATION, &value) == FMOD_OK) {
+        mLFOAttenuation = -((float)value / (10.0f * 65536.0f));
+        mLFOAttenuation = 1.0f - FMOD_POW(10.0f, mLFOAttenuation / 20.0f);
+    }
+    if (articulateDest(SRC_FLAG_LFO, CONN_DST_PITCH, &value) == FMOD_OK) {
+        mLFOPitch = (float)value / 65536.0f;
+    }
+    if (articulateDest(SRC_FLAG_LFO, CONN_DST_PAN, &value) == FMOD_OK) {
+        mLFOPan = value == DLS_ZEROLEVEL ? -96.0f : -96.0f * (1.0f - (float)value / (1000.0f * 65536.0f));
+    }
+
+    if (articulateDest(SRC_FLAG_STATIC, CONN_DST_LFO_FREQUENCY, &value) == FMOD_OK) {
+        mLFOFrequency = 440.0f * FMOD_POW(2.0f, ((float)value / 65536.0f - 6900.0f) / 1200.0f);
+    }
+    if (articulateDest(SRC_FLAG_STATIC, CONN_DST_LFO_STARTDELAY, &value) == FMOD_OK) {
+        mLFOStartDelay = getTimeCentsFromlScale(value);
+    }
+
+    if (findArticulator(CONN_SRC_NONE, CONN_DST_EG1_ATTACKTIME) == FMOD_OK) {
+        if (articulateDest(SRC_FLAG_STATIC, CONN_DST_EG1_ATTACKTIME, &value) == FMOD_OK) {
+            mEG1[MIDI_STAGE_ATTACK].mTime = getTimeCentsFromlScale(value);
+        }
+    }
+    if (findArticulator(CONN_SRC_NONE, CONN_DST_EG1_DECAYTIME) == FMOD_OK) {
+        if (articulateDest(SRC_FLAG_STATIC, CONN_DST_EG1_DECAYTIME, &value) == FMOD_OK) {
+            mEG1[MIDI_STAGE_DECAY].mTime = getTimeCentsFromlScale(value);
+        }
+    }
+    if (findArticulator(CONN_SRC_NONE, CONN_DST_EG1_RELEASETIME) == FMOD_OK) {
+        if (articulateDest(SRC_FLAG_STATIC, CONN_DST_EG1_RELEASETIME, &value) == FMOD_OK) {
+            mEG1[MIDI_STAGE_RELEASE].mTime = getTimeCentsFromlScale(value);
+        }
+    }
+    if (articulateDest(SRC_FLAG_STATIC, CONN_DST_EG1_SUSTAINLEVEL, &value) == FMOD_OK) {
+        mEG1Sustain = value == DLS_ZEROLEVEL ? -96.0f : -96.0f * (1.0f - (float)value / (1000.0f * 65536.0f));
+    }
+
+    if (articulateDest(SRC_FLAG_EG2, CONN_DST_PITCH, &value) == FMOD_OK) {
+        mEG2Active = true;
+        mEG2Scale = (float)value / 65536.0f;
+
+        if (findArticulator(CONN_SRC_NONE, CONN_DST_EG2_ATTACKTIME) == FMOD_OK) {
+            if (articulateDest(SRC_FLAG_NONE, CONN_DST_EG2_ATTACKTIME, &value) == FMOD_OK) {
+                mEG2[MIDI_STAGE_ATTACK].mTime = getTimeCentsFromlScale(value);
+            }
+        }
+        if (findArticulator(CONN_SRC_NONE, CONN_DST_EG2_DECAYTIME) == FMOD_OK) {
+            if (articulateDest(SRC_FLAG_NONE, CONN_DST_EG2_DECAYTIME, &value) == FMOD_OK) {
+                mEG2[MIDI_STAGE_DECAY].mTime = getTimeCentsFromlScale(value);
+            }
+        }
+        if (findArticulator(CONN_SRC_NONE, CONN_DST_EG2_RELEASETIME) == FMOD_OK) {
+            if (articulateDest(SRC_FLAG_NONE, CONN_DST_EG2_RELEASETIME, &value) == FMOD_OK) {
+                mEG2[MIDI_STAGE_RELEASE].mTime = getTimeCentsFromlScale(value);
+            }
+        }
+        if (articulateDest(SRC_FLAG_NONE, CONN_DST_EG2_SUSTAINLEVEL, &value) == FMOD_OK) {
+            mEG2Sustain = value == DLS_ZEROLEVEL ? 0.0f : (float)value / (1000.0f * 65536.0f);
+        }
+    }
+
+    articulateDest(SRC_FLAG_EG2, CONN_DST_PAN, &value);
+
+    if (mEG1[MIDI_STAGE_RELEASE].mTime < 50.0f) {
+        mEG1[MIDI_STAGE_RELEASE].mTime = 50.0f;
+    }
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80662C30, size 0x228, FMOD::CodecMIDIChannel::getSound. Compiles, but does not match the original code.
-extern "C" int getSound__Q24FMOD16CodecMIDIChannelFiPPQ24FMOD6SoundIPPQ24FMOD18CodecDLSInstrumentPiPiPiPbPiPiPPQ24FMOD19DLS_CONNECTIONBLOCK(void *a0, int a1, void **a2, void **a3, int *a4, int *a5, int *a6, bool *a7, int *a8, int *a9, void **a10) {
-    void *t1 = *(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90);
-    int t2 = *(int *)((char *)t1 + 0xdc);
-    int i;
-    int v1;
-    unsigned int i1;
-    for (i = 0; i < t2; i++) {
-        int t3 = *(int *)((char *)t1 + 0xe4) + i * 280;
-        if ((unsigned int)*(int *)((char *)t3 + 0x104) == (unsigned int)*(int *)((char *)a0 + 0x284) && (unsigned int)*(int *)((char *)t3 + 0x108) == *(unsigned char *)((char *)a0 + 0x288)) {
-            *a3 = (void *)t3;
-            v1 = 0;
-            int t4 = *(int *)((char *)t3 + 0x100);
-            for (i1 = 0; i1 < t4; i1++) {
-                int t5 = *(int *)((char *)t3 + 0x10c) + i1 * 68;
-                if (a1 >= (*(xS68_1db0 **)((char *)t3 + 0x10c))[i1].x0 && a1 <= *(unsigned short *)((char *)t5 + 0x2)) {
-                    v1 = *(int *)((char *)t5 + 0x38);
-                    if (*(int *)((char *)t5 + 0xc)) {
-                        *a4 = *(unsigned short *)((char *)t5 + 0x10);
-                        *a5 = *(short *)((char *)(*(int *)((char *)t3 + 0x10c) + i1 * 68) + 0x12);
-                        *a6 = *(int *)((char *)(*(int *)((char *)t3 + 0x10c) + i1 * 68) + 0x14);
-                    } else if (v1 >= 0 && v1 < *(int *)((char *)t1 + 0xe8)) {
-                        *a4 = *(unsigned short *)((char *)(*(int *)((char *)t1 + 0xf0) + v1 * 296) + 0x108);
-                        *a5 = *(short *)((char *)(*(int *)((char *)t1 + 0xf0) + v1 * 296) + 0x10a);
-                        *a6 = *(int *)((char *)(*(int *)((char *)t1 + 0xf0) + v1 * 296) + 0x10c);
-                    } else {
-                        *a4 = 60;
-                        *a5 = 0;
-                        *a6 = 0;
-                    }
-                    *a8 = *(unsigned short *)((char *)(*(int *)((char *)t3 + 0x10c) + i1 * 68) + 0xa);
-                    *a9 = *(int *)((char *)(*(int *)((char *)t3 + 0x10c) + i1 * 68) + 0x3c);
-                    *a10 = (void *)*(int *)((char *)(*(int *)((char *)t3 + 0x10c) + i1 * 68) + 0x40);
-                    break;
+FMOD_RESULT CodecMIDISubChannel::stop() {
+    mChannel.stopEx(false, false, true, true, false, false, false);
+
+    mInstrument = 0;
+    mRelease = false;
+    mNote = -1;
+
+    removeNode();
+    addAfter(&mMIDI->mSubChannelHead);
+
+    return FMOD_OK;
+}
+
+static float gDBToLinearTable[193] = {
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0001f, 0.0001f, 0.0001f, 0.0001f,
+    0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f,
+    0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f, 0.0001f,
+    0.0002f, 0.0002f, 0.0002f, 0.0002f, 0.0002f, 0.0002f, 0.0002f, 0.0002f,
+    0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0004f, 0.0004f,
+    0.0004f, 0.0004f, 0.0004f, 0.0005f, 0.0005f, 0.0005f, 0.0006f, 0.0006f,
+    0.0006f, 0.0007f, 0.0007f, 0.0007f, 0.0008f, 0.0008f, 0.0009f, 0.0009f,
+    0.001f, 0.0011f, 0.0011f, 0.0012f, 0.0013f, 0.0013f, 0.0014f, 0.0015f,
+    0.0016f, 0.0017f, 0.0018f, 0.0019f, 0.002f, 0.0021f, 0.0022f, 0.0024f,
+    0.0025f, 0.0027f, 0.0028f, 0.003f, 0.0032f, 0.0033f, 0.0035f, 0.0038f,
+    0.004f, 0.0042f, 0.0045f, 0.0047f, 0.005f, 0.0053f, 0.0056f, 0.006f,
+    0.0063f, 0.0067f, 0.0071f, 0.0075f, 0.0079f, 0.0084f, 0.0089f, 0.0094f,
+    0.01f, 0.0106f, 0.0112f, 0.0119f, 0.0126f, 0.0133f, 0.0141f, 0.015f,
+    0.0158f, 0.0168f, 0.0178f, 0.0188f, 0.02f, 0.0211f, 0.0224f, 0.0237f,
+    0.0251f, 0.0266f, 0.0282f, 0.0299f, 0.0316f, 0.0335f, 0.0355f, 0.0376f,
+    0.0398f, 0.0422f, 0.0447f, 0.0473f, 0.0501f, 0.0531f, 0.0562f, 0.0596f,
+    0.0631f, 0.0668f, 0.0708f, 0.075f, 0.0794f, 0.0841f, 0.0891f, 0.0944f,
+    0.1f, 0.1059f, 0.1122f, 0.1189f, 0.1259f, 0.1334f, 0.1413f, 0.1496f,
+    0.1585f, 0.1679f, 0.1778f, 0.1884f, 0.1995f, 0.2113f, 0.2239f, 0.2371f,
+    0.2512f, 0.2661f, 0.2818f, 0.2985f, 0.3162f, 0.335f, 0.3548f, 0.3758f,
+    0.3981f, 0.4217f, 0.4467f, 0.4732f, 0.5012f, 0.5309f, 0.5623f, 0.5957f,
+    0.631f, 0.6683f, 0.7079f, 0.7499f, 0.7943f, 0.8414f, 0.8913f, 0.9441f,
+    1.0f,
+};
+
+FMOD_RESULT CodecMIDISubChannel::updateVolume() {
+    float eg1volume = 1.0f;
+    float velocity, channelvolume, expression;
+    float lfovolume = 1.0f;
+    float volume;
+
+    if (mEG1Active) {
+        float level;
+
+        if (mRelease && !mMIDIChannel->mSustainPedal && mEG1Stage != MIDI_STAGE_RELEASE) {
+            int stage = mEG1Stage;
+
+            level = mEG1[stage].mStart + mEG1Tick * ((mEG1[stage].mEnd - mEG1[stage].mStart) / mEG1[stage].mTime);
+
+            if (stage == MIDI_STAGE_ATTACK) {
+                level = 20.0f * FMOD_LOG10(1.0f - level / -96.0f);
+            }
+            if (stage == MIDI_STAGE_DECAY) {
+                if (level < mEG1Sustain) {
+                    level = mEG1Sustain;
                 }
             }
-            void *t6 = *(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c8c);
-            int t7 = ((VObj_130_16_B535 *)t6)->f16(v1, a2);
-            if (t7) {
-                return t7;
-            }
-            if (*(int *)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c94) && !*a2) {
-                (*(unsigned char **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c94))[v1] = 1;
-            }
-            if (*(int *)((char *)t3 + 0x110) && *(int *)((char *)t3 + 0x114)) {
-                *a9 = *(int *)((char *)t3 + 0x110);
-                *a10 = (void *)*(int *)((char *)t3 + 0x114);
+
+            mEG1Stage = MIDI_STAGE_RELEASE;
+            mEG1Tick = (level - mEG1[mEG1Stage].mStart) / ((mEG1[mEG1Stage].mEnd - mEG1[mEG1Stage].mStart) / mEG1[mEG1Stage].mTime);
+        }
+
+        while (mEG1Tick >= mEG1[mEG1Stage].mTime && mEG1Stage < MIDI_STAGE_MAX) {
+            if (mEG1Stage == MIDI_STAGE_DECAY && (!mRelease || mMIDIChannel->mSustainPedal)) {
+                mEG1Tick = mEG1[mEG1Stage].mTime;
                 break;
+            }
+
+            mEG1Tick -= mEG1[mEG1Stage].mTime;
+            mEG1Stage++;
+        }
+
+        if (mEG1Stage >= MIDI_STAGE_MAX) {
+            return stop();
+        }
+
+        if (mEG1[mEG1Stage].mTime > 0.0f) {
+            level = mEG1[mEG1Stage].mStart + mEG1Tick * ((mEG1[mEG1Stage].mEnd - mEG1[mEG1Stage].mStart) / mEG1[mEG1Stage].mTime);
+        } else {
+            level = mEG1[mEG1Stage].mStart;
+        }
+
+        if (mEG1Stage == MIDI_STAGE_DECAY) {
+            if (level < mEG1Sustain) {
+                level = mEG1Sustain;
+            }
+        }
+
+        if (mEG1Stage == MIDI_STAGE_ATTACK) {
+            eg1volume = 1.0f - level / -96.0f;
+        } else {
+            eg1volume = gDBToLinearTable[192 - (int)(level * -2.0f)];
+        }
+    }
+
+    velocity = (float)(mVelocity * mVelocity) / (127.0f * 127.0f);
+    channelvolume = (float)(mMIDIChannel->mVolume * mMIDIChannel->mVolume) / (127.0f * 127.0f);
+    expression = (float)(mMIDIChannel->mExpression * mMIDIChannel->mExpression) / (127.0f * 127.0f);
+
+    if (mLFOTick >= mLFOStartDelay) {
+        lfovolume = 1.0f + mLFOAttenuation * FMOD_SIN(mLFOFrequency * (6.2831855f * ((mLFOTick - mLFOStartDelay) / 1000.0f)));
+
+        if (lfovolume < 0.0f) {
+            lfovolume = 0.0f;
+        }
+        if (lfovolume > 1.0f) {
+            lfovolume = 1.0f;
+        }
+    }
+
+    volume = eg1volume * velocity;
+    volume = channelvolume * volume;
+    volume = expression * volume;
+    volume = mAttenuation * volume;
+    volume = lfovolume * volume;
+
+    if (mEG1Stage == MIDI_STAGE_RELEASE && volume < 1.0f / 1024.0f) {
+        return stop();
+    }
+
+    mChannel.setVolume(volume, false);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDISubChannel::updatePitch() {
+    float eg2pitch = 0.0f;
+    float unitypitch, pitch, pitchbend, notepitch, finetune;
+    float lfopitch;
+    float sensitivity;
+    float frequency;
+
+    if (mEG2Active) {
+        float level;
+
+        if (mRelease && !mMIDIChannel->mSustainPedal && mEG2Stage != MIDI_STAGE_RELEASE) {
+            level = mEG2[mEG2Stage].mStart + mEG2Tick * ((mEG2[mEG2Stage].mEnd - mEG2[mEG2Stage].mStart) / mEG2[mEG2Stage].mTime);
+
+            if (mEG2Stage == MIDI_STAGE_DECAY) {
+                if (level < mEG2Sustain) {
+                    level = mEG2Sustain;
+                }
+            }
+
+            mEG2Stage = MIDI_STAGE_RELEASE;
+            mEG2Tick = (level - mEG2[mEG2Stage].mStart) / ((mEG2[mEG2Stage].mEnd - mEG2[mEG2Stage].mStart) / mEG2[mEG2Stage].mTime);
+        }
+
+        while (mEG2Tick >= mEG2[mEG2Stage].mTime && mEG2Stage < MIDI_STAGE_MAX) {
+            if (mEG2Stage == MIDI_STAGE_DECAY && mEG2Sustain > 0.0f && (!mRelease || mMIDIChannel->mSustainPedal)) {
+                mEG2Tick = mEG2[mEG2Stage].mTime;
+                break;
+            }
+
+            mEG2Tick -= mEG2[mEG2Stage].mTime;
+            mEG2Stage++;
+        }
+
+        if (mEG2Stage >= MIDI_STAGE_MAX) {
+            mEG2Active = false;
+            eg2pitch = 0.0f;
+        } else {
+            if (mEG2[mEG2Stage].mTime) {
+                eg2pitch = mEG2[mEG2Stage].mStart + mEG2Tick * ((mEG2[mEG2Stage].mEnd - mEG2[mEG2Stage].mStart) / mEG2[mEG2Stage].mTime);
+            } else {
+                eg2pitch = mEG2[mEG2Stage].mStart;
+            }
+
+            if (mEG2Stage == MIDI_STAGE_DECAY) {
+                if (eg2pitch < mEG2Sustain) {
+                    eg2pitch = mEG2Sustain;
+                }
+            }
+
+            eg2pitch *= mEG2Scale;
+        }
+    }
+
+    sensitivity = 100.0f * ((float)mMIDIChannel->mPitchWheelSensitivity / 256.0f);
+    pitchbend = sensitivity * ((float)mMIDIChannel->mPitchWheel / 8192.0f);
+    notepitch = (float)mKeyScale * (float)mNoteNumber / 128.0f;
+    finetune = (float)mFineTune;
+    unitypitch = 100.0f * (float)mUnityNote;
+
+    if (mLFOTick >= mLFOStartDelay) {
+        lfopitch = mLFOPitch * FMOD_SIN(mLFOFrequency * (6.2831855f * ((mLFOTick - mLFOStartDelay) / 1000.0f)));
+    } else {
+        lfopitch = 0.0f;
+    }
+
+    pitch = FMOD_POW(2.0f, (eg2pitch + pitchbend + notepitch + finetune - unitypitch + lfopitch) / 1200.0f);
+
+    mSound->getDefaults(&frequency, 0, 0, 0);
+
+    mChannel.setFrequency(pitch * frequency);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDISubChannel::updatePan() {
+    mChannel.setPan((float)mMIDIChannel->mPan / 64.0f - 1.0f, true);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDIChannel::getSound(int note, SoundI **sound, CodecDLSInstrument **instrument, int *unitynote, int *finetune, int *attenuation, bool *oneshot, int *keygroup, int *numarticulators, DLS_CONNECTIONBLOCK **articulator) {
+    FMOD_RESULT result;
+    CodecDLS *dls = mTrack->mMIDI->mDLS;
+    int count;
+
+    for (count = 0; count < dls->mNumInstruments; count++) {
+        CodecDLSInstrument *current = &dls->mInstrument[count];
+
+        if (current->mHeader.Locale.ulBank == mBank && current->mHeader.Locale.ulInstrument == mProgram) {
+            int index = 0;
+            unsigned int count2;
+
+            *instrument = current;
+
+            for (count2 = 0; count2 < current->mHeader.cRegions; count2++) {
+                if (note >= current->mRegion[count2].mHeader.RangeKey.usLow && note <= current->mRegion[count2].mHeader.RangeKey.usHigh) {
+                    index = current->mRegion[count2].mWaveLink.ulTableIndex;
+
+                    if (current->mRegion[count2].mSample.cbSize) {
+                        *unitynote = current->mRegion[count2].mSample.usUnityNote;
+                        *finetune = current->mRegion[count2].mSample.sFineTune;
+                        *attenuation = current->mRegion[count2].mSample.lAttenuation;
+                    } else if (index >= 0 && index < dls->mNumSamples) {
+                        *unitynote = dls->mSample[index].mSample.usUnityNote;
+                        *finetune = dls->mSample[index].mSample.sFineTune;
+                        *attenuation = dls->mSample[index].mSample.lAttenuation;
+                    } else {
+                        *unitynote = 60;
+                        *finetune = 0;
+                        *attenuation = 0;
+                    }
+
+                    *keygroup = current->mRegion[count2].mHeader.usKeyGroup;
+                    *numarticulators = current->mRegion[count2].mNumArticulators;
+                    *articulator = current->mRegion[count2].mArticulator;
+                    break;
+                }
+            }
+
+            result = mTrack->mMIDI->mDLSSound->getSubSound(index, sound);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (mTrack->mMIDI->mSampleUsed && !*sound) {
+                mTrack->mMIDI->mSampleUsed[index] = true;
+            }
+
+            if (current->mNumArticulators && current->mArticulator) {
+                *numarticulators = current->mNumArticulators;
+                *articulator = current->mArticulator;
             }
             break;
         }
     }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80662E60, size 0x864, FMOD::CodecMIDIChannel::process. Compiles, but does not match the original code.
-extern "C" int process__Q24FMOD16CodecMIDIChannelFUcbUcb(void *a0, unsigned char a1, bool a2, unsigned char a3, bool a4) {
-    int tmp17;
-    int tmp16;
-    int tmp15;
-    int tmp14;
-    void *tmp13;
-    void *tmp12;
-    int tmp11;
-    int tmp10;
-    void *tmp9;
-    float tmp8;
-    unsigned char tmp7;
-    unsigned char tmp6;
-    bool tmp5;
-    unsigned char tmp4;
-    unsigned char tmp3;
-    unsigned char tmp2;
-    unsigned char tmp1;
-    int v18 = 0;
-    if (*(unsigned char *)((char *)a0 + 0x27c) == 10 && (unsigned int)*(int *)((char *)a0 + 0x284) != 0x80000000) {
-        *(int *)((char *)a0 + 0x284) = 0x80000000;
-    }
-    switch (a1 & 240) {
-    case 128: {
-        if (a2) {
-            tmp7 = a3;
-            int t1 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t1, (unsigned char *)((char *)a0 + 0x27d)) && !a4) {
-                void *v19 = *(void **)((char *)a0 + 0x10);
-                while (v19 != (void *)((char *)a0 + 0x10)) {
-                    void *v20;
-                    if (tmp7 == *(int *)((char *)v19 + 0x230)) {
-                        *(unsigned char *)((char *)v19 + 0x258) = 1;
-                        *(int *)((char *)v19 + 0x230) = -1;
-                        v20 = (void *)-1;
-                    } else {
-                        v20 = (void *)((char *)a0 + 0x10);
-                    }
-                    v19 = *(void **)v19;
-                }
-            }
-        } else {
-            int t2 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t2, &tmp7)) {
-                int t3 = *(int *)((char *)a0 + 0xc);
-                if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t3, (unsigned char *)((char *)a0 + 0x27d)) && !a4) {
-                    void *v21 = *(void **)((char *)a0 + 0x10);
-                    while (v21 != (void *)((char *)a0 + 0x10)) {
-                        void *v22;
-                        if (tmp7 == *(int *)((char *)v21 + 0x230)) {
-                            *(unsigned char *)((char *)v21 + 0x258) = 1;
-                            *(int *)((char *)v21 + 0x230) = -1;
-                            v22 = (void *)-1;
-                        } else {
-                            v22 = (void *)((char *)a0 + 0x10);
-                        }
-                        v21 = *(void **)v21;
-                    }
-                }
-            }
-        }
-        break;
-    }
-    case 144: {
-        tmp17 = 0;
-        int v23 = 0;
-        tmp16 = 0;
-        tmp15 = 0;
-        tmp14 = 0;
-        tmp5 = false;
-        tmp13 = 0;
-        tmp12 = 0;
-        tmp11 = 0;
-        tmp10 = 0;
-        void *v25;
-        void *v26;
-        int v27;
-        float v28;
-        void *v29;
-        void *v30;
-        float v31;
-        if (a2) {
-            tmp6 = a3;
-            int t4 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t4, (unsigned char *)((char *)a0 + 0x27e))) {
-                unsigned char t5 = tmp6;
-                if (!a4 && !getSound__Q24FMOD16CodecMIDIChannelFiPPQ24FMOD6SoundIPPQ24FMOD18CodecDLSInstrumentPiPiPiPbPiPiPPQ24FMOD19DLS_CONNECTIONBLOCK(a0, t5, &tmp13, &tmp12, &tmp17, &tmp16, &tmp15, &tmp5, &tmp14, &tmp11, (void **)&tmp10) && tmp13) {
-                    if (!tmp5 && !*(unsigned char *)((char *)a0 + 0x27e)) {
-                        void *v24 = *(void **)((char *)a0 + 0x10);
-                        while (v24 != (void *)((char *)a0 + 0x10)) {
-                            if (tmp6 == *(int *)((char *)v24 + 0x230)) {
-                                *(unsigned char *)((char *)v24 + 0x258) = 1;
-                                v23 = 1;
-                                *(int *)((char *)v24 + 0x230) = -1;
-                                break;
-                            }
-                            v24 = *(void **)v24;
-                        }
-                        if (!v23) {
-                            if (*(unsigned char *)((char *)a0 + 0x27e)) {
-                                v25 = *(void **)((char *)a0 + 0x10);
-                                while (v25 != (void *)((char *)a0 + 0x10)) {
-                                    int t6 = tmp14;
-                                    void *t7 = *(void **)v25;
-                                    if (t6 && t6 == *(int *)((char *)v25 + 0x260)) {
-                                        stop__Q24FMOD19CodecMIDISubChannelFv(v25);
-                                    }
-                                    v25 = t7;
-                                }
-                                v26 = *(void **)*(void **)((char *)a0 + 0xc);
-                                if ((unsigned int)*(int *)((char *)v26 + 0x2c98) == (unsigned int)((char *)v26 + 0x2c98) && (unsigned int)*(int *)((char *)v26 + 0x2c9c) == (unsigned int)((char *)v26 + 0x2c98)) {
-                                    v27 = 1;
-                                } else {
-                                    v27 = 0;
-                                }
-                                if (v27) {
-                                    v28 = 9999.0f;
-                                    v29 = 0;
-                                    v30 = 0;
-                                    v31 = v28;
-                                    void *v33 = v26;
-                                    for (int v32 = 0; v32 < 16; v32++) {
-                                        void *v34 = ((xS688_c546 *)v33)[v32].x15c;
-                                        while (v34 != (void *)((char *)&((xE688 *)((char *)(v26 = (void *)*(int *)*(void **)((char *)a0 + 0xc)) + 0x15c))[v32])) {
-                                            getVolume__Q24FMOD8ChannelIFPf((void *)((char *)v34 + 0x10), &tmp8);
-                                            if (*(int *)((char *)v34 + 0x1e4) == 2 && tmp8 < v31) {
-                                                v31 = tmp8;
-                                                v29 = v34;
-                                            }
-                                            float t9 = tmp8;
-                                            if (t9 < v28) {
-                                                v28 = t9;
-                                                v30 = v34;
-                                            }
-                                            v34 = *(void **)v34;
-                                        }
-                                        v33 = v26;
-                                    }
-                                    if (v29) {
-                                        stop__Q24FMOD19CodecMIDISubChannelFv(v29);
-                                    } else {
-                                        stop__Q24FMOD19CodecMIDISubChannelFv(v30);
-                                    }
-                                }
-                                void *t10 = *(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c98);
-                                removeNode__Q24FMOD14LinkedListNodeFv(t10);
-                                addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(t10, (void *)((char *)a0 + 0x10));
-                                *(int *)((char *)t10 + 0x230) = tmp6;
-                                *(void **)((char *)t10 + 0x268) = a0;
-                                *(void **)((char *)t10 + 0x234) = tmp13;
-                                *(unsigned char *)((char *)t10 + 0x238) = tmp6;
-                                *(unsigned char *)((char *)t10 + 0x239) = tmp17;
-                                *(int *)((char *)t10 + 0x23c) = tmp16;
-                                *(unsigned char *)((char *)t10 + 0x240) = *(unsigned char *)((char *)a0 + 0x27e);
-                                *(void **)((char *)t10 + 0x1b0) = tmp12;
-                                *(int *)((char *)t10 + 0x260) = tmp14;
-                                float t11 = (float)tmp15 / 1.31072e+07f;
-                                *(float *)((char *)t10 + 0x264) = (float)pow(10.0, t11);
-                                *(int *)((char *)t10 + 0x244) = tmp11;
-                                *(int *)((char *)t10 + 0x248) = tmp10;
-                                int t12 = setUpArticulators__Q24FMOD19CodecMIDISubChannelFv(t10);
-                                if (t12) {
-                                    return t12;
-                                }
-                                int t13 = *(int *)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0xe0);
-                                if (!allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t13, &tmp9, -1, 1, 0, false)) {
-                                    *(void **)((char *)t10 + 0x40) = tmp9;
-                                    void *t14 = tmp13;
-                                    int t15 = play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb((void *)((char *)t10 + 0x10), t14, true, true, false);
-                                    if (t15) {
-                                        return t15;
-                                    }
-                                    int t16 = updatePitch__Q24FMOD19CodecMIDISubChannelFv(t10);
-                                    if (t16) {
-                                        return t16;
-                                    }
-                                    int t17 = updateVolume__Q24FMOD19CodecMIDISubChannelFv(t10);
-                                    if (t17) {
-                                        return t17;
-                                    }
-                                    int t18 = updatePan__Q24FMOD19CodecMIDISubChannelFv(t10);
-                                    if (t18) {
-                                        return t18;
-                                    }
-                                    setPaused__Q24FMOD8ChannelIFb((void *)((char *)t10 + 0x10), false);
-                                } else {
-                                    printf("ran out of FMOD channels?\??\??\n");
-                                }
-                            }
-                        }
-                    } else if (*(unsigned char *)((char *)a0 + 0x27e)) {
-                        v25 = *(void **)((char *)a0 + 0x10);
-                        while (v25 != (void *)((char *)a0 + 0x10)) {
-                            int t19 = tmp14;
-                            void *t20 = *(void **)v25;
-                            if (t19 && t19 == *(int *)((char *)v25 + 0x260)) {
-                                stop__Q24FMOD19CodecMIDISubChannelFv(v25);
-                            }
-                            v25 = t20;
-                        }
-                        v26 = *(void **)*(void **)((char *)a0 + 0xc);
-                        if ((unsigned int)*(int *)((char *)v26 + 0x2c98) == (unsigned int)((char *)v26 + 0x2c98) && (unsigned int)*(int *)((char *)v26 + 0x2c9c) == (unsigned int)((char *)v26 + 0x2c98)) {
-                            v27 = 1;
-                        } else {
-                            v27 = 0;
-                        }
-                        if (v27) {
-                            v28 = 9999.0f;
-                            v29 = 0;
-                            v30 = 0;
-                            v31 = v28;
-                            void *v36 = v26;
-                            for (int v35 = 0; v35 < 16; v35++) {
-                                void *v37 = ((xS688_c546 *)v36)[v35].x15c;
-                                while (v37 != (void *)((char *)&((xE688 *)((char *)(v26 = (void *)*(int *)*(void **)((char *)a0 + 0xc)) + 0x15c))[v35])) {
-                                    getVolume__Q24FMOD8ChannelIFPf((void *)((char *)v37 + 0x10), &tmp8);
-                                    if (*(int *)((char *)v37 + 0x1e4) == 2 && tmp8 < v31) {
-                                        v31 = tmp8;
-                                        v29 = v37;
-                                    }
-                                    float t22 = tmp8;
-                                    if (t22 < v28) {
-                                        v28 = t22;
-                                        v30 = v37;
-                                    }
-                                    v37 = *(void **)v37;
-                                }
-                                v36 = v26;
-                            }
-                            if (v29) {
-                                stop__Q24FMOD19CodecMIDISubChannelFv(v29);
-                            } else {
-                                stop__Q24FMOD19CodecMIDISubChannelFv(v30);
-                            }
-                        }
-                        void *t23 = *(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c98);
-                        removeNode__Q24FMOD14LinkedListNodeFv(t23);
-                        addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(t23, (void *)((char *)a0 + 0x10));
-                        *(int *)((char *)t23 + 0x230) = tmp6;
-                        *(void **)((char *)t23 + 0x268) = a0;
-                        *(void **)((char *)t23 + 0x234) = tmp13;
-                        *(unsigned char *)((char *)t23 + 0x238) = tmp6;
-                        *(unsigned char *)((char *)t23 + 0x239) = tmp17;
-                        *(int *)((char *)t23 + 0x23c) = tmp16;
-                        *(unsigned char *)((char *)t23 + 0x240) = *(unsigned char *)((char *)a0 + 0x27e);
-                        *(void **)((char *)t23 + 0x1b0) = tmp12;
-                        *(int *)((char *)t23 + 0x260) = tmp14;
-                        float t24 = (float)tmp15 / 1.31072e+07f;
-                        *(float *)((char *)t23 + 0x264) = (float)pow(10.0, t24);
-                        *(int *)((char *)t23 + 0x244) = tmp11;
-                        *(int *)((char *)t23 + 0x248) = tmp10;
-                        int t25 = setUpArticulators__Q24FMOD19CodecMIDISubChannelFv(t23);
-                        if (t25) {
-                            return t25;
-                        }
-                        int t26 = *(int *)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0xe0);
-                        if (!allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t26, &tmp9, -1, 1, 0, false)) {
-                            *(void **)((char *)t23 + 0x40) = tmp9;
-                            void *t27 = tmp13;
-                            int t28 = play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb((void *)((char *)t23 + 0x10), t27, true, true, false);
-                            if (t28) {
-                                return t28;
-                            }
-                            int t29 = updatePitch__Q24FMOD19CodecMIDISubChannelFv(t23);
-                            if (t29) {
-                                return t29;
-                            }
-                            int t30 = updateVolume__Q24FMOD19CodecMIDISubChannelFv(t23);
-                            if (t30) {
-                                return t30;
-                            }
-                            int t31 = updatePan__Q24FMOD19CodecMIDISubChannelFv(t23);
-                            if (t31) {
-                                return t31;
-                            }
-                            setPaused__Q24FMOD8ChannelIFb((void *)((char *)t23 + 0x10), false);
-                        } else {
-                            printf("ran out of FMOD channels?\??\??\n");
-                        }
-                    }
-                }
-            }
-        } else {
-            int t32 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t32, &tmp6)) {
-                int t33 = *(int *)((char *)a0 + 0xc);
-                if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t33, (unsigned char *)((char *)a0 + 0x27e))) {
-                    unsigned char t34 = tmp6;
-                    if (!a4 && !getSound__Q24FMOD16CodecMIDIChannelFiPPQ24FMOD6SoundIPPQ24FMOD18CodecDLSInstrumentPiPiPiPbPiPiPPQ24FMOD19DLS_CONNECTIONBLOCK(a0, t34, &tmp13, &tmp12, &tmp17, &tmp16, &tmp15, &tmp5, &tmp14, &tmp11, (void **)&tmp10) && tmp13) {
-                        if (!tmp5 && !*(unsigned char *)((char *)a0 + 0x27e)) {
-                            void *v38 = *(void **)((char *)a0 + 0x10);
-                            while (v38 != (void *)((char *)a0 + 0x10)) {
-                                if (tmp6 == *(int *)((char *)v38 + 0x230)) {
-                                    *(unsigned char *)((char *)v38 + 0x258) = 1;
-                                    v23 = 1;
-                                    *(int *)((char *)v38 + 0x230) = -1;
-                                    break;
-                                }
-                                v38 = *(void **)v38;
-                            }
-                            if (!v23) {
-                                if (*(unsigned char *)((char *)a0 + 0x27e)) {
-                                    v25 = *(void **)((char *)a0 + 0x10);
-                                    while (v25 != (void *)((char *)a0 + 0x10)) {
-                                        int t35 = tmp14;
-                                        void *t36 = *(void **)v25;
-                                        if (t35 && t35 == *(int *)((char *)v25 + 0x260)) {
-                                            stop__Q24FMOD19CodecMIDISubChannelFv(v25);
-                                        }
-                                        v25 = t36;
-                                    }
-                                    v26 = *(void **)*(void **)((char *)a0 + 0xc);
-                                    if ((unsigned int)*(int *)((char *)v26 + 0x2c98) == (unsigned int)((char *)v26 + 0x2c98) && (unsigned int)*(int *)((char *)v26 + 0x2c9c) == (unsigned int)((char *)v26 + 0x2c98)) {
-                                        v27 = 1;
-                                    } else {
-                                        v27 = 0;
-                                    }
-                                    if (v27) {
-                                        v28 = 9999.0f;
-                                        v29 = 0;
-                                        v30 = 0;
-                                        v31 = v28;
-                                        void *v40 = v26;
-                                        for (int v39 = 0; v39 < 16; v39++) {
-                                            void *v41 = ((xS688_c546 *)v40)[v39].x15c;
-                                            while (v41 != (void *)((char *)&((xE688 *)((char *)(v26 = (void *)*(int *)*(void **)((char *)a0 + 0xc)) + 0x15c))[v39])) {
-                                                getVolume__Q24FMOD8ChannelIFPf((void *)((char *)v41 + 0x10), &tmp8);
-                                                if (*(int *)((char *)v41 + 0x1e4) == 2 && tmp8 < v31) {
-                                                    v31 = tmp8;
-                                                    v29 = v41;
-                                                }
-                                                float t38 = tmp8;
-                                                if (t38 < v28) {
-                                                    v28 = t38;
-                                                    v30 = v41;
-                                                }
-                                                v41 = *(void **)v41;
-                                            }
-                                            v40 = v26;
-                                        }
-                                        if (v29) {
-                                            stop__Q24FMOD19CodecMIDISubChannelFv(v29);
-                                        } else {
-                                            stop__Q24FMOD19CodecMIDISubChannelFv(v30);
-                                        }
-                                    }
-                                    void *t39 = *(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c98);
-                                    removeNode__Q24FMOD14LinkedListNodeFv(t39);
-                                    addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(t39, (void *)((char *)a0 + 0x10));
-                                    *(int *)((char *)t39 + 0x230) = tmp6;
-                                    *(void **)((char *)t39 + 0x268) = a0;
-                                    *(void **)((char *)t39 + 0x234) = tmp13;
-                                    *(unsigned char *)((char *)t39 + 0x238) = tmp6;
-                                    *(unsigned char *)((char *)t39 + 0x239) = tmp17;
-                                    *(int *)((char *)t39 + 0x23c) = tmp16;
-                                    *(unsigned char *)((char *)t39 + 0x240) = *(unsigned char *)((char *)a0 + 0x27e);
-                                    *(void **)((char *)t39 + 0x1b0) = tmp12;
-                                    *(int *)((char *)t39 + 0x260) = tmp14;
-                                    float t40 = (float)tmp15 / 1.31072e+07f;
-                                    *(float *)((char *)t39 + 0x264) = (float)pow(10.0, t40);
-                                    *(int *)((char *)t39 + 0x244) = tmp11;
-                                    *(int *)((char *)t39 + 0x248) = tmp10;
-                                    int t41 = setUpArticulators__Q24FMOD19CodecMIDISubChannelFv(t39);
-                                    if (t41) {
-                                        return t41;
-                                    }
-                                    int t42 = *(int *)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0xe0);
-                                    if (!allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t42, &tmp9, -1, 1, 0, false)) {
-                                        *(void **)((char *)t39 + 0x40) = tmp9;
-                                        void *t43 = tmp13;
-                                        int t44 = play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb((void *)((char *)t39 + 0x10), t43, true, true, false);
-                                        if (t44) {
-                                            return t44;
-                                        }
-                                        int t45 = updatePitch__Q24FMOD19CodecMIDISubChannelFv(t39);
-                                        if (t45) {
-                                            return t45;
-                                        }
-                                        int t46 = updateVolume__Q24FMOD19CodecMIDISubChannelFv(t39);
-                                        if (t46) {
-                                            return t46;
-                                        }
-                                        int t47 = updatePan__Q24FMOD19CodecMIDISubChannelFv(t39);
-                                        if (t47) {
-                                            return t47;
-                                        }
-                                        setPaused__Q24FMOD8ChannelIFb((void *)((char *)t39 + 0x10), false);
-                                    } else {
-                                        printf("ran out of FMOD channels?\??\??\n");
-                                    }
-                                }
-                            }
-                        } else if (*(unsigned char *)((char *)a0 + 0x27e)) {
-                            v25 = *(void **)((char *)a0 + 0x10);
-                            while (v25 != (void *)((char *)a0 + 0x10)) {
-                                int t48 = tmp14;
-                                void *t49 = *(void **)v25;
-                                if (t48 && t48 == *(int *)((char *)v25 + 0x260)) {
-                                    stop__Q24FMOD19CodecMIDISubChannelFv(v25);
-                                }
-                                v25 = t49;
-                            }
-                            v26 = *(void **)*(void **)((char *)a0 + 0xc);
-                            if ((unsigned int)*(int *)((char *)v26 + 0x2c98) == (unsigned int)((char *)v26 + 0x2c98) && (unsigned int)*(int *)((char *)v26 + 0x2c9c) == (unsigned int)((char *)v26 + 0x2c98)) {
-                                v27 = 1;
-                            } else {
-                                v27 = 0;
-                            }
-                            if (v27) {
-                                v28 = 9999.0f;
-                                v29 = 0;
-                                v30 = 0;
-                                v31 = v28;
-                                void *v43 = v26;
-                                for (int v42 = 0; v42 < 16; v42++) {
-                                    void *v44 = ((xS688_c546 *)v43)[v42].x15c;
-                                    while (v44 != (void *)((char *)&((xE688 *)((char *)(v26 = (void *)*(int *)*(void **)((char *)a0 + 0xc)) + 0x15c))[v42])) {
-                                        getVolume__Q24FMOD8ChannelIFPf((void *)((char *)v44 + 0x10), &tmp8);
-                                        if (*(int *)((char *)v44 + 0x1e4) == 2 && tmp8 < v31) {
-                                            v31 = tmp8;
-                                            v29 = v44;
-                                        }
-                                        float t51 = tmp8;
-                                        if (t51 < v28) {
-                                            v28 = t51;
-                                            v30 = v44;
-                                        }
-                                        v44 = *(void **)v44;
-                                    }
-                                    v43 = v26;
-                                }
-                                if (v29) {
-                                    stop__Q24FMOD19CodecMIDISubChannelFv(v29);
-                                } else {
-                                    stop__Q24FMOD19CodecMIDISubChannelFv(v30);
-                                }
-                            }
-                            void *t52 = *(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c98);
-                            removeNode__Q24FMOD14LinkedListNodeFv(t52);
-                            addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(t52, (void *)((char *)a0 + 0x10));
-                            *(int *)((char *)t52 + 0x230) = tmp6;
-                            *(void **)((char *)t52 + 0x268) = a0;
-                            *(void **)((char *)t52 + 0x234) = tmp13;
-                            *(unsigned char *)((char *)t52 + 0x238) = tmp6;
-                            *(unsigned char *)((char *)t52 + 0x239) = tmp17;
-                            *(int *)((char *)t52 + 0x23c) = tmp16;
-                            *(unsigned char *)((char *)t52 + 0x240) = *(unsigned char *)((char *)a0 + 0x27e);
-                            *(void **)((char *)t52 + 0x1b0) = tmp12;
-                            *(int *)((char *)t52 + 0x260) = tmp14;
-                            float t53 = (float)tmp15 / 1.31072e+07f;
-                            *(float *)((char *)t52 + 0x264) = (float)pow(10.0, t53);
-                            *(int *)((char *)t52 + 0x244) = tmp11;
-                            *(int *)((char *)t52 + 0x248) = tmp10;
-                            int t54 = setUpArticulators__Q24FMOD19CodecMIDISubChannelFv(t52);
-                            if (t54) {
-                                return t54;
-                            }
-                            int t55 = *(int *)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0xe0);
-                            if (!allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t55, &tmp9, -1, 1, 0, false)) {
-                                *(void **)((char *)t52 + 0x40) = tmp9;
-                                void *t56 = tmp13;
-                                int t57 = play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb((void *)((char *)t52 + 0x10), t56, true, true, false);
-                                if (t57) {
-                                    return t57;
-                                }
-                                int t58 = updatePitch__Q24FMOD19CodecMIDISubChannelFv(t52);
-                                if (t58) {
-                                    return t58;
-                                }
-                                int t59 = updateVolume__Q24FMOD19CodecMIDISubChannelFv(t52);
-                                if (t59) {
-                                    return t59;
-                                }
-                                int t60 = updatePan__Q24FMOD19CodecMIDISubChannelFv(t52);
-                                if (t60) {
-                                    return t60;
-                                }
-                                setPaused__Q24FMOD8ChannelIFb((void *)((char *)t52 + 0x10), false);
-                            } else {
-                                printf("ran out of FMOD channels?\??\??\n");
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        break;
-    }
-    case 160: {
-        if (a2) {
-            *(unsigned char *)((char *)a0 + 0x27f) = a3;
-            readByte__Q24FMOD14CodecMIDITrackFPUc((void *)*(int *)((char *)a0 + 0xc), (unsigned char *)((char *)a0 + 0x280));
-        } else {
-            int t61 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t61, (unsigned char *)((char *)a0 + 0x27f))) {
-                readByte__Q24FMOD14CodecMIDITrackFPUc((void *)*(int *)((char *)a0 + 0xc), (unsigned char *)((char *)a0 + 0x280));
-            }
-        }
-        break;
-    }
-    case 176: {
-        if (a2) {
-            tmp4 = a3;
-            int t62 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t62, &tmp3)) {
-                switch ((int)tmp4) {
-                case 0: {
-                    if (*(unsigned char *)((char *)a0 + 0x27c) != 10) {
-                        *(int *)((char *)a0 + 0x284) = tmp3 << 8;
-                    }
-                    v18 = 1;
-                    break;
-                }
-                case 1:
-                    *(int *)((char *)a0 + 0x2a0) |= tmp3;
-                    break;
-                case 6:
-                    if (!*(int *)((char *)a0 + 0x28c)) {
-                        *(int *)((char *)a0 + 0x298) = tmp3 << 8;
-                    }
-                    break;
-                case 7:
-                    *(int *)((char *)a0 + 0x2a4) = tmp3;
-                    break;
-                case 10:
-                    *(int *)((char *)a0 + 0x2a8) = tmp3;
-                    break;
-                case 11:
-                    *(int *)((char *)a0 + 0x2ac) = tmp3;
-                    break;
-                case 32: {
-                    v18 = 1;
-                    *(int *)((char *)a0 + 0x284) |= tmp3;
-                    break;
-                }
-                case 38:
-                    if (!*(int *)((char *)a0 + 0x28c)) {
-                        *(int *)((char *)a0 + 0x298) |= tmp3;
-                    }
-                    break;
-                case 64:
-                    if (!tmp3) {
-                        *(unsigned char *)((char *)a0 + 0x29c) = 0;
-                    } else {
-                        *(unsigned char *)((char *)a0 + 0x29c) = 1;
-                    }
-                    break;
-                case 100:
-                    *(int *)((char *)a0 + 0x28c) |= tmp3;
-                    break;
-                case 101:
-                    *(int *)((char *)a0 + 0x28c) = tmp3 << 8;
-                    break;
-                }
-            }
-        } else {
-            int t63 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t63, &tmp4)) {
-                int t64 = *(int *)((char *)a0 + 0xc);
-                if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t64, &tmp3)) {
-                    switch ((int)tmp4) {
-                    case 0: {
-                        if (*(unsigned char *)((char *)a0 + 0x27c) != 10) {
-                            *(int *)((char *)a0 + 0x284) = tmp3 << 8;
-                        }
-                        v18 = 1;
-                        break;
-                    }
-                    case 1: {
-                        int t65 = *(int *)((char *)a0 + 0x2a0);
-                        *(int *)((char *)a0 + 0x2a0) |= tmp3;
-                        break;
-                    }
-                    case 6: {
-                        int t66 = *(int *)((char *)a0 + 0x28c);
-                        if (!t66) {
-                            *(int *)((char *)a0 + 0x298) = tmp3 << 8;
-                        }
-                        break;
-                    }
-                    case 7:
-                        *(int *)((char *)a0 + 0x2a4) = tmp3;
-                        break;
-                    case 10:
-                        *(int *)((char *)a0 + 0x2a8) = tmp3;
-                        break;
-                    case 11:
-                        *(int *)((char *)a0 + 0x2ac) = tmp3;
-                        break;
-                    case 32: {
-                        int t67 = *(int *)((char *)a0 + 0x284);
-                        v18 = 1;
-                        *(int *)((char *)a0 + 0x284) |= tmp3;
-                        break;
-                    }
-                    case 38: {
-                        int t68 = *(int *)((char *)a0 + 0x28c);
-                        if (!t68) {
-                            int t69 = *(int *)((char *)a0 + 0x298);
-                            *(int *)((char *)a0 + 0x298) |= tmp3;
-                        }
-                        break;
-                    }
-                    case 64:
-                        if (!tmp3) {
-                            *(unsigned char *)((char *)a0 + 0x29c) = 0;
-                        } else {
-                            *(unsigned char *)((char *)a0 + 0x29c) = 1;
-                        }
-                        break;
-                    case 100: {
-                        int t70 = *(int *)((char *)a0 + 0x28c);
-                        *(int *)((char *)a0 + 0x28c) |= tmp3;
-                        break;
-                    }
-                    case 101:
-                        *(int *)((char *)a0 + 0x28c) = tmp3 << 8;
-                        break;
-                    }
-                }
-            }
-        }
-        break;
-    }
-    case 192: {
-        int v45;
-        if (a2) {
-            *(unsigned char *)((char *)a0 + 0x288) = a3;
-            if (*(unsigned char *)((char *)a0 + 0x27c) == 10) {
-                v45 = 0;
-                int i;
-                for (i = 0; i < *(int *)((char *)*(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90) + 0xdc); i++) {
-                    int t71 = *(int *)((char *)*(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90) + 0xe4) + i * 280;
-                    if ((unsigned int)*(int *)((char *)t71 + 0x104) == (unsigned int)*(int *)((char *)a0 + 0x284) && (unsigned int)*(int *)((char *)t71 + 0x108) == *(unsigned char *)((char *)a0 + 0x288)) {
-                        v45 = 1;
-                    }
-                }
-                if (!v45) {
-                    *(unsigned char *)((char *)a0 + 0x288) = 0;
-                }
-            }
-        } else {
-            int t72 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t72, (unsigned char *)((char *)a0 + 0x288))) {
-                if (*(unsigned char *)((char *)a0 + 0x27c) == 10) {
-                    v45 = 0;
-                    int i1;
-                    for (i1 = 0; i1 < *(int *)((char *)*(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90) + 0xdc); i1++) {
-                        int t73 = *(int *)((char *)*(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90) + 0xe4) + i1 * 280;
-                        if ((unsigned int)*(int *)((char *)t73 + 0x104) == (unsigned int)*(int *)((char *)a0 + 0x284) && (unsigned int)*(int *)((char *)t73 + 0x108) == *(unsigned char *)((char *)a0 + 0x288)) {
-                            v45 = 1;
-                        }
-                    }
-                    if (!v45) {
-                        *(unsigned char *)((char *)a0 + 0x288) = 0;
-                    }
-                }
-            }
-        }
-        break;
-    }
-    case 208:
-        if (a2) {
-            *(unsigned char *)((char *)a0 + 0x290) = a3;
-        } else {
-            readByte__Q24FMOD14CodecMIDITrackFPUc((void *)*(int *)((char *)a0 + 0xc), (unsigned char *)((char *)a0 + 0x290));
-        }
-        break;
-    case 224: {
-        if (a2) {
-            tmp1 = a3;
-            int t74 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t74, &tmp2)) {
-                *(int *)((char *)a0 + 0x294) = ((tmp2 - 64) << 7) | tmp1;
-            }
-        } else {
-            int t75 = *(int *)((char *)a0 + 0xc);
-            if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t75, &tmp1)) {
-                int t76 = *(int *)((char *)a0 + 0xc);
-                if (!readByte__Q24FMOD14CodecMIDITrackFPUc((void *)t76, &tmp2)) {
-                    *(int *)((char *)a0 + 0x294) = ((tmp2 - 64) << 7) | tmp1;
-                }
-            }
-        }
-        break;
-    }
-    }
-    if (v18 && *(int *)((char *)a0 + 0x284)) {
-        int v46 = 0;
-        int i2;
-        for (i2 = 0; i2 < *(int *)((char *)*(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90) + 0xdc); i2++) {
-            int t77 = *(int *)((char *)*(void **)((char *)*(void **)*(void **)((char *)a0 + 0xc) + 0x2c90) + 0xe4) + i2 * 280;
-            if ((unsigned int)*(int *)((char *)t77 + 0x104) == (unsigned int)*(int *)((char *)a0 + 0x284) && (unsigned int)*(int *)((char *)t77 + 0x108) == *(unsigned char *)((char *)a0 + 0x288)) {
-                v46 = 1;
-            }
-        }
-        if (!v46) {
-            *(int *)((char *)a0 + 0x284) = 0;
-        }
-    }
-    return 0;
-}
-#endif
-
-// 0x806636D0, size 0xBC, FMOD::CodecMIDIChannel::update
-extern "C" int update__Q24FMOD16CodecMIDIChannelFv(void *a0) {
-    void *v1 = *(void **)((char *)a0 + 0x10);
-    char *t2 = (char *)a0;
-    while (v1 != (void *)(t2 + 0x10)) {
-        void *t1 = *(void **)v1;
-        if (*(int *)((char *)v1 + 0x1b0)) {
-            updateVolume__Q24FMOD19CodecMIDISubChannelFv(v1);
-            void **t3 = (void **)(t2 + 0xc);
-            *(float *)((char *)v1 + 0x1e8) += *(float *)((char *)*(void **)*t3 + 0x2c88);
-            updatePitch__Q24FMOD19CodecMIDISubChannelFv(v1);
-            *(float *)((char *)v1 + 0x220) += *(float *)((char *)*(void **)*t3 + 0x2c88);
-            updatePan__Q24FMOD19CodecMIDISubChannelFv(v1);
-            *(float *)((char *)v1 + 0x1b8) += *(float *)((char *)*(void **)*t3 + 0x2c88);
-        }
-        v1 = t1;
-    }
-    return 0;
+    return FMOD_OK;
 }
 
-// 0x80663790, size 0x8C, FMOD::CodecMIDITrack::readVarLen
-extern "C" int readVarLen__Q24FMOD14CodecMIDITrackFPUi(void *a0, unsigned int *a1) {
-    int *t2 = (int *)((char *)a0 + 0xc);
-    int *t3 = (int *)((char *)a0 + 0x8);
-    int t1 = *t3;
-    if ((unsigned int)t1 >= *t2) {
-        *(unsigned char *)((char *)a0 + 0x1c) = 1;
-        return 22;
+FMOD_RESULT CodecMIDIChannel::process(unsigned char event, bool usesavedbyte, unsigned char savedbyte, bool seeking) {
+    FMOD_RESULT result;
+    bool checkbank = false;
+
+    if (mChannelNumber == MIDI_DRUMCHANNEL && mBank != F_INSTRUMENT_DRUMS) {
+        mBank = F_INSTRUMENT_DRUMS;
     }
-    (*t3)++;
-    unsigned char **t4 = (unsigned char **)((char *)a0 + 0x4);
-    if ((*t4)[t1] & 128) {
-        int v1 = (*t4)[t1] & 127;
+
+    switch (event & 0xF0) {
+    case 0x80: {
+        CodecMIDISubChannel *subchannel;
+        unsigned char note;
+
+        if (usesavedbyte) {
+            note = savedbyte;
+        } else {
+            if (mTrack->readByte(&note) != FMOD_OK) {
+                break;
+            }
+        }
+        if (mTrack->readByte(&mNoteOffVelocity) != FMOD_OK) {
+            break;
+        }
+
+        if (seeking) {
+            break;
+        }
+
+        for (subchannel = (CodecMIDISubChannel *)mSubChannelHead.getNodeNext(); subchannel != &mSubChannelHead; subchannel = (CodecMIDISubChannel *)subchannel->getNodeNext()) {
+            if (note == subchannel->mNote) {
+                subchannel->mRelease = true;
+                subchannel->mNote = -1;
+                break;
+            }
+        }
+        break;
+    }
+    case 0x90: {
+        CodecMIDISubChannel *subchannel;
+        unsigned char note;
+        int unitynote = 0;
+        int finetune = 0;
+        int attenuation = 0;
+        int keygroup = 0;
+        bool oneshot = false;
+        bool released = false;
+        SoundI *sound = 0;
+        CodecDLSInstrument *instrument = 0;
+        int numarticulators = 0;
+        DLS_CONNECTIONBLOCK *articulator = 0;
+        ChannelReal *realchannel;
+
+        if (usesavedbyte) {
+            note = savedbyte;
+        } else {
+            if (mTrack->readByte(&note) != FMOD_OK) {
+                break;
+            }
+        }
+        if (mTrack->readByte(&mNoteOnVelocity) != FMOD_OK) {
+            break;
+        }
+
+        result = getSound(note, &sound, &instrument, &unitynote, &finetune, &attenuation, &oneshot, &keygroup, &numarticulators, &articulator);
+
+        if (seeking) {
+            break;
+        }
+
+        if (result != FMOD_OK || !sound) {
+            break;
+        }
+
+        if (!oneshot && !mNoteOnVelocity) {
+            for (subchannel = (CodecMIDISubChannel *)mSubChannelHead.getNodeNext(); subchannel != &mSubChannelHead; subchannel = (CodecMIDISubChannel *)subchannel->getNodeNext()) {
+                if (note == subchannel->mNote) {
+                    subchannel->mRelease = true;
+                    subchannel->mNote = -1;
+                    released = true;
+                    break;
+                }
+            }
+
+            if (released) {
+                break;
+            }
+        }
+
+        if (!mNoteOnVelocity) {
+            break;
+        }
+
+        subchannel = (CodecMIDISubChannel *)mSubChannelHead.getNodeNext();
+        while (subchannel != &mSubChannelHead) {
+            CodecMIDISubChannel *next = (CodecMIDISubChannel *)subchannel->getNodeNext();
+
+            if (keygroup && keygroup == subchannel->mKeyGroup) {
+                subchannel->stop();
+            }
+
+            subchannel = next;
+        }
+
+        if (mTrack->mMIDI->mSubChannelHead.isEmpty()) {
+            int count;
+            float minvolume = 9999.0f;
+            float minreleasevolume = 9999.0f;
+            CodecMIDISubChannel *minreleasesubchannel = 0;
+            CodecMIDISubChannel *minsubchannel = 0;
+
+            for (count = 0; count < MIDI_MAXCHANNELS; count++) {
+                for (subchannel = (CodecMIDISubChannel *)mTrack->mMIDI->mChannel[count].mSubChannelHead.getNodeNext(); subchannel != &mTrack->mMIDI->mChannel[count].mSubChannelHead; subchannel = (CodecMIDISubChannel *)subchannel->getNodeNext()) {
+                    float volume;
+
+                    subchannel->mChannel.getVolume(&volume);
+
+                    if (subchannel->mEG1Stage == MIDI_STAGE_RELEASE && volume < minreleasevolume) {
+                        minreleasevolume = volume;
+                        minreleasesubchannel = subchannel;
+                    }
+                    if (volume < minvolume) {
+                        minvolume = volume;
+                        minsubchannel = subchannel;
+                    }
+                }
+            }
+
+            if (minreleasesubchannel) {
+                minreleasesubchannel->stop();
+            } else {
+                minsubchannel->stop();
+            }
+        }
+
+        subchannel = (CodecMIDISubChannel *)mTrack->mMIDI->mSubChannelHead.getNodeNext();
+        subchannel->removeNode();
+        subchannel->addAfter(&mSubChannelHead);
+
+        subchannel->mNote = note;
+        subchannel->mMIDIChannel = this;
+        subchannel->mSound = sound;
+        subchannel->mNoteNumber = note;
+        subchannel->mUnityNote = unitynote;
+        subchannel->mFineTune = finetune;
+        subchannel->mVelocity = mNoteOnVelocity;
+        subchannel->mInstrument = instrument;
+        subchannel->mKeyGroup = keygroup;
+        subchannel->mAttenuation = FMOD_POW(10.0f, (float)attenuation / (200.0f * 65536.0f));
+        subchannel->mNumArticulators = numarticulators;
+        subchannel->mArticulator = articulator;
+
+        result = subchannel->setUpArticulators();
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (mTrack->mMIDI->mChannelPool->allocateChannel(&realchannel, -1, 1, 0, false) == FMOD_OK) {
+            subchannel->mChannel.mRealChannel[0] = realchannel;
+
+            result = subchannel->mChannel.play(sound, true, true, false);
+            if (result != FMOD_OK) {
+                return result;
+            }
+            result = subchannel->updatePitch();
+            if (result != FMOD_OK) {
+                return result;
+            }
+            result = subchannel->updateVolume();
+            if (result != FMOD_OK) {
+                return result;
+            }
+            result = subchannel->updatePan();
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            subchannel->mChannel.setPaused(false);
+        } else {
+            printf("ran out of FMOD channels?????\n");
+        }
+        break;
+    }
+    case 0xA0: {
+        if (usesavedbyte) {
+            mAfterTouchNote = savedbyte;
+        } else {
+            if (mTrack->readByte(&mAfterTouchNote) != FMOD_OK) {
+                break;
+            }
+        }
+
+        mTrack->readByte(&mAfterTouch);
+        break;
+    }
+    case 0xB0: {
+        unsigned char controller;
+        unsigned char value;
+
+        if (usesavedbyte) {
+            controller = savedbyte;
+        } else {
+            if (mTrack->readByte(&controller) != FMOD_OK) {
+                break;
+            }
+        }
+        if (mTrack->readByte(&value) != FMOD_OK) {
+            break;
+        }
+
+        switch (controller) {
+        case 0: {
+            if (mChannelNumber != MIDI_DRUMCHANNEL) {
+                mBank = value << 8;
+            }
+            checkbank = true;
+            break;
+        }
+        case 1: {
+            mModulation |= value;
+            break;
+        }
+        case 6: {
+            if (mRPN == 0) {
+                mPitchWheelSensitivity = value << 8;
+            }
+            break;
+        }
+        case 7: {
+            mVolume = value;
+            break;
+        }
+        case 10: {
+            mPan = value;
+            break;
+        }
+        case 11: {
+            mExpression = value;
+            break;
+        }
+        case 32: {
+            mBank |= value;
+            checkbank = true;
+            break;
+        }
+        case 38: {
+            if (mRPN == 0) {
+                mPitchWheelSensitivity |= value;
+            }
+            break;
+        }
+        case 64: {
+            if (value == 0) {
+                mSustainPedal = false;
+            } else {
+                mSustainPedal = true;
+            }
+            break;
+        }
+        case 100: {
+            mRPN |= value;
+            break;
+        }
+        case 101: {
+            mRPN = value << 8;
+            break;
+        }
+        }
+        break;
+    }
+    case 0xC0: {
+        if (usesavedbyte) {
+            mProgram = savedbyte;
+        } else {
+            if (mTrack->readByte(&mProgram) != FMOD_OK) {
+                break;
+            }
+        }
+
+        if (mChannelNumber == MIDI_DRUMCHANNEL) {
+                CodecDLS *dls = mTrack->mMIDI->mDLS;
+            bool found = false;
+            int count;
+
+            for (count = 0; count < dls->mNumInstruments; count++) {
+                CodecDLSInstrument *instrument = &dls->mInstrument[count];
+
+                if (instrument->mHeader.Locale.ulBank == mBank && instrument->mHeader.Locale.ulInstrument == mProgram) {
+                    found = true;
+                }
+            }
+
+            if (!found) {
+                mProgram = 0;
+            }
+        }
+        break;
+    }
+    case 0xD0: {
+        if (usesavedbyte) {
+            mPressure = savedbyte;
+        } else {
+            mTrack->readByte(&mPressure);
+        }
+        break;
+    }
+    case 0xE0: {
+        unsigned char hi;
+        unsigned char lo;
+
+        if (usesavedbyte) {
+            lo = savedbyte;
+        } else {
+            if (mTrack->readByte(&lo) != FMOD_OK) {
+                break;
+            }
+        }
+        if (mTrack->readByte(&hi) != FMOD_OK) {
+            break;
+        }
+
+        mPitchWheel = ((hi - 64) << 7) | lo;
+        break;
+    }
+    }
+
+    if (checkbank && mBank) {
+        CodecDLS *dls = mTrack->mMIDI->mDLS;
+        bool found = false;
+        int count;
+
+        for (count = 0; count < dls->mNumInstruments; count++) {
+            CodecDLSInstrument *instrument = &dls->mInstrument[count];
+
+            if (instrument->mHeader.Locale.ulBank == mBank && instrument->mHeader.Locale.ulInstrument == mProgram) {
+                found = true;
+            }
+        }
+
+        if (!found) {
+            mBank = 0;
+        }
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDIChannel::update() {
+    CodecMIDISubChannel *subchannel = (CodecMIDISubChannel *)mSubChannelHead.getNodeNext();
+
+    while (subchannel != &mSubChannelHead) {
+        CodecMIDISubChannel *next = (CodecMIDISubChannel *)subchannel->getNodeNext();
+
+        if (subchannel->mInstrument) {
+            subchannel->updateVolume();
+            subchannel->mEG1Tick += mTrack->mMIDI->mMilliSecondsPerTick;
+
+            subchannel->updatePitch();
+            subchannel->mEG2Tick += mTrack->mMIDI->mMilliSecondsPerTick;
+
+            subchannel->updatePan();
+            subchannel->mLFOTick += mTrack->mMIDI->mMilliSecondsPerTick;
+        }
+
+        subchannel = next;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDITrack::readVarLen(unsigned int *value) {
+    unsigned char c;
+    unsigned int val;
+
+    if (mTrackOffset >= mTrackLength) {
+        mFinished = true;
+        return FMOD_ERR_FILE_EOF;
+    }
+
+    val = mTrackData[mTrackOffset++];
+
+    if (val & 0x80) {
+        val &= 0x7F;
+
         do {
-            t1 = *t3;
-            if ((unsigned int)t1 >= *t2) {
-                *(unsigned char *)((char *)a0 + 0x1c) = 1;
-                return 22;
+            if (mTrackOffset >= mTrackLength) {
+                mFinished = true;
+                return FMOD_ERR_FILE_EOF;
             }
-            (*t3)++;
-            v1 = (v1 << 7) + ((*(unsigned char **)((char *)a0 + 0x4))[t1] & 127);
-        } while ((*t4)[t1] & 128);
-        t1 = v1;
-    } else {
-        t1 = (*t4)[t1];
+
+            val = (val << 7) + ((c = mTrackData[mTrackOffset++]) & 0x7F);
+        } while (c & 0x80);
     }
-    *a1 = t1;
-    return 0;
+
+    *value = val;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80663820, size 0x3C, FMOD::CodecMIDITrack::readByte. Compiles, but does not match the original code.
-extern "C" int readByte__Q24FMOD14CodecMIDITrackFPUc(void *a0, unsigned char *a1) {
-    if ((unsigned int)*(int *)((char *)a0 + 0x8) >= *(int *)((char *)a0 + 0xc)) {
-        *(unsigned char *)((char *)a0 + 0x1c) = 1;
-        return 22;
+FMOD_RESULT CodecMIDITrack::readByte(unsigned char *value) {
+    if (mTrackOffset >= mTrackLength) {
+        mFinished = true;
+        return FMOD_ERR_FILE_EOF;
     }
-    int t1 = *(int *)((char *)a0 + 0x8) + 1;
-    *a1 = (*(unsigned char **)((char *)a0 + 0x4))[*(int *)((char *)a0 + 0x8)];
-    *(int *)((char *)a0 + 0x8) = t1;
-    return 0;
-}
-#endif
 
-// 0x80663860, size 0x90, FMOD::CodecMIDITrack::read
-extern "C" int read__Q24FMOD14CodecMIDITrackFPvi(void *a0, void *a1, int a2) {
-    int v1 = a2;
-    if ((unsigned int)*(int *)((char *)a0 + 0x8) >= *(int *)((char *)a0 + 0xc)) {
-        *(unsigned char *)((char *)a0 + 0x1c) = 1;
-        return 22;
-    }
-    if ((unsigned int)(*(int *)((char *)a0 + 0x8) + a2) > *(int *)((char *)a0 + 0xc)) {
-        v1 = *(int *)((char *)a0 + 0xc) - *(int *)((char *)a0 + 0x8);
-    }
-    if (a1) {
-        memcpy(a1, (const void *)(*(int *)((char *)a0 + 0x4) + *(int *)((char *)a0 + 0x8)), v1);
-    }
-    *(int *)((char *)a0 + 0x8) += v1;
-    return 0;
+    *value = mTrackData[mTrackOffset++];
+
+    return FMOD_OK;
 }
 
-// 0x806638F0, size 0xE0, FMOD::CodecMIDITrack::addTag
-extern "C" int addTag__Q24FMOD14CodecMIDITrackFPCcib(void *a0, const char *a1, int a2, bool a3) {
-    if (!a3) {
-        return read__Q24FMOD14CodecMIDITrackFPvi(a0, 0, a2);
+FMOD_RESULT CodecMIDITrack::read(void *data, int length) {
+    if (mTrackOffset >= mTrackLength) {
+        mFinished = true;
+        return FMOD_ERR_FILE_EOF;
     }
-    int t2 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), a2, "fmod_codec_midi.cpp", 2368, 0);
-    if (!t2) {
-        return 42;
+
+    if (mTrackOffset + length > mTrackLength) {
+        length = mTrackLength - mTrackOffset;
     }
-    int t3 = read__Q24FMOD14CodecMIDITrackFPvi(a0, (void *)t2, a2);
-    if (t3) {
-        return t3;
+
+    if (data) {
+        memcpy(data, mTrackData + mTrackOffset, length);
     }
-    t3 = metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb((void *)*(int *)a0, 7, a1, (void *)t2, a2, 3, false);
-    free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)t2, "fmod_codec_midi.cpp", 2382, 0);
-    return t3;
+
+    mTrackOffset += length;
+
+    return FMOD_OK;
 }
 
-// 0x806639D0, size 0x6B8, TODO: process__Q24FMOD14CodecMIDITrackFb
-// 0x80664090, size 0xA8, FMOD::CodecMIDI::update
-extern "C" int update__Q24FMOD9CodecMIDIFb(void *self, bool a1) {
-    int v1 = 0;
-    while (v1 < *(int *)((char *)self + 0x2c64)) {
-        process__Q24FMOD14CodecMIDITrackFb((void *)(*(int *)((char *)self + 0x2c7c) + v1 * 32), false);
-        v1++;
+FMOD_RESULT CodecMIDITrack::addTag(const char *name, int length, bool store) {
+    FMOD_RESULT result;
+    void *data;
+
+    if (!store) {
+        return read(0, length);
     }
-    int v2 = 0;
-    do {
-        update__Q24FMOD16CodecMIDIChannelFv((void *)(((char *)&((xE688 *)self)[v2]) + 332));
-        v2 = v2 + 1;
-    } while (v2 < 16);
-    int t2 = *(int *)((char *)self + 0x2c60) + *(int *)((char *)self + 0x2c58);
-    *(float *)((char *)self + 0x2c84) = *(float *)((char *)self + 0x2c84) + *(float *)((char *)self + 0x2c5c);
-    *(int *)((char *)self + 0x2c60) = t2;
-    return 0;
+
+    data = FMOD_Memory_Calloc(length, 2368);
+    if (!data) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    result = read(data, length);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mMIDI->metaData(FMOD_TAGTYPE_MIDI, name, data, length, FMOD_TAGDATATYPE_STRING, false);
+
+    FMOD_Memory_Free(data, 2382);
+
+    return result;
 }
 
-#ifdef NON_MATCHING
-// 0x80664140, size 0x154, FMOD::CodecMIDI::play. Compiles, but does not match the original code.
-extern "C" void play__Q24FMOD9CodecMIDIFv(void *a0) {
-    for (int v1 = 0; v1 < *(int *)((char *)a0 + 0x2c64); v1++) {
-        *(int *)((char *)(*(int *)((char *)a0 + 0x2c7c) + v1 * 32) + 0x8) = 0;
-        *(float *)((char *)(*(int *)((char *)a0 + 0x2c7c) + v1 * 32) + 0x18) = 0.0f;
-        *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x2c7c) + v1 * 32) + 0x1c) = 0;
-        *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x2c7c) + v1 * 32) + 0x1e) = 0;
-        *(unsigned char *)((char *)(*(int *)((char *)a0 + 0x2c7c) + v1 * 32) + 0x14) = 0;
-    }
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x2c98));
-    for (int v2 = 0; v2 < *(int *)((char *)a0 + 0xe8); v2++) {
-        initNode__Q24FMOD14LinkedListNodeFv((void *)(*(int *)((char *)a0 + 0x148) + v2 * 620));
-        stop__Q24FMOD19CodecMIDISubChannelFv((void *)(*(int *)((char *)a0 + 0x148) + v2 * 620));
-    }
-    for (int v3 = 0; v3 < 16; v3++) {
-        initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)&((xE688 *)((char *)a0 + 0x15c))[v3]));
-        *(unsigned char *)((char *)&((xE688 *)a0)[v3] + 0x3c8) = v3 + 1;
-        ((xS688_da61 *)a0)[v3].x158 = 0;
-        *(int *)((char *)&((xE688 *)a0)[v3] + 0x3f4) = 64;
-        *(int *)((char *)&((xE688 *)a0)[v3] + 0x3f0) = 100;
-        *(int *)((char *)&((xE688 *)a0)[v3] + 0x3f8) = 127;
-        *(int *)((char *)&((xE688 *)a0)[v3] + 0x3d0) = 0;
-        *(unsigned char *)((char *)&((xE688 *)a0)[v3] + 0x3d4) = 0;
-        *(int *)((char *)&((xE688 *)a0)[v3] + 0x3e4) = 512;
-        *(int *)((char *)&((xE688 *)a0)[v3] + 0x3d8) = -1;
-    }
-    *(float *)((char *)a0 + 0x2c84) = 0.0f;
-    *(int *)((char *)a0 + 0x2c60) = 0;
-    *(int *)((char *)a0 + 0x2c54) = 0;
-}
-#endif
+FMOD_RESULT CodecMIDITrack::process(bool seeking) {
+    FMOD_RESULT result;
 
-// 0x806642A0, size 0x994, TODO: openInternal__Q24FMOD9CodecMIDIFUiP22FMOD_CREATESOUNDEXINFO
-// 0x80664C40, size 0x1A8, FMOD::CodecMIDI::closeInternal
-extern "C" int closeInternal__Q24FMOD9CodecMIDIFv(void *self) {
-    if (*(int *)((char *)self + 0x2c7c)) {
-        int v1 = 0;
-        while (v1 < *(int *)((char *)self + 0x2c64)) {
-            if (*(int *)((char *)(*(int *)((char *)self + 0x2c7c) + v1 * 32) + 0x4)) {
-                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)(*(int *)((char *)self + 0x2c7c) + v1 * 32) + 0x4), "fmod_codec_midi.cpp", 3310, 0);
+    if (!mTrackData) {
+        return FMOD_OK;
+    }
+
+    if (!mFinished) {
+        while (mTick <= mMIDI->mTick) {
+            unsigned char event;
+
+            if (!mReadDelta) {
+                unsigned int delta;
+
+                result = readVarLen(&delta);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+
+                mTick += (float)delta;
+                mReadDelta = false;
             }
-            v1++;
+
+            if (mTick > mMIDI->mTick) {
+                mReadDelta = true;
+                break;
+            }
+
+            mReadDelta = false;
+
+            result = readByte(&event);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (event >= 0xF0) {
+                switch (event) {
+                case 0xF7: {
+                    unsigned int length;
+
+                    readVarLen(&length);
+                    break;
+                }
+                case 0xF0: {
+                    unsigned int length;
+
+                    if (readVarLen(&length) != FMOD_OK) {
+                        break;
+                    }
+
+                    mTrackOffset += length;
+                    break;
+                }
+                case 0xFF: {
+                    unsigned char type;
+                    unsigned int length;
+
+                    if (readByte(&type) != FMOD_OK) {
+                        break;
+                    }
+                    if (readVarLen(&length) != FMOD_OK) {
+                        break;
+                    }
+
+                    switch (type) {
+                    case 0x00: {
+                        if (length == 0) {
+                            mMIDI->mSequenceNumber = mTrackNumber;
+                        } else if (length > 4) {
+                            read(0, length);
+                        } else {
+                            read(&mMIDI->mSequenceNumber, length);
+                        }
+                        break;
+                    }
+                    case 0x01: {
+                        addTag("Text", length, seeking);
+                        break;
+                    }
+                    case 0x02: {
+                        addTag("Copyright", length, seeking);
+                        break;
+                    }
+                    case 0x03: {
+                        char s[256];
+
+                        sprintf(s, "Track %d Name", mTrackNumber);
+                        addTag(s, length, seeking);
+                        break;
+                    }
+                    case 0x04: {
+                        addTag("Instrument", length, seeking);
+                        break;
+                    }
+                    case 0x05: {
+                        addTag("Lyric", length, seeking);
+                        break;
+                    }
+                    case 0x06: {
+                        addTag("Marker", length, seeking);
+                        break;
+                    }
+                    case 0x07: {
+                        addTag("Cue Point", length, seeking);
+                        break;
+                    }
+                    case 0x08: {
+                        addTag("Patch Name", length, seeking);
+                        break;
+                    }
+                    case 0x09: {
+                        addTag("Port Name", length, seeking);
+                        break;
+                    }
+                    case 0x20: {
+                        unsigned char channel;
+
+                        readByte(&channel);
+                        break;
+                    }
+                    case 0x21: {
+                        readByte(&mPort);
+                        break;
+                    }
+                    case 0x2F: {
+                        mFinished = true;
+                        break;
+                    }
+                    case 0x51: {
+                        unsigned char tempo[3];
+
+                        read(tempo, length);
+
+                        mMIDI->mMicroSecondsPerQuarterNote = tempo[0] << 16;
+                        mMIDI->mMicroSecondsPerQuarterNote |= tempo[1] << 8;
+                        mMIDI->mMicroSecondsPerQuarterNote |= tempo[2];
+
+                        mMIDI->mMilliSecondsPerTick = (float)mMIDI->mMicroSecondsPerQuarterNote / (float)mMIDI->mPPQN / 1000.0f;
+                        mMIDI->mMixSamplesPerTick = (int)(mMIDI->mMilliSecondsPerTick / 1000.0f * (float)mMIDI->waveformat[0].frequency);
+                        mMIDI->mTickScale = 1.0f;
+
+                        if (mMIDI->mMixSamplesPerTick < MIDI_MINMIXBLOCK) {
+                            mMIDI->mTickScale = (float)MIDI_MINMIXBLOCK / (mMIDI->mMilliSecondsPerTick / 1000.0f * (float)mMIDI->waveformat[0].frequency);
+                            mMIDI->mMixSamplesPerTick = MIDI_MINMIXBLOCK;
+                            mMIDI->mMilliSecondsPerTick *= mMIDI->mTickScale;
+                        }
+                        break;
+                    }
+                    case 0x54: {
+                        if (readByte(&mMIDI->mSMPTEHour) != FMOD_OK) {
+                            break;
+                        }
+                        if (readByte(&mMIDI->mSMPTEMinute) != FMOD_OK) {
+                            break;
+                        }
+                        if (readByte(&mMIDI->mSMPTESecond) != FMOD_OK) {
+                            break;
+                        }
+                        if (readByte(&mMIDI->mSMPTEFrame) != FMOD_OK) {
+                            break;
+                        }
+                        readByte(&mMIDI->mSMPTESubFrame);
+                        break;
+                    }
+                    case 0x58: {
+                        if (readByte(&mMIDI->mTimeSigNumerator) != FMOD_OK) {
+                            break;
+                        }
+                        if (readByte(&mMIDI->mTimeSigDenominator) != FMOD_OK) {
+                            break;
+                        }
+                        if (readByte(&mMIDI->mTimeSigClocks) != FMOD_OK) {
+                            break;
+                        }
+                        readByte(&mMIDI->mTimeSig32nds);
+                        break;
+                    }
+                    case 0x59: {
+                        if (readByte(&mMIDI->mKeySignature) != FMOD_OK) {
+                            break;
+                        }
+                        readByte(&mMIDI->mKeyMajorMinor);
+                        break;
+                    }
+                    case 0x7F: {
+                        addTag("Proprietory Data", length, seeking);
+                        break;
+                    }
+                    default: {
+                        mTrackOffset += length;
+                        break;
+                    }
+                    }
+                    break;
+                }
+                }
+            } else {
+                unsigned char savedbyte = 0;
+                bool usesavedbyte = false;
+
+                if (event < 0x80) {
+                    savedbyte = event;
+                    event = mLastEvent;
+                    usesavedbyte = true;
+                }
+
+                mMIDI->mChannel[event & 0xF].mTrack = this;
+                mMIDI->mChannel[event & 0xF].process(event, usesavedbyte, savedbyte, seeking);
+            }
+
+            mLastEvent = event;
+
+            if (mFinished) {
+                break;
+            }
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x2c7c), "fmod_codec_midi.cpp", 3313, 0);
     }
-    if (*(int *)((char *)self + 0x148)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x148), "fmod_codec_midi.cpp", 3318, 0);
-        *(int *)((char *)self + 0x148) = 0;
-    }
-    if (*(int *)((char *)self + 0x38)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x38), "fmod_codec_midi.cpp", 3324, 0);
-        *(int *)((char *)self + 0x148) = 0;
-    }
-    if (*(int *)((char *)self + 0xe0)) {
-        release__Q24FMOD11ChannelPoolFv((void *)*(int *)((char *)self + 0xe0));
-        *(int *)((char *)self + 0xe0) = 0;
-    }
-    if (*(int *)((char *)self + 0xe4)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0xe4), "fmod_codec_midi.cpp", 3335, 0);
-        *(int *)((char *)self + 0xe4) = 0;
-    }
-    if (*(int *)((char *)self + 0xdc)) {
-        ((VObj_14_5_E8EA *)*(int *)((char *)self + 0xdc))->f5(1);
-        *(int *)((char *)self + 0xdc) = 0;
-    }
-    if (*(int *)((char *)self + 0x2c8c)) {
-        ((VObj_130_1_E8EA *)*(int *)((char *)self + 0x2c8c))->f1(1);
-        *(int *)((char *)self + 0x2c8c) = 0;
-    }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x80664DF0, size 0x288, TODO: readInternal__Q24FMOD9CodecMIDIFPvUiPUi
-// 0x80665080, size 0x70, FMOD::CodecMIDI::setPositionInternal
-extern "C" int setPositionInternal__Q24FMOD9CodecMIDIFiUiUi(void *self, int a1, unsigned int a2, unsigned int a3) {
-    if (a2 == *(int *)((char *)self + 0x2c60)) {
-        return 0;
+FMOD_RESULT CodecMIDI::update(bool audible) {
+    int count;
+
+    for (count = 0; count < mNumTracks; count++) {
+        mTrack[count].process(false);
     }
-    if (a2 < *(int *)((char *)self + 0x2c60)) {
-        play__Q24FMOD9CodecMIDIFv(self);
+
+    for (count = 0; count < MIDI_MAXCHANNELS; count++) {
+        mChannel[count].update();
     }
-    while ((unsigned int)*(int *)((char *)self + 0x2c60) < a2) {
-        update__Q24FMOD9CodecMIDIFb(self, true);
-    }
-    return 0;
+
+    mTick += mTickScale;
+    mPCMOffset += mMixSamplesPerTick;
+
+    return FMOD_OK;
 }
 
-// 0x806650F0, size 0x10, FMOD::CodecMIDI::openCallback
-extern "C" int openCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+FMOD_RESULT CodecMIDI::play() {
+    int count;
+
+    for (count = 0; count < mNumTracks; count++) {
+        mTrack[count].mTrackOffset = 0;
+        mTrack[count].mTick = 0.0f;
+        mTrack[count].mFinished = false;
+        mTrack[count].mLastEvent = 0;
+        mTrack[count].mReadDelta = false;
+    }
+
+    mSubChannelHead.initNode();
+
+    for (count = 0; count < mNumChannels; count++) {
+        mSubChannel[count].initNode();
+        mSubChannel[count].stop();
+    }
+
+    for (count = 0; count < MIDI_MAXCHANNELS; count++) {
+        mChannel[count].mSubChannelHead.initNode();
+        mChannel[count].mChannelNumber = count + 1;
+        mChannel[count].mTrack = 0;
+        mChannel[count].mPan = 64;
+        mChannel[count].mVolume = 100;
+        mChannel[count].mExpression = 127;
+        mChannel[count].mBank = 0;
+        mChannel[count].mProgram = 0;
+        mChannel[count].mPitchWheelSensitivity = 2 << 8;
+        mChannel[count].mRPN = -1;
+    }
+
+    mTick = 0.0f;
+    mPCMOffset = 0;
+    mMixSamplesLeft = 0;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDI::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+    int count;
+    unsigned int offset;
+    int track;
+    unsigned int filesize;
+    struct {
+        char id[4];
+        unsigned int length;
+        unsigned short format;
+        unsigned short numtracks;
+        unsigned short division;
+    } header;
+
+    init(FMOD_SOUND_TYPE_MIDI);
+
+    numsubsounds = 0;
+    waveformat = 0;
+
+    new (&mChannelGroup) ChannelGroupI;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->getSize(&filesize);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->read(&header, 1, 14, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (FMOD_strncmp(header.id, "MThd", 4)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    mNumTracks = header.numtracks + 1;
+    mFormat = header.format;
+    mPPQN = header.division;
+    mMicroSecondsPerQuarterNote = 500000;
+    mMilliSecondsPerTick = (float)mMicroSecondsPerQuarterNote / (float)mPPQN / 1000.0f;
+    mTickScale = 1.0f;
+
+    if (userexinfo && userexinfo->maxpolyphony) {
+        mNumChannels = userexinfo->maxpolyphony;
     } else {
-        v1 = self;
+        mNumChannels = 32;
     }
-    return openInternal__Q24FMOD9CodecMIDIFUiP22FMOD_CREATESOUNDEXINFO(v1, (unsigned int)a1, (void *)a2);
-}
 
-// 0x80665100, size 0x10, FMOD::CodecMIDI::closeCallback
-extern "C" int closeCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    {
+        FMOD_CREATESOUNDEXINFO exinfo;
+        char dlsname[256];
+        int inclusionlist[1] = { -1 };
+
+        memset(dlsname, 0, 256);
+
+        if (userexinfo && userexinfo->dlsname) {
+            strncpy(dlsname, userexinfo->dlsname, 256);
+        }
+
+        memset(&exinfo, 0, sizeof(FMOD_CREATESOUNDEXINFO));
+        exinfo.cbsize = sizeof(FMOD_CREATESOUNDEXINFO);
+        exinfo.inclusionlist = inclusionlist;
+        exinfo.inclusionlistnum = 1;
+
+        result = mSystem->createSound(dlsname, FMOD_2D, &exinfo, &mDLSSound);
+        if (result == FMOD_ERR_FILE_NOTFOUND) {
+            result = FMOD_ERR_PLUGIN_RESOURCE;
+        }
+        if (result != FMOD_OK) {
+            return result;
+        }
+    }
+
+    mDLS = (CodecDLS *)mDLSSound->mCodec;
+
+    mTrack = (CodecMIDITrack *)FMOD_Memory_Calloc(mNumTracks * sizeof(CodecMIDITrack), 2993);
+    if (!mTrack) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    mSubChannel = (CodecMIDISubChannel *)FMOD_Memory_Calloc(mNumChannels * sizeof(CodecMIDISubChannel), 2999);
+    if (!mSubChannel) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    for (count = 0; count < mNumChannels; count++) {
+        mSubChannel[count].initNode();
+        mSubChannel[count].mChannel.init();
+        mSubChannel[count].mMIDI = this;
+        mSubChannel[count].mChannel.mChannelGroup = &mChannelGroup;
+    }
+
+    mWaveFormatMemory = (FMOD_CODEC_WAVEFORMAT *)FMOD_Memory_Calloc(sizeof(FMOD_CODEC_WAVEFORMAT), 3013);
+    if (!mWaveFormatMemory) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    waveformat = mWaveFormatMemory;
+    waveformat[0].lengthbytes = filesize;
+
+    track = 0;
+    offset = 6;
+
+    do {
+        struct {
+            char id[4];
+            unsigned int length;
+        } chunk;
+
+        result = mFile->seek(offset + 8, SEEK_SET);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->read(&chunk, 1, 8, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (!FMOD_strncmp(chunk.id, "MTrk", 4)) {
+            mTrack[track].mTrackData = (unsigned char *)FMOD_Memory_Calloc(chunk.length, 3057);
+            if (!mTrack[track].mTrackData) {
+                return FMOD_ERR_MEMORY;
+            }
+
+            result = mFile->read(mTrack[track].mTrackData, 1, chunk.length, 0);
+            if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+                return result;
+            }
+
+            mTrack[track].mTrackNumber = track;
+            mTrack[track].mTrackLength = chunk.length;
+            mTrack[track].mTrackOffset = 0;
+            mTrack[track].mMIDI = this;
+            track++;
+        } else {
+            mFile->seek(chunk.length, SEEK_CUR);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+
+        offset += chunk.length + sizeof(chunk);
+    } while (offset < waveformat[0].lengthbytes - 16 && offset);
+
+    if (userexinfo && userexinfo->format != FMOD_SOUND_FORMAT_NONE) {
+        waveformat[0].format = userexinfo->format;
+    } else if (usermode & FMOD_SOFTWARE) {
+        waveformat[0].format = FMOD_SOUND_FORMAT_PCMFLOAT;
     } else {
-        v1 = self;
+        waveformat[0].format = FMOD_SOUND_FORMAT_PCM16;
     }
-    return closeInternal__Q24FMOD9CodecMIDIFv(v1);
+
+    waveformat[0].channels = 2;
+
+    result = mSystem->getSoftwareFormat(&waveformat[0].frequency, 0, 0, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    SoundI::getBytesFromSamples(1, (unsigned int *)&waveformat[0].blockalign, waveformat[0].channels, waveformat[0].format);
+
+    mMixSamplesPerTick = (int)(mMilliSecondsPerTick / 1000.0f * (float)waveformat[0].frequency);
+    if (mMixSamplesPerTick < MIDI_MINMIXBLOCK) {
+        mTickScale = (float)MIDI_MINMIXBLOCK / (float)mMixSamplesPerTick;
+        mMixSamplesPerTick = MIDI_MINMIXBLOCK;
+        mMilliSecondsPerTick *= mTickScale;
+    }
+
+    play();
+
+    mSampleUsed = (bool *)FMOD_Memory_Calloc(mDLSSound->mNumSubSounds, 3136);
+    if (!mSampleUsed) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    waveformat[0].lengthpcm = 0;
+
+    {
+        float length = 0.0f;
+        int finished = 0;
+
+        while (finished != mNumTracks) {
+            finished = 0;
+
+            for (count = 0; count < mNumTracks; count++) {
+                mTrack[count].process(true);
+
+                if (mTrack[count].mFinished || !mTrack[count].mTrackData) {
+                    finished++;
+                }
+            }
+
+            length += MIDI_LENGTHTICKS * ((float)mMicroSecondsPerQuarterNote / (float)mPPQN / 1000.0f);
+            mTick += MIDI_LENGTHTICKS;
+        }
+
+        waveformat[0].lengthpcm = (int)(length / 1000.0f * (float)waveformat[0].frequency);
+    }
+
+    {
+        int numchannels = 0;
+
+        for (count = 0; count < MIDI_MAXCHANNELS; count++) {
+            if (mChannel[count].mTrack) {
+                numchannels++;
+            }
+        }
+
+        result = metaData(FMOD_TAGTYPE_FMOD, "Number of channels", &numchannels, sizeof(numchannels), FMOD_TAGDATATYPE_INT, false);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    }
+
+    for (count = 0; count < mDLSSound->mNumSubSounds; count++) {
+        if (mSampleUsed[count]) {
+            result = mDLSSound->loadSubSound(count, FMOD_SOFTWARE | FMOD_2D);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+    }
+
+    FMOD_Memory_Free(mSampleUsed, 3210);
+    mSampleUsed = 0;
+
+    {
+        FMOD_DSP_DESCRIPTION_EX description;
+
+        memset(&description, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+        FMOD_strcpy(description.name, "FMOD MIDI Target Unit");
+        description.version = 0x00010100;
+        description.channels = waveformat[0].channels;
+        description.mFormat = waveformat[0].format;
+        description.mCategory = FMOD_DSP_CATEGORY_SOUNDCARD;
+
+        result = mSystem->createDSP(&description, &mDSPHead, true);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        mDSPHead->mDefaultFrequency = (float)waveformat[0].frequency;
+    }
+
+    mChannelGroup.mDSPHead = mDSPHead;
+    mChannelGroup.mDSPMixTarget = mDSPHead;
+    mChannelGroup.mVolume = 1.0f;
+
+    mChannelPool = FMOD_Object_Calloc(ChannelPool, 3248);
+    if (!mChannelPool) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    result = mChannelPool->init(mSystem, 0, mNumChannels);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mChannelSoftware = (ChannelSoftware *)FMOD_Memory_Calloc(sizeof(ChannelSoftware) * mNumChannels, 3260);
+    if (!mChannelSoftware) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    for (count = 0; count < mNumChannels; count++) {
+        new (&mChannelSoftware[count]) ChannelSoftware;
+
+        mChannelPool->setChannel(count, &mChannelSoftware[count], mDSPHead);
+
+        mChannelSoftware[count].mFlags |= 0x800;
+    }
+
+    play();
+
+    numsubsounds = 0;
+
+    return result;
 }
 
-// 0x80665110, size 0x10, FMOD::CodecMIDI::readCallback
-extern "C" int readCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT CodecMIDI::closeInternal() {
+    int count;
+
+    if (mTrack) {
+        for (count = 0; count < mNumTracks; count++) {
+            if (mTrack[count].mTrackData) {
+                FMOD_Memory_Free(mTrack[count].mTrackData, 3310);
+            }
+        }
+
+        FMOD_Memory_Free(mTrack, 3313);
     }
-    return readInternal__Q24FMOD9CodecMIDIFPvUiPUi(v1, a1, (unsigned int)a2, (unsigned int *)a3);
+
+    if (mSubChannel) {
+        FMOD_Memory_Free(mSubChannel, 3318);
+        mSubChannel = 0;
+    }
+
+    if (mWaveFormatMemory) {
+        FMOD_Memory_Free(mWaveFormatMemory, 3324);
+        mSubChannel = 0;
+    }
+
+    if (mChannelPool) {
+        mChannelPool->release();
+        mChannelPool = 0;
+    }
+
+    if (mChannelSoftware) {
+        FMOD_Memory_Free(mChannelSoftware, 3335);
+        mChannelSoftware = 0;
+    }
+
+    if (mDSPHead) {
+        mDSPHead->release();
+        mDSPHead = 0;
+    }
+
+    if (mDLSSound) {
+        mDLSSound->release();
+        mDLSSound = 0;
+    }
+
+    return FMOD_OK;
 }
 
-// 0x80665120, size 0x10, FMOD::CodecMIDI::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT CodecMIDI::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    FMOD_RESULT result = FMOD_OK;
+    LocalCriticalSection crit(mSystem->mDSPConnectionCrit);
+    unsigned int samples;
+    int channels = waveformat[0].channels;
+    unsigned int mixedsofar;
+    unsigned int mixedleft;
+    char *write;
+
+    memset(buffer, 0, sizebytes);
+
+    SoundI::getSamplesFromBytes(sizebytes, &samples, channels, waveformat[0].format);
+
+    mixedsofar = 0;
+    mixedleft = mMixSamplesLeft;
+    write = (char *)buffer;
+
+    while (mixedsofar < samples) {
+        unsigned int samplestomix;
+        unsigned int samplestomix2;
+        unsigned int bytes;
+        void *outbuffer = write;
+
+        if (!mixedleft) {
+            result = update(true);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            samplestomix = mMixSamplesPerTick;
+            mixedleft = samplestomix;
+        } else {
+            samplestomix = mixedleft;
+        }
+
+        if (mixedsofar + samplestomix > samples) {
+            samplestomix = samples - mixedsofar;
+        }
+
+        samplestomix2 = samplestomix;
+
+        crit.enter();
+        if (buffer) {
+            result = mDSPHead->execute(outbuffer, &outbuffer, &samplestomix2, channels, &channels, FMOD_SPEAKERMODE_STEREO);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            mDSPHead->resetVisited();
+        }
+        crit.leave();
+
+        SoundI::getBytesFromSamples(samplestomix2, &bytes, channels, waveformat[0].format);
+
+        if (write != outbuffer && buffer) {
+            memcpy(write, outbuffer, bytes);
+        }
+
+        mixedsofar += samplestomix2;
+        mixedleft -= samplestomix2;
+        write += bytes;
     }
-    return setPositionInternal__Q24FMOD9CodecMIDIFiUiUi(v1, (int)a1, a2, a3);
+
+    mMixSamplesLeft = mixedleft;
+
+    if (bytesread) {
+        *bytesread = sizebytes;
+    }
+
+    return result;
 }
 
-// 0x80665130, size 0xC, TODO: __sinit_\fmod_codec_midi_cpp
+FMOD_RESULT CodecMIDI::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    if (position == mPCMOffset) {
+        return FMOD_OK;
+    }
+
+    if (position < mPCMOffset) {
+        play();
+    }
+
+    while (mPCMOffset < position) {
+        update(true);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecMIDI::openCallback(FMOD_CODEC_STATE *codec_state, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecMIDI *)codec_state)->openInternal(usermode, userexinfo);
+}
+
+FMOD_RESULT CodecMIDI::closeCallback(FMOD_CODEC_STATE *codec_state) {
+    return ((CodecMIDI *)codec_state)->closeInternal();
+}
+
+FMOD_RESULT CodecMIDI::readCallback(FMOD_CODEC_STATE *codec_state, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return ((CodecMIDI *)codec_state)->readInternal(buffer, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecMIDI::setPositionCallback(FMOD_CODEC_STATE *codec_state, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return ((CodecMIDI *)codec_state)->setPositionInternal(subsound, position, postype);
+}
+
+}

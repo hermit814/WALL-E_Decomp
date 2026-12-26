@@ -1,821 +1,1819 @@
-// GFxTextField.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxTextField.cpp - dynamic and input text fields (DefineEditText tags, ActionScript class TextField)
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxStyledText.h"
+#include "GFxText.h"
+#include "GFxTextFormat.h"
+#include "GFxArray.h"
+#include "GFxAsBroadcaster.h"
+#include "GFxBitmapData.h"
+#include "GFxCharacter.h"
+#include "GFxDisplayContext.h"
+#include "GFxFontManager.h"
+#include "GFxFontResource.h"
+#include "GFxImageResource.h"
+#include "GFxLoadProcess.h"
+#include "GFxLoaderImpl.h"
+#include "GFxLog.h"
+#include "GFxMouse.h"
+#include "GFxMovieDef.h"
+#include "GFxNumber.h"
+#include "GFxPlayerImpl.h"
+#include "GFxRectangle.h"
+#include "GFxRenderConfig.h"
+#include "GFxShape.h"
+#include "GFxSprite.h"
+#include "GFxStaticText.h"
+#include "GFxStringHash.h"
+#include "GFxTagLoaders.h"
 
+// ***** GFxEditTextCharacterDef
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_1_005A { char pad[12]; virtual void f0(); virtual int f1(); };
-namespace GUTF8Util { void DecodeString(wchar_t *, const char *, long); }
-template<class T0> double PixelsToTwips(double);
-extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
-extern "C" void *__ct__9GFxStringFv(void *);
-extern "C" int __vt__12GASTextField[];
-extern "C" int __vt__18GASTextFieldObject[];
-extern "C" int __vt__Q220GFxEditTextCharacter20TextDocumentListener[];
-#ifdef NON_MATCHING
-inline char *GFxEditTextCharacter_TextDocumentListener_OnScroll() { return (char *)"onScroller"; } // original: GFxEditTextCharacter::TextDocumentListener::OnScroll
-struct VObj_C_22_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual int f22(); };
-struct VObj_10_10_AC4A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GASStringContext *, int *, GASValue *, int *); };
-struct VObj_8_2_005A { char pad[8]; virtual void f0(); virtual void f1(); virtual int f2(); };
-extern "C" void Drop1__14GASEnvironmentFv(void *);
-extern "C" bool IsEmpty__9GASStringCFv(void *);
-template<class T0> float PixelsToTwips(float);
-template<class T0> double TwipsToPixels(double);
-extern "C" void *__ct__18GASRectangleObjectFP14GASEnvironment(void *, void *);
-extern "C" void *__ct__19GASTextFormatObjectFP14GASEnvironment(void *, void *);
-extern "C" void *__ct__20GFxShapeCharacterDefFUi(void *, unsigned int);
-extern "C" void *__ct__23GFxEditTextCharacterDefFP15GFxMovieDataDef(void *, void *);
-extern "C" void *__ct__8GASValueFP14GFxASCharacter(void *, void *);
-extern "C" void *__ct__9GASObjectFP14GASEnvironment(void *, void *);
-extern "C" void *__ct__9GFxStringFPCc(void *, void *);
-extern "C" void *__dt__8GASValueFv(void *, int);
-extern "C" void *__dt__9GASStringFv(void *, int);
-extern "C" void *__dt__9GFxStringFv(void *, int);
-extern "C" int __vt__22GFxTextParagraphFormat[];
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x80586A20, size 0xDC, TODO: __ct__23GFxEditTextCharacterDefFP15GFxMovieDataDef
-// 0x80586B00, size 0xE0, line 73
-GFxEditTextCharacterDef::~GFxEditTextCharacterDef() {
+GFxEditTextCharacterDef::GFxEditTextCharacterDef(GFxMovieDataDef *prootDataDef)
+    : RootDef(prootDataDef), FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0.0f), RightMargin(0.0f), Indent(0.0f), Leading(0.0f), Flags(0), Alignment(ALIGN_LEFT) {
+    Color.SetRGBA(0, 0, 0, 255);
+    TextRect.Clear();
 }
 
-// 0x80586BE0, size 0x760, TODO: Read__23GFxEditTextCharacterDefFP14GFxLoadProcess10GFxTagType
-#ifdef NON_MATCHING
-// 0x80587340, size 0x6C, line 168. Compiles, but does not match the original code.
+GFxEditTextCharacterDef::~GFxEditTextCharacterDef() {}
+
+void GFxEditTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType) {
+    GFxStream *pin = p->GetStream();
+
+    pin->ReadRect(&TextRect);
+    pin->LogParse("  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", TextRect.Left, TextRect.Top, TextRect.Right, TextRect.Bottom);
+
+    pin->Align();
+    bool hasText = pin->ReadUInt(1) ? true : false;
+    SetWordWrap(pin->ReadUInt(1) ? true : false);
+    SetMultiline(pin->ReadUInt(1) ? true : false);
+    SetPassword(pin->ReadUInt(1) ? true : false);
+    SetReadOnly(pin->ReadUInt(1) ? true : false);
+    pin->LogParse("  WordWrap = %d, Multiline = %d, Password = %d, ReadOnly = %d\n", IsWordWrap(), IsMultiline(), IsPassword(), IsReadOnly());
+
+    bool hasColor = pin->ReadUInt(1) ? true : false;
+    bool hasMaxLength = pin->ReadUInt(1) ? true : false;
+    bool hasFont = pin->ReadUInt(1) ? true : false;
+    pin->ReadUInt(1); // reserved
+    SetAutoSize(pin->ReadUInt(1) ? true : false);
+    bool hasLayout = pin->ReadUInt(1) ? true : false;
+    SetSelectable(!pin->ReadUInt(1));
+    SetBorder(pin->ReadUInt(1) ? true : false);
+    pin->ReadUInt(1); // reserved
+    SetHtml(pin->ReadUInt(1) ? true : false);
+    SetUseDeviceFont(!pin->ReadUInt(1));
+    pin->LogParse("  AutoSize = %d, Selectable = %d, Border = %d, Html = %d, UseDeviceFont = %d\n", IsAutoSize(), IsSelectable(), IsBorder(), IsHtml(), DoesUseDeviceFont());
+
+    if (hasFont) {
+        FontId = GFxResourceId(pin->ReadU16());
+        TextHeight = (Float)pin->ReadU16();
+        pin->LogParse("  HasFont: font id = %d\n", FontId.GetIdIndex());
+
+        GFxResourceHandle hres;
+        p->GetResourceHandle(&hres, FontId);
+        pFont.SetFromHandle(hres);
+    }
+    if (hasColor) {
+        pin->ReadRgba(&Color);
+        pin->LogParse("  HasColor\n");
+    }
+    if (hasMaxLength) {
+        MaxLength = pin->ReadU16();
+        pin->LogParse("  HasMaxLength: len = %d\n", MaxLength);
+    }
+    if (hasLayout) {
+        SetHasLayout();
+        Alignment = (alignment)pin->ReadU8();
+        LeftMargin = (Float)pin->ReadU16();
+        RightMargin = (Float)pin->ReadU16();
+        Indent = (Float)pin->ReadS16();
+        Leading = (Float)pin->ReadS16();
+        pin->LogParse("  HasLayout: alignment = %d, leftmarg = %f, rightmarg = %f, indent = %f, leading = %f\n", Alignment, LeftMargin, RightMargin, Indent, Leading);
+    }
+
+    char *name = pin->ReadString();
+    VariableName = name;
+    GFREE(name);
+    if (hasText) {
+        char *str = pin->ReadString();
+        DefaultText = str;
+        GFREE(str);
+    }
+    pin->LogParse("EditTextChar, varname = %s, text = %s\n", VariableName.ToCStr(), DefaultText.ToCStr());
+}
+
+// Definition for text fields that ActionScript makes
 void GFxEditTextCharacterDef::InitEmptyTextDef() {
-    this->Flags |= 2048;
-    char loc_9[19];
-    loc_9[0] = 0;
-    loc_9[1] = 0;
-    loc_9[2] = 0;
-    char loc_8[1];
-    loc_8[0] = 255;
-    this->Color.Raw = *(int *)loc_8;
-    this->TextHeight = PixelsToTwips<float>(12.0f);
-    this->Flags |= 1320;
-}
-#endif
-
-// 0x805873B0, size 0x584, TODO: CreateCharacterInstance__23GFxEditTextCharacterDefFP14GFxASCharacter13GFxResourceIdP15GFxMovieDefImpl
-// 0x80587940, size 0x60, TODO: __dt__Q220GFxEditTextCharacter20TextDocumentListenerFv
-// 0x805879A0, size 0x58, TODO: __dt__51GRefCountBase<Q214GFxTextDocView16DocumentListener>Fv
-// 0x80587A00, size 0x5C, TODO: __dt__Q214GFxTextDocView16DocumentListenerFv
-// 0x80587A60, size 0x58, TODO: __dt__12GASTextFieldFv
-// 0x80587AC0, size 0x5AC, TODO: UpdateTextFromVariable__20GFxEditTextCharacterFv
-// 0x80588070, size 0x1D0, TODO: NotifyChanged__20GFxEditTextCharacterFv
-// 0x805882F0, size 0x68, TODO: __dt__Q23std43garray<Q213GFxStyledText16HTMLImageTagInfo>Fv
-// 0x80588360, size 0x1CC, TODO: __dt__Q23std100garray_base<Q213GFxStyledText16HTMLImageTagInfo,Q23std43garray<Q213GFxStyledText16HTMLImageTagInfo>>Fv
-// 0x80588530, size 0x198, TODO: clear__Q23std100garray_base<Q213GFxStyledText16HTMLImageTagInfo,Q23std43garray<Q213GFxStyledText16HTMLImageTagInfo>>Fv
-// 0x80588700, size 0x30, line 139
-bool GFxTranslator::CanReturnHtml() const {
-    return (((VObj_C_1_005A *)this)->f1() >> 1) & 1;
+    SetEmptyTextDef();
+    Color = GColor(0, 0, 0, 255);
+    TextHeight = PixelsToTwips(12.0f);
+    SetReadOnly();
+    SetSelectable();
+    SetUseDeviceFont();
+    SetAAForReadability();
 }
 
-// 0x80588740, size 0x30, line 140
-bool GFxTranslator::NeedStripNewLines() const {
-    return (((VObj_C_1_005A *)this)->f1() >> 2) & 1;
-}
+// ***** Text field on the stage
 
-// 0x805887A0, size 0x14, TODO: ToWStr__16GFxWStringBufferCFv
-// 0x805887D0, size 0x30, line 138
-bool GFxTranslator::CanReceiveHtml() const {
-    return ((VObj_C_1_005A *)this)->f1() & 1;
-}
+class GFxEditTextCharacter : public GASTextField {
+public:
+    // Colors and offsets of the copies that make a shadow
+    struct ShadowParams : public GNewOverrideBase {
+        GColor ShadowColor;
+        GASString ShadowStyleStr;
+        std::garray<GPointF> ShadowOffsets;
+        std::garray<GPointF> TextOffsets;
 
-// 0x80588810, size 0x20, TODO: __ct__16GFxWStringBufferFRCQ216GFxWStringBuffer13ReserveHeader
-// 0x80588830, size 0x14, TODO: __ct__Q216GFxWStringBuffer12Reserve<512>Fv
-// 0x805888C0, size 0x108, line 2091
-void GFxEditTextCharacter::UpdateVariable() {
-    bool t2 = this->VariableName.pNode->Size == 0;
-    if (t2) {
-        return;
+        ShadowParams(GASStringContext *psc) : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_)) { ShadowColor = GColor(0, 0, 0, 255); }
+    };
+
+    enum {
+        Flags_AutoSize = 0x01,
+        Flags_Html = 0x02,
+        Flags_Password = 0x04,
+        Flags_NoTranslate = 0x08,
+        Flags_CondenseWhite = 0x10,
+        Flags_HandCursor = 0x20,
+        Flags_NextFrame = 0x40,
+        Flags_MouseWheelEnabled = 0x80
+    };
+
+    GFxEditTextCharacterDef *pDef;
+    GPtr<GFxTextDocView> pDocument;
+    GFxResourceBinding *pBinding;
+    GFxEditTextCharacterDef::alignment Alignment;
+    GColor BackgroundColor;
+    GColor BorderColor;
+    int MaxLength;
+    GASString VariableName;
+    GASValue VariableVal;
+    UByte Flags;
+
+    void SetAutoSize(bool v = true) { v ? (Flags |= Flags_AutoSize) : (Flags &= ~Flags_AutoSize); }
+    void ClearAutoSize() { SetAutoSize(false); }
+    bool IsAutoSize() const { return (Flags & Flags_AutoSize) != 0; }
+    void SetHtml(bool v = true) { v ? (Flags |= Flags_Html) : (Flags &= ~Flags_Html); }
+    bool IsHtml() const { return (Flags & Flags_Html) != 0; }
+    void SetPassword(bool v = true) { v ? (Flags |= Flags_Password) : (Flags &= ~Flags_Password); }
+    bool IsPassword() const { return (Flags & Flags_Password) != 0; }
+    void SetCondenseWhite(bool v = true) { v ? (Flags |= Flags_CondenseWhite) : (Flags &= ~Flags_CondenseWhite); }
+    bool IsCondenseWhite() const { return (Flags & Flags_CondenseWhite) != 0; }
+    void SetMouseWheelEnabled(bool v = true) { v ? (Flags |= Flags_MouseWheelEnabled) : (Flags &= ~Flags_MouseWheelEnabled); }
+    bool IsMouseWheelEnabled() const { return (Flags & Flags_MouseWheelEnabled) != 0; }
+    void SetNoTranslate(bool v = true) { v ? (Flags |= Flags_NoTranslate) : (Flags &= ~Flags_NoTranslate); }
+    bool IsNoTranslate() const { return (Flags & Flags_NoTranslate) != 0; }
+    void SetHandCursor(bool v = true) { v ? (Flags |= Flags_HandCursor) : (Flags &= ~Flags_HandCursor); }
+    void ClearHandCursor() { SetHandCursor(false); }
+    bool IsHandCursor() const { return (Flags & Flags_HandCursor) != 0; }
+
+    bool IsReadOnly() const { return pDocument->GetEditorKit() ? pDocument->GetEditorKit()->IsReadOnly() : pDef->IsReadOnly(); }
+    bool IsSelectable() const { return pDocument->GetEditorKit() ? pDocument->GetEditorKit()->IsSelectable() : pDef->IsSelectable(); }
+
+    GFxTextEditorKit *CreateEditorKit() {
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        if (!peditor) {
+            peditor = pDocument->CreateEditorKit();
+            if (pDef->IsReadOnly()) peditor->SetReadOnly();
+            if (pDef->IsSelectable()) peditor->SetSelectable();
+        }
+        return peditor;
     }
-    GASEnvironment *t1 = this->GetASEnvironment();
-    if (t1) {
-        this->VariableVal.SetString(t1->CreateString(this->pDocument.pObject->GetText()));
-        t1->SetVariable(this->VariableName, this->VariableVal, 0, true);
-    }
-}
 
-// 0x805889D0, size 0x924, TODO: SetTextValue__20GFxEditTextCharacterFPCcb
-// 0x80589510, size 0x28, line 492
-int GASEnvironment::GetTopIndex() const {
-    return ((int)this->Stack.pCurrent - (int)this->Stack.pPageStart) / 16 + ((this->Stack.Pages.size() - 1) << 5);
-}
+    // Tells ActionScript about scrolling and typing
+    class TextDocumentListener : public GFxTextDocView::DocumentListener {
+    public:
+        // This object is a member of the text field
+        GFxEditTextCharacter *GetTextField() {
+            GFxEditTextCharacter *ptr = (GFxEditTextCharacter *)this;
+            SPInt offset = (UByte *)&ptr->TextDocListener - (UByte *)this;
+            return (GFxEditTextCharacter *)((UByte *)this - offset);
+        }
+        TextDocumentListener() {}
 
-// 0x80589540, size 0x1D4, TODO: Push<8GASValue>__14GASEnvironmentFRC8GASValue_v
-// 0x80589740, size 0x30C, TODO: __as__13GFxTextFormatFRC13GFxTextFormat
-// 0x80589A50, size 0x408, TODO: GetInitialFormats__20GFxEditTextCharacterFP13GFxTextFormatP22GFxTextParagraphFormat
-#ifdef NON_MATCHING
-// 0x80589E90, size 0x64, line 332. Compiles, but does not match the original code.
-GFxTextParagraphFormat::GFxTextParagraphFormat() {
-    this->pTabStops = 0;
-    this->BlockIndent = 0;
-    this->Indent = 0;
-    this->Leading = 0;
-    this->LeftMargin = 0;
-    this->RightMargin = 0;
-    this->Align = (unk::AlignType__v2)0;
-    this->Bullet = false;
-    this->PresentMask = 0;
-}
-#endif
+        void OnScroll(GFxTextDocView &view, UInt newScroll) {
+            GFxEditTextCharacter *ptextField = GetTextField();
+            GASEnvironment *penv = ptextField->GetASEnvironment();
+            penv->Push(GASValue(ptextField));
+            GASAsBroadcaster::BroadcastMessage(penv, ptextField, penv->CreateConstString("onScroller"), 1, penv->GetTopIndex());
+            penv->Drop1();
+        }
 
-// 0x8058A150, size 0xF70, TODO: SetInitialFormatsAsDefault__20GFxEditTextCharacterFv
-#ifdef NON_MATCHING
-// 0x8058B150, size 0x14, line 348. Compiles, but does not match the original code.
-void GFxTextParagraphFormat::SetAlignment(GFxTextParagraphFormat::AlignType a0) {
-    unsigned char t1 = this->PresentMask;
-    this->Align = (unk::AlignType__v2)a0;
-    this->PresentMask = t1 | 1;
-}
-#endif
+        virtual void View_OnHScroll(GFxTextDocView &view, UInt newScroll) { OnScroll(view, newScroll); }
+        virtual void View_OnVScroll(GFxTextDocView &view, UInt newScroll) { OnScroll(view, newScroll); }
+        virtual wchar_t Editor_OnCharacter(GFxTextEditorKit &editor, wchar_t srcChar) {
+            GFxEditTextCharacter *ptextField = GetTextField();
+            if (ptextField->MaxLength && editor.GetDocument()->GetLength() + 1 > (UPInt)ptextField->MaxLength) return 0;
+            return srcChar;
+        }
+        virtual void Editor_OnChanged(GFxTextEditorKit &editor) { GetTextField()->NotifyChanged(); }
+    } TextDocListener;
+    friend class TextDocumentListener;
 
-#ifdef NON_MATCHING
-// 0x8058B170, size 0x20, line 141. Compiles, but does not match the original code.
-void GFxTextFormat::SetColor(unsigned long a0) {
-    this->Color = ((this->Color & 0xff000000) & 0xff000000) | ((a0 & 0xffffff));
-    this->PresentMask |= 1;
-}
-#endif
+    ShadowParams *pShadow;
+    mutable GPtr<GASTextFieldObject> ASTextFieldObj;
+    GFxStringHash<GPtr<GFxTextImageDesc> > *pImageDescAssoc;
 
-// 0x8058B3A0, size 0x140, line 259
-GASTextFieldObject::GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield) : GASObject((GASStringContext *)0), pTextField(ptextfield) {
-    GASEnvironment *penv = ptextfield->GetASEnvironment();
-    Set__proto__(penv->GetSC(), gCtxt->GetPrototype((GASBuiltinType)10));
-}
+    GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id)
+        : GASTextField(pbindingDefImpl, pparent, id), pDef(def), VariableName(pparent->GetASEnvironment()->CreateString(def->VariableName)), pImageDescAssoc(0) {
+        pBinding = &pbindingDefImpl->ResourceBinding;
+        Flags = 0;
+        Alignment = def->Alignment;
+        MaxLength = def->MaxLength;
+        SetPassword(def->IsPassword());
+        SetHtml(def->IsHtml());
+        SetMouseWheelEnabled();
+        pShadow = 0;
 
-// 0x8058B5F0, size 0x3C, line 284
-GFxEditTextCharacter::TextDocumentListener::TextDocumentListener() {
-}
+        BackgroundColor = GColor(255, 255, 255, 0);
+        BorderColor = GColor(0, 0, 0, 0);
+        if (def->IsBorder()) {
+            BackgroundColor.SetAlpha(255);
+            BorderColor.SetAlpha(255);
+        }
 
-// 0x8058B650, size 0x58, line 241
-GASTextField::GASTextField(GFxMovieDefImpl *a0, GFxASCharacter *a1, GFxResourceId a2) : GFxASCharacter(a0, a1, a2) {
-}
+        ASTextFieldObj = *new GASTextFieldObject(GetGC(), this);
+        pProto = ASTextFieldObj->Get__proto__();
+        GASAsBroadcaster::InitializeInstance(pparent->GetASEnvironment()->GetSC(), this);
+        GASAsBroadcaster::AddListener(pparent->GetASEnvironment(), this, this);
 
-#ifdef NON_MATCHING
-// 0x8058B6B0, size 0x108, line 2359. Compiles, but does not match the original code.
-void GFx_DefineEditTextLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
-    unsigned short t1 = p->ReadU16();
-    GPtr<GFxEditTextCharacterDef> v2 = *new GFxEditTextCharacterDef(p->pDataDef);
-    ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("EditTextChar, id = %d\n", (unsigned short)t1);
-    ((GFxEditTextCharacterDef *)v2.GetPtr())->Read(p, tagInfo.TagType);
-    unsigned short t3 = (unsigned short)t1;
-    if (!p->LoadState) {
-        GFxResourceId tmp1;
-        tmp1.Id = t3;
-        p->pDataDef->AddResource(tmp1, (GFxResource *)v2.GetPtr());
-    }
-}
-#endif
+        pDocument = *new GFxTextDocView(pparent->GetFontManager());
+        pDocument->SetDocumentListener(&TextDocListener);
+        pDocument->GetStyledText()->SetNewLine0D();
+        SetInitialFormatsAsDefault();
+        pDocument->SetViewRect(def->TextRect);
+        if (def->DoesUseDeviceFont()) {
+            pDocument->SetUseDeviceFont();
+            pDocument->SetAAForReadability();
+        }
+        if (def->IsMultiline()) pDocument->SetMultiline();
+        else pDocument->ClearMultiline();
+        bool autoSizeX = def->IsAutoSize() && !(def->IsWordWrap() && def->IsMultiline());
+        bool autoSizeY = def->IsAutoSize();
+        if (autoSizeX) pDocument->SetAutoSizeX();
+        if (autoSizeY) pDocument->SetAutoSizeY();
+        if (def->IsWordWrap()) pDocument->SetWordWrap();
+        if (IsPassword()) pDocument->SetPasswordMode();
+        if (pDef->IsAAForReadability()) pDocument->SetAAForReadability();
+        if (!IsReadOnly() || pDef->IsSelectable()) CreateEditorKit();
 
-#ifdef NON_MATCHING
-// 0x8058B7C0, size 0x248, line 2372. Compiles, but does not match the original code.
-void GFxEditTextCharacter::SetTextFormat(const GASFnCall &fn) {
-    GASObjectInterface *t1 = fn.ThisPtr;
-    if (t1) {
-        if (t1->GetObjectType() == 4) {
-            void *v1;
-            if (fn.ThisPtr) {
-                v1 = ((char *)fn.ThisPtr + -0x64);
-            } else {
-                v1 = fn.ThisPtr;
+        // The variable is more important than the text of the definition
+        if (pDef->DefaultText.GetLength() > 0) {
+            bool varExists = false;
+            if (!VariableName.IsEmpty()) {
+                GASEnvironment *penv = GetASEnvironment();
+                if (penv) {
+                    GASValue val;
+                    varExists = penv->GetVariable(VariableName, &val);
+                }
             }
-            int t2 = fn.NArgs;
-            if (t2 == 1) {
-                GASValue &t3 = fn.Arg(0);
-                GASObject *t4 = t3.ToObject();
-                if (t4) {
-                    if (t4->GetObjectType() == 26) {
-                        ((GFxEditTextCharacter *)v1)->pDocument.pObject->SetTextFormat(*(const GFxTextFormat *)((char *)t4 + 0x30), 0, -1);
-                        ((GFxEditTextCharacter *)v1)->pDocument.pObject->SetParagraphFormat(*(const GFxTextParagraphFormat *)((char *)t4 + 0x8c), 0, -1);
+            if (!varExists) {
+                SetTextValue(pDef->DefaultText.ToCStr(), IsHtml());
+                UpdateVariable();
+            }
+        } else {
+            SetTextValue("", IsHtml());
+        }
+        UpdateTextFromVariable();
+        pDocument->Format(GetLog());
+    }
+
+    ~GFxEditTextCharacter() {
+        ClearIdImageDescAssoc();
+        pDocument->Close();
+        if (pShadow) delete pShadow;
+    }
+
+    virtual void SetFilters(const GFxTextFilter &f) {
+        if (pDocument) pDocument->SetFilters(f);
+    }
+
+    virtual GFxCharacterDef *GetCharacterDef() const { return pDef; }
+
+    void GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextParagraphFormat *pparaFmt) {
+        ptextFmt->InitByDefaultValues();
+        pparaFmt->InitByDefaultValues();
+
+        if (pDef->FontId.GetIdIndex() != 0) {
+            GFxResourceBindData fontData = pBinding->GetResourceData(pDef->pFont);
+            GFxFontResource *pfont = (GFxFontResource *)fontData.pResource.GetPtr();
+            if (pfont) {
+                ptextFmt->SetFontName(pfont->GetName());
+                if (!pDef->IsHtml()) {
+                    ptextFmt->SetBold(pfont->IsBold());
+                    ptextFmt->SetItalic(pfont->IsItalic());
+                    if (!pDef->DoesUseDeviceFont()) {
+                        GPtr<GFxFontHandle> pfontHandle = *new GFxFontHandle(0, pfont);
+                        ptextFmt->SetFontHandle(pfontHandle);
                     }
                 }
-            } else {
-                if (t2 == 2) {
-                    GASValue &t5 = fn.Arg(1);
-                    GASObject *t6 = t5.ToObject();
-                    if (t6) {
-                        if (t6->GetObjectType() == 26) {
-                            GFxTextDocView *t7 = ((GFxEditTextCharacter *)v1)->pDocument.pObject;
-                            GASValue &t8 = fn.Arg(0);
-                            GASEnvironment *t9 = fn.Env;
-                            t7->SetTextFormat(*(const GFxTextFormat *)((char *)t6 + 0x30), (unsigned int)t8.ToNumber(t9), -1);
-                            GFxTextDocView *t10 = ((GFxEditTextCharacter *)v1)->pDocument.pObject;
-                            GASValue &t11 = fn.Arg(0);
-                            GASEnvironment *t12 = fn.Env;
-                            t10->SetParagraphFormat(*(const GFxTextParagraphFormat *)((char *)t6 + 0x8c), (unsigned int)t11.ToNumber(t12), -1);
-                        }
+            }
+        }
+        ptextFmt->SetFontSizeInTwips((UInt)pDef->TextHeight);
+        ptextFmt->SetColor(pDef->Color.ToColor32());
+
+        GFxTextParagraphFormat defaultParagraphFmt;
+        switch (pDef->Alignment) {
+            case GFxEditTextCharacterDef::ALIGN_LEFT: pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Left); break;
+            case GFxEditTextCharacterDef::ALIGN_RIGHT: pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Right); break;
+            case GFxEditTextCharacterDef::ALIGN_CENTER: pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Center); break;
+            case GFxEditTextCharacterDef::ALIGN_JUSTIFY: pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Justify); break;
+        }
+        if (pDef->HasLayout()) {
+            pparaFmt->SetLeftMargin((UInt)TwipsToPixels(pDef->LeftMargin));
+            pparaFmt->SetRightMargin((UInt)TwipsToPixels(pDef->RightMargin));
+            pparaFmt->SetIndent((int)TwipsToPixels(pDef->Indent));
+            pparaFmt->SetLeading((int)TwipsToPixels(pDef->Leading));
+        }
+    }
+
+    void SetInitialFormatsAsDefault() {
+        GFxTextFormat defaultTextFmt;
+        GFxTextParagraphFormat defaultParagraphFmt;
+
+        const GFxTextFormat *ptextFmt = pDocument->GetDefaultTextFormat();
+        const GFxTextParagraphFormat *pparaFmt = pDocument->GetDefaultParagraphFormat();
+        if (!pDef->IsEmptyTextDef()) {
+            GetInitialFormats(&defaultTextFmt, &defaultParagraphFmt);
+            if (ptextFmt) defaultTextFmt = ptextFmt->Merge(defaultTextFmt);
+            if (pparaFmt) defaultParagraphFmt = pparaFmt->Merge(defaultParagraphFmt);
+        } else {
+            if (ptextFmt) defaultTextFmt = *ptextFmt;
+            if (pparaFmt) defaultParagraphFmt = *pparaFmt;
+
+            GFxTextFormat eTextFmt;
+            GFxTextParagraphFormat eParagraphFmt;
+            eTextFmt.InitByDefaultValues();
+            eParagraphFmt.InitByDefaultValues();
+            defaultTextFmt = eTextFmt.Merge(defaultTextFmt);
+            defaultParagraphFmt = eParagraphFmt.Merge(defaultParagraphFmt);
+        }
+        pDocument->SetDefaultTextFormat(defaultTextFmt);
+        pDocument->SetDefaultParagraphFormat(defaultParagraphFmt);
+    }
+
+    // Takes the text of the ActionScript variable; false when there is no such variable
+    bool UpdateTextFromVariable() {
+        if (!VariableName.IsEmpty()) {
+            GASEnvironment *penv = GetASEnvironment();
+            if (penv) {
+                GASValue val;
+                if (penv->GetVariable(VariableName, &val)) {
+                    if (!val.IsEqual(penv, VariableVal)) {
+                        VariableVal = val;
+                        GASString str(val.ToString(penv));
+                        SetTextValue(str.ToCStr(), false);
+                        return true;
                     }
                 } else {
-                    if (t2 >= 3) {
-                        GASValue &t13 = fn.Arg(2);
-                        GASObject *t14 = t13.ToObject();
-                        if (t14) {
-                            if (t14->GetObjectType() == 26) {
-                                GFxTextDocView *t15 = ((GFxEditTextCharacter *)v1)->pDocument.pObject;
-                                GASValue &t16 = fn.Arg(1);
-                                GASEnvironment *t17 = fn.Env;
-                                unsigned int t18 = (unsigned int)t16.ToNumber(t17);
-                                GASValue &t19 = fn.Arg(0);
-                                GASEnvironment *t20 = fn.Env;
-                                t15->SetTextFormat(*(const GFxTextFormat *)((char *)t14 + 0x30), (unsigned int)t19.ToNumber(t20), t18);
-                                GFxTextDocView *t21 = ((GFxEditTextCharacter *)v1)->pDocument.pObject;
-                                GASValue &t22 = fn.Arg(1);
-                                GASEnvironment *t23 = fn.Env;
-                                unsigned int t24 = (unsigned int)t22.ToNumber(t23);
-                                GASValue &t25 = fn.Arg(0);
-                                GASEnvironment *t26 = fn.Env;
-                                t21->SetParagraphFormat(*(const GFxTextParagraphFormat *)((char *)t14 + 0x8c), (unsigned int)t25.ToNumber(t26), t24);
+                    SetTextValue("", false);
+                }
+            }
+            return false;
+        }
+        return true;
+    }
+
+    virtual void AdvanceFrame(bool nextFrame, Float framePos) {
+        if (nextFrame) {
+            UpdateTextFromVariable();
+            Flags |= Flags_NextFrame;
+        } else {
+            Flags &= ~Flags_NextFrame;
+        }
+        if (pDocument->HasEditorKit()) {
+            GFxMovieRoot *proot = GetMovieRoot();
+            if (proot->IsFocused(this)) {
+                Float timer = proot->GetTimer();
+                pDocument->GetEditorKit()->Advance(timer);
+            }
+        }
+    }
+
+    // Sets the text (UTF-8); a translator may replace it
+    void SetTextValue(const char *pnewText, bool html) {
+        bool doNotifyChanged = false;
+        bool translated = false;
+        if (!IsNoTranslate()) {
+            GPtr<GFxTranslator> ptrans = GetMovieRoot()->GetTranslator();
+            if (ptrans) {
+                GFxWStringBuffer::Reserve<512> res1, res2;
+                GFxWStringBuffer wbuf(res1);
+                GFxWStringBuffer wkeybuf(res2);
+
+                if (!html || ptrans->CanReceiveHtml()) {
+                    int nchars = (int)GUTF8Util::GetLength(pnewText);
+                    wkeybuf.Resize(nchars + 1);
+                    GUTF8Util::DecodeString(wkeybuf.GetBuffer(), pnewText);
+                    translated = ptrans->Translate(&wbuf, wkeybuf.ToWStr());
+                } else {
+                    // The translator gets the plain text
+                    SetInitialFormatsAsDefault();
+                    pDocument->ParseHtml(pnewText, GFC_MAX_UPINT, IsCondenseWhite());
+                    GFxWideStringBuffer wstrippedHtmlBuf;
+                    pDocument->GetStyledText()->GetText(&wstrippedHtmlBuf);
+                    if (ptrans->NeedStripNewLines()) wstrippedHtmlBuf.StripTrailingNewLines();
+                    translated = ptrans->Translate(&wbuf, wstrippedHtmlBuf.ToWStr());
+                }
+                if (translated) {
+                    if (ptrans->CanReturnHtml()) {
+                        SetInitialFormatsAsDefault();
+                        std::garray<GFxStyledText::HTMLImageTagInfo> imageInfoArray;
+                        pDocument->ParseHtml(wbuf.ToWStr(), GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray);
+                        if (imageInfoArray.size() > 0) ProcessImageTags(imageInfoArray);
+                    } else {
+                        pDocument->SetText(wbuf.ToWStr());
+                    }
+                    doNotifyChanged = true;
+                }
+            }
+        }
+        if (!translated) {
+            if (html) {
+                SetInitialFormatsAsDefault();
+                std::garray<GFxStyledText::HTMLImageTagInfo> imageInfoArray;
+                pDocument->ParseHtml(pnewText, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray);
+                if (imageInfoArray.size() > 0) ProcessImageTags(imageInfoArray);
+            } else {
+                pDocument->SetText(pnewText);
+            }
+        }
+
+        if (pDocument->HasEditorKit() && !IsReadOnly()) {
+            if (!pDocument->IsMultiline()) pDocument->GetEditorKit()->SetCursorPos(pDocument->GetLength());
+            else pDocument->GetEditorKit()->SetCursorPos(0);
+        }
+        if (doNotifyChanged) NotifyChanged();
+    }
+
+    virtual const char *GetTextValue(GASEnvironment *) const { return ""; }
+
+    virtual ObjectType GetObjectType() const { return Object_TextField; }
+
+    virtual UPInt GetStandardMemberBitMask() const {
+        return UPInt(M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1 << M_target) | (1 << M_url) | (1 << M_highquality) | (1 << M_soundbuftime) | (1 << M_quality) | (1 << M_xmouse) |
+                     (1 << M_ymouse) | (1 << M_filters) | (1 << M_tabEnabled) | (1 << M_tabIndex));
+    }
+
+    virtual GASObject *GetASObject() { return ASTextFieldObj; }
+    virtual const GASObject *GetASObject() const { return ASTextFieldObj; }
+
+    virtual bool SetStandardMember(StandardMember member, const GASValue &origVal, bool opcodeFlag) {
+        switch (member) {
+            case M_x: {
+                double newX = PixelsToTwips(origVal.ToNumber(GetASEnvironment()));
+                GeomDataType geomData;
+                newX = TwipsToPixels(newX - pDocument->GetViewRect().Left);
+                GASValue val;
+                val.SetNumber(newX);
+                if (GFxASCharacter::SetStandardMember(member, val, false)) return true;
+                return false;
+            }
+            case M_y: {
+                double newY = PixelsToTwips(origVal.ToNumber(GetASEnvironment()));
+                GeomDataType geomData;
+                newY = TwipsToPixels(newY - pDocument->GetViewRect().Top);
+                GASValue val;
+                val.SetNumber(newY);
+                if (GFxASCharacter::SetStandardMember(member, val, false)) return true;
+                return false;
+            }
+            case M_width: {
+                Float newWidth = Float(PixelsToTwips(origVal.ToNumber(GetASEnvironment())));
+                GRectF viewRect = pDocument->GetViewRect();
+                viewRect.Right = viewRect.Left + newWidth;
+                pDocument->SetViewRect(viewRect);
+                return true;
+            }
+            case M_height: {
+                Float newHeight = Float(PixelsToTwips(origVal.ToNumber(GetASEnvironment())));
+                GRectF viewRect = pDocument->GetViewRect();
+                viewRect.Bottom = viewRect.Top + newHeight;
+                pDocument->SetViewRect(viewRect);
+                return true;
+            }
+            default: return GFxASCharacter::SetStandardMember(member, origVal, opcodeFlag);
+        }
+    }
+
+    // Does not match the original code yet.
+    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags) {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (SetStandardMember(member, val, false)) return true;
+
+        switch (member) {
+            case M_html: SetHtml(val.ToBool(penv)); return true;
+
+            case M_htmlText: {
+                GASString str(val.ToStringVersioned(penv, GetVersion()));
+                SetTextValue(str.ToCStr(), IsHtml());
+                return true;
+            }
+            case M_text: {
+                ResetBlink(true);
+                GASString str(val.ToStringVersioned(penv, GetVersion()));
+                SetTextValue(str.ToCStr(), false);
+                return true;
+            }
+            case M_textColor: {
+                UInt32 rgb = (UInt32)val.ToNumber(penv);
+                GFxTextFormat colorTextFmt;
+                colorTextFmt.SetColor(rgb);
+                pDocument->SetTextFormat(colorTextFmt);
+                colorTextFmt = *pDocument->GetDefaultTextFormat();
+                colorTextFmt.SetColor(rgb);
+                pDocument->SetDefaultTextFormat(colorTextFmt);
+                return true;
+            }
+            case M_autoSize: {
+                GASString asStr(val.ToString(penv));
+                GFxString str = val.IsBoolean() ? (val.ToBool(penv) ? "left" : "none") : asStr.ToCStr();
+
+                GFxTextDocView::ViewAlignment oldAlignment = pDocument->GetAlignment();
+                bool oldAutoSize = IsAutoSize();
+                if (str == "none") {
+                    ClearAutoSize();
+                    pDocument->SetAlignment(GFxTextDocView::Align_Left);
+                } else {
+                    SetAutoSize();
+                    if (str == "left") {
+                        pDocument->SetAlignment(GFxTextDocView::Align_Left);
+                    } else if (str == "right") {
+                        pDocument->SetAlignment(GFxTextDocView::Align_Right);
+                    } else if (str == "center") {
+                        pDocument->SetAlignment(GFxTextDocView::Align_Center);
+                    }
+                }
+                if (oldAlignment != pDocument->GetAlignment() || oldAutoSize != IsAutoSize()) UpdateAutosizeSettings();
+                return true;
+            }
+            case M_wordWrap: {
+                bool oldWordWrap = pDocument->IsWordWrap();
+                bool wordWrap = val.ToBool(penv);
+                if (wordWrap != oldWordWrap) {
+                    if (wordWrap) pDocument->SetWordWrap();
+                    else pDocument->ClearWordWrap();
+                    UpdateAutosizeSettings();
+                }
+                return true;
+            }
+            case M_multiline: {
+                bool oldML = pDocument->IsMultiline();
+                bool newMultiline = val.ToBool(penv);
+                if (oldML != newMultiline) {
+                    if (newMultiline) pDocument->SetMultiline();
+                    else pDocument->ClearMultiline();
+                    UpdateAutosizeSettings();
+                }
+                return true;
+            }
+            case M_border: {
+                bool bc = val.ToBool(penv);
+                if (bc) BorderColor.SetAlpha(255);
+                else BorderColor.SetAlpha(0);
+                return true;
+            }
+            case M_variable: {
+                VariableName = val.ToString(penv);
+                UpdateTextFromVariable();
+                return true;
+            }
+            case M_selectable: SetSelectable(val.ToBool(penv)); return true;
+
+            case M_embedFonts: {
+                if (val.ToBool(penv)) pDocument->ClearUseDeviceFont();
+                else pDocument->SetUseDeviceFont();
+                return true;
+            }
+            case M_password: {
+                bool pswd = IsPassword();
+                bool password = val.ToBool(penv);
+                if (pswd != password) {
+                    SetPassword(password);
+                    if (password) pDocument->SetPasswordMode();
+                    else pDocument->ClearPasswordMode();
+                    pDocument->SetCompleteReformatReq();
+                }
+                return true;
+            }
+            case M_hscroll: {
+                int scrollVal = (int)val.ToNumber(penv);
+                if (scrollVal < 0) scrollVal = 0;
+                pDocument->SetHScrollOffset((UInt)PixelsToTwips(scrollVal));
+                return true;
+            }
+            case M_scroll: {
+                int scrollVal = (int)val.ToNumber(penv);
+                if (scrollVal < 1) scrollVal = 1;
+                pDocument->SetVScrollOffset((UInt)scrollVal - 1);
+                return true;
+            }
+            case M_background: {
+                bool bc = val.ToBool(penv);
+                if (bc) BackgroundColor.SetAlpha(255);
+                else BackgroundColor.SetAlpha(0);
+                return true;
+            }
+            case M_backgroundColor: {
+                GASNumber bc = val.ToNumber(penv);
+                if (!GASNumberUtil::IsNaN(bc)) {
+                    UInt32 c = UInt32(bc) & 0xFFFFFF;
+                    BackgroundColor = (BackgroundColor & GColor(0xFF000000u)) | GColor(c);
+                }
+                return true;
+            }
+            case M_borderColor: {
+                GASNumber bc = val.ToNumber(penv);
+                if (!GASNumberUtil::IsNaN(bc)) {
+                    UInt32 c = UInt32(bc) & 0xFFFFFF;
+                    BorderColor = (BorderColor & GColor(0xFF000000u)) | GColor(c);
+                }
+                return true;
+            }
+            case M_type: {
+                GASString typeStr(val.ToString(penv));
+                if (penv->GetSC()->CompareConstString_CaseCheck(typeStr, "dynamic")) {
+                    if (pDocument->HasEditorKit()) pDocument->GetEditorKit()->SetReadOnly();
+                } else if (penv->GetSC()->CompareConstString_CaseCheck(typeStr, "input")) {
+                    GFxTextEditorKit *peditor = CreateEditorKit();
+                    peditor->ClearReadOnly();
+                }
+                return true;
+            }
+            case M_maxChars: {
+                GASNumber ml = val.ToNumber(penv);
+                if (!GASNumberUtil::IsNaN(ml)) MaxLength = (int)ml;
+                return true;
+            }
+            case M_condenseWhite: SetCondenseWhite(val.ToBool(penv)); return true;
+
+            case M_antiAliasType: {
+                GASString typeStr(val.ToString(penv));
+                if (penv->GetSC()->CompareConstString_CaseCheck(typeStr, "normal")) pDocument->ClearAAForReadability();
+                else if (penv->GetSC()->CompareConstString_CaseCheck(typeStr, "advanced")) pDocument->SetAAForReadability();
+                return true;
+            }
+            case M_mouseWheelEnabled: SetMouseWheelEnabled(val.ToBool(penv)); return true;
+
+            // Extensions of the player
+            case M_shadowStyle:
+                if (penv->CheckExtensions()) {
+                    // Offsets of the copies, "s{x,y}{x,y}t{x,y}": s for the shadow, t for the text
+                    GASString styleStr(val.ToString(penv));
+                    const char *pstr = styleStr.ToCStr();
+                    if (!pShadow) {
+                        pShadow = new ShadowParams(penv->GetSC());
+                        if (!pShadow) return true;
+                    }
+                    UInt32 rgb = pDocument->GetShadowColor();
+                    pShadow->ShadowColor.SetBlue(UByte(rgb));
+                    pShadow->ShadowColor.SetGreen(UByte(rgb >> 8));
+                    pShadow->ShadowColor.SetRed(UByte(rgb >> 16));
+                    pDocument->DisableSoftShadow();
+
+                retry:
+                    pShadow->ShadowOffsets.clear();
+                    pShadow->TextOffsets.clear();
+                    const char *p = pstr;
+                    std::garray<GPointF> *offsets = 0;
+                    while (*p) {
+                        if (*p == 's' || *p == 'S') {
+                            offsets = &pShadow->ShadowOffsets;
+                            ++p;
+                        } else if (*p == 't' || *p == 'T') {
+                            offsets = &pShadow->TextOffsets;
+                            ++p;
+                        } else if (*p == '{' && offsets) {
+                            char pn[24];
+                            ++p;
+                            const char *q = p;
+                            while (*q && *q != ',') ++q;
+                            if (*q == 0 || q - p > (int)sizeof(pn) - 1) {
+                                pstr = pShadow->ShadowStyleStr.ToCStr();
+                                goto retry;
+                            }
+                            memcpy(pn, p, q - p);
+                            pn[q - p] = 0;
+                            Float x = Float(GASValue(penv->CreateString(pn)).ToNumber(penv) * 20.0);
+                            p = ++q;
+                            while (*q && *q != '}') ++q;
+                            if (*q == 0 || q - p > (int)sizeof(pn) - 1) {
+                                pstr = pShadow->ShadowStyleStr.ToCStr();
+                                goto retry;
+                            }
+                            memcpy(pn, p, q - p);
+                            pn[q - p] = 0;
+                            Float y = Float(GASValue(penv->CreateString(pn)).ToNumber(penv) * 20.0);
+                            p = q + 1;
+                            offsets->push_back(GPointF(x, y));
+                        } else {
+                            pstr = pShadow->ShadowStyleStr.ToCStr();
+                            goto retry;
+                        }
+                    }
+                    if (*pstr) pShadow->ShadowStyleStr = penv->CreateString(pstr);
+                    return true;
+                }
+                break;
+
+            case M_shadowColor:
+                if (penv->CheckExtensions()) {
+                    pDocument->SetShadowColor((UInt32)val.ToNumber(penv));
+                    if (pShadow) {
+                        UInt32 rgb = pDocument->GetShadowColor();
+                        pShadow->ShadowColor.SetBlue(UByte(rgb));
+                        pShadow->ShadowColor.SetGreen(UByte(rgb >> 8));
+                        pShadow->ShadowColor.SetRed(UByte(rgb >> 16));
+                    }
+                    return true;
+                }
+                break;
+            case M_hitTestDisable:
+                if (penv->CheckExtensions()) {
+                    HitTestDisable = val.ToBool(GetASEnvironment());
+                    return true;
+                }
+                break;
+            case M_noTranslate:
+                if (penv->CheckExtensions()) {
+                    SetNoTranslate(val.ToBool(GetASEnvironment()));
+                    pDocument->SetCompleteReformatReq();
+                    return true;
+                }
+                break;
+            case M_autoFit:
+                if (penv->CheckExtensions()) {
+                    if (val.ToBool(penv)) pDocument->SetAutoFit();
+                    else pDocument->ClearAutoFit();
+                    return true;
+                }
+                break;
+            case M_blurX:
+                if (penv->CheckExtensions()) {
+                    pDocument->SetBlurX(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_blurY:
+                if (penv->CheckExtensions()) {
+                    pDocument->SetBlurY(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_blurStrength:
+                if (penv->CheckExtensions()) {
+                    pDocument->SetBlurStrength(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowAlpha:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowAlpha(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowAngle:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowAngle(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowBlurX:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowBlurX(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowBlurY:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowBlurY(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowDistance:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowDistance(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowHideObject:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetHideObject(val.ToBool(penv));
+                    return true;
+                }
+                break;
+            case M_shadowKnockOut:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetKnockOut(val.ToBool(penv));
+                    return true;
+                }
+                break;
+            case M_shadowQuality:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowQuality(UInt(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_shadowStrength:
+                if (penv->CheckExtensions()) {
+                    pDocument->EnableSoftShadow();
+                    pDocument->SetShadowStrength(Float(val.ToNumber(penv)));
+                    return true;
+                }
+                break;
+            case M_verticalAutoSize:
+                if (penv->CheckExtensions()) {
+                    GASString asStr(val.ToString(penv));
+                    GFxString str = asStr.ToCStr();
+                    if (str == "none") {
+                        pDocument->ClearAutoSizeY();
+                        pDocument->SetVAlignment(GFxTextDocView::VAlign_None);
+                    } else {
+                        pDocument->SetAutoSizeY();
+                        if (str == "top") {
+                            pDocument->SetVAlignment(GFxTextDocView::VAlign_Top);
+                        } else if (str == "bottom") {
+                            pDocument->SetVAlignment(GFxTextDocView::VAlign_Bottom);
+                        } else if (str == "center") {
+                            pDocument->SetVAlignment(GFxTextDocView::VAlign_Center);
+                        }
+                    }
+                    return true;
+                }
+                break;
+            case M_fontScaleFactor:
+                if (penv->CheckExtensions()) {
+                    GASNumber factor = val.ToNumber(penv);
+                    if (factor > 0 && factor < 1000) pDocument->SetFontScaleFactor(Float(factor));
+                }
+                break;
+            case M_valign:
+                if (penv->CheckExtensions()) {
+                    GASString asStr(val.ToString(penv));
+                    GFxString str = asStr.ToCStr();
+                    if (str == "none") {
+                        pDocument->SetVAlignment(GFxTextDocView::VAlign_None);
+                    } else if (str == "top") {
+                        pDocument->SetVAlignment(GFxTextDocView::VAlign_Top);
+                    } else if (str == "bottom") {
+                        pDocument->SetVAlignment(GFxTextDocView::VAlign_Bottom);
+                    } else if (str == "center") {
+                        pDocument->SetVAlignment(GFxTextDocView::VAlign_Center);
+                    }
+                    return true;
+                }
+                break;
+            case M_textAutoSize:
+                if (penv->CheckExtensions()) {
+                    GASString asStr(val.ToString(penv));
+                    GFxString str = asStr.ToCStr();
+                    if (str == "none") {
+                        pDocument->SetTextAutoSize(GFxTextDocView::TAS_Normal);
+                    } else if (str == "shrink") {
+                        pDocument->SetTextAutoSize(GFxTextDocView::TAS_Shrink);
+                    } else if (str == "fit") {
+                        pDocument->SetTextAutoSize(GFxTextDocView::TAS_Fit);
+                    }
+                    return true;
+                }
+                break;
+
+            // Read only
+            case M_textWidth:
+            case M_textHeight:
+            case M_length:
+            case M_maxscroll:
+            case M_maxhscroll:
+            case M_bottomScroll:
+            case M_caretIndex:
+            case M_numLines:
+            // Not done yet
+            case M_outline:
+            case M_shadowOutline: break;
+        }
+        return GFxASCharacter::SetMember(penv, name, val, flags);
+    }
+
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *pval) {
+        StandardMember member = GetStandardMemberConstant(name);
+        switch (member) {
+            case M_x: {
+                GeomDataType geomData;
+                pval->SetNumber(TwipsToPixels(GASNumber(GetGeomData(geomData).X)) + TwipsToPixels(pDocument->GetViewRect().Left));
+                return true;
+            }
+            case M_y: {
+                GeomDataType geomData;
+                pval->SetNumber(TwipsToPixels(GASNumber(GetGeomData(geomData).Y)) + TwipsToPixels(pDocument->GetViewRect().Top));
+                return true;
+            }
+            case M_html: pval->SetBool(IsHtml()); return true;
+
+            case M_htmlText:
+                if (IsHtml()) pval->SetString(penv->CreateString(pDocument->GetHtml()));
+                else pval->SetString(penv->CreateString(pDocument->GetText()));
+                return true;
+
+            case M_text: pval->SetString(penv->CreateString(pDocument->GetText())); return true;
+
+            case M_textColor: {
+                const GFxTextFormat *ptf = pDocument->GetDefaultTextFormat();
+                GColor c = ptf->GetColor();
+                UInt textColor = (c.GetRed() << 16) | (c.GetGreen() << 8) | c.GetBlue();
+                pval->SetInt(textColor);
+                return true;
+            }
+            case M_textWidth: pval->SetNumber(GASNumber(int(TwipsToPixels(pDocument->GetTextWidth())))); return true;
+            case M_textHeight: pval->SetNumber(GASNumber(int(TwipsToPixels(pDocument->GetTextHeight())))); return true;
+            case M_length: pval->SetNumber(GASNumber(pDocument->GetLength())); return true;
+
+            case M_autoSize:
+                if (!IsAutoSize()) {
+                    pval->SetString(penv->CreateConstString("none"));
+                } else {
+                    switch (pDocument->GetAlignment()) {
+                        case GFxTextDocView::Align_Left: pval->SetString(penv->CreateConstString("left")); break;
+                        case GFxTextDocView::Align_Right: pval->SetString(penv->CreateConstString("right")); break;
+                        case GFxTextDocView::Align_Center: pval->SetString(penv->CreateConstString("center")); break;
+                        default: pval->SetUndefined();
+                    }
+                }
+                return true;
+
+            case M_wordWrap: pval->SetBool(pDocument->IsWordWrap()); return true;
+            case M_multiline: pval->SetBool(pDocument->IsMultiline()); return true;
+            case M_border: pval->SetBool(BorderColor.GetAlpha() != 0); return true;
+
+            case M_variable:
+                if (!VariableName.IsEmpty()) pval->SetString(VariableName);
+                else pval->SetNull();
+                return true;
+
+            case M_selectable: pval->SetBool(IsSelectable()); return true;
+            case M_embedFonts: pval->SetBool(!pDocument->DoesUseDeviceFont()); return true;
+            case M_password: pval->SetBool(IsPassword()); return true;
+
+            case M_shadowStyle:
+                if (penv->CheckExtensions()) {
+                    pval->SetString(pShadow ? pShadow->ShadowStyleStr : penv->GetBuiltin(GASBuiltin_empty_));
+                    return true;
+                }
+                break;
+            case M_shadowColor:
+                if (penv->CheckExtensions()) {
+                    pval->SetInt(pDocument->GetShadowColor());
+                    return true;
+                }
+                break;
+
+            case M_hscroll: pval->SetNumber(GASNumber(TwipsToPixels(pDocument->GetHScrollOffset()))); return true;
+            case M_scroll: pval->SetNumber(GASNumber(pDocument->GetVScrollOffset() + 1)); return true;
+            case M_maxscroll: pval->SetNumber(GASNumber(pDocument->GetMaxVScroll() + 1)); return true;
+            case M_maxhscroll: pval->SetNumber(GASNumber(TwipsToPixels(pDocument->GetMaxHScroll()))); return true;
+            case M_background: pval->SetBool(BackgroundColor.GetAlpha() != 0); return true;
+            case M_backgroundColor: pval->SetNumber(GASNumber(BackgroundColor.ToColor32() & 0xFFFFFF)); return true;
+            case M_borderColor: pval->SetNumber(GASNumber(BorderColor.ToColor32() & 0xFFFFFF)); return true;
+            case M_bottomScroll: pval->SetNumber(GASNumber(pDocument->GetBottomVScroll())); return true;
+            case M_type: pval->SetString(IsReadOnly() ? penv->CreateConstString("dynamic") : penv->CreateConstString("input")); return true;
+
+            case M_maxChars:
+                if (MaxLength <= 0) pval->SetNull();
+                else pval->SetNumber(GASNumber(MaxLength));
+                return true;
+
+            case M_condenseWhite: pval->SetBool(IsCondenseWhite()); return true;
+            case M_antiAliasType: pval->SetString(pDocument->IsAAForReadability() ? penv->CreateConstString("advanced") : penv->CreateConstString("normal")); return true;
+            case M_mouseWheelEnabled: pval->SetBool(IsMouseWheelEnabled()); return true;
+
+            // Extensions of the player
+            case M_hitTestDisable:
+                if (GetASEnvironment()->CheckExtensions()) {
+                    pval->SetBool(HitTestDisable);
+                    return true;
+                }
+                break;
+            case M_noTranslate:
+                if (GetASEnvironment()->CheckExtensions()) {
+                    pval->SetBool(IsNoTranslate());
+                    return true;
+                }
+                break;
+            case M_caretIndex:
+                if (penv->CheckExtensions()) {
+                    if (pDocument->HasEditorKit()) {
+                        pval->SetNumber(GASNumber(pDocument->GetEditorKit()->GetCursorPos()));
+                        return true;
+                    }
+                }
+                break;
+            case M_autoFit:
+                if (penv->CheckExtensions()) {
+                    pval->SetBool(pDocument->IsAutoFit());
+                    return true;
+                }
+                break;
+            case M_blurX:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetBlurX());
+                    return true;
+                }
+                break;
+            case M_blurY:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetBlurY());
+                    return true;
+                }
+                break;
+            case M_blurStrength:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetBlurStrength());
+                    return true;
+                }
+                break;
+            case M_shadowAlpha:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetShadowAlpha());
+                    return true;
+                }
+                break;
+            case M_shadowAngle:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetShadowAngle());
+                    return true;
+                }
+                break;
+            case M_shadowBlurX:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetShadowBlurX());
+                    return true;
+                }
+                break;
+            case M_shadowBlurY:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetShadowBlurY());
+                    return true;
+                }
+                break;
+            case M_shadowDistance:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetShadowDistance());
+                    return true;
+                }
+                break;
+            case M_shadowHideObject:
+                if (penv->CheckExtensions()) {
+                    pval->SetBool(pDocument->IsHiddenObject());
+                    return true;
+                }
+                break;
+            case M_shadowKnockOut:
+                if (penv->CheckExtensions()) {
+                    pval->SetBool(pDocument->IsKnockOut());
+                    return true;
+                }
+                break;
+            case M_shadowQuality:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(GASNumber(pDocument->GetShadowQuality()));
+                    return true;
+                }
+                break;
+            case M_shadowStrength:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(pDocument->GetShadowStrength());
+                    return true;
+                }
+                break;
+            case M_numLines:
+                if (penv->CheckExtensions()) {
+                    pval->SetNumber(GASNumber(pDocument->GetLinesCount()));
+                    return true;
+                }
+                break;
+            case M_verticalAutoSize:
+                if (penv->CheckExtensions()) {
+                    if (!pDocument->IsAutoSizeY()) {
+                        pval->SetString(penv->CreateConstString("none"));
+                    } else {
+                        switch (pDocument->GetVAlignment()) {
+                            case GFxTextDocView::VAlign_None: pval->SetString(penv->CreateConstString("none")); break;
+                            case GFxTextDocView::VAlign_Top: pval->SetString(penv->CreateConstString("top")); break;
+                            case GFxTextDocView::VAlign_Bottom: pval->SetString(penv->CreateConstString("bottom")); break;
+                            case GFxTextDocView::VAlign_Center: pval->SetString(penv->CreateConstString("center")); break;
+                            default: pval->SetUndefined();
+                        }
+                    }
+                    return true;
+                }
+                break;
+            case M_fontScaleFactor:
+                if (penv->CheckExtensions()) pval->SetNumber(pDocument->GetFontScaleFactor());
+                break;
+            case M_valign:
+                if (penv->CheckExtensions()) {
+                    switch (pDocument->GetVAlignment()) {
+                        case GFxTextDocView::VAlign_None: pval->SetString(penv->CreateConstString("none")); break;
+                        case GFxTextDocView::VAlign_Top: pval->SetString(penv->CreateConstString("top")); break;
+                        case GFxTextDocView::VAlign_Bottom: pval->SetString(penv->CreateConstString("bottom")); break;
+                        case GFxTextDocView::VAlign_Center: pval->SetString(penv->CreateConstString("center")); break;
+                        default: pval->SetUndefined();
+                    }
+                    return true;
+                }
+                break;
+            case M_textAutoSize:
+                if (penv->CheckExtensions()) {
+                    switch (pDocument->GetTextAutoSize()) {
+                        case GFxTextDocView::TAS_Shrink: pval->SetString(penv->CreateConstString("shrink")); break;
+                        case GFxTextDocView::TAS_Fit: pval->SetString(penv->CreateConstString("fit")); break;
+                        default: pval->SetString(penv->CreateConstString("none"));
+                    }
+                }
+                break;
+
+            // Not done yet
+            case M_outline:
+            case M_shadowOutline: break;
+
+            default:
+                if (GetStandardMember(member, pval, false)) return true;
+                break;
+        }
+
+        if (ASTextFieldObj) return ASTextFieldObj->GetMember(penv, name, pval);
+        if (name == "_global") {
+            if (penv) {
+                pval->SetAsObject(penv->GetGC()->pGlobal);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    virtual GFxASCharacter *GetTopMostMouseEntity(const GPointF &pt, bool testAll) {
+        if (HitTestDisable || !GetVisible()) return 0;
+
+        GMatrix2D m = GetMatrix();
+        GPointF p;
+        m.TransformByInverse(&p, pt);
+        if (ClipDepth == 0 && PointTestLocal(p, true)) {
+            if (testAll || IsSelectable()) return this;
+            else if (!IsSelectable() && IsHtml() && pDocument->MayHaveUrl()) {
+                if (pDocument->IsUrlAtPoint(p.x, p.y)) return this;
+            }
+
+            // The parent may be a button
+            for (GFxASCharacter *pparent = GetParent(); pparent && pparent->IsSprite(); pparent = pparent->GetParent()) {
+                GFxSprite *psprite = (GFxSprite *)pparent;
+                if (testAll || psprite->ActsAsButton()) return psprite;
+            }
+        }
+        return 0;
+    }
+
+    virtual bool IsTabable() const { return GetVisible() && !IsReadOnly() && !TabEnabled.IsFalse(); }
+    virtual bool IsFocusRectEnabled() const { return false; }
+    virtual bool IsFocusEnabled() const { return !IsReadOnly(); }
+
+    virtual UInt GetCursorType() const {
+        if (IsHandCursor()) return 1;
+        else if (IsSelectable()) return 2;
+        return GFxASCharacter::GetCursorType();
+    }
+
+    bool IsUrlUnderMouseCursor(GPointF *ppt = 0) {
+        int x, y, buttons;
+        GetMovieRoot()->GetMouseState(&x, &y, &buttons);
+        GMatrix2D m = GetWorldMatrix();
+        GPointF a(PixelsToTwips(Float(x)), PixelsToTwips(Float(y)));
+        GPointF p;
+        m.TransformByInverse(&p, a);
+        if (ppt) *ppt = p;
+        return pDocument->IsUrlAtPoint(p.x, p.y);
+    }
+
+    virtual void PropagateMouseEvent(const GFxEventId &id) {
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot->MouseButtonState.TopmostEntity == this) {
+            if (!GetVisible()) return;
+            switch (id.Id) {
+                case GFxEventId::Event_MouseMove:
+                    if (IsHtml() && pDocument->MayHaveUrl()) {
+                        SetHandCursor(IsUrlUnderMouseCursor());
+                        GASMouseCtorFunction::SetCursorType(proot, GetCursorType());
+                    } else if (IsHandCursor()) {
+                        ClearHandCursor();
+                        GASMouseCtorFunction::SetCursorType(proot, GetCursorType());
+                    }
+                    break;
+            }
+        }
+        GFxASCharacter::PropagateMouseEvent(id);
+    }
+
+    virtual bool OnButtonEvent(const GFxEventId &event) {
+        if (event.Id == GFxEventId::Event_Press) {
+            GetMovieRoot()->SetFocusTo(this);
+            if (pDocument->HasEditorKit()) {
+                int x, y, buttons;
+                GetMovieRoot()->GetMouseState(&x, &y, &buttons);
+                GMatrix2D m;
+                GetWorldMatrix(&m);
+                GPointF a(PixelsToTwips(Float(x)), PixelsToTwips(Float(y)));
+                GPointF b;
+                m.TransformByInverse(&b, a);
+                pDocument->GetEditorKit()->OnMouseDown(b.x, b.y, buttons);
+            }
+            if (IsHtml() && pDocument->MayHaveUrl()) {
+                GPointF p;
+                if (IsUrlUnderMouseCursor(&p)) {
+                    UPInt pos = pDocument->GetCharIndexAtPoint(p.x, p.y);
+                    if (!std::IsMax(pos)) {
+                        const GFxTextFormat *ptextFmt;
+                        if (pDocument->GetTextAndParagraphFormat(&ptextFmt, 0, pos)) {
+                            if (ptextFmt->IsUrlSet()) {
+                                const char *url = ptextFmt->GetUrl();
+                                // "asfunction:name,parameter" calls a function of the movie
+                                if (GFxString::CompareNoCase(url, "asfunction:", sizeof("asfunction:") - 1) == 0) {
+                                    url += sizeof("asfunction:") - 1;
+                                    const char *pnameEnd = strchr(url, ',');
+                                    GFxString funcName;
+                                    GFxValue param;
+                                    UInt paramCnt = 0;
+                                    if (pnameEnd) {
+                                        funcName.AppendString(url, pnameEnd - url);
+                                        param.SetString(++pnameEnd);
+                                        ++paramCnt;
+                                    } else {
+                                        funcName = url;
+                                    }
+                                    GFxValue result;
+                                    GetMovieRoot()->Invoke(funcName, &result, &param, paramCnt);
+                                }
                             }
                         }
                     }
                 }
             }
+            return true;
+        }
+        return false;
+    }
+
+    virtual void OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh) {
+        if (!IsReadOnly() || IsSelectable()) {
+            if (event == SetFocus) ResetBlink(true, true);
+            GFxASCharacter::OnFocus(event, oldOrNewFocusCh);
         }
     }
-}
-#endif
 
-// 0x8058BA10, size 0x370, TODO: GetTextFormat__20GFxEditTextCharacterFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x8058BD80, size 0x144, line 2448. Compiles, but does not match the original code.
-void GFxEditTextCharacter::GetNewTextFormat(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            GFxTextFormat *t1 = c1->pDocument.pObject->pDocument.pObject->pDefaultTextFormat.pObject;
-            GFxTextParagraphFormat *t2 = c1->pDocument.pObject->pDocument.pObject->pDefaultParagraphFormat.pObject;
-            void *t3 = GMemory::Alloc(180);
-            if (t3) {
-                *(int *)t3 = 0x56471e89;
-                *(int *)((char *)t3 + 0x4) = 0x9fe1234a;
+    virtual void OnLosingMouseInput() { GetMovieRoot()->SetFocusTo(0); }
+
+    void UpdateVariable() {
+        if (!VariableName.IsEmpty()) {
+            GASEnvironment *penv = GetASEnvironment();
+            if (penv) {
+                VariableVal.SetString(penv->CreateString(pDocument->GetText()));
+                penv->SetVariable(VariableName, VariableVal);
             }
-            void *v2 = t3;
-            if (t3) {
-                v2 = __ct__19GASTextFormatObjectFP14GASEnvironment(t3, fn.Env);
+        }
+    }
+
+    void NotifyChanged() {
+        if (!VariableName.IsEmpty()) UpdateVariable();
+        GASEnvironment *penv = GetASEnvironment();
+        penv->Push(GASValue(this));
+        GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onChanged"), 1, penv->GetTopIndex());
+        penv->Drop1();
+    }
+
+    virtual GRectF GetBounds(const GMatrix2D &t) const { return t.EncloseTransform(pDocument->GetViewRect()); }
+
+    virtual bool PointTestLocal(const GPointF &pt, bool testShape) const {
+        if (HitTestDisable) return false;
+        return pDocument->GetViewRect().Contains(pt);
+    }
+
+    virtual void Display(GFxDisplayContext &context) {
+        GRenderer *prenderer = context.GetRenderer();
+        if (!prenderer) return;
+
+        GMatrix2D mat;
+        GetWorldMatrix(&mat);
+        GRenderer::Cxform cx;
+        GetWorldCxform(&cx);
+
+        // Nothing to do outside of the visible rectangle or without color
+        if (!GetMovieRoot()->GetVisibleFrameRectInTwips().Intersects(mat.EncloseTransform(pDocument->GetViewRect())))
+            if (!(context.GetRenderFlags() & GFxRenderConfig::RF_NoViewCull)) return;
+        if (fabsf(cx.M_[3][0]) < 0.001f && fabsf(cx.M_[3][1]) < 1.0f) return;
+
+        if (BorderColor.GetAlpha() > 0 || BackgroundColor.GetAlpha() > 0) {
+            prenderer->SetCxform(cx);
+
+            GMatrix2D m(mat);
+            GRectF newRect;
+            GFx_RecalculateRectToFit16Bit(m, pDocument->GetViewRect(), &newRect);
+            prenderer->SetMatrix(m);
+
+            GPointF coords[4];
+            coords[0] = newRect.TopLeft();
+            coords[1] = newRect.TopRight();
+            coords[2] = newRect.BottomLeft();
+            coords[3] = newRect.BottomRight();
+
+            struct VertexXY16i {
+                SInt16 x, y;
+            };
+            VertexXY16i icoords[4];
+            icoords[0].x = (SInt16)coords[0].x;
+            icoords[0].y = (SInt16)coords[0].y;
+            icoords[1].x = (SInt16)coords[1].x;
+            icoords[1].y = (SInt16)coords[1].y;
+            icoords[2].x = (SInt16)coords[2].x;
+            icoords[2].y = (SInt16)coords[2].y;
+            icoords[3].x = (SInt16)coords[3].x;
+            icoords[3].y = (SInt16)coords[3].y;
+            static const UInt16 indices[6] = {0, 1, 2, 2, 1, 3};
+
+            SInt16 linecoords[10];
+            linecoords[0] = (SInt16)coords[0].x;
+            linecoords[1] = (SInt16)coords[0].y;
+            linecoords[2] = (SInt16)coords[1].x;
+            linecoords[3] = (SInt16)coords[1].y;
+            linecoords[4] = (SInt16)coords[3].x;
+            linecoords[5] = (SInt16)coords[3].y;
+            linecoords[6] = (SInt16)coords[2].x;
+            linecoords[7] = (SInt16)coords[2].y;
+            linecoords[8] = (SInt16)coords[0].x;
+            linecoords[9] = (SInt16)coords[0].y;
+
+            prenderer->FillStyleColor(BackgroundColor);
+            prenderer->SetVertexData(icoords, 4, GRenderer::Vertex_XY16i);
+            prenderer->SetIndexData(indices, 6, GRenderer::Index_16);
+            prenderer->DrawIndexedTriList(0, 0, 6, 0, 2);
+            prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+
+            prenderer->SetVertexData(linecoords, 5, GRenderer::Vertex_XY16i);
+            prenderer->LineStyleColor(BorderColor);
+            prenderer->DrawLineStrip(0, 4);
+            prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+            prenderer->SetIndexData(0, 0, GRenderer::Index_None);
+        }
+
+        bool nextFrame = (Flags & Flags_NextFrame) != 0;
+        Flags &= ~Flags_NextFrame;
+        if (pShadow) {
+            // Copies of the text in the color of the shadow
+            for (UInt i = 0; i < pShadow->ShadowOffsets.size(); i++) {
+                GMatrix2D shm(mat);
+                GRenderer::Cxform c(cx);
+                c.M_[0][0] = c.M_[1][0] = c.M_[2][0] = 0;
+                c.M_[0][1] = pShadow->ShadowColor.GetRed();
+                c.M_[1][1] = pShadow->ShadowColor.GetGreen();
+                c.M_[2][1] = pShadow->ShadowColor.GetBlue();
+                shm.PrependTranslation(pShadow->ShadowOffsets[i].x, pShadow->ShadowOffsets[i].y);
+                pDocument->Display(context, shm, c, nextFrame, GetLog());
             }
-            if (t1) {
-                ((GASTextFormatObject *)v2)->SetTextFormat(&fn.Env->StringContext, *t1);
-            }
-            if (t2) {
-                ((GASTextFormatObject *)v2)->SetParagraphFormat(&fn.Env->StringContext, *t2);
-            }
-            fn.Result->SetAsObject((GASObject *)v2);
-            if (v2) {
-                ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v2 + 0x4) + 0x4))(v2, 0);
+            if (pShadow->TextOffsets.size() == 0) {
+                pDocument->Display(context, mat, cx, nextFrame, GetLog());
+            } else {
+                for (UInt j = 0; j < pShadow->TextOffsets.size(); j++) {
+                    GMatrix2D shm(mat);
+                    shm.PrependTranslation(pShadow->TextOffsets[j].x, pShadow->TextOffsets[j].y);
+                    pDocument->Display(context, shm, cx, nextFrame, GetLog());
+                }
             }
         } else {
-            GASValue *t4 = fn.Result;
-            t4->DropRefs();
-            t4->T.Type = 0;
+            pDocument->Display(context, mat, cx, nextFrame, GetLog());
         }
+
+        if (pDocument->HasEditorKit()) {
+            if (GetMovieRoot()->IsFocused(this)) pDocument->GetEditorKit()->Display(context, mat, cx);
+        }
+        DoDisplayCallback();
+    }
+
+    virtual void SetSelection(int beginIndex, int endIndex) {
+        if (!IsReadOnly() || IsSelectable()) {
+            if (pDocument->HasEditorKit()) pDocument->GetEditorKit()->SetCursorPos(endIndex);
+        }
+    }
+
+    virtual int GetCaretIndex() {
+        if (!IsReadOnly() || IsSelectable()) {
+            if (pDocument->HasEditorKit()) return (int)pDocument->GetEditorKit()->GetCursorPos();
+        }
+        return -1;
+    }
+
+    virtual bool OnKeyEvent(const GFxEventId &id, int *pkeyMask) {
+        if (!(*pkeyMask & KeyMask_FocusedItemHandled)) {
+            if (GetMovieRoot()->IsFocused(this) && id.Id == GFxEventId::Event_KeyDown) {
+                if (!IsReadOnly() || IsSelectable()) {
+                    if (pDocument->HasEditorKit()) pDocument->GetEditorKit()->OnKeyDown(id.KeyCode, id.SpecialKeysState);
+                }
+                *pkeyMask |= KeyMask_FocusedItemHandled;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    virtual bool OnCharEvent(UPInt wcharCode) {
+        if (!IsReadOnly() || IsSelectable()) {
+            if (pDocument->HasEditorKit()) pDocument->GetEditorKit()->OnChar(wcharCode);
+        }
+        return true;
+    }
+
+    virtual bool OnMouseWheelEvent(int mwDelta) {
+        if (IsMouseWheelEnabled() && IsSelectable()) {
+            int vscroll = (int)pDocument->GetVScrollOffset();
+            vscroll -= mwDelta;
+            if (vscroll < 0) vscroll = 0;
+            if (vscroll > (int)pDocument->GetMaxVScroll()) vscroll = (int)pDocument->GetMaxVScroll();
+            pDocument->SetVScrollOffset((UInt)vscroll);
+            return true;
+        }
+        return false;
+    }
+
+    void UpdateAutosizeSettings() {
+        bool autoSizeX = IsAutoSize() && !(pDocument->IsWordWrap() && pDocument->IsMultiline());
+        bool autoSizeY = IsAutoSize();
+        if (autoSizeX) pDocument->SetAutoSizeX();
+        else pDocument->ClearAutoSizeX();
+        if (autoSizeY) pDocument->SetAutoSizeY();
+        else pDocument->ClearAutoSizeY();
+    }
+
+    void SetSelectable(bool v = true) {
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        if (v) {
+            peditor = CreateEditorKit();
+            peditor->SetSelectable();
+        } else if (peditor) {
+            peditor->ClearSelectable();
+        }
+    }
+
+    void ResetBlink(bool state = true, bool blocked = false) {
+        if (pDocument->HasEditorKit()) pDocument->GetEditorKit()->ResetBlink(state, blocked);
+    }
+
+    // Names of the pictures in the text
+    void AddIdImageDescAssoc(const char *idStr, GFxTextImageDesc *pdesc) {
+        if (!pImageDescAssoc) pImageDescAssoc = new GFxStringHash<GPtr<GFxTextImageDesc> >();
+        pImageDescAssoc->set(idStr, pdesc);
+    }
+    void RemoveIdImageDescAssoc(const char *idStr) {
+        if (pImageDescAssoc) pImageDescAssoc->remove(idStr);
+    }
+    void ClearIdImageDescAssoc() {
+        delete pImageDescAssoc;
+        pImageDescAssoc = 0;
+    }
+
+    void ProcessImageTags(std::garray<GFxStyledText::HTMLImageTagInfo> &imageInfoArray);
+    void ProceedImageSubstitution(const GASFnCall &fn, int idx, const GASValue *pelem);
+
+    static void SetTextFormat(const GASFnCall &fn);
+    static void GetTextFormat(const GASFnCall &fn);
+    static void GetNewTextFormat(const GASFnCall &fn);
+    static void SetNewTextFormat(const GASFnCall &fn);
+    static void ReplaceText(const GASFnCall &fn);
+    static void RemoveTextField(const GASFnCall &fn);
+
+    static void AppendText(const GASFnCall &fn);
+    static void AppendHtml(const GASFnCall &fn);
+    static void GetCharBoundaries(const GASFnCall &fn);
+    static void GetExactCharBoundaries(const GASFnCall &fn);
+    static void GetCharIndexAtPoint(const GASFnCall &fn);
+    static void GetLineIndexAtPoint(const GASFnCall &fn);
+    static void GetLineOffset(const GASFnCall &fn);
+    static void GetLineLength(const GASFnCall &fn);
+    static void GetLineMetrics(const GASFnCall &fn);
+    static void GetLineText(const GASFnCall &fn);
+    static void GetFirstCharInParagraph(const GASFnCall &fn);
+    static void GetLineIndexOfChar(const GASFnCall &fn);
+    static void SetImageSubstitutions(const GASFnCall &fn);
+    static void UpdateImageSubstitution(const GASFnCall &fn);
+};
+
+GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id, GFxMovieDefImpl *pbindingImpl) {
+    return new GFxEditTextCharacter(this, pbindingImpl, parent, id);
+}
+
+// DefineEditText
+void GFx_DefineEditTextLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    UInt16 characterId = p->ReadU16();
+    GPtr<GFxEditTextCharacterDef> pch = *new GFxEditTextCharacterDef(p->GetDataDef());
+    p->LogParse("EditTextChar, id = %d\n", characterId);
+    pch->Read(p, tagInfo.TagType);
+    p->AddResource(GFxResourceId(characterId), pch);
+}
+
+// ***** ActionScript functions of a text field
+
+void GFxEditTextCharacter::SetTextFormat(const GASFnCall &fn) {
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs == 1) {
+            // The whole text
+            GASObject *pobjVal = fn.Arg(0).ToObject();
+            if (pobjVal && pobjVal->GetObjectType() == GASObject::Object_TextFormat) {
+                GASTextFormatObject *ptextFormatObj = static_cast<GASTextFormatObject *>(pobjVal);
+                pthis->pDocument->SetTextFormat(ptextFormatObj->TextFormat);
+                pthis->pDocument->SetParagraphFormat(ptextFormatObj->ParagraphFormat);
+            }
+        } else if (fn.NArgs == 2) {
+            // From an index on
+            GASObject *pobjVal = fn.Arg(1).ToObject();
+            if (pobjVal && pobjVal->GetObjectType() == GASObject::Object_TextFormat) {
+                GASTextFormatObject *ptextFormatObj = static_cast<GASTextFormatObject *>(pobjVal);
+                pthis->pDocument->SetTextFormat(ptextFormatObj->TextFormat, (UInt)fn.Arg(0).ToNumber(fn.Env));
+                pthis->pDocument->SetParagraphFormat(ptextFormatObj->ParagraphFormat, (UInt)fn.Arg(0).ToNumber(fn.Env));
+            }
+        } else if (fn.NArgs >= 3) {
+            GASObject *pobjVal = fn.Arg(2).ToObject();
+            if (pobjVal && pobjVal->GetObjectType() == GASObject::Object_TextFormat) {
+                GASTextFormatObject *ptextFormatObj = static_cast<GASTextFormatObject *>(pobjVal);
+                pthis->pDocument->SetTextFormat(ptextFormatObj->TextFormat, (UInt)fn.Arg(0).ToNumber(fn.Env), (UInt)fn.Arg(1).ToNumber(fn.Env));
+                pthis->pDocument->SetParagraphFormat(ptextFormatObj->ParagraphFormat, (UInt)fn.Arg(0).ToNumber(fn.Env), (UInt)fn.Arg(1).ToNumber(fn.Env));
+            }
+        }
+    }
+}
+
+void GFxEditTextCharacter::GetTextFormat(const GASFnCall &fn) {
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        UPInt beginIndex = 0, endIndex = GFC_MAX_UPINT;
+        if (fn.NArgs >= 1) {
+            GASNumber v = fn.Arg(0).ToNumber(fn.Env);
+            if (v >= 0) beginIndex = (UPInt)v;
+        }
+        if (fn.NArgs >= 2) {
+            GASNumber v = fn.Arg(1).ToNumber(fn.Env);
+            if (v >= 0) endIndex = (UPInt)v;
+        }
+        GFxTextFormat textFmt;
+        GFxTextParagraphFormat paraFmt;
+        pthis->pDocument->GetTextAndParagraphFormat(&textFmt, &paraFmt, beginIndex, endIndex);
+
+        GPtr<GASTextFormatObject> pasTextFmt = *new GASTextFormatObject(fn.Env);
+        pasTextFmt->SetTextFormat(fn.Env->GetSC(), textFmt);
+        pasTextFmt->SetParagraphFormat(fn.Env->GetSC(), paraFmt);
+        fn.Result->SetAsObject(pasTextFmt.GetPtr());
     } else {
-        GASValue *t5 = fn.Result;
-        t5->DropRefs();
-        t5->T.Type = 0;
+        fn.Result->SetUndefined();
     }
 }
-#endif
 
-// 0x8058BED0, size 0x238, TODO: SetNewTextFormat__20GFxEditTextCharacterFRC9GASFnCall
-// 0x8058C110, size 0x1E4, line 2488
+void GFxEditTextCharacter::GetNewTextFormat(const GASFnCall &fn) {
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        const GFxTextFormat *ptextFmt = pthis->pDocument->GetDefaultTextFormat();
+        const GFxTextParagraphFormat *pparaFmt = pthis->pDocument->GetDefaultParagraphFormat();
+
+        GPtr<GASTextFormatObject> pasTextFmt = *new GASTextFormatObject(fn.Env);
+        if (ptextFmt) pasTextFmt->SetTextFormat(fn.Env->GetSC(), *ptextFmt);
+        if (pparaFmt) pasTextFmt->SetParagraphFormat(fn.Env->GetSC(), *pparaFmt);
+        fn.Result->SetAsObject(pasTextFmt.GetPtr());
+    } else {
+        fn.Result->SetUndefined();
+    }
+}
+
+void GFxEditTextCharacter::SetNewTextFormat(const GASFnCall &fn) {
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            GASObject *pobjVal = fn.Arg(0).ToObject();
+            if (pobjVal && pobjVal->GetObjectType() == GASObject::Object_TextFormat) {
+                GASTextFormatObject *ptextFormatObj = static_cast<GASTextFormatObject *>(pobjVal);
+                const GFxTextFormat *ptextFmt = pthis->pDocument->GetDefaultTextFormat();
+                const GFxTextParagraphFormat *pparaFmt = pthis->pDocument->GetDefaultParagraphFormat();
+                pthis->pDocument->SetDefaultTextFormat(ptextFmt->Merge(ptextFormatObj->TextFormat));
+                pthis->pDocument->SetDefaultParagraphFormat(pparaFmt->Merge(ptextFormatObj->ParagraphFormat));
+            }
+        }
+    }
+}
+
 void GFxEditTextCharacter::ReplaceText(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 3) {
-                GASValue &t1 = fn.Arg(0);
-                double start = t1.ToNumber(fn.Env);
-                GASValue &t2 = fn.Arg(1);
-                double end = t2.ToNumber(fn.Env);
-                GASString str = fn.Arg(2).ToString(fn.Env, -1);
-                GFxTextFormat *t3 = c1->pDocument.pObject->pDocument.pObject->pDefaultTextFormat.pObject;
-                GFxTextParagraphFormat *t4 = c1->pDocument.pObject->pDocument.pObject->pDefaultParagraphFormat.pObject;
-                unsigned int t5 = str.GetLength();
-                unsigned int startPos = (unsigned int)start;
-                unsigned int endPos = (unsigned int)end;
-                if (t5 < 1024) {
-                    wchar_t buf[1024];
-                    GUTF8Util::DecodeString(buf, str.pNode->pData, -1);
-                    c1->pDocument.pObject->ReplaceText(buf, startPos, endPos);
-                } else {
-                    unsigned int t6 = (t5 + 1) << 1;
-                    void *t7 = GASValue::operator new(t6);
-                    wchar_t *pbuf = (wchar_t *)t7;
-                    GUTF8Util::DecodeString((wchar_t *)t7, str.pNode->pData, -1);
-                    c1->pDocument.pObject->ReplaceText(pbuf, startPos, endPos);
-                    GASValue::operator delete(pbuf);
-                }
-                if (c1->pDocument.pObject->pEditorKit.pObject) {
-                    c1->pDocument.pObject->GetEditorKit()->SetCursorPos(startPos + t5);
-                }
-                if (t4) {
-                    c1->pDocument.pObject->SetParagraphFormat(*t4, startPos, startPos + t5);
-                }
-                if (t3) {
-                    c1->pDocument.pObject->SetTextFormat(*t3, startPos, startPos + t5);
-                }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 3) {
+            GASNumber start = fn.Arg(0).ToNumber(fn.Env);
+            GASNumber end = fn.Arg(1).ToNumber(fn.Env);
+            GASString str(fn.Arg(2).ToString(fn.Env));
+            const GFxTextFormat *ptextFmt = pthis->pDocument->GetDefaultTextFormat();
+            const GFxTextParagraphFormat *pparaFmt = pthis->pDocument->GetDefaultParagraphFormat();
+            UInt len = str.GetLength();
+            UInt startPos = UInt(start);
+            UInt endPos = UInt(end);
+            wchar_t buf[1024];
+            if (len < sizeof(buf) / sizeof(buf[0])) {
+                GUTF8Util::DecodeString(buf, str.ToCStr());
+                pthis->pDocument->ReplaceText(buf, startPos, endPos);
+            } else {
+                wchar_t *pbuf = (wchar_t *)GALLOC((len + 1) * sizeof(wchar_t));
+                GUTF8Util::DecodeString(pbuf, str.ToCStr());
+                pthis->pDocument->ReplaceText(pbuf, startPos, endPos);
+                GFREE(pbuf);
             }
+            if (pthis->pDocument->HasEditorKit()) pthis->pDocument->GetEditorKit()->SetCursorPos(startPos + len);
+            // The new text gets the default format
+            if (pparaFmt) pthis->pDocument->SetParagraphFormat(*pparaFmt, startPos, startPos + len);
+            if (ptextFmt) pthis->pDocument->SetTextFormat(*ptextFmt, startPos, startPos + len);
         }
     }
 }
 
-// 0x8058C300, size 0xC0, line 2528
-static inline void AppendText_inl1(GFxEditTextCharacter *t1, const GASString &t2) {
-    t1->pDocument.pObject->AppendText(t2.pNode->pData, -1);
-}
 void GFxEditTextCharacter::AppendText(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASString str = fn.Arg(0).ToString(fn.Env, -1);
-                AppendText_inl1(c1, str);
-            }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            GASString str(fn.Arg(0).ToString(fn.Env));
+            pthis->pDocument->AppendText(str.ToCStr());
         }
     }
 }
 
-// 0x8058C3C0, size 0xC4, line 2541
-static inline char *AppendHtml_inl1(const GASString &t1) {
-    return t1.pNode->pData;
-}
 void GFxEditTextCharacter::AppendHtml(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASString str = fn.Arg(0).ToString(fn.Env, -1);
-                c1->pDocument.pObject->AppendHtml(AppendHtml_inl1(str), -1, false);
-            }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            GASString str(fn.Arg(0).ToString(fn.Env));
+            pthis->pDocument->AppendHtml(str.ToCStr());
         }
     }
 }
 
-// 0x8058C490, size 0xA8, line 2554
 void GFxEditTextCharacter::RemoveTextField(const GASFnCall &fn) {
-    GASObjectInterface *t1 = fn.ThisPtr;
-    if (t1) {
-        if (t1->GetObjectType() == 4) {
-            void *v1;
-            if (fn.ThisPtr) {
-                v1 = ((char *)fn.ThisPtr + -0x64);
-            } else {
-                v1 = fn.ThisPtr;
-            }
-            if (((GFxEditTextCharacter *)v1)->Depth < 16384) {
-                ((GFxLogBase<GFxCharacter> *)((char *)v1 + 0x10))->LogScriptWarning("%s.removeMovieClip() failed - depth must be >= 0\n", ((GFxEditTextCharacter *)v1)->GetName().pNode->pData);
-            } else {
-                ((GFxASCharacter *)v1)->RemoveDisplayObject();
-            }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (pthis->GetDepth() < 16384) {
+            pthis->LogScriptWarning("%s.removeMovieClip() failed - depth must be >= 0\n", pthis->GetName().ToCStr());
+            return;
         }
+        pthis->RemoveDisplayObject();
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8058C540, size 0x190, line 2569. Compiles, but does not match the original code.
 void GFxEditTextCharacter::GetCharBoundaries(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASValue &t1 = fn.Arg(0);
-                unsigned int t2 = (unsigned int)t1.ToNumber(fn.Env);
-                GRect<float> charBounds;
-                charBounds.Left = 0.0f;
-                charBounds.Top = 0.0f;
-                charBounds.Right = 0.0f + 0.0f;
-                charBounds.Bottom = 0.0f + 0.0f;
-                if (c1->pDocument.pObject->GetCharBoundaries(&charBounds, t2)) {
-                    void *t3 = GMemory::Alloc(48);
-                    if (t3) {
-                        ((GFxEditTextCharacter *)t3)->RefCount = 0x56471e89;
-                        ((GFxEditTextCharacter *)t3)->pRefCountImpl = (GRefCountImpl *)0x9fe1234a;
-                    }
-                    void *v2 = t3;
-                    if (t3) {
-                        v2 = __ct__18GASRectangleObjectFP14GASEnvironment(t3, fn.Env);
-                    }
-                    fn.Result->SetAsObject((GASObject *)v2);
-                    GRect<double> gasRect;
-                    gasRect.Left = TwipsToPixels<double>(charBounds.Left);
-                    gasRect.Top = TwipsToPixels<double>(charBounds.Top);
-                    gasRect.Right = TwipsToPixels<double>(charBounds.Right);
-                    gasRect.Bottom = TwipsToPixels<double>(charBounds.Bottom);
-                    ((GASRectangleObject *)v2)->SetProperties(fn.Env, gasRect);
-                    if (v2) {
-                        ((GFxEditTextCharacter *)v2)->pRefCountImpl->pRelease((GRefCountBaseImpl *)v2, 0);
-                    }
-                } else {
-                    GASValue *t4 = fn.Result;
-                    t4->DropRefs();
-                    t4->T.Type = 1;
-                }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            UInt charIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
+            GRectF charBounds;
+            charBounds.Clear();
+            if (pthis->pDocument->GetCharBoundaries(&charBounds, charIndex)) {
+                GPtr<GASRectangleObject> prect = *new GASRectangleObject(fn.Env);
+                fn.Result->SetAsObject(prect.GetPtr());
+                GRect<GASNumber> gasRect;
+                gasRect.Left = TwipsToPixels(GASNumber(charBounds.Left));
+                gasRect.Top = TwipsToPixels(GASNumber(charBounds.Top));
+                gasRect.Right = TwipsToPixels(GASNumber(charBounds.Right));
+                gasRect.Bottom = TwipsToPixels(GASNumber(charBounds.Bottom));
+                prect->SetProperties(fn.Env, gasRect);
+            } else {
+                fn.Result->SetNull();
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8058C6D0, size 0x194, line 2597. Compiles, but does not match the original code.
 void GFxEditTextCharacter::GetExactCharBoundaries(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASValue &t1 = fn.Arg(0);
-                unsigned int t2 = (unsigned int)t1.ToNumber(fn.Env);
-                GRect<float> charBounds;
-                charBounds.Left = 0.0f;
-                charBounds.Top = 0.0f;
-                charBounds.Right = 0.0f + 0.0f;
-                charBounds.Bottom = 0.0f + 0.0f;
-                if (c1->pDocument.pObject->GetExactCharBoundaries(&charBounds, t2)) {
-                    void *t3 = GMemory::Alloc(48);
-                    if (t3) {
-                        ((GFxEditTextCharacter *)t3)->RefCount = 0x56471e89;
-                        ((GFxEditTextCharacter *)t3)->pRefCountImpl = (GRefCountImpl *)0x9fe1234a;
-                    }
-                    void *v2 = t3;
-                    if (t3) {
-                        v2 = __ct__18GASRectangleObjectFP14GASEnvironment(t3, fn.Env);
-                    }
-                    fn.Result->SetAsObject((GASObject *)v2);
-                    GRect<double> gasRect;
-                    gasRect.Left = charBounds.Left / 20.0;
-                    gasRect.Top = charBounds.Top / 20.0;
-                    gasRect.Right = charBounds.Right / 20.0;
-                    gasRect.Bottom = charBounds.Bottom / 20.0;
-                    ((GASRectangleObject *)v2)->SetProperties(fn.Env, gasRect);
-                    if (v2) {
-                        ((GFxEditTextCharacter *)v2)->pRefCountImpl->pRelease((GRefCountBaseImpl *)v2, 0);
-                    }
-                } else {
-                    GASValue *t4 = fn.Result;
-                    t4->DropRefs();
-                    t4->T.Type = 1;
-                }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            UInt charIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
+            GRectF charBounds;
+            charBounds.Clear();
+            if (pthis->pDocument->GetExactCharBoundaries(&charBounds, charIndex)) {
+                GPtr<GASRectangleObject> prect = *new GASRectangleObject(fn.Env);
+                fn.Result->SetAsObject(prect.GetPtr());
+                GRect<GASNumber> gasRect;
+                gasRect.Left = TwipsToPixels(GASNumber(charBounds.Left));
+                gasRect.Top = TwipsToPixels(GASNumber(charBounds.Top));
+                gasRect.Right = TwipsToPixels(GASNumber(charBounds.Right));
+                gasRect.Bottom = TwipsToPixels(GASNumber(charBounds.Bottom));
+                prect->SetProperties(fn.Env, gasRect);
+            } else {
+                fn.Result->SetNull();
             }
         }
     }
 }
-#endif
 
-// 0x8058C870, size 0x164, line 2625
 void GFxEditTextCharacter::GetCharIndexAtPoint(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GASObjectInterface *t2 = fn.ThisPtr;
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(t2);
-            if (fn.NArgs >= 2) {
-                double x = fn.Arg(0).ToNumber(fn.Env);
-                double t4 = fn.Arg(1).ToNumber(fn.Env);
-                GFxTextDocView *t5 = c1->pDocument.pObject;
-                unsigned long t8 = t5->GetCharIndexAtPoint((float)PixelsToTwips<double>(x), (float)PixelsToTwips<double>(t4));
-                if (t8 != 0xffffffff) {
-                    GASValue *t9 = fn.Result;
-                    if (fn.Result->T.Type >= 4) {
-                        t9->DropRefs();
-                    }
-                    t9->T.Type = 3;
-                    t9->NV.NumberValue = (double)t8;
-                    return;
-                }
-                GASValue *t10 = fn.Result;
-                if (t10->T.Type >= 4) {
-                    t10->DropRefs();
-                }
-                t10->T.Type = 3;
-                t10->NV.NumberValue = -1.0;
-            }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 2) {
+            GASNumber x = fn.Arg(0).ToNumber(fn.Env);
+            GASNumber y = fn.Arg(1).ToNumber(fn.Env);
+            UPInt pos = pthis->pDocument->GetCharIndexAtPoint(Float(PixelsToTwips(x)), Float(PixelsToTwips(y)));
+            if (!std::IsMax(pos)) fn.Result->SetNumber(GASNumber(pos));
+            else fn.Result->SetNumber(-1);
         }
     }
 }
 
-// 0x8058C9E0, size 0x14C, line 2643
-static inline GASValue *GetLineIndexAtPoint_inl1(const GASFnCall &t2) {
-    GASValue *t9 = t2.Result;
-    return t9;
-}
-static inline double GetLineIndexAtPoint_inl2(double t4) {
-    return t4 * 20.0;
-}
 void GFxEditTextCharacter::GetLineIndexAtPoint(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 2) {
-                double t3 = fn.Arg(0).ToNumber(fn.Env);
-                double t5 = fn.Arg(1).ToNumber(fn.Env) * 20.0;
-                unsigned int t8 = c1->pDocument.pObject->GetLineIndexAtPoint((float)GetLineIndexAtPoint_inl2(t3), (float)t5);
-                if (t8 != 0xffffffff) {
-                    GASValue *t9 = GetLineIndexAtPoint_inl1(fn);
-                    if (t9->T.Type >= 4) {
-                        t9->DropRefs();
-                    }
-                    t9->T.Type = 3;
-                    t9->NV.NumberValue = (double)t8;
-                    return;
-                }
-                GASValue *t10 = fn.Result;
-                if (t10->T.Type >= 4) {
-                    t10->DropRefs();
-                }
-                t10->T.Type = 3;
-                t10->NV.NumberValue = -1.0;
-            }
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 2) {
+            GASNumber x = fn.Arg(0).ToNumber(fn.Env);
+            GASNumber y = fn.Arg(1).ToNumber(fn.Env);
+            UInt pos = pthis->pDocument->GetLineIndexAtPoint(Float(PixelsToTwips(x)), Float(PixelsToTwips(y)));
+            if (!std::IsMax(pos)) fn.Result->SetNumber(GASNumber(pos));
+            else fn.Result->SetNumber(-1);
         }
     }
 }
 
-// 0x8058CB30, size 0x150, line 2661
-static inline void GetLineOffset_inl1(const GASFnCall &t1) {
-    if (t1.ThisPtr) {
-        if (t1.ThisPtr->GetObjectType() != 4 == 0) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(t1.ThisPtr);
-            if (t1.NArgs >= 1) {
-                GASValue *t6;
-                int lineIndex = (int)t1.Arg(0).ToNumber(t1.Env);
-                if (lineIndex < 0) {
-                    GASValue *t2 = t1.Result;
-                    if (t2->T.Type >= 4) {
-                        t2->DropRefs();
-                    }
-                    t2->T.Type = 3;
-                    t2->NV.NumberValue = -1.0;
-                    return;
-                }
-                unsigned long t4 = c1->pDocument.pObject->GetLineOffset(lineIndex);
-                if (t4 != 0xffffffff) {
-                    t6 = t1.Result;
-                    if (t6->T.Type >= 4) {
-                        t6->DropRefs();
-                    }
-                    t6->T.Type = 3;
-                    t6->NV.NumberValue = (double)t4;
-                    return;
-                }
-                t6 = t1.Result;
-                if (t6->T.Type >= 4) {
-                    t6->DropRefs();
-                }
-                t6->T.Type = 3;
-                t6->NV.NumberValue = -1.0;
-            }
-        }
-    }
-}
 void GFxEditTextCharacter::GetLineOffset(const GASFnCall &fn) {
-    GetLineOffset_inl1(fn);
-}
-
-// 0x8058CC80, size 0x150, line 2683
-static inline void GetLineLength_inl1(const GASFnCall &t1) {
-    if (t1.ThisPtr) {
-        if (t1.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(t1.ThisPtr);
-            if (t1.NArgs >= 1) {
-                int lineIndex = (int)t1.Arg(0).ToNumber(t1.Env);
-                GASValue *t6;
-                if (lineIndex < 0) {
-                    GASValue *t2 = t1.Result;
-                    if (t2->T.Type >= 4) {
-                        t2->DropRefs();
-                    }
-                    t2->T.Type = 3;
-                    t2->NV.NumberValue = -1.0;
-                    return;
-                }
-                unsigned long t3 = c1->pDocument.pObject->GetLineLength(lineIndex);
-                if (t3 != 0xffffffff) {
-                    t6 = t1.Result;
-                    if (t6->T.Type >= 4) {
-                        t6->DropRefs();
-                    }
-                    t6->T.Type = 3;
-                    t6->NV.NumberValue = (double)t3;
-                    return;
-                }
-                t6 = t1.Result;
-                if (t6->T.Type >= 4) {
-                    t6->DropRefs();
-                }
-                t6->T.Type = 3;
-                t6->NV.NumberValue = -1.0;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            int lineIndex = (int)fn.Arg(0).ToNumber(fn.Env);
+            if (lineIndex < 0) {
+                fn.Result->SetNumber(-1);
+            } else {
+                UPInt off = pthis->pDocument->GetLineOffset((UInt)lineIndex);
+                if (!std::IsMax(off)) fn.Result->SetNumber(GASNumber(off));
+                else fn.Result->SetNumber(-1);
             }
         }
     }
 }
+
 void GFxEditTextCharacter::GetLineLength(const GASFnCall &fn) {
-    GetLineLength_inl1(fn);
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            int lineIndex = (int)fn.Arg(0).ToNumber(fn.Env);
+            if (lineIndex < 0) {
+                fn.Result->SetNumber(-1);
+            } else {
+                UPInt len = pthis->pDocument->GetLineLength((UInt)lineIndex);
+                if (!std::IsMax(len)) fn.Result->SetNumber(GASNumber(len));
+                else fn.Result->SetNumber(-1);
+            }
+        }
+    }
 }
 
-#ifdef NON_MATCHING
-// 0x8058CDD0, size 0x650, line 2705. Compiles, but does not match the original code.
 void GFxEditTextCharacter::GetLineMetrics(const GASFnCall &fn) {
-    GASObjectInterface *t1 = fn.ThisPtr;
-    if (t1) {
-        if (t1->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASValue &t2 = fn.Arg(0);
-                GASEnvironment *t3 = fn.Env;
-                int lineIndex = (int)t2.ToNumber(t3);
-                if (lineIndex < 0) {
-                    GASValue *t4 = fn.Result;
-                    t4->DropRefs();
-                    t4->T.Type = 0;
-                    return;
-                }
-                GFxTextDocView *t5 = c1->pDocument.pObject;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            int lineIndex = (int)fn.Arg(0).ToNumber(fn.Env);
+            if (lineIndex < 0) {
+                fn.Result->SetUndefined();
+            } else {
                 GFxTextDocView::LineMetrics metrics;
-                if (t5->GetLineMetrics(lineIndex, &metrics)) {
-                    void *t6 = GMemory::Alloc(48);
-                    if (t6) {
-                        ((GFxEditTextCharacter *)t6)->RefCount = 0x56471e89;
-                        ((GFxEditTextCharacter *)t6)->pRefCountImpl = (GRefCountImpl *)0x9fe1234a;
-                    }
-                    void *v26 = t6;
-                    if (t6) {
-                        GASEnvironment *t7 = fn.Env;
-                        v26 = __ct__9GASObjectFP14GASEnvironment(t6, t7);
-                    }
-                    GASValue tmp24;
-                    tmp24.T.Type = 3;
-                    GASString tmp17 = fn.Env->StringContext.CreateConstString("ascent");
-                    int tmp18;
-                    tmp18 = (int)tmp17.pNode;
-                    tmp17.pNode->RefCount++;
-                    int tmp6;
-                    *((unsigned char *)&tmp6) = 0;
-                    ((VObj_10_10_AC4A *)((char *)v26 + 0x10))->f10(&fn.Env->StringContext, &tmp18, &tmp24, &tmp6);
-                    int t8 = *(int *)((char *)tmp18 + 0xc);
-                    (*(int *)((char *)tmp18 + 0xc))--;
-                    if (!*(int *)((char *)tmp18 + 0xc)) {
-                        ((GASStringNode *)tmp18)->ReleaseNode();
-                    }
-                    unsigned long t9 = tmp17.pNode->RefCount;
-                    tmp17.pNode->RefCount--;
-                    if (!tmp17.pNode->RefCount) {
-                        tmp17.pNode->ReleaseNode();
-                    }
-                    if (tmp24.T.Type >= 4) {
-                        tmp24.DropRefs();
-                    }
-                    GASValue tmp23;
-                    tmp23.T.Type = 3;
-                    GASString tmp15 = fn.Env->StringContext.CreateConstString("descent");
-                    int tmp16;
-                    tmp16 = (int)tmp15.pNode;
-                    tmp15.pNode->RefCount++;
-                    int tmp5;
-                    *((unsigned char *)&tmp5) = 0;
-                    ((VObj_10_10_AC4A *)((char *)v26 + 0x10))->f10(&fn.Env->StringContext, &tmp16, &tmp23, &tmp5);
-                    int t10 = *(int *)((char *)tmp16 + 0xc);
-                    (*(int *)((char *)tmp16 + 0xc))--;
-                    if (!*(int *)((char *)tmp16 + 0xc)) {
-                        ((GASStringNode *)tmp16)->ReleaseNode();
-                    }
-                    unsigned long t11 = tmp15.pNode->RefCount;
-                    tmp15.pNode->RefCount--;
-                    if (!tmp15.pNode->RefCount) {
-                        tmp15.pNode->ReleaseNode();
-                    }
-                    if (tmp23.T.Type >= 4) {
-                        tmp23.DropRefs();
-                    }
-                    GASValue tmp22;
-                    tmp22.T.Type = 3;
-                    GASString tmp13 = fn.Env->StringContext.CreateConstString("width");
-                    int tmp14;
-                    tmp14 = (int)tmp13.pNode;
-                    tmp13.pNode->RefCount++;
-                    int tmp4;
-                    *((unsigned char *)&tmp4) = 0;
-                    ((VObj_10_10_AC4A *)((char *)v26 + 0x10))->f10(&fn.Env->StringContext, &tmp14, &tmp22, &tmp4);
-                    int t12 = *(int *)((char *)tmp14 + 0xc);
-                    (*(int *)((char *)tmp14 + 0xc))--;
-                    if (!*(int *)((char *)tmp14 + 0xc)) {
-                        ((GASStringNode *)tmp14)->ReleaseNode();
-                    }
-                    unsigned long t13 = tmp13.pNode->RefCount;
-                    tmp13.pNode->RefCount--;
-                    if (!tmp13.pNode->RefCount) {
-                        tmp13.pNode->ReleaseNode();
-                    }
-                    if (tmp22.T.Type >= 4) {
-                        tmp22.DropRefs();
-                    }
-                    GASValue tmp21;
-                    tmp21.T.Type = 3;
-                    GASString tmp11 = fn.Env->StringContext.CreateConstString("height");
-                    int tmp12;
-                    tmp12 = (int)tmp11.pNode;
-                    tmp11.pNode->RefCount++;
-                    int tmp3;
-                    *((unsigned char *)&tmp3) = 0;
-                    ((VObj_10_10_AC4A *)((char *)v26 + 0x10))->f10(&fn.Env->StringContext, &tmp12, &tmp21, &tmp3);
-                    int t14 = *(int *)((char *)tmp12 + 0xc);
-                    (*(int *)((char *)tmp12 + 0xc))--;
-                    if (!*(int *)((char *)tmp12 + 0xc)) {
-                        ((GASStringNode *)tmp12)->ReleaseNode();
-                    }
-                    unsigned long t15 = tmp11.pNode->RefCount;
-                    tmp11.pNode->RefCount--;
-                    if (!tmp11.pNode->RefCount) {
-                        tmp11.pNode->ReleaseNode();
-                    }
-                    if (tmp21.T.Type >= 4) {
-                        tmp21.DropRefs();
-                    }
-                    GASValue tmp20;
-                    tmp20.T.Type = 3;
-                    GASString tmp9 = fn.Env->StringContext.CreateConstString("leading");
-                    int tmp10;
-                    tmp10 = (int)tmp9.pNode;
-                    tmp9.pNode->RefCount++;
-                    int tmp2;
-                    *((unsigned char *)&tmp2) = 0;
-                    ((VObj_10_10_AC4A *)((char *)v26 + 0x10))->f10(&fn.Env->StringContext, &tmp10, &tmp20, &tmp2);
-                    int t16 = *(int *)((char *)tmp10 + 0xc);
-                    (*(int *)((char *)tmp10 + 0xc))--;
-                    if (!*(int *)((char *)tmp10 + 0xc)) {
-                        ((GASStringNode *)tmp10)->ReleaseNode();
-                    }
-                    unsigned long t17 = tmp9.pNode->RefCount;
-                    tmp9.pNode->RefCount--;
-                    if (!tmp9.pNode->RefCount) {
-                        tmp9.pNode->ReleaseNode();
-                    }
-                    if (tmp20.T.Type >= 4) {
-                        tmp20.DropRefs();
-                    }
-                    GASValue tmp19;
-                    tmp19.T.Type = 3;
-                    GASString tmp7 = fn.Env->StringContext.CreateConstString("x");
-                    int tmp8;
-                    tmp8 = (int)tmp7.pNode;
-                    tmp7.pNode->RefCount++;
-                    int tmp1;
-                    *((unsigned char *)&tmp1) = 0;
-                    ((VObj_10_10_AC4A *)((char *)v26 + 0x10))->f10(&fn.Env->StringContext, &tmp8, &tmp19, &tmp1);
-                    int t18 = *(int *)((char *)tmp8 + 0xc);
-                    (*(int *)((char *)tmp8 + 0xc))--;
-                    if (!*(int *)((char *)tmp8 + 0xc)) {
-                        ((GASStringNode *)tmp8)->ReleaseNode();
-                    }
-                    unsigned long t19 = tmp7.pNode->RefCount;
-                    tmp7.pNode->RefCount--;
-                    if (!tmp7.pNode->RefCount) {
-                        tmp7.pNode->ReleaseNode();
-                    }
-                    if (tmp19.T.Type >= 4) {
-                        tmp19.DropRefs();
-                    }
-                    fn.Result->SetAsObject((GASObject *)v26);
-                    if (v26) {
-                        ((GFxEditTextCharacter *)v26)->pRefCountImpl->pRelease((GRefCountBaseImpl *)v26, 0);
-                    }
+                bool rv = pthis->pDocument->GetLineMetrics((UInt)lineIndex, &metrics);
+                if (rv) {
+                    GPtr<GASObject> pobj = *new GASObject(fn.Env);
+                    pobj->SetConstMemberRaw(fn.Env->GetSC(), "ascent", GASValue(TwipsToPixels(GASNumber(metrics.Ascent))));
+                    pobj->SetConstMemberRaw(fn.Env->GetSC(), "descent", GASValue(TwipsToPixels(GASNumber(metrics.Descent))));
+                    pobj->SetConstMemberRaw(fn.Env->GetSC(), "width", GASValue(TwipsToPixels(GASNumber(metrics.Width))));
+                    pobj->SetConstMemberRaw(fn.Env->GetSC(), "height", GASValue(TwipsToPixels(GASNumber(metrics.Height))));
+                    pobj->SetConstMemberRaw(fn.Env->GetSC(), "leading", GASValue(TwipsToPixels(GASNumber(metrics.Leading))));
+                    pobj->SetConstMemberRaw(fn.Env->GetSC(), "x", GASValue(TwipsToPixels(GASNumber(metrics.FirstCharXOff))));
+                    fn.Result->SetAsObject(pobj);
                 } else {
-                    GASValue *t20 = fn.Result;
-                    t20->DropRefs();
-                    t20->T.Type = 0;
+                    fn.Result->SetUndefined();
                 }
             }
         }
     }
 }
-#endif
 
-// 0x8058D420, size 0x1D0, line 2737
 void GFxEditTextCharacter::GetLineText(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASValue &t1 = fn.Arg(0);
-                int lineIndex = (int)t1.ToNumber(fn.Env);
-                if (lineIndex < 0) {
-                    fn.Result->SetUndefined();
-                    return;
-                }
-                unsigned long len;
-                len = 0;
-                GFxTextDocView *t2 = c1->pDocument.pObject;
-                wchar_t *t3 = t2->GetLineText(lineIndex, &len);
-                wchar_t *ptext = t3;
-                if (t3) {
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            int lineIndex = (int)fn.Arg(0).ToNumber(fn.Env);
+            if (lineIndex < 0) {
+                fn.Result->SetUndefined();
+            } else {
+                UPInt len = 0;
+                const wchar_t *ptext = pthis->pDocument->GetLineText((UInt)lineIndex, &len);
+                if (ptext) {
                     GFxString str;
                     str.AppendString(ptext, len);
-                    GASString asstr = fn.Env->CreateString(str);
+                    GASString asstr(fn.Env->CreateString(str));
                     fn.Result->SetString(asstr);
                 } else {
                     fn.Result->SetString(fn.Env->CreateConstString(""));
@@ -825,177 +1823,168 @@ void GFxEditTextCharacter::GetLineText(const GASFnCall &fn) {
     }
 }
 
-// 0x8058D5F0, size 0x150, line 2766
-static inline GASValue *GetFirstCharInParagraph_inl1(const GASFnCall &t1) {
-    return t1.Result;
-}
-static inline unsigned long GetFirstCharInParagraph_inl2(unsigned long t3) {
-    unsigned long t4 = t3;
-    return t4;
-}
 void GFxEditTextCharacter::GetFirstCharInParagraph(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GASObjectInterface *t7 = fn.ThisPtr;
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(t7);
-            if (fn.NArgs >= 1) {
-                int charIndex = (int)fn.Arg(0).ToNumber(fn.Env);
-                if (charIndex < 0) {
-                    GASValue *t2 = GetFirstCharInParagraph_inl1(fn);
-                    if (t2->T.Type >= 4) {
-                        t2->DropRefs();
-                    }
-                    t2->T.Type = 3;
-                    t2->NV.NumberValue = -1.0;
-                    return;
-                }
-                unsigned long t4 = GetFirstCharInParagraph_inl2(c1->pDocument.pObject->GetFirstCharInParagraph(charIndex));
-                if (t4 != 0xffffffff) {
-                    GASValue *t5 = GetFirstCharInParagraph_inl1(fn);
-                    if (t5->T.Type >= 4) {
-                        t5->DropRefs();
-                    }
-                    t5->T.Type = 3;
-                    t5->NV.NumberValue = (double)t4;
-                    return;
-                }
-                GASValue *t6 = GetFirstCharInParagraph_inl1(fn);
-                if (t6->T.Type >= 4) {
-                    t6->DropRefs();
-                }
-                t6->T.Type = 3;
-                t6->NV.NumberValue = -1.0;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            int charIndex = (int)fn.Arg(0).ToNumber(fn.Env);
+            if (charIndex < 0) {
+                fn.Result->SetNumber(-1);
+            } else {
+                UPInt off = pthis->pDocument->GetFirstCharInParagraph((UInt)charIndex);
+                if (!std::IsMax(off)) fn.Result->SetNumber(GASNumber(off));
+                else fn.Result->SetNumber(-1);
             }
         }
     }
 }
 
-// 0x8058D740, size 0x150, line 2788
-static inline void GetLineIndexOfChar_inl1(const GASFnCall &t1, unsigned int t2, GASValue *t3) {
-    if (t1.ThisPtr) {
-        if (t1.ThisPtr->GetObjectType() != 4) {
+void GFxEditTextCharacter::GetLineIndexOfChar(const GASFnCall &fn) {
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            int charIndex = (int)fn.Arg(0).ToNumber(fn.Env);
+            if (charIndex < 0) {
+                fn.Result->SetNumber(-1);
+            } else {
+                UInt off = pthis->pDocument->GetLineIndexOfChar((UInt)charIndex);
+                if (!std::IsMax(off)) fn.Result->SetNumber(GASNumber(off));
+                else fn.Result->SetNumber(-1);
+            }
+        }
+    }
+}
+
+// One picture for a piece of text: {subString:"..", image:BitmapData, width, height, baseLineX, baseLineY, id}
+void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fn, int idx, const GASValue *pelem) {
+    if (pelem && pelem->IsObject()) {
+        GASObject *peobj = pelem->ToObject();
+        GASValue val;
+        GFxTextDocView::ImageSubstitutor *pimgSubst = pDocument->CreateImageSubstitutor();
+        if (!pimgSubst) return;
+
+        GFxTextDocView::ImageSubstitutor::Element isElem;
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "subString", &val)) {
+            GASString str(val.ToString(fn.Env));
+            UPInt wstrLen = std::gmin<UPInt>(str.GetLength(), sizeof(isElem.SubString) - 1);
+            GUTF8Util::DecodeString(isElem.SubString, str.ToCStr(), wstrLen + 1);
+            isElem.SubStringLen = (UByte)wstrLen;
+        } else {
+            LogScriptWarning("%s.setImageSubstitutions() failed for #%d element - subString should be specified\n", GetName().ToCStr(), idx);
             return;
         }
-        GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(t1.ThisPtr);
-        if (t1.NArgs >= 1) {
-            int charIndex = (int)t1.Arg(0).ToNumber(t1.Env);
-            if (charIndex < 0) {
-                t3 = t1.Result;
-                if (t3->T.Type >= 4) {
-                    t3->DropRefs();
+
+        GPtr<GFxShapeCharacterDef> pimageShape;
+        Float screenWidth = 0, screenHeight = 0;
+        Float origWidth = 0, origHeight = 0;
+        Float baseLineX = 0, baseLineY = 0;
+        const char *idStr = 0;
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "image", &val)) {
+            GASObject *piobj = val.ToObject();
+            if (piobj && piobj->GetObjectType() == GASObject::Object_BitmapData) {
+                GFxImageResource *pimgRes = static_cast<GASBitmapData *>(piobj)->GetImage();
+                pimageShape = *new GFxShapeCharacterDef();
+                pimageShape->SetToImage(pimgRes, true);
+                screenWidth = origWidth = (Float)PixelsToTwips(pimgRes->GetWidth());
+                screenHeight = origHeight = (Float)PixelsToTwips(pimgRes->GetHeight());
+                if (origWidth == 0 || origHeight == 0) {
+                    LogScriptWarning("%s.setImageSubstitutions() failed for #%d element - image has one zero dimension\n", GetName().ToCStr(), idx);
+                    return;
                 }
-                t3->T.Type = 3;
-                t3->NV.NumberValue = -1.0;
+            }
+        }
+        if (!pimageShape) {
+            LogScriptWarning("%s.setImageSubstitutions() failed for #%d element - 'image' is not specified or not a BitmapData\n", GetName().ToCStr(), idx);
+            return;
+        }
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "width", &val)) {
+            GASNumber v = val.ToNumber(fn.Env);
+            screenWidth = Float(PixelsToTwips(v));
+        }
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "height", &val)) {
+            GASNumber v = val.ToNumber(fn.Env);
+            screenHeight = Float(PixelsToTwips(v));
+        }
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "baseLineX", &val)) {
+            GASNumber v = val.ToNumber(fn.Env);
+            baseLineX = Float(PixelsToTwips(v));
+        }
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "baseLineY", &val)) {
+            GASNumber v = val.ToNumber(fn.Env);
+            baseLineY = Float(PixelsToTwips(v));
+        } else {
+            baseLineY = origHeight - PixelsToTwips(1.0f);
+        }
+        if (peobj->GetConstMemberRaw(fn.Env->GetSC(), "id", &val)) idStr = val.ToString(fn.Env).ToCStr();
+
+        isElem.pImageDesc = *new GFxTextImageDesc;
+        isElem.pImageDesc->pImageShape = pimageShape;
+        isElem.pImageDesc->BaseLineX = (int)baseLineX;
+        isElem.pImageDesc->BaseLineY = (int)baseLineY;
+        isElem.pImageDesc->ScreenWidth = (UInt)screenWidth;
+        isElem.pImageDesc->ScreenHeight = (UInt)screenHeight;
+        if (idStr) AddIdImageDescAssoc(idStr, isElem.pImageDesc);
+        isElem.pImageDesc->Matrix.AppendTranslation(-baseLineX, -baseLineY);
+        isElem.pImageDesc->Matrix.AppendScaling(screenWidth / origWidth, screenHeight / origHeight);
+        pimgSubst->AddImageDesc(isElem);
+        pDocument->SetCompleteReformatReq();
+    }
+}
+
+void GFxEditTextCharacter::SetImageSubstitutions(const GASFnCall &fn) {
+    fn.Result->SetBool(false);
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            if (fn.Arg(0).IsNull()) {
+                pthis->ClearIdImageDescAssoc();
+                pthis->pDocument->ClearImageSubstitutor();
+                pthis->pDocument->SetCompleteReformatReq();
                 return;
             }
-            t2 = c1->pDocument.pObject->GetLineIndexOfChar(charIndex);
-            if (t2 != 0xffffffff) {
-                GASValue *t5 = t1.Result;
-                if (t5->T.Type >= 4) {
-                    t5->DropRefs();
+            GASObject *pobj = fn.Arg(0).ToObject();
+            if (pobj) {
+                if (pobj->GetObjectType() == GASObject::Object_Array) {
+                    GASArrayObject *parr = static_cast<GASArrayObject *>(pobj);
+                    for (int i = 0, n = parr->GetSize(); i < n; ++i) pthis->ProceedImageSubstitution(fn, i, parr->GetElementPtr(i));
+                } else {
+                    const GASValue &ve = fn.Arg(0);
+                    pthis->ProceedImageSubstitution(fn, 0, &ve);
                 }
-                t5->T.Type = 3;
-                t5->NV.NumberValue = (double)t2;
-                return;
+            } else {
+                pthis->LogScriptWarning("%s.setImageSubstitutions() failed: parameter should be either 'null', object or array\n", pthis->GetName().ToCStr());
             }
-            t3 = t1.Result;
-            if (t3->T.Type >= 4) {
-                t3->DropRefs();
-            }
-            t3->T.Type = 3;
-            t3->NV.NumberValue = -1.0f * 1.0;
         }
     }
 }
-void GFxEditTextCharacter::GetLineIndexOfChar(const GASFnCall &fn) {
-    GASValue *t6;
-    unsigned int t4;
-    GetLineIndexOfChar_inl1(fn, t4, t6);
-}
 
-// 0x8058D890, size 0xAF8, TODO: ProceedImageSubstitution__20GFxEditTextCharacterFRC9GASFnCalliPC8GASValue
-// 0x8058FA60, size 0x1A4, TODO: SetImageSubstitutions__20GFxEditTextCharacterFRC9GASFnCall
-// 0x8058FC10, size 0x5C, TODO: __dt__41GFxStringHash<24GPtr<16GFxTextImageDesc>>Fv
-#ifdef NON_MATCHING
-// 0x8058FC70, size 0x2B8, line 2963. Compiles, but does not match the original code.
-static inline GASObject *UpdateImageSubstitution_l1() {
-    GASObject *piobj;
-    void *t6 = GASValue::operator new(124);
-    piobj = (GASObject *)t6;
-    if (t6) {
-        piobj = (GASObject *)__ct__20GFxShapeCharacterDefFUi(t6, 8178);
-    }
-    return piobj;
-}
-static inline void UpdateImageSubstitution_l2(GASString idStr, GFxEditTextCharacter *c1) {
-    const char *t8 = idStr.ToCStr();
-    if (c1->pImageDescAssoc) {
-        GFxString tmp1(t8);
-        c1->pImageDescAssoc->remove(tmp1);
-        __dt__9GFxStringFv(&tmp1, -1);
-    }
-}
+// updateImageSubstitution(id, image); null removes the picture
 void GFxEditTextCharacter::UpdateImageSubstitution(const GASFnCall &fn) {
-    GASValue *t1 = fn.Result;
-    t1->SetBool(false);
-    if (fn.ThisPtr) {
-        if (fn.ThisPtr->GetObjectType() == 4) {
-            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            if (fn.NArgs >= 1) {
-                GASString idStr = fn.Arg(0).ToString(fn.Env, -1);
-                if (c1->pImageDescAssoc) {
-                    GFxString tmp2(idStr.ToCStr());
-                    GFxStringHash<GPtr<GFxTextImageDesc> > *t2 = c1->pImageDescAssoc;
-                    std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *t3 = ((std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *)t2)->get_alt<GFxString>(tmp2);
-                    GPtr<GFxTextImageDesc> *v4;
-                    if (t3) {
-                        v4 = &t3->second;
-                    } else {
-                        v4 = 0;
-                    }
-                    GPtr<GFxTextImageDesc> *ppimgDesc = (GPtr<GFxTextImageDesc> *)&tmp2.pData->RefCount;
-                    if (!(GAtomic_ExchangeAdd((unsigned long *)ppimgDesc, 0xffffffff) - 1)) {
-                        GASValue::operator delete(tmp2.pData);
-                    }
-                    if (v4) {
-                        GFxTextImageDesc *pimageDesc = v4->pObject;
-                        if (fn.NArgs >= 2) {
-                            if (!(fn.Arg(1).T.Type == 1) && !(fn.Arg(1).T.Type == 0)) {
-                                GASValue &t4 = fn.Arg(1);
-                                GASObject *t5 = t4.ToObject();
-                                GASObject *piobj = t5;
-                                if (t5) {
-                                    if (t5->GetObjectType() == 24) {
-                                        GFxImageResource *pimgRes = ((GASBitmapData *)piobj)->pImageRes.pObject;
-                                        piobj = UpdateImageSubstitution_l1();
-                                        ((GFxShapeCharacterDef *)piobj)->SetToImage(pimgRes, true);
-                                        if (piobj) {
-                                            ((GFxResource *)piobj)->AddRef();
-                                        }
-                                        pimageDesc->pImageShape.operator=(*(GFxShapeCharacterDef *)piobj);
-                                        if (piobj) {
-                                            ((GFxResource *)piobj)->Release();
-                                        }
-                                    }
-                                }
-                            } else {
-                                GFxTextDocView *t7 = c1->pDocument.pObject;
-                                GFxTextDocView::ImageSubstitutor *pimgSubst;
-                                if (!t7->pImageSubstitutor) {
-                                    pimgSubst = (GFxTextDocView::ImageSubstitutor *)GASValue::operator new(12);
-                                    if (pimgSubst) {
-                                        pimgSubst->Elements.Buffer = 0;
-                                        pimgSubst->Elements.Size = 0;
-                                        pimgSubst->Elements.BufferSize = 0;
-                                    }
-                                    t7->pImageSubstitutor = pimgSubst;
-                                }
-                                pimgSubst = t7->pImageSubstitutor;
-                                if (pimgSubst) {
-                                    pimgSubst->RemoveImageDesc(pimageDesc);
-                                    c1->pDocument.pObject->RTFlags |= 2;
-                                    UpdateImageSubstitution_l2(idStr, c1);
-                                }
+    fn.Result->SetBool(false);
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_TextField) {
+        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1) {
+            GASString idStr(fn.Arg(0).ToString(fn.Env));
+            if (pthis->pImageDescAssoc) {
+                GPtr<GFxTextImageDesc> *ppimgDesc = pthis->pImageDescAssoc->get(idStr.ToCStr());
+                if (ppimgDesc) {
+                    GFxTextImageDesc *pimageDesc = ppimgDesc->GetPtr();
+                    if (fn.NArgs >= 2) {
+                        if (fn.Arg(1).IsNull() || fn.Arg(1).IsUndefined()) {
+                            GFxTextDocView::ImageSubstitutor *pimgSubst = pthis->pDocument->CreateImageSubstitutor();
+                            if (pimgSubst) {
+                                pimgSubst->RemoveImageDesc(pimageDesc);
+                                pthis->pDocument->SetCompleteReformatReq();
+                                pthis->RemoveIdImageDescAssoc(idStr.ToCStr());
+                            }
+                        } else {
+                            GASObject *piobj = fn.Arg(1).ToObject();
+                            if (piobj && piobj->GetObjectType() == GASObject::Object_BitmapData) {
+                                GASBitmapData *pbmpData = static_cast<GASBitmapData *>(piobj);
+                                GFxImageResource *pimgRes = pbmpData->GetImage();
+                                GPtr<GFxShapeCharacterDef> pimageShape = *new GFxShapeCharacterDef();
+                                pimageShape->SetToImage(pimgRes, true);
+                                pimageDesc->pImageShape = pimageShape;
                             }
                         }
                     }
@@ -1004,1315 +1993,126 @@ void GFxEditTextCharacter::UpdateImageSubstitution(const GASFnCall &fn) {
         }
     }
 }
-#endif
 
-// 0x80590320, size 0x480, TODO: ProcessImageTags__20GFxEditTextCharacterFRQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>
-// 0x805907A0, size 0xA60, TODO: __ct__17GASTextFieldProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
-// 0x805912D0, size 0xDC, TODO: __dt__18GASTextFieldObjectFv
-// 0x805913B0, size 0xBC, line 3133
+// Loads the pictures of <IMG> tags
+void GFxEditTextCharacter::ProcessImageTags(std::garray<GFxStyledText::HTMLImageTagInfo> &imageInfoArray) {
+    GASEnvironment *penv = GetASEnvironment();
+    for (UPInt i = 0, n = imageInfoArray.size(); i < n; ++i) {
+        GFxStyledText::HTMLImageTagInfo &imgTagInfo = imageInfoArray[i];
+        GASSERT(imgTagInfo.pTextImageDesc);
+
+        GFxResourceBindData resBindData;
+        GPtr<GFxMovieDefImpl> md = penv->GetTarget()->GetResourceMovieDef();
+        if (md) {
+            if (!md->GetExportedResource(&resBindData, imgTagInfo.Url)) {
+                penv->LogScriptWarning("ProcessImageTags: can't find a resource for export name '%s'\n", imgTagInfo.Url.ToCStr());
+                continue;
+            }
+            if (resBindData.pResource->GetResourceType() == GFxResource::RT_Image) {
+                GPtr<GASBitmapData> pbmpData = *GASBitmapData::LoadBitmap(penv, imgTagInfo.Url);
+                if (!pbmpData) {
+                    penv->LogScriptWarning("ProcessImageTags: can't load the image '%s'\n", imgTagInfo.Url.ToCStr());
+                    continue;
+                }
+                GFxImageResource *pimgRes = pbmpData->GetImage();
+                GPtr<GFxShapeCharacterDef> pimageShape = *new GFxShapeCharacterDef();
+                pimageShape->SetToImage(pimgRes, true);
+                imgTagInfo.pTextImageDesc->pImageShape = pimageShape;
+
+                Float origWidth = 0, origHeight = 0;
+                Float screenWidth = 0, screenHeight = 0;
+                screenWidth = origWidth = (Float)PixelsToTwips(pimgRes->GetWidth());
+                screenHeight = origHeight = (Float)PixelsToTwips(pimgRes->GetHeight());
+                if (imgTagInfo.Width) screenWidth = Float(imgTagInfo.Width);
+                if (imgTagInfo.Height) screenHeight = Float(imgTagInfo.Height);
+                Float baseLineY = origHeight - PixelsToTwips(1.0f);
+                baseLineY += Float(imgTagInfo.VSpace);
+                imgTagInfo.pTextImageDesc->ScreenWidth = (UInt)screenWidth;
+                imgTagInfo.pTextImageDesc->ScreenHeight = (UInt)screenHeight;
+                imgTagInfo.pTextImageDesc->Matrix.AppendTranslation(0, -baseLineY);
+                imgTagInfo.pTextImageDesc->Matrix.AppendScaling(screenWidth / origWidth, screenHeight / origHeight);
+                pDocument->SetCompleteReformatReq();
+            }
+            if (resBindData.pResource->GetResourceType() == GFxResource::RT_SpriteDef) {
+                GASSERT(0);
+            }
+        }
+    }
+}
+
+// ***** Prototype
+
+static const GASNameFunction GAS_TextFieldFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth},
+                                                             {"getTextFormat", &GFxEditTextCharacter::GetTextFormat},
+                                                             {"getNewTextFormat", &GFxEditTextCharacter::GetNewTextFormat},
+                                                             {"setTextFormat", &GFxEditTextCharacter::SetTextFormat},
+                                                             {"setNewTextFormat", &GFxEditTextCharacter::SetNewTextFormat},
+                                                             {"replaceText", &GFxEditTextCharacter::ReplaceText},
+                                                             {"removeTextField", &GFxEditTextCharacter::RemoveTextField},
+                                                             {0, 0}};
+
+static const GASNameFunction GAS_TextFieldExtFunctionTable[] = {{"appendText", &GFxEditTextCharacter::AppendText},
+                                                                {"appendHtml", &GFxEditTextCharacter::AppendHtml},
+                                                                {"getCharBoundaries", &GFxEditTextCharacter::GetCharBoundaries},
+                                                                {"getCharIndexAtPoint", &GFxEditTextCharacter::GetCharIndexAtPoint},
+                                                                {"getExactCharBoundaries", &GFxEditTextCharacter::GetExactCharBoundaries},
+                                                                {"getFirstCharInParagraph", &GFxEditTextCharacter::GetFirstCharInParagraph},
+                                                                {"getLineIndexAtPoint", &GFxEditTextCharacter::GetLineIndexAtPoint},
+                                                                {"getLineIndexOfChar", &GFxEditTextCharacter::GetLineIndexOfChar},
+                                                                {"getLineOffset", &GFxEditTextCharacter::GetLineOffset},
+                                                                {"getLineMetrics", &GFxEditTextCharacter::GetLineMetrics},
+                                                                {"getLineText", &GFxEditTextCharacter::GetLineText},
+                                                                {"getLineLength", &GFxEditTextCharacter::GetLineLength},
+                                                                {"setImageSubstitutions", &GFxEditTextCharacter::SetImageSubstitutions},
+                                                                {"updateImageSubstitution", &GFxEditTextCharacter::UpdateImageSubstitution},
+                                                                {0, 0}};
+
+GASTextFieldProto::GASTextFieldProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASTextFieldObject, GASEnvironment>(psc, prototype, constructor) {
+    // The prototype can send messages, too
+    GASAsBroadcaster::InitializeProto(psc, this);
+
+    InitFunctionMembers(psc, GAS_TextFieldFunctionTable, prototype);
+    // hasOwnProperty knows these properties
+    SetConstMemberRaw(psc, "scroll", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "hscroll", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "maxscroll", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "maxhscroll", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "background", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "backgroundColor", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "border", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "borderColor", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "bottomScroll", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "mouseWheelEnabled", GASValue(GASValue::UNSET), GASPropFlags::PropFlag_DontDelete);
+
+    InitFunctionMembers(psc, GAS_TextFieldExtFunctionTable, (GASObject *)0);
+}
+
 void GASTextFieldProto::GlobalCtor(const GASFnCall &fn) {
-    void *t1 = GMemory::Alloc(56);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    if (t1) {
-        __ct__9GASObjectFP16GASStringContext(t1, 0);
-        *(int *)((char *)t1 + 0xc) = (int)__vt__18GASTextFieldObject;
-        *(int *)((char *)t1 + 0x10) = (int)(__vt__18GASTextFieldObject + 3);
-        *(int *)((char *)t1 + 0x30) = 0;
-        *(int *)((char *)t1 + 0x34) = 0;
-    }
-    fn.Result->SetAsObject((GASObject *)t1);
-    if (t1) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x4))(t1, 0);
-    }
+    GPtr<GASTextFieldObject> pobj = *new GASTextFieldObject(fn.Env->GetSC());
+    fn.Result->SetAsObject(pobj.GetPtr());
 }
 
-#ifdef NON_MATCHING
-// 0x80591470, size 0x2A8, line 3139. Compiles, but does not match the original code.
-void GFx_CSMTextSettings(GFxLoadProcess *p, const GFxTagInfo &a1) {
-    static char *const gridfittypes[3] = { "None", "Pixel", "LCD" };
-    unsigned short t1 = p->ReadU16();
-    unsigned int t2 = ((GFxStream *)&p->ProcessInfo)->ReadUInt(2);
-    unsigned int t3 = ((GFxStream *)&p->ProcessInfo)->ReadUInt(3);
-    p->ReadU32();
-    unsigned int t4 = p->ProcessInfo.Stream.Pos;
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - (t4 + 4)) < 4) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(4);
+// CSMTextSettings: anti-aliasing of a text
+void GFx_CSMTextSettings(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
+    UInt16 textId = p->ReadU16();
+    GFxStream *pin = p->GetStream();
+    UInt flagType = pin->ReadUInt(2);
+    UInt gridFit = pin->ReadUInt(3);
+    Float thickness = pin->ReadFloat();
+    Float sharpness = pin->ReadFloat();
+    if (pin->IsVerboseParse()) {
+        static const char *const gridfittypes[3] = {"None", "Pixel", "LCD"};
+        p->LogParse("CSMTextSettings, id = %d\n", textId);
+        p->LogParse("  FlagType = %s, GridFit = %s\n", flagType == 0 ? "System" : "Internal", gridfittypes[gridFit]);
+        p->LogParse("  Thinkness = %f, Sharpnesss = %f\n", thickness, sharpness);
     }
-    unsigned int t5 = p->ProcessInfo.Stream.Pos;
-    p->ProcessInfo.Stream.Pos += 4;
-    if (((GFxStream *)&p->ProcessInfo)->IsVerboseParse()) {
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("CSMTextSettings, id = %d\n", (unsigned short)t1);
-        char *v2 = (char *)"Internal";
-        if (!(int)t2) {
-            v2 = (char *)"System";
-        }
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  FlagType = %s, GridFit = %s\n", v2, gridfittypes[t3]);
-        ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  Thinkness = %f, Sharpnesss = %f\n", (((t1 & 0xff00ffff) | (((&p->ProcessInfo.Stream.Buffer[t4])[2] & 0xff) << 16)) & 0xffffff) | (((&p->ProcessInfo.Stream.Buffer[t4])[3] & 0xff) << 24), (((t1 & 0xff00ffff) | (((&p->ProcessInfo.Stream.Buffer[t5])[2] & 0xff) << 16)) & 0xffffff) | (((&p->ProcessInfo.Stream.Buffer[t5])[3] & 0xff) << 24));
-    }
+
     GFxResourceHandle handle;
-    GFxResourceId tmp1;
-    tmp1.Id = (unsigned short)t1;
-    if (p->pDataDef->GetResourceHandle(&handle, tmp1)) {
-        if (!handle.HType) {
-            p = (GFxLoadProcess *)handle.BindIndex;
-        } else {
-            p = 0;
-        }
-        if (p) {
-            if (((((VObj_8_2_005A *)p)->f2() >> 8) & 255) == 131) {
-                *(unsigned short *)((char *)p + 0x54) |= 1024;
-            } else if (((((VObj_8_2_005A *)p)->f2() >> 8) & 255) == 130) {
-                *(unsigned char *)((char *)p + 0x48) |= 1;
-            }
+    if (p->GetResourceHandle(&handle, GFxResourceId(textId))) {
+        GFxResource *prsrc = handle.GetResourcePtr();
+        if (prsrc) {
+            if (prsrc->GetResourceType() == GFxResource::RT_EditTextDef) ((GFxEditTextCharacterDef *)prsrc)->SetAAForReadability();
+            else if (prsrc->GetResourceType() == GFxResource::RT_TextDef) ((GFxStaticTextCharacterDef *)prsrc)->SetAAForReadability();
         }
     }
 }
-#endif
-
-// 0x80591E70, size 0xC, line 136
-unsigned int GFxEditTextCharacterDef::GetResourceTypeCode() const {
-    return 33536;
-}
-
-// 0x80591E80, size 0x9C, TODO: GetASCharacter__18GASTextFieldObjectFv
-// 0x80591F20, size 0x8, line 266
-GASObjectInterface::ObjectType GASTextFieldObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)12;
-}
-
-#ifdef NON_MATCHING
-// 0x80591F30, size 0xC0, line 297. Compiles, but does not match the original code.
-static inline void View_OnHScroll_l1(GFxEditTextCharacter::TextDocumentListener *self) {
-    GFxEditTextCharacter *t1 = self->GetTextField();
-    GASEnvironment *t2 = t1->GetASEnvironment();
-    GASValue tmp2(t1);
-    t2->Push<GASValue>(tmp2);
-    __dt__8GASValueFv(&tmp2, -1);
-    GASString tmp1 = t2->CreateConstString(GFxEditTextCharacter_TextDocumentListener_OnScroll());
-    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(t1);
-    GASAsBroadcaster::BroadcastMessage(t2, c1, tmp1, 1, t2->GetTopIndex());
-    __dt__9GASStringFv(&tmp1, -1);
-    Drop1__14GASEnvironmentFv(t2);
-}
-void GFxEditTextCharacter::TextDocumentListener::View_OnHScroll(GFxTextDocView &a0, unsigned int a1) {
-    View_OnHScroll_l1(this);
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80591FF0, size 0x10, line 277. Compiles, but does not match the original code.
-GFxEditTextCharacter *GFxEditTextCharacter::TextDocumentListener::GetTextField() {
-    return (GFxEditTextCharacter *)((int)this - ((int)((char *)this + 0xcc) - (int)this));
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80592000, size 0xC0, line 301. Compiles, but does not match the original code.
-static inline void View_OnVScroll_l1(GFxEditTextCharacter::TextDocumentListener *self) {
-    GFxEditTextCharacter *t1 = self->GetTextField();
-    GASEnvironment *t2 = t1->GetASEnvironment();
-    GASValue tmp2(t1);
-    t2->Push<GASValue>(tmp2);
-    __dt__8GASValueFv(&tmp2, -1);
-    GASString tmp1 = t2->CreateConstString(GFxEditTextCharacter_TextDocumentListener_OnScroll());
-    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(t1);
-    GASAsBroadcaster::BroadcastMessage(t2, c1, tmp1, 1, t2->GetTopIndex());
-    __dt__9GASStringFv(&tmp1, -1);
-    Drop1__14GASEnvironmentFv(t2);
-}
-void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView &a0, unsigned int a1) {
-    View_OnVScroll_l1(this);
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805920C0, size 0x70, line 307. Compiles, but does not match the original code.
-wchar_t GFxEditTextCharacter::TextDocumentListener::Editor_OnCharacter(GFxTextEditorKit &a0, wchar_t srcChar) {
-    int *t1 = (int *)((char *)((int)this - (int)((int)((char *)this + 0xcc) - (int)this)) + 0xb0);
-    if (*t1) {
-        if ((unsigned int)(a0.pDocView.pObject->GetLength() + 1) > *t1) {
-            return 0;
-        }
-    }
-    return srcChar;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80592130, size 0xE0, line 314. Compiles, but does not match the original code.
-void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorKit &a0) {
-    int t1 = (int)this - ((int)((char *)this + 0xcc) - (int)this);
-    if (!IsEmpty__9GASStringCFv((void *)(t1 + 180))) {
-        ((GFxEditTextCharacter *)t1)->UpdateVariable();
-    }
-    int t2 = ((VObj_C_22_005A *)t1)->f22();
-    GASValue tmp2;
-    __ct__8GASValueFP14GFxASCharacter(&tmp2, (void *)t1);
-    ((GASEnvironment *)t2)->Push<GASValue>(tmp2);
-    __dt__8GASValueFv(&tmp2, -1);
-    int tmp1;
-    ((GASEnvironment *)&tmp1)->CreateConstString((const char *)t2);
-    int v3;
-    if (t1) {
-        v3 = t1 + 100;
-    } else {
-        v3 = t1;
-    }
-    GASAsBroadcaster::BroadcastMessage((GASEnvironment *)t2, (GASObjectInterface *)v3, *(const GASString *)&tmp1, 1, ((GASEnvironment *)t2)->GetTopIndex());
-    __dt__9GASStringFv(&tmp1, -1);
-    ((GASEnvironment *)t2)->Drop1();
-}
-#endif
-
-// 0x80592210, size 0x78, line 483
-void GFxEditTextCharacter::SetFilters(const GFxTextFilter &a0) {
-    GFxTextDocView *t1 = this->pDocument.pObject;
-    if (!t1) {
-        return;
-    }
-    t1->Filter.BlurX = a0.BlurX;
-    t1->Filter.BlurY = a0.BlurY;
-    t1->Filter.BlurStrength = a0.BlurStrength;
-    t1->Filter.ShadowFlags = a0.ShadowFlags;
-    t1->Filter.ShadowBlurX = a0.ShadowBlurX;
-    t1->Filter.ShadowBlurY = a0.ShadowBlurY;
-    t1->Filter.ShadowStrength = a0.ShadowStrength;
-    t1->Filter.ShadowAlpha = a0.ShadowAlpha;
-    t1->Filter.ShadowAngle = a0.ShadowAngle;
-    t1->Filter.ShadowDistance = a0.ShadowDistance;
-    t1->Filter.ShadowOffsetX = a0.ShadowOffsetX;
-    t1->Filter.ShadowOffsetY = a0.ShadowOffsetY;
-    t1->Filter.ShadowColor.Raw = a0.ShadowColor.Raw;
-}
-
-// 0x80592290, size 0x8, line 489
-GFxCharacterDef *GFxEditTextCharacter::GetCharacterDef() const {
-    return this->pDef;
-}
-
-// 0x805922A0, size 0x1D4, TODO: AdvanceFrame__20GFxEditTextCharacterFbf
-// 0x80592480, size 0xC, line 740
-unsigned long GFxEditTextCharacter::GetStandardMemberBitMask() const {
-    return 0x627dafcf;
-}
-
-// 0x80592490, size 0x8, line 760
-GASObject *GFxEditTextCharacter::GetASObject() const {
-    return this->ASTextFieldObj.pObject;
-}
-
-// 0x805924A0, size 0x8, line 759
-GASObject *GFxEditTextCharacter::GetASObject() {
-    return this->ASTextFieldObj.pObject;
-}
-
-#ifdef NON_MATCHING
-// 0x805924B0, size 0x2F8, line 762. Compiles, but does not match the original code.
-bool GFxEditTextCharacter::SetStandardMember(GFxASCharacter::StandardMember member, const GASValue &val, bool a2) {
-    switch (member) {
-    case (GFxASCharacter::StandardMember)0: {
-        GASEnvironment *t1 = this->GetASEnvironment();
-        double newX = 20.0;
-        double t2 = newX * val.ToNumber(t1);
-        GFxASCharacter::GeomDataType geomData;
-        geomData.Y = 0;
-        geomData.X = 0;
-        geomData.Rotation = 0.0;
-        geomData.YScale = 100.0;
-        geomData.XScale = 100.0;
-        GASValue val_2;
-        double t4 = t2 - this->pDocument.pObject->GetViewRect().Left / 20.0;
-        if ((unsigned int)0 >= 4) {
-            val_2.DropRefs();
-            val_2.T.Type = 3;
-            val_2.NV.NumberValue = t4;
-            if (this->GFxASCharacter::SetStandardMember(member, val_2, false)) {
-                if (val_2.T.Type >= 4) {
-                    val_2.DropRefs();
-                    return true;
-                }
-                return true;
-            }
-            if (val_2.T.Type >= 4) {
-                val_2.DropRefs();
-                return false;
-            }
-            return false;
-        }
-        val_2.T.Type = 3;
-        val_2.NV.NumberValue = t4;
-        if (this->GFxASCharacter::SetStandardMember(member, val_2, false)) {
-            if (val_2.T.Type >= 4) {
-                val_2.DropRefs();
-                return true;
-            }
-            return true;
-        }
-        if (val_2.T.Type >= 4) {
-            val_2.DropRefs();
-            return false;
-        }
-        return false;
-    }
-    case (GFxASCharacter::StandardMember)1: {
-        GASEnvironment *t5 = this->GetASEnvironment();
-        double newY = 20.0;
-        double t6 = newY * val.ToNumber(t5);
-        GFxASCharacter::GeomDataType geomData_2;
-        geomData_2.Y = 0;
-        geomData_2.X = 0;
-        geomData_2.Rotation = 0.0;
-        geomData_2.YScale = 100.0;
-        geomData_2.XScale = 100.0;
-        GASValue val_3;
-        double t8 = t6 - this->pDocument.pObject->GetViewRect().Top / 20.0;
-        if ((unsigned int)0 >= 4) {
-            val_3.DropRefs();
-            val_3.T.Type = 3;
-            val_3.NV.NumberValue = t8;
-            if (this->GFxASCharacter::SetStandardMember(member, val_3, false)) {
-                if (val_3.T.Type >= 4) {
-                    val_3.DropRefs();
-                    return true;
-                }
-                return true;
-            }
-            if (val_3.T.Type >= 4) {
-                val_3.DropRefs();
-                return false;
-            }
-            return false;
-        }
-        val_3.T.Type = 3;
-        val_3.NV.NumberValue = t8;
-        if (this->GFxASCharacter::SetStandardMember(member, val_3, false)) {
-            if (val_3.T.Type >= 4) {
-                val_3.DropRefs();
-                return true;
-            }
-            return true;
-        }
-        if (val_3.T.Type >= 4) {
-            val_3.DropRefs();
-            return false;
-        }
-        return false;
-    }
-    case (GFxASCharacter::StandardMember)8: {
-        GASEnvironment *t9 = this->GetASEnvironment();
-        float newWidth = (float)(20.0 * val.ToNumber(t9));
-        GFxTextDocView *t10 = this->pDocument.pObject;
-        GRect<float> viewRect;
-        const GRect<float> &t11 = t10->GetViewRect();
-        float t12 = t11.Left;
-        float t13 = t11.Bottom;
-        viewRect.Top = t11.Top;
-        viewRect.Left = t12;
-        viewRect.Bottom = t13;
-        viewRect.Right = t12 + newWidth;
-        this->pDocument.pObject->SetViewRect(viewRect, (GFxTextDocView::UseType)1);
-        return true;
-    }
-    case (GFxASCharacter::StandardMember)9: {
-        GASEnvironment *t14 = this->GetASEnvironment();
-        float newHeight = (float)(20.0 * val.ToNumber(t14));
-        GFxTextDocView *t15 = this->pDocument.pObject;
-        GRect<float> viewRect_2;
-        const GRect<float> &t16 = t15->GetViewRect();
-        float t17 = t16.Top;
-        float t18 = t16.Right;
-        viewRect_2.Left = t16.Left;
-        viewRect_2.Top = t17;
-        viewRect_2.Right = t18;
-        viewRect_2.Bottom = t17 + newHeight;
-        this->pDocument.pObject->SetViewRect(viewRect_2, (GFxTextDocView::UseType)1);
-        return true;
-    }
-    default:
-        return this->GFxASCharacter::SetStandardMember(member, val, a2);
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805927B0, size 0x1F4, line 1896. Compiles, but does not match the original code.
-GFxASCharacter *GFxEditTextCharacter::GetTopMostMouseEntity(const GPoint<float> &pt, bool testAll) {
-    if (this->HitTestDisable || !this->GetVisible()) {
-        return 0;
-    }
-    GMatrix2D m;
-    ((GFxCharacter *)((char *)&m + -0x4c))->SetMatrix(this->Matrix_1);
-    GPoint<float> p;
-    m.TransformByInverse(&p, pt);
-    if (!this->ClipDepth) {
-        if (this->PointTestLocal(p, true)) {
-            if (testAll) {
-                return this;
-            }
-            int v1;
-            if (this->pDocument.pObject->GetEditorKit()) {
-                GFxTextDocView *t1 = this->pDocument.pObject;
-                GFxTextEditorKit *t2 = t1->GetEditorKit();
-                v1 = ((GFxEditTextCharacter *)((char *)t2 + -0x88))->IsHtml();
-            } else {
-                v1 = this->pDef->IsSelectable();
-            }
-            if (v1) {
-                return this;
-            }
-            int v2;
-            if (this->pDocument.pObject->GetEditorKit()) {
-                GFxTextDocView *t3 = this->pDocument.pObject;
-                GFxTextEditorKit *t4 = t3->GetEditorKit();
-                v2 = ((GFxEditTextCharacter *)((char *)t4 + -0x88))->IsHtml();
-            } else {
-                v2 = this->pDef->IsSelectable();
-            }
-            if (!v2 && this->Flags & 2 && this->pDocument.pObject->pDocument.pObject->RTFlags & 1) {
-                if (this->pDocument.pObject->IsUrlAtPoint(p.x, p.y)) {
-                    return this;
-                }
-            }
-            GFxSprite *psprite;
-            psprite = (GFxSprite *)this->pParent;
-            while (psprite && psprite->IsSprite()) {
-                if (testAll || psprite->ActsAsButton()) {
-                    return psprite;
-                }
-                psprite = (GFxSprite *)psprite->pParent;
-            }
-        }
-    }
-    return 0;
-}
-#endif
-
-// 0x805929B0, size 0xB0, line 1934
-bool GFxEditTextCharacter::IsTabable() const {
-    bool v1 = false;
-    bool v2 = false;
-    if (this->GetVisible()) {
-        bool v3 = this->IsReadOnly();
-        if (!v3) {
-            v2 = true;
-        }
-    }
-    if (v2 && this->TabEnabled.Value != 2) {
-        v1 = true;
-    }
-    return v1;
-}
-
-// 0x80592A60, size 0x8, line 1939
-bool GFxEditTextCharacter::IsFocusRectEnabled() const {
-    return false;
-}
-
-// 0x80592A70, size 0x60, line 1941
-bool GFxEditTextCharacter::IsFocusEnabled() const {
-    GFxTextDocView *t1 = this->pDocument.pObject;
-    int v1;
-    if (t1->GetEditorKit()) {
-        GFxTextDocView *t2 = this->pDocument.pObject;
-        int t3 = t2->GetEditorKit()->Flags & 1;
-        v1 = t3;
-    } else {
-        int t4 = (this->pDef->Flags >> 3) & 1;
-        v1 = t4;
-    }
-    return v1 == 0;
-}
-
-// 0x80592AD0, size 0x80, line 1943
-unsigned int GFxEditTextCharacter::GetCursorType() const {
-    if (this->Flags & 32) {
-        return 1;
-    }
-    int v1;
-    if (this->pDocument.pObject->GetEditorKit()) {
-        v1 = ((GFxEditTextCharacter *)((char *)this->pDocument.pObject->GetEditorKit() + -0x88))->IsHtml();
-    } else {
-        v1 = this->pDef->IsSelectable();
-    }
-    if (v1) {
-        return 2;
-    }
-    return 0;
-}
-
-#ifdef NON_MATCHING
-// 0x80592B50, size 0x244, line 1969. Compiles, but does not match the original code.
-static inline void PropagateMouseEvent_l1(GFxMovieRoot *t1, GFxMovieRoot *proot) {
-    if (t1->MouseButtonState.TopmostEntity.pObject && !t1->MouseButtonState.TopmostEntity.pProxy.pObject->Alive) {
-        if (t1->MouseButtonState.TopmostEntity.pProxy.pObject) {
-            t1->MouseButtonState.TopmostEntity.pProxy.pObject->Release();
-        }
-        proot->MouseButtonState.TopmostEntity.pProxy.pObject = 0;
-        proot->MouseButtonState.TopmostEntity.pObject = 0;
-    }
-}
-static inline void PropagateMouseEvent_l2(GFxEditTextCharacter *self) {
-    int tmp1;
-    int tmp2;
-    int tmp3;
-    self->GetMovieRoot()->GetMouseState(&tmp1, &tmp2, &tmp3);
-    GMatrix2D tmp6 = self->GetWorldMatrix();
-    PixelsToTwips<float>((float)tmp2);
-    PixelsToTwips<float>((float)tmp1);
-    GPoint<float> tmp4(PixelsToTwips<float>((float)tmp1), PixelsToTwips<float>((float)tmp2));
-    GPoint<float> tmp5;
-    tmp6.TransformByInverse(&tmp5, tmp4);
-    GFxTextDocView *t3 = self->pDocument.operator->();
-    if (t3->IsUrlAtPoint(tmp5.x, tmp5.y)) {
-        self->Flags |= 32;
-    } else {
-        self->Flags &= -33;
-    }
-}
-void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id) {
-    GFxMovieRoot *t1 = this->GetMovieRoot();
-    GFxMovieRoot *proot = t1;
-    PropagateMouseEvent_l1(t1, proot);
-    if (proot->MouseButtonState.TopmostEntity.pObject == (GFxASCharacter *)this) {
-        if (this->GetVisible()) {
-            if ((int)id.Id == 15) {
-                unsigned char t2 = this->Flags;
-                if (t2 & 2 && this->pDocument.pObject->pDocument.pObject->RTFlags & 1) {
-                    PropagateMouseEvent_l2(this);
-                    GASMouseCtorFunction::SetCursorType(proot, this->GetCursorType());
-                } else if (t2 & 32) {
-                    this->Flags &= -33;
-                    GASMouseCtorFunction::SetCursorType(proot, this->GetCursorType());
-                }
-            }
-            this->OnEvent(id);
-        }
-    } else {
-        this->OnEvent(id);
-    }
-}
-#endif
-
-// 0x80592DC0, size 0x44, line 160
-GMatrix2D GFxCharacter::GetWorldMatrix() const {
-    GMatrix2D ret_;
-    this->GetWorldMatrix(&ret_);
-    return ret_;
-}
-
-// 0x80592E10, size 0x360, TODO: OnButtonEvent__20GFxEditTextCharacterFRC10GFxEventId
-#ifdef NON_MATCHING
-// 0x80593170, size 0xE8, line 2072. Compiles, but does not match the original code.
-void GFxEditTextCharacter::OnFocus(GFxASCharacter::FocusEventType event, GFxASCharacter *oldOrNewFocusCh) {
-    int v1;
-    if (this->pDocument.pObject->GetEditorKit()) {
-        GFxTextDocView *t1 = this->pDocument.pObject;
-        GFxTextEditorKit *t2 = t1->GetEditorKit();
-        v1 = t2->Flags & 1;
-    } else {
-        v1 = (this->pDef->Flags >> 3) & 1;
-    }
-    if (v1) {
-        int v2;
-        if (this->pDocument.pObject->GetEditorKit()) {
-            GFxTextDocView *t3 = this->pDocument.pObject;
-            GFxTextEditorKit *t4 = t3->GetEditorKit();
-            v2 = (t4->Flags >> 1) & 1;
-        } else {
-            v2 = (this->pDef->Flags >> 5) & 1;
-        }
-        if (v2) {
-            if (event == 1 && this->pDocument.pObject->pEditorKit.pObject) {
-                this->pDocument.pObject->GetEditorKit()->ResetBlink(true, true);
-            }
-            this->GFxASCharacter::OnFocus(event, oldOrNewFocusCh);
-        }
-    } else {
-        if (event == 1 && this->pDocument.pObject->pEditorKit.pObject) {
-            this->pDocument.pObject->GetEditorKit()->ResetBlink(true, true);
-        }
-        this->GFxASCharacter::OnFocus(event, oldOrNewFocusCh);
-    }
-}
-#endif
-
-// 0x80593260, size 0x34, line 2086
-void GFxEditTextCharacter::OnLosingMouseInput() {
-    this->GetMovieRoot()->SetFocusTo(0);
-}
-
-// 0x805932A0, size 0x4C, line 2116
-GRect<float> GFxEditTextCharacter::GetBounds(const GMatrix2D &t) const {
-    GFxTextDocView *t1 = this->pDocument.pObject;
-    GRect<float> ret_;
-    t.EncloseTransform(&ret_, t1->GetViewRect());
-    return ret_;
-}
-
-// 0x805932F0, size 0x98, line 2121
-bool GFxEditTextCharacter::PointTestLocal(const GPoint<float> &pt, bool a1) const {
-    if (this->HitTestDisable) {
-        return false;
-    }
-    GFxTextDocView *t1 = this->pDocument.pObject;
-    const GRect<float> &t2 = t1->GetViewRect();
-    bool v1 = false;
-    if (pt.x <= t2.Right && pt.x >= t2.Left && pt.y <= t2.Bottom && pt.y >= t2.Top) {
-        v1 = true;
-    }
-    return v1;
-}
-
-// 0x80593390, size 0x7DC, TODO: Display__20GFxEditTextCharacterFR17GFxDisplayContext
-#ifdef NON_MATCHING
-// 0x80593B70, size 0xC0, line 2254. Compiles, but does not match the original code.
-void GFxEditTextCharacter::SetSelection(int a0, int endIndex) {
-    int v1;
-    if (this->pDocument.pObject->GetEditorKit()) {
-        GFxTextDocView *t1 = this->pDocument.pObject;
-        GFxTextEditorKit *t2 = t1->GetEditorKit();
-        v1 = t2->Flags & 1;
-    } else {
-        v1 = (this->pDef->Flags >> 3) & 1;
-    }
-    if (v1) {
-        int v2;
-        if (this->pDocument.pObject->GetEditorKit()) {
-            GFxTextDocView *t3 = this->pDocument.pObject;
-            GFxTextEditorKit *t4 = t3->GetEditorKit();
-            v2 = (t4->Flags >> 1) & 1;
-        } else {
-            v2 = (this->pDef->Flags >> 5) & 1;
-        }
-        if (v2) {
-            if (this->pDocument.pObject->pEditorKit.pObject) {
-                this->pDocument.pObject->GetEditorKit()->SetCursorPos(endIndex);
-            }
-        }
-    } else if (this->pDocument.pObject->pEditorKit.pObject) {
-        this->pDocument.pObject->GetEditorKit()->SetCursorPos(endIndex);
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80593C30, size 0xB8, line 2268. Compiles, but does not match the original code.
-int GFxEditTextCharacter::GetCaretIndex() {
-    int v1;
-    if (this->pDocument.pObject->GetEditorKit()) {
-        GFxTextDocView *t1 = this->pDocument.pObject;
-        GFxTextEditorKit *t2 = t1->GetEditorKit();
-        v1 = t2->Flags & 1;
-    } else {
-        v1 = (this->pDef->Flags >> 3) & 1;
-    }
-    if (v1) {
-        int v2;
-        if (this->pDocument.pObject->GetEditorKit()) {
-            GFxTextDocView *t3 = this->pDocument.pObject;
-            GFxTextEditorKit *t4 = t3->GetEditorKit();
-            v2 = (t4->Flags >> 1) & 1;
-        } else {
-            v2 = (this->pDef->Flags >> 5) & 1;
-        }
-        if (v2) {
-            GFxTextDocView *t5 = this->pDocument.pObject;
-            if (t5->pEditorKit.pObject) {
-                GFxTextEditorKit *t6 = t5->GetEditorKit();
-                return t6->GetCursorPos();
-            }
-        }
-    } else {
-        GFxTextDocView *t7 = this->pDocument.pObject;
-        if (t7->pEditorKit.pObject) {
-            GFxTextEditorKit *t8 = t7->GetEditorKit();
-            return t8->GetCursorPos();
-        }
-    }
-    return -1;
-}
-#endif
-
-// 0x80593CF0, size 0x160, TODO: OnKeyEvent__20GFxEditTextCharacterFRC10GFxEventIdPi
-#ifdef NON_MATCHING
-// 0x80593E50, size 0xC4, line 2301. Compiles, but does not match the original code.
-bool GFxEditTextCharacter::OnCharEvent(unsigned long wcharCode) {
-    int v1;
-    if (this->pDocument.pObject->GetEditorKit()) {
-        GFxTextDocView *t1 = this->pDocument.pObject;
-        GFxTextEditorKit *t2 = t1->GetEditorKit();
-        v1 = t2->Flags & 1;
-    } else {
-        v1 = (this->pDef->Flags >> 3) & 1;
-    }
-    if (v1) {
-        int v2;
-        if (this->pDocument.pObject->GetEditorKit()) {
-            GFxTextDocView *t3 = this->pDocument.pObject;
-            GFxTextEditorKit *t4 = t3->GetEditorKit();
-            v2 = (t4->Flags >> 1) & 1;
-        } else {
-            v2 = (this->pDef->Flags >> 5) & 1;
-        }
-        if (v2) {
-            if (this->pDocument.pObject->pEditorKit.pObject) {
-                this->pDocument.pObject->GetEditorKit()->OnChar(wcharCode);
-            }
-        }
-    } else if (this->pDocument.pObject->pEditorKit.pObject) {
-        this->pDocument.pObject->GetEditorKit()->OnChar(wcharCode);
-    }
-    return true;
-}
-#endif
-
-// 0x80593F20, size 0xC4, line 2313
-bool GFxEditTextCharacter::OnMouseWheelEvent(int mwDelta) {
-    if (this->Flags & 128) {
-        GFxTextDocView *t1 = this->pDocument.pObject;
-        int v1;
-        if (t1->GetEditorKit()) {
-            GFxTextDocView *t2 = this->pDocument.pObject;
-            v1 = ((GFxStaticTextCharacterDef *)((char *)t2->GetEditorKit() + -0x8))->HasInstances();
-        } else {
-            int t3 = (this->pDef->Flags >> 5) & 1;
-            v1 = t3;
-        }
-        if (v1) {
-            GFxTextDocView *t4 = this->pDocument.pObject;
-            int vscroll = t4->LineBuffer.Geom.FirstVisibleLinePos;
-            vscroll -= mwDelta;
-            if (vscroll < 0) {
-                vscroll = 0;
-            }
-            if (vscroll > (int)t4->GetMaxVScroll()) {
-                GFxTextDocView *t5 = this->pDocument.pObject;
-                vscroll = t5->GetMaxVScroll();
-            }
-            this->pDocument.pObject->SetVScrollOffset(vscroll);
-            return true;
-        }
-    }
-    return false;
-}
-
-// 0x80593FF0, size 0x19F8, TODO: GetMember__20GFxEditTextCharacterFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x805959F0, size 0x2CF8, TODO: SetMember__20GFxEditTextCharacterFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x805987A0, size 0x8, line 734
-GASObjectInterface::ObjectType GFxEditTextCharacter::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)4;
-}
-
-// 0x805987B0, size 0x8, TODO: GetTextValue__20GFxEditTextCharacterCFP14GASEnvironment
-// 0x805987C0, size 0x180, TODO: __dt__20GFxEditTextCharacterFv
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x80588240, size 0x8
-#pragma dont_inline on
-void emit_1(const GFxTextDocView *p) { p->GFxTextDocView::GetLength(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80588250, size 0xC
-#pragma dont_inline on
-void emit_2(const GFxTextDocView *p) { p->GFxTextDocView::IsMultiline(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80588260, size 0x14
-#pragma dont_inline on
-void emit_3(const GFxTextDocView *p) { p->GFxTextDocView::HasEditorKit(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80588280, size 0x70
-#pragma dont_inline on
-void emit_4(GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::~GPtr(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x805886D0, size 0x8
-#pragma dont_inline on
-void emit_5(const std::garray_base<GFxStyledText::HTMLImageTagInfo, std::garray<GFxStyledText::HTMLImageTagInfo> > *p) { p->std::garray_base<GFxStyledText::HTMLImageTagInfo, std::garray<GFxStyledText::HTMLImageTagInfo> >::size(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x805886E0, size 0x14
-#pragma dont_inline on
-void emit_6(std::garray<GFxStyledText::HTMLImageTagInfo> *p) { ::new (p) std::garray<GFxStyledText::HTMLImageTagInfo>(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80588730, size 0x8
-#pragma dont_inline on
-void emit_7(const GFxWideStringBuffer *p) { p->GFxWideStringBuffer::ToWStr(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x80588770, size 0x18
-#pragma dont_inline on
-void emit_8(GFxWideStringBuffer *p) { ::new (p) GFxWideStringBuffer(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x80588790, size 0xC
-#pragma dont_inline on
-void emit_9(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsCondenseWhite(); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x805887C0, size 0x8
-#pragma dont_inline on
-void emit_10(const GFxWStringBuffer *p) { p->GFxWStringBuffer::GetBuffer(); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x80588800, size 0x8
-#pragma dont_inline on
-void emit_11(const GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::operator->(); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x80588850, size 0x8
-#pragma dont_inline on
-void emit_12(const GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::operator GFxTranslator *(); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x80588860, size 0x44
-#pragma dont_inline on
-void emit_13(const GFxSharedState *p) { p->GFxSharedState::GetTranslator(); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x805888B0, size 0xC
-#pragma dont_inline on
-void emit_14(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsNoTranslate(); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x80589300, size 0x208
-#pragma dont_inline on
-void emit_15(GASEnvironment *p) { p->GASEnvironment::Drop1(); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x80589720, size 0x8
-#pragma dont_inline on
-void emit_16(GFxTextDocView *p, const GFxTextParagraphFormat &a0) { p->GFxTextDocView::SetDefaultParagraphFormat(a0); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x80589730, size 0x8
-#pragma dont_inline on
-void emit_17(GFxTextDocView *p, const GFxTextFormat &a0) { p->GFxTextDocView::SetDefaultTextFormat(a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x80589E60, size 0xC
-#pragma dont_inline on
-void emit_18(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsEmptyTextDef(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x80589E70, size 0xC
-#pragma dont_inline on
-void emit_19(const GFxTextDocView *p) { p->GFxTextDocView::GetDefaultParagraphFormat(); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x80589E80, size 0xC
-#pragma dont_inline on
-void emit_20(const GFxTextDocView *p) { p->GFxTextDocView::GetDefaultTextFormat(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x80589F00, size 0x6C
-#pragma dont_inline on
-void emit_21(GFxTextFormat *p) { ::new (p) GFxTextFormat(); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x80589F70, size 0xC
-#pragma dont_inline on
-void emit_22(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsHtml(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x80589F80, size 0x14
-#pragma dont_inline on
-void emit_23(const GASString *p) { p->GASString::IsEmpty(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x80589FA0, size 0x78
-#pragma dont_inline on
-void emit_24(GFxEditTextCharacter *p) { p->GFxEditTextCharacter::CreateEditorKit(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x8058A020, size 0xC
-#pragma dont_inline on
-void emit_25(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsSelectable(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x8058A030, size 0x58
-#pragma dont_inline on
-void emit_26(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsReadOnly(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x8058A090, size 0xC
-#pragma dont_inline on
-void emit_27(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsAAForReadability(); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x8058A0A0, size 0x10
-#pragma dont_inline on
-void emit_28(GFxTextDocView *p) { p->GFxTextDocView::SetPasswordMode(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x8058A0B0, size 0xC
-#pragma dont_inline on
-void emit_29(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsPassword(); }
-#pragma dont_inline reset
-void flush_29() {}
-
-// 0x8058A0C0, size 0xC
-#pragma dont_inline on
-void emit_30(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsWordWrap(); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x8058A0D0, size 0xC
-#pragma dont_inline on
-void emit_31(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsAutoSize(); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x8058A0E0, size 0x10
-#pragma dont_inline on
-void emit_32(GFxTextDocView *p) { p->GFxTextDocView::ClearMultiline(); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x8058A0F0, size 0x10
-#pragma dont_inline on
-void emit_33(GFxTextDocView *p) { p->GFxTextDocView::SetMultiline(); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x8058A100, size 0xC
-#pragma dont_inline on
-void emit_34(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsMultiline(); }
-#pragma dont_inline reset
-void flush_34() {}
-
-// 0x8058A110, size 0x10
-#pragma dont_inline on
-void emit_35(GFxTextDocView *p) { p->GFxTextDocView::SetAAForReadability(); }
-#pragma dont_inline reset
-void flush_35() {}
-
-// 0x8058A120, size 0x10
-#pragma dont_inline on
-void emit_36(GFxTextDocView *p) { p->GFxTextDocView::SetUseDeviceFont(); }
-#pragma dont_inline reset
-void flush_36() {}
-
-// 0x8058A130, size 0xC
-#pragma dont_inline on
-void emit_37(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::DoesUseDeviceFont(); }
-#pragma dont_inline reset
-void flush_37() {}
-
-// 0x8058A140, size 0x8
-#pragma dont_inline on
-void emit_38(GFxTextDocView *p, const GRect<float> &a0) { p->GFxTextDocView::SetViewRect(a0); }
-#pragma dont_inline reset
-void flush_38() {}
-
-// 0x8058B0C0, size 0x14
-#pragma dont_inline on
-void emit_39(GFxTextParagraphFormat *p, int a0) { p->GFxTextParagraphFormat::SetLeading(a0); }
-#pragma dont_inline reset
-void flush_39() {}
-
-// 0x8058B0E0, size 0x14
-#pragma dont_inline on
-void emit_40(GFxTextParagraphFormat *p, int a0) { p->GFxTextParagraphFormat::SetIndent(a0); }
-#pragma dont_inline reset
-void flush_40() {}
-
-// 0x8058B100, size 0x14
-#pragma dont_inline on
-void emit_41(GFxTextParagraphFormat *p, unsigned int a0) { p->GFxTextParagraphFormat::SetRightMargin(a0); }
-#pragma dont_inline reset
-void flush_41() {}
-
-// 0x8058B120, size 0x14
-#pragma dont_inline on
-void emit_42(GFxTextParagraphFormat *p, unsigned int a0) { p->GFxTextParagraphFormat::SetLeftMargin(a0); }
-#pragma dont_inline reset
-void flush_42() {}
-
-// 0x8058B140, size 0xC
-#pragma dont_inline on
-void emit_43(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::HasLayout(); }
-#pragma dont_inline reset
-void flush_43() {}
-
-// 0x8058B190, size 0x8
-#pragma dont_inline on
-void emit_44(const GColor *p) { p->GColor::ToColor32(); }
-#pragma dont_inline reset
-void flush_44() {}
-
-// 0x8058B1A0, size 0x28
-#pragma dont_inline on
-void emit_45(GFxTextFormat *p, unsigned int a0) { p->GFxTextFormat::SetFontSizeInTwips(a0); }
-#pragma dont_inline reset
-void flush_45() {}
-
-// 0x8058B1D0, size 0x10
-#pragma dont_inline on
-void emit_46(const GFxFontResource *p) { p->GFxFontResource::IsItalic(); }
-#pragma dont_inline reset
-void flush_46() {}
-
-// 0x8058B1E0, size 0x10
-#pragma dont_inline on
-void emit_47(const GFxFontResource *p) { p->GFxFontResource::IsBold(); }
-#pragma dont_inline reset
-void flush_47() {}
-
-// 0x8058B1F0, size 0x14
-#pragma dont_inline on
-void emit_48(const GFxFontResource *p) { p->GFxFontResource::GetName(); }
-#pragma dont_inline reset
-void flush_48() {}
-
-// 0x8058B210, size 0xC
-#pragma dont_inline on
-void emit_49(const GFxResourceId *p) { p->GFxResourceId::GetIdIndex(); }
-#pragma dont_inline reset
-void flush_49() {}
-
-// 0x8058B220, size 0x10
-#pragma dont_inline on
-void emit_50(GFxStyledText *p) { p->GFxStyledText::SetNewLine0D(); }
-#pragma dont_inline reset
-void flush_50() {}
-
-// 0x8058B230, size 0x8
-#pragma dont_inline on
-void emit_51(const GFxTextDocView *p) { p->GFxTextDocView::GetStyledText(); }
-#pragma dont_inline reset
-void flush_51() {}
-
-// 0x8058B240, size 0x74
-#pragma dont_inline on
-void emit_52(GFxTextDocView *p, GFxTextDocView::DocumentListener *a0) { p->GFxTextDocView::SetDocumentListener(a0); }
-#pragma dont_inline reset
-void flush_52() {}
-
-// 0x8058B2C0, size 0x8
-#pragma dont_inline on
-void emit_53(const GPtr<GFxTextDocView> *p) { p->GPtr<GFxTextDocView>::operator->(); }
-#pragma dont_inline reset
-void flush_53() {}
-
-// 0x8058B2D0, size 0x60
-#pragma dont_inline on
-void emit_54(GPtr<GFxTextDocView> *p, GFxTextDocView &a0) { p->GPtr<GFxTextDocView>::operator=(a0); }
-#pragma dont_inline reset
-void flush_54() {}
-
-// 0x8058B330, size 0x8
-#pragma dont_inline on
-void emit_55(const GPtr<GASTextFieldObject> *p) { p->GPtr<GASTextFieldObject>::operator->(); }
-#pragma dont_inline reset
-void flush_55() {}
-
-// 0x8058B340, size 0x60
-#pragma dont_inline on
-void emit_56(GPtr<GASTextFieldObject> *p, GASTextFieldObject &a0) { p->GPtr<GASTextFieldObject>::operator=(a0); }
-#pragma dont_inline reset
-void flush_56() {}
-
-// 0x8058B4E0, size 0x8
-#pragma dont_inline on
-void emit_57(GColor *p, unsigned char a0) { p->GColor::SetAlpha(a0); }
-#pragma dont_inline reset
-void flush_57() {}
-
-// 0x8058B4F0, size 0xC
-#pragma dont_inline on
-void emit_58(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsBorder(); }
-#pragma dont_inline reset
-void flush_58() {}
-
-// 0x8058B500, size 0xC
-#pragma dont_inline on
-void emit_59(GColor *p, const GColor &a0) { p->GColor::operator=(a0); }
-#pragma dont_inline reset
-void flush_59() {}
-
-// 0x8058B510, size 0x14
-#pragma dont_inline on
-void emit_60(GColor *p, unsigned char a0, unsigned char a1, unsigned char a2, unsigned char a3) { ::new (p) GColor(a0, a1, a2, a3); }
-#pragma dont_inline reset
-void flush_60() {}
-
-// 0x8058B530, size 0x28
-#pragma dont_inline on
-void emit_61(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetMouseWheelEnabled(a0); }
-#pragma dont_inline reset
-void flush_61() {}
-
-// 0x8058B560, size 0x28
-#pragma dont_inline on
-void emit_62(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetHtml(a0); }
-#pragma dont_inline reset
-void flush_62() {}
-
-// 0x8058B590, size 0xC
-#pragma dont_inline on
-void emit_63(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsHtml(); }
-#pragma dont_inline reset
-void flush_63() {}
-
-// 0x8058B5A0, size 0x28
-#pragma dont_inline on
-void emit_64(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetPassword(a0); }
-#pragma dont_inline reset
-void flush_64() {}
-
-// 0x8058B5D0, size 0xC
-#pragma dont_inline on
-void emit_65(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsPassword(); }
-#pragma dont_inline reset
-void flush_65() {}
-
-// 0x8058B5E0, size 0xC
-#pragma dont_inline on
-void emit_66(GPtr<GASTextFieldObject> *p) { ::new (p) GPtr<GASTextFieldObject>(); }
-#pragma dont_inline reset
-void flush_66() {}
-
-// 0x8058B630, size 0x4
-#pragma dont_inline on
-void emit_67(GColor *p) { ::new (p) GColor(); }
-#pragma dont_inline reset
-void flush_67() {}
-
-// 0x8058B640, size 0xC
-#pragma dont_inline on
-void emit_68(GPtr<GFxTextDocView> *p) { ::new (p) GPtr<GFxTextDocView>(); }
-#pragma dont_inline reset
-void flush_68() {}
-
-// 0x8058E390, size 0xA8
-#pragma dont_inline on
-void emit_69(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, const GFxString &a0, const GPtr<GFxTextImageDesc> &a1) { p->std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::set(a0, a1); }
-#pragma dont_inline reset
-void flush_69() {}
-
-// 0x8058E440, size 0x3C4
-#pragma dont_inline on
-void emit_70(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0, unsigned long a1) { p->add<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref>(a0, a1); }
-#pragma dont_inline reset
-void flush_70() {}
-
-// 0x8058E810, size 0x808
-#pragma dont_inline on
-void emit_71(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_71() {}
-
-// 0x8058F020, size 0x8
-#pragma dont_inline on
-void emit_72(const GPtr<GFxTextImageDesc> *p) { p->GPtr<GFxTextImageDesc>::operator->(); }
-#pragma dont_inline reset
-void flush_72() {}
-
-// 0x8058F030, size 0x8
-#pragma dont_inline on
-void emit_73(const GPtr<GFxTextImageDesc> *p) { p->GPtr<GFxTextImageDesc>::operator GFxTextImageDesc *(); }
-#pragma dont_inline reset
-void flush_73() {}
-
-// 0x8058F040, size 0x18
-#pragma dont_inline on
-void emit_74(const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *p) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_74() {}
-
-// 0x8058F060, size 0x60
-#pragma dont_inline on
-void emit_75(GPtr<GFxTextImageDesc> *p, const GPtr<GFxTextImageDesc> &a0) { ::new (p) GPtr<GFxTextImageDesc>(a0); }
-#pragma dont_inline reset
-void flush_75() {}
-
-// 0x8058F0C0, size 0x10C
-#pragma dont_inline on
-void emit_76(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_76() {}
-
-// 0x8058F1D0, size 0x94
-#pragma dont_inline on
-void emit_77(std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_77() {}
-
-// 0x8058F270, size 0x478
-#pragma dont_inline on
-void emit_78(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> &a0) { p->add<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> >(a0); }
-#pragma dont_inline reset
-void flush_78() {}
-
-// 0x8058F6F0, size 0x14
-#pragma dont_inline on
-void emit_79(const std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_79() {}
-
-// 0x8058F710, size 0xC
-#pragma dont_inline on
-void emit_80(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_80() {}
-
-// 0x8058F720, size 0xF0
-#pragma dont_inline on
-void emit_81(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_81() {}
-
-// 0x8058F810, size 0x84
-#pragma dont_inline on
-void emit_82(std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_82() {}
-
-// 0x8058F8A0, size 0x14
-#pragma dont_inline on
-void emit_83(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_83() {}
-
-// 0x8058F8C0, size 0x100
-#pragma dont_inline on
-void emit_84(const std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0, unsigned long a1) { p->find_index_core<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref>(a0, a1); }
-#pragma dont_inline reset
-void flush_84() {}
-
-// 0x8058F9C0, size 0x1C
-#pragma dont_inline on
-void emit_85(const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_85() {}
-
-// 0x8058F9E0, size 0x58
-#pragma dont_inline on
-void emit_86(GPtr<GFxTextImageDesc> *p, GFxTextImageDesc *a0) { ::new (p) GPtr<GFxTextImageDesc>(a0); }
-#pragma dont_inline reset
-void flush_86() {}
-
-// 0x8058FA40, size 0xC
-#pragma dont_inline on
-void emit_87(GFxStringHash<GPtr<GFxTextImageDesc> > *p) { ::new (p) GFxStringHash<GPtr<GFxTextImageDesc> >(); }
-#pragma dont_inline reset
-void flush_87() {}
-
-// 0x8058FA50, size 0x4
-#pragma dont_inline on
-void emit_88(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, unsigned long a0) { std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::operator new(a0); }
-#pragma dont_inline reset
-void flush_88() {}
-
-// 0x8058FF30, size 0x294
-#pragma dont_inline on
-void emit_89(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, const GFxString &a0) { p->std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::remove(a0); }
-#pragma dont_inline reset
-void flush_89() {}
-
-// 0x805901D0, size 0x144
-#pragma dont_inline on
-void emit_90(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt<GFxString>(a0); }
-#pragma dont_inline reset
-void flush_90() {}
-
-// 0x80591200, size 0xC8
-#pragma dont_inline on
-void emit_91(GASPrototype<GASTextFieldObject, GASEnvironment> *p) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_91() {}
-
-// 0x80591720, size 0xA4
-#pragma dont_inline on
-void emit_92(GASTextFieldProto *p) { p->GASTextFieldProto::~GASTextFieldProto(); }
-#pragma dont_inline reset
-void flush_92() {}
-
-// 0x805917D0, size 0x104
-#pragma dont_inline on
-void emit_93(const GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_93() {}
-
-// 0x805918E0, size 0x300
-#pragma dont_inline on
-void emit_94(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_94() {}
-
-// 0x80591BE0, size 0x260
-#pragma dont_inline on
-void emit_95(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_95() {}
-
-// 0x80591E40, size 0xC
-#pragma dont_inline on
-void emit_96(GASPrototype<GASTextFieldObject, GASEnvironment> *p) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_96() {}
-
-// 0x80591E50, size 0x14
-#pragma dont_inline on
-void emit_97(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_97() {}
-
-// 0x80592DA0, size 0x4
-#pragma dont_inline on
-void emit_98(GPoint<float> *p) { ::new (p) GPoint<float>(); }
-#pragma dont_inline reset
-void flush_98() {}
-
-// 0x80592DB0, size 0xC
-#pragma dont_inline on
-void emit_99(GPoint<float> *p, float a0, float a1) { ::new (p) GPoint<float>(a0, a1); }
-#pragma dont_inline reset
-void flush_99() {}
-
-// 0x805986F0, size 0xB0
-#pragma dont_inline on
-void emit_100(std::garray<GPoint<float> > *p) { p->std::garray<GPoint<float> >::~garray(); }
-#pragma dont_inline reset
-void flush_100() {}
-
-// virtual table of GFxEditTextCharacter
-void emit_vt_101(GFxEditTextCharacter *p) { p->GFxEditTextCharacter::~GFxEditTextCharacter(); }
-
-// virtual table of GASTextFieldProto
-void emit_vt_102(GASTextFieldProto *p) { p->GASTextFieldProto::~GASTextFieldProto(); }

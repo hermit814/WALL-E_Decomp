@@ -173,25 +173,23 @@ void xTRCPadSetStatePadPort(int port, _tagTRCState state) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80067BF0, size 0x48, line 369. Compiles, but does not match the original code.
+// 0x80067BF0, size 0x48, line 369
 void xTRCPadSetPadStatePort(int a0, _tagTRCPadState a1) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    if (a0 == gTrcPad[0].id) {
-        gTrcPad[0].padstate = a1;
+    _tagTRCPadInfo *const  t1 = gTrcPad + 0;
+    char *t2 = (char *)gTrcPad;
+    if (a0 == t1->id) {
+        (*t1).padstate = a1;
     }
-    if (a0 == *(int *)((char *)gTrcPad + 0xc)) {
-        *(_tagTRCPadState *)((char *)gTrcPad + 0x14) = a1;
+    if (a0 == *(int *)(t2 + 0xc)) {
+        *(_tagTRCPadState *)(t2 + 0x14) = a1;
     }
-    if (a0 == *(int *)((char *)gTrcPad + 0x18)) {
-        *(_tagTRCPadState *)((char *)gTrcPad + 0x20) = a1;
+    if (a0 == *(int *)(t2 + 0x18)) {
+        *(_tagTRCPadState *)(t2 + 0x20) = a1;
     }
-    if (a0 != *(int *)((char *)gTrcPad + 0x24)) {
-        return;
+    if (a0 == *(int *)(t2 + 0x24)) {
+        *(_tagTRCPadState *)(t2 + 0x2c) = a1;
     }
-    *(_tagTRCPadState *)((char *)gTrcPad + 0x2c) = a1;
 }
-#endif
 
 // 0x80067C40, size 0x64, line 383
 bool xTRCPadFindFirst(int &a0, _tagTRCState a1) {

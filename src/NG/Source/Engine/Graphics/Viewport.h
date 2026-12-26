@@ -57,20 +57,23 @@ void Graphics::Viewport::SetProjectionMode(Graphics::Viewport::ProjectionMode a0
 // 0x80259DB0, size 0xE0, line 708
 // Graphics::Viewport::SetPerspProjectionZ(float, float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
-#ifdef NON_MATCHING
-// 0x80273D84, size 0xB0, line 725. Compiles, but does not match the original code.
+// 0x80273D84, size 0xB0, line 725
+static inline float Tan__(float x) { return xsin(x) / xcos(x); }
+static inline float Tan2__(float x) { float s = xsin(x); float c = xcos(x); return s / c; }
+static inline void SC__(float a, float *s, float *c) { *s = xsin(a); *c = xcos(a); }
+static inline void SCr__(float a, float &s, float &c) { s = xsin(a); c = xcos(a); }
+static inline float Tan3__(float x) { float s, c; SC__(x, &s, &c); return s / c; }
 void Graphics::Viewport::SetPerspProjection(float fovy, float aspect) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    float t1 = 0.5f * fovy;
-    float t2 = (float)sin(t1);
-    float t3 = 0.5f * fovy;
-    float t6 = (float)cos(t3);
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
+    float t2 = sinf(fovy * 0.5f);
+    float t6 = (float)cos(fovy * 0.5f);
+    float t1 = t2 / t6;
     this->projMode = (Graphics::Viewport::ProjectionMode)1;
-    float t7 = 2.0f * (t2 / t6);
-    this->height = t7;
-    this->width = t7 * aspect;
+    t6 = 2.0f;
+    this->height = t6 * t1;
+    this->width = this->height * aspect;
 }
-#endif
 
 // 0x80273E78, size 0xB0, line 741
 // Graphics::Viewport::SetFOVY(float): defined inline in a header, emitted at the end of WAD01.cpp

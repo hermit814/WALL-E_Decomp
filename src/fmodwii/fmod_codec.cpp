@@ -1,270 +1,260 @@
-// fmod_codec.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_codeci.h"
+#include "fmod_globals.h"
+#include "fmod_metadata.h"
+#include "fmod_soundi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int close__Q24FMOD4FileFv(void *);
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" int release__Q24FMOD6PluginFv(void *);
-extern "C" int release__Q24FMOD8MetadataFv(void *);
-extern "C" int tell__Q24FMOD4FileFPUi(void *, unsigned int *);
-#ifdef NON_MATCHING
-extern "C" void *__ct__Q24FMOD8MetadataFv(void *self);
-extern "C" void getMetadataFromFile__Q24FMOD5CodecFv(void *a0);
-struct VObj_190_0_10AE { char pad[400]; virtual int f0(int *); };
-extern "C" void addTag__Q24FMOD8MetadataF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(void *, int, const char *, void *, unsigned int, int, bool);
-extern "C" int add__Q24FMOD8MetadataFPQ24FMOD8Metadata(void *, void *);
-extern "C" int alloc__Q24FMOD7MemPoolFiPCciUib(FMOD::MemPool *, int, const char *, int, unsigned int, bool);
-extern "C" void *memcpy(void *, const void *, unsigned long);
-#endif
+#define FMOD_FILE "fmod_codec.cpp"
 
-// 0x80677290, size 0xE4, FMOD::Codec::release
-extern "C" void release__Q24FMOD5CodecFv(void *a0) {
-    if (*(int *)((char *)a0 + 0x54)) {
-        void *v1 = a0;
-        if (a0) {
-            v1 = (void *)((char *)a0 + 0x18);
-        }
-        ((void (*)(void *))*(int *)((char *)a0 + 0x54))(v1);
+namespace FMOD {
+
+FMOD_RESULT Codec::release() {
+    if (mDescription.close) {
+        mDescription.close(this);
     }
-    if (*(int *)((char *)a0 + 0xd4)) {
-        close__Q24FMOD4FileFv((void *)*(int *)((char *)a0 + 0xd4));
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)a0 + 0xd4), "fmod_codec.cpp", 44, 0);
-        *(int *)((char *)a0 + 0xd4) = 0;
+
+    if (mFile) {
+        mFile->close();
+        FMOD_Memory_Free(mFile, 44);
+        mFile = 0;
     }
-    if (*(int *)((char *)a0 + 0x38) && *(int *)((char *)a0 + 0x3c) == 8) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)a0 + 0x38), "fmod_codec.cpp", 50, 0);
-        *(int *)((char *)a0 + 0x38) = 0;
+
+    if (mWaveFormatMemory && mType == FMOD_SOUND_TYPE_FSB) {
+        FMOD_Memory_Free(mWaveFormatMemory, 50);
+        mWaveFormatMemory = 0;
     }
-    if (*(int *)((char *)a0 + 0xd0)) {
-        release__Q24FMOD8MetadataFv((void *)*(int *)((char *)a0 + 0xd0));
-        *(int *)((char *)a0 + 0xd0) = 0;
+
+    if (mMetadata) {
+        mMetadata->release();
+        mMetadata = 0;
     }
-    release__Q24FMOD6PluginFv(a0);
+
+    return Plugin::release();
 }
 
-#ifdef NON_MATCHING
-// 0x80677380, size 0x19C, FMOD::Codec::read. Compiles, but does not match the original code.
-extern "C" int read__Q24FMOD5CodecFPvUiPUi(void *a0, void *a1, unsigned int a2, unsigned int *a3) {
-    int v3;
-    int t3;
-    int t5;
-    int v5;
-    unsigned int v6;
-    unsigned int v4;
-    void *v7;
-    int t1;
-    int t2;
-    int t4;
-    void *v8;
-    v3 = 0;
-    int tmp2;
-    tmp2 = v3;
-    v4 = a2;
-    v5 = 0;
-    if (*(int *)((char *)a0 + 0xb0) && *(int *)((char *)a0 + 0xbc)) {
-        while (v4) {
-            int tmp1;
-            tmp1 = 0;
-            v6 = v4;
-            if (!*(int *)((char *)a0 + 0xc0)) {
-                v7 = xUpcast<24>(a0);
-                t1 = *(int *)((char *)a0 + 0xb0);
-                t2 = *(int *)((char *)a0 + 0xbc);
-                t3 = (*(int (**)(void *, int, int, int *))((char *)a0 + 0x58))(v7, t1, t2, &tmp1);
-                v3 = t3;
-                if (t3) {
-                    goto lab22_1;
+FMOD_RESULT Codec::read(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    FMOD_RESULT result = FMOD_OK;
+    unsigned int totalread = 0;
+    bool getmetadata = false;
+
+    if (mPCMBuffer && mPCMBufferLengthBytes) {
+        while (sizebytes) {
+            unsigned int bytestocopy = sizebytes;
+            unsigned int read = 0;
+
+            if (!mPCMBufferOffsetBytes) {
+                result = mDescription.read(this, mPCMBuffer, mPCMBufferLengthBytes, &read);
+                if (result != FMOD_OK) {
+                    break;
                 }
-                *(int *)((char *)a0 + 0xc4) = tmp1;
-                v6 = tmp1;
-                if (v6 > v4) {
-                    v6 = v4;
+
+                mPCMBufferFilledBytes = read;
+                bytestocopy = read;
+                if (bytestocopy > sizebytes) {
+                    bytestocopy = sizebytes;
                 }
-                v5 = 1;
+
+                getmetadata = true;
             }
-            if (*(int *)((char *)a0 + 0xc0) + v6 > *(int *)((char *)a0 + 0xc4)) {
-                v6 = *(int *)((char *)a0 + 0xc4) - *(int *)((char *)a0 + 0xc0);
+
+            if (mPCMBufferOffsetBytes + bytestocopy > mPCMBufferFilledBytes) {
+                bytestocopy = mPCMBufferFilledBytes - mPCMBufferOffsetBytes;
             }
-            memcpy((void *)((char *)a1 + tmp2), (const void *)(*(int *)((char *)a0 + 0xb0) + *(int *)((char *)a0 + 0xc0)), v6);
-            t4 = *(int *)((char *)a0 + 0xc0);
-            *(int *)((char *)a0 + 0xc0) += v6;
-            if (*(int *)((char *)a0 + 0xc0) >= *(int *)((char *)a0 + 0xc4)) {
-                *(int *)((char *)a0 + 0xc0) = 0;
+
+            memcpy((char *)buffer + totalread, mPCMBuffer + mPCMBufferOffsetBytes, bytestocopy);
+
+            mPCMBufferOffsetBytes += bytestocopy;
+            if (mPCMBufferOffsetBytes >= mPCMBufferFilledBytes) {
+                mPCMBufferOffsetBytes = 0;
             }
-            if (!v6) {
-                goto lab22_1;
+
+            if (!bytestocopy) {
+                break;
             }
-            v4 -= v6;
-            tmp2 += v6;
+
+            sizebytes -= bytestocopy;
+            totalread += bytestocopy;
         }
-        lab22_1:;
     } else {
-        v8 = xUpcast<24>(a0);
-        t5 = (*(int (**)(void *, void *, unsigned int, int *))((char *)a0 + 0x58))(v8, a1, v4, &tmp2);
-        v3 = t5;
-        if (!t5) {
-            v5 = 1;
+        result = mDescription.read(this, buffer, sizebytes, &totalread);
+        if (result == FMOD_OK) {
+            getmetadata = true;
         }
     }
-    if (v5) {
-        getMetadataFromFile__Q24FMOD5CodecFv(a0);
-    }
-    if (a3) {
-        *a3 = tmp2;
-    }
-    return v3;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80677520, size 0xB0, FMOD::Codec::getMetadataFromFile. Compiles, but does not match the original code.
-extern "C" void getMetadataFromFile__Q24FMOD5CodecFv(void *a0) {
-    int tmp1;
-    void *t1 = *(void **)((char *)a0 + 0xd4);
-    if (t1) {
-        if (!((VObj_190_0_10AE *)t1)->f0(&tmp1)) {
-            int t2 = *(int *)((char *)a0 + 0xd0);
-            void *v3;
-            if (!t2) {
-                int t3 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-                int t4 = alloc__Q24FMOD7MemPoolFiPCciUib((FMOD::MemPool *)t3, 44, "fmod_codec.cpp", 197, 0, false);
-                void *v2;
-                if (t4) {
-                    v2 = __ct__Q24FMOD8MetadataFv((void *)t4);
-                } else {
-                    v2 = (void *)t4;
+    if (getmetadata) {
+        getMetadataFromFile();
+    }
+
+    if (bytesread) {
+        *bytesread = totalread;
+    }
+
+    return result;
+}
+
+FMOD_RESULT Codec::getMetadataFromFile() {
+    FMOD_RESULT result = FMOD_OK;
+    Metadata *metadata;
+
+    if (mFile) {
+        result = mFile->getMetadata(&metadata);
+        if (result == FMOD_OK) {
+            if (!mMetadata) {
+                mMetadata = FMOD_Object_Alloc(Metadata, 197);
+                if (!mMetadata) {
+                    return FMOD_ERR_MEMORY;
                 }
-                *(void **)((char *)a0 + 0xd0) = v2;
-                if (!v2) {
-                    return;
-                }
-                v3 = v2;
-            } else {
-                v3 = (void *)t2;
             }
-            add__Q24FMOD8MetadataFPQ24FMOD8Metadata(v3, (void *)tmp1);
+
+            result = mMetadata->add(metadata);
         }
     }
-}
-#endif
 
-// 0x806775D0, size 0x8, FMOD::File::getMetadata
-extern "C" int getMetadata__Q24FMOD4FileFPPQ24FMOD8Metadata(void *self, void **a1) {
-    return 72;
+    return result;
 }
 
-// 0x806775E0, size 0x3C, FMOD::Metadata::constructor
-extern "C" void *__ct__Q24FMOD8MetadataFv(void *self) {
-    *(void **)self = self;
-    *(void **)((char *)self + 0x4) = self;
-    *(int *)((char *)self + 0x8) = 0;
-    *(int *)((char *)self + 0xc) = 0;
-    *(int *)((char *)self + 0x10) = 0;
-    *(int *)((char *)self + 0x14) = 0;
-    *(int *)((char *)self + 0x1c) = 0;
-    *(int *)((char *)self + 0x18) = 0;
-    *(int *)((char *)self + 0x20) = 0;
-    *(unsigned char *)((char *)self + 0x24) = 1;
-    *(unsigned char *)((char *)self + 0x25) = 0;
-    *(int *)((char *)self + 0x28) = 0;
-    return self;
+FMOD_RESULT Codec::getLength(unsigned int *length, FMOD_TIMEUNIT lengthtype) {
+    FMOD_RESULT result;
+
+    if (lengthtype == FMOD_TIMEUNIT_RAWBYTES) {
+        FMOD_CODEC_WAVEFORMAT waveformat;
+
+        result = mDescription.getwaveformat(this, mSubSoundIndex, &waveformat);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        *length = waveformat.lengthbytes;
+
+        return FMOD_OK;
+    }
+
+    if (!mDescription.getlength) {
+        *length = 0;
+        return FMOD_ERR_UNSUPPORTED;
+    }
+
+    result = mDescription.getlength(this, length, lengthtype);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80677620, size 0xC0, FMOD::Codec::getLength. Compiles, but does not match the original code.
-extern "C" int getLength__Q24FMOD5CodecFPUiUi(void *a0, unsigned int *a1, unsigned int a2) {
-    int tmp1[77];
-    void *v2 = a0;
-    if (a2 == 8) {
-        void *v3 = v2;
-        if (a0) {
-            v3 = (void *)((char *)a0 + 0x18);
-        }
-        int t1 = *(int *)((char *)v2 + 0x9c);
-        int t2 = (*(int (**)(void *, int, int *))((char *)v2 + 0x6c))(v3, t1, tmp1);
-        if (t2) {
-            return t2;
-        }
-        *a1 = tmp1[67];
-        return 0;
-    }
-    if (!*(int (**)(void *, unsigned int *))((char *)a0 + 0x5c)) {
-        *a1 = 0;
-        return 76;
-    }
-    if (a0) {
-        v2 = (void *)((char *)a0 + 0x18);
-    }
-    int t3 = (*(int (**)(void *, unsigned int *))((char *)a0 + 0x5c))(v2, a1);
-    if (t3) {
-        return t3;
-    }
-    return 0;
-}
-#endif
+FMOD_RESULT Codec::setPosition(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+    FMOD_CODEC_WAVEFORMAT waveformat;
 
-// 0x806776E0, size 0x2E8, TODO: setPosition__Q24FMOD5CodecFiUiUi
-// 0x806779D0, size 0xDC, FMOD::Codec::getPosition
-extern "C" int getPosition__Q24FMOD5CodecFPUiUi(void *a0, unsigned int *a1, unsigned int a2) {
-    void *v1 = a0;
-    int v2;
-    if (a2 == 8) {
-        if (!*(int *)((char *)a0 + 0xd4)) {
-            *a1 = 0;
+    if (numsubsounds && subsound >= numsubsounds) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (!mDescription.setposition) {
+        return FMOD_ERR_UNSUPPORTED;
+    }
+
+    if (subsound < 0) {
+        subsound = mSubSoundIndex;
+    }
+
+    if (!numsubsounds) {
+        subsound = 0;
+    }
+
+    result = mDescription.getwaveformat(this, subsound, &waveformat);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (mDescription.timeunits & FMOD_TIMEUNIT_PCM) {
+        if (postype & FMOD_TIMEUNIT_PCMBYTES) {
+            SoundI::getSamplesFromBytes(position, &position, waveformat.channels, waveformat.format);
+            postype = FMOD_TIMEUNIT_PCM;
+        } else if (postype & FMOD_TIMEUNIT_MS) {
+            position = (unsigned int)((float)position / 1000.0f * (float)waveformat.frequency);
+            postype = FMOD_TIMEUNIT_PCM;
         }
-        int t1 = *(int *)((char *)a0 + 0xd4);
-        v2 = tell__Q24FMOD4FileFPUi((void *)t1, a1);
-        if (v2) {
-            *a1 = 0;
-            return v2;
+    } else if (mDescription.timeunits & FMOD_TIMEUNIT_PCMBYTES) {
+        if (postype & FMOD_TIMEUNIT_PCM) {
+            SoundI::getBytesFromSamples(position, &position, waveformat.channels, waveformat.format);
+            postype = FMOD_TIMEUNIT_PCMBYTES;
+        } else if (postype & FMOD_TIMEUNIT_MS) {
+            position = (unsigned int)((float)position / 1000.0f * (float)waveformat.frequency);
+            SoundI::getBytesFromSamples(position, &position, waveformat.channels, waveformat.format);
+            postype = FMOD_TIMEUNIT_PCMBYTES;
         }
-        *a1 -= *(int *)((char *)v1 + 0x90);
+    } else if (mDescription.timeunits & FMOD_TIMEUNIT_MS) {
+        if (postype & FMOD_TIMEUNIT_PCM) {
+            position = (unsigned int)((float)position / (float)waveformat.frequency * 1000.0f);
+            postype = FMOD_TIMEUNIT_MS;
+        } else if (postype & FMOD_TIMEUNIT_PCMBYTES) {
+            SoundI::getSamplesFromBytes(position, &position, waveformat.channels, waveformat.format);
+            position = (unsigned int)((float)position / (float)waveformat.frequency * 1000.0f);
+            postype = FMOD_TIMEUNIT_MS;
+        }
     }
-    if (!*(int *)((char *)v1 + 0x64)) {
-        return 76;
+
+    if (!(postype & mDescription.timeunits)) {
+        return FMOD_ERR_FORMAT;
     }
-    if (!(a2 & *(int *)((char *)v1 + 0x4c))) {
-        return 25;
+
+    mPCMBufferOffsetBytes = 0;
+
+    result = mDescription.setposition(this, subsound, position, postype);
+    if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+        return result;
     }
-    int v4;
-    if (v1) {
-        int v3 = *(int *)((char *)v1 + 0x64);
-        v1 = (void *)((char *)v1 + 0x18);
-        v4 = v3;
-    } else {
-        v4 = *(int *)((char *)v1 + 0x64);
-    }
-    v2 = ((int (*)(void *, unsigned int *, unsigned int))v4)(v1, a1, a2);
-    if (v2) {
-        return v2;
-    }
-    return 0;
+
+    mSubSoundIndex = subsound;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80677AB0, size 0xBC, FMOD::Codec::metaData. Compiles, but does not match the original code.
-extern "C" void metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(void *a0, int a1, const char *a2, void *a3, unsigned int a4, int a5, bool a6) {
-    int v1 = *(int *)((char *)a0 + 0xd0);
-    if (!v1) {
-        int t1 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-        int t2 = alloc__Q24FMOD7MemPoolFiPCciUib((FMOD::MemPool *)t1, 44, "fmod_codec.cpp", 451, 0, false);
-        void *v2;
-        if (t2) {
-            v2 = __ct__Q24FMOD8MetadataFv((void *)t2);
-        } else {
-            v2 = (void *)t2;
+FMOD_RESULT Codec::getPosition(unsigned int *position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+
+    if (postype == FMOD_TIMEUNIT_RAWBYTES) {
+        if (!mFile) {
+            *position = 0;
         }
-        *(void **)((char *)a0 + 0xd0) = v2;
-        v1 = (int)v2;
-        if (!v2) {
-            return;
+
+        result = mFile->tell(position);
+        if (result != FMOD_OK) {
+            *position = 0;
+            return result;
+        }
+
+        *position -= mSrcDataOffset;
+    }
+
+    if (!mDescription.getposition) {
+        return FMOD_ERR_UNSUPPORTED;
+    }
+
+    if (!(postype & mDescription.timeunits)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    result = mDescription.getposition(this, position, postype);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT Codec::metaData(FMOD_TAGTYPE type, const char *name, void *data, unsigned int datalen, FMOD_TAGDATATYPE datatype, bool unique) {
+    if (!mMetadata) {
+        mMetadata = FMOD_Object_Alloc(Metadata, 451);
+        if (!mMetadata) {
+            return FMOD_ERR_MEMORY;
         }
     }
-    addTag__Q24FMOD8MetadataF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb((void *)v1, a1, a2, a3, a4, a5, a6);
+
+    return mMetadata->addTag(type, name, data, datalen, datatype, unique);
 }
-#endif
+
+}

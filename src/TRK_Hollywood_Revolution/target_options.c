@@ -1,9 +1,11 @@
-static unsigned char bUseSerialIO;
+#include "trk.h"
 
-void SetUseSerialIO(unsigned char use) {
-    bUseSerialIO = use;
+static u8 bUseSerialIO;
+
+void SetUseSerialIO(u8 on) {
+    bUseSerialIO = on;
 }
 
-unsigned char GetUseSerialIO(void) {
+u8 GetUseSerialIO(void) {
     return bUseSerialIO;
 }

@@ -10,8 +10,7 @@ void Loader::MemCB_SectTable::Relocating(Domains::MemHandle *a0) {
     ((Loader::SectionTable *)a0->entry->baseAddr)->FixUpPointers(0);
 }
 
-#ifdef NON_MATCHING
-// 0x8023419C, size 0x9C, line 314. Compiles, but does not match the original code.
+// 0x8023419C, size 0x9C, line 314
 void Loader::SectionTable::FixUpPointers(long a0) {
     if (*(const int *)((char *)this + 0xc) != -1) {
         *(int *)((char *)this + 0xc) += a0;
@@ -20,17 +19,17 @@ void Loader::SectionTable::FixUpPointers(long a0) {
         *(int *)((char *)this + 0x14) += a0;
     }
     TableEntry *it = (TableEntry *)((char *)this + 0x20);
-    TableEntry *end = &it[*(int *)((char *)this + 0x4)];
+    TableEntry *end = it + *(int *)((char *)this + 0x4);
     for (; it != end; it = (TableEntry *)((char *)it + 0x40)) {
-        if ((int)it->namePtr._p != -1) {
+        const TableEntry *t1 = (const TableEntry *)it;
+        if ((int)t1->namePtr._p != -1) {
             it->namePtr._p += a0;
         }
-        if ((int)it->externName._p != -1) {
+        if ((int)t1->externName._p != -1) {
             it->externName._p += a0;
         }
-        if ((int)it->metaRecord._p != -1) {
+        if ((int)t1->metaRecord._p != -1) {
             it->metaRecord._p += a0;
         }
     }
 }
-#endif

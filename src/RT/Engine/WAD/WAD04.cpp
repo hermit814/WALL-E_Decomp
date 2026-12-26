@@ -26,6 +26,7 @@ struct VObj_1C_49_005A { char pad[28]; virtual void f0(); virtual void f1(); vir
 struct VObj_1C_54_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual int f54(); };
 struct VObj_1C_6_11E0 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(xBase *, xBase *, unsigned int, Sext::EventAny *); };
 struct VObj_1C_7_6488 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(float); };
+struct VObj_1C_7_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(int); };
 struct VObj_1C_7_6D01 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(void *); };
 struct VObj_1C_8_6488 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(float); };
 struct VObj_1C_8_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(xBase *); };
@@ -50,11 +51,13 @@ namespace xGameFontCache { extern SimpleFontCache FontCache[16]; }
 namespace Memory { void FreeGlobalHeap(void *, Memory::GlobalHeapEnum); }
 namespace zWallePlayerStorkJumpNS { extern float GAS_TANK; }
 int GetAssetTypeIndex(unsigned int);
+xBase *GetMissionCompleteInfoInternal(xBase *, zScene *, void *);
 namespace zPlayerInputNS { zPlayerInputPadMgr *GetPadManager(); }
 namespace Overseer { Overseer::ScadMgr *GetScadManager(); }
 namespace  { extern float HSCALE; }
 namespace Graphics { bool HasMovie(); }
 namespace zStringReference { void Init(xBase &, xDynAsset &, unsigned long); }
+namespace zPlayerActionWallRunNS { extern const xVec3 JUMP_VEL; }
 void LeverEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
 namespace zWallePlayerStorkJumpNS { extern float MAX_HEIGHT; }
 namespace ObjectLocator { extern int MAX_OBJ_ACTIVE_ACTIVITIES; }
@@ -135,6 +138,7 @@ extern eGameMode gGameMode;
 extern zNGLoadingScreen gNGLoadingScreen;
 extern xTextDepot gTextDepot;
 extern zWalleCheats gWalleCheats;
+extern unsigned int g_HackIngredientUIDs[36];
 extern xMat4x3 g_I3;
 extern const xVec3 g_X3;
 extern unsigned int g_hash_xentanim[5];
@@ -168,6 +172,7 @@ namespace  { extern bool isCJK; }
 namespace zDispatcherNS { extern LevelType levels[30]; }
 namespace zDispatcherNS { extern short maxLevel; }
 extern "C" void *memset(void *, int, unsigned long);
+namespace zGameNS { extern int missionTID; }
 extern void *moppHavokBuffer;
 extern bool moppHavokBufferReady;
 extern int nals;
@@ -323,7 +328,9 @@ void xModelRender(xModelInstance *);
 float xQuatNormalize(xQuat *, const xQuat *);
 void xQuatSlerp(xQuat *, const xQuat *, const xQuat *, float);
 void xQuatToMat(const xQuat *, xMat3x3 *);
+int xSTAssetCountByType(unsigned int);
 char *xSTAssetName(unsigned long long);
+void *xSTFindAssetByType(unsigned int, int, unsigned int *);
 void *xSTFindAsset(unsigned long long, unsigned int *);
 char *xSTGetLocalizationCode();
 unsigned short xSTGetLocalizationEnum();
@@ -361,8 +368,11 @@ void zGameScreenTransitionUpdate(float, char *, unsigned char *);
 void zGameStateSwitch(int);
 int zMenuIsFirstBoot();
 int zMenuRunning();
+void zPlayerReset(zEnt *);
+unsigned long long zPlayerResourcesGetCharacterAssetID(unsigned int, unsigned int);
 void zSceneExit(int);
 xBase *zSceneFindObject(unsigned long long);
+void zSceneForAllBase(xBase *(*)(xBase *, zScene *, void *), int, void *);
 int zSceneInAllMultiplayer();
 void zSceneReset();
 void zSoundAsset_Unregister(zSoundAsset *);
@@ -401,7 +411,6 @@ extern float EXTRA_ATTRACTOR_FORCE_MODIFIER_CLOSE;
 extern float EXTRA_ATTRACTOR_FORCE_MODIFIER_FAR;
 extern float EXTRA_ATTRACTOR_RANGE;
 namespace  { extern const xVec3 FOOT_POS; }
-xBase *GetMissionCompleteInfoInternal(xBase *, zScene *, void *);
 namespace xOGRenderHelper { World::ModelPrototypeEntity *GetModelPrototypeEntity(xEnt *, World::ModelInstanceAsset *); }
 namespace xOGRenderHelper { World::ModelPrototypeEntity *GetModelPrototypeEntity(World::ModelInstanceAsset *); }
 namespace zPlayerInputNS { zPlayerInput *GetPadAtGamePort(int); }
@@ -414,7 +423,6 @@ namespace zWallePlayerStorkJumpNS { extern float INIT_HOP_VEL; }
 namespace zIWallNet { bool IntersectsLine(const zWallNet *, const zWallNetPosition *, const xVec3 *, float, zWallNetCollis &); }
 namespace OSWii { bool IsShutdownInProgress(); }
 namespace  { extern const xVec3 JUMP_VEL; }
-namespace zPlayerActionWallRunNS { extern const xVec3 JUMP_VEL; }
 namespace zWallePlayerStorkJumpNS { extern float LAND_HARD_VEL_THRESHOLD; }
 namespace zWallePlayerStorkJumpNS { extern float LIFT_OFF_THRESHOLD; }
 extern xVec3 LocalFeeler[3];
@@ -467,7 +475,6 @@ extern zOneLinerSystem gOneLinerSystem;
 extern float gRealTimeElapsed;
 extern unsigned int gSceneFrameCount;
 extern xColor_tag g_BLACK;
-extern unsigned int g_HackIngredientUIDs[36];
 extern xColor_tag g_WHITE;
 extern int g_hiphopForcePortal;
 namespace  { extern eGameSetupState gameSetupState; }
@@ -478,7 +485,6 @@ void iSystemLeaveCriticalSection();
 void iTimeGameAdvance(float);
 int imemcmp(const void *, const void *, unsigned long);
 extern "C" float length2__5xVec3CFv(void *);
-namespace zGameNS { extern int missionTID; }
 extern int numResets;
 extern int ostrich_delay;
 namespace  { char *parse_next_tag_jot(xtextbox::jot &, const xtextbox &, const xtextbox &, const char *, unsigned long); }
@@ -533,8 +539,6 @@ void xModelHide(xModelInstance *);
 void xModelShow(xModelInstance *);
 extern "C" unsigned int xQuatEquals__FPC5xQuatPC5xQuat(void *, void *);
 void xQuatFromMat(xQuat *, const xMat3x3 *);
-int xSTAssetCountByType(unsigned int);
-void *xSTFindAssetByType(unsigned int, int, unsigned int *);
 int xSTGetAssetInfoByType(unsigned int, int, PKRAssetTOCInfo *);
 void xSceneAddEnt(xScene *, xEnt *);
 xBase *xSceneResolvID(xScene *, unsigned long long);
@@ -565,10 +569,7 @@ void zGameExtras_SceneInit();
 void zGameInitPlayer(unsigned int);
 bool zGameInit_Guts(unsigned int, const char *);
 void zMainSetNextScene(unsigned int, const char *);
-void zPlayerReset(zEnt *);
-unsigned long long zPlayerResourcesGetCharacterAssetID(unsigned int, unsigned int);
 void zPlayerResourcesSetPlayerCharacterAsset(unsigned int, int);
-void zSceneForAllBase(xBase *(*)(xBase *, zScene *, void *), int, void *);
 int zSceneInMultiplayerTanks();
 bool zSceneInit(unsigned int, int, const char *);
 void zSceneLoad(zScene *, bool);

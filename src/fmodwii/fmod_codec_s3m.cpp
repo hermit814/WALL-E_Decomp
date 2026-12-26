@@ -1,925 +1,1896 @@
-// fmod_codec_s3m.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_codec_s3m.h"
+#include "fmod_globals.h"
+#include "fmod_localcriticalsection.h"
+#include "fmod_memory.h"
+#include "fmod_os.h"
+#include "fmod_soundi.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int closeCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" int closeInternal__Q24FMOD8CodecS3MFv(void *a0);
-extern "C" int openCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3);
-extern "C" int readCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" int setPositionCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int setPositionInternal__Q24FMOD8CodecS3MFiUiUi(void *a0, int a1, unsigned int a2, unsigned int a3);
-extern "C" int updateEffects__Q24FMOD8CodecS3MFv(void *a0);
-extern "C" int updateNote__Q24FMOD8CodecS3MFb(void *a0, bool a1);
-extern "C" int update__Q24FMOD8CodecS3MFb(void *self, bool a1);
-typedef struct xE4 { char b[4]; } xE4;
-typedef struct xE48 { char b[48]; } xE48;
-struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
-struct VObj_130_1_E8EA { char pad[304]; virtual void f0(); virtual void f1(int); };
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" int getLengthCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi(void *, void *, unsigned int *, unsigned int);
-extern "C" int getPositionCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi(void *, void *, unsigned int *, unsigned int);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int openInternal__Q24FMOD8CodecS3MFUiP22FMOD_CREATESOUNDEXINFO(void *, unsigned int, void *);
-extern "C" int play__Q24FMOD9MusicSongFv(void *);
-extern "C" int readInternal__Q24FMOD8CodecS3MFPvUiPUi(void *, void *, unsigned int, unsigned int *);
-extern "C" int release__Q24FMOD11ChannelPoolFv(void *);
-extern "C" int s3mcodec__4FMOD[];
-extern "C" int stop__Q24FMOD9MusicSongFv(void *);
-#ifdef NON_MATCHING
-typedef struct xS256_9c20 { unsigned char x0; char p1[255]; } xS256_9c20;
-extern "C" int fineTune2Hz__Q24FMOD9MusicSongFUcPUi(void *, unsigned char, unsigned int *);
-extern "C" int gDummySample__4FMOD[];
-extern "C" int gDummyVirtualChannel__4FMOD[];
-extern "C" int gPeriodTable__4FMOD[];
-extern "C" int gSineTable__4FMOD[];
-extern "C" int isEmpty__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" int playSound__Q24FMOD9MusicSongFPQ24FMOD11MusicSamplePQ24FMOD19MusicVirtualChannelbPQ24FMOD13_SNDMIXPLUGIN(void *, void *, void *, bool, void *);
-extern "C" int rand(void);
-extern "C" int setBPM__Q24FMOD9MusicSongFi(void *, int);
-extern "C" int setFrequency__Q24FMOD8ChannelIFf(void *, float);
-extern "C" int setPan__Q24FMOD8ChannelIFfb(void *, float, bool);
-extern "C" int setVolume__Q24FMOD8ChannelIFfb(void *, float, bool);
-extern "C" int spawnNewVirtualChannel__Q24FMOD9MusicSongFPQ24FMOD12MusicChannelPQ24FMOD11MusicSamplePPQ24FMOD19MusicVirtualChannel(void *, void *, void *, void **);
-extern "C" int stopEx__Q24FMOD8ChannelIFbbbbbbb(void *, bool, bool, bool, bool, bool, bool, bool);
-#endif
+#define FMOD_FILE "fmod_codec_s3m.cpp"
 
-// 0x8065A4D0, size 0xC4, FMOD::CodecS3M::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD8CodecS3MFv(void) {
-    memset(s3mcodec__4FMOD, 0, 80);
-    s3mcodec__4FMOD[0] = (int)"FMOD S3M Codec";
-    s3mcodec__4FMOD[1] = 0x10100;
-    s3mcodec__4FMOD[3] = 1794;
-    s3mcodec__4FMOD[2] = 1;
-    s3mcodec__4FMOD[4] = (int)openCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    s3mcodec__4FMOD[5] = (int)closeCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATE;
-    s3mcodec__4FMOD[6] = (int)readCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEPvUiPUi;
-    s3mcodec__4FMOD[7] = (int)getLengthCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi;
-    s3mcodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEiUiUi;
-    s3mcodec__4FMOD[9] = (int)getPositionCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi;
-    s3mcodec__4FMOD[15] = 17;
-    s3mcodec__4FMOD[16] = 6816;
-    return (int)s3mcodec__4FMOD;
+namespace FMOD {
+
+FMOD_CODEC_DESCRIPTION_EX s3mcodec;
+
+FMOD_CODEC_DESCRIPTION_EX *CodecS3M::getDescriptionEx() {
+    memset(&s3mcodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    s3mcodec.name = "FMOD S3M Codec";
+    s3mcodec.version = 0x00010100;
+    s3mcodec.timeunits = FMOD_TIMEUNIT_PCM | FMOD_TIMEUNIT_MODROW | FMOD_TIMEUNIT_MODORDER | FMOD_TIMEUNIT_MODPATTERN;
+    s3mcodec.defaultasstream = 1;
+    s3mcodec.open = &CodecS3M::openCallback;
+    s3mcodec.close = &CodecS3M::closeCallback;
+    s3mcodec.read = &CodecS3M::readCallback;
+    s3mcodec.getlength = &MusicSong::getLengthCallback;
+    s3mcodec.setposition = &CodecS3M::setPositionCallback;
+    s3mcodec.getposition = &MusicSong::getPositionCallback;
+
+    s3mcodec.mType = FMOD_SOUND_TYPE_S3M;
+    s3mcodec.mSize = sizeof(CodecS3M);
+
+    return &s3mcodec;
 }
 
-// 0x8065A5A0, size 0x74, FMOD::CodecS3M::calculateLength
-extern "C" int calculateLength__Q24FMOD8CodecS3MFv(void *self) {
-    *(int *)((char *)*(int *)((char *)self + 0x1c) + 0x110) = 0;
-    play__Q24FMOD9MusicSongFv(self);
-    while (!*(unsigned char *)((char *)self + 0x7e9)) {
-        update__Q24FMOD8CodecS3MFb(self, false);
-        *(int *)((char *)*(int *)((char *)self + 0x1c) + 0x110) = *(int *)((char *)*(int *)((char *)self + 0x1c) + 0x110) + *(int *)((char *)self + 0x460);
+FMOD_RESULT CodecS3M::calculateLength() {
+    waveformat[0].lengthpcm = 0;
+
+    play();
+
+    while (!mFinished) {
+        update(false);
+
+        waveformat[0].lengthpcm += mMixSamplesPerTick;
     }
-    stop__Q24FMOD9MusicSongFv(self);
-    return 0;
+
+    stop();
+
+    return FMOD_OK;
 }
 
-// 0x8065A620, size 0x78, FMOD::MusicChannelS3M::volumeSlide
-extern "C" int volumeSlide__Q24FMOD15MusicChannelS3MFv(void *self) {
-    int t1 = *(int *)self;
-    if (!(*(unsigned char *)((char *)self + 0x269) & 15)) {
-        *(int *)((char *)t1 + 0x1c8) = *(int *)((char *)t1 + 0x1c8) + ((*(unsigned char *)((char *)self + 0x269) >> 4) & 15);
+FMOD_RESULT MusicChannelS3M::volumeSlide() {
+    MusicVirtualChannel *vcptr = (MusicVirtualChannel *)mVirtualChannelHead.getNodeNext();
+
+    if (!(mVolumeSlide & 0xF)) {
+        vcptr->mVolume += mVolumeSlide >> 4;
     }
-    if (!(*(unsigned char *)((char *)self + 0x269) >> 4)) {
-        *(int *)((char *)t1 + 0x1c8) = *(int *)((char *)t1 + 0x1c8) - (*(unsigned char *)((char *)self + 0x269) & 15);
+    if (!(mVolumeSlide >> 4)) {
+        vcptr->mVolume -= mVolumeSlide & 0xF;
     }
-    if (*(int *)((char *)t1 + 0x1c8) > 64) {
-        *(int *)((char *)t1 + 0x1c8) = 64;
+
+    if (vcptr->mVolume > 64) {
+        vcptr->mVolume = 64;
     }
-    if (*(int *)((char *)t1 + 0x1c8) < 0) {
-        *(int *)((char *)t1 + 0x1c8) = 0;
+    if (vcptr->mVolume < 0) {
+        vcptr->mVolume = 0;
     }
-    *(unsigned char *)((char *)t1 + 0x1c0) = *(unsigned char *)((char *)t1 + 0x1c0) | 2;
-    return 0;
+
+    vcptr->mNoteControl |= MUSIC_VOLUME;
+
+    return FMOD_OK;
 }
 
-// 0x8065A6A0, size 0x78, FMOD::MusicChannelS3M::portamento
-extern "C" int portamento__Q24FMOD15MusicChannelS3MFv(void *a0) {
-    void *t1 = *(void **)a0;
-    int t2 = *(int *)((char *)t1 + 0x1c4);
-    if (t2 < *(int *)((char *)a0 + 0x270)) {
-        *(int *)((char *)t1 + 0x1c4) += *(unsigned char *)((char *)a0 + 0x274) << 2;
-        int t3 = *(int *)((char *)a0 + 0x270);
-        if (*(int *)((char *)t1 + 0x1c4) > t3) {
-            *(int *)((char *)t1 + 0x1c4) = t3;
+FMOD_RESULT MusicChannelS3M::portamento() {
+    MusicVirtualChannel *vcptr = (MusicVirtualChannel *)mVirtualChannelHead.getNodeNext();
+
+    if (vcptr->mFrequency < mPortaTarget) {
+        vcptr->mFrequency += (int)mPortaSpeed << 2;
+        if (vcptr->mFrequency > mPortaTarget) {
+            vcptr->mFrequency = mPortaTarget;
         }
     }
-    int t4 = *(int *)((char *)t1 + 0x1c4);
-    if (t4 > *(int *)((char *)a0 + 0x270)) {
-        *(int *)((char *)t1 + 0x1c4) -= *(unsigned char *)((char *)a0 + 0x274) << 2;
-        int t5 = *(int *)((char *)a0 + 0x270);
-        if (*(int *)((char *)t1 + 0x1c4) < t5) {
-            *(int *)((char *)t1 + 0x1c4) = t5;
+
+    if (vcptr->mFrequency > mPortaTarget) {
+        vcptr->mFrequency -= (int)mPortaSpeed << 2;
+        if (vcptr->mFrequency < mPortaTarget) {
+            vcptr->mFrequency = mPortaTarget;
         }
     }
-    *(unsigned char *)((char *)t1 + 0x1c0) |= 1;
-    return 0;
+
+    vcptr->mNoteControl |= MUSIC_FREQ;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x8065A720, size 0x108, FMOD::MusicChannelS3M::vibrato. Compiles, but does not match the original code.
-extern "C" int vibrato__Q24FMOD15MusicChannelS3MFv(void *a0) {
-    char t1 = *(char *)((char *)a0 + 0x276);
-    int t2 = *(unsigned char *)((char *)a0 + 0x296) & 3;
-    void *t3 = *(void **)a0;
-    int t4 = t1 & 31;
-    unsigned char v4;
-    if (t2) {
-        unsigned char v3;
-        if (t2 != 1) {
-            unsigned char v1;
-            switch (t2) {
-            case 3: {
-                unsigned char t5 = (unsigned char)rand();
-                v1 = t5;
-                break;
-            }
-            default: {
-                v1 = 0;
-                break;
-            }
-            case 2: {
-                v1 = t4;
-                break;
-            }
-            }
-            v3 = v1;
-        } else {
-            int t6 = (t4 & 31) << 3;
-            unsigned char v2;
-            if (t1 < 0) {
-                v2 = (unsigned char)(255 - t6);
-            } else {
-                v2 = t6;
-            }
-            v3 = v2;
+FMOD_RESULT MusicChannelS3M::vibrato() {
+    MusicVirtualChannel *vcptr = (MusicVirtualChannel *)mVirtualChannelHead.getNodeNext();
+    int delta;
+    unsigned char temp = mVibPos & 31;
+
+    switch (mWaveControl & 3) {
+    case 0:
+        delta = gSineTable[temp];
+        break;
+    case 1:
+        temp <<= 3;
+        if (mVibPos < 0) {
+            temp = 255 - temp;
         }
-        v4 = v3;
+        delta = temp;
+        break;
+    case 2:
+        delta = 255;
+        break;
+    case 3:
+        delta = rand() & 255;
+        break;
+    default:
+        delta = 0;
+        break;
+    }
+
+    delta *= mVibDepth;
+    delta >>= 7;
+    delta <<= 2;
+
+    if (mVibPos >= 0) {
+        vcptr->mFrequencyDelta = delta;
     } else {
-        unsigned char t7 = ((unsigned char *)gSineTable__4FMOD)[t4];
-        v4 = t7;
+        vcptr->mFrequencyDelta = -delta;
     }
-    int t8 = (v4 * *(unsigned char *)((char *)a0 + 0x278) >> 7) << 2;
-    if (*(char *)((char *)a0 + 0x276) >= 0) {
-        *(int *)((char *)t3 + 0x1d4) = t8;
-    } else {
-        *(int *)((char *)t3 + 0x1d4) = -t8;
-    }
-    unsigned char t9 = *(unsigned char *)((char *)a0 + 0x276);
-    *(unsigned char *)((char *)a0 + 0x276) += *(unsigned char *)((char *)a0 + 0x277);
-    unsigned char t10 = (unsigned char)*(unsigned char *)((char *)a0 + 0x276);
-    if ((signed char)t10 > 31) {
-        *(unsigned char *)((char *)a0 + 0x276) = t10 - 64;
-    }
-    *(unsigned char *)((char *)t3 + 0x1c0) |= 1;
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8065A830, size 0x12C, FMOD::MusicChannelS3M::tremolo. Compiles, but does not match the original code.
-extern "C" int tremolo__Q24FMOD15MusicChannelS3MFv(void *a0) {
-    char t1 = *(char *)((char *)a0 + 0x27a);
-    void *t2 = *(void **)a0;
-    int t3 = t1 & 31;
-    unsigned char v4;
-    unsigned char v1;
-    if ((*(unsigned char *)((char *)a0 + 0x296) >> 4) & 3) {
-        unsigned char v3;
-        if (((*(unsigned char *)((char *)a0 + 0x296) >> 4) & 3) != 1) {
-            unsigned char v2;
-            switch ((*(unsigned char *)((char *)a0 + 0x296) >> 4) & 3) {
-            case 3: {
-                v1 = (unsigned char)rand();
-                v2 = v1;
-                break;
-            }
-            default: {
-                v1 = 0;
-                v2 = v1;
-                break;
-            }
-            case 2: {
-                v2 = t3;
-                break;
-            }
-            }
-            v3 = v2;
-        } else {
-            v1 = (t3 & 31) << 3;
-            if (t1 < 0) {
-                v1 = (unsigned char)(255 - v1);
-            }
-            v3 = v1;
-        }
-        v4 = v3;
-    } else {
-        v1 = ((unsigned char *)gSineTable__4FMOD)[t3];
-        v4 = v1;
+    mVibPos += mVibSpeed;
+    if (mVibPos > 31) {
+        mVibPos -= 64;
     }
-    int v5 = v4 * *(unsigned char *)((char *)a0 + 0x27c) >> 6;
-    if (*(char *)((char *)a0 + 0x27a) >= 0) {
-        int v6;
-        if (*(int *)((char *)t2 + 0x1c8) + v5 > 64) {
-            v6 = 64 - *(int *)((char *)t2 + 0x1c8);
-        } else {
-            v6 = v5;
-        }
-        *(int *)((char *)t2 + 0x1d0) = v6;
-    } else {
-        if ((short)*(int *)((char *)t2 + 0x1c8) - v5 < 0) {
-            v5 = *(int *)((char *)t2 + 0x1c8);
-        }
-        *(int *)((char *)t2 + 0x1d0) = -v5;
-    }
-    unsigned char t4 = *(unsigned char *)((char *)a0 + 0x27a);
-    *(unsigned char *)((char *)a0 + 0x27a) += *(unsigned char *)((char *)a0 + 0x27c);
-    if ((signed char)(unsigned char)*(unsigned char *)((char *)a0 + 0x27a) > 31) {
-        *(unsigned char *)((char *)a0 + 0x27a) = (unsigned char)*(unsigned char *)((char *)a0 + 0x27a) - 64;
-    }
-    *(unsigned char *)((char *)t2 + 0x1c0) |= 2;
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8065A960, size 0x104, FMOD::MusicChannelS3M::fineVibrato. Compiles, but does not match the original code.
-extern "C" int fineVibrato__Q24FMOD15MusicChannelS3MFv(void *a0) {
-    char t1 = *(char *)((char *)a0 + 0x276);
-    int t2 = *(unsigned char *)((char *)a0 + 0x296) & 3;
-    void *t3 = *(void **)a0;
-    int t4 = t1 & 31;
-    unsigned char v4;
-    if (t2) {
-        unsigned char v3;
-        if (t2 != 1) {
-            unsigned char v1;
-            switch (t2) {
-            case 3: {
-                unsigned char t5 = (unsigned char)rand();
-                v1 = t5;
-                break;
-            }
-            default: {
-                v1 = 0;
-                break;
-            }
-            case 2: {
-                v1 = t4;
-                break;
-            }
-            }
-            v3 = v1;
-        } else {
-            int t6 = (t4 & 31) << 3;
-            unsigned char v2;
-            if (t1 < 0) {
-                v2 = (unsigned char)(255 - t6);
-            } else {
-                v2 = t6;
-            }
-            v3 = v2;
-        }
-        v4 = v3;
-    } else {
-        unsigned char t7 = ((unsigned char *)gSineTable__4FMOD)[t4];
-        v4 = t7;
-    }
-    int t8 = v4 * *(unsigned char *)((char *)a0 + 0x278) >> 7;
-    if (*(char *)((char *)a0 + 0x276) >= 0) {
-        *(int *)((char *)t3 + 0x1d4) = t8;
-    } else {
-        *(int *)((char *)t3 + 0x1d4) = -t8;
-    }
-    unsigned char t9 = *(unsigned char *)((char *)a0 + 0x276);
-    *(unsigned char *)((char *)a0 + 0x276) += *(unsigned char *)((char *)a0 + 0x277);
-    unsigned char t10 = (unsigned char)*(unsigned char *)((char *)a0 + 0x276);
-    if ((signed char)t10 > 31) {
-        *(unsigned char *)((char *)a0 + 0x276) = t10 - 64;
-    }
-    *(unsigned char *)((char *)t3 + 0x1c0) |= 1;
-    return 0;
-}
-#endif
+    vcptr->mNoteControl |= MUSIC_FREQ;
 
-#ifdef NON_MATCHING
-// 0x8065AA70, size 0xB50, FMOD::CodecS3M::updateNote. Compiles, but does not match the original code.
-extern "C" int updateNote__Q24FMOD8CodecS3MFb(void *a0, bool a1) {
-    void *tmp1;
-    int v2 = 0;
-    int t1 = *(int *)((char *)(*(int *)((char *)a0 + 0x1dc) + (*(unsigned char *)((char *)a0 + *(int *)((char *)a0 + 0x7fc) + 0x1e8) << 3)) + 0x4) + *(int *)((char *)a0 + 0x7f8) * *(int *)((char *)a0 + 0x2e8) * 5;
-    if (!t1) {
-        return 0;
+    return FMOD_OK;
+}
+
+FMOD_RESULT MusicChannelS3M::tremolo() {
+    int delta;
+    unsigned char temp = mTremoloPos & 31;
+    MusicVirtualChannel *vcptr = (MusicVirtualChannel *)mVirtualChannelHead.getNodeNext();
+
+    switch ((mWaveControl >> 4) & 3) {
+    case 0:
+        delta = gSineTable[temp];
+        break;
+    case 1:
+        temp <<= 3;
+        if (mTremoloPos < 0) {
+            temp = 255 - temp;
+        }
+        delta = temp;
+        break;
+    case 2:
+        delta = 255;
+        break;
+    case 3:
+        delta = rand() & 255;
+        break;
+    default:
+        delta = 0;
+        break;
     }
-    if (*(int *)((char *)a0 + 0x1e4)) {
-        if (((xS256_9c20 *)(*(int *)((char *)a0 + 0x1e4) + *(int *)((char *)a0 + 0x7f8)))[*(int *)((char *)a0 + 0x7fc)].x0) {
-            *(unsigned char *)((char *)a0 + 0x7e9) = 1;
-            return 0;
+
+    delta *= mTremoloDepth;
+    delta >>= 6;
+
+    if (mTremoloPos >= 0) {
+        if (vcptr->mVolume + delta > 64) {
+            delta = 64 - vcptr->mVolume;
         }
-        ((xS256_9c20 *)(*(int *)((char *)a0 + 0x1e4) + *(int *)((char *)a0 + 0x7f8)))[*(int *)((char *)a0 + 0x7fc)].x0 = 1;
+
+        vcptr->mVolumeDelta = delta;
+    } else {
+        if ((short)vcptr->mVolume - delta < 0) {
+            delta = vcptr->mVolume;
+        }
+
+        vcptr->mVolumeDelta = -delta;
     }
-    int v3 = t1;
-    for (int v4 = 0; v4 < *(int *)((char *)a0 + 0x2e8); v4++) {
-        tmp1 = 0;
-        void *t2 = *(void **)((char *)&((xE4 *)a0)[v4] + 0x2ec);
-        int t3 = *(unsigned char *)((char *)v3 + 0x4) >> 4;
-        int t4 = *(unsigned char *)((char *)v3 + 0x4) & 15;
-        if (isEmpty__Q24FMOD14LinkedListNodeFv(t2)) {
-            tmp1 = gDummyVirtualChannel__4FMOD;
-            gDummyVirtualChannel__4FMOD[109] = (int)gDummySample__4FMOD;
+
+    mTremoloPos += mTremoloDepth;
+    if (mTremoloPos > 31) {
+        mTremoloPos -= 64;
+    }
+
+    vcptr->mNoteControl |= MUSIC_VOLUME;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT MusicChannelS3M::fineVibrato() {
+    MusicVirtualChannel *vcptr = (MusicVirtualChannel *)mVirtualChannelHead.getNodeNext();
+    int delta;
+    unsigned char temp = mVibPos & 31;
+
+    switch (mWaveControl & 3) {
+    case 0:
+        delta = gSineTable[temp];
+        break;
+    case 1:
+        temp <<= 3;
+        if (mVibPos < 0) {
+            temp = 255 - temp;
+        }
+        delta = temp;
+        break;
+    case 2:
+        delta = 255;
+        break;
+    case 3:
+        delta = rand() & 255;
+        break;
+    default:
+        delta = 0;
+        break;
+    }
+
+    delta *= mVibDepth;
+    delta >>= 7;
+
+    if (mVibPos >= 0) {
+        vcptr->mFrequencyDelta = delta;
+    } else {
+        vcptr->mFrequencyDelta = -delta;
+    }
+
+    mVibPos += mVibSpeed;
+    if (mVibPos > 31) {
+        mVibPos -= 64;
+    }
+
+    vcptr->mNoteControl |= MUSIC_FREQ;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecS3M::updateNote(bool audible) {
+    MusicNote *current;
+    bool jumpflag = false;
+    int count;
+
+    current = mPattern[mOrderList[mOrder]].mData + (mRow * mNumChannels);
+    if (!current) {
+        return FMOD_OK;
+    }
+
+    if (mVisited) {
+        if (mVisited[(mOrder * 256) + mRow]) {
+            mFinished = true;
+            return FMOD_OK;
+        }
+
+        mVisited[(mOrder * 256) + mRow] = true;
+    }
+
+    for (count = 0; count < mNumChannels; count++, current++) {
+        MusicVirtualChannel *vcptr = 0;
+        MusicChannelS3M *cptr;
+        MusicSample *sptr;
+        unsigned char paramx, paramy;
+        int oldvolume, oldfreq;
+
+        paramx = current->mEffectParameter >> 4;
+        paramy = current->mEffectParameter & 0xF;
+
+        cptr = (MusicChannelS3M *)mMusicChannel[count];
+
+        if (cptr->mVirtualChannelHead.isEmpty()) {
+            vcptr = &gDummyVirtualChannel;
+            vcptr->mSample = &gDummySample;
         } else {
-            tmp1 = (void *)*(int *)t2;
+            vcptr = (MusicVirtualChannel *)cptr->mVirtualChannelHead.getNodeNext();
         }
-        if (*(unsigned char *)((char *)v3 + 0x1)) {
-            *(unsigned char *)((char *)t2 + 0x244) = *(unsigned char *)((char *)v3 + 0x1) - 1;
+
+        if (current->mNumber) {
+            cptr->mInstrument = current->mNumber - 1;
         }
-        switch (*(unsigned char *)v3) {
-        default:
-            *(unsigned char *)((char *)t2 + 0x245) = *(unsigned char *)v3 - 1;
-            break;
+
+        if (current->mNote && current->mNote != 255) {
+            cptr->mNote = current->mNote - 1;
         }
-        char *v5;
-        if (*(unsigned char *)((char *)t2 + 0x244) < *(int *)((char *)a0 + 0x504)) {
-            v5 = ((char *)&((xE48 *)((char *)a0 + 0x810))[*(unsigned char *)((char *)t2 + 0x244)]);
+
+        if (cptr->mInstrument < mNumSamples) {
+            sptr = &mSample[cptr->mInstrument];
         } else {
-            v5 = (char *)gDummySample__4FMOD;
+            sptr = &gDummySample;
         }
-        void *t5 = tmp1;
-        int t6 = *(int *)((char *)t5 + 0x1c8);
-        int t7 = *(int *)((char *)t5 + 0x1c4);
-        if (*(unsigned char *)((char *)t2 + 0x24c) == 18 && *(unsigned char *)((char *)v3 + 0x3) != 18) {
-            *(int *)((char *)t5 + 0x1c8) += *(int *)((char *)t5 + 0x1d0);
+
+        oldvolume = vcptr->mVolume;
+        oldfreq = vcptr->mFrequency;
+
+        if (cptr->mRecentEffect == S3M_TREMOLO && current->mEffect != S3M_TREMOLO) {
+            vcptr->mVolume += vcptr->mVolumeDelta;
         }
-        *(unsigned char *)((char *)t2 + 0x24c) = *(unsigned char *)((char *)v3 + 0x3);
-        *(int *)((char *)tmp1 + 0x1d0) = 0;
-        *(unsigned char *)((char *)tmp1 + 0x1c0) = 0;
-        switch (*(unsigned char *)v3) {
-        default: {
-            if (tmp1 == gDummyVirtualChannel__4FMOD) {
-                if (spawnNewVirtualChannel__Q24FMOD9MusicSongFPQ24FMOD12MusicChannelPQ24FMOD11MusicSamplePPQ24FMOD19MusicVirtualChannel(a0, t2, v5, &tmp1)) {
-                    tmp1 = gDummyVirtualChannel__4FMOD;
-                    gDummyVirtualChannel__4FMOD[109] = (int)gDummySample__4FMOD;
+
+        cptr->mRecentEffect = current->mEffect;
+
+        vcptr->mVolumeDelta = 0;
+        vcptr->mNoteControl = 0;
+
+        if (current->mNote && current->mNote != 255) {
+            if (vcptr == &gDummyVirtualChannel) {
+                if (spawnNewVirtualChannel(cptr, sptr, &vcptr) != FMOD_OK) {
+                    vcptr = &gDummyVirtualChannel;
+                    vcptr->mSample = &gDummySample;
                 }
             }
-            *(unsigned char *)((char *)t2 + 0x245) = *(unsigned char *)v3 - 1;
-            if (*(int *)((char *)v5 + 0x4)) {
-                *(int *)((char *)t2 + 0x248) = gPeriodTable__4FMOD[*(unsigned char *)((char *)t2 + 0x245)] * 8363 / *(int *)((char *)v5 + 0x4);
+
+            cptr->mNote = current->mNote - 1;
+            if (sptr->mMiddleC) {
+                cptr->mPeriod = gPeriodTable[cptr->mNote] * 8363 / sptr->mMiddleC;
             } else {
-                *(int *)((char *)t2 + 0x248) = gPeriodTable__4FMOD[*(unsigned char *)((char *)t2 + 0x245)];
+                cptr->mPeriod = gPeriodTable[cptr->mNote];
             }
-            *(int *)((char *)tmp1 + 0x1cc) = *(unsigned char *)((char *)a0 + v4 + 0x470);
-            switch (*(unsigned char *)((char *)v3 + 0x3)) {
-            default:
-                *(int *)((char *)tmp1 + 0x1c4) = *(int *)((char *)t2 + 0x248);
-                break;
+
+            vcptr->mPan = mDefaultPan[count];
+
+            if (current->mEffect != S3M_PORTATO && current->mEffect != S3M_PORTATOVOLSLIDE) {
+                vcptr->mFrequency = cptr->mPeriod;
             }
-            *(unsigned char *)((char *)tmp1 + 0x1c0) = 8;
+
+            vcptr->mNoteControl = MUSIC_TRIGGER;
+        }
+
+        if (current->mNumber) {
+            vcptr->mVolume = sptr->mDefaultVolume;
+            cptr->mTremorPosition = 0;
+
+            if ((cptr->mWaveControl & 0xF) < 4) {
+                cptr->mVibPos = 0;
+            }
+            if ((cptr->mWaveControl >> 4) < 4) {
+                cptr->mTremoloPos = 0;
+            }
+        }
+
+        vcptr->mFrequencyDelta = 0;
+        vcptr->mNoteControl |= MUSIC_FREQ | MUSIC_VOLUME | MUSIC_PAN;
+
+        if (current->mVolume) {
+            vcptr->mVolume = current->mVolume - 1;
+        }
+
+        if (current->mNote == 255) {
+            vcptr->mVolume = 0;
+        }
+
+        switch (current->mEffect) {
+        case S3M_SETSPEED: {
+            if (current->mEffectParameter) {
+                mSpeed = current->mEffectParameter;
+            }
             break;
         }
-        }
-        if (*(unsigned char *)((char *)v3 + 0x1)) {
-            *(int *)((char *)tmp1 + 0x1c8) = v5[8];
-            *(unsigned char *)((char *)t2 + 0x286) = 0;
-            if ((*(unsigned char *)((char *)t2 + 0x296) & 15) < 4) {
-                *(unsigned char *)((char *)t2 + 0x276) = 0;
+        case S3M_PATTERNJUMP: {
+            mNextOrder = current->mEffectParameter;
+            mNextRow = 0;
+            if (mNextOrder >= mNumOrders) {
+                mNextOrder = 0;
             }
-            if (*(unsigned char *)((char *)t2 + 0x296) >> 4 < 4) {
-                *(unsigned char *)((char *)t2 + 0x27a) = 0;
-            }
-        }
-        *(int *)((char *)tmp1 + 0x1d4) = 0;
-        *(unsigned char *)((char *)tmp1 + 0x1c0) |= 7;
-        if (*(unsigned char *)((char *)v3 + 0x2)) {
-            *(int *)((char *)tmp1 + 0x1c8) = *(unsigned char *)((char *)v3 + 0x2) - 1;
-        }
-        if (*(unsigned char *)v3 == 255) {
-            *(int *)((char *)tmp1 + 0x1c8) = 0;
-        }
-        switch (*(unsigned char *)((char *)v3 + 0x3)) {
-        case 1:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(int *)((char *)a0 + 0x7f0) = *(unsigned char *)((char *)v3 + 0x4);
-            }
-            break;
-        case 2: {
-            unsigned char t8 = *(unsigned char *)((char *)v3 + 0x4);
-            *(int *)((char *)a0 + 0x80c) = t8;
-            *(int *)((char *)a0 + 0x808) = 0;
-            if (t8 >= *(int *)((char *)a0 + 0x4f4)) {
-                *(int *)((char *)a0 + 0x80c) = 0;
-            }
-            v2 = 1;
+            jumpflag = true;
             break;
         }
-        case 3:
-            *(int *)((char *)a0 + 0x808) = t4 + (unsigned char)t3 * 10;
-            if (t4 + (unsigned char)t3 * 10 > 63) {
-                *(int *)((char *)a0 + 0x808) = 0;
+        case S3M_PATTERNBREAK: {
+            mNextRow = (paramx * 10) + paramy;
+            if (mNextRow > 63) {
+                mNextRow = 0;
             }
-            if (!v2) {
-                *(int *)((char *)a0 + 0x80c) = *(int *)((char *)a0 + 0x7fc) + 1;
+            if (!jumpflag) {
+                mNextOrder = mOrder + 1;
             }
-            if (*(int *)((char *)a0 + 0x80c) >= *(int *)((char *)a0 + 0x4f4)) {
-                *(int *)((char *)a0 + 0x80c) = 0;
+            if (mNextOrder >= mNumOrders) {
+                mNextOrder = 0;
             }
             break;
-        case 4: {
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x269) = *(unsigned char *)((char *)v3 + 0x4);
+        }
+        case S3M_VOLUMESLIDE: {
+            if (current->mEffectParameter) {
+                cptr->mVolumeSlide = current->mEffectParameter;
             }
-            unsigned char t9 = *(unsigned char *)((char *)t2 + 0x269);
-            if ((t9 & 15) == 15) {
-                *(int *)((char *)tmp1 + 0x1c8) += (t9 >> 4) & 15;
-            } else if (((t9 >> 4) & 15) == 15) {
-                *(int *)((char *)tmp1 + 0x1c8) -= t9 & 15;
+
+            if ((cptr->mVolumeSlide & 0xF) == 0xF) {
+                vcptr->mVolume += cptr->mVolumeSlide >> 4;
+            } else if ((cptr->mVolumeSlide >> 4) == 0xF) {
+                vcptr->mVolume -= cptr->mVolumeSlide & 0xF;
             }
-            if (*(unsigned short *)((char *)a0 + 0x7e6) == 1) {
-                if (!(*(unsigned char *)((char *)t2 + 0x269) & 15)) {
-                    *(int *)((char *)tmp1 + 0x1c8) += (*(unsigned char *)((char *)t2 + 0x269) >> 4) & 15;
+
+            if (mMasterFlags == 1) {
+                if (!(cptr->mVolumeSlide & 0xF)) {
+                    vcptr->mVolume += cptr->mVolumeSlide >> 4;
                 }
-                if (!(*(unsigned char *)((char *)t2 + 0x269) >> 4)) {
-                    *(int *)((char *)tmp1 + 0x1c8) -= *(unsigned char *)((char *)t2 + 0x269) & 15;
+                if (!(cptr->mVolumeSlide >> 4)) {
+                    vcptr->mVolume -= cptr->mVolumeSlide & 0xF;
                 }
             }
-            if (*(int *)((char *)tmp1 + 0x1c8) > 64) {
-                *(int *)((char *)tmp1 + 0x1c8) = 64;
+
+            if (vcptr->mVolume > 64) {
+                vcptr->mVolume = 64;
             }
-            if (*(int *)((char *)tmp1 + 0x1c8) < 0) {
-                *(int *)((char *)tmp1 + 0x1c8) = 0;
+            if (vcptr->mVolume < 0) {
+                vcptr->mVolume = 0;
             }
             break;
         }
-        case 5:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x264) = *(unsigned char *)((char *)v3 + 0x4);
+        case S3M_PORTADOWN: {
+            if (current->mEffectParameter) {
+                cptr->mPortaUpDown = current->mEffectParameter;
             }
-            if (*(unsigned char *)((char *)t2 + 0x264) >> 4 == 15) {
-                *(int *)((char *)tmp1 + 0x1c4) += (*(unsigned char *)((char *)t2 + 0x264) & 15) << 2;
+
+            if ((cptr->mPortaUpDown >> 4) == 0xF) {
+                vcptr->mFrequency += (cptr->mPortaUpDown & 0xF) << 2;
             }
-            if (*(unsigned char *)((char *)t2 + 0x264) >> 4 == 14) {
-                *(int *)((char *)tmp1 + 0x1c4) += *(unsigned char *)((char *)t2 + 0x264) & 15;
+            if ((cptr->mPortaUpDown >> 4) == 0xE) {
+                vcptr->mFrequency += cptr->mPortaUpDown & 0xF;
             }
-            break;
-        case 6:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x264) = *(unsigned char *)((char *)v3 + 0x4);
-            }
-            if (*(unsigned char *)((char *)t2 + 0x264) >> 4 == 15) {
-                *(int *)((char *)tmp1 + 0x1c4) -= (*(unsigned char *)((char *)t2 + 0x264) & 15) << 2;
-            }
-            if (*(unsigned char *)((char *)t2 + 0x264) >> 4 == 14) {
-                *(int *)((char *)tmp1 + 0x1c4) -= *(unsigned char *)((char *)t2 + 0x264) & 15;
-            }
-            break;
-        case 7:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x274) = *(unsigned char *)((char *)v3 + 0x4);
-            }
-            *(int *)((char *)t2 + 0x270) = *(int *)((char *)t2 + 0x248);
-            *(unsigned char *)((char *)tmp1 + 0x1c0) &= -9;
-            *(unsigned char *)((char *)tmp1 + 0x1c0) &= 254;
-            break;
-        case 8:
-            if ((unsigned char)t3) {
-                *(unsigned char *)((char *)t2 + 0x277) = t3;
-            }
-            if (t4) {
-                *(unsigned char *)((char *)t2 + 0x278) = t4;
-            }
-            break;
-        case 9: {
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x287) = t3 + 1;
-                *(unsigned char *)((char *)t2 + 0x288) = t4 + 1;
-            }
-            if (*(unsigned char *)((char *)t2 + 0x286) >= (unsigned int)*(unsigned char *)((char *)t2 + 0x287)) {
-                *(int *)((char *)tmp1 + 0x1d0) = -(*(int *)((char *)tmp1 + 0x1c8));
-            }
-            unsigned char t10 = *(unsigned char *)((char *)t2 + 0x286);
-            (*(unsigned char *)((char *)t2 + 0x286))++;
-            if ((unsigned char)*(unsigned char *)((char *)t2 + 0x286) >= *(unsigned char *)((char *)t2 + 0x287) + *(unsigned char *)((char *)t2 + 0x288)) {
-                *(unsigned char *)((char *)t2 + 0x286) = 0;
-            }
-            *(unsigned char *)((char *)tmp1 + 0x1c0) |= 2;
             break;
         }
-        case 12:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x269) = *(unsigned char *)((char *)v3 + 0x4);
+        case S3M_PORTAUP: {
+            if (current->mEffectParameter) {
+                cptr->mPortaUpDown = current->mEffectParameter;
             }
-            *(int *)((char *)t2 + 0x270) = *(int *)((char *)t2 + 0x248);
-            *(unsigned char *)((char *)tmp1 + 0x1c0) &= -9;
-            *(unsigned char *)((char *)tmp1 + 0x1c0) &= 254;
-            break;
-        case 11:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x269) = *(unsigned char *)((char *)v3 + 0x4);
+
+            if ((cptr->mPortaUpDown >> 4) == 0xF) {
+                vcptr->mFrequency -= (cptr->mPortaUpDown & 0xF) << 2;
             }
-            break;
-        case 10:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x289) = *(unsigned char *)((char *)v3 + 0x4);
+            if ((cptr->mPortaUpDown >> 4) == 0xE) {
+                vcptr->mFrequency -= cptr->mPortaUpDown & 0xF;
             }
             break;
-        case 15: {
-            int t11 = *(unsigned char *)((char *)v3 + 0x4) << 8;
-            if ((unsigned int)t11 >= *(int *)((char *)v5 + 0xc) + *(int *)((char *)v5 + 0x10)) {
-                *(unsigned char *)((char *)tmp1 + 0x1c0) &= -9;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) |= 32;
+        }
+        case S3M_PORTATO: {
+            if (current->mEffectParameter) {
+                cptr->mPortaSpeed = current->mEffectParameter;
+            }
+
+            cptr->mPortaTarget = cptr->mPeriod;
+
+            vcptr->mNoteControl &= ~MUSIC_TRIGGER;
+            vcptr->mNoteControl &= ~MUSIC_FREQ;
+            break;
+        }
+        case S3M_VIBRATO: {
+            if (paramx) {
+                cptr->mVibSpeed = paramx;
+            }
+            if (paramy) {
+                cptr->mVibDepth = paramy;
+            }
+            break;
+        }
+        case S3M_TREMOR: {
+            if (current->mEffectParameter) {
+                cptr->mTremorOn = paramx + 1;
+                cptr->mTremorOff = paramy + 1;
+            }
+
+            if (cptr->mTremorPosition >= cptr->mTremorOn) {
+                vcptr->mVolumeDelta = -vcptr->mVolume;
+            }
+
+            cptr->mTremorPosition++;
+            if (cptr->mTremorPosition >= cptr->mTremorOn + cptr->mTremorOff) {
+                cptr->mTremorPosition = 0;
+            }
+
+            vcptr->mNoteControl |= MUSIC_VOLUME;
+            break;
+        }
+        case S3M_PORTATOVOLSLIDE: {
+            if (current->mEffectParameter) {
+                cptr->mVolumeSlide = current->mEffectParameter;
+            }
+
+            cptr->mPortaTarget = cptr->mPeriod;
+
+            vcptr->mNoteControl &= ~MUSIC_TRIGGER;
+            vcptr->mNoteControl &= ~MUSIC_FREQ;
+            break;
+        }
+        case S3M_VIBRATOVOLSLIDE: {
+            if (current->mEffectParameter) {
+                cptr->mVolumeSlide = current->mEffectParameter;
+            }
+            break;
+        }
+        case S3M_ARPEGGIO: {
+            if (current->mEffectParameter) {
+                cptr->mArpeggio = current->mEffectParameter;
+            }
+            break;
+        }
+        case S3M_SETSAMPLEOFFSET: {
+            unsigned int offset;
+
+            offset = (int)current->mEffectParameter * 256;
+
+            if (offset >= sptr->mLoopStart + sptr->mLoopLength) {
+                vcptr->mNoteControl &= ~MUSIC_TRIGGER;
+                vcptr->mNoteControl |= MUSIC_STOP;
             } else {
-                *(int *)((char *)tmp1 + 0x1dc) = t11;
+                vcptr->mSampleOffset = offset;
             }
             break;
         }
-        case 17:
-            if (*(unsigned char *)((char *)v3 + 0x4)) {
-                *(unsigned char *)((char *)t2 + 0x26b) = t3;
-                *(unsigned char *)((char *)t2 + 0x26c) = t4;
+        case S3M_RETRIGVOLSLIDE: {
+            if (current->mEffectParameter) {
+                cptr->mRetrigX = paramx;
+                cptr->mRetrigY = paramy;
             }
             break;
-        case 18:
-            if ((unsigned char)t3) {
-                *(unsigned char *)((char *)t2 + 0x27c) = t3;
+        }
+        case S3M_TREMOLO: {
+            if (paramx) {
+                cptr->mTremoloDepth = paramx;
             }
-            if (t4) {
-                *(unsigned char *)((char *)t2 + 0x27c) = t4;
+            if (paramy) {
+                cptr->mTremoloDepth = paramy;
             }
             break;
-        case 19: {
-            switch ((unsigned char)t3) {
-            case 2:
-                fineTune2Hz__Q24FMOD9MusicSongFUcPUi(a0, t4, (unsigned int *)(v5 + 4));
+        }
+        case S3M_SPECIAL: {
+            switch (paramx) {
+            case S3M_SETFINETUNE: {
+                fineTune2Hz(paramy, &sptr->mMiddleC);
                 break;
-            case 3:
-                *(unsigned char *)((char *)t2 + 0x296) = (*(unsigned char *)((char *)t2 + 0x296) & 240) | t4;
+            }
+            case S3M_SETVIBRATOWAVE: {
+                cptr->mWaveControl &= 0xF0;
+                cptr->mWaveControl |= paramy;
                 break;
-            case 4:
-                *(unsigned char *)((char *)t2 + 0x296) = ((*(unsigned char *)((char *)t2 + 0x296) & 15) & 0xfffff00f) | ((t4 & 0xff) << 4);
+            }
+            case S3M_SETTREMOLOWAVE: {
+                cptr->mWaveControl &= 0xF;
+                cptr->mWaveControl |= paramy << 4;
                 break;
-            case 8:
-                *(int *)((char *)tmp1 + 0x1cc) = (t4 & 255) << 4;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) |= 4;
+            }
+            case S3M_SETPANPOSITION16: {
+                vcptr->mPan = (int)paramy << 4;
+                vcptr->mNoteControl |= MUSIC_PAN;
                 break;
-            case 10: {
-                unsigned char v6;
-                if ((unsigned int)t4 > 7) {
-                    v6 = (unsigned char)(t4 - 8);
+            }
+            case S3M_STEREOCONTROL: {
+                if (paramy > 7) {
+                    paramy -= 8;
                 } else {
-                    v6 = (unsigned char)(t4 + 8);
+                    paramy += 8;
                 }
-                *(int *)((char *)tmp1 + 0x1cc) = (v6 & 255) << 4;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) |= 4;
+
+                vcptr->mPan = (int)paramy << 4;
+                vcptr->mNoteControl |= MUSIC_PAN;
                 break;
             }
-            case 11: {
-                if (!t4) {
-                    *(int *)((char *)t2 + 0x28c) = *(int *)((char *)a0 + 0x7f8);
+            case S3M_PATTERNLOOP: {
+                if (paramy == 0) {
+                    cptr->mPatternLoopRow = mRow;
                 } else {
-                    int t12 = *(int *)((char *)t2 + 0x290);
-                    if (!t12) {
-                        *(int *)((char *)t2 + 0x290) = t4;
+                    if (!cptr->mPatternLoopNumber) {
+                        cptr->mPatternLoopNumber = paramy;
                     } else {
-                        (*(int *)((char *)t2 + 0x290))--;
+                        cptr->mPatternLoopNumber--;
                     }
-                    if (*(int *)((char *)t2 + 0x290)) {
-                        *(int *)((char *)a0 + 0x808) = *(int *)((char *)t2 + 0x28c);
-                        if (*(int *)((char *)a0 + 0x1e4)) {
-                            for (int v7 = *(int *)((char *)t2 + 0x28c); v7 <= *(int *)((char *)a0 + 0x7f8); v7++) {
-                                ((xS256_9c20 *)(*(int *)((char *)a0 + 0x1e4) + v7))[*(int *)((char *)a0 + 0x7fc)].x0 = 0;
+
+                    if (cptr->mPatternLoopNumber) {
+                        mNextRow = cptr->mPatternLoopRow;
+
+                        if (mVisited) {
+                            int count2;
+
+                            for (count2 = cptr->mPatternLoopRow; count2 <= mRow; count2++) {
+                                mVisited[(mOrder * 256) + count2] = false;
                             }
                         }
                     }
                 }
                 break;
             }
-            case 13:
-                *(int *)((char *)tmp1 + 0x1c8) = t6;
-                *(int *)((char *)tmp1 + 0x1c4) = t7;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) &= 254;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) &= -5;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) &= -3;
-                *(unsigned char *)((char *)tmp1 + 0x1c0) &= -9;
-                break;
-            case 14:
-                *(int *)((char *)a0 + 0x800) = t4 * *(int *)((char *)a0 + 0x7f0);
+            case S3M_NOTEDELAY: {
+                vcptr->mVolume = oldvolume;
+                vcptr->mFrequency = oldfreq;
+                vcptr->mNoteControl &= ~MUSIC_FREQ;
+                vcptr->mNoteControl &= ~MUSIC_PAN;
+                vcptr->mNoteControl &= ~MUSIC_VOLUME;
+                vcptr->mNoteControl &= ~MUSIC_TRIGGER;
                 break;
             }
-            break;
-        }
-        case 21:
-            if ((unsigned char)t3) {
-                *(unsigned char *)((char *)t2 + 0x277) = t3;
+            case S3M_PATTERNDELAY: {
+                mPatternDelay = paramy;
+                mPatternDelay *= mSpeed;
+                break;
             }
-            if (t4) {
-                *(unsigned char *)((char *)t2 + 0x278) = t4;
-            }
-            break;
-        case 22: {
-            unsigned char t13 = *(unsigned char *)((char *)v3 + 0x4);
-            *(int *)((char *)a0 + 0x7e0) = t13;
-            if ((int)t13 > 64) {
-                *(int *)((char *)a0 + 0x7e0) = 64;
             }
             break;
         }
-        case 20:
-            if (*(unsigned char *)((char *)v3 + 0x4) >= 32) {
-                setBPM__Q24FMOD9MusicSongFi(a0, *(unsigned char *)((char *)v3 + 0x4));
+        case S3M_FINEVIBRATO: {
+            if (paramx) {
+                cptr->mVibSpeed = paramx;
+            }
+            if (paramy) {
+                cptr->mVibDepth = paramy;
             }
             break;
-        case 24:
-            *(int *)((char *)tmp1 + 0x1cc) = *(unsigned char *)((char *)v3 + 0x4) << 1;
-            *(unsigned char *)((char *)tmp1 + 0x1c0) |= 4;
+        }
+        case S3M_SETGLOBALVOLUME: {
+            mGlobalVolume = current->mEffectParameter;
+            if (mGlobalVolume > 64) {
+                mGlobalVolume = 64;
+            }
             break;
         }
-        if (a1) {
-            void *t14 = *(void **)t2;
-            tmp1 = t14;
-            if (!(*(int *)((char *)t14 + 0x1c4) + *(int *)((char *)t14 + 0x1d4))) {
-                *(unsigned char *)((char *)t14 + 0x1c0) &= 254;
+        case S3M_SETTEMPO: {
+            if (current->mEffectParameter >= 0x20) {
+                setBPM(current->mEffectParameter);
             }
-            if (*(unsigned char *)((char *)tmp1 + 0x1c0) & 8) {
-                playSound__Q24FMOD9MusicSongFPQ24FMOD11MusicSamplePQ24FMOD19MusicVirtualChannelbPQ24FMOD13_SNDMIXPLUGIN(a0, v5, tmp1, false, 0);
-            }
-            if (*(unsigned char *)((char *)tmp1 + 0x1c0) & 2) {
-                setVolume__Q24FMOD8ChannelIFfb((void *)((char *)tmp1 + 0x14), 0.5f * ((float)(*(int *)((char *)a0 + 0x7e0) * (*(int *)((char *)tmp1 + 0x1c8) + *(int *)((char *)tmp1 + 0x1d0))) / 4096.0f), false);
-            }
-            if (*(unsigned char *)((char *)tmp1 + 0x1c0) & 4) {
-                setPan__Q24FMOD8ChannelIFfb((void *)((char *)tmp1 + 0x14), ((float)*(int *)((char *)tmp1 + 0x1cc) - 128.0f) * *(float *)((char *)a0 + 0x7d8) * 0.0078125f, true);
-            }
-            if (*(unsigned char *)((char *)tmp1 + 0x1c0) & 1) {
-                int v8 = *(int *)((char *)tmp1 + 0x1c4) + *(int *)((char *)tmp1 + 0x1d4);
-                if (v8 < 1) {
-                    v8 = 1;
-                }
-                setFrequency__Q24FMOD8ChannelIFf((void *)((char *)tmp1 + 0x14), (float)(0xda7600 / v8));
-            }
-            if (*(unsigned char *)((char *)tmp1 + 0x1c0) & 32) {
-                stopEx__Q24FMOD8ChannelIFbbbbbbb((void *)((char *)tmp1 + 0x14), false, false, true, true, false, false, false);
-                *(int *)((char *)tmp1 + 0x1dc) = 0;
-            }
+            break;
         }
-        v3 += 5;
-    }
-    return 0;
-}
-#endif
+        case S3M_SETPANPOSITION: {
+            vcptr->mPan = (int)current->mEffectParameter << 1;
+            vcptr->mNoteControl |= MUSIC_PAN;
+            break;
+        }
+        }
 
-#ifdef NON_MATCHING
-// 0x8065B5C0, size 0x930, FMOD::CodecS3M::updateEffects. Compiles, but does not match the original code.
-extern "C" int updateEffects__Q24FMOD8CodecS3MFv(void *a0) {
-    int t1 = *(int *)((char *)(*(int *)((char *)a0 + 0x1dc) + (*(unsigned char *)((char *)a0 + *(int *)((char *)a0 + 0x7fc) + 0x1e8) << 3)) + 0x4) + *(int *)((char *)a0 + 0x7f8) * *(int *)((char *)a0 + 0x2e8) * 5;
-    if (!t1) {
-        return 0;
-    }
-    int v1 = 0;
-    int v2 = t1;
-    while (v1 < *(int *)((char *)a0 + 0x2e8)) {
-        void *t2 = *(void **)((char *)&((xE4 *)a0)[v1] + 0x2ec);
-        int v3;
-        if (*(unsigned char *)((char *)t2 + 0x244) < *(int *)((char *)a0 + 0x504)) {
-            v3 = (int)(((char *)&((xE48 *)a0)[*(unsigned char *)((char *)t2 + 0x244)]) + 2064);
-        } else {
-            v3 = (int)gDummySample__4FMOD;
-        }
-        int *v4;
-        if (isEmpty__Q24FMOD14LinkedListNodeFv(t2)) {
-            v4 = gDummyVirtualChannel__4FMOD;
-        } else {
-            v4 = (int *)*(void **)t2;
-        }
-        unsigned char t3 = *(unsigned char *)((char *)v2 + 0x3);
-        int t4 = *(unsigned char *)((char *)v2 + 0x4) >> 4;
-        v4[116] = 0;
-        int t5 = t3 - 4;
-        v4[117] = 0;
-        *(unsigned char *)((char *)v4 + 0x1c0) = 0;
-        if ((unsigned int)t5 <= 17) {
-            int t6 = t5 << 2;
-            int (*t7)(int, int, int) = ((int (**)(int, int, int))"")[t5];
-            return t7((int)t7, t6, t4);
-        } else {
-            void *t8 = *(void **)t2;
-            if (!(*(int *)((char *)t8 + 0x1c4) + *(int *)((char *)t8 + 0x1d4))) {
-                *(unsigned char *)((char *)t8 + 0x1c0) = *(unsigned char *)((char *)t8 + 0x1c0) & 254;
-            }
-            if (*(unsigned char *)((char *)t8 + 0x1c0) & 8) {
-                playSound__Q24FMOD9MusicSongFPQ24FMOD11MusicSamplePQ24FMOD19MusicVirtualChannelbPQ24FMOD13_SNDMIXPLUGIN(a0, (void *)v3, t8, false, 0);
-            }
-            if (*(unsigned char *)((char *)t8 + 0x1c0) & 2) {
-                setVolume__Q24FMOD8ChannelIFfb(((char *)t8 + 0x14), 0.5f * ((float)(*(int *)((char *)a0 + 0x7e0) * (*(int *)((char *)t8 + 0x1c8) + *(int *)((char *)t8 + 0x1d0))) / 4096.0f), false);
-            }
-            if (*(unsigned char *)((char *)t8 + 0x1c0) & 4) {
-                setPan__Q24FMOD8ChannelIFfb(((char *)t8 + 0x14), ((float)*(int *)((char *)t8 + 0x1cc) - 128.0f) * *(float *)((char *)a0 + 0x7d8) * 0.0078125f, true);
-            }
-            if (*(unsigned char *)((char *)t8 + 0x1c0) & 1) {
-                int t9 = *(int *)((char *)t8 + 0x1c4) + *(int *)((char *)t8 + 0x1d4);
-                int v5 = 1;
-                if (t9 >= 1) {
-                    v5 = t9;
-                }
-                setFrequency__Q24FMOD8ChannelIFf(((char *)t8 + 0x14), (float)(0xda7600 / v5));
-            }
-            if (*(unsigned char *)((char *)t8 + 0x1c0) & 32) {
-                stopEx__Q24FMOD8ChannelIFbbbbbbb(((char *)t8 + 0x14), false, false, true, true, false, false, false);
-                *(int *)((char *)t8 + 0x1dc) = 0;
-            }
-        }
-        v1++;
-        v2 += 5;
-    }
-    return 0;
-}
-#endif
+        if (audible) {
+            vcptr = (MusicVirtualChannel *)cptr->mVirtualChannelHead.getNodeNext();
 
-// 0x8065BEF0, size 0x134, FMOD::CodecS3M::update
-extern "C" int update__Q24FMOD8CodecS3MFb(void *self, bool a1) {
-    if (!*(int *)((char *)self + 0x7ec)) {
-        if (*(unsigned char *)((char *)self + 0x7e9) && !*(unsigned char *)((char *)self + 0x7ea)) {
-            stop__Q24FMOD9MusicSongFv(self);
+            if (!(vcptr->mFrequency + vcptr->mFrequencyDelta)) {
+                vcptr->mNoteControl &= ~MUSIC_FREQ;
+            }
+
+            if (vcptr->mNoteControl & MUSIC_TRIGGER) {
+                playSound(sptr, vcptr, false, 0);
+            }
+            if (vcptr->mNoteControl & MUSIC_VOLUME) {
+                vcptr->mChannel.setVolume(0.5f * ((float)(mGlobalVolume * (vcptr->mVolume + vcptr->mVolumeDelta)) / (64.0f * 64.0f)), false);
+            }
+            if (vcptr->mNoteControl & MUSIC_PAN) {
+                float finalpan = ((float)vcptr->mPan - 128.0f) * mPanSeparation;
+
+                vcptr->mChannel.setPan(finalpan / 128.0f, true);
+            }
+            if (vcptr->mNoteControl & MUSIC_FREQ) {
+                int freq = vcptr->mFrequency + vcptr->mFrequencyDelta;
+
+                if (freq < 1) {
+                    freq = 1;
+                }
+
+                vcptr->mChannel.setFrequency((float)(14317056 / freq));
+            }
+            if (vcptr->mNoteControl & MUSIC_STOP) {
+                vcptr->mChannel.stopEx(false, false, true, true, false, false, false);
+                vcptr->mSampleOffset = 0;
+            }
+        }
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecS3M::updateEffects() {
+    MusicNote *current;
+    int count;
+
+    current = mPattern[mOrderList[mOrder]].mData + (mRow * mNumChannels);
+    if (!current) {
+        return FMOD_OK;
+    }
+
+    for (count = 0; count < mNumChannels; count++, current++) {
+        MusicVirtualChannel *vcptr = 0;
+        MusicChannelS3M *cptr = (MusicChannelS3M *)mMusicChannel[count];
+        MusicSample *sptr;
+        unsigned char effect, paramx, paramy;
+
+        if (cptr->mInstrument < mNumSamples) {
+            sptr = &mSample[cptr->mInstrument];
         } else {
-            int t1 = *(int *)((char *)self + 0x80c);
-            if (t1 >= 0) {
-                *(int *)((char *)self + 0x7fc) = t1;
-                if (t1 >= 0) {
-                    *(int *)((char *)self + 0x7fc) = t1;
-                }
-                *(int *)((char *)self + 0x80c) = -1;
+            sptr = &gDummySample;
+        }
+
+        vcptr = cptr->mVirtualChannelHead.isEmpty() ? &gDummyVirtualChannel : (MusicVirtualChannel *)cptr->mVirtualChannelHead.getNodeNext();
+
+        effect = current->mEffect;
+        paramx = current->mEffectParameter >> 4;
+        paramy = current->mEffectParameter & 0xF;
+
+        vcptr->mVolumeDelta = 0;
+        vcptr->mFrequencyDelta = 0;
+        vcptr->mNoteControl = 0;
+
+        switch (effect) {
+        case S3M_VOLUMESLIDE: {
+            cptr->volumeSlide();
+            break;
+        }
+        case S3M_PORTADOWN: {
+            if (cptr->mPortaUpDown < 0xE0) {
+                vcptr->mFrequency += (int)cptr->mPortaUpDown << 2;
             }
-            int t2 = *(int *)((char *)self + 0x808);
-            if (t2 >= 0) {
-                *(int *)((char *)self + 0x7f8) = t2;
-                if (t2 >= 0) {
-                    *(int *)((char *)self + 0x7f8) = t2;
+
+            vcptr->mNoteControl |= MUSIC_FREQ;
+            break;
+        }
+        case S3M_PORTAUP: {
+            if (cptr->mPortaUpDown < 0xE0) {
+                vcptr->mFrequency -= (int)cptr->mPortaUpDown << 2;
+                if (vcptr->mFrequency < 1) {
+                    vcptr->mNoteControl |= MUSIC_STOP;
+                    break;
                 }
-                *(int *)((char *)self + 0x808) = -1;
+
+                vcptr->mNoteControl |= MUSIC_FREQ;
             }
-            updateNote__Q24FMOD8CodecS3MFb(self, a1);
-            if (*(int *)((char *)self + 0x808) == -1) {
-                int t3 = *(int *)((char *)self + 0x7f8) + 1;
-                *(int *)((char *)self + 0x808) = t3;
-                if (t3 >= 64) {
-                    int t4 = *(int *)((char *)self + 0x4f4);
-                    int t5 = *(int *)((char *)self + 0x7fc) + 1;
-                    *(int *)((char *)self + 0x80c) = t5;
-                    if (t5 >= t4) {
-                        *(int *)((char *)self + 0x80c) = *(int *)((char *)self + 0x7d0);
+            break;
+        }
+        case S3M_PORTATO: {
+            cptr->portamento();
+            break;
+        }
+        case S3M_VIBRATO: {
+            cptr->vibrato();
+            break;
+        }
+        case S3M_TREMOR: {
+            if (cptr->mTremorPosition >= cptr->mTremorOn) {
+                vcptr->mVolumeDelta = -vcptr->mVolume;
+            }
+
+            cptr->mTremorPosition++;
+            if (cptr->mTremorPosition >= cptr->mTremorOn + cptr->mTremorOff) {
+                cptr->mTremorPosition = 0;
+            }
+
+            vcptr->mNoteControl |= MUSIC_VOLUME;
+            break;
+        }
+        case S3M_ARPEGGIO: {
+            if (cptr->mArpeggio > 0) {
+                paramx = cptr->mArpeggio >> 4;
+                paramy = cptr->mArpeggio & 0xF;
+
+                switch (mTick % 3) {
+                case 1:
+                    if (sptr->mMiddleC) {
+                        vcptr->mFrequencyDelta = (gPeriodTable[cptr->mNote + paramx] * 8363 / sptr->mMiddleC) - (gPeriodTable[cptr->mNote] * 8363 / sptr->mMiddleC);
+                    } else {
+                        vcptr->mFrequencyDelta = gPeriodTable[cptr->mNote + paramx] - gPeriodTable[cptr->mNote];
                     }
-                    *(int *)((char *)self + 0x808) = 0;
+                    break;
+                case 2:
+                    if (sptr->mMiddleC) {
+                        vcptr->mFrequencyDelta = (gPeriodTable[cptr->mNote + paramy] * 8363 / sptr->mMiddleC) - (gPeriodTable[cptr->mNote] * 8363 / sptr->mMiddleC);
+                    } else {
+                        vcptr->mFrequencyDelta = gPeriodTable[cptr->mNote + paramy] - gPeriodTable[cptr->mNote];
+                    }
+                    break;
+                }
+
+                vcptr->mNoteControl |= MUSIC_FREQ;
+            }
+            break;
+        }
+        case S3M_VIBRATOVOLSLIDE: {
+            cptr->vibrato();
+            cptr->volumeSlide();
+            break;
+        }
+        case S3M_PORTATOVOLSLIDE: {
+            cptr->portamento();
+            cptr->volumeSlide();
+            break;
+        }
+        case S3M_RETRIGVOLSLIDE: {
+            if (cptr->mRetrigY && !(mTick % cptr->mRetrigY)) {
+                if (cptr->mRetrigX) {
+                    switch (cptr->mRetrigX) {
+                    case 1: {
+                        vcptr->mVolume--;
+                        break;
+                    }
+                    case 2: {
+                        vcptr->mVolume -= 2;
+                        break;
+                    }
+                    case 3: {
+                        vcptr->mVolume -= 4;
+                        break;
+                    }
+                    case 4: {
+                        vcptr->mVolume -= 8;
+                        break;
+                    }
+                    case 5: {
+                        vcptr->mVolume -= 16;
+                        break;
+                    }
+                    case 6: {
+                        vcptr->mVolume = 0;
+                        break;
+                    }
+                    case 7: {
+                        vcptr->mVolume >>= 1;
+                        break;
+                    }
+                    case 9: {
+                        vcptr->mVolume++;
+                        break;
+                    }
+                    case 10: {
+                        vcptr->mVolume += 2;
+                        break;
+                    }
+                    case 11: {
+                        vcptr->mVolume += 4;
+                        break;
+                    }
+                    case 12: {
+                        vcptr->mVolume += 8;
+                        break;
+                    }
+                    case 13: {
+                        vcptr->mVolume += 16;
+                        break;
+                    }
+                    case 15: {
+                        vcptr->mVolume <<= 1;
+                        break;
+                    }
+                    }
+
+                    if (vcptr->mVolume > 64) {
+                        vcptr->mVolume = 64;
+                    }
+                    if (vcptr->mVolume < 0) {
+                        vcptr->mVolume = 0;
+                    }
+                }
+
+                vcptr->mPan = mDefaultPan[count];
+                vcptr->mFrequency = cptr->mPeriod;
+                vcptr->mFrequencyDelta = 0;
+                vcptr->mNoteControl |= MUSIC_VOLUME;
+                vcptr->mNoteControl |= MUSIC_PAN;
+                vcptr->mNoteControl |= MUSIC_FREQ;
+                vcptr->mNoteControl |= MUSIC_TRIGGER;
+            }
+            break;
+        }
+        case S3M_TREMOLO: {
+            cptr->tremolo();
+            break;
+        }
+        case S3M_SPECIAL: {
+            switch (paramx) {
+            case S3M_NOTECUT: {
+                if (mTick == paramy) {
+                    vcptr->mVolume = 0;
+                    vcptr->mNoteControl |= MUSIC_VOLUME;
+                }
+                break;
+            }
+            case S3M_NOTEDELAY: {
+                if (mTick == paramy) {
+                    if (vcptr == &gDummyVirtualChannel) {
+                        if (spawnNewVirtualChannel(cptr, sptr, &vcptr) != FMOD_OK) {
+                            vcptr = &gDummyVirtualChannel;
+                            vcptr->mSample = &gDummySample;
+                        }
+                    }
+
+                    if (current->mNumber) {
+                        vcptr->mVolume = sptr->mDefaultVolume;
+
+                        if ((cptr->mWaveControl & 0xF) < 4) {
+                            cptr->mVibPos = 0;
+                        }
+                        if ((cptr->mWaveControl >> 4) < 4) {
+                            cptr->mTremoloPos = 0;
+                        }
+                        cptr->mTremorPosition = 0;
+
+                        vcptr->mNoteControl |= MUSIC_VOLUME;
+                    }
+
+                    vcptr->mPan = mDefaultPan[count];
+                    vcptr->mFrequency = cptr->mPeriod;
+                    vcptr->mFrequencyDelta = 0;
+                    vcptr->mNoteControl |= MUSIC_FREQ;
+                    vcptr->mNoteControl |= MUSIC_PAN;
+
+                    if (current->mVolume) {
+                        vcptr->mVolume = current->mVolume - 1;
+                        vcptr->mNoteControl |= MUSIC_VOLUME;
+                    }
+
+                    vcptr->mNoteControl |= MUSIC_TRIGGER;
+                } else {
+                    vcptr->mNoteControl &= ~MUSIC_VOLUME;
+                    vcptr->mNoteControl &= ~MUSIC_FREQ;
+                    vcptr->mNoteControl &= ~MUSIC_PAN;
+                    vcptr->mNoteControl &= ~MUSIC_TRIGGER;
+                }
+                break;
+            }
+            }
+            break;
+        }
+        case S3M_FINEVIBRATO: {
+            cptr->fineVibrato();
+            break;
+        }
+        }
+
+        vcptr = (MusicVirtualChannel *)cptr->mVirtualChannelHead.getNodeNext();
+
+        if (!(vcptr->mFrequency + vcptr->mFrequencyDelta)) {
+            vcptr->mNoteControl &= ~MUSIC_FREQ;
+        }
+
+        if (vcptr->mNoteControl & MUSIC_TRIGGER) {
+            playSound(sptr, vcptr, false, 0);
+        }
+        if (vcptr->mNoteControl & MUSIC_VOLUME) {
+            vcptr->mChannel.setVolume(0.5f * ((float)(mGlobalVolume * (vcptr->mVolume + vcptr->mVolumeDelta)) / (64.0f * 64.0f)), false);
+        }
+        if (vcptr->mNoteControl & MUSIC_PAN) {
+            float finalpan = ((float)vcptr->mPan - 128.0f) * mPanSeparation;
+
+            vcptr->mChannel.setPan(finalpan / 128.0f, true);
+        }
+        if (vcptr->mNoteControl & MUSIC_FREQ) {
+            int freq = vcptr->mFrequency + vcptr->mFrequencyDelta;
+
+            if (freq < 1) {
+                freq = 1;
+            }
+
+            vcptr->mChannel.setFrequency((float)(14317056 / freq));
+        }
+        if (vcptr->mNoteControl & MUSIC_STOP) {
+            vcptr->mChannel.stopEx(false, false, true, true, false, false, false);
+            vcptr->mSampleOffset = 0;
+        }
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecS3M::update(bool audible) {
+    if (mTick == 0) {
+        if (mFinished && !mLooping) {
+            stop();
+        } else {
+            if (mNextOrder >= 0) {
+                mOrder = mNextOrder;
+                if (mNextOrder >= 0) {
+                    mOrder = mNextOrder;
+                }
+                mNextOrder = -1;
+            }
+            if (mNextRow >= 0) {
+                mRow = mNextRow;
+                if (mNextRow >= 0) {
+                    mRow = mNextRow;
+                }
+                mNextRow = -1;
+            }
+
+            updateNote(audible);
+
+            if (mNextRow == -1) {
+                mNextRow = mRow + 1;
+                if (mNextRow >= 64) {
+                    mNextOrder = mOrder + 1;
+                    if (mNextOrder >= mNumOrders) {
+                        mNextOrder = mRestart;
+                    }
+                    mNextRow = 0;
                 }
             }
         }
     } else {
-        if (a1) {
-            updateEffects__Q24FMOD8CodecS3MFv(self);
+        if (audible) {
+            updateEffects();
         }
     }
-    int t6 = *(int *)((char *)self + 0x7ec) + 1;
-    *(int *)((char *)self + 0x7ec) = t6;
-    if (t6 >= *(int *)((char *)self + 0x7f0) + *(int *)((char *)self + 0x800)) {
-        *(int *)((char *)self + 0x800) = 0;
-        *(int *)((char *)self + 0x7ec) = 0;
+
+    mTick++;
+    if (mTick >= mSpeed + mPatternDelay) {
+        mPatternDelay = 0;
+        mTick = 0;
     }
-    *(int *)((char *)self + 0x464) = *(int *)((char *)self + 0x464) + *(int *)((char *)self + 0x460);
-    return 0;
+
+    mPCMOffset += mMixSamplesPerTick;
+
+    return FMOD_OK;
 }
 
-// 0x8065C030, size 0x1350, TODO: openInternal__Q24FMOD8CodecS3MFUiP22FMOD_CREATESOUNDEXINFO
-// 0x8065D380, size 0x23C, FMOD::CodecS3M::closeInternal
-extern "C" int closeInternal__Q24FMOD8CodecS3MFv(void *a0) {
-    stop__Q24FMOD9MusicSongFv(a0);
-    int v1 = 0;
-    for (; v1 < *(int *)((char *)a0 + 0x504); v1++) {
-        void **t1 = (void **)((char *)&((xE48 *)a0)[v1] + 0x810);
-        if (*t1) {
-            ((VObj_130_1_E8EA *)*t1)->f1(1);
-            *(int *)((char *)&((xE48 *)a0)[v1] + 0x810) = 0;
+FMOD_RESULT CodecS3M::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+    int count;
+    int numrealchannels;
+    unsigned int sampleoffset[S3M_MAXSAMPLES];
+    unsigned short parapointers[S3M_MAXSAMPLES + 256];
+    unsigned char channel[32];
+    char id[4];
+    unsigned int filesize;
+    unsigned short word;
+    unsigned short numorders;
+    unsigned short numpatterns;
+    unsigned char defaultpan;
+    unsigned char mastervolume;
+
+    if (!mFile->mFlags & FILE_SEEKABLE) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    init(FMOD_SOUND_TYPE_S3M);
+
+    numsubsounds = 0;
+    waveformat = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->getSize(&filesize);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->seek(44, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->read(id, 1, 4, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (FMOD_strncmp(id, "SCRM", 4)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    for (count = 0; count < MUSIC_MAXCHANNELS; count++) {
+        mMusicChannel[count] = 0;
+    }
+
+    mPattern = 0;
+    mPanSeparation = 0.8f;
+    mMasterSpeed = 1.0f;
+    mDefaultSpeed = 6;
+    mDefaultBPM = 125;
+    mDefaultGlobalVolume = 64;
+    mNumPatterns = 0;
+    mRestart = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->read(mSongName, 1, 28, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->getByte((unsigned char *)0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->seek(32, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->getWord(&numorders);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getWord(&mNumSamples);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getWord(&numpatterns);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->getWord(&word);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    if (word & 64) {
+        mMasterFlags = 1;
+    } else {
+        mMasterFlags = 0;
+    }
+
+    result = mFile->getWord(&word);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    if ((word & 0xFFF) == 300) {
+        mMasterFlags = 1;
+    }
+
+    result = mFile->seek(44, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->read(id, 1, 4, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (FMOD_strncmp(id, "SCRM", 4)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    result = mFile->getByte(&mGlobalVolume);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getByte(&mDefaultSpeed);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getByte((unsigned int *)&mDefaultBPM);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getByte(&mastervolume);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getByte((unsigned char *)0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+    result = mFile->getByte(&defaultpan);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mFile->seek(64, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mNumChannels = 0;
+    memset(channel, 0xFF, 32);
+
+    for (count = 0; count < 32; count++) {
+        unsigned char setting;
+
+        result = mFile->getByte(&setting);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (setting < 16) {
+            channel[count] = mNumChannels;
+
+            if (setting <= 7) {
+                mDefaultPan[mNumChannels] = 0;
+            } else {
+                mDefaultPan[mNumChannels] = 255;
+            }
+
+            mNumChannels++;
         }
     }
-    int *t2 = (int *)((char *)a0 + 0x3f0);
-    if (*t2) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t2, "fmod_codec_s3m.cpp", 2522, 0);
-        *t2 = 0;
+
+    result = metaData(FMOD_TAGTYPE_FMOD, "Number of channels", &mNumChannels, sizeof(mNumChannels), FMOD_TAGDATATYPE_INT, false);
+    if (result != FMOD_OK) {
+        return result;
     }
-    t2 = (int *)((char *)a0 + 0x3f4);
-    if (*t2) {
-        release__Q24FMOD11ChannelPoolFv((void *)*t2);
-        *t2 = 0;
+
+    for (count = 0; count < mNumChannels; count++) {
+        mMusicChannel[count] = FMOD_Object_Calloc(MusicChannelS3M, 1757);
+        if (!mMusicChannel[count]) {
+            return FMOD_ERR_MEMORY;
+        }
     }
-    t2 = (int *)((char *)a0 + 0x3f8);
-    if (*t2) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t2, "fmod_codec_s3m.cpp", 2533, 0);
-        *t2 = 0;
+
+    result = mFile->seek(96, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    t2 = (int *)((char *)a0 + 0x1dc);
-    if (*t2) {
-        for (v1 = 0; v1 < *(int *)((char *)a0 + 0x4f8); v1++) {
-            if (*(int *)((char *)(*t2 + v1 * 8) + 0x4)) {
-                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)(*t2 + v1 * 8) + 0x4), "fmod_codec_s3m.cpp", 2543, 0);
-                *(int *)((char *)(*t2 + v1 * 8) + 0x4) = 0;
+
+    result = mFile->read(mOrderList, 1, numorders, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mNumOrders = 0;
+    mNumPatterns = 0;
+
+    for (count = 0; count < numorders; count++) {
+        mOrderList[mNumOrders] = mOrderList[count];
+
+        if (mOrderList[count] < 254) {
+            mNumOrders++;
+
+            if (mOrderList[count] > mNumPatterns) {
+                mNumPatterns = mOrderList[count];
             }
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t2, "fmod_codec_s3m.cpp", 2548, 0);
-        *t2 = 0;
     }
-    for (v1 = 0; *(int *)((char *)a0 + 0x2e8) > v1; v1++) {
-        if (*(int *)((char *)&((xE4 *)a0)[v1] + 0x2ec)) {
-            t2 = (int *)((char *)&((xE4 *)a0)[v1] + 0x2ec);
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t2, "fmod_codec_s3m.cpp", 2556, 0);
-            *t2 = 0;
-        }
-    }
-    t2 = (int *)((char *)a0 + 0x1e4);
-    if (*t2) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 4), (void *)*t2, "fmod_codec_s3m.cpp", 2563, 0);
-        *t2 = 0;
-    }
-    if (*(void **)((char *)a0 - -480)) {
-        ((VObj_14_5_E8EA *)*(void **)((char *)a0 + 0x1e0))->f5(1);
-        *(int *)((char *)a0 + 0x1e0) = 0;
-    }
-    return 0;
-}
+    mNumPatterns++;
 
-// 0x8065D5C0, size 0x28C, TODO: readInternal__Q24FMOD8CodecS3MFPvUiPUi
-// 0x8065D850, size 0xC4, FMOD::CodecS3M::setPositionInternal
-extern "C" int setPositionInternal__Q24FMOD8CodecS3MFiUiUi(void *a0, int a1, unsigned int a2, unsigned int a3) {
-    if (a3 == 256) {
-        play__Q24FMOD9MusicSongFv(a0);
-        *(int *)((char *)a0 + 0x7fc) = a2;
-        *(int *)((char *)a0 + 0x80c) = a2;
-        return 0;
+    result = mFile->read(parapointers, 2, mNumSamples + numpatterns, 0);
+    if (result != FMOD_OK) {
+        return result;
     }
-    if (a3 == 2) {
-        int v1 = 0;
-        if (a2 == *(int *)((char *)a0 + 0x464)) {
-            return 0;
-        }
-        if (a2 < *(int *)((char *)a0 + 0x464)) {
-            play__Q24FMOD9MusicSongFv(a0);
-            v1 = 1;
-        }
-        while ((unsigned int)*(int *)((char *)a0 + 0x464) < a2) {
-            update__Q24FMOD8CodecS3MFb(a0, true);
-        }
-        if (v1) {
-            unsigned char t1 = *(unsigned char *)((char *)a0 + 0x7e8);
-            unsigned char t2 = *(unsigned char *)((char *)a0 + 0x7e9);
-            stop__Q24FMOD9MusicSongFv(a0);
-            *(unsigned char *)((char *)a0 + 0x7e8) = t1;
-            *(unsigned char *)((char *)a0 + 0x7e9) = t2;
-        }
-        return 0;
-    }
-    return 25;
-}
 
-// 0x8065D920, size 0x10, FMOD::CodecS3M::openCallback
-extern "C" int openCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    if (defaultpan == 252) {
+        for (count = 0; count < 32; count++) {
+            unsigned char pan;
+
+            result = mFile->getByte(&pan);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (pan & 16) {
+                mDefaultPan[channel[count]] = (pan & 0xF) << 4;
+            }
+        }
+    }
+
+    if (!(mastervolume & 128)) {
+        for (count = 0; count < 32; count++) {
+            mDefaultPan[count] = 128;
+        }
+    }
+
+    for (count = 0; count < mNumSamples; count++) {
+        FMOD_MODE mode;
+        char sample_name[28];
+        char s[256];
+        unsigned int length;
+        unsigned char flags;
+        unsigned char segment;
+        FMOD_SOUND_FORMAT format;
+        int channels = 1;
+
+        memset(&mSample[count], 0, sizeof(MusicSample));
+
+        result = mFile->seek(((int)parapointers[count]) << 4, SEEK_SET);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->seek(13, SEEK_CUR);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->getByte(&segment);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        result = mFile->getWord(&word);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        sampleoffset[count] = ((int)segment << 16) + word;
+
+        result = mFile->read(&length, 4, 1, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        result = mFile->read(&mSample[count].mLoopStart, 4, 1, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        result = mFile->read(&mSample[count].mLoopLength, 4, 1, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        mSample[count].mLoopLength -= mSample[count].mLoopStart;
+
+        result = mFile->getByte(&mSample[count].mDefaultVolume);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        result = mFile->getWord((unsigned short *)0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        result = mFile->getByte(&flags);
+        if (result != FMOD_OK) {
+            return result;
+        }
+        result = mFile->getWord(&mSample[count].mMiddleC);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->seek(14, SEEK_CUR);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->read(sample_name, 28, 1, 0);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        sprintf(s, "Sample name %d", count);
+        result = metaData(FMOD_TAGTYPE_FMOD, s, sample_name, 28, FMOD_TAGDATATYPE_STRING, false);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->seek(4, SEEK_CUR);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        mode = FMOD_SOFTWARE | FMOD_2D;
+
+        if (flags & 1 && mSample[count].mLoopLength > 2) {
+            mode |= FMOD_LOOP_NORMAL;
+        } else {
+            mSample[count].mLoopStart = 0;
+            mSample[count].mLoopLength = length;
+            mode |= FMOD_LOOP_OFF;
+        }
+
+        format = FMOD_SOUND_FORMAT_PCM8;
+        if (flags & 4) {
+            length *= 2;
+            format = FMOD_SOUND_FORMAT_PCM16;
+        }
+        if (flags & 2) {
+            length *= 2;
+            channels = 2;
+        }
+
+        if (length) {
+            FMOD_CREATESOUNDEXINFO exinfo;
+
+            memset(&exinfo, 0, sizeof(FMOD_CREATESOUNDEXINFO));
+            exinfo.cbsize = sizeof(FMOD_CREATESOUNDEXINFO);
+            exinfo.length = length;
+            exinfo.numchannels = channels;
+            exinfo.defaultfrequency = mSample[count].mMiddleC;
+            exinfo.format = format;
+
+            result = mSystem->createSound(0, mode | FMOD_OPENUSER, &exinfo, &mSample[count].mSound);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (mode & FMOD_LOOP_NORMAL) {
+                result = mSample[count].mSound->setLoopPoints(mSample[count].mLoopStart, FMOD_TIMEUNIT_PCM, mSample[count].mLoopStart + mSample[count].mLoopLength - 1, FMOD_TIMEUNIT_PCM);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+            }
+        }
+    }
+
+    mNumPatternsMem = mNumPatterns > numpatterns ? mNumPatterns : numpatterns;
+    mPattern = (MusicPattern *)FMOD_Memory_Calloc(mNumPatternsMem * sizeof(MusicPattern), 2012);
+    if (!mPattern) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    for (count = 0; count < numpatterns; count++) {
+        MusicPattern *pptr;
+        MusicNote dummy;
+        MusicNote *nptr;
+        int row;
+
+        result = mFile->seek((((int)parapointers[mNumSamples + count]) << 4) + 2, SEEK_SET);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        pptr = &mPattern[count];
+        pptr->mRows = 64;
+        pptr->mData = (MusicNote *)FMOD_Memory_Calloc(mNumChannels * pptr->mRows * sizeof(MusicNote), 2047);
+        if (!pptr->mData) {
+            return FMOD_ERR_MEMORY;
+        }
+
+        row = 0;
+
+        while (row < 64) {
+            unsigned char what;
+
+            result = mFile->getByte(&what);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (what) {
+                unsigned char ch = channel[what & 31];
+
+                if (ch < mNumChannels) {
+                    nptr = pptr->mData + (mNumChannels * row) + ch;
+                } else {
+                    nptr = &dummy;
+                }
+
+                if (what & 32) {
+                    result = mFile->getByte(&word);
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+
+                    switch (word) {
+                    case 255:
+                        nptr->mNote = 0;
+                        break;
+                    case 254:
+                        nptr->mNote = 255;
+                        break;
+                    default:
+                        nptr->mNote = ((word >> 4) * 12) + (word & 0xF) + 1;
+                        break;
+                    }
+
+                    result = mFile->getByte(&nptr->mNumber);
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+                }
+                if (what & 64) {
+                    result = mFile->getByte(&nptr->mVolume);
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+                    nptr->mVolume++;
+                }
+                if (what & 128) {
+                    result = mFile->getByte(&nptr->mEffect);
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+                    result = mFile->getByte(&nptr->mEffectParameter);
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+                }
+            } else {
+                row++;
+            }
+        }
+    }
+
+    if (mNumPatterns > numpatterns) {
+        for (count = numpatterns; count < mNumPatterns; count++) {
+            MusicPattern *pptr = &mPattern[count];
+
+            pptr->mRows = 64;
+            pptr->mData = (MusicNote *)FMOD_Memory_Calloc(mNumChannels * pptr->mRows * sizeof(MusicNote), 2167);
+            if (!pptr->mData) {
+                return FMOD_ERR_MEMORY;
+            }
+        }
+    }
+
+    for (count = 0; count < mNumSamples; count++) {
+        MusicSample *sptr;
+
+        result = mFile->seek(sampleoffset[count] << 4, SEEK_SET);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        sptr = &mSample[count];
+        if (sptr->mSound) {
+            void *ptr1, *ptr2;
+            unsigned int len1, len2;
+            unsigned int lenbytes;
+
+            result = sptr->mSound->getLength(&lenbytes, FMOD_TIMEUNIT_PCMBYTES);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = sptr->mSound->lock(0, lenbytes, &ptr1, &ptr2, &len1, &len2);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (ptr1 && len1) {
+                if (sptr->mSound->mFormat == FMOD_SOUND_FORMAT_PCM16) {
+                    unsigned int count2;
+
+                    if (sptr->mSound->mChannels == 1) {
+                        result = mFile->read(ptr1, 2, len1 >> 1, 0);
+                    } else {
+                        unsigned int offset, samplesleft;
+
+                        offset = 0;
+                        samplesleft = len1 >> 2;
+                        while (samplesleft) {
+                            signed short buff[512];
+                            unsigned int samplestoread = samplesleft > 512 ? 512 : samplesleft;
+
+                            result = mFile->read(buff, 2, samplestoread, 0);
+
+                            for (count2 = 0; count2 < samplestoread; count2++) {
+                                ((signed short *)ptr1)[(offset + count2) * 2] = buff[count2];
+                            }
+
+                            samplesleft -= samplestoread;
+                            offset += samplestoread;
+                        }
+
+                        offset = 0;
+                        samplesleft = len1 >> 2;
+                        while (samplesleft) {
+                            signed short buff[512];
+                            unsigned int samplestoread = samplesleft > 512 ? 512 : samplesleft;
+
+                            result = mFile->read(buff, 2, samplestoread, 0);
+
+                            for (count2 = 0; count2 < samplestoread; count2++) {
+                                ((signed short *)ptr1)[((offset + count2) * 2) + 1] = buff[count2];
+                            }
+
+                            samplesleft -= samplestoread;
+                            offset += samplestoread;
+                        }
+                    }
+
+                    for (count2 = 0; count2 < len1 >> 1; count2++) {
+                        ((unsigned short *)ptr1)[count2] ^= 0x8000;
+                    }
+                } else {
+                    unsigned int count2;
+
+                    if (sptr->mSound->mChannels == 1) {
+                        result = mFile->read(ptr1, 1, len1, 0);
+                        if (result != FMOD_OK) {
+                            return result;
+                        }
+                    } else {
+                        unsigned int offset, samplesleft;
+
+                        offset = 0;
+                        samplesleft = len1 >> 2;
+                        while (samplesleft) {
+                            unsigned char buff[512];
+                            unsigned int samplestoread = samplesleft > 512 ? 512 : samplesleft;
+
+                            result = mFile->read(buff, 1, samplestoread, 0);
+
+                            for (count2 = 0; count2 < samplestoread; count2++) {
+                                ((unsigned char *)ptr1)[(offset + count2) * 2] = buff[count2];
+                            }
+
+                            samplesleft -= samplestoread;
+                            offset += samplestoread;
+                        }
+
+                        offset = 0;
+                        samplesleft = len1 >> 2;
+                        while (samplesleft) {
+                            unsigned char buff[512];
+                            unsigned int samplestoread = samplesleft > 512 ? 512 : samplesleft;
+
+                            result = mFile->read(buff, 1, samplestoread, 0);
+
+                            for (count2 = 0; count2 < samplestoread; count2++) {
+                                ((unsigned char *)ptr1)[((offset + count2) * 2) + 1] = buff[count2];
+                            }
+
+                            samplesleft -= samplestoread;
+                            offset += samplestoread;
+                        }
+                    }
+
+                    for (count2 = 0; count2 < len1; count2++) {
+                        ((unsigned char *)ptr1)[count2] ^= 0x80;
+                    }
+                }
+
+                if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+                    return result;
+                }
+            }
+
+            result = sptr->mSound->unlock(ptr1, ptr2, len1, len2);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        }
+    }
+
+    mWaveFormatMemory = (FMOD_CODEC_WAVEFORMAT *)FMOD_Memory_Calloc(sizeof(FMOD_CODEC_WAVEFORMAT), 2354);
+    if (!mWaveFormatMemory) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    waveformat = mWaveFormatMemory;
+    waveformat[0].lengthbytes = filesize;
+
+    if (userexinfo && userexinfo->format != FMOD_SOUND_FORMAT_NONE) {
+        waveformat[0].format = userexinfo->format;
+    } else if (usermode & FMOD_SOFTWARE) {
+        waveformat[0].format = FMOD_SOUND_FORMAT_PCMFLOAT;
     } else {
-        v1 = self;
+        waveformat[0].format = FMOD_SOUND_FORMAT_PCM16;
     }
-    return openInternal__Q24FMOD8CodecS3MFUiP22FMOD_CREATESOUNDEXINFO(v1, (unsigned int)a1, (void *)a2);
-}
 
-// 0x8065D930, size 0x10, FMOD::CodecS3M::closeCallback
-extern "C" int closeCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+    waveformat[0].channels = 2;
+    FMOD_strncpy(waveformat[0].name, mSongName, 256);
+
+    result = mSystem->getSoftwareFormat(&waveformat[0].frequency, 0, 0, 0, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mSrcDataOffset = 0;
+
+    SoundI::getBytesFromSamples(1, (unsigned int *)&waveformat[0].blockalign, waveformat[0].channels, waveformat[0].format);
+
+    {
+        FMOD_DSP_DESCRIPTION_EX description;
+
+        memset(&description, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+        FMOD_strcpy(description.name, "FMOD S3M Target Unit");
+        description.version = 0x00010100;
+        description.channels = waveformat[0].channels;
+        description.mFormat = waveformat[0].format;
+        description.mCategory = FMOD_DSP_CATEGORY_SOUNDCARD;
+
+        result = mSystem->createDSP(&description, &mDSPHead, true);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        mDSPHead->mDefaultFrequency = (float)waveformat[0].frequency;
+    }
+
+    mNumVirtualChannels = mNumChannels;
+
+    mVirtualChannel = (MusicVirtualChannel *)FMOD_Memory_Calloc(sizeof(MusicVirtualChannel) * mNumVirtualChannels, 2419);
+    if (!mVirtualChannel) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    for (count = 0; count < mNumVirtualChannels; count++) {
+        new (&mVirtualChannel[count]) MusicVirtualChannel;
+    }
+
+    numrealchannels = mNumVirtualChannels * 2;
+
+    mChannelPool = FMOD_Object_Calloc(ChannelPool, 2436);
+    if (!mChannelPool) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    result = mChannelPool->init(mSystem, 0, numrealchannels);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    mChannelSoftware = (ChannelSoftware *)FMOD_Memory_Calloc(sizeof(ChannelSoftware) * numrealchannels, 2448);
+    if (!mChannelSoftware) {
+        return FMOD_ERR_MEMORY;
+    }
+
+    for (count = 0; count < numrealchannels; count++) {
+        new (&mChannelSoftware[count]) ChannelSoftware;
+
+        mChannelPool->setChannel(count, &mChannelSoftware[count], mDSPHead);
+
+        mChannelSoftware[count].mFlags |= 0x800;
+    }
+
+    if (usermode & FMOD_ACCURATETIME || usermode & FMOD_CREATESAMPLE) {
+        mVisited = (unsigned char *)FMOD_Memory_Calloc(mNumOrders * 256, 2464);
+        if (!mVisited) {
+            return FMOD_ERR_MEMORY;
+        }
+
+        calculateLength();
     } else {
-        v1 = self;
+        mVisited = 0;
+        waveformat[0].lengthpcm = (unsigned int)-1;
     }
-    return closeInternal__Q24FMOD8CodecS3MFv(v1);
+
+    numsubsounds = 0;
+
+    play();
+
+    return result;
 }
 
-// 0x8065D940, size 0x10, FMOD::CodecS3M::readCallback
-extern "C" int readCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
+FMOD_RESULT CodecS3M::closeInternal() {
+    int count;
+
+    stop();
+
+    for (count = 0; count < mNumSamples; count++) {
+        MusicSample *sptr = &mSample[count];
+
+        if (sptr->mSound) {
+            sptr->mSound->release();
+            sptr->mSound = 0;
+        }
+    }
+
+    if (mVirtualChannel) {
+        FMOD_Memory_Free(mVirtualChannel, 2522);
+        mVirtualChannel = 0;
+    }
+
+    if (mChannelPool) {
+        mChannelPool->release();
+        mChannelPool = 0;
+    }
+
+    if (mChannelSoftware) {
+        FMOD_Memory_Free(mChannelSoftware, 2533);
+        mChannelSoftware = 0;
+    }
+
+    if (mPattern) {
+        for (count = 0; count < mNumPatterns; count++) {
+            if (mPattern[count].mData) {
+                FMOD_Memory_Free(mPattern[count].mData, 2543);
+                mPattern[count].mData = 0;
+            }
+        }
+
+        FMOD_Memory_Free(mPattern, 2548);
+        mPattern = 0;
+    }
+
+    for (count = 0; count < mNumChannels; count++) {
+        if (mMusicChannel[count]) {
+            FMOD_Memory_Free(mMusicChannel[count], 2556);
+            mMusicChannel[count] = 0;
+        }
+    }
+
+    if (mVisited) {
+        FMOD_Memory_Free(mVisited, 2563);
+        mVisited = 0;
+    }
+
+    if (mDSPHead) {
+        mDSPHead->release();
+        mDSPHead = 0;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecS3M::readInternal(void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    FMOD_RESULT result = FMOD_OK;
+    LocalCriticalSection crit(mSystem->mDSPConnectionCrit);
+    unsigned int samples;
+    int channels = waveformat[0].channels;
+
+    SoundI::getSamplesFromBytes(sizebytes, &samples, channels, waveformat[0].format);
+
+    if (mPlaying && mMasterSpeed) {
+        unsigned int mixedsofar = 0;
+        unsigned int mixedleft = mMixSamplesLeft;
+        char *write = (char *)buffer;
+
+        while (mixedsofar < samples) {
+            unsigned int samplestomix;
+            unsigned int samplestomix2;
+            unsigned int bytes;
+            void *outbuffer = write;
+
+            if (!mixedleft) {
+                result = update(true);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+
+                samplestomix = mMixSamplesPerTick;
+                mixedleft = samplestomix;
+            } else {
+                samplestomix = mixedleft;
+            }
+
+            if (mixedsofar + samplestomix > samples) {
+                samplestomix = samples - mixedsofar;
+            }
+
+            samplestomix2 = samplestomix;
+
+            crit.enter();
+            if (buffer) {
+                result = mDSPHead->execute(outbuffer, &outbuffer, &samplestomix2, channels, &channels, (FMOD_SPEAKERMODE)1000);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+
+                mDSPHead->resetVisited();
+            }
+            crit.leave();
+
+            SoundI::getBytesFromSamples(samplestomix2, &bytes, channels, waveformat[0].format);
+
+            if (write != outbuffer && buffer) {
+                memcpy(write, outbuffer, bytes);
+            }
+
+            mixedsofar += samplestomix2;
+            mixedleft -= samplestomix2;
+            write += bytes;
+        }
+
+        mMixSamplesLeft = mixedleft;
+    }
+
+    if (bytesread) {
+        *bytesread = sizebytes;
+    }
+
+    return result;
+}
+
+FMOD_RESULT CodecS3M::setPositionInternal(int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    if (postype == FMOD_TIMEUNIT_MODORDER) {
+        play();
+
+        mOrder = position;
+        mNextOrder = position;
+
+        return FMOD_OK;
+    } else if (postype == FMOD_TIMEUNIT_PCM) {
+        bool restarted = false;
+
+        if (position == mPCMOffset) {
+            return FMOD_OK;
+        }
+
+        if (position < mPCMOffset) {
+            play();
+            restarted = true;
+        }
+
+        while (mPCMOffset < position) {
+            update(true);
+        }
+
+        if (restarted) {
+            bool playing = mPlaying;
+            bool finished = mFinished;
+
+            stop();
+
+            mPlaying = playing;
+            mFinished = finished;
+        }
+
+        return FMOD_OK;
     } else {
-        v1 = self;
+        return FMOD_ERR_FORMAT;
     }
-    return readInternal__Q24FMOD8CodecS3MFPvUiPUi(v1, a1, (unsigned int)a2, (unsigned int *)a3);
 }
 
-// 0x8065D950, size 0x10, FMOD::CodecS3M::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD8CodecS3MFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return setPositionInternal__Q24FMOD8CodecS3MFiUiUi(v1, (int)a1, a2, a3);
+FMOD_RESULT CodecS3M::openCallback(FMOD_CODEC_STATE *codec_state, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecS3M *)codec_state)->openInternal(usermode, userexinfo);
 }
 
-// 0x8065D960, size 0xC, TODO: __sinit_\fmod_codec_s3m_cpp
+FMOD_RESULT CodecS3M::closeCallback(FMOD_CODEC_STATE *codec_state) {
+    return ((CodecS3M *)codec_state)->closeInternal();
+}
+
+FMOD_RESULT CodecS3M::readCallback(FMOD_CODEC_STATE *codec_state, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return ((CodecS3M *)codec_state)->readInternal(buffer, sizebytes, bytesread);
+}
+
+FMOD_RESULT CodecS3M::setPositionCallback(FMOD_CODEC_STATE *codec_state, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return ((CodecS3M *)codec_state)->setPositionInternal(subsound, position, postype);
+}
+
+}

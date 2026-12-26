@@ -1,178 +1,378 @@
-// lyt_textBox.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "ut.h"
+#include "charwriter.h"
+#include "textwriter.h"
+#include "lyt.h"
 
+using namespace nw4hbm;
+using namespace nw4hbm::lyt;
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void MEMFreeToAllocator(void *, int);
-extern "C" void __dl__FPv(void *);
-extern "C" int mspAllocator__Q36nw4hbm3lyt6Layout[];
-extern "C" int typeInfo__Q36nw4hbm3lyt7TextBox[];
-#ifdef NON_MATCHING
-extern "C" void GetTextColor__Q36nw4hbm3lyt7TextBoxCFUl(void *a0, unsigned long a1);
-extern "C" int SetTextColor__Q36nw4hbm3lyt7TextBoxFUlQ36nw4hbm2ut5Color(void *self, unsigned long a1, int a2);
-struct VObj_0_0_E8EA { virtual void f0(int); };
-struct VObj_0_24_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); };
-extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
-extern "C" void *__dt__Q36nw4hbm2ut5ColorFv(void *, int);
-extern "C" void *__dt__Q36nw4hbm3lyt4PaneFv(void *, int);
-extern "C" int __vt__Q36nw4hbm3lyt7TextBox[];
-extern "C" void *memcpy(void *, const void *, unsigned long);
-#endif
+namespace {
 
-// 0x805FC3EC, size 0xB4, TODO: GetColor__25@unnamed@lyt_textBox_cpp@FRC11_GXColorS10
-// 0x805FC4A0, size 0x2B4, TODO: __ct__Q36nw4hbm3lyt7TextBoxFPCQ46nw4hbm3lyt3res7TextBoxRCQ36nw4hbm3lyt11ResBlockSet
-#ifdef NON_MATCHING
-// 0x805FC754, size 0x190, nw4hbm::lyt::TextBox::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__Q36nw4hbm3lyt7TextBoxFv(void *self, int a1) {
-    if (self) {
-        int t1 = (*(unsigned char *)((char *)self + 0xfd) >> 7) & 1;
-        *(int *)self = (int)__vt__Q36nw4hbm3lyt7TextBox;
-        if (t1) {
-            ((VObj_0_0_E8EA *)*(void **)((char *)self + 0xe0))->f0(-1);
-            MEMFreeToAllocator(mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)self + 0xe0));
-            *(unsigned char *)((char *)self + 0xfd) = *(unsigned char *)((char *)self + 0xfd) & -129;
+template <typename T> inline T Clamp(T value, T min, T max) { return value < min ? min : (value > max ? max : value); }
+
+ut::Color GetColor(const GXColorS10 &src) {
+    GXColor dst;
+    dst.r = (u8)Clamp<int>(src.r, 0, 255);
+    dst.g = (u8)Clamp<int>(src.g, 0, 255);
+    dst.b = (u8)Clamp<int>(src.b, 0, 255);
+    dst.a = (u8)Clamp<int>(src.a, 0, 255);
+    return dst;
+}
+
+template <typename CharType>
+int CalcLineRectImpl(ut::Rect *pRect, ut::TextWriterBase<CharType> *pTextWriter, const CharType *str, int length, f32 maxWidth, bool *pbOver) {
+    ut::PrintContext<CharType> context = {pTextWriter, str, 0, 0, 0};
+    const ut::Font *font = pTextWriter->GetFont();
+    f32 x = 0;
+    bool bCharSpace = false;
+    ut::CharStrmReader reader = font->GetCharStrmReader();
+    const CharType *prevStrPos = static_cast<const CharType *>(reader.GetCurrentPos());
+
+    pRect->left = 0;
+    pRect->right = 0;
+    pRect->top = ut::Min(0.0f, pTextWriter->GetLineHeight());
+    pRect->bottom = ut::Max(0.0f, pTextWriter->GetLineHeight());
+    *pbOver = false;
+
+    reader.Set(str);
+    ut::Rect prevRect(*pRect);
+    for (u16 code = reader.Next(); static_cast<const CharType *>(reader.GetCurrentPos()) - str <= length;) {
+        if (code < ' ') {
+            ut::Rect rect(x, 0, 0, 0);
+            context.str = static_cast<const CharType *>(reader.GetCurrentPos());
+            context.flags = 0;
+            context.flags |= bCharSpace ? 0 : 1;
+            pTextWriter->SetCursorX(x);
+            typename ut::TagProcessorBase<CharType>::Operation operation = pTextWriter->GetTagProcessor().CalcRect(&rect, code, &context);
+            reader.Set(context.str);
+            pRect->left = ut::Min(pRect->left, rect.left);
+            pRect->top = ut::Min(pRect->top, rect.top);
+            pRect->right = ut::Max(pRect->right, rect.right);
+            pRect->bottom = ut::Max(pRect->bottom, rect.bottom);
+            x = pTextWriter->GetCursorX();
+            if (pRect->GetWidth() > maxWidth) {
+                *pbOver = true;
+                break;
+            }
+            if (operation == ut::TagProcessorBase<CharType>::OPERATION_END_DRAW) {
+                return length;
+            } else if (operation == ut::TagProcessorBase<CharType>::OPERATION_NO_CHAR_SPACE) {
+                bCharSpace = false;
+            } else if (operation == ut::TagProcessorBase<CharType>::OPERATION_CHAR_SPACE) {
+                bCharSpace = true;
+            } else if (operation == ut::TagProcessorBase<CharType>::OPERATION_NEXT_LINE) {
+                break;
+            }
+        } else {
+            if (bCharSpace) {
+                x += pTextWriter->GetCharSpace();
+            }
+            bCharSpace = true;
+            if (pTextWriter->IsWidthFixed()) {
+                x += pTextWriter->GetFixedWidth();
+            } else {
+                x += pTextWriter->GetFont()->GetCharWidth(code) * pTextWriter->GetScaleH();
+            }
+            pRect->left = ut::Min(pRect->left, x);
+            pRect->right = ut::Max(pRect->right, x);
+            if (pRect->GetWidth() > maxWidth) {
+                *pbOver = true;
+                break;
+            }
         }
-        *(int *)((char *)self + 0xe0) = 0;
-        *(float *)((char *)self + 0xe4) = 0.0f;
-        *(float *)((char *)self + 0xe8) = 0.0f;
-        if (*(void **)((char *)self + 0x28) && !*(unsigned char *)((char *)*(void **)((char *)self + 0x28) + 0x54)) {
-            ((VObj_0_0_E8EA *)*(void **)((char *)self + 0x28))->f0(-1);
-            MEMFreeToAllocator(mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)self + 0x28));
-            *(int *)((char *)self + 0x28) = 0;
-        }
-        ((VObj_0_24_663C *)self)->f24();
-        __destroy_arr(((char *)self + 0xd8), __dt__Q36nw4hbm2ut5ColorFv, 4, 2);
-        __dt__Q36nw4hbm3lyt4PaneFv(self, 0);
-        if (a1 > 0) {
-            __dl__FPv(self);
-        }
+        prevStrPos = static_cast<const CharType *>(reader.GetCurrentPos());
+        code = reader.Next();
+        prevRect = *pRect;
     }
-    return self;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805FC8E4, size 0x8, nw4hbm::lyt::TextBox::GetVtxColor. Compiles, but does not match the original code.
-extern "C" void GetVtxColor__Q36nw4hbm3lyt7TextBoxCFUl(void *a0, unsigned long a1) {
-    GetTextColor__Q36nw4hbm3lyt7TextBoxCFUl(a0, a1);
-    return;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805FC8EC, size 0x2C, nw4hbm::lyt::TextBox::GetTextColor. Compiles, but does not match the original code.
-extern "C" void GetTextColor__Q36nw4hbm3lyt7TextBoxCFUl(void *a0, unsigned long a1) {
-    int v1;
-    unsigned char t1 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xd9);
-    unsigned char t2 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xda);
-    unsigned char t3 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xdb);
-    *(unsigned char *)a0 = *(unsigned char *)((char *)(a1 + (v1 << 2)) + 0xd8);
-    *(unsigned char *)((char *)a0 + 0x1) = t1;
-    *(unsigned char *)((char *)a0 + 0x2) = t2;
-    *(unsigned char *)((char *)a0 + 0x3) = t3;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805FC918, size 0x48, nw4hbm::lyt::TextBox::SetVtxColor. Compiles, but does not match the original code.
-extern "C" void SetVtxColor__Q36nw4hbm3lyt7TextBoxFUlQ36nw4hbm2ut5Color(void *a0, unsigned long a1, int a2) {
-    int tmp1;
-    unsigned char t1 = *(unsigned char *)((char *)a2 + 0x1);
-    unsigned char t2 = *(unsigned char *)((char *)a2 + 0x2);
-    unsigned char t3 = *(unsigned char *)((char *)a2 + 0x3);
-    *((unsigned char *)&tmp1) = *(unsigned char *)a2;
-    *(unsigned char *)((char *)&tmp1 + 0x1) = t1;
-    *(unsigned char *)((char *)&tmp1 + 0x2) = t2;
-    *(unsigned char *)((char *)&tmp1 + 0x3) = t3;
-    SetTextColor__Q36nw4hbm3lyt7TextBoxFUlQ36nw4hbm2ut5Color(a0, a1 >> 1, (int)&tmp1);
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805FC960, size 0x2C, nw4hbm::lyt::TextBox::SetTextColor. Compiles, but does not match the original code.
-extern "C" int SetTextColor__Q36nw4hbm3lyt7TextBoxFUlQ36nw4hbm2ut5Color(void *self, unsigned long a1, int a2) {
-    unsigned char t1 = *(unsigned char *)((char *)a2 + 0x1);
-    *(unsigned char *)((char *)self + a1 * 4 + 0xd8) = *(unsigned char *)a2;
-    unsigned char t2 = *(unsigned char *)((char *)a2 + 0x2);
-    *(unsigned char *)((char *)self + a1 * 4 + 0xd9) = t1;
-    unsigned char t3 = *(unsigned char *)((char *)a2 + 0x3);
-    *(unsigned char *)((char *)self + a1 * 4 + 0xda) = t2;
-    *(unsigned char *)((char *)self + a1 * 4 + 0xdb) = t3;
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805FC98C, size 0x18, nw4hbm::lyt::TextBox::GetVtxColorElement. Compiles, but does not match the original code.
-extern "C" int GetVtxColorElement__Q36nw4hbm3lyt7TextBoxCFUl(void *self, unsigned long a1) {
-    return *(unsigned char *)((char *)(((char *)self + ((a1 >> 1) & 0x7ffffffc)) + (a1 & 3)) + 0xd8);
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x805FC9A4, size 0x18, nw4hbm::lyt::TextBox::SetVtxColorElement. Compiles, but does not match the original code.
-extern "C" void SetVtxColorElement__Q36nw4hbm3lyt7TextBoxFUlUc(void *self, unsigned long a1, unsigned char a2) {
-    *(unsigned char *)((char *)(((char *)self + ((a1 >> 1) & 0x7ffffffc)) + (a1 & 3)) + 0xd8) = a2;
-}
-#endif
-
-// 0x805FC9BC, size 0x568, TODO: DrawSelf__Q36nw4hbm3lyt7TextBoxFRCQ36nw4hbm3lyt8DrawInfo
-// 0x805FCF24, size 0x42C, TODO: CalcLineRectImpl<w>__25@unnamed@lyt_textBox_cpp@FPQ36nw4hbm2ut4RectPQ36nw4hbm2ut17TextWriterBase<w>PCwifPb_i
-#ifdef NON_MATCHING
-// 0x805FD350, size 0x38, nw4hbm::ut::Font::GetCharStrmReader. Compiles, but does not match the original code.
-extern "C" void GetCharStrmReader__Q36nw4hbm2ut4FontCFv(void *a0) {
-    *(int *)a0 = 0;
-    void *v1;
-    *(int *)((char *)a0 + 0x4) = *(int *)((char *)v1 + 0x4);
-    *(int *)((char *)a0 + 0x8) = *(int *)((char *)v1 + 0x8);
-    *(int *)((char *)a0 + 0xc) = *(int *)((char *)v1 + 0xc);
-}
-#endif
-
-// 0x805FD388, size 0x7C, TODO: AllocStringBuffer__Q36nw4hbm3lyt7TextBoxFUs
-// 0x805FD404, size 0x4C, nw4hbm::lyt::TextBox::FreeStringBuffer
-extern "C" void FreeStringBuffer__Q36nw4hbm3lyt7TextBoxFv(void *a0) {
-    if (*(int *)((char *)a0 + 0xd4)) {
-        MEMFreeToAllocator((void *)mspAllocator__Q36nw4hbm3lyt6Layout[0], *(int *)((char *)a0 + 0xd4));
-        *(int *)((char *)a0 + 0xd4) = 0;
-        *(unsigned short *)((char *)a0 + 0xf8) = 0;
+    if (*pbOver && prevStrPos) {
+        *pRect = prevRect;
+        return prevStrPos - str;
+    } else {
+        return static_cast<const CharType *>(reader.GetCurrentPos()) - str;
     }
 }
 
-// 0x805FD450, size 0x68, TODO: SetString__Q36nw4hbm3lyt7TextBoxFPCwUs
-#ifdef NON_MATCHING
-// 0x805FD4B8, size 0xC8, nw4hbm::lyt::TextBox::SetString. Compiles, but does not match the original code.
-extern "C" int SetString__Q36nw4hbm3lyt7TextBoxFPCwUsUs(void *a0, const wchar_t *a1, unsigned short a2, unsigned short a3) {
-    if (!*(int *)((char *)a0 + 0xd4)) {
+template <typename CharType>
+int CalcLineStrNum(f32 *pWidth, ut::TextWriterBase<CharType> *pTextWriter, const CharType *str, int length, f32 maxWidth, bool *pbOver) {
+    ut::Rect rect;
+    ut::TextWriterBase<CharType> myCopy(*pTextWriter);
+    myCopy.SetCursor(0, 0);
+    int ret = CalcLineRectImpl(&rect, &myCopy, str, length, maxWidth, pbOver);
+    *pWidth = rect.GetWidth();
+    return ret;
+}
+
+template <typename CharType>
+void CalcStringRectImpl(ut::Rect *pRect, ut::TextWriterBase<CharType> *pTextWriter, const CharType *str, int length, f32 maxWidth) {
+    int remain = length;
+    const CharType *pos = str;
+    pRect->left = 0;
+    pRect->right = 0;
+    pRect->top = 0;
+    pRect->bottom = 0;
+    pTextWriter->SetCursor(0, 0);
+    do {
+        ut::Rect rect;
+        bool bOver;
+        int read = CalcLineRectImpl(&rect, pTextWriter, pos, remain, maxWidth, &bOver);
+        if (bOver) {
+            CalcLineRectImpl(&rect, pTextWriter, L"\n", 1, maxWidth, &bOver);
+        }
+        pos += read;
+        remain -= read;
+        pRect->left = ut::Min(pRect->left, rect.left);
+        pRect->top = ut::Min(pRect->top, rect.top);
+        pRect->right = ut::Max(pRect->right, rect.right);
+        pRect->bottom = ut::Max(pRect->bottom, rect.bottom);
+    } while (remain > 0);
+}
+
+template <typename CharType>
+void CalcStringRect(ut::Rect *pRect, const ut::TextWriterBase<CharType> &textWriter, const CharType *str, int length, f32 maxWidth) {
+    ut::TextWriterBase<CharType> myCopy(textWriter);
+    CalcStringRectImpl(pRect, &myCopy, str, length, maxWidth);
+}
+
+}  // namespace
+
+namespace nw4hbm {
+namespace lyt {
+
+const ut::detail::RuntimeTypeInfo TextBox::typeInfo(&Pane::typeInfo);
+
+TextBox::TextBox(const res::TextBox *pBlock, const ResBlockSet &resBlockSet) : Pane(pBlock) {
+    u16 allocStrBufLen = (u16)(pBlock->textBufBytes / sizeof(wchar_t));
+    if (allocStrBufLen > 0) {
+        allocStrBufLen -= 1;
+    }
+    Init(allocStrBufLen);
+    if (pBlock->textStrBytes >= sizeof(wchar_t) && mTextBuf) {
+        const wchar_t *pBlockText = detail::ConvertOffsToPtr<wchar_t>(pBlock, pBlock->textStrOffset);
+        const u16 resStrLen = (u16)(pBlock->textStrBytes / sizeof(wchar_t) - 1);
+        SetString(pBlockText, 0, resStrLen);
+    }
+    for (int i = 0; i < TEXTCOLOR_MAX; ++i) {
+        mTextColors[i] = pBlock->textCols[i];
+    }
+    mFontSize = pBlock->fontSize;
+    mTextPosition = pBlock->textPosition;
+    mCharSpace = pBlock->charSpace;
+    mLineSpace = pBlock->lineSpace;
+    const res::Font *fonts = detail::ConvertOffsToPtr<res::Font>(resBlockSet.pFontList, sizeof(*resBlockSet.pFontList));
+    const char *fontName = detail::ConvertOffsToPtr<char>(fonts, fonts[pBlock->fontIdx].nameStrOffset);
+    ut::Font *pFont = resBlockSet.pResAccessor->GetFont(fontName);
+    if (pFont) {
+        mpFont = pFont;
+    } else {
+        void *fontRes = resBlockSet.pResAccessor->GetResource('font', fontName, NULL);
+        if (fontRes) {
+            void *pMemFont = Layout::AllocMemory(sizeof(ut::ResFont));
+            if (pMemFont) {
+                ut::ResFont *pResFont = new (pMemFont) ut::ResFont();
+                pResFont->SetResource(fontRes);
+                mpFont = pResFont;
+                mBits.allocFont = true;
+            }
+        }
+    }
+    void *pMemMaterial = Layout::AllocMemory(sizeof(Material));
+    if (pMemMaterial) {
+        const u32 *matOffsTbl = detail::ConvertOffsToPtr<u32>(resBlockSet.pMaterialList, sizeof(*resBlockSet.pMaterialList));
+        const res::Material *pResMaterial = detail::ConvertOffsToPtr<res::Material>(resBlockSet.pMaterialList, matOffsTbl[pBlock->materialIdx]);
+        mpMaterial = new (pMemMaterial) Material(pResMaterial, resBlockSet);
+    }
+}
+
+void TextBox::Init(u16 allocStrLen) {
+    mTextBuf = NULL;
+    mTextBufBytes = 0;
+    mTextLen = 0;
+    mpFont = NULL;
+    mFontSize = Size(0, 0);
+    mLineSpace = 0;
+    mCharSpace = 0;
+    mpTagProcessor = NULL;
+    SetTextPositionH(1);
+    SetTextPositionV(1);
+    memset(&mBits, 0, sizeof(mBits));
+    if (allocStrLen > 0) {
+        AllocStringBuffer(allocStrLen);
+    }
+}
+
+TextBox::~TextBox() {
+    SetFont(NULL);
+    if (mpMaterial && !mpMaterial->IsUserAllocated()) {
+        mpMaterial->~Material();
+        Layout::FreeMemory(mpMaterial);
+        mpMaterial = NULL;
+    }
+    FreeStringBuffer();
+}
+
+u16 TextBox::GetStringBufferLength() const {
+    if (mTextBufBytes == 0) {
         return 0;
     }
-    if (a2 >= (unsigned int)(unsigned short)((unsigned short)((*(unsigned short *)((char *)a0 + 0xf8) >> 1) - 1) & ~(-((__cntlzw(*(unsigned short *)((char *)a0 + 0xf8)) >> 5) & 1)))) {
+    return (u16)(mTextBufBytes / sizeof(wchar_t) - 1);
+}
+
+ut::Color TextBox::GetVtxColor(u32 idx) const { return GetTextColor(idx / 2); }
+
+ut::Color TextBox::GetTextColor(u32 type) const { return mTextColors[type]; }
+
+void TextBox::SetVtxColor(u32 idx, ut::Color value) { SetTextColor(idx / 2, value); }
+
+void TextBox::SetTextColor(u32 type, ut::Color value) { mTextColors[type] = value; }
+
+u8 TextBox::GetVtxColorElement(u32 idx) const { return reinterpret_cast<const u8 *>(&mTextColors[idx / 8])[idx % 4]; }
+
+void TextBox::SetVtxColorElement(u32 idx, u8 value) { reinterpret_cast<u8 *>(&mTextColors[idx / 8])[idx % 4] = value; }
+
+void TextBox::DrawSelf(const DrawInfo &drawInfo) {
+    if (mTextBuf == NULL || mpFont == NULL || mpMaterial == NULL) {
+        return;
+    }
+    LoadMtx(drawInfo);
+    ut::TextWriterBase<wchar_t> writer;
+    writer.SetFont(*mpFont);
+    writer.SetFontSize(mFontSize.width, mFontSize.height);
+    writer.SetLineSpace(mLineSpace);
+    writer.SetCharSpace(mCharSpace);
+    const ut::Color topCol = detail::MultipleAlpha(mTextColors[TEXTCOLOR_TOP], mGlbAlpha);
+    const ut::Color btmCol = detail::MultipleAlpha(mTextColors[TEXTCOLOR_BOTTOM], mGlbAlpha);
+    writer.SetGradationMode(topCol != btmCol ? ut::CharWriter::GRADMODE_V : ut::CharWriter::GRADMODE_NONE);
+    writer.SetTextColor(topCol, btmCol);
+    const ut::Color minCol = GetColor(mpMaterial->GetTevColor(0));
+    const ut::Color maxCol = GetColor(mpMaterial->GetTevColor(1));
+    writer.SetColorMapping(minCol, maxCol);
+    if (mpTagProcessor) {
+        writer.SetTagProcessor(mpTagProcessor);
+    }
+    writer.SetupGX();
+    ut::Rect textRect = GetTextDrawRect(&writer);
+    f32 textMagH = GetTextMagH();
+    const f32 textWidth = textRect.GetWidth();
+    const wchar_t *str = mTextBuf;
+    writer.SetCursor(textRect.left, textRect.top);
+    for (int strLen = mTextLen; strLen > 0;) {
+        f32 lineWidth;
+        bool bOver;
+        int lineStrNum = CalcLineStrNum<wchar_t>(&lineWidth, &writer, str, strLen, mSize.width, &bOver);
+        writer.SetCursorX(textRect.left + (textWidth - lineWidth) * textMagH);
+        writer.Print(str, lineStrNum);
+        if (bOver) {
+            writer.Print(L"\n");
+        }
+        str += lineStrNum;
+        strLen -= lineStrNum;
+    }
+}
+
+void TextBox::AllocStringBuffer(u16 len) {
+    if (len == 0) {
+        return;
+    }
+    len += 1;
+    u16 allocBytes = (u16)(len * sizeof(wchar_t));
+    if (allocBytes <= mTextBufBytes) {
+        return;
+    }
+    FreeStringBuffer();
+    mTextBuf = static_cast<wchar_t *>(Layout::AllocMemory(allocBytes));
+    if (mTextBuf) {
+        mTextBufBytes = allocBytes;
+    }
+}
+
+void TextBox::FreeStringBuffer() {
+    if (mTextBuf) {
+        Layout::FreeMemory(mTextBuf);
+        mTextBuf = NULL;
+        mTextBufBytes = 0;
+    }
+}
+
+u16 TextBox::SetString(const wchar_t *str, u16 dstIdx) { return SetString(str, dstIdx, (u16)wcslen(str)); }
+
+u16 TextBox::SetString(const wchar_t *str, u16 dstIdx, u16 strLen) {
+    if (mTextBuf == NULL) {
         return 0;
     }
-    unsigned short v1 = a3;
-    if (a3 > (unsigned int)(unsigned short)((unsigned short)((unsigned short)((*(unsigned short *)((char *)a0 + 0xf8) >> 1) - 1) & ~(-((__cntlzw(*(unsigned short *)((char *)a0 + 0xf8)) >> 5) & 1))) - a2)) {
-        v1 = (unsigned short)((unsigned short)((unsigned short)((*(unsigned short *)((char *)a0 + 0xf8) >> 1) - 1) & ~(-((__cntlzw(*(unsigned short *)((char *)a0 + 0xf8)) >> 5) & 1))) - a2);
+    const u16 bufLen = GetStringBufferLength();
+    if (dstIdx >= bufLen) {
+        return 0;
     }
-    memcpy((void *)(*(int *)((char *)a0 + 0xd4) + ((a2 & 65535) << 1)), a1, (v1 & 65535) << 1);
-    *(unsigned short *)((char *)a0 + 0xfa) = a2 + v1;
-    *(unsigned short *)((char *)*(void **)((char *)a0 + 0xd4) + ((a2 + v1) & 65535) * 2) = 0;
-    return v1;
+    const u16 cpLen = ut::Min(strLen, (u16)(bufLen - dstIdx));
+    memcpy(mTextBuf + dstIdx, str, cpLen * sizeof(wchar_t));
+    mTextLen = (u16)(dstIdx + cpLen);
+    mTextBuf[mTextLen] = 0;
+    return cpLen;
 }
-#endif
 
-// 0x805FD580, size 0x40, nw4hbm::ut::Font::destructor
-extern "C" void *__dt__Q36nw4hbm2ut4FontFv(void *self, int a1) {
-    if (self && a1 > 0) {
-        __dl__FPv(self);
+void TextBox::SetFont(const ut::Font *pFont) {
+    if (mBits.allocFont) {
+        mpFont->~Font();
+        Layout::FreeMemory(const_cast<ut::Font *>(mpFont));
+        mBits.allocFont = false;
     }
-    return self;
+    mpFont = pFont;
+    if (mpFont) {
+        SetFontSize(Size(mpFont->GetWidth(), mpFont->GetHeight()));
+    } else {
+        SetFontSize(Size(0, 0));
+    }
 }
 
-// 0x805FD5C0, size 0x338, TODO: GetTextDrawRect__Q36nw4hbm3lyt7TextBoxCFPQ36nw4hbm2ut17TextWriterBase<w>
-// 0x805FD8F8, size 0x168, TODO: CalcStringRectImpl<w>__25@unnamed@lyt_textBox_cpp@FPQ36nw4hbm2ut4RectPQ36nw4hbm2ut17TextWriterBase<w>PCwif_v
-// 0x805FDA60, size 0xC, nw4hbm::lyt::TextBox::GetRuntimeTypeInfo
-extern "C" int GetRuntimeTypeInfo__Q36nw4hbm3lyt7TextBoxCFv(void *self) {
-    return (int)typeInfo__Q36nw4hbm3lyt7TextBox;
+ut::Rect TextBox::GetTextDrawRect(ut::TextWriterBase<wchar_t> *pWriter) const {
+    NW4HBM_ASSERT(mTextBuf != NULL);
+    NW4HBM_ASSERT(mpFont != NULL);
+    NW4HBM_ASSERT(pWriter != NULL);
+    NW4HBM_ASSERT(mTextBufBytes != 0);
+    NW4HBM_ASSERT(mSize.width >= 0);
+    NW4HBM_ASSERT(mSize.height >= 0);
+    NW4HBM_ASSERT(mTextLen <= mTextBufBytes / sizeof(wchar_t));
+    NW4HBM_ASSERT(mpMaterial != NULL);
+    NW4HBM_ASSERT(mFontSize.width >= 0);
+    NW4HBM_ASSERT(mFontSize.height >= 0);
+    ut::Rect textRect;
+    pWriter->SetCursor(0, 0);
+    CalcStringRect(&textRect, *pWriter, mTextBuf, mTextLen, mSize.width);
+    math::VEC2 basePt = GetVtxPos();
+    textRect.MoveTo(basePt.x + (mSize.width - textRect.GetWidth()) * GetTextMagH(), basePt.y + (mSize.height - textRect.GetHeight()) * GetTextMagV());
+    return textRect;
 }
 
-// 0x805FDA6C, size 0x14, TODO: __sinit_\lyt_textBox_cpp
+f32 TextBox::GetTextMagH() const {
+    f32 ret = 0;
+    switch (GetTextPositionH()) {
+    case 0:
+    default: ret = 0; break;
+    case 1: ret = 0.5f; break;
+    case 2: ret = 1.0f; break;
+    }
+    return ret;
+}
+
+f32 TextBox::GetTextMagV() const {
+    f32 ret = 0;
+    switch (GetTextPositionV()) {
+    case 0:
+    default: ret = 0; break;
+    case 1: ret = 0.5f; break;
+    case 2: ret = 1.0f; break;
+    }
+    return ret;
+}
+
+u8 TextBox::GetTextPositionH() const { return (u8)detail::GetHorizontalPosition(mTextPosition); }
+
+u8 TextBox::GetTextPositionV() const { return (u8)detail::GetVerticalPosition(mTextPosition); }
+
+void TextBox::SetTextPositionH(u8 pos) { mTextPosition = (u8)(GetTextPositionV() * 3 + pos); }
+
+void TextBox::SetTextPositionV(u8 pos) { mTextPosition = (u8)(pos * 3 + GetTextPositionH()); }
+
+}  // namespace lyt
+}  // namespace nw4hbm

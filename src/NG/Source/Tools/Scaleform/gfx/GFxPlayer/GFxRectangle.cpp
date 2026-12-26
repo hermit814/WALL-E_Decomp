@@ -1,535 +1,514 @@
-// GFxRectangle.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxRectangle.cpp - ActionScript Rectangle class
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxRectangle.h"
+#include "GFxPoint.h"
+#include "GFxAction.h"
+#include "GFxFunction.h"
+#include "GFxNumber.h"
 
+// Values of new rectangles and of rectangles that cannot be calculated
+static GASValue GFxRectangle_DefaultParams[] = {GASValue(0.0), GASValue(0.0), GASValue(0.0), GASValue(0.0)};
+static GASValue GFxRectangle_NaNParams[] = {GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()),
+                                            GASValue(GASNumberUtil::NaN())};
 
-// Functions and globals defined in other units, or later in this one
-extern GASValue GFxRectangle_DefaultParams[4];
-extern "C" void *__ct__14GASPointObjectFP14GASEnvironment(void *, void *);
-extern "C" void *__ct__8GASValueFP9GASObject(void *, void *);
-extern "C" int __vt__17GASRectangleProto[];
-extern "C" int __vt__18GASRectangleObject[];
-
-#ifdef NON_MATCHING
-struct VObj_0_10_CB3B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GASStringContext *, int *, void *, int *); };
-struct VObj_0_10_AC4A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GASStringContext *, int *, GASValue *, int *); };
-struct VObj_0_11_AB76 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(GASStringContext *, int *, void *); };
-struct VObj_0_11_B9B7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(GASStringContext *, int *, GASValue *); };
-extern "C" void *__ct__18GASRectangleObjectFP14GASEnvironment(void *, void *);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x80526560, size 0xD4, line 71
-GASValue GFxRectangle_ComputeTopLeft(GASEnvironment *penv, GRect<double> r) {
-    GPoint<double> tmp1;
-    void *t1 = GMemory::Alloc(48);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    void *t2 = t1;
-    if (t2) {
-        t2 = __ct__14GASPointObjectFP14GASEnvironment(t2, penv);
-    }
-    double t3 = (double)r.Top;
-    tmp1.x = r.Left;
-    tmp1.y = t3;
-    ((GASPointObject *)t2)->SetProperties(penv, tmp1);
-    GASValue ret_ = GASValue((GASObject *)t2);
-    if (t2) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x4))(t2, 0);
-    }
-    return ret_;
+// x, y, width and height of any object
+void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj, GASValue *params) {
+    GASStringContext *psc = penv->GetSC();
+    pobj->GetConstMemberRaw(psc, "x", &params[0]);
+    pobj->GetConstMemberRaw(psc, "y", &params[1]);
+    pobj->GetConstMemberRaw(psc, "width", &params[2]);
+    pobj->GetConstMemberRaw(psc, "height", &params[3]);
 }
 
-// 0x80526640, size 0xD4, line 82
-GASValue GFxRectangle_ComputeBottomRight(GASEnvironment *penv, GRect<double> r) {
-    GPoint<double> tmp1;
-    void *t1 = GMemory::Alloc(48);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    void *v2 = t1;
-    if (t1) {
-        v2 = __ct__14GASPointObjectFP14GASEnvironment(t1, penv);
-    }
-    double t3 = r.Bottom;
-    tmp1.x = r.Right;
-    tmp1.y = t3;
-    ((GASPointObject *)v2)->SetProperties(penv, tmp1);
-    GASValue ret_ = GASValue((GASObject *)v2);
-    if (v2) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v2 - -4) + 0x4))(v2, 0);
-    }
-    return ret_;
+// Points for the calculated members
+static GASValue GFxRectangle_ComputeTopLeft(GASEnvironment *penv, GASRect r) {
+    GPtr<GASPointObject> pobj = *new GASPointObject(penv);
+    GASPoint pt(r.TopLeft());
+    pobj->SetProperties(penv, pt);
+    return GASValue(pobj.GetPtr());
 }
 
-// 0x80526720, size 0xE4, line 93
-GASValue GFxRectangle_ComputeSize(GASEnvironment *penv, GRect<double> r) {
-    GASPointObject *v2 = new GASPointObject(penv);
-    GPoint<double> tmp1;
-    tmp1.y = r.Bottom - r.Top;
-    tmp1.x = r.Right - r.Left;
-    ((GASPointObject *)v2)->SetProperties(penv, tmp1);
-    GASValue ret_ = GASValue((GASObject *)(v2));
-    if (v2) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v2 + 0x4) + 0x4))(v2, 0);
-    }
-    return ret_;
+static GASValue GFxRectangle_ComputeBottomRight(GASEnvironment *penv, GASRect r) {
+    GPtr<GASPointObject> pobj = *new GASPointObject(penv);
+    GASPoint pt(r.BottomRight());
+    pobj->SetProperties(penv, pt);
+    return GASValue(pobj.GetPtr());
 }
 
-// 0x80526810, size 0xB4, line 146
-GASRectangleObject::GASRectangleObject(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
-    {
-        GPtr<GASObject> tmp1 = penv->GetPrototype((GASBuiltinType)15);
-        this->Set__proto__(&penv->StringContext, tmp1.pObject);
-    }
-    this->SetProperties(&penv->StringContext, GFxRectangle_DefaultParams);
+static GASValue GFxRectangle_ComputeSize(GASEnvironment *penv, GASRect r) {
+    GPtr<GASPointObject> pobj = *new GASPointObject(penv);
+    GASPoint pt(r.Width(), r.Height());
+    pobj->SetProperties(penv, pt);
+    return GASValue(pobj.GetPtr());
 }
 
-// 0x805268D0, size 0x340, TODO: GetMember__18GASRectangleObjectFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80526C10, size 0x314, TODO: SetMember__18GASRectangleObjectFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-#ifdef NON_MATCHING
-// 0x80526F30, size 0x308, line 294. Compiles, but does not match the original code.
-void GASRectangleObject::GetProperties(GASEnvironment *penv, GRect<double> &r) {
+static void GFxRectangle_SetTopLeft(GASEnvironment *penv, const GASValue &val, GASRect &r) {
+    if (!val.ToObject()) return;
+    GASPoint pt;
+    GFxObject_GetPointProperties(penv, val.ToObject(), pt);
+    r.SetTopLeft(pt);
+}
+
+static void GFxRectangle_SetBottomRight(GASEnvironment *penv, const GASValue &val, GASRect &r) {
+    if (!val.ToObject()) return;
+    GASPoint pt;
+    GFxObject_GetPointProperties(penv, val.ToObject(), pt);
+    r.SetBottomRight(pt);
+}
+
+static void GFxRectangle_SetSize(GASEnvironment *penv, const GASValue &val, GASRect &r) {
+    if (!val.ToObject()) return;
+    GASPoint pt;
+    GFxObject_GetPointProperties(penv, val.ToObject(), pt);
+    r.SetSize(pt.x, pt.y);
+}
+
+// ***** GASRectangleObject
+
+GASRectangleObject::GASRectangleObject(GASEnvironment *penv) {
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Rectangle));
+    SetProperties(penv->GetSC(), GFxRectangle_DefaultParams);
+}
+
+bool GASRectangleObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val) {
+    if (name == "left") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GASValue(r.Left);
+        return true;
+    } else if (name == "right") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GASValue(r.Right);
+        return true;
+    } else if (name == "top") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GASValue(r.Top);
+        return true;
+    } else if (name == "bottom") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GASValue(r.Bottom);
+        return true;
+    } else if (name == "topLeft") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GFxRectangle_ComputeTopLeft(penv, r);
+        return true;
+    } else if (name == "bottomRight") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GFxRectangle_ComputeBottomRight(penv, r);
+        return true;
+    } else if (name == "size") {
+        GASRect r;
+        GetProperties(penv, r);
+        *val = GFxRectangle_ComputeSize(penv, r);
+        return true;
+    }
+    return GASObject::GetMember(penv, name, val);
+}
+
+bool GASRectangleObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags) {
+    if (flags.GetReadOnly()) return false;
+    if (name == "left") {
+        GASRect r;
+        GetProperties(penv, r);
+        r.Left = val.ToNumber(penv);
+        SetProperties(penv, r);
+        return true;
+    } else if (name == "top") {
+        GASRect r;
+        GetProperties(penv, r);
+        r.Top = val.ToNumber(penv);
+        SetProperties(penv, r);
+        return true;
+    } else if (name == "right") {
+        GASRect r;
+        GetProperties(penv, r);
+        r.Right = val.ToNumber(penv);
+        SetProperties(penv, r);
+        return true;
+    } else if (name == "bottom") {
+        GASRect r;
+        GetProperties(penv, r);
+        r.Bottom = val.ToNumber(penv);
+        SetProperties(penv, r);
+        return true;
+    } else if (name == "topLeft") {
+        GASRect r;
+        GetProperties(penv, r);
+        GFxRectangle_SetTopLeft(penv, val, r);
+        SetProperties(penv, r);
+        return true;
+    } else if (name == "bottomRight") {
+        GASRect r;
+        GetProperties(penv, r);
+        GFxRectangle_SetBottomRight(penv, val, r);
+        SetProperties(penv, r);
+        return true;
+    } else if (name == "size") {
+        GASRect r;
+        GetProperties(penv, r);
+        GFxRectangle_SetSize(penv, val, r);
+        SetProperties(penv, r);
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}
+
+void GASRectangleObject::GetProperties(GASStringContext *psc, GASValue *params) {
+    GetConstMemberRaw(psc, "x", &params[0]);
+    GetConstMemberRaw(psc, "y", &params[1]);
+    GetConstMemberRaw(psc, "width", &params[2]);
+    GetConstMemberRaw(psc, "height", &params[3]);
+}
+
+void GASRectangleObject::GetProperties(GASEnvironment *penv, GASRect &r) {
     GASValue params[4];
-    params[0].T.Type = 0;
-    *(unsigned char *)((char *)params + 0x10) = 0;
-    *(unsigned char *)((char *)params + 0x20) = 0;
-    *(unsigned char *)((char *)params + 0x30) = 0;
-    {
-        GASString tmp7 = penv->StringContext.CreateConstString("x");
-        int tmp8[5];
-        tmp8[0] = (int)tmp7.pNode;
-        tmp7.pNode->RefCount++;
-        this->GetMemberRaw(&penv->StringContext, *(const GASString *)tmp8, params);
-        ((GASStringNode *)tmp8[0])->Release();
-    }
-    this->GetConstMemberRaw(&penv->StringContext, "y", (GASValue *)((char *)params + 0x10));
-    this->GetConstMemberRaw(&penv->StringContext, "width", (GASValue *)((char *)params + 0x20));
-    this->GetConstMemberRaw(&penv->StringContext, "height", (GASValue *)((char *)params + 0x30));
-    double t1 = ((GASValue *)((char *)params + 0x30))->ToNumber(penv);
-    double t2 = ((GASValue *)((char *)params + 0x20))->ToNumber(penv);
-    double t3 = ((GASValue *)((char *)params + 0x10))->ToNumber(penv);
-    double t4 = ((GASValue *)params)->ToNumber(penv);
-    r.Left = t4;
-    r.Top = t3;
-    r.Right = t4 + t2;
-    r.Bottom = t3 + t1;
-    if (*(unsigned char *)((char *)params + 0x30) >= 4) {
-        ((GASValue *)((char *)params + 0x30))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x20) >= 4) {
-        ((GASValue *)((char *)params + 0x20))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x10) >= 4) {
-        ((GASValue *)((char *)params + 0x10))->DropRefs();
-    }
-    if (params[0].T.Type >= 4) {
-        ((GASValue *)params)->DropRefs();
-    }
+    GASStringContext *psc = penv->GetSC();
+    GetConstMemberRaw(psc, "x", &params[0]);
+    GetConstMemberRaw(psc, "y", &params[1]);
+    GetConstMemberRaw(psc, "width", &params[2]);
+    GetConstMemberRaw(psc, "height", &params[3]);
+    r.SetRect(params[0].ToNumber(penv), params[1].ToNumber(penv), GSize<double>(params[2].ToNumber(penv), params[3].ToNumber(penv)));
 }
-#endif
 
-// 0x80527240, size 0x25C, line 311
 void GASRectangleObject::SetProperties(GASStringContext *psc, const GASValue *params) {
-    this->SetConstMemberRaw(psc, "x", *params);
-    this->SetConstMemberRaw(psc, "y", *(const GASValue *)((char *)params + 0x10));
-    this->SetConstMemberRaw(psc, "width", *(const GASValue *)((char *)params + 0x20));
-    this->SetConstMemberRaw(psc, "height", *(const GASValue *)((char *)params + 0x30));
+    SetConstMemberRaw(psc, "x", params[0]);
+    SetConstMemberRaw(psc, "y", params[1]);
+    SetConstMemberRaw(psc, "width", params[2]);
+    SetConstMemberRaw(psc, "height", params[3]);
 }
 
-// 0x805274A0, size 0x300, line 319
-static inline GASStringContext *SetProperties_inl1(GASEnvironment *t1) {
-    return &t1->StringContext;
-}
-void GASRectangleObject::SetProperties(GASEnvironment *const a0, const GRect<double> &r) {
-    this->SetConstMemberRaw(SetProperties_inl1(a0), "x", GASValue(r.Left));
-    this->SetConstMemberRaw(SetProperties_inl1(a0), "y", GASValue(r.Top));
-    this->SetConstMemberRaw(SetProperties_inl1(a0), "width", GASValue(r.Right - r.Left));
-    this->SetConstMemberRaw(SetProperties_inl1(a0), "height", GASValue((double)r.Bottom - r.Top));
+void GASRectangleObject::SetProperties(GASEnvironment *penv, const GASRect &r) {
+    GASStringContext *psc = penv->GetSC();
+    SetConstMemberRaw(psc, "x", GASValue(r.Left));
+    SetConstMemberRaw(psc, "y", GASValue(r.Top));
+    SetConstMemberRaw(psc, "width", GASValue(r.Width()));
+    SetConstMemberRaw(psc, "height", GASValue(r.Height()));
 }
 
-// 0x805277A0, size 0x608, line 354
-GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor) : GASPrototype<GASRectangleObject, GASEnvironment>(psc, pprototype, constructor) {
-    const GASNameFunction *v34 = GASRectangleProto::FunctionTable;
-    while (v34->Name) {
-        this->GASObject::SetMemberRaw(psc, psc->CreateConstString(v34->Name), GASValue(GASFunctionRef(*new GASFunctionObject(psc, pprototype, (void (*)(const GASFnCall &))v34->Function))), GASPropFlags(6));
-        v34 = (const GASNameFunction *)((char *)v34 + 0x8);
+// ***** Rectangle prototype
+
+const GASNameFunction GASRectangleProto::FunctionTable[] = {
+    {"clone", GASRectangleProto::Clone},
+    {"contains", GASRectangleProto::Contains},
+    {"containsPoint", GASRectangleProto::ContainsPoint},
+    {"containsRectangle", GASRectangleProto::ContainsRectangle},
+    {"equals", GASRectangleProto::Equals},
+    {"inflate", GASRectangleProto::Inflate},
+    {"inflatePoint", GASRectangleProto::InflatePoint},
+    {"intersection", GASRectangleProto::Intersection},
+    {"intersects", GASRectangleProto::Intersects},
+    {"isEmpty", GASRectangleProto::IsEmpty},
+    {"offset", GASRectangleProto::Offset},
+    {"offsetPoint", GASRectangleProto::OffsetPoint},
+    {"setEmpty", GASRectangleProto::SetEmpty},
+    {"toString", GASRectangleProto::ToString},
+    {"union", GASRectangleProto::Union},
+    {0, 0},
+};
+
+GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASRectangleObject, GASEnvironment>(psc, pprototype, constructor) {
+    const GASNameFunction *ftable = &FunctionTable[0];
+    while (ftable->Name) {
+        GASObject::SetMemberRaw(psc, psc->CreateConstString(ftable->Name), GASValue(GASFunctionRef(*new GASFunctionObject(psc, pprototype, ftable->Function))),
+                                GASPropFlags(GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+        ftable++;
     }
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("left"), GASValue(0.0), GASPropFlags(2));
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("top"), GASValue(0.0), GASPropFlags(2));
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("right"), GASValue(0.0), GASPropFlags(2));
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("bottom"), GASValue(0.0), GASPropFlags(2));
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("topLeft"), GASValue(0.0), GASPropFlags(2));
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0.0), GASPropFlags(2));
-    this->GASObject::SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0.0), GASPropFlags(2));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("left"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("top"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("right"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("bottom"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("topLeft"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
+    GASObject::SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0.0), GASPropFlags(GASPropFlags::PropFlag_DontDelete));
 }
 
-// 0x80527DB0, size 0xBC, TODO: __dt__51GASPrototype<18GASRectangleObject,14GASEnvironment>Fv
-// 0x80527E70, size 0xB0, TODO: __dt__18GASRectangleObjectFv
-#ifdef NON_MATCHING
-// 0x80527F20, size 0x3B8, line 378. Compiles, but does not match the original code.
 void GASRectangleProto::GlobalCtor(const GASFnCall &fn) {
-    void *t1 = GMemory::Alloc(48);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    void *v13 = t1;
-    if (t1) {
-        v13 = __ct__18GASRectangleObjectFP14GASEnvironment(t1, fn.Env);
-    }
-    fn.Result->SetAsObject((GASObject *)v13);
+    GPtr<GASRectangleObject> prect = *new GASRectangleObject(fn.Env);
+    fn.Result->SetAsObject(prect.GetPtr());
     if (fn.NArgs > 0) {
         GASValue params[4];
-        params[0].T.Type = 0;
-        *(unsigned char *)((char *)params + 0x10) = 0;
-        *(unsigned char *)((char *)params + 0x20) = 0;
-        *(unsigned char *)((char *)params + 0x30) = 0;
-        ((GASValue *)params)->operator=(fn.Arg(0));
+        params[0] = fn.Arg(0);
         if (fn.NArgs > 1) {
-            ((GASValue *)((char *)params + 0x10))->operator=(fn.Arg(1));
+            params[1] = fn.Arg(1);
             if (fn.NArgs > 2) {
-                ((GASValue *)((char *)params + 0x20))->operator=(fn.Arg(2));
-                if (fn.NArgs > 3) {
-                    ((GASValue *)((char *)params + 0x30))->operator=(fn.Arg(3));
-                }
+                params[2] = fn.Arg(2);
+                if (fn.NArgs > 3) params[3] = fn.Arg(3);
             }
         }
-        GASString tmp11 = fn.Env->StringContext.CreateConstString("x");
-        int tmp12;
-        tmp12 = (int)tmp11.pNode;
-        tmp11.pNode->RefCount++;
-        int tmp4;
-        *((unsigned char *)&tmp4) = 0;
-        ((VObj_0_10_AC4A *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp12, params, &tmp4);
-        int t2 = *(int *)((char *)tmp12 + 0xc);
-        (*(int *)((char *)tmp12 + 0xc))--;
-        if (!*(int *)((char *)tmp12 + 0xc)) {
-            ((GASStringNode *)tmp12)->ReleaseNode();
-        }
-        unsigned long t3 = tmp11.pNode->RefCount;
-        tmp11.pNode->RefCount--;
-        if (!tmp11.pNode->RefCount) {
-            tmp11.pNode->ReleaseNode();
-        }
-        GASString tmp9 = fn.Env->StringContext.CreateConstString("y");
-        int tmp10;
-        tmp10 = (int)tmp9.pNode;
-        tmp9.pNode->RefCount++;
-        int tmp3;
-        *((unsigned char *)&tmp3) = 0;
-        ((VObj_0_10_CB3B *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp10, (void *)((char *)params + 0x10), &tmp3);
-        int t4 = *(int *)((char *)tmp10 + 0xc);
-        (*(int *)((char *)tmp10 + 0xc))--;
-        if (!*(int *)((char *)tmp10 + 0xc)) {
-            ((GASStringNode *)tmp10)->ReleaseNode();
-        }
-        unsigned long t5 = tmp9.pNode->RefCount;
-        tmp9.pNode->RefCount--;
-        if (!tmp9.pNode->RefCount) {
-            tmp9.pNode->ReleaseNode();
-        }
-        GASString tmp7 = fn.Env->StringContext.CreateConstString("width");
-        int tmp8;
-        tmp8 = (int)tmp7.pNode;
-        tmp7.pNode->RefCount++;
-        int tmp2;
-        *((unsigned char *)&tmp2) = 0;
-        ((VObj_0_10_CB3B *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp8, (void *)((char *)params + 0x20), &tmp2);
-        int t6 = *(int *)((char *)tmp8 + 0xc);
-        (*(int *)((char *)tmp8 + 0xc))--;
-        if (!*(int *)((char *)tmp8 + 0xc)) {
-            ((GASStringNode *)tmp8)->ReleaseNode();
-        }
-        unsigned long t7 = tmp7.pNode->RefCount;
-        tmp7.pNode->RefCount--;
-        if (!tmp7.pNode->RefCount) {
-            tmp7.pNode->ReleaseNode();
-        }
-        GASString tmp5 = fn.Env->StringContext.CreateConstString("height");
-        int tmp6;
-        tmp6 = (int)tmp5.pNode;
-        tmp5.pNode->RefCount++;
-        int tmp1;
-        *((unsigned char *)&tmp1) = 0;
-        ((VObj_0_10_CB3B *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp6, (void *)((char *)params + 0x30), &tmp1);
-        int t8 = *(int *)((char *)tmp6 + 0xc);
-        (*(int *)((char *)tmp6 + 0xc))--;
-        if (!*(int *)((char *)tmp6 + 0xc)) {
-            ((GASStringNode *)tmp6)->ReleaseNode();
-        }
-        unsigned long t9 = tmp5.pNode->RefCount;
-        tmp5.pNode->RefCount--;
-        if (!tmp5.pNode->RefCount) {
-            tmp5.pNode->ReleaseNode();
-        }
-        if (*(unsigned char *)((char *)params + 0x30) >= 4) {
-            ((GASValue *)((char *)params + 0x30))->DropRefs();
-        }
-        if (*(unsigned char *)((char *)params + 0x20) >= 4) {
-            ((GASValue *)((char *)params + 0x20))->DropRefs();
-        }
-        if (*(unsigned char *)((char *)params + 0x10) >= 4) {
-            ((GASValue *)((char *)params + 0x10))->DropRefs();
-        }
-        if (params[0].T.Type >= 4) {
-            ((GASValue *)params)->DropRefs();
-        }
-    }
-    if (v13) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v13 + 0x4) + 0x4))(v13, 0);
+        prect->SetProperties(fn.Env->GetSC(), params);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805282E0, size 0x540, line 409. Compiles, but does not match the original code.
 void GASRectangleProto::Clone(const GASFnCall &fn) {
-    GASRectangleProto *c1 = static_cast<GASRectangleProto *>(fn.ThisPtr);
-    GPtr<GASRectangleObject> v22 = *new GASRectangleObject(fn.Env);
+    GASRectangleObject *p_this = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(p_this);
+    GPtr<GASRectangleObject> pnew = *new GASRectangleObject(fn.Env);
     GASValue params[4];
-    params[0].T.Type = 0;
-    *(unsigned char *)((char *)params + 0x10) = 0;
-    *(unsigned char *)((char *)params + 0x20) = 0;
-    *(unsigned char *)((char *)params + 0x30) = 0;
-    GASEnvironment *t2 = fn.Env;
-    c1->GetConstMemberRaw(&t2->StringContext, "x", params);
-    c1->GetConstMemberRaw(&t2->StringContext, "y", (GASValue *)((char *)params + 0x10));
-    c1->GetConstMemberRaw(&t2->StringContext, "width", (GASValue *)((char *)params + 0x20));
-    c1->GetConstMemberRaw(&t2->StringContext, "height", (GASValue *)((char *)params + 0x30));
-    GASEnvironment *t3 = fn.Env;
-    ((GASObjectInterface *)((char *)v22.GetPtr() + 0x10))->SetConstMemberRaw(&t3->StringContext, "x", params[0]);
-    ((GASObjectInterface *)((char *)v22.GetPtr() + 0x10))->SetConstMemberRaw(&t3->StringContext, "y", *(const GASValue *)((char *)params + 0x10));
-    ((GASObjectInterface *)((char *)v22.GetPtr() + 0x10))->SetConstMemberRaw(&t3->StringContext, "width", *(const GASValue *)((char *)params + 0x20));
-    ((GASObjectInterface *)((char *)v22.GetPtr() + 0x10))->SetConstMemberRaw(&t3->StringContext, "height", *(const GASValue *)((char *)params + 0x30));
-    fn.Result->SetAsObject((GASObject *)v22.GetPtr());
-    if (*(unsigned char *)((char *)params + 0x30) >= 4) {
-        ((GASValue *)((char *)params + 0x30))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x20) >= 4) {
-        ((GASValue *)((char *)params + 0x20))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x10) >= 4) {
-        ((GASValue *)((char *)params + 0x10))->DropRefs();
-    }
-    if (params[0].T.Type >= 4) {
-        ((GASValue *)params)->DropRefs();
+    p_this->GetProperties(fn.Env->GetSC(), params);
+    pnew->SetProperties(fn.Env->GetSC(), params);
+    fn.Result->SetAsObject(pnew.GetPtr());
+}
+
+void GASRectangleProto::Contains(const GASFnCall &fn) {
+    if (fn.NArgs > 1) {
+        GASValue px(fn.Arg(0));
+        GASValue py(fn.Arg(1));
+        GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+        GASSERT(pthis);
+        GASRect r;
+        pthis->GetProperties(fn.Env, r);
+        double pxn = px.ToNumber(fn.Env);
+        double pyn = py.ToNumber(fn.Env);
+        // Points on the right and lower edge are outside
+        if (pxn == r.Right) pxn += 1.0;
+        if (pyn == r.Bottom) pyn += 1.0;
+        fn.Result->SetBool(r.Contains(pxn, pyn));
+    } else {
+        fn.Result->SetBool(false);
     }
 }
-#endif
 
-// 0x80528820, size 0x178, TODO: Contains__17GASRectangleProtoFRC9GASFnCall
-// 0x805289A0, size 0x1CC, TODO: ContainsPoint__17GASRectangleProtoFRC9GASFnCall
-// 0x80528B70, size 0x420, TODO: ContainsRectangle__17GASRectangleProtoFRC9GASFnCall
-// 0x80528F90, size 0x144, TODO: Equals__17GASRectangleProtoFRC9GASFnCall
-// 0x805290E0, size 0x3E0, TODO: Inflate__17GASRectangleProtoFRC9GASFnCall
-// 0x805294C0, size 0x5D4, TODO: InflatePoint__17GASRectangleProtoFRC9GASFnCall
-// 0x80529AA0, size 0x790, TODO: Intersection__17GASRectangleProtoFRC9GASFnCall
-// 0x8052A230, size 0x474, TODO: Intersects__17GASRectangleProtoFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x8052A6B0, size 0x3E4, line 694. Compiles, but does not match the original code.
+void GASRectangleProto::ContainsPoint(const GASFnCall &fn) {
+    if (fn.NArgs > 0) {
+        GASObject *p = fn.Arg(0).ToObject();
+        if (p) {
+            GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+            GASSERT(pthis);
+            GASRect r;
+            GASValue ptv[2];
+            pthis->GetProperties(fn.Env, r);
+            GFxObject_GetPointProperties(fn.Env, p, ptv);
+            if (p->GetObjectType() != GASObjectInterface::Object_Point && (ptv[0].IsUndefined() || ptv[1].IsUndefined())) return;
+            GASPoint pt;
+            ((GASPointObject *)p)->GetProperties(fn.Env, pt);
+            if (pt.x == r.Right) pt.x += 1.0;
+            if (pt.y == r.Bottom) pt.y += 1.0;
+            fn.Result->SetBool(r.Contains(pt));
+        }
+    }
+}
+
+void GASRectangleProto::ContainsRectangle(const GASFnCall &fn) {
+    if (fn.NArgs > 0) {
+        GASObject *p = fn.Arg(0).ToObject();
+        if (p) {
+            GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+            GASSERT(pthis);
+            GASRect r1;
+            GASValue r2v[4];
+            pthis->GetProperties(fn.Env, r1);
+            GFxObject_GetRectangleProperties(fn.Env, p, r2v);
+            if (r2v[0].IsUndefined() || r2v[1].IsUndefined() || r2v[2].IsUndefined() || r2v[3].IsUndefined()) return;
+            GASRect r2(r2v[0].ToNumber(fn.Env), r2v[1].ToNumber(fn.Env), GSize<double>(r2v[2].ToNumber(fn.Env), r2v[3].ToNumber(fn.Env)));
+            fn.Result->SetBool(r1.Contains(r2));
+        }
+    }
+}
+
+void GASRectangleProto::Equals(const GASFnCall &fn) {
+    bool ret = false;
+    if (fn.NArgs > 0) {
+        GASObject *p = fn.Arg(0).ToObject();
+        if (p && p->GetObjectType() == GASObjectInterface::Object_Rectangle) {
+            GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+            GASSERT(pthis);
+            GPtr<GASRectangleObject> pobj = (GASRectangleObject *)p;
+            GASRect r1, r2;
+            pthis->GetProperties(fn.Env, r1);
+            pobj->GetProperties(fn.Env, r2);
+            ret = (r1 == r2);
+        }
+    }
+    fn.Result->SetBool(ret);
+}
+
+void GASRectangleProto::Inflate(const GASFnCall &fn) {
+    GASValue dw, dh;
+    if (fn.NArgs > 0) {
+        dw = fn.Arg(0);
+        if (fn.NArgs > 1) dh = fn.Arg(1);
+    }
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    GASRect o1;
+    pthis->GetProperties(fn.Env, o1);
+    o1.Expand(dw.ToNumber(fn.Env), dh.ToNumber(fn.Env));
+    pthis->SetProperties(fn.Env, o1);
+}
+
+void GASRectangleProto::InflatePoint(const GASFnCall &fn) {
+    if (fn.NArgs > 0) {
+        GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+        GASSERT(pthis);
+        GASObject *p = fn.Arg(0).ToObject();
+        if (!p) {
+            pthis->SetProperties(fn.Env->GetSC(), GFxRectangle_NaNParams);
+            return;
+        }
+        GASRect o1;
+        GASPoint o2;
+        pthis->GetProperties(fn.Env, o1);
+        GFxObject_GetPointProperties(fn.Env, p, o2);
+        o1.Expand(o2.x, o2.y);
+        pthis->SetProperties(fn.Env, o1);
+    }
+}
+
+void GASRectangleProto::Intersection(const GASFnCall &fn) {
+    GASRect ret(0.0, 0.0, 0.0, 0.0);
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (fn.NArgs > 0) {
+        GASObject *p = fn.Arg(0).ToObject();
+        if (p) {
+            GASRect o1;
+            GASValue o2v[4];
+            pthis->GetProperties(fn.Env, o1);
+            GFxObject_GetRectangleProperties(fn.Env, p, o2v);
+            GASRect o2(o2v[0].ToNumber(fn.Env), o2v[1].ToNumber(fn.Env), GSize<double>(o2v[2].ToNumber(fn.Env), o2v[3].ToNumber(fn.Env)));
+            o1.IntersectRect(&ret, o2);
+            if (0.0 == ret.Width() || 0.0 == ret.Height()) ret.SetRect(0.0, 0.0, 0.0, 0.0);
+        }
+    }
+    GPtr<GASRectangleObject> pnew = *new GASRectangleObject(fn.Env);
+    pnew->SetProperties(fn.Env, ret);
+    fn.Result->SetAsObject(pnew.GetPtr());
+}
+
+void GASRectangleProto::Intersects(const GASFnCall &fn) {
+    bool ret = false;
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (fn.NArgs > 0) {
+        GASObject *p = fn.Arg(0).ToObject();
+        if (p) {
+            GASRect o1;
+            GASValue o2v[4];
+            pthis->GetProperties(fn.Env, o1);
+            GFxObject_GetRectangleProperties(fn.Env, p, o2v);
+            GASRect o2(o2v[0].ToNumber(fn.Env), o2v[1].ToNumber(fn.Env), GSize<double>(o2v[2].ToNumber(fn.Env), o2v[3].ToNumber(fn.Env)));
+            GASRect r(0.0, 0.0, 0.0, 0.0);
+            o1.IntersectRect(&r, o2);
+            ret = true;
+            if (0.0 == r.Width() || 0.0 == r.Height()) ret = false;
+        }
+    }
+    fn.Result->SetBool(ret);
+}
+
 void GASRectangleProto::IsEmpty(const GASFnCall &fn) {
     bool ret;
-    GASRectangleProto *c1 = static_cast<GASRectangleProto *>(fn.ThisPtr);
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
     GASValue params[4];
-    params[0].T.Type = 0;
-    *(unsigned char *)((char *)params + 0x10) = 0;
-    *(unsigned char *)((char *)params + 0x20) = 0;
-    *(unsigned char *)((char *)params + 0x30) = 0;
-    GASString tmp7 = fn.Env->StringContext.CreateConstString("x");
-    int tmp8[9];
-    tmp8[0] = (int)tmp7.pNode;
-    tmp7.pNode->RefCount++;
-    ((VObj_0_11_B9B7 *)((char *)c1 + 0x10))->f11(&fn.Env->StringContext, tmp8, params);
-    int t1 = *(int *)((char *)tmp8[0] + 0xc);
-    (*(int *)((char *)tmp8[0] + 0xc))--;
-    if (!*(int *)((char *)tmp8[0] + 0xc)) {
-        ((GASStringNode *)tmp8[0])->ReleaseNode();
-    }
-    unsigned long t2 = tmp7.pNode->RefCount;
-    tmp7.pNode->RefCount--;
-    if (!tmp7.pNode->RefCount) {
-        tmp7.pNode->ReleaseNode();
-    }
-    GASString tmp5 = fn.Env->StringContext.CreateConstString("y");
-    int tmp6;
-    tmp6 = (int)tmp5.pNode;
-    tmp5.pNode->RefCount++;
-    ((VObj_0_11_AB76 *)((char *)c1 + 0x10))->f11(&fn.Env->StringContext, &tmp6, (void *)((char *)params + 0x10));
-    int t3 = *(int *)((char *)tmp6 + 0xc);
-    (*(int *)((char *)tmp6 + 0xc))--;
-    if (!*(int *)((char *)tmp6 + 0xc)) {
-        ((GASStringNode *)tmp6)->ReleaseNode();
-    }
-    unsigned long t4 = tmp5.pNode->RefCount;
-    tmp5.pNode->RefCount--;
-    if (!tmp5.pNode->RefCount) {
-        tmp5.pNode->ReleaseNode();
-    }
-    GASString tmp3 = fn.Env->StringContext.CreateConstString("width");
-    int tmp4;
-    tmp4 = (int)tmp3.pNode;
-    tmp3.pNode->RefCount++;
-    ((VObj_0_11_AB76 *)((char *)c1 + 0x10))->f11(&fn.Env->StringContext, &tmp4, (void *)((char *)params + 0x20));
-    int t5 = *(int *)((char *)tmp4 + 0xc);
-    (*(int *)((char *)tmp4 + 0xc))--;
-    if (!*(int *)((char *)tmp4 + 0xc)) {
-        ((GASStringNode *)tmp4)->ReleaseNode();
-    }
-    unsigned long t6 = tmp3.pNode->RefCount;
-    tmp3.pNode->RefCount--;
-    if (!tmp3.pNode->RefCount) {
-        tmp3.pNode->ReleaseNode();
-    }
-    GASString tmp1 = fn.Env->StringContext.CreateConstString("height");
-    int tmp2;
-    tmp2 = (int)tmp1.pNode;
-    tmp1.pNode->RefCount++;
-    ((VObj_0_11_AB76 *)((char *)c1 + 0x10))->f11(&fn.Env->StringContext, &tmp2, (void *)((char *)params + 0x30));
-    int t7 = *(int *)((char *)tmp2 + 0xc);
-    (*(int *)((char *)tmp2 + 0xc))--;
-    if (!*(int *)((char *)tmp2 + 0xc)) {
-        ((GASStringNode *)tmp2)->ReleaseNode();
-    }
-    unsigned long t8 = tmp1.pNode->RefCount;
-    tmp1.pNode->RefCount--;
-    if (!tmp1.pNode->RefCount) {
-        tmp1.pNode->ReleaseNode();
-    }
-    ((GASValue *)((char *)params + 0x20))->ToNumber(fn.Env);
-    int v10 = 0;
-    if (!((tmp8[3] & 0x7ff00000) ^ 0x7ff00000) && (tmp8[4] & -1) | (tmp8[3] & 0xfffff)) {
-        v10 = 1;
-    }
-    if (!v10) {
-        ((GASValue *)((char *)params + 0x30))->ToNumber(fn.Env);
-        int v11 = 0;
-        if (!((tmp8[1] & 0x7ff00000) ^ 0x7ff00000) && (tmp8[2] & -1) | (tmp8[1] & 0xfffff)) {
-            v11 = 1;
-        }
-        if (v11) {
-            ret = true;
-        } else {
-            ((GASValue *)params)->ToNumber(fn.Env);
-            ((GASValue *)((char *)params + 0x10))->ToNumber(fn.Env);
-            GASEnvironment *t9 = fn.Env;
-            double t10 = ((GASValue *)((char *)params + 0x30))->ToNumber(t9);
-            GASEnvironment *t11 = fn.Env;
-            ret = false;
-            if (0.0 >= ((GASValue *)((char *)params + 0x20))->ToNumber(t11) || 0.0 >= t10) {
-                ret = true;
-            }
-        }
-    } else {
+    pthis->GetProperties(fn.Env->GetSC(), params);
+    if (GASNumberUtil::IsNaN(params[2].ToNumber(fn.Env)) || GASNumberUtil::IsNaN(params[3].ToNumber(fn.Env))) {
         ret = true;
+    } else {
+        // Only the size is used: the first two values are thrown away by the comma operator
+        GASRect o1((params[0].ToNumber(fn.Env), params[1].ToNumber(fn.Env), GSize<double>(params[2].ToNumber(fn.Env), params[3].ToNumber(fn.Env))));
+        ret = o1.IsEmpty();
     }
-    GASValue *t12 = fn.Result;
-    t12->DropRefs();
-    t12->T.Type = 2;
-    t12->V.BooleanValue = ret;
-    if (*(unsigned char *)((char *)params + 0x30) >= 4) {
-        ((GASValue *)((char *)params + 0x30))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x20) >= 4) {
-        ((GASValue *)((char *)params + 0x20))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)params + 0x10) >= 4) {
-        ((GASValue *)((char *)params + 0x10))->DropRefs();
-    }
-    if (params[0].T.Type >= 4) {
-        ((GASValue *)params)->DropRefs();
-    }
+    fn.Result->SetBool(ret);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8052AAA0, size 0x5E4, line 723. Compiles, but does not match the original code.
 void GASRectangleProto::Offset(const GASFnCall &fn) {
-    GASValue dy;
-    GASValue dx;
-    dx.T.Type = 0;
-    dy.T.Type = 0;
+    GASValue dx, dy;
     if (fn.NArgs > 0) {
-        dx.operator=(fn.Arg(0));
-        if (fn.NArgs > 1) {
-            dy.operator=(fn.Arg(1));
-        }
+        dx = fn.Arg(0);
+        if (fn.NArgs > 1) dy = fn.Arg(1);
     }
-    GASRectangleProto *c1 = static_cast<GASRectangleProto *>(fn.ThisPtr);
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
     GASValue o1[4];
-    o1[0].T.Type = 0;
-    *(unsigned char *)((char *)o1 + 0x10) = 0;
-    *(unsigned char *)((char *)o1 + 0x20) = 0;
-    *(unsigned char *)((char *)o1 + 0x30) = 0;
-    GASEnvironment *t1 = fn.Env;
-    c1->GetConstMemberRaw(&t1->StringContext, "x", o1);
-    c1->GetConstMemberRaw(&t1->StringContext, "y", (GASValue *)((char *)o1 + 0x10));
-    c1->GetConstMemberRaw(&t1->StringContext, "width", (GASValue *)((char *)o1 + 0x20));
-    c1->GetConstMemberRaw(&t1->StringContext, "height", (GASValue *)((char *)o1 + 0x30));
-    dx.ToNumber(fn.Env);
-    ((GASValue *)o1)->ToNumber(fn.Env);
-    {
-        GASValue tmp22(((GASValue *)o1)->ToNumber(fn.Env) + dx.ToNumber(fn.Env));
-        ((GASValue *)o1)->operator=(tmp22);
-    }
-    dy.ToNumber(fn.Env);
-    ((GASValue *)((char *)o1 + 0x10))->ToNumber(fn.Env);
-    {
-        GASValue tmp21(((GASValue *)((char *)o1 + 0x10))->ToNumber(fn.Env) + dy.ToNumber(fn.Env));
-        ((GASValue *)((char *)o1 + 0x10))->operator=(tmp21);
-    }
-    GASEnvironment *t2 = fn.Env;
-    c1->SetConstMemberRaw(&t2->StringContext, "x", o1[0]);
-    c1->SetConstMemberRaw(&t2->StringContext, "y", *(const GASValue *)((char *)o1 + 0x10));
-    c1->SetConstMemberRaw(&t2->StringContext, "width", *(const GASValue *)((char *)o1 + 0x20));
-    c1->SetConstMemberRaw(&t2->StringContext, "height", *(const GASValue *)((char *)o1 + 0x30));
-    if (*(unsigned char *)((char *)o1 + 0x30) >= 4) {
-        ((GASValue *)((char *)o1 + 0x30))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)o1 + 0x20) >= 4) {
-        ((GASValue *)((char *)o1 + 0x20))->DropRefs();
-    }
-    if (*(unsigned char *)((char *)o1 + 0x10) >= 4) {
-        ((GASValue *)((char *)o1 + 0x10))->DropRefs();
-    }
-    if (o1[0].T.Type >= 4) {
-        ((GASValue *)o1)->DropRefs();
-    }
-}
-#endif
-
-// 0x8052B090, size 0xFD8, TODO: OffsetPoint__17GASRectangleProtoFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x8052C070, size 0x314, line 794. Compiles, but does not match the original code.
-void GASRectangleProto::SetEmpty(const GASFnCall &a0) {
-    GASRectangleProto *c1 = static_cast<GASRectangleProto *>(a0.ThisPtr);
-    GASEnvironment *t1 = a0.Env;
-    c1->SetConstMemberRaw(&t1->StringContext, "x", GASValue(0.0));
-    c1->SetConstMemberRaw(&t1->StringContext, "y", GASValue(0.0));
-    c1->SetConstMemberRaw(&t1->StringContext, "width", GASValue(0.0 - 0.0));
-    c1->SetConstMemberRaw(&t1->StringContext, "height", GASValue(0.0 - 0.0));
-}
-#endif
-
-// 0x8052C390, size 0x470, TODO: ToString__17GASRectangleProtoFRC9GASFnCall
-// 0x8052C800, size 0xA28, TODO: Union__17GASRectangleProtoFRC9GASFnCall
-// 0x8052D230, size 0xA4, TODO: __dt__17GASRectangleProtoFv
-// 0x8052D2E0, size 0x104, TODO: DoesImplement__51GASPrototype<18GASRectangleObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x8052D3F0, size 0x300, TODO: AddInterface__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8052D6F0, size 0x260, TODO: GetMemberRaw__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8052D950, size 0xC, TODO: GetConstructor__51GASPrototype<18GASRectangleObject,14GASEnvironment>Fv
-// 0x8052D960, size 0x14, TODO: GetMember__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8052D980, size 0x8, line 50
-GASObjectInterface::ObjectType GASRectangleObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)15;
+    pthis->GetProperties(fn.Env->GetSC(), o1);
+    o1[0] = GASValue(o1[0].ToNumber(fn.Env) + dx.ToNumber(fn.Env));
+    o1[1] = GASValue(o1[1].ToNumber(fn.Env) + dy.ToNumber(fn.Env));
+    pthis->SetProperties(fn.Env->GetSC(), o1);
 }
 
-// 0x8052D990, size 0x134, TODO: __sinit_\GFxRectangle_cpp
+void GASRectangleProto::OffsetPoint(const GASFnCall &fn) {
+    if (fn.NArgs > 0) {
+        GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+        GASSERT(pthis);
+        GASObject *p = fn.Arg(0).ToObject();
+        GASValue o1v[4];
+        if (!p) {
+            pthis->GetProperties(fn.Env->GetSC(), o1v);
+            o1v[0] = GASValue(GASNumberUtil::NaN());
+            o1v[1] = GASValue(GASNumberUtil::NaN());
+            pthis->SetProperties(fn.Env->GetSC(), o1v);
+            return;
+        }
+        GASValue o2v[2];
+        GFxObject_GetPointProperties(fn.Env, p, o2v);
+        if (p->GetObjectType() != GASObjectInterface::Object_Point && (o2v[0].IsUndefined() || o2v[1].IsUndefined())) {
+            pthis->GetProperties(fn.Env->GetSC(), o1v);
+            o1v[0] = GASValue(GASNumberUtil::NaN());
+            o1v[1] = GASValue(GASNumberUtil::NaN());
+            pthis->SetProperties(fn.Env->GetSC(), o1v);
+            return;
+        }
+        pthis->GetProperties(fn.Env->GetSC(), o1v);
+        o1v[0] = GASValue(o1v[0].ToNumber(fn.Env) + o2v[0].ToNumber(fn.Env));
+        o1v[1] = GASValue(o1v[1].ToNumber(fn.Env) + o2v[1].ToNumber(fn.Env));
+        pthis->SetProperties(fn.Env->GetSC(), o1v);
+    }
+}
+
+void GASRectangleProto::SetEmpty(const GASFnCall &fn) {
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    pthis->SetProperties(fn.Env, GASRect(0.0, 0.0, 0.0, 0.0));
+}
+
+void GASRectangleProto::ToString(const GASFnCall &fn) {
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    if (pthis) {
+        GASValue params[4];
+        pthis->GetProperties(fn.Env->GetSC(), params);
+        GASString ps[4] = {params[0].ToString(fn.Env, 6), params[1].ToString(fn.Env, 6), params[2].ToString(fn.Env, 6), params[3].ToString(fn.Env, 6)};
+        GFxString str;
+        str += "(x=";
+        str += ps[0].ToCStr();
+        str += ", y=";
+        str += ps[1].ToCStr();
+        str += ", width=";
+        str += ps[2].ToCStr();
+        str += ", height=";
+        str += ps[3].ToCStr();
+        str += ")";
+        fn.Result->SetString(fn.Env->CreateString(str));
+    }
+}
+
+void GASRectangleProto::Union(const GASFnCall &fn) {
+    GASRectangleObject *pthis = (GASRectangleObject *)fn.ThisPtr;
+    GASSERT(pthis);
+    GPtr<GASRectangleObject> pnew = *new GASRectangleObject(fn.Env);
+    fn.Result->SetAsObject(pnew.GetPtr());
+    if (fn.NArgs > 0) {
+        GASRect ret(GASNumberUtil::NaN(), GASNumberUtil::NaN(), GASNumberUtil::NaN(), GASNumberUtil::NaN());
+        GASObject *p = fn.Arg(0).ToObject();
+        if (p) {
+            GASRect o1;
+            GASValue o2v[4];
+            pthis->GetProperties(fn.Env, o1);
+            GFxObject_GetRectangleProperties(fn.Env, p, o2v);
+            GASRect o2(o2v[0].ToNumber(fn.Env), o2v[1].ToNumber(fn.Env), GSize<double>(o2v[2].ToNumber(fn.Env), o2v[3].ToNumber(fn.Env)));
+            o1.UnionRect(&ret, o2);
+            if (GASNumberUtil::IsNaN(o2v[0].ToNumber(fn.Env))) ret.Left = GASNumberUtil::NaN();
+            if (GASNumberUtil::IsNaN(o2v[1].ToNumber(fn.Env))) ret.Top = GASNumberUtil::NaN();
+        }
+        pnew->SetProperties(fn.Env, ret);
+    } else {
+        pnew->SetProperties(fn.Env->GetSC(), GFxRectangle_NaNParams);
+    }
+}

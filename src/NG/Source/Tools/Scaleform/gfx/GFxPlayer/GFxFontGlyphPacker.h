@@ -1,9 +1,22 @@
-// 0x804C0CD0, size 0x14, line 55
-GFxFontGlyphPacker::GlyphGeometryKey::GlyphGeometryKey() {
-    this->pFont = 0;
-    this->pShape = 0;
-    this->Hash = 0;
-}
+#ifndef INC_GFXFONTGLYPHPACKER_H
+#define INC_GFXFONTGLYPHPACKER_H
 
-// 0x804C0CB0, size 0x18, line 60
-// TODO: unsigned long GFxFontGlyphPacker::GlyphGeometryKey::operator()(const GFxFontGlyphPacker::GlyphGeometryKey &) const
+#include "GFxFontResource.h"
+#include "GFxImageResource.h"
+#include "GFxRenderConfig.h"
+#include "GTLTypes.h"
+
+struct GFxFontPackParams;
+struct GFxFontResource;
+struct GFxImageCreator;
+struct GFxLog;
+struct GFxRenderConfig;
+struct GFxResourceId;
+
+
+
+// Draws the glyphs of the fonts into textures
+void GFx_GenerateFontBitmaps(GFxFontPackParams *pparams, const std::garray<GFxFontResource *> &fonts, GFxImageCreator *pimageCreator, GFxRenderConfig *prenderConfig, GFxLog *plog,
+                             GFxResourceId *ptextureIdGen);
+
+#endif

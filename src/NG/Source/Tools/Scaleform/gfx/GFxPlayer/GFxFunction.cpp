@@ -1,490 +1,458 @@
-// GFxFunction.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxFunction.cpp - ActionScript functions: C++ functions, functions from the movie and references to them
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxFunction.h"
+#include "GFxArray.h"
+#include "GFxAction.h"
+#include "GFxCharacter.h"
+#include "GFxPlayerImpl.h"
+#include "GFxObjectProto.h"
+#include "GFxValue.h"
 
+// ***** GASCFunctionDef
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_43_C7D7 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(int, GASLocalFrame *); };
-extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
-extern "C" void *__dt__14GASFunctionRefFv(void *, int);
-extern "C" void *__dt__18GASObjectInterfaceFv(void *, int);
-extern "C" int __vt__17GASFunctionObject[];
-extern "C" int __vt__9GASObject[];
-#ifdef NON_MATCHING
-struct VObj_0_10_74CB { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GASStringContext *, GASStringNodeHolder *, GASValue *, int *); };
-extern "C" void *__ct__8GASValueFP9GASObject(void *, void *);
-extern "C" void *__ct__8GASValueFRC14GASFunctionRef(void *, void *);
-#endif
+void GASCFunctionDef::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, GASEnvironment *penv) {
+    if (pFunction) {
+        GASObjectInterface *pthis = fn.ThisPtr;
+        if (pthis && pthis->IsSuper()) {
+            GASObjectInterface *prealThis = static_cast<GASSuperObject *>(pthis)->GetRealThis();
+            GASFnCall fn2(fn.Result, prealThis, fn.Env, fn.NArgs, fn.FirstArgBottomIndex);
+            pFunction(fn2);
+            static_cast<GASSuperObject *>(pthis)->ResetAltProto();
+        } else {
+            pFunction(fn);
+        }
+    }
+}
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x804CF060, size 0x1B0, TODO: Invoke__15GASCFunctionDefFRC9GASFnCallP13GASLocalFrameP14GASEnvironment
-// 0x804CF210, size 0x6C, line 57
 bool GASCFunctionDef::operator==(const GASFunctionDef &f) const {
-    if (f.IsCFunction()) {
-        return this->pFunction == ((GASCFunctionDef *)&f)->pFunction;
-    }
+    if (f.IsCFunction()) return pFunction == static_cast<const GASCFunctionDef &>(f).pFunction;
     return false;
 }
 
-// 0x804CF280, size 0x8, line 57
-bool GASFunctionDef::IsCFunction() const {
-    return false;
-}
-
-// 0x804CF290, size 0x70, line 66
 bool GASCFunctionDef::operator!=(const GASFunctionDef &f) const {
-    if (f.IsCFunction()) {
-        return ((GASFunctionRefBase *)&this->pFunction)->operator!=(*(const GASFunctionRefBase *)&((GASCFunctionDef *)&f)->pFunction);
+    if (f.IsCFunction()) return pFunction != static_cast<const GASCFunctionDef &>(f).pFunction;
+    return false;
+}
+
+GASEnvironment *GASCFunctionDef::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) { return fn.Env; }
+
+// ***** GASAsFunctionDef
+
+GASAsFunctionDef::GASAsFunctionDef(GASActionBuffer *ab, GASEnvironment *env, int start, const std::garray<GASWithStackEntry> &withStack, GASActionBuffer::ExecuteType execType)
+    : pActionBuffer(ab), WithStack(withStack), StartPc(start), Length(0), ExecType((UByte)execType), LocalRegisterCount(0), Function2Flags(0), Args(ArgSpec(0, env->GetBuiltin(GASBuiltin_empty_))) {
+    GASSERT(pActionBuffer);
+    GASSERT(StartPc < (int)pActionBuffer->GetLength());
+    if (env && execType != GASActionBuffer::Exec_Event) {
+        GASAsFunctionContext *pcontext = new GASAsFunctionContext;
+        GFxASCharacter *ptarget = env->GetTarget();
+        pcontext->TargetHandle = ptarget->GetCharacterHandle();
+        pcontext->pMovieRoot = ptarget->GetMovieRoot();
+        pContextData = pcontext;
+    } else {
+        pContextData = 0;
     }
-    return false;
 }
 
-// 0x804CF300, size 0x8, line 75
-GASEnvironment *GASCFunctionDef::GetEnvironment(const GASFnCall &a0, GPtr<GFxASCharacter> *a1) {
-    return a0.Env;
+GASAsFunctionDef::~GASAsFunctionDef() {
+    if (pContextData) delete pContextData;
 }
 
-// 0x804CF310, size 0x414, TODO: __ct__16GASAsFunctionDefFP15GASActionBufferP14GASEnvironmentiRCQ23std27garray<17GASWithStackEntry>Q215GASActionBuffer11ExecuteType
-// 0x804CF920, size 0x1C8, TODO: __dt__16GASAsFunctionDefFv
-// 0x804CFB90, size 0x180, TODO: GetEnvironment__16GASAsFunctionDefFRC9GASFnCallP22GPtr<14GFxASCharacter>
-// 0x804CFD10, size 0x13D8, TODO: Invoke__16GASAsFunctionDefFRC9GASFnCallP13GASLocalFrameP14GASEnvironment
-#ifdef NON_MATCHING
-// 0x804D10F0, size 0x68, line 579. Compiles, but does not match the original code.
-GASValue GASEnvironment::CallTop(int a0) const {
-    GASValue ret_;
-    if ((unsigned int)(((int)this->CallStack.pCurrent - (int)this->CallStack.pPageStart) / 4 + ((this->CallStack.Pages.Size - 1) << 5)) < a0) {
-        ret_.T.Type = 1;
-        return ret_;
+GFxASCharacter *GASAsFunctionDef::GetTargetCharacter() {
+    GASAsFunctionContext *pcontext = pContextData;
+    if (!pcontext) return 0;
+    GPtr<GFxMovieRoot> proot = pcontext->pMovieRoot;
+    if (!proot) return 0;
+    return pcontext->TargetHandle->ResolveCharacter(proot);
+}
+
+GASEnvironment *GASAsFunctionDef::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) {
+    GPtr<GFxASCharacter> ptarget = GetTargetCharacter();
+    GASEnvironment *pourEnv = 0;
+    if (ptarget) pourEnv = ptarget->GetASEnvironment();
+    if (ptargetCh) *ptargetCh = ptarget;
+    return pourEnv ? pourEnv : fn.Env;
+}
+
+// Runs the function: arguments, this, super, _root, .. go into registers or local variables first
+void GASAsFunctionDef::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, GASEnvironment *pourEnv) {
+    GPtr<GFxASCharacter> ch;
+    if (!pourEnv) pourEnv = GetEnvironment(fn, &ch);
+    GASSERT(pourEnv);
+
+    GPtr<GASLocalFrame> curLocalFrame;
+    GASObjectInterface *pthis = fn.ThisPtr;
+    int localStackTop = pourEnv->GetLocalFrameTop();
+    if (IsFunction2() || GetExecType() == GASActionBuffer::Exec_Function) {
+        curLocalFrame = pourEnv->CreateNewLocalFrame();
+        curLocalFrame->PrevFrame = localFrame;
+    } else {
+        pourEnv->AddFrameBarrier();
     }
-    int v1 = 0;
-    if ((unsigned int)a0 <= ((int)this->CallStack.pCurrent - (int)this->CallStack.pPageStart) / 4 + ((this->CallStack.Pages.Size - 1) << 5)) {
-        v1 = *(int *)((char *)this->CallStack.Pages.Buffer + (((((int)this->CallStack.pCurrent - (int)this->CallStack.pPageStart) / 4 + ((this->CallStack.Pages.Size - 1) << 5) - a0) >> 3) & 0x1ffffffc)) + (((((int)this->CallStack.pCurrent - (int)this->CallStack.pPageStart) / 4 + ((this->CallStack.Pages.Size - 1) << 5) - a0) & 31) << 2);
+
+    // The object has to live as long as the function runs
+    GASObjectInterface *passedThis = pthis;
+    GPtr<GFxASCharacter> pthisCh;
+    GPtr<GASObject> pthisObj;
+    if (pthis) {
+        if (pthis->IsASCharacter()) pthisCh = pthis->ToASCharacter();
+        else if (pthis->IsASObject()) pthisObj = pthis->ToASObject();
     }
-    __ct__8GASValueFP9GASObject(&ret_, (void *)*(int *)v1);
-    return ret_;
-}
-#endif
+    if (pthis && pthis->IsSuper()) pthis = static_cast<GASSuperObject *>(pthis)->GetRealThis();
 
-// 0x804D1160, size 0x34, line 451
-bool GASAsFunctionDef::operator==(const GASFunctionDef &a0) const {
-    a0.IsAsFunction();
+    if (!IsFunction2()) {
+        int i;
+        int version = pourEnv->GetVersion();
+        if (pthis) {
+            GASValue thisVal;
+            thisVal.SetAsObjectInterface(pthis);
+            pourEnv->AddLocal(pourEnv->GetBuiltin(GASBuiltin_this), thisVal);
+        }
+        if (version >= 6 && curLocalFrame) curLocalFrame->SuperThis = passedThis;
+        if (version >= 5) {
+            GASStringContext *psc = pourEnv->GetSC();
+            GPtr<GASArrayObject> argArray = *new GASArrayObject(pourEnv);
+            argArray->Resize(fn.NArgs);
+            for (i = 0; i < fn.NArgs; ++i) argArray->SetElement(i, fn.Arg(i));
+            pourEnv->AddLocal(psc->GetBuiltin(GASBuiltin_arguments), GASValue(argArray));
+            argArray->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_callee), pourEnv->CallTop(0), GASPropFlags(GASPropFlags::PropFlag_Mask));
+            argArray->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_caller), pourEnv->CallTop(1), GASPropFlags(GASPropFlags::PropFlag_Mask));
+        }
+
+        int nArgs = std::gmin<int>(fn.NArgs, (int)Args.size());
+        for (i = 0; i < nArgs; i++) {
+            GASSERT(Args[i].Register == 0);
+            pourEnv->AddLocal(Args[i].Name, fn.Arg(i));
+        }
+        int n = (int)Args.size();
+        for (; i < n; i++) {
+            GASSERT(Args[i].Register == 0);
+            pourEnv->AddLocal(Args[i].Name, GASValue());
+        }
+    } else {
+        pourEnv->AddLocalRegisters(LocalRegisterCount);
+
+        int i;
+        int nArgs = std::gmin<int>(fn.NArgs, (int)Args.size());
+        for (i = 0; i < nArgs; i++) {
+            if (Args[i].Register == 0) {
+                pourEnv->AddLocal(Args[i].Name, fn.Arg(i));
+            } else {
+                int reg = Args[i].Register;
+                *pourEnv->LocalRegisterPtr(reg) = fn.Arg(i);
+            }
+        }
+        {
+            int n = (int)Args.size();
+            for (; i < n; i++) {
+                if (Args[i].Register == 0) pourEnv->AddLocal(Args[i].Name, GASValue());
+            }
+        }
+
+        GPtr<GASObject> superObj;
+        if ((Function2Flags & 0x10) || !(Function2Flags & 0x20)) {
+            GPtr<GASObject> proto = passedThis->Get__proto__();
+            if (proto) {
+                GASFunctionRef __ctor__ = proto->Get__constructor__(pourEnv->GetSC());
+                superObj = *new GASSuperObject(proto->Get__proto__(), pthis, __ctor__);
+            }
+        }
+
+        int CurrentReg = 1;
+        if (Function2Flags & 0x01) {
+            if (pthis) pourEnv->LocalRegisterPtr(CurrentReg)->SetAsObjectInterface(pthis);
+            else pourEnv->LocalRegisterPtr(CurrentReg)->SetUndefined();
+            CurrentReg++;
+        }
+        if (Function2Flags & 0x02) {
+        } else {
+            GASValue pthisVal;
+            if (pthis) pthisVal.SetAsObjectInterface(pthis);
+            pourEnv->AddLocal(pourEnv->GetBuiltin(GASBuiltin_this), pthisVal);
+        }
+
+        GPtr<GASArrayObject> argArray;
+        if ((Function2Flags & 0x04) || !(Function2Flags & 0x08)) {
+            argArray = *new GASArrayObject(pourEnv);
+            argArray->Resize(fn.NArgs);
+            for (int i = 0; i < fn.NArgs; ++i) argArray->SetElement(i, fn.Arg(i));
+        }
+        if (Function2Flags & 0x04) {
+            pourEnv->LocalRegisterPtr(CurrentReg)->SetAsObject(argArray);
+            CurrentReg++;
+        }
+        if (Function2Flags & 0x08) {
+        } else {
+            pourEnv->AddLocal(pourEnv->GetBuiltin(GASBuiltin_arguments), GASValue(argArray));
+            argArray->SetMemberRaw(pourEnv->GetSC(), pourEnv->GetBuiltin(GASBuiltin_callee), pourEnv->CallTop(0), GASPropFlags(GASPropFlags::PropFlag_Mask));
+            argArray->SetMemberRaw(pourEnv->GetSC(), pourEnv->GetBuiltin(GASBuiltin_caller), pourEnv->CallTop(1), GASPropFlags(GASPropFlags::PropFlag_Mask));
+        }
+
+        if (Function2Flags & 0x10) {
+            pourEnv->LocalRegisterPtr(CurrentReg)->SetAsObject(superObj);
+            CurrentReg++;
+        }
+        if (Function2Flags & 0x20) {
+        } else {
+            GASValue superVal;
+            superVal.SetAsObject(superObj);
+            pourEnv->AddLocal(pourEnv->GetBuiltin(GASBuiltin_super), superVal);
+        }
+
+        if (Function2Flags & 0x40) {
+            pourEnv->LocalRegisterPtr(CurrentReg)->SetAsCharacter(pourEnv->GetTarget()->GetASRootMovie());
+            CurrentReg++;
+        }
+        if (Function2Flags & 0x80) {
+            GASValue parent;
+            pourEnv->GetVariable(pourEnv->GetBuiltin(GASBuiltin__parent), &parent, 0, 0, 0, 0);
+            *pourEnv->LocalRegisterPtr(CurrentReg) = parent;
+            CurrentReg++;
+        }
+        if (Function2Flags & 0x100) {
+            pourEnv->LocalRegisterPtr(CurrentReg)->SetAsObject(pourEnv->GetGC()->pGlobal);
+            CurrentReg++;
+        }
+    }
+
+    pActionBuffer->Execute(pourEnv, StartPc, Length, fn.Result, WithStack, (GASActionBuffer::ExecuteType)ExecType);
+
+    if (passedThis && passedThis->IsSuper()) static_cast<GASSuperObject *>(passedThis)->ResetAltProto();
+
+    if (!IsFunction2() || !(Function2Flags & 0x02)) pourEnv->SetLocal(pourEnv->GetBuiltin(GASBuiltin_this), GASValue());
+    if (!IsFunction2() || !(Function2Flags & 0x20)) pourEnv->SetLocal(pourEnv->GetBuiltin(GASBuiltin_super), GASValue());
+    if (curLocalFrame) curLocalFrame->ReleaseFramesForLocalFuncs();
+    pourEnv->SetLocalFrameTop(localStackTop);
+    if (IsFunction2()) pourEnv->DropLocalRegisters(LocalRegisterCount);
+}
+
+bool GASAsFunctionDef::operator==(const GASFunctionDef &f) const {
+    if (f.IsAsFunction()) return false;
     return false;
 }
 
-// 0x804D11A0, size 0x8, line 58
-bool GASFunctionDef::IsAsFunction() const {
+bool GASAsFunctionDef::operator!=(const GASFunctionDef &f) const {
+    if (f.IsAsFunction()) return false;
     return false;
 }
 
-// 0x804D11B0, size 0x34, line 461
-bool GASAsFunctionDef::operator!=(const GASFunctionDef &a0) const {
-    a0.IsAsFunction();
-    return false;
-}
+// ***** GASFunctionObject
 
-// 0x804D11F0, size 0x50, line 474
-GASFunctionObject::GASFunctionObject(GASStringContext *a0) : GASObject((GASStringContext *)0) {
-    this->Def = 0;
-}
+GASFunctionObject::GASFunctionObject(GASStringContext *psc) : Def(0) {}
 
-// 0x804D1240, size 0x58, line 488
-GASFunctionObject::GASFunctionObject(GASEnvironment *a0, GASFunctionDef *func) : GASObject((GASStringContext *)0) {
-    this->Def = func;
-}
+GASFunctionObject::GASFunctionObject(GASEnvironment *penv, GASFunctionDef *func) : Def(func) {}
 
-// 0x804D12A0, size 0xA0, line 495
-GASFunctionObject::GASFunctionObject(GASStringContext *psc, GASObject *prototype, void (*func)(const GASFnCall &)) : GASObject((GASStringContext *)0) {
+GASFunctionObject::GASFunctionObject(GASStringContext *psc, GASObject *pprototype, void (*func)(const GASFnCall &)) {
     Def = new GASCFunctionDef(func);
     Set__proto__(psc, 0);
 }
 
-// 0x804D1340, size 0x78, line 505
-GASFunctionObject::GASFunctionObject(void (*func)(const GASFnCall &)) : GASObject((GASStringContext *)0) {
-    Def = new GASCFunctionDef(func);
-}
+GASFunctionObject::GASFunctionObject(void (*func)(const GASFnCall &)) { Def = new GASCFunctionDef(func); }
 
-// 0x804D13C0, size 0x58, line 510
-GASFunctionObject::GASFunctionObject(GASFunctionDef *func) : GASObject((GASStringContext *)0) {
-    this->Def = func;
-}
+GASFunctionObject::GASFunctionObject(GASFunctionDef *func) : Def(func) {}
 
-// 0x804D1420, size 0xE8, line 515
-GASFunctionObject::~GASFunctionObject() {
-    delete this->Def;
-    if (this) {
-    }
-}
+GASFunctionObject::~GASFunctionObject() { delete Def; }
 
-#ifdef NON_MATCHING
-// 0x804D1510, size 0xC4, line 520. Compiles, but does not match the original code.
 void GASFunctionObject::SetProtoAndCtor(GASStringContext *psc, GASObject *pprototype) {
-    this->Set__proto__(psc, pprototype);
-    GASFunctionRef ctor = ((GASObjectInterface *)((char *)pprototype + 0x10))->Get_constructor(psc);
-    if (ctor.Function) {
-        GASValue tmp2;
-        __ct__8GASValueFRC14GASFunctionRef(&tmp2, &ctor);
-        int tmp1;
-        *((unsigned char *)&tmp1) = 3;
-        ((VObj_0_10_74CB *)((char *)this + 0x10))->f10(psc, &psc->pContext->Builtins[63], &tmp2, &tmp1);
-    }
+    Set__proto__(psc, pprototype);
+    GASFunctionRef ctor = pprototype->Get_constructor(psc);
+    if (!ctor.IsNull()) Set_constructor(psc, ctor);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804D15E0, size 0x12C, line 530. Compiles, but does not match the original code.
 void GASFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame) const {
-    GASEnvironment *penv;
-    GPtr<GFxASCharacter> targetCh;
-    if (this->Def) {
-        penv = 0;
-        targetCh.pObject = (GFxASCharacter *)penv;
-        if (this->IsAsFunction()) {
-            GASFunctionDef *t1 = this->Def;
-            GASEnvironment *t2 = t1->GetEnvironment(fn, &targetCh);
-            penv = t2;
-            if (t2) {
-                penv->CallStack.Push<GPtr<GASFunctionObject> >(GPtr<GASFunctionObject>((GASFunctionObject *)this));
-            }
+    if (Def) {
+        GASEnvironment *penv = 0;
+        GPtr<GFxASCharacter> targetCh;
+        if (IsAsFunction()) {
+            penv = Def->GetEnvironment(fn, &targetCh);
+            if (penv) penv->CallPush(this);
         }
-        this->Def->Invoke(fn, localFrame, penv);
-        if (this->IsAsFunction() && penv) {
-            penv->CallStack.Pop1();
-        }
-        if (targetCh.pObject) {
-            targetCh.pObject->pRefCountImpl->pRelease(targetCh.pObject, 0);
-        }
+        Def->Invoke(fn, localFrame, penv);
+        if (IsAsFunction() && penv) penv->CallPop();
     }
 }
-#endif
 
-// 0x804D1960, size 0x18, line 548
-bool GASFunctionObject::operator==(const GASFunctionObject &a0) const {
-    return this->Def == a0.Def;
+bool GASFunctionObject::operator==(const GASFunctionObject &f) const { return Def == f.Def; }
+
+bool GASFunctionObject::operator!=(const GASFunctionObject &f) const { return Def != f.Def; }
+
+bool GASFunctionObject::operator==(const GASFunctionDef &f) const {
+    if (Def == 0) return false;
+    return *Def == f;
 }
 
-// 0x804D1980, size 0x1C, line 553
-bool GASFunctionObject::operator!=(const GASFunctionObject &a0) const {
-    return ((GASFunctionRefBase *)&this->Def)->operator!=(*(const GASFunctionRefBase *)&a0.Def);
+bool GASFunctionObject::operator!=(const GASFunctionDef &f) const {
+    if (Def == 0) return false;
+    return *Def != f;
 }
 
-#ifdef NON_MATCHING
-// 0x804D19A0, size 0x28, line 558. Compiles, but does not match the original code.
-bool GASFunctionObject::operator==(const GASFunctionDef &a0) const {
-    if (!this->Def) {
-        return false;
-    }
-    return this->Def->operator==(a0);
-}
-#endif
+bool GASFunctionObject::IsCFunction() const { return Def ? Def->IsCFunction() : false; }
 
-#ifdef NON_MATCHING
-// 0x804D19D0, size 0x28, line 564. Compiles, but does not match the original code.
-bool GASFunctionObject::operator!=(const GASFunctionDef &a0) const {
-    if (!this->Def) {
-        return false;
-    }
-    return this->Def->operator!=(a0);
-}
-#endif
+bool GASFunctionObject::IsAsFunction() const { return Def ? Def->IsAsFunction() : false; }
 
-// 0x804D1A00, size 0x24, line 570
-bool GASFunctionObject::IsCFunction() const {
-    GASFunctionDef *t1 = this->Def;
-    if (t1) {
-        return t1->IsCFunction();
-    }
-    return false;
-}
+GASFunctionRef GASFunctionObject::ToFunction() { return GASFunctionRef(this); }
 
-// 0x804D1A30, size 0x24, line 576
-bool GASFunctionObject::IsAsFunction() const {
-    GASFunctionDef *t1 = this->Def;
-    if (t1) {
-        return t1->IsAsFunction();
-    }
-    return false;
-}
-
-// 0x804D1A60, size 0x8, line 582
-GASFunctionRef GASFunctionObject::ToFunction() {
-    return GASFunctionRef((GASFunctionObject *)(this));
-}
-
-// 0x804D1A70, size 0x60, line 601
 int GASFunctionObject::GetNumArgs() const {
-    GASFunctionDef *t1 = this->Def;
-    if (!t1 || t1->IsCFunction()) {
-        return -1;
-    }
-    return ((GASAsFunctionDef *)this->Def)->Args.Size;
+    if (!Def || Def->IsCFunction()) return -1;
+    return static_cast<GASAsFunctionDef *>(Def)->GetNumArgs();
 }
 
-// 0x804D1AD0, size 0x5C, line 610
-void GASFunctionRefBase::Init(GASFunctionObject *a0, unsigned char a1) {
-    this->Flags = a1;
-    this->Function = a0;
-    if (!(a1 & 2) && this->Function) {
-        this->Function->AddRef();
-    }
-    this->LocalFrame = 0;
+// ***** GASFunctionRefBase
+
+void GASFunctionRefBase::Init(GASFunctionObject *func, UByte flags) {
+    Flags = flags;
+    Function = func;
+    if (!(Flags & FuncRef_Weak) && Function) Function->AddRef();
+    LocalFrame = 0;
 }
 
-// 0x804D1B30, size 0x14, line 619
-void GASFunctionRefBase::Init(GASFunctionObject &a0, unsigned char a1) {
-    this->Flags = a1;
-    this->Function = &a0;
-    this->LocalFrame = 0;
+void GASFunctionRefBase::Init(GASFunctionObject &func, UByte flags) {
+    Flags = flags;
+    Function = &func;
+    LocalFrame = 0;
 }
 
-// 0x804D1B50, size 0x88, line 626
-void GASFunctionRefBase::Init(const GASFunctionRefBase &orig, unsigned char a1) {
-    this->Flags = a1;
-    this->Function = orig.Function;
-    if (!(a1 & 2) && orig.Function) {
-        orig.Function->pRefCountImpl->pAddRef(orig.Function);
-    }
-    this->LocalFrame = 0;
-    if (orig.LocalFrame) {
-        this->SetLocalFrame(orig.LocalFrame, orig.Flags & 1);
-    }
+void GASFunctionRefBase::Init(const GASFunctionRefBase &orig, UByte flags) {
+    Flags = flags;
+    Function = orig.Function;
+    if (!(Flags & FuncRef_Weak) && Function) Function->AddRef();
+    LocalFrame = 0;
+    if (orig.LocalFrame) SetLocalFrame(orig.LocalFrame, (orig.Flags & FuncRef_Internal) != 0);
 }
 
-// 0x804D1BE0, size 0x90, line 637
 void GASFunctionRefBase::DropRefs() {
-    if (!(this->Flags & 2) && this->Function) {
-        this->Function->pRefCountImpl->pRelease(this->Function, 0);
-    }
-    this->Function = 0;
-    if (!(this->Flags & 1) && this->LocalFrame) {
-        this->LocalFrame->pRefCountImpl->pRelease(this->LocalFrame, 0);
-    }
-    this->LocalFrame = 0;
+    if (!(Flags & FuncRef_Weak) && Function) Function->Release();
+    Function = 0;
+    if (!(Flags & FuncRef_Internal) && LocalFrame) LocalFrame->Release();
+    LocalFrame = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x804D1C70, size 0xE8, line 648. Compiles, but does not match the original code.
 void GASFunctionRefBase::Assign(const GASFunctionRefBase &orig) {
     if (this != &orig) {
-        GASFunctionObject *t1 = this->Function;
-        if (!(this->Flags & 2) && t1 && t1 != orig.Function) {
-            t1->pRefCountImpl->pRelease(t1, 0);
-        }
-        this->Function = orig.Function;
-        if (!(this->Flags & 2) && orig.Function && t1 != orig.Function) {
-            orig.Function->pRefCountImpl->pAddRef(orig.Function);
-        }
-        if (orig.LocalFrame) {
-            this->SetLocalFrame(orig.LocalFrame, orig.Flags & 1);
-            return;
-        }
-        this->SetLocalFrame(0, false);
+        GASFunctionObject *pprevFunction = Function;
+        if (!(Flags & FuncRef_Weak) && pprevFunction && pprevFunction != orig.Function) pprevFunction->Release();
+        Function = const_cast<GASFunctionRefBase &>(orig).Function;
+        if (!(Flags & FuncRef_Weak) && Function && pprevFunction != orig.Function) Function->AddRef();
+        if (orig.LocalFrame) SetLocalFrame(orig.LocalFrame, (orig.Flags & FuncRef_Internal) != 0);
+        else SetLocalFrame(0, false);
     }
 }
-#endif
 
-// 0x804D1D60, size 0xAC, line 668
 void GASFunctionRefBase::SetInternal(bool internal) {
-    GASLocalFrame *t1 = this->LocalFrame;
-    if (t1 && (unsigned int)(this->Flags & 1) != internal) {
-        if (!(this->Flags & 1)) {
-            ((void (*)(GASLocalFrame *, int))*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x4))(t1, 0);
-        } else {
-            ((void (*)(GASLocalFrame *))*(int *)*(int *)((char *)t1 + 0x4))(t1);
+    if (LocalFrame) {
+        if ((bool)(Flags & FuncRef_Internal) != internal) {
+            if (!(Flags & FuncRef_Internal)) LocalFrame->Release();
+            else LocalFrame->AddRef();
         }
     }
-    if (internal) {
-        this->Flags |= 1;
-    } else {
-        this->Flags &= 254;
-    }
+    if (internal) Flags |= FuncRef_Internal;
+    else Flags &= ~FuncRef_Internal;
 }
 
-// 0x804D1E10, size 0xC0, line 681
 void GASFunctionRefBase::SetLocalFrame(GASLocalFrame *localFrame, bool internal) {
-    if (this->LocalFrame && !(this->Flags & 1)) {
-        this->LocalFrame->pRefCountImpl->pRelease(this->LocalFrame, 0);
-    }
-    this->LocalFrame = localFrame;
-    if (internal) {
-        this->Flags |= 1;
-    } else {
-        this->Flags &= 254;
-    }
-    if (this->LocalFrame && !(this->Flags & 1)) {
-        this->LocalFrame->pRefCountImpl->pAddRef(this->LocalFrame);
-    }
+    if (LocalFrame && !(Flags & FuncRef_Internal)) LocalFrame->Release();
+    LocalFrame = localFrame;
+    if (internal) Flags |= FuncRef_Internal;
+    else Flags &= ~FuncRef_Internal;
+    if (LocalFrame && !(Flags & FuncRef_Internal)) LocalFrame->AddRef();
 }
 
-// 0x804D1ED0, size 0x1C, line 692
-void GASFunctionRefBase::operator()(const GASFnCall &a0) const {
-    ((VObj_C_43_C7D7 *)this->Function)->f43((int)&a0, this->LocalFrame);
+void GASFunctionRefBase::operator()(const GASFnCall &fn) const {
+    GASSERT(Function);
+    Function->Invoke(fn, LocalFrame);
 }
 
-// 0x804D1EF0, size 0x18, TODO: __eq__18GASFunctionRefBaseCFRC18GASFunctionRefBase
-// 0x804D1F10, size 0x1C, TODO: __ne__18GASFunctionRefBaseCFRC18GASFunctionRefBase
-// 0x804D1F30, size 0x30, line 720
-bool GASFunctionRefBase::operator==(const GASFunctionRefBase *a0) const {
-    if (a0 == 0) {
-        return this->Function == 0;
-    }
-    return this->Function == a0->Function;
+bool GASFunctionRefBase::operator==(const GASFunctionRefBase &f) const { return Function == f.Function; }
+
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &f) const { return Function != f.Function; }
+
+bool GASFunctionRefBase::operator==(const GASFunctionRefBase *f) const {
+    if (f == 0) return Function == 0;
+    return Function == f->Function;
 }
 
-// 0x804D1F60, size 0x38, line 727
-bool GASFunctionRefBase::operator!=(const GASFunctionRefBase *a0) const {
-    if (a0 == 0) {
-        return this->Function != 0;
-    }
-    return this->Function != a0->Function;
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase *f) const {
+    if (f == 0) return Function != 0;
+    return Function != f->Function;
 }
 
-// 0x804D1FA0, size 0x4D4, TODO: __ct__16GASFunctionProtoFP16GASStringContextP9GASObjectRC14GASFunctionRefb
-// 0x804D2650, size 0xB8, line 762
+// ***** GASFunctionProto
+
+static const GASNameFunction GAS_FunctionObjectTable[] = {
+    {"apply", GASFunctionProto::Apply},
+    {"call", GASFunctionProto::Call},
+    {0, 0},
+};
+
+GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor, bool initFuncs)
+    : GASPrototype<GASObject, GASEnvironment>(psc, pprototype, constructor) {
+    if (initFuncs) InitFunctionMembers(psc, GAS_FunctionObjectTable, pprototype);
+}
+
 void GASFunctionProto::GlobalCtor(const GASFnCall &fn) {
-    void *t1 = GMemory::Alloc(52);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
+    GPtr<GASFunctionObject> func = *new GASFunctionObject(fn.Env);
+    fn.Result->SetAsObject(func.GetPtr());
+}
+
+void GASFunctionProto::Apply(const GASFnCall &fn) {
+    GPtr<GASObject> thisObjHolder;
+    GPtr<GFxASCharacter> thisChHolder;
+    GASObjectInterface *thisObj = 0;
+    int nArgs = 0;
+    fn.Result->SetUndefined();
+    GPtr<GASArrayObject> arr;
+    if (fn.NArgs >= 1) {
+        thisObj = fn.Arg(0).ToObjectInterface(fn.Env);
+        if (thisObj) {
+            if (thisObj->IsASCharacter()) thisChHolder = thisObj->ToASCharacter();
+            else thisObjHolder = static_cast<GASObject *>(thisObj);
+        }
     }
-    if (t1) {
-        __ct__9GASObjectFP16GASStringContext(t1, 0);
-        *(int *)((char *)t1 + 0xc) = (int)__vt__17GASFunctionObject;
-        *(int *)((char *)t1 + 0x10) = (int)(__vt__17GASFunctionObject + 3);
-        *(int *)((char *)t1 + 0x30) = 0;
+    if (fn.NArgs >= 2) {
+        GASObject *args = fn.Arg(1).ToObject();
+        if (args && args->GetObjectType() == GASObjectInterface::Object_Array) {
+            arr = static_cast<GASArrayObject *>(args);
+            nArgs = arr->GetSize();
+            if (nArgs > 0) {
+                for (int i = nArgs - 1; i >= 0; --i) fn.Env->Push(*arr->GetElementPtr(i));
+            }
+        }
     }
-    fn.Result->SetAsObject((GASObject *)t1);
-    if (t1) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x4))(t1, 0);
+    GASValue result;
+    if (!fn.ThisFunctionRef.IsNull()) {
+        fn.ThisFunctionRef(GASFnCall(&result, thisObj, fn.Env, nArgs, fn.Env->GetTopIndex()));
+    } else {
+        GASSERT(fn.ThisPtr);
+        GPtr<GASFunctionObject> func = static_cast<GASFunctionObject *>(fn.ThisPtr);
+        func->Invoke(GASFnCall(&result, thisObj, fn.Env, nArgs, fn.Env->GetTopIndex()), 0);
     }
+    if (nArgs > 0) fn.Env->Drop(nArgs);
+    *fn.Result = result;
 }
 
-// 0x804D2710, size 0x4E8, TODO: Apply__16GASFunctionProtoFRC9GASFnCall
-// 0x804D2C00, size 0x434, TODO: Call__16GASFunctionProtoFRC9GASFnCall
-// 0x804D3040, size 0x88, line 888
-GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *psc) : GASFunctionObject(GASFunctionProto::GlobalCtor) {
-
-}
-
-// 0x804D3180, size 0x58, TODO: __dt__23GASFunctionCtorFunctionFv
-// 0x804D31E0, size 0x40, TODO: __dt__15GASCFunctionDefFv
-// 0x804D39B0, size 0x100, TODO: GetConstructor__41GASPrototype<9GASObject,14GASEnvironment>Fv
-// 0x804D3AD0, size 0x8, line 74
-bool GASCFunctionDef::IsCFunction() const {
-    return true;
-}
-
-// 0x804D3AE0, size 0x10, line 75
-bool GASCFunctionDef::IsNull() const {
-    return this->pFunction == 0;
-}
-
-// 0x804D3AF0, size 0x8, line 138
-bool GASAsFunctionDef::IsAsFunction() const {
-    return true;
-}
-
-// 0x804D3B00, size 0x8, line 139
-bool GASAsFunctionDef::IsNull() const {
-    return false;
-}
-
-// 0x804D3B10, size 0x84, line 491
-GASObject *GASFunctionCtorFunction::CreateNewObject(GASStringContext *a0) const {
-    void *t1 = GMemory::Alloc(52);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
+void GASFunctionProto::Call(const GASFnCall &fn) {
+    GPtr<GASObject> thisObjHolder;
+    GPtr<GFxASCharacter> thisChHolder;
+    GASObjectInterface *thisObj = 0;
+    int nArgs = 0;
+    fn.Result->SetUndefined();
+    GPtr<GASArrayObject> arr;
+    if (fn.NArgs >= 1) {
+        thisObj = fn.Arg(0).ToObjectInterface(fn.Env);
+        if (thisObj) {
+            if (thisObj->IsASCharacter()) thisChHolder = thisObj->ToASCharacter();
+            else thisObjHolder = static_cast<GASObject *>(thisObj);
+        }
     }
-    if (t1) {
-        __ct__9GASObjectFP16GASStringContext(t1, 0);
-        *(int *)((char *)t1 + 0xc) = (int)__vt__17GASFunctionObject;
-        *(int *)((char *)t1 + 0x10) = (int)(__vt__17GASFunctionObject + 3);
-        *(int *)((char *)t1 + 0x30) = 0;
+    if (fn.NArgs >= 2) nArgs = fn.NArgs - 1;
+    GASValue result;
+    if (!fn.ThisFunctionRef.IsNull()) {
+        fn.ThisFunctionRef(GASFnCall(&result, thisObj, fn.Env, nArgs, fn.Env->GetTopIndex() - 4));
+    } else {
+        GASSERT(fn.ThisPtr);
+        GPtr<GASFunctionObject> func = static_cast<GASFunctionObject *>(fn.ThisPtr);
+        func->Invoke(GASFnCall(&result, thisObj, fn.Env, nArgs, fn.Env->GetTopIndex() - 4), 0);
     }
-    return (GASObject *)t1;
+    *fn.Result = result;
 }
 
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x804CF730, size 0x74
-#pragma dont_inline on
-void emit_1(GWeakPtr<GFxMovieRoot> *p) { p->GWeakPtr<GFxMovieRoot>::~GWeakPtr(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x804CF7B0, size 0xF4
-#pragma dont_inline on
-void emit_2(std::garray_base<GASAsFunctionDef::ArgSpec, std::garray_cc<GASAsFunctionDef::ArgSpec> > *p) { p->std::garray_base<GASAsFunctionDef::ArgSpec, std::garray_cc<GASAsFunctionDef::ArgSpec> >::~garray_base(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804CF8B0, size 0x70
-#pragma dont_inline on
-void emit_3(GASAsFunctionDef::ArgSpec *p) { p->GASAsFunctionDef::ArgSpec::~ArgSpec(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804CFAF0, size 0x9C
-#pragma dont_inline on
-void emit_4(GWeakPtr<GFxMovieRoot> *p) { p->GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804D1710, size 0x1F0
-#pragma dont_inline on
-void emit_5(GASPagedStack<GPtr<GASFunctionObject>, 32> *p, const GPtr<GASFunctionObject> &a0) { p->Push<GPtr<GASFunctionObject> >(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804D1900, size 0x58
-#pragma dont_inline on
-void emit_6(GPtr<GASFunctionObject> *p, GASFunctionObject *a0) { ::new (p) GPtr<GASFunctionObject>(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804D2480, size 0x1D0
-#pragma dont_inline on
-void emit_7(GASPrototype<GASObject, GASEnvironment> *p) { p->GASPrototype<GASObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804D30D0, size 0xA4
-#pragma dont_inline on
-void emit_8(GASFunctionProto *p) { p->GASFunctionProto::~GASFunctionProto(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804D3220, size 0x104
-#pragma dont_inline on
-void emit_9(const GASPrototype<GASObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804D3330, size 0x300
-#pragma dont_inline on
-void emit_10(GASPrototype<GASObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x804D3630, size 0x380
-#pragma dont_inline on
-void emit_11(GASPrototype<GASObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804D3AB0, size 0x14
-#pragma dont_inline on
-void emit_12(GASPrototype<GASObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// virtual table of GASFunctionProto
-void emit_vt_13(GASFunctionProto *p) { p->GASFunctionProto::~GASFunctionProto(); }
-
-// virtual table of GASAsFunctionDef
-void emit_vt_14(GASAsFunctionDef *p) { p->GASAsFunctionDef::~GASAsFunctionDef(); }
+GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *psc) : GASFunctionObject(GASFunctionProto::GlobalCtor) {}

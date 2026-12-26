@@ -339,16 +339,14 @@ extern "C" void hk1dLinearLimitBuildJacobian(void *a0, void *a1, void *a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8039E63C, size 0x38. Compiles, but does not match the original code.
-extern "C" void hkSetInvMassBuildJacobian(void *a0, void *a1, void *a2) {
+// 0x8039E63C, size 0x38
+extern "C" void hkSetInvMassBuildJacobian(const void *a0, void *a1, void *a2) {
     void *t1 = *(void **)a2;
-    ((hkVector4 *)t1)->operator=(*(const hkVector4 *)a0);
-    ((hkVector4 *)((char *)t1 + 0x10))->operator=(*(const hkVector4 *)a1);
+    ((hkQuaternion *)t1)-> operator=(*(const hkQuaternion *)a0);
+    ((hkAt<0x10, hkQuaternion> *)t1)-> m.operator=(*(const hkQuaternion *)a1);
     *(unsigned char *)((char *)t1 + 0x3) = 23;
     *(void **)a2 = (void *)((char *)t1 + 0x20);
 }
-#endif
 
 // 0x8039E674, size 0x2C
 extern "C" void hkAddVelocityBuildJacobian(void *a0, int a1, void *a2) {

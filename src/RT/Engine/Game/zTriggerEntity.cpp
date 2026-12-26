@@ -282,18 +282,12 @@ void zTriggerEntity::Setup() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801C6BE0, size 0x13C, line 233. Compiles, but does not match the original code.
+// 0x801C6BE0, size 0x13C, line 233
 int zTriggerEntity::FindNumberOfChildrenRecursive(const xBase *base) {
-    int totalChildren;
-    int i;
-    xBase *child;
     xBase *t2;
     int t7;
     int t5;
     int t3;
-    int t1;
-    xBase *t4;
     int v2;
     int v1;
     xBase *t6;
@@ -302,22 +296,22 @@ int zTriggerEntity::FindNumberOfChildrenRecursive(const xBase *base) {
     int v6;
     int v5;
     xBase *t8;
-    t1 = zBase_GetChildrenBaseCount(base);
-    totalChildren = 0;
-    i = 0;
-    for (; i < t1; i++) {
-        t2 = zBase_GetChildBase(base, i);
-        child = t2;
+    int t1 = zBase_GetChildrenBaseCount(base);
+    int t4 = 0;
+    int t9 = 0;
+    for (; t9 >= t1 == 0; t9++) {
+        t2 = zBase_GetChildBase(base, t9);
+        xBase *t10 = t2;
         if (t2) {
             t3 = zBase_GetChildrenBaseCount(t2);
             v1 = 0;
             for (v2 = 0; v2 < t3; v2++) {
-                t4 = zBase_GetChildBase(child, v2);
-                if (t4) {
-                    t5 = zBase_GetChildrenBaseCount(t4);
+                t2 = zBase_GetChildBase(t10, v2);
+                if (t2) {
+                    t5 = zBase_GetChildrenBaseCount(t2);
                     v3 = 0;
                     for (v4 = 0; v4 < t5; v4++) {
-                        t6 = zBase_GetChildBase(t4, v4);
+                        t6 = zBase_GetChildBase(t2, v4);
                         if (t6) {
                             t7 = zBase_GetChildrenBaseCount(t6);
                             v5 = 0;
@@ -333,12 +327,11 @@ int zTriggerEntity::FindNumberOfChildrenRecursive(const xBase *base) {
                     v1 = v1 + v3 + 1;
                 }
             }
-            totalChildren = totalChildren + v1 + 1;
+            t4 = t4 + v1 + 1;
         }
     }
-    return totalChildren;
+    return t4;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801C6D20, size 0x170, line 261. Compiles, but does not match the original code.

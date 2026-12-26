@@ -1,72 +1,64 @@
-// fmod_file_user.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_file_user.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int gCloseCallback__Q24FMOD8UserFile;
-extern "C" int gReadCallback__Q24FMOD8UserFile;
-extern "C" int gSeekCallback__Q24FMOD8UserFile;
-#ifdef NON_MATCHING
-extern "C" int gOpenCallback__Q24FMOD8UserFile;
-#endif
+namespace FMOD {
 
-#ifdef NON_MATCHING
-// 0x80679910, size 0x5C, FMOD::UserFile::reallyOpen. Compiles, but does not match the original code.
-extern "C" void reallyOpen__Q24FMOD8UserFileFPCcPUi(void *a0, const char *a1, unsigned int *a2) {
-    if (*(void (**)(const char *, int, unsigned int *, void *, void *))((char *)a0 + 0x194)) {
-        (*(void (**)(const char *, int, unsigned int *, void *, void *))((char *)a0 + 0x194))(a1, (*(int *)((char *)a0 + 0x180) >> 2) & 1, a2, (void *)((char *)a0 + 0x1a4), (void *)((char *)a0 + 0x1a8));
-        return;
+FMOD_FILE_OPENCALLBACK UserFile::gOpenCallback = 0;
+FMOD_FILE_CLOSECALLBACK UserFile::gCloseCallback = 0;
+FMOD_FILE_READCALLBACK UserFile::gReadCallback = 0;
+FMOD_FILE_SEEKCALLBACK UserFile::gSeekCallback = 0;
+
+FMOD_RESULT UserFile::reallyOpen(const char *name, unsigned int *filesize) {
+    FMOD_RESULT result = FMOD_OK;
+
+    if (mOpenCallback) {
+        result = mOpenCallback(name, mFlags & FILE_UNICODE ? true : false, filesize, &mHandle, &mUserData);
+    } else if (gOpenCallback) {
+        result = gOpenCallback(name, mFlags & FILE_UNICODE ? true : false, filesize, &mHandle, &mUserData);
     }
-    if (!gOpenCallback__Q24FMOD8UserFile) {
-        return;
-    }
-    ((void (*)(const char *, int, unsigned int *, void *, void *))gOpenCallback__Q24FMOD8UserFile)(a1, (*(int *)((char *)a0 + 0x180) >> 2) & 1, a2, (void *)((char *)a0 + 0x1a4), (void *)((char *)a0 + 0x1a8));
+
+    return result;
 }
-#endif
 
-// 0x80679970, size 0x60, FMOD::UserFile::reallyClose
-extern "C" int reallyClose__Q24FMOD8UserFileFv(void *self) {
-    if (*(int *)((char *)self + 0x198)) {
-        ((int (*)(int, int))*(int *)((char *)self + 0x198))(*(int *)((char *)self + 0x1a4), *(int *)((char *)self + 0x1a8));
-    } else {
-        if (gCloseCallback__Q24FMOD8UserFile) {
-            ((void (*)(int, int))gCloseCallback__Q24FMOD8UserFile)(*(int *)((char *)self + 0x1a4), *(int *)((char *)self + 0x1a8));
+FMOD_RESULT UserFile::reallyClose() {
+    if (mCloseCallback) {
+        mCloseCallback(mHandle, mUserData);
+    } else if (gCloseCallback) {
+        gCloseCallback(mHandle, mUserData);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT UserFile::reallyRead(void *buffer, unsigned int size, unsigned int *read) {
+    FMOD_RESULT result = FMOD_OK;
+
+    if (mReadCallback) {
+        result = mReadCallback(mHandle, buffer, size, read, mUserData);
+    } else if (gReadCallback) {
+        result = gReadCallback(mHandle, buffer, size, read, mUserData);
+    }
+
+    return result;
+}
+
+FMOD_RESULT UserFile::reallySeek(unsigned int position) {
+    FMOD_RESULT result;
+
+    if (mSeekCallback) {
+        result = mSeekCallback(mHandle, position, mUserData);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    } else if (gSeekCallback) {
+        result = gSeekCallback(mHandle, position, mUserData);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x806799D0, size 0x6C, FMOD::UserFile::reallyRead
-extern "C" int reallyRead__Q24FMOD8UserFileFPvUiPUi(void *a0, void *a1, unsigned int a2, unsigned int *a3) {
-    int v1 = 0;
-    if (*(int *)((char *)a0 + 0x19c)) {
-        int t1 = *(int *)((char *)a0 + 0x1a4);
-        int t2 = *(int *)((char *)a0 + 0x1a8);
-        v1 = ((int (*)(int, void *, unsigned int, unsigned int *, int))*(int *)((char *)a0 + 0x19c))(t1, a1, a2, a3, t2);
-    } else if (gReadCallback__Q24FMOD8UserFile) {
-        int t3 = *(int *)((char *)a0 + 0x1a4);
-        int t4 = *(int *)((char *)a0 + 0x1a8);
-        v1 = ((int (*)(int, void *, unsigned int, unsigned int *, int))gReadCallback__Q24FMOD8UserFile)(t3, a1, a2, a3, t4);
-    }
-    return v1;
-}
-
-// 0x80679A40, size 0x74, FMOD::UserFile::reallySeek
-extern "C" int reallySeek__Q24FMOD8UserFileFUi(void *a0, unsigned int a1) {
-    if (*(int (**)(int, unsigned int, int))((char *)a0 + 0x1a0)) {
-        int t1 = *(int *)((char *)a0 + 0x1a4);
-        int t2 = *(int *)((char *)a0 + 0x1a8);
-        int t3 = (*(int (**)(int, unsigned int, int))((char *)a0 + 0x1a0))(t1, a1, t2);
-        if (t3) {
-            return t3;
-        }
-    } else if (gSeekCallback__Q24FMOD8UserFile) {
-        int t4 = *(int *)((char *)a0 + 0x1a4);
-        int t5 = *(int *)((char *)a0 + 0x1a8);
-        int t6 = ((int (*)(int, unsigned int, int))gSeekCallback__Q24FMOD8UserFile)(t4, a1, t5);
-        if (t6) {
-            return t6;
-        }
-    }
-    return 0;
-}
+}  // namespace FMOD

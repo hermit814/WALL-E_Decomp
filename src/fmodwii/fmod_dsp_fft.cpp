@@ -1,235 +1,208 @@
-// fmod_dsp_fft.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_dsp_fft.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" double cos(double);
-#ifdef NON_MATCHING
-extern "C" float cosine__Q24FMOD6DSPFFTFf(void *a0, float a1);
-extern "C" int process__Q24FMOD6DSPFFTFi(void *a0, int a1);
-extern "C" int reverse__Q24FMOD6DSPFFTFUii(void *a0, unsigned int a1, int a2);
-typedef struct xE8 { char b[8]; } xE8;
-typedef struct xS8_152d { float x0; float x4; } xS8_152d;
-extern "C" double sqrt(double);
-#endif
+#define FMOD_FILE "fmod_dsp_fft.cpp"
 
-// 0x80635FD0, size 0xB8, FMOD::DSPFFT::constructor
-extern "C" void *__ct__Q24FMOD6DSPFFTFv(void *a0) {
-    for (int v1 = 0; v1 < 8192; v1++) {
-        *(float *)((char *)a0 + (v1 * 4 + 0x20000)) = (float)cos(1.5707964f * (float)v1 / 8192.0f);
+namespace FMOD {
+
+DSPFFT::DSPFFT() {
+    int count;
+
+    for (count = 0; count < 8192; count++) {
+        mCosTab[count] = FMOD_COS(1.5707964f * (float)count / 8192.0f);
     }
-    return a0;
 }
 
-#ifdef NON_MATCHING
-// 0x80636090, size 0x1D4, FMOD::DSPFFT::process. Compiles, but does not match the original code.
-extern "C" int process__Q24FMOD6DSPFFTFi(void *a0, int a1) {
-    int v1 = (1 << a1) / 2;
-    int v2 = 1;
-    for (int v3 = 0; v3 < a1; v3++) {
-        int v4 = v1;
-        int v5 = 0;
-        for (int v6 = 0; v6 < v2; v6++) {
-            int t1 = reverse__Q24FMOD6DSPFFTFUii(a0, v5 / v1, a1);
-            float t2 = (float)t1 * (1.0f / (float)(1 << a1));
-            float t3 = cosine__Q24FMOD6DSPFFTFf(a0, t2);
-            float t4 = -cosine__Q24FMOD6DSPFFTFf(a0, (float)t1 * (1.0f / (float)(1 << a1)) - 0.25f);
-            int v7 = v5;
-            int i;
-            for (i = 0; i < v4 - v5; i++) {
-                float t5 = ((xS8_152d *)((char *)&((xE8 *)a0)[v1]))[v7].x0;
-                float t6 = ((xS8_152d *)a0)[v7].x0;
-                float t7 = ((xS8_152d *)a0)[v7].x4;
-                float t8 = t4 * t5 + t3 * *(float *)((char *)((int)((char *)&((xE8 *)a0)[v1]) + (v7 * 8)) + 0x4);
-                float t9 = t6 - (t3 * t5 - t4 * *(float *)((char *)((int)((char *)&((xE8 *)a0)[v1]) + (v7 * 8)) + 0x4));
-                ((xS8_152d *)a0)[v7].x0 = t6 + (t3 * t5 - t4 * *(float *)((char *)((int)((char *)&((xE8 *)a0)[v1]) + (v7 * 8)) + 0x4));
-                ((xS8_152d *)a0)[v7].x4 = t7 + t8;
-                ((xS8_152d *)((char *)&((xE8 *)a0)[v1]))[v7].x0 = t9;
-                *(float *)((char *)((int)((char *)&((xE8 *)a0)[v1]) + (v7 * 8)) + 0x4) = t7 - t8;
-                v7++;
+FMOD_RESULT DSPFFT::process(int bits) {
+    int count, count2, count3;
+    unsigned int nby2;
+    int k;
+    int i1, i2;
+    int n;
+    float re, im, cre, cim, co, si;
+    float fdiv;
+
+    n = 1 << bits;
+    nby2 = n / 2;
+    fdiv = 1.0f / (float)n;
+    k = 1;
+
+    for (count = 0; count < bits; count++) {
+        i1 = 0;
+        i2 = nby2;
+
+        for (count2 = 0; count2 < k; count2++) {
+            int rev;
+
+            rev = reverse(i1 / (int)nby2, bits);
+
+            co = cosine((float)rev * fdiv);
+            si = -cosine(((float)rev * fdiv) - 0.25f);
+
+            for (count3 = i1; count3 < i2; count3++) {
+                cre = mBuffer[count3].re;
+                cim = mBuffer[count3].im;
+
+                re = (co * (&mBuffer[nby2])[count3].re) - (si * (&mBuffer[nby2])[count3].im);
+                im = (si * (&mBuffer[nby2])[count3].re) + (co * (&mBuffer[nby2])[count3].im);
+
+                mBuffer[count3].re = cre + re;
+                mBuffer[count3].im = cim + im;
+                (&mBuffer[nby2])[count3].re = cre - re;
+                (&mBuffer[nby2])[count3].im = cim - im;
             }
-            v4 += v1 << 1;
-            v5 += v1 << 1;
+
+            i1 += nby2 * 2;
+            i2 += nby2 * 2;
         }
-        v1 = (unsigned int)v1 >> 1;
-        v2 <<= 1;
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80636270, size 0x28, FMOD::DSPFFT::reverse. Compiles, but does not match the original code.
-extern "C" int reverse__Q24FMOD6DSPFFTFUii(void *a0, unsigned int a1, int a2) {
-    unsigned int v1 = 0;
-    int v2 = v1;
-    int i;
-    for (i = 0; i < a2; i++) {
-        v1 = (v2 << 1) | (a1 & 1);
-        a1 >>= 1;
-        v2 = v1;
+        nby2 >>= 1;
+        k <<= 1;
     }
-    return v2;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x806362A0, size 0xB4, FMOD::DSPFFT::cosine. Compiles, but does not match the original code.
-extern "C" float cosine__Q24FMOD6DSPFFTFf(void *a0, float a1) {
-    int t1 = ((((int)(a1 * 32768.0f) >> 31) ^ (int)(a1 * 32768.0f)) - ((int)(a1 * 32768.0f) >> 31)) & 32767;
-    int t2 = t1 >> 13;
-    if (!t2) {
-        return ((float *)((char *)a0 + 0x20000))[t1];
-    }
-    switch (t2) {
-    case 1:
-        return -(((float *)((char *)a0 + 0x20000))[8191 - (t1 - 8192)]);
-    case 2:
-        return -(((float *)((char *)a0 + 0x20000))[t1 - 16384]);
-    case 3:
-        return ((float *)((char *)a0 + 0x20000))[8191 - (t1 - 24576)];
-    default:
-        return 0.0f;
-    }
+    return FMOD_OK;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80636360, size 0x604, FMOD::DSPFFT::getSpectrum. Compiles, but does not match the original code.
-extern "C" int getSpectrum__Q24FMOD6DSPFFTFPfUiUiPfiii19FMOD_DSP_FFT_WINDOW(void *a0, float *a1, unsigned int a2, unsigned int a3, float *a4, int a5, int a6, int a7, int a8) {
-    int v1 = a5;
-    int v2 = 0;
-    while (v1 > 1) {
-        v1 = v1 >> 1;
-        v2++;
+FMOD_RESULT DSPFFT::getSpectrum(float *buffer, unsigned int position, unsigned int length, float *spectrum, int windowsize, int channeloffset, int numchannels, FMOD_DSP_FFT_WINDOW windowtype) {
+    int count, bits, halfsize;
+
+    bits = 0;
+    count = windowsize;
+    while (count > 1) {
+        count >>= 1;
+        bits++;
     }
-    if (a8 != 1) {
-        if (a8 != 2) {
-            if (a8 != 3) {
-                if (a8 != 4) {
-                    if (a8 != 5) {
-                        if (a5 > 0) {
-                            unsigned int v3 = a2;
-                            int v4 = 0;
-                            for (int i1 = 0; i1 < a5; i1++) {
-                                unsigned int t2 = v3 + 1;
-                                *(float *)((char *)a0 + v4) = (float)(&a1[a6])[v3 * a7] / (float)a5;
-                                *(float *)((char *)a0 + v4 + 0x4) = 1e-08f;
-                                unsigned int v5 = 0;
-                                if (t2 < a3) {
-                                    v5 = t2;
-                                }
-                                v3 = v5;
-                                v4 += 8;
-                            }
-                        }
-                    } else {
-                        int v6 = 0;
-                        unsigned int v7 = a2;
-                        while (v6 < a5) {
-                            float t3 = (float)v6 / (float)a5;
-                            float t4 = 3.0f * t3;
-                            float t5 = 0.01168f * cosine__Q24FMOD6DSPFFTFf(a0, t4);
-                            float t6 = 2.0f * t3;
-                            float t7 = 0.14128f * cosine__Q24FMOD6DSPFFTFf(a0, t6);
-                            unsigned int t8 = v7 + 1;
-                            ((xS8_152d *)a0)[v6].x0 = (float)((0.35875f - 0.48829f * cosine__Q24FMOD6DSPFFTFf(a0, t3) + t7 - t5) * (&a1[a6])[v7 * a7]) / (float)a5;
-                            ((xS8_152d *)a0)[v6].x4 = 1e-08f;
-                            unsigned int v8 = 0;
-                            if (t8 < a3) {
-                                v8 = t8;
-                            }
-                            v6++;
-                            v7 = v8;
-                        }
-                    }
-                } else {
-                    int v9 = 0;
-                    unsigned int v10 = a2;
-                    while (v9 < a5) {
-                        float t9 = (float)v9 / (float)a5;
-                        float t10 = 2.0f * t9;
-                        float t11 = 0.08f * cosine__Q24FMOD6DSPFFTFf(a0, t10);
-                        unsigned int t12 = v10 + 1;
-                        ((xS8_152d *)a0)[v9].x0 = (float)((0.42f - 0.5f * cosine__Q24FMOD6DSPFFTFf(a0, t9) + t11) * (&a1[a6])[v10 * a7]) / (float)a5;
-                        ((xS8_152d *)a0)[v9].x4 = 1e-08f;
-                        unsigned int v11 = 0;
-                        if (t12 < a3) {
-                            v11 = t12;
-                        }
-                        v9++;
-                        v10 = v11;
-                    }
+
+    switch (windowtype) {
+        case FMOD_DSP_FFT_WINDOW_TRIANGLE:
+            for (count = 0; count < windowsize; count++) {
+                float window;
+
+                window = (2.0f * ((float)count / (float)windowsize)) - 1.0f;
+                if (window < 0.0f) {
+                    window = -window;
                 }
-            } else {
-                int v12 = 0;
-                unsigned int v13 = a2;
-                while (v12 < a5) {
-                    float t13 = (float)v12 / (float)a5;
-                    unsigned int t14 = v13 + 1;
-                    ((xS8_152d *)a0)[v12].x0 = (float)(0.5f * (1.0f - cosine__Q24FMOD6DSPFFTFf(a0, t13)) * (&a1[a6])[v13 * a7]) / (float)a5;
-                    ((xS8_152d *)a0)[v12].x4 = 1e-08f;
-                    unsigned int v14 = 0;
-                    if (t14 < a3) {
-                        v14 = t14;
-                    }
-                    v12++;
-                    v13 = v14;
+                window = 1.0f - window;
+
+                mBuffer[count].re = window * buffer[(position * numchannels) + channeloffset];
+                mBuffer[count].re /= (float)windowsize;
+                mBuffer[count].im = 0.00000001f;
+
+                position++;
+                if (position >= length) {
+                    position = 0;
                 }
             }
-        } else {
-            int v15 = 0;
-            unsigned int v16 = a2;
-            while (v15 < a5) {
-                float t15 = (float)v15 / (float)a5;
-                unsigned int t16 = v16 + 1;
-                ((xS8_152d *)a0)[v15].x0 = (float)((0.54f - 0.46f * cosine__Q24FMOD6DSPFFTFf(a0, t15)) * (&a1[a6])[v16 * a7]) / (float)a5;
-                ((xS8_152d *)a0)[v15].x4 = 1e-08f;
-                unsigned int v17 = 0;
-                if (t16 < a3) {
-                    v17 = t16;
+            break;
+        case FMOD_DSP_FFT_WINDOW_HAMMING:
+            for (count = 0; count < windowsize; count++) {
+                float window;
+
+                window = 0.54f - (0.46f * cosine((float)count / (float)windowsize));
+
+                mBuffer[count].re = window * buffer[(position * numchannels) + channeloffset];
+                mBuffer[count].re /= (float)windowsize;
+                mBuffer[count].im = 0.00000001f;
+
+                position++;
+                if (position >= length) {
+                    position = 0;
                 }
-                v15++;
-                v16 = v17;
             }
-        }
-    } else {
-        if (a5 > 0) {
-            unsigned int v18 = a2;
-            int v19 = 0;
-            for (int i17 = 0; i17 < a5; i17++) {
-                float t18 = 2.0f * ((float)v19 / (float)a5) - 1.0f;
-                float v20;
-                if (t18 < 0.0f) {
-                    v20 = -t18;
-                } else {
-                    v20 = t18;
+            break;
+        case FMOD_DSP_FFT_WINDOW_HANNING:
+            for (count = 0; count < windowsize; count++) {
+                float window;
+
+                window = 0.5f * (1.0f - cosine((float)count / (float)windowsize));
+
+                mBuffer[count].re = window * buffer[(position * numchannels) + channeloffset];
+                mBuffer[count].re /= (float)windowsize;
+                mBuffer[count].im = 0.00000001f;
+
+                position++;
+                if (position >= length) {
+                    position = 0;
                 }
-                unsigned int t19 = v18 + 1;
-                ((xS8_152d *)a0)[v19].x0 = (float)((1.0f - v20) * (&a1[a6])[v18 * a7]) / (float)a5;
-                ((xS8_152d *)a0)[v19].x4 = 1e-08f;
-                unsigned int v21 = 0;
-                if (t19 < a3) {
-                    v21 = t19;
-                }
-                v18 = v21;
-                v19++;
             }
+            break;
+        case FMOD_DSP_FFT_WINDOW_BLACKMAN:
+            for (count = 0; count < windowsize; count++) {
+                float window;
+
+                float percent = (float)count / (float)windowsize;
+
+                window = 0.42f - (0.5f * cosine(percent)) + (0.08f * cosine(2.0f * percent));
+
+                mBuffer[count].re = window * buffer[(position * numchannels) + channeloffset];
+                mBuffer[count].re /= (float)windowsize;
+                mBuffer[count].im = 0.00000001f;
+
+                position++;
+                if (position >= length) {
+                    position = 0;
+                }
+            }
+            break;
+        case FMOD_DSP_FFT_WINDOW_BLACKMANHARRIS: {
+            float a0 = 0.35875f;
+            float a1 = 0.48829f;
+            float a2 = 0.14128f;
+            float a3 = 0.01168f;
+
+            for (count = 0; count < windowsize; count++) {
+                float window;
+
+                float percent = (float)count / (float)windowsize;
+
+                window = a0 - (a1 * cosine(percent)) + (a2 * cosine(2.0f * percent)) - (a3 * cosine(3.0f * percent));
+
+                mBuffer[count].re = window * buffer[(position * numchannels) + channeloffset];
+                mBuffer[count].re /= (float)windowsize;
+                mBuffer[count].im = 0.00000001f;
+
+                position++;
+                if (position >= length) {
+                    position = 0;
+                }
+            }
+            break;
         }
+        default:
+            for (count = 0; count < windowsize; count++) {
+                mBuffer[count].re = buffer[(position * numchannels) + channeloffset];
+                mBuffer[count].re /= (float)windowsize;
+                mBuffer[count].im = 0.00000001f;
+
+                position++;
+                if (position >= length) {
+                    position = 0;
+                }
+            }
+            break;
     }
-    process__Q24FMOD6DSPFFTFi(a0, v2);
-    int v22 = 0;
-    while (v22 < a5 / 2 - 1) {
-        int t20 = reverse__Q24FMOD6DSPFFTFUii(a0, v22, v2);
-        float t21 = ((xS8_152d *)a0)[t20].x0 * ((xS8_152d *)a0)[t20].x0 + ((xS8_152d *)a0)[t20].x4 * ((xS8_152d *)a0)[t20].x4;
-        float t22 = (float)sqrt(t21) * 2.5f;
-        float v23 = 1.0f;
-        if (t22 <= 1.0f) {
-            v23 = t22;
+
+    process(bits);
+
+    halfsize = windowsize / 2;
+
+    for (count = 0; count < halfsize - 1; count++) {
+        unsigned int j;
+        float mag;
+
+        j = reverse(count, bits);
+
+        mag = FMOD_SQRT((mBuffer[j].re * mBuffer[j].re) + (mBuffer[j].im * mBuffer[j].im));
+        mag *= 2.5f;
+        if (mag > 1.0f) {
+            mag = 1.0f;
         }
-        a4[v22] = v23;
-        v22++;
+
+        spectrum[count] = mag;
     }
-    return 0;
+
+    return FMOD_OK;
 }
-#endif
+
+}

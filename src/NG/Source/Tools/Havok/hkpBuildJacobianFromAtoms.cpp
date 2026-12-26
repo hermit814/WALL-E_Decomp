@@ -20,7 +20,9 @@ void pool_seed_hkpBuildJacobianFromAtoms_1(volatile float *f, volatile double *d
     *f = 1e-16f;
 }
 // Functions and globals defined in other units, or later in this one
+typedef struct xE16 { char b[16]; } xE16;
 typedef struct xS16_071e { __vec2x32float__ x0; __vec2x32float__ x8; } xS16_071e;
+extern "C" void hk1dAngularFrictionBuildJacobian(void *, void *, void *);
 extern "C" void hk1dLinearFrictionBuildJacobian(void *, void *, void *);
 #ifdef NON_MATCHING
 inline __vec2x32float__ ps_merge00(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
@@ -33,14 +35,12 @@ inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) 
 inline __vec2x32float__ ps_neg(register __vec2x32float__ a) { register __vec2x32float__ r; asm { ps_neg r, a } return r; }
 inline __vec2x32float__ ps_nmsub(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_nmsub r, a, b, c } return r; }
 inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
-typedef struct xE16 { char b[16]; } xE16;
 typedef struct xE32 { char b[32]; } xE32;
 typedef struct xE48 { char b[48]; } xE48;
 typedef struct xS16_b16b { __vec2x32float__ x0; float x8; char pc[4]; } xS16_b16b;
 typedef struct xS32_286e { char p0[28]; float x1c; } xS32_286e;
 typedef struct xS48_4e2b { char p0[3]; unsigned char x3; char p4[4]; __vec2x32float__ x8; __vec2x32float__ x10; __vec2x32float__ x18; __vec2x32float__ x20; __vec2x32float__ x28; } xS48_4e2b;
 extern "C" void hk1dAngularBilateralConstraintBuildJacobian(void *, void *, void *);
-extern "C" void hk1dAngularFrictionBuildJacobian(void *, void *, void *);
 extern "C" void hk1dLinearBilateralConstraintBuildJacobian(void *, void *, void *);
 extern "C" void hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs(void *, void *, void *, float);
 extern "C" void hk1dLinearBilateralConstraintUserTauBuildJacobian(void *, void *, void *);
@@ -192,23 +192,19 @@ extern "C" void buildJacobianFromBallSocketAtom__FRC27hkpBallSocketConstraintAto
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8039EE54, size 0x38. Compiles, but does not match the original code.
-extern "C" int hkBeginConstraints(void *a0, void *a1, int a2, int a3) {
-    void *t1 = *(void **)a1;
-    int t2 = *(int *)((char *)a0 + 0x50);
+// 0x8039EE54, size 0x38
+extern "C" int hkBeginConstraints(const void *a0, void *a1, unsigned int a2, int a3) {
+    void *t1 = *(void *const *)a1;
     *(unsigned char *)((char *)t1 + 0x3) = 1;
-    int t3 = *(int *)((char *)a0 + 0x54);
-    *(unsigned short *)((char *)t1 + 0x4) = t2;
+    *(unsigned short *)((char *)t1 + 0x4) = *(int *)((char *)a0 + 0x50);
     int t4 = *(int *)((char *)a0 + 0x48);
-    *(unsigned short *)((char *)t1 + 0x6) = t3;
+    *(unsigned short *)((char *)t1 + 0x6) = *(int *)((char *)a0 + 0x54);
     *(int *)((char *)t1 + 0x8) = a2;
     *(int *)((char *)t1 + 0xc) = t4;
     *(unsigned char *)((char *)t1 + 0x1) = a3;
     *(void **)a1 = (void *)((char *)t1 + 0x10);
     return t4;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8039EE8C, size 0x38, _hkBeginConstraints. Compiles, but does not match the original code.
@@ -643,24 +639,26 @@ extern "C" int numSolverResults__27hkpTwistLimitConstraintAtomCFv(hkpTwistLimitC
     return 1;
 }
 
-#ifdef NON_MATCHING
-// 0x803A0C84, size 0x8C, buildJacobianFromAngFrictionAtom. Compiles, but does not match the original code.
-extern "C" void buildJacobianFromAngFrictionAtom__FRC28hkpAngFrictionConstraintAtomRC20hkpConstraintQueryInRC11hkTransformRC11hkTransformR21hkpConstraintQueryOut(const hkpAngFrictionConstraintAtom *a0, void *a1, const hkTransform *a2, const hkTransform *a3, void *a4) {
+// 0x803A0C84, size 0x8C, buildJacobianFromAngFrictionAtom
+extern "C" void buildJacobianFromAngFrictionAtom__FRC28hkpAngFrictionConstraintAtomRC20hkpConstraintQueryInRC11hkTransformRC11hkTransformR21hkpConstraintQueryOut(const hkpAngFrictionConstraintAtom *a0, void *a1, const hkTransform *a2, hkTransform *a3, void *a4) {
     int tmp1[6];
-    if (a0->m_isEnabled && a0->m_maxFrictionTorque != 0.0f) {
-        *(float *)((char *)tmp1 + 0x8) = a0->m_maxFrictionTorque;
-        tmp1[0] = (int)((char *)&((xE16 *)a2)[a0->m_firstFrictionAxis]);
-        tmp1[3] = a0->m_numFrictionAxes;
-        tmp1[1] = *(int *)((char *)a1 + 0x4c);
-        hk1dAngularFrictionBuildJacobian(tmp1, a1, a4);
-        return;
+    if (a0->m_isEnabled) {
+        float t2 = 0.0f;
+        float t3 = a0->m_maxFrictionTorque;
+        if (t3 == t2 == 0) {
+            *(float *)((char *)tmp1 + 0x8) = t3;
+            tmp1[0] = (int)(char *)((xE16 *)a2 + a0->m_firstFrictionAxis);
+            tmp1[3] = a0->m_numFrictionAxes;
+            tmp1[1] = *(int *)((char *)a1 - -76);
+            hk1dAngularFrictionBuildJacobian(tmp1, a1, a4);
+            return;
+        }
     }
     void *t1 = *(void **)a4;
     *(unsigned char *)((char *)t1 + 0x3) = 3;
     *(unsigned char *)((char *)t1 + 0x4) = a0->m_numFrictionAxes;
-    *(void **)a4 = (void *)((char *)t1 + 0x10);
+    *(void **)a4 = (void *)((char *)t1 + 16);
 }
-#endif
 
 // 0x803A0D10, size 0x8, hkpAngFrictionConstraintAtom::numSolverResults
 extern "C" int numSolverResults__28hkpAngFrictionConstraintAtomCFv(hkpAngFrictionConstraintAtom *self) {

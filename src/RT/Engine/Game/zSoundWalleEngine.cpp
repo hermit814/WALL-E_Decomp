@@ -98,51 +98,40 @@ void zSoundWalleEngine::sceneExit() {
     this->m_dynamicParamLoad.m_pParam = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x801C2F30, size 0xD4, line 132. Compiles, but does not match the original code.
+// 0x801C2F30, size 0xD4, line 132
 void zSoundWalleEngine::DynamicParamRPM::updateValue(float a0) {
     if (globals.NoSoundFX) {
         return;
     }
-    float valueNew;
     if (a0 < 0.0f) {
-        a0 = 0.0f;
+        a0 = 0;
     }
     if (a0 > 1.0f) {
         a0 = 1.0f;
     }
-    valueNew = this->m_min;
-    float delta = this->m_max - valueNew;
-    float goal = delta * a0 + valueNew;
-    if (goal == this->m_value) {
-        return;
+    float valueNew = ((const zSoundWalleEngine::DynamicParamRPM *)this)->m_min;
+    float t1 = this->m_max;
+    float delta = t1 - valueNew;
+    float t2 = this->m_value;
+    delta = valueNew + delta * a0;
+    if (delta != t2) {
+        if (delta < this->m_value) {
+            valueNew = this->m_deAccel;
+            t2 = this->m_value - delta;
+            delta = t2 > valueNew ? valueNew : t2;
+            t2 = this->m_value;
+            t2 -= valueNew = delta;
+        } else {
+            t2 = delta - this->m_value;
+            delta = this->m_accel;
+            delta = (float)(t2 > delta ? delta : t2);
+            t2 = this->m_value;
+            t2 = delta + t2;
+        }
+        delta = t2 > this->m_max ? this->m_max : t2;
+        this->m_value = t2 = delta < this->m_min ? this->m_min : delta;
     }
-    float rpmDelta_2;
-    if (goal < this->m_value) {
-        float rpmDelta = this->m_value - goal;
-        float rpmDecel = this->m_deAccel;
-        rpmDecel = rpmDelta > rpmDecel ? rpmDecel : rpmDelta;
-        rpmDelta_2 = this->m_value - rpmDecel;
-    } else {
-        rpmDelta_2 = goal - this->m_value;
-        float rpmAccel = this->m_accel;
-        rpmAccel = rpmDelta_2 > rpmAccel ? rpmAccel : rpmDelta_2;
-        rpmDelta_2 = rpmAccel + this->m_value;
-    }
-    if (rpmDelta_2 > this->m_max) {
-        goal = this->m_max;
-    } else {
-        goal = rpmDelta_2;
-    }
-    float v1;
-    if (goal < this->m_min) {
-        v1 = this->m_min;
-    } else {
-        v1 = goal;
-    }
-    this->m_value = v1;
 }
-#endif
 
 // 0x801C3010, size 0x44, line 192
 void zSoundWalleEngine::DynamicParamLoad::updateValue(float a0) {

@@ -137,6 +137,41 @@ void zFrag_Free(zFrag *frag) {
     sFirstFreeFrag = frag;
 }
 
+zFrag *sFirstActiveFrag;
+unsigned int s_fragPhysicsSoundCounter;
+int cFragThrottleThreshold;
+namespace _OGShrapnelLauncherNS { World::_OGShrapnelLauncherSchema _OGShrapnelLauncherschema; }
+char zz_bss_20078[8];
+zShrapnelLauncherNode *LauncherArray;
+int NumOfLaunchers;
+namespace _OGShrapnelSpawnPtAssetNS { World::_OGShrapnelSpawnPtAssetSchema _OGShrapnelSpawnPtAssetschema; }
+char zz_bss_200a0[8];
+zSoundModule soundMod;
+bool s_soundWrappersUpdatePaused;
+char zz_bss_20509;
+char zz_bss_2050a;
+char zz_bss_2050b;
+char zz_bss_2050c[12];
+bool gUnmuteOneliners;
+bool gMuteOneliners;
+bool gUnmuteRequested;
+char zz_bss_2051b;
+namespace  { FMOD::EventSystem *fmodEventSys; }
+namespace  { System *fmodSys; }
+namespace  { FMOD::Event *eventLastMusic; }
+char zz_bss_20528[8];
+namespace  { struct { unsigned long long aid; char *name; } soundBanks[64]; }
+namespace  { int soundBanksCount; }
+char zz_bss_20934[4];
+namespace  { World::xOGSchema<World::xOGEntitySoundBankWrap> SoundBankSchema; }
+char zz_bss_20950[8];
+namespace _OGSoundFXNS { World::_OGSoundFXSchema _OGSoundFXschema; }
+char zz_bss_20970[8];
+namespace  { zQueue sQueue; }
+namespace  { zSoundModule *sMod; }
+namespace  { zSoundAsset *musicAsset; }
+namespace  { System::Thread s_soundAssetPreloadThread; }
+
 // 0x801BC380, size 0x4, line 307
 void zShrapnel_GameInit() {
 }
@@ -323,35 +358,34 @@ void zFragLoc_InitMat(Sext::ShrapnelAssetDef::zFragBoneRandomized *loc, xMat4x3 
 //           caled_shape; hkpPropertyValue val; World::ModelPrototypeEntity *proto; float boundRadius; World::CollisionMesh
 //           BlobEntity *collMesh; dxTriMeshData *triMeshData
 
-#ifdef NON_MATCHING
-// 0x801BDE50, size 0x1C4, line 800. Compiles, but does not match the original code.
+// 0x801BDE50, size 0x1C4, line 800
 void zFragUpdate(zFrag *frag, float a1) {
     frag->alivetime += a1;
-    if (frag->lifetime - frag->alivetime < 0.0f || frag->info.group.list[2]->info.projectile.oldpos.x < -500.0f) {
+    zFragGroup *t2 = &frag->info.group;
+    if (frag->lifetime - frag->alivetime < 0.0f || t2->list[2]->info.projectile.oldpos.x < -500.0f) {
         frag->alpha -= a1;
         if (frag->alpha <= 0.0f) {
-            if (frag->info.group.list[0]) {
-                ((zFXScriptSpawnPt *)frag->info.group.list[0])->Stop();
-                ((zFXScriptSpawnPt *)frag->info.group.list[0])->Cleanup();
-                frag->info.group.list[0]->info.group.list[14] = 0;
-                frag->info.group.list[0]->info.group.list[16] = 0;
+            if (t2->list[0]) {
+                ((zFXScriptSpawnPt *)t2->list[0])->Stop();
+                ((zFXScriptSpawnPt *)t2->list[0])->Cleanup();
+                t2->list[0]->info.group.list[16] = t2->list[0]->info.group.list[14] = 0;
             }
             zFrag_Free(frag);
         }
     }
     hkTransform xform;
-    frag->info.projectile.oldpos.assign(frag->info.projectile.pos.x, frag->info.projectile.pos.y, frag->info.projectile.pos.z);
+    zFragProjectile &t3 = frag->info.projectile;
+    t3.oldpos = t3.pos;
     if (xHavok_GetRigidBodyDynamicData(frag->havokSimObj.pRigidBody, &xform, 0, 0)) {
         float t1 = *(float *)((char *)&xform + 0x30);
-        frag->info.projectile.pos.assign(t1, *(float *)((char *)&xform + 0x34), *(float *)((char *)&xform + 0x38));
-        float t2 = *(float *)((char *)&xform + 0x34);
-        float t3 = *(float *)((char *)&xform + 0x38);
-        frag->info.projectile.dpos.assign(frag->info.projectile.pos.x - frag->info.projectile.oldpos.x, frag->info.projectile.pos.y - frag->info.projectile.oldpos.y, t3 - frag->info.projectile.oldpos.z);
-        xMat4x3Init((xMat4x3 *)&frag->info.group.list[2]->info, (const xVec3 *)&xform, (const xVec3 *)&xform.m_rotation.m_col1, (const xVec3 *)&xform.m_rotation.m_col2, (const xVec3 *)&xform.m_translation);
+        t3.pos.x = t1;
+        t3.pos.y = *(float *)((char *)&xform + 0x34);
+        t3.pos.z = *(float *)((char *)&xform + 0x38);
+        xVec3Sub(t3.dpos, t3.pos, t3.oldpos);
+        xMat4x3Init((xMat4x3 *)&t2->list[2]->info, (const xVec3 *)&xform, (const xVec3 *)&xform.m_rotation.m_col1, (const xVec3 *)&xform.m_rotation.m_col2, (const xVec3 *)&xform.m_translation);
     }
-    if (frag->info.group.list[3] && frag->info.group.list[2]) {
-        ((xOGRenderHelper::HelperInfo *)frag->info.group.list[4])->SetPos((World::ModelInstanceArticle *)frag->info.group.list[4]->info.group.list[2], *(const xMat4x3 *)&frag->info.group.list[2]->info);
-        ((xOGRenderHelper::HelperInfo *)frag->info.group.list[4])->SetColor((World::ModelInstanceArticle *)frag->info.group.list[4]->info.group.list[2], 1.0f, 1.0f, 1.0f, frag->alpha, -1.0f);
+    if (t2->list[3] && t2->list[2]) {
+        ((xOGRenderHelper::HelperInfo *)t2->list[4])->SetPos((World::ModelInstanceArticle *)t2->list[4]->info.group.list[2], *(const xMat4x3 *)&t2->list[2]->info);
+        ((xOGRenderHelper::HelperInfo *)t2->list[4])->SetColor((World::ModelInstanceArticle *)t2->list[4]->info.group.list[2], 1.0f, 1.0f, 1.0f, frag->alpha, -1.0f);
     }
 }
-#endif

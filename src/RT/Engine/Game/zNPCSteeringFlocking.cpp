@@ -143,37 +143,30 @@ int d__ __attribute__((aligned(16))); (void)d__;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801FFD60, size 0x1CC, line 228. Compiles, but does not match the original code.
+// 0x801FFD60, size 0x1CC, line 228
+static inline Sext::NPCAsset *AllAttached_inl1(zNPCSteeringFlocking *t1) {
+    return t1->owner->npcAsset;
+}
 void zNPCSteeringFlocking::AllAttached() {
-    zNPCBase *t1 = this->owner;
-    int t2 = t1->GetNumberOfChildren();
-    Sext::NPCAsset *t3 = this->owner->npcAsset;
+    int t2 = this->owner->GetNumberOfChildren();
+    Sext::NPCAsset *t3 = AllAttached_inl1(this);
     int i = 0;
     for (; i < t2; i++) {
-        zNPCBase *t4 = this->owner;
-        xBase *t5 = t4->GetChild(i);
+        xBase *t5 = this->owner->GetChild(i);
         float t6 = ((xEnt *)t5)->frame->mat.at.z;
-        float t7 = ((xEnt *)t5)->frame->mat.at.x;
-        float t8 = xatan2(t7, t6);
-        this->turnSpring[i].mGoal = t8;
-        float v1 = (float)t8;
-        this->turnSpring[i].mCurrent = v1;
+        this->turnSpring[i].mGoal = xatan2(((xEnt *)t5)->frame->mat.at.x, t6);
+        this->turnSpring[i].mCurrent = t6 = (float)this->turnSpring[i].mGoal;
         this->turnSpring[i].mVelocity = 0.0f;
-        this->acc[i].assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
-        this->oldAcc[i].assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+        this->acc[i] = xVec3::m_Null;
+        this->oldAcc[i] = xVec3::m_Null;
     }
-    unsigned long long t9 = t3->WallNet.internalUid;
-    if (t9 != 0) {
-        xBase *t10 = zSceneFindObject(t9);
-        xBase *b = t10;
+    if (t3->WallNet.internalUid) {
+        xBase *b = zSceneFindObject(t3->WallNet.internalUid);
         if (b && b->baseType == 0x49c50000) {
             zWallNet *npcWallNet = (zWallNet *)b;
-            int i_2 = 0;
-            for (; i_2 < t2; i_2++) {
-                zNPCBase *t11 = this->owner;
-                xBase *t12 = t11->GetChild(i_2);
-                this->wallNetPosition[i_2].SetupPosition(((xEnt *)t12)->frame->mat.pos, npcWallNet);
+            for (i = 0; i < t2; i++) {
+                b = this->owner->GetChild(i);
+                this->wallNetPosition[i].SetupPosition(((xEnt *)b)->frame->mat.pos, npcWallNet);
             }
         }
     } else {
@@ -183,7 +176,6 @@ void zNPCSteeringFlocking::AllAttached() {
         }
     }
 }
-#endif
 
 // 0x801FFF30, size 0x8, line 282
 void zNPCSteeringFlocking::SetSteeringParams(zNPCSteeringParams *a0) {

@@ -1,32 +1,190 @@
-#ifdef UNIT_GFxAction
-// 0x80474C60, size 0xC, line 248
-// TODO: GASStringNodeHolder & GASStringBuiltinManager::GetBuiltinNodeHolder(GASBuiltinType) const
+#ifndef INC_GFXSTRINGBUILTINS_H
+#define INC_GFXSTRINGBUILTINS_H
 
-// 0x8045E2D0, size 0x8, line 250
-// TODO: GASString GASStringBuiltinManager::CreateConstString(const char *)
+#include "GFxASString.h"
 
-// 0x8045D8E0, size 0x8, line 251
-// TODO: GASString GASStringBuiltinManager::CreateString(const char *)
+// Names the interpreter itself needs; their strings always exist
+enum GASBuiltinType {
+    GASBuiltin_empty_,
+    GASBuiltin_Object,
+    GASBuiltin_Array,
+    GASBuiltin_String,
+    GASBuiltin_Number,
+    GASBuiltin_Boolean,
+    GASBuiltin_MovieClip,
+    GASBuiltin_Function,
+    GASBuiltin_Sound,
+    GASBuiltin_Button,
+    GASBuiltin_TextField,
+    GASBuiltin_Color,
+    GASBuiltin_Transform,
+    GASBuiltin_Matrix,
+    GASBuiltin_Point,
+    GASBuiltin_Rectangle,
+    GASBuiltin_ColorTransform,
+    GASBuiltin_Capabilities,
+    GASBuiltin_Stage,
+    GASBuiltin_AsBroadcaster,
+    GASBuiltin_Date,
+    GASBuiltin_Selection,
+    GASBuiltin_XML,
+    GASBuiltin_XMLSoket,
+    GASBuiltin_Math,
+    GASBuiltin_Key,
+    GASBuiltin_Mouse,
+    GASBuiltin_ExternalInterface,
+    GASBuiltin_MovieClipLoader,
+    GASBuiltin_BitmapData,
+    GASBuiltin_LoadVars,
+    GASBuiltin_TextFormat,
+    GASBuiltin_unknown_,
+    GASBuiltin_badtype_,
+    GASBuiltin_undefined_,
+    GASBuiltin_dot_,
+    GASBuiltin_dotdot_,
+    GASBuiltin_undefined,
+    GASBuiltin_null,
+    GASBuiltin_true,
+    GASBuiltin_false,
+    GASBuiltin_string,
+    GASBuiltin_number,
+    GASBuiltin_boolean,
+    GASBuiltin_movieclip,
+    GASBuiltin_object,
+    GASBuiltin_function,
+    GASBuiltin_this,
+    GASBuiltin_super,
+    GASBuiltin__global,
+    GASBuiltin__root,
+    GASBuiltin__parent,
+    GASBuiltin__level0,
+    GASBuiltin__level0dot_,
+    GASBuiltin_arguments,
+    GASBuiltin_callee,
+    GASBuiltin_caller,
+    GASBuiltin_gfxExtensions,
+    GASBuiltin_NaN,
+    GASBuiltin_Infinity,
+    GASBuiltin_minusInfinity_,
+    GASBuiltin_prototype,
+    GASBuiltin___proto__,
+    GASBuiltin_constructor,
+    GASBuiltin___constructor__,
+    GASBuiltin__listeners,
+    GASBuiltin___resolve,
+    GASBuiltin_typeFunction_,
+    GASBuiltin_typeObject_,
+    GASBuiltin_objectObject_,
+    GASBuiltin_toString,
+    GASBuiltin_valueOf,
+    GASBuiltin_onSetFocus,
+    GASBuiltin_onKillFocus,
+    GASBuiltin_INVALID,
+    GASBuiltin_onPress,
+    GASBuiltin_onRelease,
+    GASBuiltin_onReleaseOutside,
+    GASBuiltin_onRollOver,
+    GASBuiltin_onRollOut,
+    GASBuiltin_onDragOver,
+    GASBuiltin_onDragOut,
+    GASBuiltin_akeyPressa_,
+    GASBuiltin_ainitializea_,
+    GASBuiltin_onLoad,
+    GASBuiltin_onUnload,
+    GASBuiltin_onEnterFrame,
+    GASBuiltin_onMouseDown,
+    GASBuiltin_onMouseUp,
+    GASBuiltin_onMouseMove,
+    GASBuiltin_onMouseWheel,
+    GASBuiltin_onKeyDown,
+    GASBuiltin_onKeyUp,
+    GASBuiltin_onData,
+    GASBuiltin_aconstructa_,
+    GASBuiltin_onLoadStart,
+    GASBuiltin_onLoadError,
+    GASBuiltin_onLoadProgress,
+    GASBuiltin_onLoadInit,
+    GASBuiltin_onSockClose,
+    GASBuiltin_onSockConnect,
+    GASBuiltin_onSockData,
+    GASBuiltin_onSockXML,
+    GASBuiltin_onXMLLoad,
+    GASBuiltin_onXMLData,
+    GASBuiltin_width,
+    GASBuiltin_height,
+    GASBuiltin_useHandCursor,
+    GASBuiltin_x,
+    GASBuiltin_y,
+    GASBuiltin_xMin,
+    GASBuiltin_xMax,
+    GASBuiltin_yMin,
+    GASBuiltin_yMax,
+    GASBuiltin_setCursorType,
+    GASBuiltin_LEFT,
+    GASBuiltin_RIGHT,
+    GASBuiltin_MIDDLE,
+    GASBuiltin_ARROW,
+    GASBuiltin_HAND,
+    GASBuiltin_IBEAM,
+    GASBuiltin_0,
+    GASBuiltin_1,
+    GASBuiltin_2,
+    GASBuiltin_3,
+    GASBuiltin_4,
+    GASBuiltin_5,
+    GASBuiltin_6,
+    GASBuiltin_7,
+    GASBuiltin_length,
+    GASBuiltinConst_Count_,
+    GASBuiltinConst_DigitMax_ = 7
+};
 
-// 0x8045D680, size 0x8, line 252
-// TODO: GASString GASStringBuiltinManager::CreateString(const wchar_t *)
+extern const char *GFx_pASBuiltinTable[GASBuiltinConst_Count_];
 
-// 0x804742B0, size 0x8, line 253
-// TODO: GASString GASStringBuiltinManager::CreateString(const char *, unsigned long)
+// The built-in names as strings, and the manager for all other strings
+struct GASStringBuiltinManager {
+    GASStringNodeHolder Builtins[130];
+    GASStringManager StringManager;
+    GASString CreateString(const wchar_t *a0) { return StringManager.CreateString(a0); }
+    GASString CreateString(const char *a0) { return StringManager.CreateString(a0); }
+    GASString CreateConstString(const char *a0) { return StringManager.CreateConstString(a0); }
+    GASString CreateString(const GFxString &a0) { return StringManager.CreateString(a0); }
+    GASStringNodeHolder &GetBuiltinNodeHolder(GASBuiltinType t) const { return const_cast<GASStringBuiltinManager *>(this)->Builtins[t]; }
+    GASString CreateString(const char *a0, UPInt a1) { return StringManager.CreateString(a0, a1); }
+    GASStringBuiltinManager();
+    void InitBuiltins();
+    ~GASStringBuiltinManager();
+    void ReleaseBuiltins();
+    static const char *GetBuiltinCStr(GASBuiltinType t);
+    const GASString &GetBuiltin(GASBuiltinType t) const { return reinterpret_cast<const GASString &>(GetBuiltinNodeHolder(t)); }
+    GASStringManager *GetStringManager() { return &StringManager; }
+};
 
-// 0x80464270, size 0x8, line 254
-// TODO: GASString GASStringBuiltinManager::CreateString(const GFxString &)
+struct GASGlobalContext;
 
-// 0x80474C80, size 0x10, line 285
-// TODO: bool GASStringContext::IsCaseSensitive() const
+// Global objects and the version of the movie, which decides whether names are case sensitive
+struct GASStringContext {
+    GASGlobalContext *pContext;
+    UByte SWFVersion;
 
-#endif
+    GASStringContext(GASGlobalContext *pcontext, UInt version) {
+        pContext = pcontext;
+        SWFVersion = (UByte)version;
+    }
 
-#ifdef UNIT_GFxSprite
-// 0x8053E590, size 0xC, line 273
-GASStringContext::GASStringContext(GASGlobalContext *a0, unsigned int a1) {
-    this->pContext = a0;
-    this->SWFVersion = a1;
-}
+    bool IsCaseSensitive() const { return SWFVersion > 6; }
+    UInt GetVersion() const { return SWFVersion; }
+    void UpdateVersion(UInt version) { SWFVersion = (UByte)version; }
+
+    // These are in GFxAction.h, because they need the global context
+    const GASString &GetBuiltin(GASBuiltinType btype) const;
+    GASString CreateConstString(const char *pstr) const;
+    GASString CreateString(const char *pstr) const;
+    GASString CreateString(const char *pstr, UPInt length) const;
+    GASString CreateString(const GFxString &str) const;
+
+    bool CompareConstString_CaseInsensitive(const GASString &str, const char *pconstStr) { return CreateConstString(pconstStr).Compare_CaseCheck(str, false); }
+    bool CompareConstString_CaseCheck(const GASString &str, const char *pconstStr) { return CreateConstString(pconstStr).Compare_CaseCheck(str, IsCaseSensitive()); }
+};
 
 #endif

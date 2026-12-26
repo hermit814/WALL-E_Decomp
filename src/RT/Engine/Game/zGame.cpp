@@ -418,36 +418,34 @@ void zGameScreenTransitionUpdate(float a0, char *a1, unsigned char *a2) {
 void zGameScreenTransitionEnd() {
 }
 
-#ifdef NON_MATCHING
-// 0x80205330, size 0x12C, line 2658. Compiles, but does not match the original code.
+// 0x80205330, size 0x12C, line 2658
+static inline zPlayer *zGameInitPlayer_inl1(zPlayerContainer *t2, int t3) {
+    return t2->playerArray[t3];
+}
 void zGameInitPlayer(unsigned int a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
+    int i3 = 0;
     unsigned int size;
-    xEntAsset *playerAssets[4];
     int t1 = xSTAssetCountByType(0x49840000);
+    xEntAsset *playerAssets[4];
     memset(playerAssets, 0, 16);
-    int i = 0;
-    while (i < t1) {
-        void *t2 = xSTFindAssetByType(0x49840000, i, 0);
-        ((xEntAsset *)t2)->baseType = 0x49840000;
-        playerAssets[*(int *)((char *)(xEntAsset *)t2 + 0x108) - 1] = (xEntAsset *)t2;
-        i++;
+    for (int i = 0; i < t1; i++) {
+        xEntAsset *t4 = (xEntAsset *)xSTFindAssetByType(0x49840000, i, 0);
+        t4->baseType = 0x49840000;
+        playerAssets[*(int *)((char *)t4 + 0x108) - 1] = t4;
     }
-    for (int i3 = 0; i3 < t1; i3++) {
+    for (; i3 < t1; i3++) {
     }
-    int iii = 0;
-    while (iii < t1) {
-        xEntAsset *t5 = playerAssets[iii];
-        unsigned int t6 = globals.playerTag[iii];
-        unsigned long long t7 = zPlayerResourcesGetCharacterAssetID(t6, iii);
-        t5->modelInstance.modelPrototypeID = ((xEntAsset *)xSTFindAsset(t7, &size))->id;
-        xglobals->players.playerArray[iii]->lorezModelID = 0;
-        xglobals->players.playerArray[iii]->Init(t5);
-        zPlayerReset(xglobals->players.playerArray[iii]);
-        iii++;
+    for (int t6 = 0; t6 < t1; t6++) {
+        xEntAsset *t5 = playerAssets[t6];
+        t5->modelInstance.modelPrototypeID = ((xEntAsset *)xSTFindAsset(zPlayerResourcesGetCharacterAssetID(globals.playerTag[t6], t6), &size))->id;
+        zGameInitPlayer_inl1(&xglobals->players, t6)->lorezModelID = 0;
+        zPlayerContainer *t7 = &xglobals->players;
+        t7->playerArray[t6]->Init(t5);
+        zPlayerReset(zGameInitPlayer_inl1(&xglobals->players, t6));
     }
 }
-#endif
 
 // 0x80205460, size 0x4, line 2709
 void zGameSetupPlayer() {
@@ -515,57 +513,54 @@ xBase *GetMissionCompleteInfoInternal(xBase *a0, zScene *a1, void *a2) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80205720, size 0x16C, line 4306. Compiles, but does not match the original code.
+// 0x80205720, size 0x16C, line 4306
+static inline unsigned int zGamePercentComplete_inl1(int t1, unsigned short t2, unsigned int t3, unsigned int t4, MissionCompleteInfo &t5, unsigned int t6, unsigned int t7) {
+    unsigned int v2;
+    if (!t2) {
+        v2 = 1;
+    } else {
+        v2 = t5.totalColonyMissions;
+    }
+    t5.totalColonyMissions = v2;
+    unsigned int v3 = t7 > 1 ? t7 : 1;
+    if (1 < t6) {
+        t7 = t6;
+    } else {
+        t7 = 1;
+    }
+    unsigned int t8 = t7 * (v3 * 80 * (t5.completeStoryMissions + t5.completeColonyMissions) + ((t4 * (t5.totalStoryMissions + t5.totalColonyMissions) << 4) - t4 * (unsigned int)(t5.totalStoryMissions + t5.totalColonyMissions)));
+    unsigned int t9 = (unsigned int)(t5.totalStoryMissions + t5.totalColonyMissions);
+    return (t6 = t8 + v3 * (t5.totalStoryMissions + t5.totalColonyMissions) * (t1 + t3)) / (t9 * v3 * t7);
+}
 unsigned int zGamePercentComplete() {
     MissionCompleteInfo missionInfo;
-    missionInfo.completeStoryMissions = 0;
-    missionInfo.totalStoryMissions = 0;
+    missionInfo.totalStoryMissions = missionInfo.completeStoryMissions = 0;
     missionInfo.completeColonyMissions = 0;
     missionInfo.totalColonyMissions = 0;
-    unsigned int totalMissions;
     unsigned int completeIngredients = 0;
     unsigned int totalIngredients = 0;
     unsigned int completeCharms = 0;
     unsigned int totalCharms = 0;
     zSceneForAllBase(GetMissionCompleteInfoInternal, zGameNS::missionTID, &missionInfo);
-    zCommonPlayer *player = (zCommonPlayer *)xglobals->players.playerArray[0];
-    xCounter *pTempCount;
+    zCommonPlayer *player = (zCommonPlayer *)(&xglobals->players)->playerArray[0];
     if (player) {
-        unsigned int i = 0;
         totalIngredients = (unsigned int)g_HackIngredientUIDs;
+        unsigned int i = 0;
         for (; i < 36; i++, totalIngredients += 4) {
-            if (((xCounter *)zSceneFindObject((unsigned long long)(unsigned int)*(int *)totalIngredients))->count) {
-                completeIngredients++;
+            if (!((xCounter *)zSceneFindObject((unsigned long long)(unsigned int)*(int *)totalIngredients))->count) {
+                continue;
             }
+            completeIngredients++;
         }
         totalIngredients = 36;
         completeCharms = player->inventory.GetAllCharmsCollected();
         totalCharms = player->inventory.GetAllCharmsTotal();
     }
-    pTempCount = (xCounter *)missionInfo.totalStoryMissions;
-    xCounter *v1 = (xCounter *)0x1;
-    if (pTempCount > (xCounter *)1) {
-        v1 = pTempCount;
-    }
+    xCounter *v1;
+    v1 = (xCounter *)missionInfo.totalStoryMissions > (xCounter *)1 ? (xCounter *)missionInfo.totalStoryMissions : (xCounter *)0x1;
     missionInfo.totalStoryMissions = (unsigned int)v1;
-    unsigned int v2 = 1;
-    if (missionInfo.totalColonyMissions > 1) {
-        v2 = missionInfo.totalColonyMissions;
-    }
-    missionInfo.totalColonyMissions = v2;
-    unsigned int v3 = 1;
-    if (totalIngredients > 1) {
-        v3 = totalIngredients;
-    }
-    unsigned int v4 = 1;
-    if (totalCharms > 1) {
-        v4 = totalCharms;
-    }
-    totalMissions = missionInfo.totalStoryMissions + missionInfo.totalColonyMissions;
-    return (v4 * (v3 * 80 * (missionInfo.completeStoryMissions + missionInfo.completeColonyMissions) + ((completeIngredients * totalMissions << 4) - completeIngredients * totalMissions)) + ((completeCharms << 2) + completeCharms) * (v3 * totalMissions)) / (v4 * totalMissions * v3);
+    return zGamePercentComplete_inl1(completeCharms << 2, missionInfo.totalColonyMissions > 1, completeCharms, completeIngredients, missionInfo, totalCharms, totalIngredients);
 }
-#endif
 
 // 0x80205890, size 0x94, line 4387
 bool zGameCheckAllComplete(bool sendMessage) {

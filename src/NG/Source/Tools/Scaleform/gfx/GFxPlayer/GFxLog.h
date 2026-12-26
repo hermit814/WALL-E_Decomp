@@ -1,193 +1,77 @@
-#ifdef UNIT_GFxAction
-// 0x8045CA80, size 0x40, line 131
-// TODO: GFxLogBase<GASFnCall>::~GFxLogBase()
+#ifndef INC_GFXLOG_H
+#define INC_GFXLOG_H
 
-// 0x8046D2B0, size 0x40, line 131
-// TODO: GFxLogBase<GFxActionLogger>::~GFxLogBase()
+#include "GFxLoader.h"
+#include "GStd.h"
+#include "stdarg.h"
 
-// 0x8047EF70, size 0x40, line 131
-// TODO: GFxLogBase<GASEnvironment>::~GFxLogBase()
+struct GFxLog;
 
-// 0x8047EA20, size 0x8, line 218
-bool GFxLogBase<GFxLog>::IsVerboseActionErrors() const {
-    return true;
-}
+struct GFxLogConstants {
+    enum LogMessageType { Log_Channel_General = 16, Log_Channel_Script = 32, Log_Channel_Parse = 48, Log_Channel_Action = 64, Log_Channel_Debug = 80, Log_Channel_Mask = 240, Log_MessageType_Error = 0, Log_MessageType_Warning = 1, Log_MessageType_Message = 2, Log_Error = 16, Log_Warning = 17, Log_Message = 18, Log_ScriptError = 32, Log_ScriptWarning = 33, Log_ScriptMessage = 34, Log_Parse = 48, Log_ParseShape = 49, Log_ParseMorphShape = 50, Log_ParseAction = 51, Log_Action = 64 };
+};
 
-// 0x8047EA30, size 0x8, line 218
-bool GFxLogBase<GASFnCall>::IsVerboseActionErrors() const {
-    return true;
-}
+template<class T> struct GFxLogBase : public GFxLogConstants {
+    virtual ~GFxLogBase() {}
+    virtual bool IsVerboseActionErrors() const { return true; }
+    bool P_IsVerboseAction() const { return static_cast<const T *>(this)->IsVerboseAction(); }
+    bool P_IsVerboseActionErrors() const { return static_cast<const T *>(this)->IsVerboseActionErrors(); }
+    bool P_IsVerboseParse() const { return static_cast<const T *>(this)->IsVerboseParse(); }
+    bool P_IsVerboseParseShape() const { return static_cast<const T *>(this)->IsVerboseParseShape(); }
+    bool P_IsVerboseParseAction() const { return static_cast<const T *>(this)->IsVerboseParseAction(); }
+    void LogError(const char *pfmt, ...) const;
+    void LogWarning(const char *pfmt, ...) const;
+    void LogMessage(const char *pfmt, ...) const;
+    void LogScriptError(const char *pfmt, ...) const;
+    void LogScriptWarning(const char *pfmt, ...) const;
+    void LogScriptMessage(const char *pfmt, ...) const;
+    void LogParse(const char *pfmt, ...) const;
+    void LogParseShape(const char *pfmt, ...) const;
+    void LogParseAction(const char *pfmt, ...) const;
+    void LogAction(const char *pfmt, ...) const;
+    bool IsLogNotNull() const { return false; }
+};
 
-// 0x8047EA40, size 0x8, line 218
-bool GFxLogBase<GFxActionLogger>::IsVerboseActionErrors() const {
-    return true;
-}
+struct GFxLog : public GFxState, public GFxLogBase<GFxLog> {
+    virtual ~GFxLog() {}
+    virtual void LogMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList);
+    GFxLog *GetLog() const { return const_cast<GFxLog *>(this); }
+    GFxLog() : GFxState(State_Log) {}
+    bool IsLogNotNull() const { return true; }
+};
 
-// 0x804793C0, size 0xC8, line 266
-// TODO: void GFxLogBase<GASEnvironment>::LogError(const char *, ...) const
-//   locals: __va_list_struct argList[1]
+// Every kind of message has a function of its own
+#define GFX_LOG_FUNCTION(name, messageType)                                                       \
+    template<class T> inline void GFxLogBase<T>::name(const char *pfmt, ...) const {              \
+        va_list argList;                                                                          \
+        va_start(argList, pfmt);                                                                  \
+        const T *p = static_cast<const T *>(this);                                                \
+        GFxLog *plog = p->GetLog();                                                               \
+        if (p->IsLogNotNull() || plog) plog->LogMessageVarg(messageType, pfmt, argList);          \
+        va_end(argList);                                                                          \
+    }
+// The same for the messages that have to be turned on
+#define GFX_LOG_FUNCTION_IF(name, messageType, isVerbose)                                         \
+    template<class T> inline void GFxLogBase<T>::name(const char *pfmt, ...) const {              \
+        va_list argList;                                                                          \
+        va_start(argList, pfmt);                                                                  \
+        const T *p = static_cast<const T *>(this);                                                \
+        if (p->isVerbose()) {                                                                     \
+            GFxLog *plog = p->GetLog();                                                           \
+            if (p->IsLogNotNull() || plog) plog->LogMessageVarg(messageType, pfmt, argList);      \
+        }                                                                                         \
+        va_end(argList);                                                                          \
+    }
 
-// 0x8045CB20, size 0xE4, line 270
-// TODO: void GFxLogBase<GASEnvironment>::LogScriptError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GASEnvironment *p; GFxLog *plog
-
-// 0x804608A0, size 0xE4, line 270
-// TODO: void GFxLogBase<GASFnCall>::LogScriptError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GASFnCall *p; GFxLog *plog
-
-// 0x8046CF60, size 0xE0, line 270
-// TODO: void GFxLogBase<GFxActionLogger>::LogScriptError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxActionLogger *p
-
-// 0x8047E940, size 0xE0, line 270
-// TODO: void GFxLogBase<GFxLog>::LogScriptError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *p
-
-// 0x80474A40, size 0xF8, line 271
-// TODO: void GFxLogBase<GFxCharacter>::LogScriptWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxCharacter *p; GFxLog *plog
-
-// 0x80463030, size 0xB8, line 272
-// TODO: void GFxLogBase<GASFnCall>::LogScriptMessage(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *plog
-
-// 0x8046BF60, size 0xC8, line 274
-// TODO: void GFxLogBase<GFxLoadProcess>::LogParse(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLoadProcess *p
-
-// 0x8046BE80, size 0xC8, line 277
-// TODO: void GFxLogBase<GFxLoadProcess>::LogParseAction(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLoadProcess *p
-
-// 0x8046CAA0, size 0xD8, line 277
-// TODO: void GFxLogBase<GFxStream>::LogParseAction(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxStream *p; GFxLog *plog
-
-// 0x80475270, size 0xB8, line 278
-// TODO: void GFxLogBase<GFxActionLogger>::LogAction(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxActionLogger *p
-
-// 0x804768C0, size 0xE4, line 278
-// TODO: void GFxLogBase<GASEnvironment>::LogAction(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GASEnvironment *p
-
-// 0x80475450, size 0x44, line 287
-// TODO: unk::GPtr GFxSharedState::GetLog() const
-
-#endif
-
-#ifdef UNIT_GFxBitmapData
-// 0x804892C0, size 0xE4, line 271
-// TODO: void GFxLogBase<GASEnvironment>::LogScriptWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GASEnvironment *p; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxButton
-// 0x80490DD0, size 0xD8, line 274
-// TODO: void GFxLogBase<GFxStream>::LogParse(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxStream *p; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxCharacter
-// 0x80496ED0, size 0x40, line 131
-// TODO: GFxLogBase<GFxCharacter>::~GFxLogBase()
-
-// 0x804A3B60, size 0x8, line 218
-bool GFxLogBase<GFxCharacter>::IsVerboseActionErrors() const {
-    return true;
-}
-
-// 0x8049EC90, size 0xF8, line 270
-// TODO: void GFxLogBase<GFxCharacter>::LogScriptError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxCharacter *p; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxExternalInterface
-// 0x804B4360, size 0xE4, line 271
-// TODO: void GFxLogBase<GASFnCall>::LogScriptWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GASFnCall *p; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxLoaderImpl
-// 0x804DFA50, size 0x40, line 131
-// TODO: GFxLogBase<GFxLog>::~GFxLogBase()
-
-// 0x804DFA90, size 0x40, line 131
-// TODO: GFxLogBase<GFxSharedStateImpl>::~GFxLogBase()
-
-// 0x804E3010, size 0x8, line 218
-bool GFxLogBase<GFxSharedStateImpl>::IsVerboseActionErrors() const {
-    return true;
-}
-
-// 0x804E29D0, size 0xB0, line 266
-// TODO: void GFxLogBase<GFxLoadProcess>::LogError(const char *, ...) const
-//   locals: __va_list_struct argList[1]
-
-// 0x804E2F30, size 0xE0, line 271
-// TODO: void GFxLogBase<GFxLog>::LogScriptWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *p
-
-#endif
-
-#ifdef UNIT_GFxLoadProcess
-// 0x804E8490, size 0x8, line 218
-// TODO: bool GFxLogBase<GFxLoadProcess>::IsVerboseActionErrors() const
-
-#endif
-
-#ifdef UNIT_GFxMovieDef
-// 0x804FC7F0, size 0xB8, line 267
-// TODO: void GFxLogBase<GFxStream>::LogWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxPlayerImpl
-// 0x80520F20, size 0xB8, line 266
-// TODO: void GFxLogBase<GFxStream>::LogError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxShape
-// 0x80538140, size 0xD8, line 275
-// TODO: void GFxLogBase<GFxStream>::LogParseShape(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxStream *p; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxSprite
-// 0x8054BBD0, size 0x8, line 218
-bool GFxLogBase<GASEnvironment>::IsVerboseActionErrors() const {
-    return true;
-}
-
-// 0x805427A0, size 0xC4, line 266
-// TODO: void GFxLogBase<GFxCharacter>::LogError(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *plog
-
-// 0x80540790, size 0xC4, line 267
-// TODO: void GFxLogBase<GFxCharacter>::LogWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]; GFxLog *plog
-
-#endif
-
-#ifdef UNIT_GFxStream
-// 0x805525C0, size 0x8, line 218
-bool GFxLogBase<GFxStream>::IsVerboseActionErrors() const {
-    return true;
-}
-
-#endif
-
-#ifdef UNIT_GFxTagLoaders
-// 0x80586970, size 0xB0, line 267
-// TODO: void GFxLogBase<GFxLoadProcess>::LogWarning(const char *, ...) const
-//   locals: __va_list_struct argList[1]
+GFX_LOG_FUNCTION(LogError, Log_Error)
+GFX_LOG_FUNCTION(LogWarning, Log_Warning)
+GFX_LOG_FUNCTION(LogMessage, Log_Message)
+GFX_LOG_FUNCTION_IF(LogScriptError, Log_ScriptError, P_IsVerboseActionErrors)
+GFX_LOG_FUNCTION_IF(LogScriptWarning, Log_ScriptWarning, P_IsVerboseActionErrors)
+GFX_LOG_FUNCTION(LogScriptMessage, Log_ScriptMessage)
+GFX_LOG_FUNCTION_IF(LogParse, Log_Parse, P_IsVerboseParse)
+GFX_LOG_FUNCTION_IF(LogParseShape, Log_ParseShape, P_IsVerboseParseShape)
+GFX_LOG_FUNCTION_IF(LogParseAction, Log_ParseAction, P_IsVerboseParseAction)
+GFX_LOG_FUNCTION_IF(LogAction, Log_Action, P_IsVerboseAction)
 
 #endif

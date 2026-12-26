@@ -1,72 +1,96 @@
-// ut_ResFont.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "ut.h"
 
+namespace nw4hbm {
+namespace ut {
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__Q46nw4hbm2ut6detail11ResFontBaseFv(void *);
-extern "C" void __dl__FPv(void *);
-extern "C" void *__dt__Q46nw4hbm2ut6detail11ResFontBaseFv(void *, int);
-extern "C" int __vt__Q36nw4hbm2ut7ResFont[];
+ResFont::ResFont() {}
 
-// 0x80602128, size 0x3C, nw4hbm::ut::ResFont::constructor
-extern "C" void *__ct__Q36nw4hbm2ut7ResFontFv(void *self) {
-    __ct__Q46nw4hbm2ut6detail11ResFontBaseFv(self);
-    *(int *)self = (int)__vt__Q36nw4hbm2ut7ResFont;
-    return self;
-}
+ResFont::~ResFont() {}
 
-// 0x80602164, size 0x58, nw4hbm::ut::ResFont::destructor
-extern "C" void *__dt__Q36nw4hbm2ut7ResFontFv(void *self, int a1) {
-    if (self) {
-        __dt__Q46nw4hbm2ut6detail11ResFontBaseFv(self, 0);
-        if (a1 > 0) {
-            __dl__FPv(self);
-        }
+bool ResFont::SetResource(void *brfnt) {
+    FontInformation *pFontInfo = NULL;
+    BinaryFileHeader *fileHeader = (BinaryFileHeader *)brfnt;
+    if (!IsManaging(NULL)) {
+        return false;
     }
-    return self;
-}
-
-// 0x806021BC, size 0x144, TODO: SetResource__Q36nw4hbm2ut7ResFontFPv
-#ifdef NON_MATCHING
-// 0x80602300, size 0x12C, nw4hbm::ut::ResFont::Rebuild. Compiles, but does not match the original code.
-extern "C" int Rebuild__Q36nw4hbm2ut7ResFontFPQ36nw4hbm2ut16BinaryFileHeader(void *a0, void *a1) {
-    char *v1 = 0;
-    void *v2 = a0;
-    char *v3 = ((char *)a0 + *(unsigned short *)((char *)a0 + 0xc));
-    for (int v4 = 0; v4 < *(unsigned short *)((char *)v2 + 0xe); v4++) {
-        if (*(int *)v3 != 0x46494e46) {
-            if (*(int *)v3 < 0x46494e46) {
-                if (*(int *)v3 != 0x43574448) {
-                    if (*(int *)v3 >= 0x43574448 || *(int *)v3 != 0x434d4150) {
-                        return 0;
-                    }
-                    if (*(int *)((char *)v3 + 0x10)) {
-                        *(int *)((char *)v3 + 0x10) = (int)((char *)v2 + *(int *)((char *)v3 + 0x10));
-                    }
-                } else if (*(int *)((char *)v3 + 0xc)) {
-                    *(int *)((char *)v3 + 0xc) = (int)((char *)v2 + *(int *)((char *)v3 + 0xc));
-                }
-            } else if (*(int *)v3 != 0x54474c50) {
-                if (*(int *)v3 >= 0x54474c50 || *(int *)v3 != 0x474c4752) {
-                    return 0;
-                }
-            } else {
-                *(int *)((char *)v3 + 0x1c) = (int)((char *)v2 + *(int *)((char *)v3 + 0x1c));
+    if (fileHeader->signature == 'RFNU') {
+        BinaryBlockHeader *blockHeader;
+        int nBlocks = 0;
+        blockHeader = (BinaryBlockHeader *)((u8 *)fileHeader + fileHeader->headerSize);
+        while (nBlocks < fileHeader->dataBlocks) {
+            if (blockHeader->kind == 'FINF') {
+                pFontInfo = (FontInformation *)((u8 *)blockHeader + sizeof(*blockHeader));
+                break;
+            }
+            blockHeader = (BinaryBlockHeader *)((u8 *)blockHeader + blockHeader->size);
+            nBlocks++;
+        }
+    } else {
+        if (fileHeader->version == 0x0104) {
+            if (!IsValidBinaryFile(fileHeader, 'RFNT', 0x0104, 2)) {
+                return false;
             }
         } else {
-            int t1 = *(int *)((char *)v3 + 0x10);
-            v1 = v3 + 8;
-            *(int *)((char *)v3 + 0x10) = (int)((char *)v2 + t1);
-            if (*(int *)((char *)v3 + 0x14)) {
-                *(int *)((char *)v1 + 0xc) = (int)((char *)v2 + *(int *)((char *)v3 + 0x14));
-            }
-            if (*(int *)((char *)v1 + 0x10)) {
-                *(int *)((char *)v1 + 0x10) = (int)((char *)v2 + *(int *)((char *)v1 + 0x10));
+            if (!IsValidBinaryFile(fileHeader, 'RFNT', 0x0102, 2)) {
+                return false;
             }
         }
-        v3 += *(int *)((char *)v3 + 0x4);
+        pFontInfo = Rebuild(fileHeader);
     }
-    *(int *)v2 = 0x52464e55;
-    return (int)v1;
+    if (pFontInfo == NULL) {
+        return false;
+    }
+    SetResourceBuffer(brfnt, pFontInfo);
+    InitReaderFunc(GetEncoding());
+    return true;
 }
-#endif
+
+template <typename T> inline void ResolveOffset(T *&ptr, void *base) {
+    ptr = reinterpret_cast<T *>(static_cast<char *>(base) + reinterpret_cast<u32>(ptr));
+}
+
+FontInformation *ResFont::Rebuild(BinaryFileHeader *fileHeader) {
+    BinaryBlockHeader *blockHeader;
+    FontInformation *info = NULL;
+    int nBlocks;
+    blockHeader = (BinaryBlockHeader *)((u8 *)fileHeader + fileHeader->headerSize);
+    for (nBlocks = 0; nBlocks < fileHeader->dataBlocks; nBlocks++) {
+        switch (blockHeader->kind) {
+        case 'FINF': {
+            info = (FontInformation *)((u8 *)blockHeader + sizeof(*blockHeader));
+            ResolveOffset<FontTextureGlyph>(info->pGlyph, fileHeader);
+            if (info->pWidth != NULL) {
+                ResolveOffset<FontWidth>(info->pWidth, fileHeader);
+            }
+            if (info->pMap != NULL) {
+                ResolveOffset<FontCodeMap>(info->pMap, fileHeader);
+            }
+        } break;
+        case 'TGLP': {
+            FontTextureGlyph *glyph = (FontTextureGlyph *)((u8 *)blockHeader + sizeof(*blockHeader));
+            ResolveOffset<u8>(glyph->sheetImage, fileHeader);
+        } break;
+        case 'CWDH': {
+            FontWidth *width = (FontWidth *)((u8 *)blockHeader + sizeof(*blockHeader));
+            if (width->pNext != NULL) {
+                ResolveOffset<FontWidth>(width->pNext, fileHeader);
+            }
+        } break;
+        case 'CMAP': {
+            FontCodeMap *map = (FontCodeMap *)((u8 *)blockHeader + sizeof(*blockHeader));
+            if (map->pNext != NULL) {
+                ResolveOffset<FontCodeMap>(map->pNext, fileHeader);
+            }
+        } break;
+        case 'GLGR': break;
+        default: return NULL;
+        }
+        blockHeader = (BinaryBlockHeader *)((u8 *)blockHeader + blockHeader->size);
+    }
+    fileHeader->signature = 'RFNU';
+    return info;
+}
+
+}  // namespace ut
+}  // namespace nw4hbm

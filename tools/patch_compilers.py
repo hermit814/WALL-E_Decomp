@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Makes the three compiler variants that this project needs from stock CodeWarrior builds.
+"""Makes the four compiler variants that this project needs from stock CodeWarrior builds.
 
     python tools/patch_compilers.py COMPILERS_DIR [--stamp FILE]
 
-The game, Havok and the C library were built with CodeWarrior builds that nobody has archived. They
-behave like the stock builds Wii/0x4201_127 and Wii/1.0a, except for the details below, which were
-worked out from the original machine code. Each detail is a change of a few bytes:
+The game, Havok, Scaleform and the C library were built with CodeWarrior builds that nobody has
+archived. They behave like the stock builds Wii/0x4201_127 and Wii/1.0a, except for the details
+below, which were worked out from the original machine code. Each detail is a change of a few bytes:
 
   psq-range     The offset of psq_l and psq_st is accepted from 0 to 4095, not from -2048 to 2047.
                 (An error of the older builds: offsets of 2048 and more are encoded wrongly. The game
@@ -17,11 +17,11 @@ worked out from the original machine code. Each detail is a change of a few byte
   struct-align  A structure is copied with the natural alignment of its type, for example byte by
                 byte when it holds only characters. The stock build rounds every structure up to
                 4 bytes. Local objects still get at least 4 bytes, global ones what their type needs.
-                                                                                  C library
+                                                                    Scaleform and C library
 
 The stock compilers are not changed: the variants are written next to them, as Wii/0x4201_127_game,
-Wii/0x4201_127_msl and Wii/1.0a_havok. The script needs nothing but Python and runs in a moment; the
-build calls it by itself.
+Wii/0x4201_127_msl, Wii/1.0a_havok and Wii/1.0a_scaleform. The script needs nothing but Python and
+runs in a moment; the build calls it by itself.
 """
 
 import argparse
@@ -81,6 +81,13 @@ VARIANTS = [
         "Wii/1.0a_havok",
         "fcea7be136db6ab7c7a2c573d5c83d27640dbcf7",
         PSQ_RANGE,
+    ),
+    (
+        "Wii/1.0a",
+        "fb0820a3f519b4e7c03a2b7a3e810007ff3c5c81",
+        "Wii/1.0a_scaleform",
+        "189b4053cbf798af9df01bedcbf40201f8b9753e",
+        STRUCT_ALIGN,
     ),
 ]
 

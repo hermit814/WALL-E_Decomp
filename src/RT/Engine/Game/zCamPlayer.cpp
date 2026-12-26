@@ -488,44 +488,39 @@ void zCamPlayer::reset() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800A51B0, size 0x20C, line 836. Compiles, but does not match the original code.
+// 0x800A51B0, size 0x20C, line 836
 void zCamPlayer::reset_basis() {
-    xVec3 mount_origin;
-    float t6;
-    float t4;
     float t5;
-    float t7;
-    float t1;
-    float t2;
-    float t3;
-    float t8;
     this->basis.origin = this->target.loc;
     this->basis.phi = this->input.phi;
     this->basis.dist = this->zone.cur.dist;
-    if (this->start_zone.which & 4) {
+    if (((const zCamPlayer *)this)->start_zone.which & 4) {
         this->basis.theta = this->start_zone.theta;
     } else {
-        t1 = this->mat.at.z;
-        t2 = this->mat.at.x;
-        t3 = (float)atan2(t2, t1);
-        this->basis.theta = 3.1415927f + xAngleClampFast(t3);
+        float t1 = this->mat.at.z;
+        this->basis.theta = xAngleClampFast((float)atan2(this->mat.at.x, t1)) + 3.1415927f;
     }
-    t4 = this->basis.phi;
-    mount_origin.x = this->basis.origin.x;
-    t5 = this->basis.dist;
+    float t4 = sCamTweakPivotHeightCur;
+    float t2 = this->basis.origin.y + this->mount_offset;
+    t5 = this->pivot_height;
+    xVec3 mount_origin;
+    float t3 = this->basis.origin.x;
+    mount_origin.x = t3;
+    float t6 = t5 + t4;
+    mount_origin.y = t2 + t6;
+    t5 = this->basis.phi;
     mount_origin.z = this->basis.origin.z;
-    t6 = this->basis.theta;
-    mount_origin.y = this->basis.origin.y + this->mount_offset + (this->pivot_height + sCamTweakPivotHeightCur);
-    t7 = t5 * (float)cos(t4);
-    this->basis.loc.x = t7 * (float)sin(t6) + mount_origin.x;
-    this->basis.loc.y = t5 * (float)sin(t4) + mount_origin.y;
-    t8 = t7 * (float)cos(t6) + mount_origin.z;
-    this->basis.loc.z = t8;
+    t3 = this->basis.dist;
+    t2 = ((const zCamPlayer *)this)->basis.theta;
+    t6 = (float)(t3 * cosf((float)t5));
+    this->basis.loc.x = sinf(t2) * t6 + mount_origin.x;
+    xVec3 *t7 = &this->basis.loc;
+    t7->y = t3 * sinf((float)t5) + mount_origin.y;
+    t7->z = t3 = t6 * (float)cosf(t2) + mount_origin.z;
     this->last_basis = this->basis;
-    this->last_losbar_loc.x = this->basis.loc.x;
-    this->last_losbar_loc.y = this->basis.loc.y;
-    this->last_losbar_loc.z = t8;
+    this->last_losbar_loc.x = t7->x;
+    this->last_losbar_loc.y = t7->y;
+    this->last_losbar_loc.z = t3;
     this->result = this->basis;
     this->rest_dist = this->basis.dist;
     this->rest_dist_vel = 0.0f;
@@ -533,7 +528,6 @@ void zCamPlayer::reset_basis() {
     this->rest_phi_vel = 0.0f;
     this->mount_height = this->floor_height;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800A53C0, size 0x6E0, line 925. Compiles, but does not match the original code.

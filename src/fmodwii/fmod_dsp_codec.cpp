@@ -1,94 +1,161 @@
-// fmod_dsp_codec.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_dsp_codec.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int createCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE(void *a0);
-extern "C" int getParameterCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEiPfPc(void *a1, int a2, float *a3, char *a4);
-extern "C" int readCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEPfPfUiii(void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6);
-extern "C" int releaseCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE(void *a1);
-extern "C" int resetCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE(void *a1);
-extern "C" int setParameterCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEif(void *a1, int a2, float a3);
-extern "C" int setPositionCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEUi(void *a1, unsigned int a2);
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" int dspcodec__4FMOD[];
-extern "C" int gGlobal__4FMOD;
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int readInternal__Q24FMOD8DSPCodecFPsPsUiii(short *, short *, unsigned int, int, int);
+#define FMOD_FILE "fmod_dsp_codec.cpp"
 
-// 0x80629E60, size 0xC8, FMOD::DSPCodec::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD8DSPCodecFv(void) {
-    memset(dspcodec__4FMOD, 0, 136);
-    FMOD_strcpy(dspcodec__4FMOD, (void *)"FMOD DSP Codec");
-    dspcodec__4FMOD[8] = 0x10100;
-    dspcodec__4FMOD[10] = (int)createCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE;
-    dspcodec__4FMOD[11] = (int)releaseCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE;
-    dspcodec__4FMOD[12] = (int)resetCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE;
-    dspcodec__4FMOD[13] = (int)readCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEPfPfUiii;
-    dspcodec__4FMOD[14] = (int)setPositionCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEUi;
-    dspcodec__4FMOD[15] = 0;
-    dspcodec__4FMOD[16] = 0;
-    dspcodec__4FMOD[17] = (int)setParameterCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEif;
-    dspcodec__4FMOD[18] = (int)getParameterCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEiPfPc;
-    dspcodec__4FMOD[27] = 1000;
-    dspcodec__4FMOD[28] = 1088;
-    return (int)dspcodec__4FMOD;
+namespace FMOD {
+
+FMOD_DSP_DESCRIPTION_EX dspcodec;
+
+}  // namespace FMOD
+
+namespace FMOD {
+
+FMOD_DSP_DESCRIPTION_EX *DSPCodec::getDescriptionEx() {
+    memset(&dspcodec, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+
+    FMOD_strcpy(dspcodec.name, "FMOD DSP Codec");
+    dspcodec.version = 0x00010100;
+    dspcodec.create = DSPCodec::createCallback;
+    dspcodec.release = DSPCodec::releaseCallback;
+    dspcodec.reset = DSPCodec::resetCallback;
+    dspcodec.read = DSPCodec::readCallback;
+    dspcodec.setposition = DSPCodec::setPositionCallback;
+    dspcodec.numparameters = 0;
+    dspcodec.paramdesc = 0;
+    dspcodec.setparameter = DSPCodec::setParameterCallback;
+    dspcodec.getparameter = DSPCodec::getParameterCallback;
+    dspcodec.mType = (FMOD_DSP_TYPE)1000;
+    dspcodec.mSize = sizeof(DSPCodec);
+
+    return &dspcodec;
 }
 
-// 0x80629F30, size 0x7C, TODO: release__Q24FMOD8DSPCodecFb
-// 0x80629FB0, size 0x320, TODO: readInternal__Q24FMOD8DSPCodecFPsPsUiii
-// 0x8062A2D0, size 0x28, FMOD::DSPCodec::createCallback
-extern "C" int createCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE(void *a0) {
-    void *v1 = a0;
-    if (a0) {
-        v1 = (void *)((char *)a0 + -0x18);
+FMOD_RESULT DSPCodec::release(bool freethis) {
+    FMOD_RESULT result;
+
+    result = DSPResampler::release(false);
+
+    if (freethis) {
+        FMOD_Memory_FreeType(this, mWaveFormat.format == FMOD_SOUND_FORMAT_XMA ? 0x00100000 : 0, 139);
     }
-    gGlobal__4FMOD = *(int *)((char *)v1 + 0x10);
-    *(int *)((char *)v1 + 0x308) = -1;
-    return 0;
+
+    return result;
 }
 
-// 0x8062A300, size 0x8, FMOD::DSPCodec::releaseCallback
-extern "C" int releaseCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE(void *a1) {
-    return 0;
-}
+FMOD_RESULT DSPCodec::readInternal(short *inbuffer, short *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    unsigned int samplesleft = length;
+    FMOD_RESULT result;
+    unsigned int bytespersample = 0;
+    int endcount = 0;
 
-// 0x8062A310, size 0x8, FMOD::DSPCodec::resetCallback
-extern "C" int resetCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATE(void *a1) {
-    return 0;
-}
+    if (mNewPosition != (unsigned int)-1) {
+        mPCMPosition = mNewPosition;
 
-// 0x8062A320, size 0x10, FMOD::DSPCodec::readCallback
-extern "C" int readCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEPfPfUiii(void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
+        mCodec->reset();
+        mCodec->setPosition(0, mPCMPosition, FMOD_TIMEUNIT_PCM);
+
+        mNewPosition = (unsigned int)-1;
     }
-    return readInternal__Q24FMOD8DSPCodecFPsPsUiii((short *)v1, (short *)a2, (unsigned int)a3, a4, a5);
-}
 
-// 0x8062A330, size 0x18, FMOD::DSPCodec::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEUi(void *a1, unsigned int a2) {
-    void *v1;
-    if (a1) {
-        v1 = ((char *)a1 + -0x18);
-    } else {
-        v1 = a1;
+    SoundI::getBytesFromSamples(1, &bytespersample, mDescription.channels, mDescription.mFormat);
+
+    while (samplesleft) {
+        unsigned int bytesread;
+        unsigned int end;
+        unsigned int samplestoread;
+
+        if (mMode & FMOD_LOOP_NORMAL && mLoopCount) {
+            end = mLoopStart + mLoopLength - 1;
+        } else if (mCodec->mFlags & FMOD_CODEC_SEEKABLE) {
+            end = mLength - 1;
+        } else {
+            end = (unsigned int)-1;
+        }
+
+        samplestoread = samplesleft;
+        if (mPCMPosition > end) {
+            samplestoread = 0;
+        } else if (mPCMPosition + samplesleft > end) {
+            samplestoread = end - mPCMPosition + 1;
+        }
+
+        result = mCodec->read(outbuffer, samplestoread * bytespersample, &bytesread);
+        if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+            return result;
+        }
+
+        bytesread /= bytespersample;
+
+        outbuffer += bytesread * inchannels;
+        mPCMPosition += bytesread;
+        samplesleft -= bytesread;
+
+        if (!bytesread) {
+            if (endcount > 255) {
+                result = FMOD_ERR_FILE_EOF;
+            }
+            endcount++;
+        }
+
+        if (result == FMOD_ERR_FILE_EOF || mPCMPosition > end) {
+            if (mMode & FMOD_LOOP_NORMAL && mLoopCount && endcount <= 255) {
+                mPCMPosition = mLoopStart;
+
+                mCodec->setPosition(0, mPCMPosition, FMOD_TIMEUNIT_PCM);
+
+                if (mLoopCount > 0) {
+                    mLoopCount--;
+                }
+            } else {
+                memset(outbuffer, 0, samplesleft * bytespersample);
+                return FMOD_ERR_FILE_EOF;
+            }
+        }
     }
-    *(int *)((char *)v1 + 0x308) = a2;
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8062A350, size 0x8, FMOD::DSPCodec::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEif(void *a1, int a2, float a3) {
-    return 0;
+FMOD_RESULT DSPCodec::createCallback(FMOD_DSP_STATE *dsp_state) {
+    DSPCodec *dsp = (DSPCodec *)dsp_state;
+
+    gGlobal = dsp->mGlobal;
+    dsp->mNewPosition = (unsigned int)-1;
+
+    return FMOD_OK;
 }
 
-// 0x8062A360, size 0x8, FMOD::DSPCodec::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD8DSPCodecFP14FMOD_DSP_STATEiPfPc(void *a1, int a2, float *a3, char *a4) {
-    return 0;
+FMOD_RESULT DSPCodec::releaseCallback(FMOD_DSP_STATE *dsp_state) {
+    return FMOD_OK;
 }
 
-// 0x8062A370, size 0xC, TODO: __sinit_\fmod_dsp_codec_cpp
+FMOD_RESULT DSPCodec::resetCallback(FMOD_DSP_STATE *dsp_state) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPCodec::readCallback(FMOD_DSP_STATE *dsp_state, float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    DSPCodec *dsp = (DSPCodec *)dsp_state;
+
+    return dsp->readInternal((short *)inbuffer, (short *)outbuffer, length, inchannels, outchannels);
+}
+
+FMOD_RESULT DSPCodec::setPositionCallback(FMOD_DSP_STATE *dsp_state, unsigned int pos) {
+    DSPCodec *dsp = (DSPCodec *)dsp_state;
+
+    dsp->mNewPosition = pos;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPCodec::setParameterCallback(FMOD_DSP_STATE *dsp_state, int index, float value) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPCodec::getParameterCallback(FMOD_DSP_STATE *dsp_state, int index, float *value, char *valuestr) {
+    return FMOD_OK;
+}
+
+}  // namespace FMOD

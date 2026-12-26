@@ -1,376 +1,276 @@
-// fmod_dsp_chorus.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_dsp_chorus.h"
+#include "fmod_globals.h"
+#include "fmod_math.h"
+#include "fmod_os.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int createCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int createInternal__Q24FMOD9DSPChorusFv(void *a0);
-extern "C" int getParameterCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4);
-extern "C" int getParameterInternal__Q24FMOD9DSPChorusFiPfPc(void *a0, int a1, float *a2, char *a3);
-extern "C" int readCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6);
-extern "C" int readInternal__Q24FMOD9DSPChorusFPfPfUiii(void *self, float *a1, float *a2, unsigned int a3, int a4, int a5);
-extern "C" int releaseCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int releaseInternal__Q24FMOD9DSPChorusFv(void *self);
-extern "C" int resetCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE(void *self, void *a1);
-extern "C" int resetInternal__Q24FMOD9DSPChorusFv(void *self);
-extern "C" int setParameterCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3);
-extern "C" int setParameterInternal__Q24FMOD9DSPChorusFif(void *a0, int a1, float a2);
-extern "C" int FMOD_strcpy(void *, void *);
-extern "C" int dspchorus__4FMOD[];
-extern "C" int dspchorus_param__4FMOD[];
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
-extern "C" int gGlobal__4FMOD;
-extern "C" int lockDSP__Q24FMOD7SystemIFv(FMOD::SystemI *);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int sprintf(char *, const char *, ...);
-extern "C" int unlockDSP__Q24FMOD7SystemIFv(FMOD::SystemI *);
-#ifdef NON_MATCHING
-extern "C" float sine__Q24FMOD9DSPChorusFf(void *a0, float a1);
-typedef struct xE2 { char b[2]; } xE2;
-typedef struct xE4 { char b[4]; } xE4;
-struct VObj_14_10_7839 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(int, float); };
-extern "C" int calloc__Q24FMOD7MemPoolFiPCciUi(FMOD::MemPool *, int, const char *, int, unsigned int);
-extern "C" double cos(double);
-#endif
+#define FMOD_FILE "fmod_dsp_chorus.cpp"
 
-// 0x80628CF0, size 0xD4, FMOD::DSPChorus::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD9DSPChorusFv(void) {
-    memset(dspchorus__4FMOD, 0, 136);
-    FMOD_strcpy(dspchorus__4FMOD, (void *)"FMOD Chorus");
-    dspchorus__4FMOD[8] = 0x10100;
-    dspchorus__4FMOD[10] = (int)createCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE;
-    dspchorus__4FMOD[11] = (int)releaseCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE;
-    dspchorus__4FMOD[12] = (int)resetCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE;
-    dspchorus__4FMOD[13] = (int)readCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEPfPfUiii;
-    dspchorus__4FMOD[15] = 8;
-    dspchorus__4FMOD[16] = (int)dspchorus_param__4FMOD;
-    dspchorus__4FMOD[17] = (int)setParameterCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEif;
-    dspchorus__4FMOD[18] = (int)getParameterCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEiPfPc;
-    dspchorus__4FMOD[27] = 12;
-    dspchorus__4FMOD[29] = 0;
-    dspchorus__4FMOD[28] = 33108;
-    return (int)dspchorus__4FMOD;
+namespace FMOD {
+
+FMOD_DSP_DESCRIPTION_EX dspchorus;
+
+FMOD_DSP_PARAMETERDESC dspchorus_param[8] = {
+    {0.0f, 1.0f, 0.5f, "Dry mix", "", "Volume of original signal to pass to output.  0.0 to 1.0. Default = 0.5."},
+    {0.0f, 1.0f, 0.5f, "Wet mix tap 1", "", "Volume of 1st chorus tap.  0.0 to 1.0.  Default = 0.5."},
+    {0.0f, 1.0f, 0.5f, "Wet mix tap 2", "", "Volume of 2nd chorus tap. This tap is 90 degrees out of phase of the first tap.  0.0 to 1.0.  Default = 0.5."},
+    {0.0f, 1.0f, 0.5f, "Wet mix tap 3", "", "Volume of 3rd chorus tap. This tap is 90 degrees out of phase of the second tap.  0.0 to 1.0.  Default = 0.5."},
+    {0.0f, 100.0f, 40.0f, "Delay", "ms", "Chorus delay in ms.  0.1 to 100.0.  Default = 40.0 ms."},
+    {0.0f, 20.0f, 0.8f, "Rate", "hz", "Chorus modulation rate in hz.  0.0 to 20.0.  Default = 0.8 hz."},
+    {0.0f, 1.0f, 0.03f, "Depth", "", "Chorus modulation depth.  0.0 to 1.0.  Default = 0.03."},
+    {0.0f, 1.0f, 0.0f, "Feedback", "", "Chorus feedback.  Controls how much of the wet signal gets fed back into the chorus buffer.  0.0 to 1.0.  Default = 0.0."},
+};
+
+FMOD_DSP_DESCRIPTION_EX *DSPChorus::getDescriptionEx() {
+    memset(&dspchorus, 0, sizeof(FMOD_DSP_DESCRIPTION_EX));
+
+    FMOD_strcpy(dspchorus.name, "FMOD Chorus");
+    dspchorus.version = 0x00010100;
+    dspchorus.create = DSPChorus::createCallback;
+    dspchorus.release = DSPChorus::releaseCallback;
+    dspchorus.reset = DSPChorus::resetCallback;
+    dspchorus.read = DSPChorus::readCallback;
+    dspchorus.numparameters = sizeof(dspchorus_param) / sizeof(dspchorus_param[0]);
+    dspchorus.paramdesc = dspchorus_param;
+    dspchorus.setparameter = DSPChorus::setParameterCallback;
+    dspchorus.getparameter = DSPChorus::getParameterCallback;
+
+    dspchorus.mType = FMOD_DSP_TYPE_CHORUS;
+    dspchorus.mCategory = FMOD_DSP_CATEGORY_FILTER;
+    dspchorus.mSize = sizeof(DSPChorus);
+
+    return &dspchorus;
 }
 
-#ifdef NON_MATCHING
-// 0x80628DD0, size 0x1C4, FMOD::DSPChorus::createInternal. Compiles, but does not match the original code.
-extern "C" int createInternal__Q24FMOD9DSPChorusFv(void *a0) {
-    gGlobal__4FMOD = *(int *)((char *)a0 + 0x10);
-    for (int v1 = 0; v1 < 8192; v1++) {
-        *(float *)((char *)&((xE4 *)a0)[v1] + 0x154) = (float)cos(1.5707964f * (float)v1 / 8192.0f);
+FMOD_RESULT DSPChorus::createInternal() {
+    int count;
+    int channels, inputchannels;
+    FMOD_RESULT result;
+
+    gGlobal = mGlobal;
+
+    for (count = 0; count < 8192; count++) {
+        mCosTab[count] = FMOD_COS(1.5707964f * (float)count / 8192.0f);
     }
-    void *t1 = *(void **)((char *)a0 + 0xc);
-    if (((char *)a0 + 0x150)) {
-        *(int *)((char *)a0 + 0x150) = *(int *)((char *)t1 + 0x4b0);
+
+    result = mSystem->getSoftwareFormat(&mOutputRate, 0, &channels, &inputchannels, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
     }
-    int v2 = *(int *)((char *)t1 + 0x4bc);
-    if (*(int *)((char *)t1 + 0x4b8) > v2) {
-        v2 = *(int *)((char *)t1 + 0x4b8);
+
+    if (inputchannels > channels) {
+        channels = inputchannels;
     }
-    int t2 = ((int)(200.0f * (float)*(int *)((char *)a0 + 0x150)) / 1000 * v2 << 1) + 1024;
-    *(int *)((char *)a0 + 0x134) = t2;
-    int t3 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-    int t4 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t3, t2, "fmod_dsp_chorus.cpp", 194, 0);
-    *(int *)((char *)a0 + 0x128) = t4;
-    if (!t4) {
-        return 42;
+
+    mChorusBufferLengthBytes = (int)(200.0f * (float)mOutputRate) / 1000 * channels * sizeof(short) + 1024;
+
+    mChorusBuffer = (short *)FMOD_Memory_Calloc(mChorusBufferLengthBytes, 194);
+    if (!mChorusBuffer) {
+        return FMOD_ERR_MEMORY;
     }
-    *(float *)((char *)a0 + 0x148) = 0.0f;
-    for (int v3 = 0; v3 < *(int *)((char *)a0 + 0x88); v3++) {
-        float t5 = *(float *)((char *)(*(int *)((char *)a0 + 0x8c) + v3 * 48) + 0x8);
-        int t6 = ((VObj_14_10_7839 *)a0)->f10(v3, t5);
-        if (t6) {
-            return t6;
+
+    mChorusTimer = 0.0f;
+
+    for (count = 0; count < mDescription.numparameters; count++) {
+        result = setParameter(count, mDescription.paramdesc[count].defaultval);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-    return 0;
-}
-#endif
 
-// 0x80628FA0, size 0x5C, FMOD::DSPChorus::releaseInternal
-extern "C" int releaseInternal__Q24FMOD9DSPChorusFv(void *self) {
-    if (*(int *)((char *)self + 0x128)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x128), "fmod_dsp_chorus.cpp", 234, 0);
-        *(int *)((char *)self + 0x128) = 0;
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPChorus::releaseInternal() {
+    if (mChorusBuffer) {
+        FMOD_Memory_Free(mChorusBuffer, 234);
+        mChorusBuffer = 0;
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x80629000, size 0x44, FMOD::DSPChorus::resetInternal
-extern "C" int resetInternal__Q24FMOD9DSPChorusFv(void *self) {
-    int t1 = *(int *)((char *)self + 0x128);
-    *(int *)((char *)self + 0x138) = 0;
-    if (t1) {
-        memset((void *)t1, 0, *(int *)((char *)self + 0x134));
+FMOD_RESULT DSPChorus::resetInternal() {
+    mChorusPosition = 0;
+
+    if (mChorusBuffer) {
+        memset(mChorusBuffer, 0, mChorusBufferLengthBytes);
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80629050, size 0x504, FMOD::DSPChorus::readInternal. Compiles, but does not match the original code.
-extern "C" int readInternal__Q24FMOD9DSPChorusFPfPfUiii(void *self, float *a1, float *a2, unsigned int a3, int a4, int a5) {
-    float t1 = 0.5f * *(float *)((char *)self + 0x108);
-    unsigned int t2 = (unsigned int)*(int *)((char *)self + 0x130) >> 1;
-    unsigned int v1 = 0;
-    while (v1 < a3) {
-        unsigned int t3 = (*(int *)((char *)self + 0x138) + (unsigned int)*(float *)((char *)self + 0x13c)) % *(int *)((char *)self + 0x130);
-        unsigned int t4 = (*(int *)((char *)self + 0x138) + (unsigned int)*(float *)((char *)self + 0x140)) % *(int *)((char *)self + 0x130);
-        unsigned int t5 = (*(int *)((char *)self + 0x138) + (unsigned int)*(float *)((char *)self + 0x144)) % *(int *)((char *)self + 0x130);
-        unsigned int t6 = (t3 + 1) * a4;
-        unsigned int t7 = t3 * a4;
-        unsigned int t8 = (t4 + 1) * a4;
-        unsigned int t9 = t4 * a4;
-        float t10 = (float)(*(float *)((char *)self + 0x13c) - (float)(int)*(float *)((char *)self + 0x13c));
-        float t11 = (float)(*(float *)((char *)self + 0x140) - (float)(int)*(float *)((char *)self + 0x140));
-        unsigned int t12 = t5 * a4;
-        float t13 = (float)(*(float *)((char *)self + 0x144) - (float)(int)*(float *)((char *)self + 0x144));
-        float t14 = 1.0f - t10;
-        unsigned int t15 = (t5 + 1) * a4;
-        float t16 = 1.0f - t11;
-        float t17 = 1.0f - t13;
-        if (a4 > 0) {
-            int v2 = 0;
-            for (int i18 = 0; i18 < a4; i18++) {
-                void *t19 = *(void **)((char *)self + 0x128);
-                unsigned int t20 = v2 + v1 * a4;
-                float t21 = 32768.0f * (*(float *)((char *)self + 0x10c) * a1[t20]) + *(float *)((char *)self + 0x110) * (t14 * (float)((short *)((char *)&((xE2 *)t19)[t7]))[v2] + t10 * (float)((short *)((char *)&((xE2 *)t19)[t6]))[v2]) + *(float *)((char *)self + 0x114) * (t16 * (float)((short *)((char *)&((xE2 *)t19)[t9]))[v2] + t11 * (float)((short *)((char *)&((xE2 *)t19)[t8]))[v2]) + *(float *)((char *)self + 0x118) * (t17 * (float)((short *)((char *)&((xE2 *)t19)[t12]))[v2] + t13 * (float)((short *)((char *)&((xE2 *)t19)[t15]))[v2]);
-                float t22 = 32767.0f * a1[t20] + t21 * *(float *)((char *)self + 0x11c);
-                short v4;
-                if (t22 < -32768.0f) {
-                    v4 = 0xffff8000;
-                } else {
-                    short v3;
-                    if (t22 > 32767.0f) {
-                        v3 = 32767;
-                    } else {
-                        v3 = (short)(int)t22;
-                    }
-                    v4 = v3;
-                }
-                float t23 = t21 / 32767.0f;
-                ((unsigned short *)t19)[v2 + *(int *)((char *)self + 0x138) * a4] = v4;
-                a2[t20] = t23;
-                v2++;
+FMOD_RESULT DSPChorus::readInternal(float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    unsigned int count;
+    float depth = mDepth * 0.5f;
+    int halflength = mChorusBufferLength / 2;
+
+    for (count = 0; count < length; count++) {
+        int count2;
+        int pos;
+        unsigned int offset[3];
+        float frac[3];
+
+        offset[0] = (mChorusPosition + (unsigned int)mChorusDelay[0]) % mChorusBufferLength;
+        offset[1] = (mChorusPosition + (unsigned int)mChorusDelay[1]) % mChorusBufferLength;
+        offset[2] = (mChorusPosition + (unsigned int)mChorusDelay[2]) % mChorusBufferLength;
+
+        frac[0] = mChorusDelay[0] - (float)(int)mChorusDelay[0];
+        frac[1] = mChorusDelay[1] - (float)(int)mChorusDelay[1];
+        frac[2] = mChorusDelay[2] - (float)(int)mChorusDelay[2];
+
+        for (count2 = 0; count2 < inchannels; count2++) {
+            float out, feedback;
+
+            pos = (count * inchannels) + count2;
+
+            out = inbuffer[pos] * mDryMix * 32768.0f;
+            out += (((float)mChorusBuffer[(offset[0] * inchannels) + count2] * (1.0f - frac[0])) + ((float)mChorusBuffer[((offset[0] + 1) * inchannels) + count2] * frac[0])) * mWetMix1;
+            out += (((float)mChorusBuffer[(offset[1] * inchannels) + count2] * (1.0f - frac[1])) + ((float)mChorusBuffer[((offset[1] + 1) * inchannels) + count2] * frac[1])) * mWetMix2;
+            out += (((float)mChorusBuffer[(offset[2] * inchannels) + count2] * (1.0f - frac[2])) + ((float)mChorusBuffer[((offset[2] + 1) * inchannels) + count2] * frac[2])) * mWetMix3;
+
+            feedback = (inbuffer[pos] * 32767.0f) + (out * mFeedback);
+
+            mChorusBuffer[(mChorusPosition * inchannels) + count2] = feedback < -32768.0f ? -32768 : feedback > 32767.0f ? 32767 : (short)feedback;
+            outbuffer[pos] = out / 32767.0f;
+        }
+
+        if (mChorusPosition == 0) {
+            for (count2 = 0; count2 < inchannels; count2++) {
+                mChorusBuffer[(mChorusBufferLength * inchannels) + count2] = mChorusBuffer[count2];
             }
         }
-        if (!*(int *)((char *)self + 0x138) && a4 > 0) {
-            int v5 = 0;
-            for (int i24 = 0; i24 < a4; i24++) {
-                (*(unsigned short **)((char *)self + 0x128))[v5 + *(int *)((char *)self + 0x130) * a4] = (*(short **)((char *)self + 0x128))[v5];
-                v5++;
-            }
+
+        mChorusPosition++;
+        if (mChorusPosition >= mChorusBufferLength) {
+            mChorusPosition = 0;
         }
-        int t25 = *(int *)((char *)self + 0x130);
-        int t26 = *(int *)((char *)self + 0x138) + 1;
-        *(int *)((char *)self + 0x138) = t26;
-        if ((unsigned int)t26 >= t25) {
-            *(int *)((char *)self + 0x138) = 0;
+
+        mChorusDelay[0] = depth * (1.0f + sine(mChorusTimer));
+        mChorusDelay[1] = depth * (1.0f + sine(mChorusTimer + 0.25f));
+        mChorusDelay[2] = depth * (1.0f + sine(mChorusTimer + 0.5f));
+
+        mChorusDelay[0] = (float)halflength + (mChorusDelay[0] * (float)mChorusBufferLength);
+        mChorusDelay[1] = (float)halflength + (mChorusDelay[1] * (float)mChorusBufferLength);
+        mChorusDelay[2] = (float)halflength + (mChorusDelay[2] * (float)mChorusBufferLength);
+
+        mChorusTimer += mChorusSpeed;
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT DSPChorus::setParameterInternal(int index, float value) {
+    float olddelay = mDelay;
+
+    mSystem->lockDSP();
+
+    switch (index) {
+        case 0:
+            mDryMix = value;
+            break;
+        case 1:
+            mWetMix1 = value;
+            break;
+        case 2:
+            mWetMix2 = value;
+            break;
+        case 3:
+            mWetMix3 = value;
+            break;
+        case 4:
+            mDelay = value;
+            break;
+        case 5:
+            mRate = value;
+            break;
+        case 6:
+            mDepth = value;
+            break;
+        case 7:
+            mFeedback = value;
+            break;
+    }
+
+    if (mDelay != olddelay) {
+        mChorusBufferLength = (int)((float)mOutputRate * mDelay / 1000.0f) * 2;
+        if (mChorusBufferLength < 4) {
+            mChorusBufferLength = 4;
         }
-        float t27 = *(float *)((char *)self + 0x148);
-        float t28 = 0.25f + *(float *)((char *)self + 0x148);
-        *(float *)((char *)self + 0x13c) = t1 * (1.0f + sine__Q24FMOD9DSPChorusFf(self, t27));
-        float t29 = 0.5f + *(float *)((char *)self + 0x148);
-        *(float *)((char *)self + 0x140) = t1 * (1.0f + sine__Q24FMOD9DSPChorusFf(self, t28));
-        float t30 = t1 * (1.0f + sine__Q24FMOD9DSPChorusFf(self, t29));
-        float t31 = (float)t2 + *(float *)((char *)self + 0x13c) * (float)*(int *)((char *)self + 0x130);
-        float t32 = (float)*(int *)((char *)self + 0x130);
-        float t33 = (float)t2 + *(float *)((char *)self + 0x140) * (float)*(int *)((char *)self + 0x130);
-        *(float *)((char *)self + 0x148) = *(float *)((char *)self + 0x148) + *(float *)((char *)self + 0x14c);
-        float t34 = (float)t2;
-        float t35 = t30 * t32;
-        *(float *)((char *)self + 0x13c) = t31;
-        *(float *)((char *)self + 0x140) = t33;
-        *(float *)((char *)self + 0x144) = t34 + t35;
-        v1++;
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80629560, size 0xBC, FMOD::DSPChorus::sine. Compiles, but does not match the original code.
-extern "C" float sine__Q24FMOD9DSPChorusFf(void *a0, float a1) {
-    int t1 = ((((int)((a1 - 0.25f) * 32768.0f) >> 31) ^ (int)((a1 - 0.25f) * 32768.0f)) - ((int)((a1 - 0.25f) * 32768.0f) >> 31)) & 32767;
-    int t2 = t1 >> 13;
-    if (!t2) {
-        return *(float *)((char *)&((xE4 *)a0)[t1] + 0x154);
+        resetInternal();
     }
-    switch (t2) {
-    case 1:
-        return -(*(float *)((char *)&((xE4 *)a0)[8191 - (t1 - 8192)] + 0x154));
-    case 2:
-        return -(*(float *)((char *)&((xE4 *)a0)[t1 - 16384] + 0x154));
-    case 3:
-        return *(float *)((char *)&((xE4 *)a0)[8191 - (t1 - 24576)] + 0x154);
-    default:
-        return 0.0f;
-    }
-}
-#endif
 
-// 0x80629620, size 0x15C, FMOD::DSPChorus::setParameterInternal
-extern "C" int setParameterInternal__Q24FMOD9DSPChorusFif(void *a0, int a1, float a2) {
-    float t1 = *(float *)((char *)a0 + 0x120);
-    lockDSP__Q24FMOD7SystemIFv((FMOD::SystemI *)*(int *)((char *)a0 + 0xc));
-    switch (a1) {
-    case 0:
-        *(float *)((char *)a0 + 0x10c) = a2;
-        break;
-    case 1:
-        *(float *)((char *)a0 + 0x110) = a2;
-        break;
-    case 2:
-        *(float *)((char *)a0 + 0x114) = a2;
-        break;
-    case 3:
-        *(float *)((char *)a0 + 0x118) = a2;
-        break;
-    case 4:
-        *(float *)((char *)a0 + 0x120) = a2;
-        break;
-    case 5:
-        *(float *)((char *)a0 + 0x124) = a2;
-        break;
-    case 6:
-        *(float *)((char *)a0 + 0x108) = a2;
-        break;
-    case 7:
-        *(float *)((char *)a0 + 0x11c) = a2;
-        break;
-    }
-    if (*(float *)((char *)a0 + 0x120) != t1) {
-        *(int *)((char *)a0 + 0x130) = (int)((float)*(int *)((char *)a0 + 0x150) * *(float *)((char *)a0 + 0x120) / 1000.0f) << 1;
-        if ((unsigned int)*(int *)((char *)a0 + 0x130) < 4) {
-            *(int *)((char *)a0 + 0x130) = 4;
-        }
-        resetInternal__Q24FMOD9DSPChorusFv(a0);
-    }
-    *(float *)((char *)a0 + 0x14c) = *(float *)((char *)a0 + 0x124) / (float)*(int *)((char *)a0 + 0x150);
-    unlockDSP__Q24FMOD7SystemIFv((FMOD::SystemI *)*(int *)((char *)a0 + 0xc));
-    return 0;
+    mChorusSpeed = mRate / (float)mOutputRate;
+
+    mSystem->unlockDSP();
+
+    return FMOD_OK;
 }
 
-// 0x80629780, size 0x140, FMOD::DSPChorus::getParameterInternal
-extern "C" int getParameterInternal__Q24FMOD9DSPChorusFiPfPc(void *a0, int a1, float *a2, char *a3) {
-    switch (a1) {
-    case 0: {
-        *a2 = *(float *)((char *)a0 + 0x10c);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x10c));
-        break;
+FMOD_RESULT DSPChorus::getParameterInternal(int index, float *value, char *valuestr) {
+    switch (index) {
+        case 0:
+            *value = mDryMix;
+            sprintf(valuestr, "%.02f", mDryMix);
+            break;
+        case 1:
+            *value = mWetMix1;
+            sprintf(valuestr, "%.02f", mWetMix1);
+            break;
+        case 2:
+            *value = mWetMix2;
+            sprintf(valuestr, "%.02f", mWetMix2);
+            break;
+        case 3:
+            *value = mWetMix3;
+            sprintf(valuestr, "%.02f", mWetMix3);
+            break;
+        case 4:
+            *value = mDelay;
+            sprintf(valuestr, "%.02f", mDelay);
+            break;
+        case 5:
+            *value = mRate;
+            sprintf(valuestr, "%.02f", mRate);
+            break;
+        case 6:
+            *value = mDepth;
+            sprintf(valuestr, "%.02f", mDepth);
+            break;
+        case 7:
+            *value = mFeedback;
+            sprintf(valuestr, "%.02f", mFeedback);
+            break;
     }
-    case 1: {
-        *a2 = *(float *)((char *)a0 + 0x110);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x110));
-        break;
-    }
-    case 2: {
-        *a2 = *(float *)((char *)a0 + 0x114);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x114));
-        break;
-    }
-    case 3: {
-        *a2 = *(float *)((char *)a0 + 0x118);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x118));
-        break;
-    }
-    case 4: {
-        *a2 = *(float *)((char *)a0 + 0x120);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x120));
-        break;
-    }
-    case 5: {
-        *a2 = *(float *)((char *)a0 + 0x124);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x124));
-        break;
-    }
-    case 6: {
-        *a2 = *(float *)((char *)a0 + 0x108);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x108));
-        break;
-    }
-    case 7: {
-        *a2 = *(float *)((char *)a0 + 0x11c);
-        sprintf(a3, "%.02f", *(float *)((char *)a0 + 0x11c));
-        break;
-    }
-    }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x806298C0, size 0x10, FMOD::DSPChorus::createCallback
-extern "C" int createCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return createInternal__Q24FMOD9DSPChorusFv(v1);
+FMOD_RESULT DSPChorus::createCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPChorus *)dsp)->createInternal();
 }
 
-// 0x806298D0, size 0x10, FMOD::DSPChorus::releaseCallback
-extern "C" int releaseCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return releaseInternal__Q24FMOD9DSPChorusFv(v1);
+FMOD_RESULT DSPChorus::releaseCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPChorus *)dsp)->releaseInternal();
 }
 
-// 0x806298E0, size 0x10, FMOD::DSPChorus::resetCallback
-extern "C" int resetCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATE(void *self, void *a1) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return resetInternal__Q24FMOD9DSPChorusFv(v1);
+FMOD_RESULT DSPChorus::resetCallback(FMOD_DSP_STATE *dsp) {
+    return ((DSPChorus *)dsp)->resetInternal();
 }
 
-// 0x806298F0, size 0x10, FMOD::DSPChorus::readCallback
-extern "C" int readCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEPfPfUiii(void *self, void *a1, float *a2, float *a3, unsigned int a4, int a5, int a6) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return readInternal__Q24FMOD9DSPChorusFPfPfUiii(v1, (float *)a1, a2, (unsigned int)a3, a4, a5);
+FMOD_RESULT DSPChorus::readCallback(FMOD_DSP_STATE *dsp, float *inbuffer, float *outbuffer, unsigned int length, int inchannels, int outchannels) {
+    return ((DSPChorus *)dsp)->readInternal(inbuffer, outbuffer, length, inchannels, outchannels);
 }
 
-// 0x80629900, size 0x10, FMOD::DSPChorus::setParameterCallback
-extern "C" int setParameterCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEif(void *self, void *a1, int a2, float a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return setParameterInternal__Q24FMOD9DSPChorusFif(v1, (int)a1, a3);
+FMOD_RESULT DSPChorus::setParameterCallback(FMOD_DSP_STATE *dsp, int index, float value) {
+    return ((DSPChorus *)dsp)->setParameterInternal(index, value);
 }
 
-// 0x80629910, size 0x10, FMOD::DSPChorus::getParameterCallback
-extern "C" int getParameterCallback__Q24FMOD9DSPChorusFP14FMOD_DSP_STATEiPfPc(void *self, void *a1, int a2, float *a3, char *a4) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
-    }
-    return getParameterInternal__Q24FMOD9DSPChorusFiPfPc(v1, (int)a1, (float *)a2, (char *)a3);
+FMOD_RESULT DSPChorus::getParameterCallback(FMOD_DSP_STATE *dsp, int index, float *value, char *valuestr) {
+    return ((DSPChorus *)dsp)->getParameterInternal(index, value, valuestr);
 }
 
-// 0x80629920, size 0xC, TODO: __sinit_\fmod_dsp_chorus_cpp
-// 0x80629930, size 0x18, FMOD::FMOD_DSP_DESCRIPTION_EX::constructor
-extern "C" void *__ct__Q24FMOD23FMOD_DSP_DESCRIPTION_EXFv(void *a0) {
-    char *t1 = (char *)a0;
-    *(void **)(t1 + 0x60) = *(void **)(t1 - -92) = (void *)(t1 + 0x5c);
-    *(int *)(t1 + 0x64) = 0;
-    return a0;
 }

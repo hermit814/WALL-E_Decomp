@@ -25,6 +25,7 @@ struct VObj_0_10_6D01 { virtual void f0(); virtual void f1(); virtual void f2();
 struct VObj_0_9_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
 extern "C" double acos(double);
 
+extern "C" void mul__9hkMatrix3FRCf(hkMatrix3 *, const float *);
 #ifdef NON_MATCHING
 extern "C" void compFaceIntegrals__29InternalInertiaTensorComputerFPC9hkVector4RC9hkVector4(void *a0, const hkVector4 *a1, const hkVector4 *a2);
 extern "C" int compProjectionIntegrals__29InternalInertiaTensorComputerFPC9hkVector4(void *a0, const hkVector4 *a1);
@@ -47,7 +48,6 @@ extern "C" float compGeometryAabb__29InternalInertiaTensorComputerFPC9hkVector4i
 extern "C" void computeRecursiveShapeVolumeMassProperties__FPC8hkpShapeRC11hkTransformR17hkpMassProperties(const hkpShape *, const hkTransform *, void *);
 namespace hkpGeometryUtility { void createConvexGeometry(const hkStridedVertices &, hkGeometry &, hkArray<hkVector4> &, hkpGeomConvexHullMode); }
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" void mul__9hkMatrix3FRCf(hkMatrix3 *, const float *);
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 #endif
@@ -426,15 +426,13 @@ extern "C" float shiftInertiaFromCom__24hkpInertiaTensorComputerFR9hkVector4fR9h
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x804476C8, size 0x3C, scaleMassProperties. Compiles, but does not match the original code.
+// 0x804476C8, size 0x3C, scaleMassProperties
 extern "C" void scaleMassProperties__FfR17hkpMassProperties(float a0, void *a1) {
-    float tmp1;
-    tmp1 = a0;
-    *(float *)((char *)a1 + 0x4) *= (float)(double)a0;
-    mul__9hkMatrix3FRCf(&((hkAt<0x20, hkMatrix3> *)a1)->m, &tmp1);
+    float t1 = (float)(double)a0;
+    t1 = a0;
+    *(float *)((char *)a1 + 0x4) *= t1;
+    mul__9hkMatrix3FRCf(&((hkAt<0x20, hkMatrix3> *)a1)->m, &t1);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80447704, size 0x414, InternalInertiaTensorComputer::compProjectionIntegrals. Compiles, but does not match the original code.

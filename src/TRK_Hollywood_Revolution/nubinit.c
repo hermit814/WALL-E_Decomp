@@ -1,80 +1,56 @@
-// nubinit.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "trk_types.h"
 
-
-// Functions and globals defined in other units, or later in this one
-int TRK_InitializeEndian(void);
-void InitializeProgramEndTrap(void);
 int TRKInitializeEventQueue(void);
-int TRKInitializeSerialHandler(void);
-int TRKInitializeTarget(void);
-void TRKTargetSetInputPendingPtr(int);
-int TRKTerminateSerialHandler(void);
-int TRK_InitializeIntDrivenUART(int, int, int);
 int TRK_InitializeMessageBuffers(void);
-void TRK_board_display(int);
-extern int gTRKInputPendingPtr;
-#ifdef NON_MATCHING
-extern int gTRKBigEndian;
-#endif
+void InitializeProgramEndTrap(void);
+int TRKInitializeSerialHandler(void);
+int TRKTerminateSerialHandler(void);
+int TRKInitializeTarget(void);
+int TRK_InitializeIntDrivenUART(u32 a, u32 b, volatile u8 **pending);
+void TRKTargetSetInputPendingPtr(volatile u8 *p);
+void TRK_board_display(const char *s);
+extern volatile u8 *gTRKInputPendingPtr;
+int TRK_InitializeEndian(void);
 
-// 0x806C332C, size 0xAC
+BOOL gTRKBigEndian;
+
 int TRK_InitializeNub(void) {
-    int t1 = TRK_InitializeEndian();
-    int v1 = t1;
-    if (!t1) {
-        v1 = TRKInitializeEventQueue();
-    }
-    if (!v1) {
-        v1 = TRK_InitializeMessageBuffers();
-    }
+    int result = TRK_InitializeEndian();
+    int uart;
+    if (result == 0) result = TRKInitializeEventQueue();
+    if (result == 0) result = TRK_InitializeMessageBuffers();
     InitializeProgramEndTrap();
-    if (!v1) {
-        v1 = TRKInitializeSerialHandler();
-    }
-    if (!v1) {
-        v1 = TRKInitializeTarget();
-    }
-    if (!v1) {
-        int t2 = TRK_InitializeIntDrivenUART(1, 0, (int)&gTRKInputPendingPtr);
+    if (result == 0) result = TRKInitializeSerialHandler();
+    if (result == 0) result = TRKInitializeTarget();
+    if (result == 0) {
+        uart = TRK_InitializeIntDrivenUART(1, 0, &gTRKInputPendingPtr);
         TRKTargetSetInputPendingPtr(gTRKInputPendingPtr);
-        if (t2) {
-            v1 = t2;
-        }
+        if (uart != 0) result = uart;
     }
-    return v1;
+    return result;
 }
 
-// 0x806C33D8, size 0x24
 int TRK_TerminateNub(void) {
     TRKTerminateSerialHandler();
     return 0;
 }
 
-// 0x806C33FC, size 0xC
 void TRK_NubWelcome(void) {
-    TRK_board_display((int)"MetroTRK for Revolution v0.4");
+    TRK_board_display("MetroTRK for Revolution v0.4");
 }
 
-#ifdef NON_MATCHING
-// 0x806C3408, size 0x74. Compiles, but does not match the original code.
 int TRK_InitializeEndian(void) {
-    char loc_8[8];
-    loc_8[0] = 18;
-    int v1 = 0;
-    loc_8[1] = 52;
-    loc_8[2] = 86;
-    loc_8[3] = 120;
+    int result = 0;
+    u8 bytes[4];
+    u32 v;
     gTRKBigEndian = 1;
-    if ((unsigned int)*(int *)loc_8 == 0x12345678) {
-        gTRKBigEndian = 1;
-        return;
-    }
-    if ((unsigned int)*(int *)loc_8 == 0x78563412) {
-        gTRKBigEndian = 0;
-    }
-    if ((unsigned int)*(int *)loc_8 != 0x78563412) {
-        v1 = 1;
-    }
+    bytes[0] = 0x12;
+    bytes[1] = 0x34;
+    bytes[2] = 0x56;
+    bytes[3] = 0x78;
+    v = *(u32 *)bytes;
+    if (v == 0x12345678) gTRKBigEndian = 1;
+    else if (v == 0x78563412) gTRKBigEndian = 0;
+    else result = 1;
+    return result;
 }
-#endif

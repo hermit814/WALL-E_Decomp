@@ -1,463 +1,706 @@
-// fmod_channel_stream.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
+#include "fmod_channel_stream.h"
+#include "fmod_async.h"
+#include "fmod_channeli.h"
+#include "fmod_channelpool.h"
+#include "fmod_localcriticalsection.h"
+#include "fmod_sound_stream.h"
+#include "fmod_systemi.h"
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xE4 { char b[4]; } xE4;
-struct VObj_9C_0_005A { char pad[156]; virtual int f0(); };
-struct VObj_9C_11_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
-struct VObj_9C_12_E649 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual int f12(int, int, int); };
-struct VObj_9C_13_E2EA { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(int); };
-struct VObj_9C_15_01D2 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual int f15(float); };
-struct VObj_9C_16_01D2 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual int f16(float); };
-struct VObj_9C_18_9F4D { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual int f18(unsigned int, unsigned int); };
-struct VObj_9C_19_40F5 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual int f19(float, float, float, float, float, float, float, float); };
-struct VObj_9C_2_E651 { char pad[156]; virtual void f0(); virtual void f1(); virtual int f2(void *, void *); };
-struct VObj_9C_20_4381 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual int f20(int, float *, int); };
-struct VObj_9C_21_01D2 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual int f21(float); };
-struct VObj_9C_26_005A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual int f26(); };
-struct VObj_9C_27_005A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual int f27(); };
-struct VObj_9C_28_977A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual int f28(float, float); };
-struct VObj_9C_29_008E { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual int f29(void *); };
-struct VObj_9C_30_008E { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual int f30(void *); };
-struct VObj_9C_33_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); };
-struct VObj_9C_34_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); };
-struct VObj_9C_35_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); };
-struct VObj_9C_9_E2EA { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(int); };
-struct VObj_130_36_E8EA { char pad[304]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(int); };
-struct VObj_130_38_EE9A { char pad[304]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(unsigned int, int, unsigned int, int); };
-extern "C" int FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
-extern "C" int FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
-extern "C" int FMOD_OS_Thread_GetCurrentID__FPUi(unsigned int *);
-extern "C" void *__ct__Q24FMOD11ChannelRealFv(void *);
-extern "C" void *__ct__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" void __dl__FPv(void *);
-extern "C" int __vt__Q24FMOD13ChannelStream[];
-extern "C" int setLoopCount__Q24FMOD11ChannelRealFi(void *, int);
-extern "C" int setLoopPoints__Q24FMOD11ChannelRealFUiUi(void *, unsigned int, unsigned int);
-#ifdef NON_MATCHING
-struct VObj_9C_17_DDDD { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(float, float); };
-struct VObj_9C_36_CAE7 { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(unsigned int); };
-struct VObj_9C_6_005A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
-struct VObj_9C_8_005A { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
-struct VObj_130_34_53E6 { char pad[304]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual int f34(unsigned int); };
-extern "C" int setMode__Q24FMOD11ChannelRealFUi(void *, unsigned int);
-#endif
+namespace FMOD {
 
-// 0x8066E760, size 0x58, FMOD::ChannelStream::constructor
-extern "C" void *__ct__Q24FMOD13ChannelStreamFv(void *self) {
-    __ct__Q24FMOD11ChannelRealFv(self);
-    __ct__Q24FMOD14LinkedListNodeFv(((char *)self + 0xa0));
-    *(int *)((char *)self + 0x9c) = (int)__vt__Q24FMOD13ChannelStream;
-    __ct__Q24FMOD14LinkedListNodeFv(((char *)self + 0xc0));
-    *(int *)((char *)self + 0xbc) = 0;
-    *(int *)((char *)self + 0xb8) = 0;
-    return self;
+ChannelStream::ChannelStream() {
+    mFilled = 0;
+    mPlayed = 0;
 }
 
-// 0x8066E7C0, size 0x6C, FMOD::ChannelStream::set2DFreqVolumePanFor3D
-extern "C" int set2DFreqVolumePanFor3D__Q24FMOD13ChannelStreamFv(void *a0) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_0_005A *)t1)->f0();
-        v2++;
+FMOD_RESULT ChannelStream::set2DFreqVolumePanFor3D() {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->set2DFreqVolumePanFor3D();
     }
-    return v1;
+
+    return result;
 }
 
-// 0x8066E830, size 0x7C, FMOD::ChannelStream::moveChannelGroup
-extern "C" int moveChannelGroup__Q24FMOD13ChannelStreamFPQ24FMOD13ChannelGroupIPQ24FMOD13ChannelGroupI(void *a0, void *a1, void *a2) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_2_E651 *)t1)->f2(a1, a2);
-        v2++;
+FMOD_RESULT ChannelStream::moveChannelGroup(ChannelGroupI *oldchannelgroup, ChannelGroupI *newchannelgroup) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->moveChannelGroup(oldchannelgroup, newchannelgroup);
     }
-    return v1;
+
+    return result;
 }
 
-#ifdef NON_MATCHING
-// 0x8066E8B0, size 0x1D4, FMOD::ChannelStream::alloc. Compiles, but does not match the original code.
-extern "C" int alloc__Q24FMOD13ChannelStreamFv(void *a0) {
-    void *t1 = *(void **)((char *)a0 + 0x58);
-    *(int *)((char *)a0 + 0x64) = (*(int *)((char *)a0 + 0x64) & -129) & -1025;
-    *(int *)a0 = *(int *)((char *)t1 + 0xf4);
-    *(unsigned char *)((char *)a0 + 0xac) = 0;
-    *(int *)((char *)a0 + 0xb0) = 0;
-    *(int *)((char *)a0 + 0xb4) = 0;
-    if (*(void **)((char *)t1 + 0x8c)) {
-        *(int *)((char *)a0 + 0x6c) = *(int *)((char *)*(void **)((char *)t1 + 0x8c) + 0x154);
+FMOD_RESULT ChannelStream::alloc() {
+    FMOD_RESULT result;
+    Stream *stream = (Stream *)mSound;
+    int count;
+
+    mFlags &= ~CHANNELREAL_FLAG_STOPPED;
+    mFlags &= ~CHANNELREAL_FLAG_FINISHED;
+
+    mSystem = stream->mSystem;
+    mFinished = false;
+    mLastPCM = 0;
+    mFillPosition = 0;
+
+    if (stream->mSubSoundParent) {
+        mPosition = ((Stream *)stream->mSubSoundParent)->mInitialPosition;
     } else {
-        *(int *)((char *)a0 + 0x6c) = *(int *)((char *)t1 + 0x154);
+        mPosition = stream->mInitialPosition;
     }
-    *(int *)((char *)a0 + 0xb8) = 0;
-    *(int *)((char *)a0 + 0xbc) = 0;
-    float t2 = *(float *)((char *)*(void **)((char *)a0 + 0x8) + 0x90);
-    *(float *)((char *)a0 + 0x90) = t2;
-    if (t2 < 100.0f) {
-        *(float *)((char *)a0 + 0x90) = 100.0f;
-    }
-    *(float *)((char *)a0 + 0x8c) = *(float *)((char *)*(void **)((char *)a0 + 0x8) + 0x8c);
-    for (int v1 = 0; v1 < *(int *)((char *)a0 + 0x4); v1++) {
-        void *v2 = *(void **)((char *)t1 + 0x144);
-        if (*(int *)((char *)v2 + 0xa4)) {
-            v2 = *(void **)((char *)&((xE4 *)v2)[v1] + 0xa8);
-        }
-        *(void **)((char *)v2 + 0x8c) = t1;
-        *(void **)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x58) = v2;
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x48) = v1;
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x5c) = 0;
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x60) = *(int *)((char *)v2 + 0x14);
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x78) = *(int *)((char *)v2 + 0x28);
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x7c) = *(int *)((char *)v2 + 0x2c);
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x74) = -1;
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x80) = *(int *)((char *)v2 + 0x20);
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x84) = 0;
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x88) = 0;
-        *(int *)((char *)*(void **)((char *)&((xE4 *)a0)[v1] + 0x8) + 0x50) = *(int *)((char *)a0 + 0x50);
-        void *t3 = *(void **)((char *)&((xE4 *)a0)[v1] + 0x8);
-        int t4 = ((VObj_9C_6_005A *)t3)->f6();
-        if (t4) {
-            return t4;
-        }
-    }
-    FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*(int *)a0 + 0x10000) - 0x775c));
-    *(void **)((char *)a0 + 0xc8) = a0;
-    *(int *)((char *)a0 + 0xc4) = *(int *)((char *)(*(int *)a0 + 0x10000) - 0x78a8);
-    *(int *)((char *)a0 + 0xc0) = *(int *)a0 + 0x10000 - 30892;
-    *(void **)((char *)(*(int *)a0 + 0x10000 - 30892) + 0x4) = (void *)((char *)a0 + 0xc0);
-    *(void **)*(void **)((char *)a0 + 0xc4) = (void *)((char *)a0 + 0xc0);
-    FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*(int *)a0 + 0x10000) - 0x775c));
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8066EA90, size 0xCC, FMOD::ChannelStream::start. Compiles, but does not match the original code.
-extern "C" void start__Q24FMOD13ChannelStreamFv(void *self) {
-    if (*(int *)((char *)self + 0x8)) {
-        int v1 = 0;
-        while (v1 < *(int *)((char *)self + 0x4)) {
-            void *t1 = *(void **)((char *)&((xE4 *)self)[v1] + 0x8);
-            if (((VObj_9C_8_005A *)t1)->f8()) {
-                break;
-            } else {
-                *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) = *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) & -129;
-                *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) = *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) & -17;
-                *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) = *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) & -1025;
-                *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) = *(int *)((char *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8) + 0x64) | 64;
-            }
-            v1++;
+    mPlayed = 0;
+    mFilled = 0;
+
+    mMinFrequency = mSubChannel[0]->mMinFrequency;
+    if (mMinFrequency < 100.0f) {
+        mMinFrequency = 100.0f;
+    }
+
+    mMaxFrequency = mSubChannel[0]->mMaxFrequency;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        SoundI *sample = stream->mSample;
+
+        if (sample->mNumSubSamples) {
+            sample = sample->mSubSample[count];
+        }
+
+        sample->mSubSoundParent = stream;
+
+        mSubChannel[count]->mSound = sample;
+        mSubChannel[count]->mSubChannelIndex = count;
+        mSubChannel[count]->mDSP = 0;
+        mSubChannel[count]->mMode = sample->mMode;
+        mSubChannel[count]->mLoopStart = sample->mLoopStart;
+        mSubChannel[count]->mLoopLength = sample->mLoopLength;
+        mSubChannel[count]->mLoopCount = -1;
+        mSubChannel[count]->mLength = sample->mLength;
+        mSubChannel[count]->mStartDelay = 0;
+        mSubChannel[count]->mEndDelay = 0;
+        mSubChannel[count]->mParent = mParent;
+
+        result = mSubChannel[count]->alloc();
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-}
-#endif
 
-// 0x8066EB60, size 0x74, FMOD::ChannelStream::update
-extern "C" int update__Q24FMOD13ChannelStreamFi(void *a0, int a1) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_9_E2EA *)t1)->f9(a1);
-        v2++;
+    FMOD_OS_CriticalSection_Enter(mSystem->mStreamListCrit);
+
+    mUpdateNode.setNodeData(this);
+    mUpdateNode.addBefore(&mSystem->mStreamListHead);
+
+    FMOD_OS_CriticalSection_Leave(mSystem->mStreamListCrit);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelStream::start() {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    if (!mSubChannel[0]) {
+        return FMOD_ERR_INVALID_HANDLE;
     }
-    return v1;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->start();
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_STOPPED;
+        mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_PLAYING;
+        mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_FINISHED;
+        mSubChannel[count]->mFlags |= CHANNELREAL_FLAG_ALLOCATED;
+    }
+
+    return result;
 }
 
-// 0x8066EBE0, size 0x430, TODO: updateStream__Q24FMOD13ChannelStreamFv
-#ifdef NON_MATCHING
-// 0x8066F010, size 0xA8, FMOD::ChannelStream::setMode. Compiles, but does not match the original code.
-extern "C" void setMode__Q24FMOD13ChannelStreamFUi(void *self, unsigned int a1) {
-    if (!setMode__Q24FMOD11ChannelRealFUi(self, a1)) {
-        void *t1 = *(void **)((char *)self + 0x58);
-        if (!((VObj_130_34_53E6 *)t1)->f34(a1)) {
-            int v1 = 0;
-            while (v1 < *(int *)((char *)self + 0x4)) {
-                ((VObj_9C_36_CAE7 *)*(void **)((char *)&((xE4 *)self)[v1] + 0x8))->f36(a1 & 0xfffffff8);
-                v1++;
-            }
+FMOD_RESULT ChannelStream::update(int delta) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->update(delta);
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::updateStream() {
+    FMOD_RESULT result;
+    Sample *sample;
+    Stream *stream;
+    unsigned int position = 0;
+    unsigned int end;
+    int advance;
+    LocalCriticalSection crit(mSystem->mStreamRealchanCrit);
+
+    crit.enter();
+
+    stream = (Stream *)mSound;
+    if (!stream) {
+        return FMOD_OK;
+    }
+
+    sample = stream->mSample;
+
+    if (stream->mOpenState != FMOD_OPENSTATE_READY) {
+        return FMOD_ERR_NOTREADY;
+    }
+
+    stream->mFlags |= FMOD_SOUND_FLAG_UPDATING;
+
+    if (mFinished) {
+        stream->mFlags |= FMOD_SOUND_FLAG_FINISHED;
+        return FMOD_OK;
+    }
+
+    if (mSubChannel[0]) {
+        result = mSubChannel[0]->updateStream();
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mSubChannel[0]->getPosition(&position, FMOD_TIMEUNIT_PCM);
+        if (result != FMOD_OK) {
+            return result;
         }
     }
-}
-#endif
 
-// 0x8066F0C0, size 0x25C, FMOD::ChannelStream::stop
-extern "C" int stop__Q24FMOD13ChannelStreamFbbb(void *a0, bool a1, bool a2, bool a3) {
-    unsigned int tmp1;
-    *(unsigned char *)((char *)a0 + 0xac) = 1;
-    int v2 = 0;
-    FMOD_OS_Thread_GetCurrentID__FPUi(&tmp1);
-    if (!(*(int *)((char *)a0 + 0x60) & 0x10000) || tmp1 != *(int *)((char *)*(void **)a0 + 0x10)) {
-        FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*(int *)a0 + 0x10000) - 0x7760));
-    }
-    int *t1 = (int *)a0;
-    FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*t1 + 0x10000) - 0x7764));
-    for (int v3 = 0; v3 < *(int *)((char *)a0 + 0x4); v3++) {
-        void **t2 = (void **)((char *)&((xE4 *)a0)[v3] + 0x8);
-        if (*t2) {
-            if (a2) {
-                *(int *)((char *)*t2 + 0x64) &= -257;
-                *(int *)((char *)*t2 + 0x64) &= -17;
-                *(int *)((char *)*t2 + 0x64) &= -65;
-                *(int *)((char *)*t2 + 0x64) &= -33;
-                *(int *)((char *)*t2 + 0x64) &= -513;
-                *(int *)((char *)*t2 + 0x64) &= -1025;
-                *(int *)((char *)*t2 + 0x64) |= 128;
-            }
-            if (*(int *)((char *)*t2 + 0x88) && !a1) {
-                *(int *)((char *)a0 + 0x64) |= 1024;
-                *(int *)((char *)*t2 + 0x64) |= 1024;
-            }
-            v2 = ((VObj_9C_12_E649 *)*t2)->f12(a1, 1, a3);
-            *(int *)((char *)*t2 + 0x5c) = *(int *)((char *)*t2 + 0x58) = 0;
-            *(int *)((char *)&((xE4 *)a0)[v3] + 0x8) = *(int *)((char *)*t2 + 0x50) = 0;
+    crit.leave();
+
+    while ((mPlayed > mFilled && mPlayed - mFilled >= stream->mBlockSize) || (mPlayed < mFilled && mFilled - mPlayed >= stream->mBlockSize)) {
+        unsigned int length;
+
+        crit.enter();
+
+        length = stream->mBlockSize;
+
+        if (mFillPosition > sample->mLength) {
+            length = 0;
+        } else if (mFillPosition + length > sample->mLength) {
+            length = sample->mLength - mFillPosition;
         }
-    }
-    FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*t1 + 0x10000) - 0x7764));
-    char *t3 = (char *)a0;
-    if (!(*(int *)(t3 + 0x60) & 0x10000) || tmp1 != *(int *)((char *)*(void **)a0 + 0x10)) {
-        FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*t1 + 0x10000) - 0x7760));
-    }
-    FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*t1 + 0x10000) - 0x775c));
-    if (*(int *)((char *)(*t1 + 0x10000) - 0x789c) == (unsigned int)(t3 + 0xc0)) {
-        *(int *)((char *)(*t1 + 0x10000) - 0x789c) = *(int *)(t3 + 0xc0);
-    }
-    *(int *)*(void **)(t3 + 0xc4) = *(int *)(t3 + 0xc0);
-    *(int *)((char *)*(void **)(t3 + 0xc0) + 0x4) = *(int *)(t3 + 0xc4);
-    *(void **)(t3 + 0xc0) = *(void **)(t3 + 0xc4) = (void *)(t3 + 0xc0);
-    *(int *)(t3 + 0xc8) = 0;
-    FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)(*t1 + 0x10000) - 0x775c));
-    return v2;
-}
 
-// 0x8066F320, size 0x10, FMOD::ChannelStream::stop
-extern "C" void stop__Q24FMOD13ChannelStreamFbb(void *self, bool a1, bool a2) {
-    ((VObj_9C_11_663C *)self)->f11();
-}
+        crit.leave();
 
-// 0x8066F330, size 0x74, FMOD::ChannelStream::setPaused
-extern "C" int setPaused__Q24FMOD13ChannelStreamFb(void *a0, bool a1) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_13_E2EA *)t1)->f13(a1);
-        v2++;
-    }
-    return v1;
-}
+        result = stream->fill(mFillPosition, length, 0, false);
 
-// 0x8066F3B0, size 0xE4, FMOD::ChannelStream::setVolume
-extern "C" int setVolume__Q24FMOD13ChannelStreamFf(void *a0, float a1) {
-    int v1 = 0;
-    if (*(int *)((char *)a0 + 0x4) > 1 && *(int *)((char *)*(int *)((char *)a0 + 0x50) + 0x110)) {
-        int v2 = 0;
-        while (v2 < *(int *)((char *)a0 + 0x4)) {
-            int t1 = *(int *)((char *)a0 + v2 * 4 + 0x8);
-            v1 = ((VObj_9C_21_01D2 *)t1)->f21(a1);
-            v2++;
-        }
-    } else {
-        int v3 = 0;
-        while (v3 < *(int *)((char *)a0 + 0x4)) {
-            int t2 = *(int *)((char *)a0 + v3 * 4 + 0x8);
-            v1 = ((VObj_9C_15_01D2 *)t2)->f15(a1);
-            v3++;
-        }
-    }
-    return v1;
-}
+        crit.enter();
 
-// 0x8066F4A0, size 0x7C, FMOD::ChannelStream::setFrequency
-extern "C" int setFrequency__Q24FMOD13ChannelStreamFf(void *a0, float a1) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_16_01D2 *)t1)->f16(a1);
-        v2++;
-    }
-    return v1;
-}
+        if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+            int count;
 
-#ifdef NON_MATCHING
-// 0x8066F520, size 0xDC, FMOD::ChannelStream::setPan. Compiles, but does not match the original code.
-extern "C" void setPan__Q24FMOD13ChannelStreamFff(void *a0, float a1, float a2) {
-    float v1 = a1;
-    for (int v2 = 0; v2 < *(int *)((char *)a0 + 0x4); v2++) {
-        if (*(int *)((char *)a0 + 0x4) > 1) {
-            if (*(int *)((char *)a0 + 0x4) != 2) {
-                if (*(void **)((char *)a0 + 0x58) && (unsigned int)*(int *)((char *)*(void **)((char *)a0 + 0x58) + 0x50) == 0x20000000) {
-                    if (v2 & 1) {
-                        v1 = 1.0f;
-                    } else {
-                        v1 = -1.0f;
-                    }
+            for (count = 0; count < mNumSubChannels; count++) {
+                if (mSubChannel[count]) {
+                    mSubChannel[count]->setPaused(true);
                 }
-            } else if (v2 & 1) {
-                v1 = 1.0f;
-            } else {
-                v1 = -1.0f;
+            }
+
+            stream->mOpenState = FMOD_OPENSTATE_ERROR;
+            if (stream->mAsyncData) {
+                stream->mAsyncData->mResult = result;
+            }
+
+            mFinished = true;
+
+            return result;
+        }
+
+        stream->mFlags |= FMOD_SOUND_FLAG_FLUSH;
+
+        mFillPosition += length;
+        if (mFillPosition >= sample->mLength) {
+            mFillPosition -= sample->mLength;
+        }
+
+        mFilled += length;
+
+        crit.leave();
+    }
+
+    advance = position - mLastPCM;
+    if (advance < 0) {
+        advance += sample->mLength;
+    }
+    if (advance < 0) {
+        advance = 0;
+    }
+
+    if (stream->mLength < mLoopStart + mLoopLength) {
+        mLoopLength = stream->mLength - mLoopStart;
+    }
+
+    if (mMode & FMOD_LOOP_NORMAL && mLoopCount) {
+        end = mLoopStart + mLoopLength - 1;
+    } else {
+        end = stream->mLength - 1;
+    }
+
+    mPosition += advance;
+
+    if (mPosition > end) {
+        if ((mMode & FMOD_LOOP_NORMAL && mLoopCount) || stream->mLength == 0xffffffff) {
+            mPosition -= mLoopLength;
+
+            if (mLoopCount > 0) {
+                mLoopCount--;
+            }
+        } else if (stream->mFlags & FMOD_SOUND_FLAG_FINISHED) {
+            int count;
+
+            mPosition = stream->mLength;
+
+            for (count = 0; count < mNumSubChannels; count++) {
+                if (mSubChannel[count]) {
+                    mSubChannel[count]->setPaused(true);
+                }
+            }
+
+            mFinished = true;
+        }
+    }
+
+    mPlayed += advance;
+    mLastPCM = position;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelStream::setMode(FMOD_MODE mode) {
+    FMOD_RESULT result;
+    int count;
+
+    result = ChannelReal::setMode(mode);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = mSound->setMode(mode);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setMode(mode & ~(FMOD_LOOP_OFF | FMOD_LOOP_NORMAL | FMOD_LOOP_BIDI));
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::stop(bool keepsubchannel, bool useramp, bool resetdsp) {
+    FMOD_RESULT result = FMOD_OK;
+    unsigned int currentthread;
+    int count;
+
+    mFinished = true;
+
+    FMOD_OS_Thread_GetCurrentID(&currentthread);
+
+    if (!(mMode & FMOD_NONBLOCKING) || currentthread != mSystem->mMainThreadID) {
+        FMOD_OS_CriticalSection_Enter(mSystem->mStreamUpdateCrit);
+    }
+
+    FMOD_OS_CriticalSection_Enter(mSystem->mStreamRealchanCrit);
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        if (mSubChannel[count]) {
+            if (useramp) {
+                mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_INUSE;
+                mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_PLAYING;
+                mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_ALLOCATED;
+                mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_PAUSED;
+                mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_INUSE_VOICEDUCKED;
+                mSubChannel[count]->mFlags &= ~CHANNELREAL_FLAG_FINISHED;
+                mSubChannel[count]->mFlags |= CHANNELREAL_FLAG_STOPPED;
+            }
+
+            if (mSubChannel[count]->mEndDelay && !keepsubchannel) {
+                mFlags |= CHANNELREAL_FLAG_FINISHED;
+                mSubChannel[count]->mFlags |= CHANNELREAL_FLAG_FINISHED;
+            }
+
+            result = mSubChannel[count]->stop(keepsubchannel, true, resetdsp);
+
+            mSubChannel[count]->mSound = 0;
+            mSubChannel[count]->mDSP = 0;
+            mSubChannel[count]->mParent = 0;
+            mSubChannel[count] = 0;
+        }
+    }
+
+    FMOD_OS_CriticalSection_Leave(mSystem->mStreamRealchanCrit);
+
+    if (!(mMode & FMOD_NONBLOCKING) || currentthread != mSystem->mMainThreadID) {
+        FMOD_OS_CriticalSection_Leave(mSystem->mStreamUpdateCrit);
+    }
+
+    FMOD_OS_CriticalSection_Enter(mSystem->mStreamListCrit);
+
+    if (mSystem->mStreamListNext == &mUpdateNode) {
+        mSystem->mStreamListNext = mUpdateNode.getNodeNext();
+    }
+
+    mUpdateNode.removeNode();
+
+    FMOD_OS_CriticalSection_Leave(mSystem->mStreamListCrit);
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::setPaused(bool paused) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setPaused(paused);
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::setVolume(float volume) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    if (mNumSubChannels > 1 && mParent->mSpeakerLevels) {
+        for (count = 0; count < mNumSubChannels; count++) {
+            result = mSubChannel[count]->updateSpeakerLevels(volume);
+        }
+    } else {
+        for (count = 0; count < mNumSubChannels; count++) {
+            result = mSubChannel[count]->setVolume(volume);
+        }
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::setFrequency(float frequency) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setFrequency(frequency);
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::setPan(float pan, float fbpan) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        if (mNumSubChannels > 1) {
+            if (mNumSubChannels == 2 || (mSound && mSound->mDefaultChannelMask == 0x20000000)) {
+                if (count & 1) {
+                    pan = 1.0f;
+                } else {
+                    pan = -1.0f;
+                }
             }
         }
-        ((VObj_9C_17_DDDD *)*(void **)((char *)&((xE4 *)a0)[v2] + 0x8))->f17(v1, a2);
+
+        result = mSubChannel[count]->setPan(pan, fbpan);
     }
-}
-#endif
 
-// 0x8066F600, size 0x7C, FMOD::ChannelStream::setDelay
-extern "C" int setDelay__Q24FMOD13ChannelStreamFUiUi(void *a0, unsigned int a1, unsigned int a2) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_18_9F4D *)t1)->f18(a1, a2);
-        v2++;
+    return result;
+}
+
+FMOD_RESULT ChannelStream::setDelay(unsigned int startdelay, unsigned int enddelay) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setDelay(startdelay, enddelay);
     }
-    return v1;
+
+    return result;
 }
 
-// 0x8066F680, size 0xBC, FMOD::ChannelStream::setSpeakerMix
-extern "C" int setSpeakerMix__Q24FMOD13ChannelStreamFffffffff(void *a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_19_40F5 *)t1)->f19(a1, a2, a3, a4, a5, a6, a7, a8);
-        v2++;
+FMOD_RESULT ChannelStream::setSpeakerMix(float frontleft, float frontright, float center, float lfe, float backleft, float backright, float sideleft, float sideright) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setSpeakerMix(frontleft, frontright, center, lfe, backleft, backright, sideleft, sideright);
     }
-    return v1;
+
+    return result;
 }
 
-// 0x8066F740, size 0x84, FMOD::ChannelStream::setSpeakerLevels
-extern "C" int setSpeakerLevels__Q24FMOD13ChannelStreamFiPfi(void *a0, int a1, float *a2, int a3) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_20_4381 *)t1)->f20(a1, a2, a3);
-        v2++;
+FMOD_RESULT ChannelStream::setSpeakerLevels(int speaker, float *levels, int numlevels) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setSpeakerLevels(speaker, levels, numlevels);
     }
-    return v1;
+
+    return result;
 }
 
-// 0x8066F7D0, size 0x328, TODO: setPosition__Q24FMOD13ChannelStreamFUiUi
-// 0x8066FB00, size 0x344, TODO: getPosition__Q24FMOD13ChannelStreamFPUiUi
-// 0x8066FE50, size 0x78, FMOD::ChannelStream::setLoopPoints
-extern "C" int setLoopPoints__Q24FMOD13ChannelStreamFUiUi(void *self, unsigned int a1, unsigned int a2) {
-    if (setLoopPoints__Q24FMOD11ChannelRealFUiUi(self, a1, a2)) {
-        return 0;
+FMOD_RESULT ChannelStream::setPosition(unsigned int position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result = FMOD_OK;
+    Stream *stream;
+    int count;
+
+    if (mFlags & CHANNELREAL_FLAG_STOPPED) {
+        return FMOD_ERR_INVALID_HANDLE;
     }
-    ((VObj_130_38_EE9A *)*(void **)((char *)self + 0x58))->f38(a1, 2, a1 + a2 - 1, 2);
-    return 0;
-}
 
-// 0x8066FED0, size 0x64, FMOD::ChannelStream::setLoopCount
-extern "C" int setLoopCount__Q24FMOD13ChannelStreamFi(void *self, int a1) {
-    if (setLoopCount__Q24FMOD11ChannelRealFi(self, a1)) {
-        return 0;
+    stream = (Stream *)mSound;
+    if (!stream) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    ((VObj_130_36_E8EA *)*(void **)((char *)self + 0x58))->f36(a1);
-    return 0;
-}
 
-// 0x8066FF40, size 0x6C, FMOD::ChannelStream::set3DAttributes
-extern "C" int set3DAttributes__Q24FMOD13ChannelStreamFv(void *a0) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_26_005A *)t1)->f26();
-        v2++;
+    switch (postype) {
+    case FMOD_TIMEUNIT_MS:
+        position = (unsigned int)((float)position / 1000.0f * stream->mDefaultFrequency);
+        postype = FMOD_TIMEUNIT_PCM;
+        break;
+    case FMOD_TIMEUNIT_PCMBYTES:
+        stream->getSamplesFromBytes(position, &position);
+        postype = FMOD_TIMEUNIT_PCM;
+        break;
     }
-    return v1;
-}
 
-// 0x8066FFB0, size 0x6C, FMOD::ChannelStream::set3DMinMaxDistance
-extern "C" int set3DMinMaxDistance__Q24FMOD13ChannelStreamFv(void *a0) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_27_005A *)t1)->f27();
-        v2++;
+    if (postype == FMOD_TIMEUNIT_SENTENCE) {
+        stream->mSubSoundIndex = stream->mSubSoundList[position];
+        postype = FMOD_TIMEUNIT_MS;
+        position = 0;
     }
-    return v1;
-}
 
-// 0x80670020, size 0x8C, FMOD::ChannelStream::set3DOcclusion
-extern "C" int set3DOcclusion__Q24FMOD13ChannelStreamFff(void *a0, float a1, float a2) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_28_977A *)t1)->f28(a1, a2);
-        v2++;
+    if (postype != FMOD_TIMEUNIT_PCM || stream->mSubSoundIndex != stream->mCodec->mSubSoundIndex || stream->mFlags & FMOD_SOUND_FLAG_FLUSH || mFlags & CHANNELREAL_FLAG_ALLOCATED) {
+        unsigned int currentthread;
+        bool paused;
+
+        FMOD_OS_Thread_GetCurrentID(&currentthread);
+
+        mSubChannel[0]->getPaused(&paused);
+
+        FMOD_OS_CriticalSection_Enter(mSystem->mStreamUpdateCrit);
+
+        for (count = 0; count < mNumSubChannels; count++) {
+            mSubChannel[count]->setPaused(true);
+        }
+
+        result = stream->setPosition(position, postype);
+        if (result == FMOD_OK) {
+            for (count = 0; count < mNumSubChannels; count++) {
+                mSubChannel[count]->setPosition(0, FMOD_TIMEUNIT_PCM);
+            }
+
+            mLastPCM = 0;
+            mFillPosition = 0;
+            mPosition = position;
+            mFilled = 0;
+            mPlayed = 0;
+
+            result = stream->flush();
+        }
+
+        for (count = 0; count < mNumSubChannels; count++) {
+            mSubChannel[count]->setPaused(paused);
+        }
+
+        FMOD_OS_CriticalSection_Leave(mSystem->mStreamUpdateCrit);
+    } else if (stream->mSubSoundList && stream->mSubSoundShared && stream->mSubSoundIndex != stream->mSubSoundShared->mSubSoundIndex) {
+        stream->mSubSoundShared->updateSubSound(stream->mSubSoundIndex, true);
     }
-    return v1;
+
+    return result;
 }
 
-// 0x806700B0, size 0x74, FMOD::ChannelStream::setReverbProperties
-extern "C" int setReverbProperties__Q24FMOD13ChannelStreamFPC29FMOD_REVERB_CHANNELPROPERTIES(void *a0, void *a1) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4)) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_29_008E *)t1)->f29(a1);
-        v2++;
+FMOD_RESULT ChannelStream::getPosition(unsigned int *position, FMOD_TIMEUNIT postype) {
+    FMOD_RESULT result;
+    Stream *stream;
+    bool sentence = false;
+
+    if (!position) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    return v1;
-}
 
-// 0x80670130, size 0x7C, FMOD::ChannelStream::getReverbProperties
-extern "C" int getReverbProperties__Q24FMOD13ChannelStreamFP29FMOD_REVERB_CHANNELPROPERTIES(void *a0, void *a1) {
-    int v1 = 0;
-    int v2 = 0;
-    while (v2 < *(int *)((char *)a0 + 0x4) && v2 < 1) {
-        void *t1 = *(void **)((char *)&((xE4 *)a0)[v2] + 0x8);
-        v1 = ((VObj_9C_30_008E *)t1)->f30(a1);
-        v2++;
+    stream = (Stream *)mSound;
+    if (!stream) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    return v1;
-}
 
-// 0x806701B0, size 0x18, FMOD::ChannelStream::isPlaying
-extern "C" int isPlaying__Q24FMOD13ChannelStreamFPbb(void *self, bool *a1, bool a2) {
-    *a1 = *(unsigned char *)((char *)self + 0xac) == 0;
-    return 0;
-}
-
-// 0x806701D0, size 0x14, FMOD::ChannelStream::getSpectrum
-extern "C" void getSpectrum__Q24FMOD13ChannelStreamFPfii19FMOD_DSP_FFT_WINDOW(void *self, float *a1, int a2, int a3, int a4) {
-    ((VObj_9C_33_663C *)*(int *)((char *)self + 0x8))->f33();
-}
-
-// 0x806701F0, size 0x14, FMOD::ChannelStream::getWaveData
-extern "C" void getWaveData__Q24FMOD13ChannelStreamFPfii(void *self, float *a1, int a2, int a3) {
-    ((VObj_9C_34_663C *)*(int *)((char *)self + 0x8))->f34();
-}
-
-// 0x80670210, size 0x14, FMOD::ChannelStream::getDSPHead
-extern "C" void getDSPHead__Q24FMOD13ChannelStreamFPPQ24FMOD4DSPI(void *self, void **a1) {
-    ((VObj_9C_35_663C *)*(int *)((char *)self + 0x8))->f35();
-}
-
-// 0x80670230, size 0x8, FMOD::ChannelStream::isStream
-extern "C" int isStream__Q24FMOD13ChannelStreamFv(void *self) {
-    return 1;
-}
-
-// 0x80670240, size 0x40, FMOD::ChannelStream::destructor
-extern "C" void *__dt__Q24FMOD13ChannelStreamFv(void *self, int a1) {
-    if (self && a1 > 0) {
-        __dl__FPv(self);
+    if (postype == FMOD_TIMEUNIT_SENTENCE_MS) {
+        postype = FMOD_TIMEUNIT_MS;
+        sentence = true;
+    } else if (postype == FMOD_TIMEUNIT_SENTENCE_PCM) {
+        postype = FMOD_TIMEUNIT_PCM;
+        sentence = true;
+    } else if (postype == FMOD_TIMEUNIT_SENTENCE_PCMBYTES) {
+        postype = FMOD_TIMEUNIT_PCMBYTES;
+        sentence = true;
+    } else if (postype == FMOD_TIMEUNIT_SENTENCE || postype == FMOD_TIMEUNIT_SENTENCE_SUBSOUND) {
+        sentence = true;
     }
-    return self;
+
+    if (sentence && !stream->mSubSoundList) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+
+    if (postype == FMOD_TIMEUNIT_MS || postype == FMOD_TIMEUNIT_PCM || postype == FMOD_TIMEUNIT_PCMBYTES || postype == FMOD_TIMEUNIT_SENTENCE || postype == FMOD_TIMEUNIT_SENTENCE_SUBSOUND) {
+        unsigned int pcm = mPosition;
+        int count;
+        int subsound = 0;
+
+        if (sentence) {
+            for (count = 0; count < mSound->mSubSoundListNum; count++) {
+                unsigned int length;
+
+                if (mSound->mSubSoundShared) {
+                    FMOD_CODEC_WAVEFORMAT waveformat;
+
+                    result = stream->mCodec->mDescription.getwaveformat(stream->mCodec, stream->mSubSoundList[count], &waveformat);
+                    if (result != FMOD_OK) {
+                        return result;
+                    }
+
+                    length = waveformat.lengthpcm;
+                } else {
+                    length = mSound->mSubSound[mSound->mSubSoundList[count]]->mLength;
+                }
+
+                if (pcm >= length) {
+                    pcm -= length;
+                    subsound++;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        if (postype == FMOD_TIMEUNIT_SENTENCE) {
+            *position = subsound;
+        } else if (postype == FMOD_TIMEUNIT_SENTENCE_SUBSOUND) {
+            *position = mSound->mSubSoundList[subsound];
+        } else if (postype == FMOD_TIMEUNIT_PCM) {
+            *position = pcm;
+        } else if (postype == FMOD_TIMEUNIT_PCMBYTES) {
+            SoundI::getBytesFromSamples(pcm, position, mSound->mChannels, mSound->mFormat);
+        } else if (postype == FMOD_TIMEUNIT_MS) {
+            *position = (unsigned int)((float)pcm / mSound->mDefaultFrequency * 1000.0f);
+        }
+    } else {
+        return stream->getPosition(position, postype);
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelStream::setLoopPoints(unsigned int loopstart, unsigned int looplength) {
+    FMOD_RESULT result;
+
+    result = ChannelReal::setLoopPoints(loopstart, looplength);
+    if (result != FMOD_OK) {
+        return FMOD_OK;
+    }
+
+    mSound->setLoopPoints(loopstart, FMOD_TIMEUNIT_PCM, loopstart + looplength - 1, FMOD_TIMEUNIT_PCM);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelStream::setLoopCount(int loopcount) {
+    FMOD_RESULT result;
+
+    result = ChannelReal::setLoopCount(loopcount);
+    if (result != FMOD_OK) {
+        return FMOD_OK;
+    }
+
+    mSound->setLoopCount(loopcount);
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelStream::set3DAttributes() {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->set3DAttributes();
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::set3DMinMaxDistance() {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->set3DMinMaxDistance();
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::set3DOcclusion(float directOcclusion, float reverbOcclusion) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->set3DOcclusion(directOcclusion, reverbOcclusion);
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::setReverbProperties(const FMOD_REVERB_CHANNELPROPERTIES *prop) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels; count++) {
+        result = mSubChannel[count]->setReverbProperties(prop);
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::getReverbProperties(FMOD_REVERB_CHANNELPROPERTIES *prop) {
+    FMOD_RESULT result = FMOD_OK;
+    int count;
+
+    for (count = 0; count < mNumSubChannels && count < 1; count++) {
+        result = mSubChannel[count]->getReverbProperties(prop);
+    }
+
+    return result;
+}
+
+FMOD_RESULT ChannelStream::isPlaying(bool *isplaying, bool includethreadlatency) {
+    *isplaying = !mFinished;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT ChannelStream::getSpectrum(float *spectrumarray, int numvalues, int channeloffset, FMOD_DSP_FFT_WINDOW windowtype) {
+    return mSubChannel[0]->getSpectrum(spectrumarray, numvalues, channeloffset, windowtype);
+}
+
+FMOD_RESULT ChannelStream::getWaveData(float *wavearray, int numvalues, int channeloffset) {
+    return mSubChannel[0]->getWaveData(wavearray, numvalues, channeloffset);
+}
+
+FMOD_RESULT ChannelStream::getDSPHead(DSPI **dsp) {
+    return mSubChannel[0]->getDSPHead(dsp);
+}
+
 }

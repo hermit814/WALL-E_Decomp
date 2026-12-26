@@ -1,3365 +1,3443 @@
-// GFxStyledText.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GFxStyledText.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxSGMLParser.h"
+#include "GUTF8Util.h"
 
-
-// Functions and globals defined in other units, or later in this one
-namespace GUTF8Util { void EncodeChar(char *, long *, unsigned long); }
-template<class T0> float PixelsToTwips(float);
-template<class T0> double TwipsToPixels(double);
-extern "C" void *__ct__16GFxTextEditorKitFP14GFxTextDocView(void *, void *);
-extern "C" void __dl__16GNewOverrideBaseFPv(void *);
-extern "C" void *__dt__17GFxDrawingContextFv(void *, int);
-extern "C" void *__dt__17GFxTextLineBufferFv(void *, int);
-extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
-extern "C" void *__dt__18GFxTextHighlighterFv(void *, int);
-extern "C" void *__dt__Q214GFxTextDocView16ImageSubstitutorFv(void *, int);
-extern "C" int __vt__14GFxTextDocView[];
-namespace std { template<class T0, class T1, class T2> long find_index_in_sorted_array(const std::garray<GFxTextDocView::ImageSubstitutor::Element> &, const GFxImageSubstCmp::Comparable &, const GFxImageSubstCmp::Comparator &); }
-namespace std { template<class T0, class T1, class T2> long find_index_in_sorted_primitive_array(const std::garray<GFxTextDocView::ImageSubstitutor::Element> &, unsigned long, const GFxImageSubstCmp::Comparable &, const GFxImageSubstCmp::Comparator &); }
-namespace std { template<class T0, class T1, class T2> long find_insertion_index_in_sorted_array(const std::garray<GFxTextDocView::ImageSubstitutor::Element> &, const GFxImageSubstCmp::Comparable &, const GFxImageSubstCmp::Comparator &); }
-namespace std { template<class T0, class T1, class T2> long find_insertion_index_in_sorted_primitive_array(const std::garray<GFxTextDocView::ImageSubstitutor::Element> &, unsigned long, const GFxImageSubstCmp::Comparable &, const GFxImageSubstCmp::Comparator &); }
-unsigned long gfc_wcslen(const wchar_t *);
-extern "C" int memcmp(const void *, const void *, unsigned long);
-extern "C" void *memcpy(void *, const void *, unsigned long);
-extern "C" unsigned long strlen(const char *);
-#ifdef NON_MATCHING
-template<class T0> unsigned short PixelsToTwips(unsigned short);
-extern "C" void *__ct__17GRefCountBaseImplFv(void *);
-extern "C" void *__ct__Q213GFxStyledText19ParagraphPtrWrapperFRCQ213GFxStyledText19ParagraphPtrWrapper(void *, void *);
-extern "C" void *__dt__16GFxTextParagraphFv(void *, int);
-extern "C" void *__nw__FUlPv(unsigned long, void *);
-extern "C" int __vt__16GFxTextAllocator[];
-extern "C" int __vt__16GFxTextEditorKit[];
-extern "C" int __vt__22GFxTextParagraphFormat[];
-extern "C" int _current_locale;
-namespace std { template<class T0, class T1, class T2> long find_index_in_sorted_primitive_array(const std::garray<GFxStyledText::ParagraphPtrWrapper> &, unsigned long, const unsigned long &, const GFxStyledText::ParagraphComparator &); }
-extern "C" void *memmove(void *, const void *, unsigned long);
-extern "C" void *memset(void *, int, unsigned long);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-#ifdef NON_MATCHING
-// 0x80557010, size 0x17C, line 77. Compiles, but does not match the original code.
-void GFxTextFormat::SetFontName(const char *pfontName, unsigned long fontNameSz) {
-    if (fontNameSz == 0xffffffff) {
-        fontNameSz = strlen(pfontName);
-    }
-    if ((this->PresentMask >> 11) & 1) {
-        if (fontNameSz != strlen(this->FontName) || GFxString::CompareNoCase(pfontName, this->FontName, fontNameSz)) {
-            GFxFontHandle *t1 = this->pFontHandle.pObject;
-            if (t1) {
-                int t2 = t1->RefCount;
-                t1->RefCount--;
-                if (!t1->RefCount && t1) {
-                    if (t1->pFontManager) {
-                        t1->pFontManager->RemoveFontHandle(t1);
-                    }
-                    if (&t1->pSourceMovieDef && t1->pSourceMovieDef.pObject) {
-                        t1->pSourceMovieDef.pObject->Release();
-                    }
-                    if (&t1->pFont && t1->pFont.pObject) {
-                        t1->pFont.pObject->Release();
-                    }
-                    if (&t1->FontName) {
-                        GFxString::DataDesc *t3 = t1->FontName.pData;
-                        if (!(GAtomic_ExchangeAdd((unsigned long *)&t3->RefCount, 0xffffffff) - 1)) {
-                            GMemory::Free(t3);
-                        }
-                    }
-                    GMemory::Free(t1);
-                }
-            }
-            this->pFontHandle.pObject = 0;
-            this->PresentMask &= -2049;
-        }
-    }
-    if (fontNameSz > 50) {
-        fontNameSz = 50;
-    }
-    memcpy(this->FontName, pfontName, fontNameSz);
-    this->FontName[fontNameSz] = 0;
-    this->PresentMask |= 4;
+void GFxTextFormat::SetFontName(const char *pfontName, UPInt fontNameSz) {
+    if (fontNameSz == GFC_MAX_UPINT) fontNameSz = strlen(pfontName);
+    if (IsFontHandleSet() && (fontNameSz != strlen(FontName) || GFxString::CompareNoCase(pfontName, FontName, fontNameSz) != 0)) ClearFontHandle();
+    fontNameSz = std::gpmin<UPInt>(fontNameSz, sizeof(FontName) - 1);
+    memcpy(FontName, pfontName, fontNameSz);
+    FontName[fontNameSz] = '\0';
+    PresentMask |= PresentMask_FontList;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80557190, size 0x288, line 95. Compiles, but does not match the original code.
-void GFxTextFormat::SetFontName(const wchar_t *pfontName, unsigned long fontNameSz) {
-    if (fontNameSz == 0xffffffff) {
-        fontNameSz = gfc_wcslen(pfontName);
-    }
-    if ((this->PresentMask >> 11) & 1) {
-        if (fontNameSz != strlen(this->FontName)) {
-            unsigned long i;
-            i = 0;
-            for (; i < fontNameSz && this->FontName[i]; i++) {
-                if (this->FontName[i] != (signed char)pfontName[i]) {
-                    GFxFontHandle *t1 = this->pFontHandle.pObject;
-                    if (t1) {
-                        int t2 = t1->RefCount;
-                        t1->RefCount--;
-                        if (!t1->RefCount && t1) {
-                            if (t1->pFontManager) {
-                                t1->pFontManager->RemoveFontHandle(t1);
-                            }
-                            if (&t1->pSourceMovieDef && t1->pSourceMovieDef.pObject) {
-                                t1->pSourceMovieDef.pObject->Release();
-                            }
-                            if (&t1->pFont && t1->pFont.pObject) {
-                                t1->pFont.pObject->Release();
-                            }
-                            if (&t1->FontName) {
-                                GFxString::DataDesc *t3 = t1->FontName.pData;
-                                if (!(GAtomic_ExchangeAdd((unsigned long *)&t3->RefCount, 0xffffffff) - 1)) {
-                                    GMemory::Free(t3);
-                                }
-                            }
-                            GMemory::Free(t1);
-                        }
-                    }
-                    this->pFontHandle.pObject = 0;
-                    this->PresentMask &= -2049;
-                    break;
-                }
+void GFxTextFormat::SetFontName(const wchar_t *pfontName, UPInt fontNameSz) {
+    if (fontNameSz == GFC_MAX_UPINT) fontNameSz = gfc_wcslen(pfontName);
+    if (IsFontHandleSet() && fontNameSz != strlen(FontName)) {
+        for (UPInt i = 0; i < fontNameSz && FontName[i] != '\0'; ++i) {
+            if (FontName[i] != char(pfontName[i])) {
+                ClearFontHandle();
+                break;
             }
         }
     }
-    if (fontNameSz > 50) {
-        fontNameSz = 50;
-    }
-    unsigned long v1 = fontNameSz;
-    unsigned long i_2 = 0;
-    if (fontNameSz > 0) {
-        if (fontNameSz >> 3) {
-            unsigned long v2 = i_2;
-            int v3 = 0;
-            int i1;
-            for (i1 = 0; i1 < (int)(fontNameSz >> 3); i1++) {
-                this->FontName[v2] = *(unsigned short *)((char *)pfontName + v3);
-                this->FontName[v2 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2));
-                this->FontName[v2 + 1 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2 + 2));
-                this->FontName[v2 + 1 + 1 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2 + 2 + 2));
-                this->FontName[v2 + 1 + 1 + 1 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2 + 2 + 2 + 2));
-                this->FontName[v2 + 1 + 1 + 1 + 1 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2 + 2 + 2 + 2 + 2));
-                this->FontName[v2 + 1 + 1 + 1 + 1 + 1 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2 + 2 + 2 + 2 + 2 + 2));
-                this->FontName[v2 + 1 + 1 + 1 + 1 + 1 + 1 + 1] = *(unsigned short *)((char *)pfontName + (v3 + 2 + 2 + 2 + 2 + 2 + 2 + 2));
-                i_2 = v2 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
-                v2 = i_2;
-                v3 = v3 + 2 + 2 + 2 + 2 + 2 + 2 + 2 + 2;
-            }
-            v1 = fontNameSz & 7;
-            if (v1) {
-                int v4 = v3;
-                int i2;
-                for (i2 = 0; i2 < (int)v1; i2++) {
-                    this->FontName[v2] = *(unsigned short *)((char *)pfontName + v4);
-                    i_2 = v2 + 1;
-                    v4 += 2;
-                }
-            }
-        } else {
-            int i3;
-            for (i3 = 0; i3 < (int)v1; i3++) {
-                this->FontName[i_2] = pfontName[i3];
-                i_2++;
-            }
-        }
-    }
-    this->FontName[fontNameSz] = 0;
-    this->PresentMask |= 4;
+    fontNameSz = std::gpmin<UPInt>(fontNameSz, sizeof(FontName) - 1);
+    for (UPInt i = 0; i < fontNameSz; ++i) FontName[i] = char(pfontName[i]);
+    FontName[fontNameSz] = '\0';
+    PresentMask |= PresentMask_FontList;
 }
-#endif
 
-// 0x80557420, size 0xF8, line 126
 void GFxTextFormat::SetFontHandle(GFxFontHandle *pfontHandle) {
-    this->pFontHandle.operator=(pfontHandle);
-    this->PresentMask |= 2048;
+    pFontHandle = pfontHandle;
+    PresentMask |= PresentMask_FontHandle;
 }
 
-// 0x80557520, size 0x80, line 132
-void GFxTextFormat::SetUrl(const char *purl, unsigned long urlSz) {
-    if (urlSz == 0xffffffff) {
-        urlSz = strlen(purl);
-    }
-    this->Url.Resize(0);
-    this->Url.AppendString(purl, urlSz);
-    this->PresentMask |= 256;
+void GFxTextFormat::SetUrl(const char *purl, UPInt urlSz) {
+    if (urlSz == GFC_MAX_UPINT) urlSz = strlen(purl);
+    Url.Resize(0);
+    Url.AppendString(purl, urlSz);
+    PresentMask |= PresentMask_Url;
 }
 
-#ifdef NON_MATCHING
-// 0x805575A0, size 0x13C, line 159. Compiles, but does not match the original code.
+void GFxTextFormat::SetUrl(const wchar_t *purl, UPInt urlSz) {
+    if (urlSz == GFC_MAX_UPINT) urlSz = gfc_wcslen(purl);
+    Url.Resize(0);
+    Url.AppendString(purl, urlSz);
+    PresentMask |= PresentMask_Url;
+}
+
+void GFxTextFormat::SetUrl(const GFxString &url) {
+    Url = url;
+    PresentMask |= PresentMask_Url;
+}
+
 void GFxTextFormat::SetBold(bool bold) {
-    if ((this->PresentMask >> 11) & 1 && bold != (this->FormatFlags & 1)) {
-        GFxFontHandle *t1 = this->pFontHandle.pObject;
-        if (t1) {
-            int t2 = t1->RefCount;
-            t1->RefCount--;
-            if (!t1->RefCount && t1) {
-                if (t1->pFontManager) {
-                    t1->pFontManager->RemoveFontHandle(t1);
-                }
-                if (&t1->pSourceMovieDef && t1->pSourceMovieDef.pObject) {
-                    t1->pSourceMovieDef.pObject->Release();
-                }
-                if (&t1->pFont && t1->pFont.pObject) {
-                    t1->pFont.pObject->Release();
-                }
-                if (&t1->FontName) {
-                    GFxString::DataDesc *t3 = t1->FontName.pData;
-                    if (!(GAtomic_ExchangeAdd((unsigned long *)&t3->RefCount, 0xffffffff) - 1)) {
-                        GMemory::Free(t3);
-                    }
-                }
-                GMemory::Free(t1);
-            }
-        }
-        this->pFontHandle.pObject = 0;
-        this->PresentMask &= -2049;
-    }
-    if (bold) {
-        this->FormatFlags |= 1;
-    } else {
-        this->FormatFlags &= 254;
-    }
-    this->PresentMask |= 16;
+    if (IsFontHandleSet() && bold != IsBold()) ClearFontHandle();
+    if (bold) FormatFlags |= Format_Bold;
+    else FormatFlags &= ~Format_Bold;
+    PresentMask |= PresentMask_Bold;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805576E0, size 0x13C, line 178. Compiles, but does not match the original code.
 void GFxTextFormat::SetItalic(bool italic) {
-    if (((GFxEditTextCharacterDef *)&this->pRefCountImpl)->IsEmptyTextDef() && italic != ((GFxEditTextCharacter *)((char *)this + -0xa4))->IsHtml()) {
-        this->pFontHandle.operator=(*(GFxFontHandle *)0);
-        this->PresentMask &= -2049;
-    }
-    ((GFxStaticTextCharacterDef *)((char *)this + -0x24))->SetHasInstances(italic);
-    this->PresentMask |= 32;
-}
-#endif
-
-// 0x80557820, size 0x34, line 197
-void GFxTextFormat::SetUnderline(bool a0) {
-    if (a0) {
-        this->FormatFlags = this->FormatFlags | 4;
-    } else {
-        this->FormatFlags = this->FormatFlags & -5;
-    }
-    this->PresentMask = this->PresentMask | 64;
+    if (IsFontHandleSet() && italic != IsItalic()) ClearFontHandle();
+    if (italic) FormatFlags |= Format_Italic;
+    else FormatFlags &= ~Format_Italic;
+    PresentMask |= PresentMask_Italic;
 }
 
-// 0x80557860, size 0x34, line 210
-void GFxTextFormat::SetKerning(bool a0) {
-    if (a0) {
-        this->FormatFlags = this->FormatFlags | 8;
-    } else {
-        this->FormatFlags = this->FormatFlags & -9;
-    }
-    this->PresentMask = this->PresentMask | 128;
+void GFxTextFormat::SetUnderline(bool underline) {
+    if (underline) FormatFlags |= Format_Underline;
+    else FormatFlags &= ~Format_Underline;
+    PresentMask |= PresentMask_Underline;
 }
 
-// 0x805578A0, size 0x500, TODO: Merge__13GFxTextFormatCFRC13GFxTextFormat
-// 0x80557F70, size 0x8C4, TODO: Intersection__13GFxTextFormatCFRC13GFxTextFormat
-// 0x80558840, size 0xF8, line 290
+void GFxTextFormat::SetKerning(bool kerning) {
+    if (kerning) FormatFlags |= Format_Kerning;
+    else FormatFlags &= ~Format_Kerning;
+    PresentMask |= PresentMask_Kerning;
+}
+
+bool GFxTextFormat::IsFontSame(const GFxTextFormat &fmt) const {
+    return ((IsFontNameSet() && fmt.IsFontNameSet() && !GFxString::CompareNoCase(FontName, fmt.FontName)) ||
+            (IsFontHandleSet() && fmt.IsFontHandleSet() && pFontHandle == fmt.pFontHandle)) &&
+           IsBold() == fmt.IsBold() && IsItalic() == fmt.IsItalic();
+}
+
+GFxTextFormat GFxTextFormat::Merge(const GFxTextFormat &fmt) const {
+    GFxTextFormat result = *this;
+    if (fmt.IsBoldSet()) result.SetBold(fmt.IsBold());
+    if (fmt.IsItalicSet()) result.SetItalic(fmt.IsItalic());
+    if (fmt.IsUnderlineSet()) result.SetUnderline(fmt.IsUnderline());
+    if (fmt.IsKerningSet()) result.SetKerning(fmt.IsKerning());
+    if (fmt.IsColorSet()) result.SetColor(fmt.GetColor());
+    if (fmt.IsAlphaSet()) result.SetAlpha(fmt.GetAlpha());
+    if (fmt.IsLetterSpacingSet()) result.SetLetterSpacingInTwips(fmt.GetLetterSpacingInTwips());
+    if (fmt.IsFontSizeSet()) result.SetFontSizeInTwips(fmt.GetFontSizeInTwips());
+    if (fmt.IsFontNameSet()) result.SetFontName(fmt.GetFontName());
+    if (fmt.IsFontHandleSet()) result.SetFontHandle(fmt.GetFontHandle());
+    if (fmt.IsUrlSet()) result.SetUrl(fmt.GetUrl());
+    if (fmt.IsImageDescSet()) result.SetImageDesc(fmt.GetImageDesc());
+    return result;
+}
+
+GFxTextFormat GFxTextFormat::Intersection(const GFxTextFormat &fmt) const {
+    GFxTextFormat result;
+    if (IsBoldSet() && fmt.IsBoldSet() && IsBold() == fmt.IsBold()) result.SetBold(fmt.IsBold());
+    if (IsItalicSet() && fmt.IsItalicSet() && IsItalic() == fmt.IsItalic()) result.SetItalic(fmt.IsItalic());
+    if (IsUnderlineSet() && fmt.IsUnderlineSet() && IsUnderline() == fmt.IsUnderline()) result.SetUnderline(fmt.IsUnderline());
+    if (IsKerningSet() && fmt.IsKerningSet() && IsKerning() == fmt.IsKerning()) result.SetKerning(fmt.IsKerning());
+    if (IsColorSet() && fmt.IsColorSet() && GetColor() == fmt.GetColor()) result.SetColor(fmt.GetColor());
+    if (IsAlphaSet() && fmt.IsAlphaSet() && GetAlpha() == fmt.GetAlpha()) result.SetAlpha(fmt.GetAlpha());
+    if (IsLetterSpacingSet() && fmt.IsLetterSpacingSet() && GetLetterSpacing() == fmt.GetLetterSpacing()) result.SetLetterSpacingInTwips(fmt.GetLetterSpacingInTwips());
+    if (IsFontSizeSet() && fmt.IsFontSizeSet() && GetFontSizeInTwips() == fmt.GetFontSizeInTwips()) result.SetFontSizeInTwips(fmt.GetFontSizeInTwips());
+    if (IsFontNameSet() && fmt.IsFontNameSet() && GFxString::CompareNoCase(GetFontName(), fmt.GetFontName()) == 0) result.SetFontName(fmt.GetFontName());
+    if (IsFontHandleSet() && fmt.IsFontHandleSet() && GetFontHandle() == fmt.GetFontHandle()) result.SetFontHandle(fmt.GetFontHandle());
+    if (IsUrlSet() && fmt.IsUrlSet() && Url.CompareNoCase(fmt.Url) == 0) result.SetUrl(fmt.GetUrl());
+    if (IsImageDescSet() && fmt.IsImageDescSet() && GetImageDesc() == fmt.GetImageDesc()) result.SetImageDesc(fmt.GetImageDesc());
+    return result;
+}
+
 void GFxTextFormat::InitByDefaultValues() {
-    this->Color &= 0xff000000;
-    this->PresentMask |= 1;
-    this->SetFontName("Times New Roman", -1);
-    this->FontSize = 12.0 < TwipsToPixels<double>(65536.0) ? (int)PixelsToTwips<float>(12.0f) : 65535;
-    this->PresentMask |= 8;
-    this->SetBold(false);
-    this->SetItalic(false);
-    this->FormatFlags &= -13;
-    this->Color |= 0xff000000;
-    this->LetterSpacing = 0;
-    this->PresentMask = (this->PresentMask | 192) & -1025 & (unsigned int)-3;
-    this->Url.Resize(0);
-    this->PresentMask &= -257;
+    SetColor(0);
+    SetFontName("Times New Roman");
+    SetFontSize(12);
+    SetBold(false);
+    SetItalic(false);
+    SetUnderline(false);
+    SetKerning(false);
+    ClearAlpha();
+    ClearLetterSpacing();
+    ClearUrl();
 }
 
-#ifdef NON_MATCHING
-// 0x80558940, size 0x218, line 305. Compiles, but does not match the original code.
-unsigned long GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &data) const {
-    unsigned long v[4];
-    v[0] = 0;
-    v[1] = 0;
-    v[2] = 0;
-    v[3] = 0;
-    if (data.PresentMask & 1 || data.PresentMask & 1024) {
-        v[0] |= data.Color;
-    }
-    if (data.PresentMask & 2) {
-        v[1] |= data.LetterSpacing;
-    }
-    if (data.PresentMask & 8) {
-        v[1] |= data.FontSize << 16;
-    }
-    v[0] |= data.FormatFlags << 24;
-    v[1] |= data.PresentMask << 24;
-    if (data.PresentMask & 2048) {
-        v[2] = (unsigned long)data.pFontHandle.pObject;
-    }
-    if (data.PresentMask & 512) {
-        v[3] = (unsigned long)data.pImageDesc.pObject;
-    }
-    unsigned long hash = 5381;
-    unsigned long v2 = hash;
-    int i;
-    for (i = 0; i < 2; i++) {
-        int tmp1;
-        hash = (((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) + *(unsigned char *)((char *)&tmp1 - 0x6)) << 16) + (((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) + *(unsigned char *)((char *)&tmp1 - 0x6)) << 6) - ((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)&tmp1 - 0x1)) + *(unsigned char *)((char *)&tmp1 - 0x2)) + *(unsigned char *)((char *)&tmp1 - 0x3)) + *(unsigned char *)((char *)&tmp1 - 0x4)) + *(unsigned char *)((char *)&tmp1 - 0x5)) + *(unsigned char *)((char *)&tmp1 - 0x6)) + *(unsigned char *)((char *)&tmp1 - 0x7);
-        hash = (hash << 16) + (hash << 6) - hash + *(unsigned char *)((char *)&tmp1 - 0x2);
-        v2 = hash;
-    }
-    if (data.PresentMask & 4) {
-        unsigned long t1 = strlen(data.FontName);
-        hash = v2 ^ GFxString::BernsteinHashFunctionCIS(data.FontName, t1, 5381);
-    } else {
-        hash = v2;
-    }
-    if (data.PresentMask & 256) {
-        hash ^= GFxString::BernsteinHashFunctionCIS(data.Url.pData->Data, data.Url.pData->Size & 0x7fffffff, 5381);
-    }
+UPInt GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &data) const {
+    UPInt v[4] = { 0, 0, 0, 0 };
+    if (data.IsColorSet() || data.IsAlphaSet()) v[0] |= data.Color;
+    if (data.IsLetterSpacingSet()) v[1] |= data.LetterSpacing;
+    if (data.IsFontSizeSet()) v[1] |= UPInt(data.FontSize) << 16;
+    v[0] |= UPInt(data.FormatFlags) << 24;
+    v[1] |= UPInt(data.PresentMask) << 24;
+    if (data.IsFontHandleSet()) v[2] = (UPInt)data.pFontHandle.GetPtr();
+    if (data.IsImageDescSet()) v[3] = (UPInt)data.pImageDesc.GetPtr();
+    UPInt hash = std::gfixed_size_hash<int>::sdbm_hash(v, sizeof(v));
+    if (data.IsFontNameSet()) hash ^= GFxString::BernsteinHashFunctionCIS(data.FontName, strlen(data.FontName));
+    if (data.IsUrlSet()) hash ^= GFxString::BernsteinHashFunctionCIS(data.Url.ToCStr(), data.Url.GetSize());
     return hash;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80558B60, size 0x1B0, line 333. Compiles, but does not match the original code.
-GFxTextParagraphFormat GFxTextParagraphFormat::Merge(const GFxTextParagraphFormat &a0) const {
-    GFxTextParagraphFormat ret_;
-    __ct__17GRefCountBaseImplFv(&ret_);
-    *(int *)((char *)&ret_ + 0xc) = (int)__vt__22GFxTextParagraphFormat;
-    ret_.pTabStops = 0;
-    ret_.BlockIndent = this->BlockIndent;
-    ret_.Indent = this->Indent;
-    ret_.Leading = this->Leading;
-    ret_.LeftMargin = this->LeftMargin;
-    ret_.RightMargin = this->RightMargin;
-    ret_.Align = this->Align;
-    ret_.Bullet = this->Bullet;
-    ret_.PresentMask = this->PresentMask;
-    ret_.CopyTabStops(this->pTabStops);
-    if (a0.PresentMask & 1) {
-        ret_.Align = a0.Align;
-        ret_.PresentMask |= 1;
-    }
-    if (a0.PresentMask & 128) {
-        int v1 = 0;
-        if (a0.PresentMask & 128 && a0.Bullet) {
-            v1 = 1;
-        }
-        ret_.Bullet = v1;
-        ret_.PresentMask |= 128;
-    }
-    if (a0.PresentMask & 2) {
-        ret_.BlockIndent = a0.BlockIndent;
-        ret_.PresentMask |= 2;
-    }
-    if (a0.PresentMask & 4) {
-        ret_.Indent = a0.Indent;
-        ret_.PresentMask |= 4;
-    }
-    if (a0.PresentMask & 8) {
-        ret_.Leading = a0.Leading;
-        ret_.PresentMask |= 8;
-    }
-    if (a0.PresentMask & 16) {
-        ret_.LeftMargin = a0.LeftMargin;
-        ret_.PresentMask |= 16;
-    }
-    if (a0.PresentMask & 32) {
-        ret_.RightMargin = a0.RightMargin;
-        ret_.PresentMask |= 32;
-    }
-    if (a0.PresentMask & 64) {
-        ret_.SetTabStops(a0.pTabStops);
-    }
-    return ret_;
+GFxTextParagraphFormat GFxTextParagraphFormat::Merge(const GFxTextParagraphFormat &fmt) const {
+    GFxTextParagraphFormat result = *this;
+    if (fmt.IsAlignmentSet()) result.SetAlignment(fmt.GetAlignment());
+    if (fmt.IsBulletSet()) result.SetBullet(fmt.IsBullet());
+    if (fmt.IsBlockIndentSet()) result.SetBlockIndent(fmt.GetBlockIndent());
+    if (fmt.IsIndentSet()) result.SetIndent(fmt.GetIndent());
+    if (fmt.IsLeadingSet()) result.SetLeading(fmt.GetLeading());
+    if (fmt.IsLeftMarginSet()) result.SetLeftMargin(fmt.GetLeftMargin());
+    if (fmt.IsRightMarginSet()) result.SetRightMargin(fmt.GetRightMargin());
+    if (fmt.IsTabStopsSet()) result.SetTabStops(fmt.GetTabStops());
+    return result;
 }
-#endif
 
-// 0x80558D10, size 0x74, TODO: __dt__22GFxTextParagraphFormatFv
-#ifdef NON_MATCHING
-// 0x80558DF0, size 0x280, line 355. Compiles, but does not match the original code.
-GFxTextParagraphFormat GFxTextParagraphFormat::Intersection(const GFxTextParagraphFormat &a0) const {
-    GFxTextParagraphFormat ret_;
-    __ct__17GRefCountBaseImplFv(&ret_);
-    *(int *)((char *)&ret_ + 0xc) = (int)__vt__22GFxTextParagraphFormat;
-    ret_.pTabStops = 0;
-    ret_.BlockIndent = 0;
-    ret_.Indent = 0;
-    ret_.Leading = 0;
-    ret_.LeftMargin = 0;
-    ret_.RightMargin = 0;
-    ret_.Align = (unk::AlignType__v2)0;
-    ret_.Bullet = false;
-    ret_.PresentMask = 0;
-    if (this->PresentMask & 1 && a0.PresentMask & 1 && this->Align == a0.Align) {
-        ret_.Align = a0.Align;
-        ret_.PresentMask = 0;
-        ret_.PresentMask |= 1;
-    }
-    int v5;
-    if (this->PresentMask & 128 && a0.PresentMask & 128) {
-        unsigned int v1 = 0;
-        if (this->PresentMask & 128 && this->Bullet) {
-            v1 = 1;
-        }
-        int v2 = 0;
-        if (a0.PresentMask & 128 && a0.Bullet) {
-            v2 = 1;
-        }
-        int v4;
-        if (v1 == v2) {
-            int v3 = 0;
-            if (a0.PresentMask & 128 && a0.Bullet) {
-                v3 = 1;
-            }
-            v4 = v3;
-            ret_.Bullet = v3;
-            ret_.PresentMask |= 128;
-        } else {
-            v4 = v2;
-        }
-        v5 = v4;
-    } else {
-        v5 = 0;
-    }
-    if (this->PresentMask & 2 && a0.PresentMask & 2 && this->BlockIndent == a0.BlockIndent) {
-        ret_.BlockIndent = a0.BlockIndent;
-        ret_.PresentMask |= 2;
-    }
-    if (this->PresentMask & 4 && a0.PresentMask & 4 && this->Indent == a0.Indent) {
-        ret_.Indent = a0.Indent;
-        ret_.PresentMask |= 4;
-    }
-    if (this->PresentMask & 8 && a0.PresentMask & 8 && this->Leading == a0.Leading) {
-        ret_.Leading = a0.Leading;
-        ret_.PresentMask |= 8;
-    }
-    if (this->PresentMask & 16 && a0.PresentMask & 16 && this->LeftMargin == a0.LeftMargin) {
-        ret_.LeftMargin = a0.LeftMargin;
-        ret_.PresentMask |= 16;
-    }
-    if (this->PresentMask & 32 && a0.PresentMask & 32 && this->RightMargin == a0.RightMargin) {
-        ret_.RightMargin = a0.RightMargin;
-        ret_.PresentMask |= 32;
-    }
-    if (this->PresentMask & 64 && a0.PresentMask & 64) {
-        unsigned int *t1 = a0.pTabStops;
-        if (this->TabStopsEqual(t1)) {
-            ret_.SetTabStops(a0.pTabStops);
-        }
-    }
-    return ret_;
+GFxTextParagraphFormat GFxTextParagraphFormat::Intersection(const GFxTextParagraphFormat &fmt) const {
+    GFxTextParagraphFormat result;
+    if (IsAlignmentSet() && fmt.IsAlignmentSet() && GetAlignment() == fmt.GetAlignment()) result.SetAlignment(fmt.GetAlignment());
+    if (IsBulletSet() && fmt.IsBulletSet() && IsBullet() == fmt.IsBullet()) result.SetBullet(fmt.IsBullet());
+    if (IsBlockIndentSet() && fmt.IsBlockIndentSet() && GetBlockIndent() == fmt.GetBlockIndent()) result.SetBlockIndent(fmt.GetBlockIndent());
+    if (IsIndentSet() && fmt.IsIndentSet() && GetIndent() == fmt.GetIndent()) result.SetIndent(fmt.GetIndent());
+    if (IsLeadingSet() && fmt.IsLeadingSet() && GetLeading() == fmt.GetLeading()) result.SetLeading(fmt.GetLeading());
+    if (IsLeftMarginSet() && fmt.IsLeftMarginSet() && GetLeftMargin() == fmt.GetLeftMargin()) result.SetLeftMargin(fmt.GetLeftMargin());
+    if (IsRightMarginSet() && fmt.IsRightMarginSet() && GetRightMargin() == fmt.GetRightMargin()) result.SetRightMargin(fmt.GetRightMargin());
+    if (IsTabStopsSet() && fmt.IsTabStopsSet() && TabStopsEqual(fmt.GetTabStops())) result.SetTabStops(fmt.GetTabStops());
+    return result;
 }
-#endif
 
-// 0x80559070, size 0x70, line 377
 void GFxTextParagraphFormat::InitByDefaultValues() {
-    this->Align = (GFxTextParagraphFormat::AlignType)0;
-    this->BlockIndent = 0;
-    this->Bullet = false;
-    GFxTextParagraphFormat *t1 = this;
-    t1->Leading = t1->Indent = 0;
-    t1->RightMargin = t1->LeftMargin = 0;
-    t1->PresentMask = (short)(-3 & (t1->PresentMask | 1)) & 127 & -61U;
-    t1->FreeTabStops();
-    t1->PresentMask &= -65;
+    SetAlignment(Align_Left);
+    ClearBlockIndent();
+    ClearBullet();
+    ClearIndent();
+    ClearLeading();
+    ClearLeftMargin();
+    ClearRightMargin();
+    ClearTabStops();
 }
 
-// 0x805590E0, size 0x64, line 413
-void GFxTextParagraphFormat::SetTabStops(const unsigned int *a0) {
-    if (a0 && *a0) {
-        this->CopyTabStops(a0);
-        this->PresentMask = this->PresentMask | 64;
+void GFxTextParagraphFormat::SetTabStops(const UInt *psrcTabStops) {
+    if (psrcTabStops && psrcTabStops[0] > 0) {
+        CopyTabStops(psrcTabStops);
+        PresentMask |= PresentMask_TabStops;
     } else {
-        this->FreeTabStops();
-        this->PresentMask = this->PresentMask & -65;
+        FreeTabStops();
+        PresentMask &= ~PresentMask_TabStops;
     }
 }
 
-// 0x80559150, size 0x30, line 424
-unsigned int *GFxTextParagraphFormat::GetTabStops(unsigned int *a0) const {
-    if (this->pTabStops) {
-        unsigned int cnt = *this->pTabStops;
-        if (a0) {
-            *a0 = cnt;
-        }
-        return this->pTabStops + 1;
+const UInt *GFxTextParagraphFormat::GetTabStops(UInt *pnum) const {
+    if (pTabStops) {
+        UInt cnt = pTabStops[0];
+        if (pnum) *pnum = cnt;
+        return pTabStops + 1;
     }
     return 0;
 }
 
-// 0x80559180, size 0x28, line 436
-void GFxTextParagraphFormat::SetTabStopsElement(unsigned int a0, unsigned int a1) {
-    if (!this->pTabStops) {
-        return;
+void GFxTextParagraphFormat::SetTabStopsElement(UInt idx, UInt val) {
+    if (pTabStops) {
+        if (idx < pTabStops[0]) pTabStops[idx + 1] = val;
     }
-    if (a0 >= *this->pTabStops) {
-        return;
-    }
-    this->pTabStops[a0 + 1] = a1;
 }
 
-// 0x805591B0, size 0x54, TODO: AllocTabStops__22GFxTextParagraphFormatFUi
-// 0x80559210, size 0x38, TODO: FreeTabStops__22GFxTextParagraphFormatFv
-// 0x80559250, size 0x70, line 457
-bool GFxTextParagraphFormat::TabStopsEqual(const unsigned int *a0) const {
-    if (this->pTabStops == a0) {
-        return true;
-    }
-    if (this->pTabStops && a0) {
-        unsigned int c1 = *this->pTabStops;
-        if (c1 == *a0) {
-            return memcmp(this->pTabStops + 1, a0 + 1, c1 << 2) == 0;
-        }
+void GFxTextParagraphFormat::AllocTabStops(UInt num) {
+    FreeTabStops();
+    pTabStops = (UInt *)GALLOC_ALIGN((num + 1) * sizeof(UInt), sizeof(UInt));
+    pTabStops[0] = num;
+}
+
+void GFxTextParagraphFormat::FreeTabStops() {
+    GFREE_ALIGN(pTabStops);
+    pTabStops = 0;
+}
+
+bool GFxTextParagraphFormat::TabStopsEqual(const UInt *psrcTabStops) const {
+    if (pTabStops == psrcTabStops) return true;
+    if (pTabStops && psrcTabStops) {
+        UInt c1 = pTabStops[0];
+        if (c1 == psrcTabStops[0]) return memcmp(pTabStops + 1, psrcTabStops + 1, c1 * sizeof(UInt)) == 0;
     }
     return false;
 }
 
-// 0x805592C0, size 0xB0, TODO: CopyTabStops__22GFxTextParagraphFormatFPCUi
-// 0x80559370, size 0xF4, TODO: __as__22GFxTextParagraphFormatFRC22GFxTextParagraphFormat
-#ifdef NON_MATCHING
-// 0x80559470, size 0x1C4, line 502. Compiles, but does not match the original code.
-unsigned long GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFormat &a0) const {
-    unsigned long hash = 0;
-    unsigned long v9;
-    if (a0.PresentMask & 64 && a0.pTabStops) {
-        hash = 5381;
-        unsigned int v1 = (*a0.pTabStops + 1) << 2;
-        unsigned long v8;
-        if ((*a0.pTabStops + 1) << 2) {
-            unsigned long v7;
-            if (v1 >> 3) {
-                unsigned long v2 = hash;
-                int i;
-                for (i = 0; i < v1 >> 3; i++) {
-                    hash = (((((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) << 16) + (((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) << 6) - ((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x7)) << 16) + (((((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) << 16) + (((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) << 6) - ((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x7)) << 6) - ((((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) << 16) + (((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) << 6) - ((((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 16) + (((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) << 6) - ((((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 16) + (((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) << 6) - ((((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 16) + (((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) << 6) - ((((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 16) + (((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) << 6) - ((((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 16) + (((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) << 6) - ((v2 << 16) + (v2 << 6) - v2 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x2)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x3)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x4)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x5)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x6)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x7)) + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x8);
-                    v2 = hash;
-                }
-                char *v3 = ((char *)a0.pTabStops + v1);
-                v1 &= 7;
-                unsigned long v5;
-                if (v1 & 7) {
-                    unsigned long v4 = v2;
-                    int i1;
-                    for (i1 = 0; i1 < v1; i1++) {
-                        hash = (v4 << 16) + (v4 << 6) - v4 + v3[-1];
-                        v4 = hash;
-                    }
-                    v5 = v4;
-                } else {
-                    v5 = v2;
-                }
-                v7 = v5;
-            } else {
-                unsigned long v6 = hash;
-                int i2;
-                for (i2 = 0; i2 < v1; i2++) {
-                    hash = (v6 << 16) + (v6 << 6) - v6 + *(unsigned char *)((char *)a0.pTabStops + v1 - 0x1);
-                    v6 = hash;
-                }
-                v7 = v6;
-            }
-            v8 = v7;
-        } else {
-            v8 = hash;
-        }
-        v9 = v8;
+void GFxTextParagraphFormat::CopyTabStops(const UInt *psrcTabStops) {
+    if (psrcTabStops) {
+        UInt n = psrcTabStops[0];
+        if (!pTabStops || pTabStops[0] != n) AllocTabStops(n);
+        memcpy(pTabStops + 1, psrcTabStops + 1, n * sizeof(UInt));
     } else {
-        v9 = hash;
+        FreeTabStops();
     }
-    unsigned long v10;
-    if (a0.PresentMask & 2) {
-        hash = v9 ^ a0.BlockIndent;
-        v10 = hash;
-    } else {
-        v10 = v9;
-    }
-    unsigned long v11;
-    if (a0.PresentMask & 4) {
-        hash = v10 ^ (a0.Indent << 8);
-        v11 = hash;
-    } else {
-        v11 = v10;
-    }
-    unsigned long v12;
-    if (a0.PresentMask & 8) {
-        hash = v11 ^ (a0.Leading << 12);
-        v12 = hash;
-    } else {
-        v12 = v11;
-    }
-    unsigned long v13;
-    if (a0.PresentMask & 16) {
-        hash = v12 ^ (a0.LeftMargin << 16);
-        v13 = hash;
-    } else {
-        v13 = v12;
-    }
-    unsigned long v14;
-    if (a0.PresentMask & 32) {
-        hash = v13 ^ (a0.RightMargin << 18);
-        v14 = hash;
-    } else {
-        v14 = v13;
-    }
-    int v15 = 0;
-    if (a0.PresentMask & 128 && a0.Bullet) {
-        v15 = 1;
-    }
-    hash = v14 ^ ((((a0.PresentMask & 255) << 9) | (a0.Align << 1)) | v15);
+}
+
+GFxTextParagraphFormat &GFxTextParagraphFormat::operator=(const GFxTextParagraphFormat &src) {
+    BlockIndent = src.BlockIndent;
+    Indent = src.Indent;
+    Leading = src.Leading;
+    LeftMargin = src.LeftMargin;
+    RightMargin = src.RightMargin;
+    Align = src.Align;
+    Bullet = src.Bullet;
+    PresentMask = src.PresentMask;
+    CopyTabStops(src.pTabStops);
+    return *this;
+}
+
+UPInt GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFormat &data) const {
+    UPInt hash = 0;
+    if (data.IsTabStopsSet() && data.pTabStops) hash = std::gfixed_size_hash<UInt>::sdbm_hash(data.pTabStops, (data.pTabStops[0] + 1) * sizeof(UInt));
+    if (data.IsBlockIndentSet()) hash ^= UPInt(data.BlockIndent);
+    if (data.IsIndentSet()) hash ^= UPInt(data.Indent) << 8;
+    if (data.IsLeadingSet()) hash ^= UPInt(data.Leading) << 12;
+    if (data.IsLeftMarginSet()) hash ^= UPInt(data.LeftMargin) << 16;
+    if (data.IsRightMarginSet()) hash ^= UPInt(data.RightMargin) << 18;
+    hash ^= (UPInt(data.PresentMask) << 9) | (UPInt(data.Align) << 1) | UPInt(data.IsBullet());
     return hash;
 }
-#endif
 
-// 0x80559640, size 0x80, line 532
-GFxWideStringBuffer::~GFxWideStringBuffer() {
-GMemory::Free(this->pText);
-}
+GFxTextParagraph *GFxTextAllocator::AllocateParagraph() { return new GFxTextParagraph(this); }
 
-// 0x805596C0, size 0x70, TODO: __dt__24GPtr<16GFxTextAllocator>Fv
-// 0x80559730, size 0x78, TODO: StripTrailingNewLines__19GFxWideStringBufferFv
-// 0x80559AA0, size 0x730, TODO: SetTextFormat__16GFxTextParagraphFRC13GFxTextFormatUlUl
-// 0x8055A1E0, size 0x3DC, TODO: set<21GPtr<13GFxTextFormat>>__Q23std302ghash_set<40GFxTextFormatPtrWrapper<13GFxTextFormat>,Q240GFxTextFormatPtrWrapper<13GFxTextFormat>11HashFunct...
-// 0x8055A5D0, size 0x78, TODO: __as__40GFxTextFormatPtrWrapper<13GFxTextFormat>FRC40GFxTextFormatPtrWrapper<13GFxTextFormat>
-// 0x8055A860, size 0x7CC, TODO: check_expand__Q23std302ghash_set<40GFxTextFormatPtrWrapper<13GFxTextFormat>,Q240GFxTextFormatPtrWrapper<13GFxTextFormat>11HashFunctor,Q240GFxTextFo...
-// 0x8055B210, size 0x6A4, TODO: set_raw_capacity__Q23std302ghash_set<40GFxTextFormatPtrWrapper<13GFxTextFormat>,Q240GFxTextFormatPtrWrapper<13GFxTextFormat>11HashFunctor,Q240GFxTe...
-// 0x8055B980, size 0x3EC, TODO: add<40GFxTextFormatPtrWrapper<13GFxTextFormat>>__Q23std302ghash_set<40GFxTextFormatPtrWrapper<13GFxTextFormat>,Q240GFxTextFormatPtrWrapper<13GFxTex...
-// 0x8055BE40, size 0x1A0, TODO: __eq__40GFxTextFormatPtrWrapper<13GFxTextFormat>CF21GPtr<13GFxTextFormat>
-// 0x8055BFF0, size 0xE0, TODO: __ct__13GFxTextFormatFRC13GFxTextFormat
-// 0x8055C0E0, size 0x2AC, TODO: get<PC13GFxTextFormat>__Q23std302ghash_set<40GFxTextFormatPtrWrapper<13GFxTextFormat>,Q240GFxTextFormatPtrWrapper<13GFxTextFormat>11HashFunctor,Q24...
-// 0x8055C390, size 0x80C, TODO: GetTextFormat__16GFxTextParagraphCFUlUl
-// 0x8055CBA0, size 0x224, TODO: SetFormat__16GFxTextParagraphFRC22GFxTextParagraphFormat
-// 0x8055CDE0, size 0x3DC, TODO: set<30GPtr<22GFxTextParagraphFormat>>__Q23std347ghash_set<49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>,Q249GFxTextFormatPtrWrapper<22GFxText...
-// 0x8055D1D0, size 0x78, TODO: __as__49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>FRC49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>
-// 0x8055D460, size 0x7CC, TODO: check_expand__Q23std347ghash_set<49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>,Q249GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>11HashFun...
-// 0x8055DE10, size 0x6A4, TODO: set_raw_capacity__Q23std347ghash_set<49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>,Q249GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>11Has...
-// 0x8055E580, size 0x3EC, TODO: add<49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>>__Q23std347ghash_set<49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>,Q249GFxTextFormatP...
-// 0x8055EA40, size 0x168, TODO: __eq__49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>CF30GPtr<22GFxTextParagraphFormat>
-// 0x8055EBC0, size 0x114, TODO: __ct__22GFxTextParagraphFormatFRC22GFxTextParagraphFormat
-// 0x8055ECF0, size 0x270, TODO: get<PC22GFxTextParagraphFormat>__Q23std347ghash_set<49GFxTextFormatPtrWrapper<22GFxTextParagraphFormat>,Q249GFxTextFormatPtrWrapper<22GFxTextParagr...
-// 0x8055EF60, size 0xC, line 754
-GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIterator() const {
-    return GFxTextParagraph::FormatRunIterator(this->FormatInfo, *(const GFxWideStringBuffer *)this);
-}
+GFxWideStringBuffer::~GFxWideStringBuffer() { pAllocator->FreeText(pText); }
 
-// 0x8055EF70, size 0x10, line 759
-GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIteratorAt(unsigned long a0) const {
-    return GFxTextParagraph::FormatRunIterator(this->FormatInfo, *(const GFxWideStringBuffer *)this, a0);
-}
-
-// 0x8055EF80, size 0x1E8, TODO: InsertString__16GFxTextParagraphFPCwUlUlPC13GFxTextFormat
-// 0x8055F170, size 0x174, TODO: Copy__16GFxTextParagraphFRC16GFxTextParagraphUlUlUl
-#ifdef NON_MATCHING
-// 0x8055F2F0, size 0x2C, line 897. Compiles, but does not match the original code.
-GFxTextParagraph::FormatRunIterator::FormatRunIterator(const GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > &a0, const GFxWideStringBuffer &a1) {
-    this->PlaceHolder.pText = 0;
-    this->PlaceHolder.Index = 0;
-    this->PlaceHolder.Length = 0;
-    this->PlaceHolder.pFormat.pObject = 0;
-    this->pFormatInfo = (GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > *)&a0;
-    this->FormatIterator.pArray = (GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > *)&a0;
-    this->FormatIterator.Index = 0;
-    this->pText = (GFxWideStringBuffer *)&a1;
-    this->CurTextIndex = 0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8055F320, size 0x144, line 903. Compiles, but does not match the original code.
-GFxTextParagraph::FormatRunIterator::FormatRunIterator(const GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > &a0, const GFxWideStringBuffer &textHandle, unsigned long index) {
-    this->PlaceHolder.pText = 0;
-    this->PlaceHolder.Index = 0;
-    this->PlaceHolder.Length = 0;
-    this->PlaceHolder.pFormat.pObject = 0;
-    this->pFormatInfo = (GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > *)&a0;
-    int tmp1[2];
-    ((const GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > *)tmp1)->GetIteratorByNearestIndex((long)&a0);
-    int v2 = 1;
-    ((GRange *)&this->FormatIterator)->operator=(*(const GRange *)tmp1);
-    this->pText = (GFxWideStringBuffer *)&textHandle;
-    this->CurTextIndex = 0;
-    if (this->FormatIterator.Index >= 0 && (unsigned int)this->FormatIterator.Index < this->FormatIterator.pArray->Ranges.size()) {
-        v2 = 0;
+wchar_t *GFxWideStringBuffer::CreatePosition(UPInt pos, UPInt length) {
+    if (Allocated < Length + length) {
+        pText = pAllocator->ReallocText(pText, Length, Length + length);
+        Allocated = Length + length;
     }
-    if (!v2) {
-        bool t1 = this->FormatIterator.pArray->Ranges[this->FormatIterator.Index].Contains(index);
-        if (!t1) {
-            long t2 = this->FormatIterator.pArray->Ranges[this->FormatIterator.Index].Index;
-            if ((int)index > t2) {
-                this->CurTextIndex = t2;
-                this->CurTextIndex += this->FormatIterator.pArray->Ranges[this->FormatIterator.Index].Length;
-                if (this->FormatIterator.Index < (int)this->FormatIterator.pArray->Ranges.size()) {
-                    this->FormatIterator.Index++;
+    if (Length - pos > 0) memmove(pText + pos + length, pText + pos, (Length - pos) * sizeof(wchar_t));
+    Length += length;
+    return pText + pos;
+}
+
+void GFxWideStringBuffer::Remove(UPInt pos, UPInt len) {
+    if (pos < Length) {
+        if (pos + len >= Length) {
+            Length = pos;
+        } else {
+            wchar_t *p = pText + pos;
+            memmove(p, p + len, (Length - (pos + len)) * sizeof(wchar_t));
+            Length -= len;
+        }
+    }
+}
+
+SPInt GFxWideStringBuffer::StrChr(const wchar_t *ptext, UPInt len, wchar_t c) {
+    for (UPInt i = 0; i < len; ++i) {
+        if (ptext[i] == c) return SPInt(i);
+    }
+    return -1;
+}
+
+UPInt GFxWideStringBuffer::StrLen(const wchar_t *ptext) {
+    UPInt i = 0;
+    for (; *ptext; ++ptext, ++i) {}
+    return i;
+}
+
+void GFxWideStringBuffer::StripTrailingNewLines() {
+    int len = (int)Length;
+    if (len > 0 && pText[len - 1] == 0) --len;
+    for (int i = len - 1; i >= 0 && (pText[i] == '\n' || pText[i] == '\r'); --i) {
+        --Length;
+        pText[i] = 0;
+    }
+}
+
+GFxTextParagraph::GFxTextParagraph(GFxTextAllocator *ptextAllocator) : Text(ptextAllocator), StartIndex(0), ModCounter(0) { UniqueId = ptextAllocator->AllocateParagraphId(); }
+
+void GFxTextParagraph::SetTextFormat(const GFxTextFormat &fmt, UPInt startPos, UPInt endPos) {
+    FormatRunIterator it = GetIteratorAt(startPos);
+    endPos = std::gmax(startPos, endPos);
+    SPInt length = (endPos == GFC_MAX_UPINT) ? GFC_MAX_SPINT : SPInt(endPos - startPos);
+    while (length > 0 && !it.IsFinished()) {
+        const StyledTextRun &run = *it;
+        UPInt runIndex = run.Index, runLength = run.Length;
+        SPInt curIndex;
+        if (startPos > runIndex) curIndex = startPos;
+        else curIndex = runIndex;
+        GFxTextFormat format;
+        GPtr<GFxTextFormat> pfmt;
+        if (run.pFormat) {
+            format = run.pFormat->Merge(fmt);
+            pfmt = GetAllocator()->AllocateTextFormat(format);
+        } else {
+            pfmt = GetAllocator()->AllocateTextFormat(fmt);
+        }
+        UPInt newLen = std::gmin(runLength - (curIndex - runIndex), UPInt(length));
+        FormatInfo.SetRange(curIndex, newLen, pfmt);
+        length -= newLen;
+        it.SetTextPos(runIndex + runLength);
+    }
+    ++ModCounter;
+}
+
+GFxTextFormat GFxTextParagraph::GetTextFormat(UPInt startPos, UPInt endPos) const {
+    FormatRunIterator it = GetIteratorAt(startPos);
+    endPos = std::gmax(startPos, endPos);
+    SPInt length = (endPos == GFC_MAX_UPINT) ? GFC_MAX_SPINT : SPInt(endPos - startPos);
+    GFxTextFormat finalTextFmt;
+    UInt i = 0;
+    while (length > 0 && !it.IsFinished()) {
+        const StyledTextRun &run = *it;
+        if (run.pFormat) {
+            if (i++ == 0) finalTextFmt = *run.pFormat;
+            else finalTextFmt = run.pFormat->Intersection(finalTextFmt);
+        }
+        length -= run.Length;
+        ++it;
+    }
+    return finalTextFmt;
+}
+
+const GFxTextFormat *GFxTextParagraph::GetTextFormatPtr(UPInt startPos) const {
+    FormatRunIterator it = GetIteratorAt(startPos);
+    const GFxTextFormat *ptextFmt = 0;
+    if (!it.IsFinished()) {
+        const StyledTextRun &run = *it;
+        if (run.pFormat) ptextFmt = run.pFormat;
+    }
+    return ptextFmt;
+}
+
+void GFxTextParagraph::SetFormat(const GFxTextParagraphFormat &fmt) {
+    GPtr<GFxTextParagraphFormat> pfmt;
+    if (pFormat) pfmt = GetAllocator()->AllocateParagraphFormat(pFormat->Merge(fmt));
+    else pfmt = GetAllocator()->AllocateParagraphFormat(fmt);
+    pFormat = pfmt;
+    ++ModCounter;
+}
+
+GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIterator() const { return FormatRunIterator(FormatInfo, Text); }
+
+GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIteratorAt(UPInt index) const { return FormatRunIterator(FormatInfo, Text, index); }
+
+wchar_t *GFxTextParagraph::CreatePosition(UPInt pos, UPInt length) {
+    wchar_t *p = Text.CreatePosition(pos, length);
+    FormatInfo.ExpandRange(pos, length);
+    ++ModCounter;
+    return p;
+}
+
+void GFxTextParagraph::InsertString(const wchar_t *pstr, UPInt pos, UPInt length, const GFxTextFormat *pnewFmt) {
+    if (length > 0) {
+        if (length == GFC_MAX_UPINT) length = GFxWideStringBuffer::StrLen(pstr);
+        wchar_t *p = CreatePosition(pos, length);
+        if (pnewFmt) {
+            FormatInfo.SetRange(pos, length, const_cast<GFxTextFormat *>(pnewFmt));
+        } else {
+            // The text gets the format in front of it
+            if (pos > 0) FormatInfo.ExpandRange(pos - 1, length);
+            else FormatInfo.ExpandRange(pos, length);
+        }
+        memcpy(p, pstr, length * sizeof(wchar_t));
+        ++ModCounter;
+    }
+}
+
+void GFxTextParagraph::Remove(UPInt startPos, UPInt endPos) {
+    UPInt length = (endPos == GFC_MAX_UPINT) ? GFC_MAX_UPINT : endPos - startPos;
+    if (length > 0) {
+        Text.Remove(startPos, length);
+        FormatInfo.RemoveRange(startPos, length);
+        ++ModCounter;
+    }
+}
+
+void GFxTextParagraph::Copy(const GFxTextParagraph &psrcPara, UPInt startSrcIndex, UPInt startDestIndex, UPInt length) {
+    if (length > 0) {
+        InsertString(psrcPara.GetText() + startSrcIndex, startDestIndex, length, 0);
+        FormatRunIterator fmtIt = psrcPara.GetIteratorAt(startSrcIndex);
+        while (!fmtIt.IsFinished()) {
+            const StyledTextRun &run = *fmtIt;
+            if (run.pFormat) {
+                SPInt idx;
+                UPInt len;
+                if (run.Index < (SPInt)startSrcIndex) {
+                    idx = 0;
+                    len = run.Length - (startSrcIndex - run.Index);
+                } else {
+                    idx = run.Index - startSrcIndex;
+                    len = run.Length;
                 }
+                FormatInfo.SetRange(startDestIndex + idx, len, run.pFormat);
+            }
+            ++fmtIt;
+        }
+        ++ModCounter;
+    }
+}
+
+void GFxTextParagraph::Shrink(UPInt delta) {
+    UPInt len = GetLength();
+    delta = std::gmin(delta, len);
+    Remove(len - delta, len);
+}
+
+GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType &fmts, const GFxWideStringBuffer &textHandle)
+    : pFormatInfo(&fmts), FormatIterator(pFormatInfo->Begin()), pText(&textHandle), CurTextIndex(0) {}
+
+GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType &fmts, const GFxWideStringBuffer &textHandle, UPInt index)
+    : pFormatInfo(&fmts), FormatIterator(pFormatInfo->GetIteratorByNearestIndex(index)), pText(&textHandle), CurTextIndex(0) {
+    if (!FormatIterator.IsFinished()) {
+        if (!FormatIterator->Contains(index)) {
+            // The position is between two ranges
+            if (SPInt(index) > FormatIterator->Index) {
+                CurTextIndex = FormatIterator->Index;
+                CurTextIndex += FormatIterator->Length;
+                ++FormatIterator;
             }
         } else {
-            this->CurTextIndex = this->FormatIterator.pArray->Ranges[this->FormatIterator.Index].Index;
+            CurTextIndex = FormatIterator->Index;
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8055F470, size 0x194, line 939. Compiles, but does not match the original code.
-GFxTextParagraph::StyledTextRun &GFxTextParagraph::FormatRunIterator::operator*() {
-    long t1 = this->FormatIterator.Index;
-    int v1 = 1;
-    if (t1 >= 0 && (unsigned int)t1 < this->FormatIterator.pArray->Ranges.size()) {
-        v1 = 0;
+const GFxTextParagraph::StyledTextRun &GFxTextParagraph::FormatRunIterator::operator*() {
+    if (!FormatIterator.IsFinished()) {
+        const TextFormatRunType &r = *FormatIterator;
+        if (CurTextIndex < (UPInt)r.Index) return PlaceHolder.Set(pText->ToWStr() + CurTextIndex, CurTextIndex, r.Index - CurTextIndex, 0);
+        return PlaceHolder.Set(pText->ToWStr() + r.Index, r.Index, r.Length, r.GetData());
     }
-    if (!v1) {
-        GRangeData<GPtr<GFxTextFormat> > *t2 = this->FormatIterator.pArray->Ranges.Buffer;
-        long t3 = t2[t1].Index;
-        if (this->CurTextIndex < t3) {
-            this->PlaceHolder.pText = &this->pText->pText[this->CurTextIndex];
-            this->PlaceHolder.Index = this->CurTextIndex;
-            this->PlaceHolder.Length = t3 - this->CurTextIndex;
-            if (this->PlaceHolder.pFormat.pObject) {
-                this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-            }
-            this->PlaceHolder.pFormat.pObject = 0;
-            return *(GFxTextParagraph::StyledTextRun *)this;
-        }
-        GFxTextFormat *t4 = t2[t1].Data.pObject;
-        wchar_t *t5 = this->pText->pText;
-        this->PlaceHolder.Length = t2[t1].Length;
-        this->PlaceHolder.pText = &t5[t3];
-        this->PlaceHolder.Index = t3;
-        if (t4) {
-            t4->pRefCountImpl->pAddRef(t4);
-        }
-        if (this->PlaceHolder.pFormat.pObject) {
-            this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-        }
-        this->PlaceHolder.pFormat.pObject = t4;
-        return *(GFxTextParagraph::StyledTextRun *)this;
-    }
-    unsigned int t6 = this->pText->Length - this->CurTextIndex;
-    this->PlaceHolder.pText = &this->pText->pText[this->CurTextIndex];
-    this->PlaceHolder.Index = this->CurTextIndex;
-    this->PlaceHolder.Length = t6;
-    if (this->PlaceHolder.pFormat.pObject) {
-        this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-    }
-    this->PlaceHolder.pFormat.pObject = 0;
-    return *(GFxTextParagraph::StyledTextRun *)this;
+    return PlaceHolder.Set(pText->ToWStr() + CurTextIndex, CurTextIndex, pText->GetLength() - CurTextIndex, 0);
 }
-#endif
 
-// 0x8055F610, size 0x8C, line 962
 void GFxTextParagraph::FormatRunIterator::operator++() {
-    int v1 = 1;
-    long t1 = ((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.Index;
-    if (t1 >= 0 && t1 < this->FormatIterator.pArray->Ranges.size()) {
-        v1 = 0;
-    }
-    if (!v1) {
-        const GFxTextParagraph::FormatRunIterator *t2 = (const GFxTextParagraph::FormatRunIterator *)this;
-        if (this->CurTextIndex < t2->FormatIterator.pArray->Ranges[t1].Index) {
-            this->CurTextIndex = t2->FormatIterator.pArray->Ranges[t1].Index;
-            return;
-        }
-        this->CurTextIndex += t2->FormatIterator.pArray->Ranges[t1].Length;
-        if (this->FormatIterator.Index >= (int)this->FormatIterator.pArray->Ranges.size()) {
-            return;
-        }
-        this->FormatIterator.Index++;
-        return;
-    }
-    this->CurTextIndex = this->pText->Length;
-}
-
-#ifdef NON_MATCHING
-// 0x8055F6A0, size 0x22C, line 985. Compiles, but does not match the original code.
-void GFxTextParagraph::FormatRunIterator::SetTextPos(unsigned long newTextPos) {
-    while (this->CurTextIndex < this->pText->Length) {
-        long t1 = this->FormatIterator.Index;
-        int v1 = 1;
-        if (t1 >= 0 && (unsigned int)t1 < this->FormatIterator.pArray->Ranges.size()) {
-            v1 = 0;
-        }
-        if (!v1) {
-            GRangeData<GPtr<GFxTextFormat> > *t2 = this->FormatIterator.pArray->Ranges.Buffer;
-            long t3 = t2[t1].Index;
-            if (this->CurTextIndex < t3) {
-                this->PlaceHolder.pText = &this->pText->pText[this->CurTextIndex];
-                this->PlaceHolder.Index = this->CurTextIndex;
-                this->PlaceHolder.Length = t3 - this->CurTextIndex;
-                if (this->PlaceHolder.pFormat.pObject) {
-                    this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-                }
-                this->PlaceHolder.pFormat.pObject = 0;
-            } else {
-                GFxTextFormat *t4 = t2[t1].Data.pObject;
-                wchar_t *t5 = this->pText->pText;
-                this->PlaceHolder.Length = t2[t1].Length;
-                this->PlaceHolder.pText = &t5[t3];
-                this->PlaceHolder.Index = t3;
-                if (t4) {
-                    t4->pRefCountImpl->pAddRef(t4);
-                }
-                if (this->PlaceHolder.pFormat.pObject) {
-                    this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-                }
-                this->PlaceHolder.pFormat.pObject = t4;
-            }
+    if (!FormatIterator.IsFinished()) {
+        const TextFormatRunType &r = *FormatIterator;
+        if (CurTextIndex < (UPInt)r.Index) {
+            CurTextIndex = r.Index;
         } else {
-            unsigned int t6 = this->pText->Length - this->CurTextIndex;
-            this->PlaceHolder.pText = &this->pText->pText[this->CurTextIndex];
-            this->PlaceHolder.Index = this->CurTextIndex;
-            this->PlaceHolder.Length = t6;
-            if (this->PlaceHolder.pFormat.pObject) {
-                this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-            }
-            this->PlaceHolder.pFormat.pObject = 0;
-        }
-        if (this->PlaceHolder.Index >= (int)newTextPos) {
-            break;
-        }
-        int v2 = 1;
-        if (((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.Index >= 0 && (unsigned int)((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.Index < this->FormatIterator.pArray->Ranges.size()) {
-            v2 = 0;
-        }
-        if (!v2) {
-            unsigned long t7 = this->CurTextIndex;
-            if (t7 < ((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.pArray->Ranges[((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.Index].Index) {
-                this->CurTextIndex = ((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.pArray->Ranges[((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.Index].Index;
-            } else {
-                this->CurTextIndex += ((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.pArray->Ranges[((const GFxTextParagraph::FormatRunIterator *)this)->FormatIterator.Index].Length;
-                if (this->FormatIterator.Index < (int)this->FormatIterator.pArray->Ranges.size()) {
-                    this->FormatIterator.Index++;
-                }
-            }
-        } else {
-            this->CurTextIndex = this->pText->Length;
-        }
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8055F8D0, size 0x1A4, line 1017. Compiles, but does not match the original code.
-GFxTextParagraph::CharacterInfo &GFxTextParagraph::CharactersIterator::operator*() {
-    int v1 = 1;
-    if (((const GFxTextParagraph::CharactersIterator *)this)->pText && this->CurTextIndex < ((const GFxTextParagraph::CharactersIterator *)this)->pText->Length) {
-        v1 = 0;
-    }
-    if (!v1) {
-        long t1 = this->FormatIterator.Index;
-        this->PlaceHolder.Character = this->pText->pText[((const GFxTextParagraph::CharactersIterator *)this)->CurTextIndex];
-        this->PlaceHolder.Index = ((const GFxTextParagraph::CharactersIterator *)this)->CurTextIndex;
-        int v2 = 1;
-        if (t1 >= 0 && (unsigned int)t1 < this->FormatIterator.pArray->Ranges.size()) {
-            v2 = 0;
-        }
-        if (!v2) {
-            GRangeData<GPtr<GFxTextFormat> > *t2 = this->FormatIterator.pArray->Ranges.Buffer;
-            if (this->CurTextIndex < t2[t1].Index) {
-                if (this->PlaceHolder.pFormat.pObject) {
-                    this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-                }
-                this->PlaceHolder.pFormat.pObject = 0;
-            } else {
-                if (t2[t1].Data.pObject) {
-                    t2[t1].Data.pObject->pRefCountImpl->pAddRef(t2[t1].Data.pObject);
-                }
-                if (this->PlaceHolder.pFormat.pObject) {
-                    this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-                }
-                this->PlaceHolder.pFormat.pObject = t2[t1].Data.pObject;
-            }
-        } else {
-            if (this->PlaceHolder.pFormat.pObject) {
-                this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-            }
-            this->PlaceHolder.pFormat.pObject = 0;
+            CurTextIndex += r.Length;
+            ++FormatIterator;
         }
     } else {
-        this->PlaceHolder.Character = 0;
-        this->PlaceHolder.Index = this->CurTextIndex;
-        if (this->PlaceHolder.pFormat.pObject) {
-            this->PlaceHolder.pFormat.pObject->pRefCountImpl->pRelease(this->PlaceHolder.pFormat.pObject, 0);
-        }
-        this->PlaceHolder.pFormat.pObject = 0;
+        CurTextIndex = pText->GetLength();
     }
-    return *(GFxTextParagraph::CharacterInfo *)this;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805600B0, size 0x1B0, line 1106. Compiles, but does not match the original code.
+void GFxTextParagraph::FormatRunIterator::SetTextPos(UPInt newTextPos) {
+    while (!IsFinished()) {
+        if ((**this).Index >= SPInt(newTextPos)) break;
+        ++*this;
+    }
+}
+
+GFxTextParagraph::CharactersIterator::CharactersIterator(const GFxTextParagraph *pparagraph)
+    : pFormatInfo(&pparagraph->FormatInfo), FormatIterator(pFormatInfo->Begin()), pText(&pparagraph->Text), CurTextIndex(0) {}
+
+GFxTextParagraph::CharactersIterator::CharactersIterator(const GFxTextParagraph *pparagraph, UPInt index)
+    : pFormatInfo(&pparagraph->FormatInfo), FormatIterator(pFormatInfo->GetIteratorByNearestIndex(index)), pText(&pparagraph->Text), CurTextIndex(index) {
+    if (!FormatIterator.IsFinished()) {
+        if (!FormatIterator->Contains(index)) {
+            if (SPInt(index) > FormatIterator->Index) ++FormatIterator;
+        }
+    }
+}
+
+const GFxTextParagraph::CharacterInfo &GFxTextParagraph::CharactersIterator::operator*() {
+    if (!IsFinished()) {
+        PlaceHolder.Character = pText->ToWStr()[CurTextIndex];
+        PlaceHolder.Index = CurTextIndex;
+        if (!FormatIterator.IsFinished()) {
+            const TextFormatRunType &r = *FormatIterator;
+            if (CurTextIndex < (UPInt)r.Index) PlaceHolder.pFormat = 0;
+            else PlaceHolder.pFormat = r.GetData();
+        } else {
+            PlaceHolder.pFormat = 0;
+        }
+    } else {
+        PlaceHolder.Character = 0;
+        PlaceHolder.Index = CurTextIndex;
+        PlaceHolder.pFormat = 0;
+    }
+    return PlaceHolder;
+}
+
+void GFxTextParagraph::CharactersIterator::operator++() {
+    if (!IsFinished()) {
+        ++CurTextIndex;
+        if (!FormatIterator.IsFinished()) {
+            if (CurTextIndex >= (UPInt)FormatIterator->NextIndex()) ++FormatIterator;
+        }
+    } else {
+        CurTextIndex = pText->GetLength();
+    }
+}
+
+void GFxTextParagraph::CharactersIterator::operator+=(UPInt n) {
+    for (UPInt i = 0; i < n; ++i) operator++();
+}
+
+const wchar_t *GFxTextParagraph::CharactersIterator::GetRemainingTextPtr(UPInt *plen) const {
+    if (!IsFinished()) {
+        if (plen) *plen = pText->GetLength() - CurTextIndex;
+        return pText->ToWStr() + CurTextIndex;
+    }
+    if (plen) *plen = 0;
+    return 0;
+}
+
+GFxStyledText::GFxStyledText() : RTFlags(0) {
+    pDefaultParagraphFormat = *new GFxTextParagraphFormat;
+    pDefaultTextFormat = *new GFxTextFormat;
+}
+
 GFxTextParagraph *GFxStyledText::AppendNewParagraph(const GFxTextParagraphFormat *pdefParaFmt) {
-    unsigned long nextPos = 0;
-    if ((int)this->Paragraphs.size()) {
-        nextPos = this->Paragraphs[this->Paragraphs.size() - 1].pPara->StartIndex + this->Paragraphs[this->Paragraphs.size() - 1].pPara->Text.Length;
+    UPInt nextPos = 0;
+    if (Paragraphs.size() > 0) {
+        GFxTextParagraph *ppara = Paragraphs[Paragraphs.size() - 1];
+        nextPos = ppara->GetStartIndex() + ppara->GetLength();
     }
-    if (!this->pTextAllocator.pObject) {
-        void *t1 = GMemory::Alloc(28);
-        if (t1) {
-            *(int *)t1 = 0x56471e89;
-            *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-        }
-        if (t1) {
-            __ct__17GRefCountBaseImplFv(t1);
-            *(int *)((char *)t1 + 0xc) = (int)__vt__16GFxTextAllocator;
-            *(int *)((char *)t1 + 0x10) = 0;
-            *(int *)((char *)t1 + 0x14) = 0;
-            *(int *)((char *)t1 + 0x18) = 1;
-        }
-        if (this->pTextAllocator.pObject) {
-            this->pTextAllocator.pObject->pRefCountImpl->pRelease(this->pTextAllocator.pObject, 0);
-        }
-        this->pTextAllocator.pObject = (GFxTextAllocator *)t1;
-    }
-    GFxTextAllocator *t2 = this->pTextAllocator.pObject;
-    void *t3 = GMemory::Alloc(44);
-    if (t3) {
-        if (t2) {
-            t2->pRefCountImpl->pAddRef(t2);
-        }
-        *(GFxTextAllocator **)t3 = t2;
-        *(int *)((char *)t3 + 0x4) = 0;
-        *(int *)((char *)t3 + 0x8) = 0;
-        *(int *)((char *)t3 + 0xc) = 0;
-        *(int *)((char *)t3 + 0x10) = 0;
-        *(int *)((char *)t3 + 0x14) = 0;
-        *(int *)((char *)t3 + 0x18) = 0;
-        *(int *)((char *)t3 + 0x1c) = 0;
-        *(int *)((char *)t3 + 0x20) = 0;
-        *(unsigned short *)((char *)t3 + 0x28) = 0;
-        *(int *)((char *)t3 + 0x24) = t2->NewParagraphId++;
-    }
-    GFxStyledText::ParagraphPtrWrapper tmp1;
-    tmp1.pPara = (GFxTextParagraph *)t3;
-    this->Paragraphs.push_back(tmp1);
-    __dt__16GFxTextParagraphFv(tmp1.pPara, 1);
-    GFxTextParagraph *t5 = this->Paragraphs[this->Paragraphs.size() - 1].pPara;
-    GFxTextParagraphFormat *v2;
-    if (!pdefParaFmt) {
-        v2 = this->pDefaultParagraphFormat.pObject;
-    } else {
-        v2 = (GFxTextParagraphFormat *)pdefParaFmt;
-    }
-    t5->SetFormat(*v2);
-    t5->StartIndex = nextPos;
-    return t5;
-}
-#endif
-
-// 0x805602C0, size 0x80, TODO: push_back__Q23std106garray_base<Q213GFxStyledText19ParagraphPtrWrapper,Q23std46garray<Q213GFxStyledText19ParagraphPtrWrapper>>FRCQ213GFxStyledText1...
-#ifdef NON_MATCHING
-// 0x80560340, size 0x250, line 1127. Compiles, but does not match the original code.
-GFxTextParagraph *GFxStyledText::InsertNewParagraph(std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::iterator &a0, const GFxTextParagraphFormat *pdefParaFmt) {
-    int v2 = 1;
-    int v3 = 1;
-    if (a0.pArray && a0.CurIndex >= 0) {
-        v3 = 0;
-    }
-    if (!v3 && a0.CurIndex < (int)a0.pArray->Size) {
-        v2 = 0;
-    }
-    if (v2) {
-        return this->AppendNewParagraph(pdefParaFmt);
-    }
-    unsigned long index = a0.CurIndex;
-    unsigned long nextPos = 0;
-    if (index) {
-        nextPos = this->Paragraphs[index - 1].pPara->StartIndex + this->Paragraphs[index - 1].pPara->Text.Length;
-    }
-    if (!this->pTextAllocator.pObject) {
-        void *t1 = GMemory::Alloc(28);
-        if (t1) {
-            *(int *)t1 = 0x56471e89;
-            *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-        }
-        if (t1) {
-            __ct__17GRefCountBaseImplFv(t1);
-            *(int *)((char *)t1 + 0xc) = (int)__vt__16GFxTextAllocator;
-            *(int *)((char *)t1 + 0x10) = 0;
-            *(int *)((char *)t1 + 0x14) = 0;
-            *(int *)((char *)t1 + 0x18) = 1;
-        }
-        if (this->pTextAllocator.pObject) {
-            this->pTextAllocator.pObject->pRefCountImpl->pRelease(this->pTextAllocator.pObject, 0);
-        }
-        this->pTextAllocator.pObject = (GFxTextAllocator *)t1;
-    }
-    GFxTextAllocator *t2 = this->pTextAllocator.pObject;
-    void *t3 = GMemory::Alloc(44);
-    if (t3) {
-        if (t2) {
-            t2->pRefCountImpl->pAddRef(t2);
-        }
-        *(GFxTextAllocator **)t3 = t2;
-        *(int *)((char *)t3 + 0x4) = 0;
-        *(int *)((char *)t3 + 0x8) = 0;
-        *(int *)((char *)t3 + 0xc) = 0;
-        *(int *)((char *)t3 + 0x10) = 0;
-        *(int *)((char *)t3 + 0x14) = 0;
-        *(int *)((char *)t3 + 0x18) = 0;
-        *(int *)((char *)t3 + 0x1c) = 0;
-        *(int *)((char *)t3 + 0x20) = 0;
-        *(unsigned short *)((char *)t3 + 0x28) = 0;
-        *(int *)((char *)t3 + 0x24) = t2->NewParagraphId++;
-    }
-    GFxStyledText::ParagraphPtrWrapper tmp1;
-    tmp1.pPara = (GFxTextParagraph *)t3;
-    this->Paragraphs.resize(this->Paragraphs.size() + 1);
-    if (index < this->Paragraphs.size() - 1) {
-        memmove((void *)((char *)&this->Paragraphs[index] + 0x4), &this->Paragraphs[index], (this->Paragraphs.size() - 1 - index) << 2);
-    }
-    void *t5 = __nw__FUlPv(4, &this->Paragraphs[index]);
-    if (t5) {
-        __ct__Q213GFxStyledText19ParagraphPtrWrapperFRCQ213GFxStyledText19ParagraphPtrWrapper(t5, &tmp1);
-    }
-    __dt__16GFxTextParagraphFv(tmp1.pPara, 1);
-    GFxTextParagraph *t6 = this->Paragraphs[index].pPara;
-    GFxTextParagraphFormat *v4;
-    if (!pdefParaFmt) {
-        v4 = this->pDefaultParagraphFormat.pObject;
-    } else {
-        v4 = (GFxTextParagraphFormat *)pdefParaFmt;
-    }
-    t6->SetFormat(*v4);
-    t6->StartIndex = nextPos;
-    return t6;
-}
-#endif
-
-// 0x805605B0, size 0x2B0, TODO: AppendString__13GFxStyledTextFPCcUlPC13GFxTextFormatPC22GFxTextParagraphFormat
-// 0x80560860, size 0x2B4, TODO: AppendString__13GFxStyledTextFPCwUlPC13GFxTextFormatPC22GFxTextParagraphFormat
-// 0x80560B20, size 0x5C, line 1321
-void GFxStyledText::SetText(const char *putf8String, unsigned long stringSize) {
-    this->Clear();
-    this->AppendString(putf8String, stringSize, this->pDefaultTextFormat.pObject, this->pDefaultParagraphFormat.pObject);
+    Paragraphs.append(GetAllocator()->AllocateParagraph());
+    GFxTextParagraph *ppara = Paragraphs[Paragraphs.size() - 1];
+    ppara->SetFormat((pdefParaFmt == 0) ? *pDefaultParagraphFormat : *pdefParaFmt);
+    ppara->SetStartIndex(nextPos);
+    return ppara;
 }
 
-// 0x80560B80, size 0x5C, line 1327
-void GFxStyledText::SetText(const wchar_t *pstr, unsigned long length) {
-    this->Clear();
-    this->AppendString(pstr, length, this->pDefaultTextFormat.pObject, this->pDefaultParagraphFormat.pObject);
+GFxTextParagraph *GFxStyledText::InsertNewParagraph(ParagraphsIterator &iter, const GFxTextParagraphFormat *pdefParaFmt) {
+    if (iter.IsFinished()) return AppendNewParagraph(pdefParaFmt);
+
+    UPInt index = iter.get_index();
+    UPInt nextPos = 0;
+    if (index > 0) {
+        GFxTextParagraph *ppara = Paragraphs[index - 1];
+        nextPos = ppara->GetStartIndex() + ppara->GetLength();
+    }
+    Paragraphs.insert(index, GetAllocator()->AllocateParagraph());
+    GFxTextParagraph *ppara = Paragraphs[index];
+    ppara->SetFormat((pdefParaFmt == 0) ? *pDefaultParagraphFormat : *pdefParaFmt);
+    ppara->SetStartIndex(nextPos);
+    return ppara;
 }
 
-#ifdef NON_MATCHING
-// 0x80560BE0, size 0xE0, line 2263. Compiles, but does not match the original code.
-template<> long std::find_index_in_sorted_primitive_array<GFxStyledText::ParagraphComparator, std::garray<GFxStyledText::ParagraphPtrWrapper>, unsigned long>(const std::garray<GFxStyledText::ParagraphPtrWrapper> &a0, unsigned long a1, const unsigned long &a2, const GFxStyledText::ParagraphComparator &a3) {
-    long lower = 0;
-    long upper = a1 - 1;
-    const std::garray<GFxStyledText::ParagraphPtrWrapper> &v1 = a0;
-    while (lower < upper && upper != -1) {
-        long middle = (lower + upper) / 2;
-        unsigned long t1 = a2;
-        int t2 = *(int *)((char *)v1.Buffer + ((((unsigned int)(lower + upper) >> 31) + (lower + upper)) & 0x7ffffffe) * 2);
-        int t3 = *(int *)((char *)t2 + 0x20);
-        unsigned int v2;
-        if (t1 >= t3 && t1 < t3 + *(int *)((char *)t2 + 0x8)) {
-            v2 = 0;
+GFxTextParagraph *GFxStyledText::GetLastParagraph() {
+    ParagraphsIterator it = Paragraphs.Last();
+    if (!it.IsFinished()) return *it;
+    return 0;
+}
+
+void GFxStyledText::AppendString(const char *putf8String, UPInt stringSize) { AppendString(putf8String, stringSize, GetDefaultTextFormat(), GetDefaultParagraphFormat()); }
+
+void GFxStyledText::AppendString(const char *putf8String, UPInt stringSize, const GFxTextFormat *pdefTextFmt, const GFxTextParagraphFormat *pdefParaFmt) {
+    const char *pbegin = putf8String;
+    if (stringSize == GFC_MAX_UPINT) stringSize = strlen(putf8String);
+    const char *pend = pbegin + stringSize;
+    UInt32 uniChar = 0;
+    UPInt curOffset;
+    GFxTextParagraph *ppara = GetLastParagraph();
+    if (ppara) curOffset = ppara->GetStartIndex();
+    else curOffset = 0;
+
+    UInt i = 0;
+    do {
+        UPInt posInPara;
+        if (i++ > 0 || ppara == 0) {
+            ppara = AppendNewParagraph(pdefParaFmt);
+            ppara->SetStartIndex(curOffset);
+            posInPara = 0;
         } else {
-            v2 = t3 - t1;
+            posInPara = ppara->GetLength();
         }
-        if (!v2) {
-            return middle;
+
+        // Length up to the end of the line
+        UPInt paraLength = 0;
+        const char *pstr = pbegin;
+        while (pstr < pend && (uniChar = GUTF8Util::DecodeNextChar(&pstr)) != 0) {
+            if (uniChar == '\n' || uniChar == '\r') break;
+            ++paraLength;
         }
-        if ((int)v2 < 0) {
-            lower = middle + 1;
+        if (uniChar == '\n' || uniChar == '\r') ++paraLength;
+
+        wchar_t *pwstr = ppara->CreatePosition(posInPara, paraLength);
+        pstr = pbegin;
+        while (pstr < pend && (uniChar = GUTF8Util::DecodeNextChar(&pstr)) != 0) {
+            if (uniChar == '\r' || uniChar == '\n') uniChar = NewLineChar();
+            *pwstr++ = wchar_t(uniChar);
+            if (uniChar == NewLineChar()) break;
         }
-        if ((int)v2 >= 0) {
-            upper = middle - 1;
-        }
-    }
-    if (lower == upper) {
-        unsigned long t4 = a2;
-        GFxTextParagraph *t5 = v1.Buffer[lower].pPara;
-        unsigned long t6 = t5->StartIndex;
-        unsigned int v3;
-        if (t4 >= t6 && t4 < t6 + t5->Text.Length) {
-            v3 = 0;
+        ppara->SetTextFormat(*pdefTextFmt, posInPara);
+
+        pbegin = pstr;
+        curOffset += paraLength + posInPara;
+    } while (pbegin < pend && uniChar != 0);
+
+    // The text ends with an empty line
+    if (uniChar == NewLineChar()) AppendNewParagraph(pdefParaFmt);
+    if (pdefTextFmt->IsUrlSet()) SetMayHaveUrl();
+}
+
+void GFxStyledText::AppendString(const wchar_t *pstr, UPInt length) { AppendString(pstr, length, GetDefaultTextFormat(), GetDefaultParagraphFormat()); }
+
+void GFxStyledText::AppendString(const wchar_t *pstr, UPInt length, const GFxTextFormat *pdefTextFmt, const GFxTextParagraphFormat *pdefParaFmt) {
+    UInt32 uniChar = 0;
+    if (length == GFC_MAX_UPINT) length = gfc_wcslen(pstr);
+    const wchar_t *pend = pstr + length;
+    UPInt curOffset;
+    GFxTextParagraph *ppara = GetLastParagraph();
+    if (ppara) curOffset = ppara->GetStartIndex();
+    else curOffset = 0;
+
+    UInt i = 0;
+    do {
+        UPInt posInPara;
+        if (i++ > 0 || ppara == 0) {
+            ppara = AppendNewParagraph(pdefParaFmt);
+            ppara->SetStartIndex(curOffset);
+            posInPara = 0;
         } else {
-            v3 = t6 - t4;
+            posInPara = ppara->GetLength();
         }
-        if (!v3) {
-            return lower;
+
+        UPInt paraLength = 0;
+        for (; paraLength < length; ++paraLength) {
+            uniChar = pstr[paraLength];
+            if (uniChar == '\n' || uniChar == '\r' || uniChar == 0) break;
         }
-        return -1;
-    }
-    return -1;
-}
-#endif
+        if (uniChar == '\n' || uniChar == '\r') ++paraLength;
 
-// 0x80560CC0, size 0x150, TODO: find_nearest_index_in_sorted_array<Q213GFxStyledText19ParagraphComparator,Q23std46garray<Q213GFxStyledText19ParagraphPtrWrapper>,Ul>__3stdFRCQ23std...
-// 0x80560E10, size 0x144, TODO: SetTextFormat__13GFxStyledTextFRC13GFxTextFormatUlUl
-// 0x80560F60, size 0xFB0, TODO: GetTextAndParagraphFormat__13GFxStyledTextFP13GFxTextFormatP22GFxTextParagraphFormatUlUl
-// 0x80561F10, size 0x2D0, TODO: GetTextAndParagraphFormat__13GFxStyledTextFPPC13GFxTextFormatPPC22GFxTextParagraphFormatUl
-// 0x805621E0, size 0x134, TODO: SetParagraphFormat__13GFxStyledTextFRC22GFxTextParagraphFormatUlUl
-// 0x80562320, size 0x524, TODO: SetDefaultTextFormat__13GFxStyledTextFRC13GFxTextFormat
-// 0x80562850, size 0x178, TODO: SetDefaultParagraphFormat__13GFxStyledTextFRC22GFxTextParagraphFormat
-// 0x805629D0, size 0xE8, TODO: SetDefaultTextFormat__13GFxStyledTextFPC13GFxTextFormat
-// 0x80562AC0, size 0xC30, TODO: GetHtml__13GFxStyledTextCFv
-// 0x80563730, size 0x74, TODO: GetLength__13GFxStyledTextCFv
-// 0x805637B0, size 0xB8, TODO: GetText__13GFxStyledTextCFv
-// 0x80563870, size 0x194, TODO: GetText__13GFxStyledTextCFP19GFxWideStringBuffer
-// 0x80563A10, size 0x4F4, TODO: InsertString__13GFxStyledTextFPCwUlUlPC13GFxTextFormatPC22GFxTextParagraphFormat
-// 0x80563F10, size 0x4E8, TODO: Remove__13GFxStyledTextFUlUl
-// 0x805644F0, size 0x4, line 2043
-void GFxStyledText::OnTextInserting(unsigned long a0, unsigned long a1, const wchar_t *a2) {
-}
-
-// 0x80564500, size 0x4, line 2048
-void GFxStyledText::OnTextRemoving(unsigned long a0, unsigned long a1) {
-}
-
-// 0x80564510, size 0x4, line 2099
-void GFxStyledText::OnParagraphRemoving(const GFxTextParagraph &a0) {
-}
-
-#ifdef NON_MATCHING
-// 0x80564520, size 0x104, line 624. Compiles, but does not match the original code.
-GFxTextParagraph::CharactersIterator GFxTextParagraph::GetCharactersIterator(unsigned long index) const {
-    GFxTextParagraph::CharactersIterator ret_;
-    ret_.PlaceHolder.pFormat.pObject = 0;
-    ret_.PlaceHolder.Index = 0;
-    ret_.PlaceHolder.Character = 0;
-    ret_.pFormatInfo = (GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > *)&this->FormatInfo;
-    GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > tmp1;
-    tmp1.GetIteratorByNearestIndex((long)&this->FormatInfo);
-    GRangeData<GPtr<GFxTextFormat> > *t1 = tmp1.Ranges.Buffer;
-    int v2 = 1;
-    ((GRange *)&ret_.FormatIterator)->operator=(*(const GRange *)&tmp1);
-    unsigned long t2 = tmp1.Ranges.size();
-    ret_.pText = (GFxWideStringBuffer *)this;
-    ret_.CurTextIndex = index;
-    if ((int)t2 >= 0 && t2 < t1->Length) {
-        v2 = 0;
-    }
-    unsigned int v4;
-    if (!v2) {
-        int v3 = 0;
-        if ((int)index >= ret_.FormatIterator.pArray->Ranges[t2].Index) {
-            if ((int)index <= ret_.FormatIterator.pArray->Ranges[t2].LastIndex()) {
-                v3 = 1;
+        wchar_t *pwstr = ppara->CreatePosition(posInPara, paraLength);
+        memcpy(pwstr, pstr, paraLength * sizeof(wchar_t));
+        pstr += paraLength;
+        length -= paraLength;
+        if ((uniChar == '\n' || uniChar == '\r') && uniChar != NewLineChar()) {
+            if (ppara->GetLength() > 0) {
+                wchar_t *ptext = ppara->GetText();
+                ptext[ppara->GetLength() - 1] = NewLineChar();
             }
-            v4 = ret_.FormatIterator.pArray->Ranges[t2].Index + ret_.FormatIterator.pArray->Ranges[t2].Length;
-        } else {
-            v4 = ret_.FormatIterator.pArray->Ranges[t2].Index;
+            uniChar = NewLineChar();
         }
-        if (!v3 && (int)index > ret_.FormatIterator.pArray->Ranges[t2].Index) {
-            long t3 = ret_.FormatIterator.Index;
-            if (t3 < (int)ret_.FormatIterator.pArray->Ranges.size()) {
-                ret_.FormatIterator.Index++;
-            }
-            v4 = t3;
-        }
-    } else {
-        v4 = t2;
-    }
-    return ret_;
-}
-#endif
+        ppara->SetTextFormat(*pdefTextFmt, posInPara);
+        curOffset += paraLength + posInPara;
+    } while (pstr < pend && uniChar != 0);
 
-#ifdef NON_MATCHING
-// 0x80564630, size 0x40, line 2173. Compiles, but does not match the original code.
+    if (uniChar == NewLineChar()) AppendNewParagraph(pdefParaFmt);
+}
+
+void GFxStyledText::SetText(const char *putf8String, UPInt stringSize) {
+    Clear();
+    AppendString(putf8String, stringSize);
+}
+
+void GFxStyledText::SetText(const wchar_t *pstr, UPInt length) {
+    Clear();
+    AppendString(pstr, length);
+}
+
+GFxStyledText::ParagraphsIterator GFxStyledText::GetParagraphByIndex(UPInt index, UPInt *pindexInPara) {
+    static ParagraphComparator cmp;
+    SPInt i = std::find_index_in_sorted_array(Paragraphs, index, cmp);
+    if (i != -1) {
+        ParagraphsIterator iter = Paragraphs.begin() + UInt(i);
+        if (pindexInPara) {
+            GFxTextParagraph *ppara = *iter;
+            *pindexInPara = index - ppara->GetStartIndex();
+        }
+        return iter;
+    }
+    return ParagraphsIterator();
+}
+
+GFxStyledText::ParagraphsIterator GFxStyledText::GetNearestParagraphByIndex(UPInt index, UPInt *pindexInPara) {
+    static ParagraphComparator cmp;
+    SPInt i = std::find_nearest_index_in_sorted_array(Paragraphs, index, cmp);
+    if (i != -1) {
+        ParagraphsIterator iter = Paragraphs.begin() + UInt(i);
+        if (pindexInPara) {
+            GFxTextParagraph *ppara = *iter;
+            *pindexInPara = index - ppara->GetStartIndex();
+        }
+        return iter;
+    }
+    return ParagraphsIterator();
+}
+
+void GFxStyledText::SetTextFormat(const GFxTextFormat &fmt, UPInt startPos, UPInt endPos) {
+    UPInt indexInPara, endIndexInPara;
+    UPInt runLen = endPos - startPos;
+    ParagraphsIterator paraIter = GetParagraphByIndex(startPos, &indexInPara);
+    while (runLen > 0 && !paraIter.IsFinished()) {
+        GFxTextParagraph *ppara = *paraIter;
+        endIndexInPara = indexInPara + runLen;
+        if (endIndexInPara > ppara->GetLength()) endIndexInPara = ppara->GetLength();
+        ppara->SetTextFormat(fmt, indexInPara, endIndexInPara);
+        runLen -= (endIndexInPara - indexInPara);
+        indexInPara = 0;
+        ++paraIter;
+    }
+    if (fmt.IsUrlSet()) SetMayHaveUrl();
+}
+
+void GFxStyledText::GetTextAndParagraphFormat(GFxTextFormat *pdestTextFmt, GFxTextParagraphFormat *pdestParaFmt, UPInt startPos, UPInt endPos) {
+    UPInt indexInPara;
+    UPInt runLen = endPos - startPos;
+    ParagraphsIterator paraIter = GetParagraphByIndex(startPos, &indexInPara);
+    GFxTextFormat finalTextFmt;
+    GFxTextParagraphFormat finalParaFmt;
+    int i = 0, numParaFmts = 0;
+    while (runLen > 0 && !paraIter.IsFinished()) {
+        GFxTextParagraph *ppara = *paraIter;
+        UPInt n = std::gmin(runLen, ppara->GetLength());
+        if (n == 0) break;
+        if (i++ == 0) finalTextFmt = ppara->GetTextFormat(indexInPara, indexInPara + n);
+        else finalTextFmt = ppara->GetTextFormat(indexInPara, indexInPara + n).Intersection(finalTextFmt);
+        if (indexInPara == 0) {
+            const GFxTextParagraphFormat *pparaFmt = ppara->GetFormat();
+            if (pparaFmt) {
+                if (numParaFmts++ == 0) finalParaFmt = *pparaFmt;
+                else finalParaFmt = pparaFmt->Intersection(finalParaFmt);
+            }
+        }
+        runLen -= n;
+        ++paraIter;
+    }
+    if (pdestTextFmt) *pdestTextFmt = finalTextFmt;
+    if (pdestParaFmt) *pdestParaFmt = finalParaFmt;
+}
+
+bool GFxStyledText::GetTextAndParagraphFormat(const GFxTextFormat **ppdestTextFmt, const GFxTextParagraphFormat **ppdestParaFmt, UPInt pos) {
+    UPInt indexInPara;
+    ParagraphsIterator paraIter = GetParagraphByIndex(pos, &indexInPara);
+    const GFxTextParagraphFormat *pparaFmt = 0;
+    const GFxTextFormat *ptextFmt = 0;
+    bool rv = false;
+    if (!paraIter.IsFinished()) {
+        const GFxTextParagraph *ppara = *paraIter;
+        ptextFmt = ppara->GetTextFormatPtr(indexInPara);
+        pparaFmt = ppara->GetFormat();
+        rv = true;
+    }
+    if (ptextFmt == 0) ptextFmt = GetDefaultTextFormat();
+    if (pparaFmt == 0) pparaFmt = GetDefaultParagraphFormat();
+    if (ppdestTextFmt) *ppdestTextFmt = ptextFmt;
+    if (ppdestParaFmt) *ppdestParaFmt = pparaFmt;
+    return rv;
+}
+
+void GFxStyledText::SetParagraphFormat(const GFxTextParagraphFormat &fmt, UPInt startPos, UPInt endPos) {
+    UPInt indexInPara;
+    UPInt runLen = endPos - startPos;
+    ParagraphsIterator paraIter = GetParagraphByIndex(startPos, &indexInPara);
+    while (runLen > 0 && !paraIter.IsFinished()) {
+        GFxTextParagraph *ppara = *paraIter;
+        // Only when the beginning of the paragraph is included
+        if (indexInPara == 0) ppara->SetFormat(fmt);
+        UPInt endIndexInPara = (runLen > ppara->GetLength()) ? ppara->GetLength() : indexInPara + runLen;
+        runLen -= (endIndexInPara - indexInPara);
+        indexInPara = 0;
+        ++paraIter;
+    }
+}
+
+void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat &defaultTextFmt) {
+    if (defaultTextFmt.GetImageDesc()) {
+        // An image belongs to a single character
+        GFxTextFormat textfmt = defaultTextFmt;
+        textfmt.SetImageDesc(0);
+        pDefaultTextFormat = GetAllocator()->AllocateTextFormat(textfmt);
+    } else {
+        pDefaultTextFormat = GetAllocator()->AllocateTextFormat(defaultTextFmt);
+    }
+}
+
+void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat &defaultParagraphFmt) { pDefaultParagraphFormat = GetAllocator()->AllocateParagraphFormat(defaultParagraphFmt); }
+
+void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat *pdefaultTextFmt) {
+    if (pdefaultTextFmt->GetImageDesc()) SetDefaultTextFormat(*pdefaultTextFmt);
+    else pDefaultTextFormat = const_cast<GFxTextFormat *>(pdefaultTextFmt);
+}
+
+void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat *pdefaultParagraphFmt) { pDefaultParagraphFormat = const_cast<GFxTextParagraphFormat *>(pdefaultParagraphFmt); }
+
+GFxString GFxStyledText::GetHtml() const {
+    GFxString retStr;
+    ParagraphsIterator paraIter = GetParagraphIterator();
+    UPInt size = Paragraphs.size();
+    for (UPInt np = 0, n = size; !paraIter.IsFinished(); ++paraIter, ++np) {
+        const GFxTextParagraph *ppara = *paraIter;
+        // The empty line at the end is not written
+        if (np + 1 == n && ppara->GetLength() == 0) continue;
+
+        retStr += "<TEXTFORMAT";
+        const GFxTextParagraphFormat *pparaFmt = ppara->GetFormat();
+        if (pparaFmt->IsIndentSet()) {
+            retStr += " INDENT=\"";
+            char buf[20];
+            gfc_sprintf(buf, sizeof(buf), "%d\"", pparaFmt->GetIndent());
+            retStr += buf;
+        }
+        if (pparaFmt->IsBlockIndentSet()) {
+            retStr += " BLOCKINDENT=\"";
+            char buf[20];
+            gfc_sprintf(buf, sizeof(buf), "%d\"", pparaFmt->GetBlockIndent());
+            retStr += buf;
+        }
+        if (pparaFmt->IsLeftMarginSet()) {
+            retStr += " LEFTMARGIN=\"";
+            char buf[20];
+            gfc_sprintf(buf, sizeof(buf), "%d\"", pparaFmt->GetLeftMargin());
+            retStr += buf;
+        }
+        if (pparaFmt->IsRightMarginSet()) {
+            retStr += " RIGHTMARGIN=\"";
+            char buf[20];
+            gfc_sprintf(buf, sizeof(buf), "%d\"", pparaFmt->GetRightMargin());
+            retStr += buf;
+        }
+        if (pparaFmt->IsLeadingSet()) {
+            retStr += " LEADING=\"";
+            char buf[20];
+            gfc_sprintf(buf, sizeof(buf), "%d\"", pparaFmt->GetLeading());
+            retStr += buf;
+        }
+        if (pparaFmt->IsTabStopsSet()) {
+            retStr += " TABSTOPS=\"";
+            UInt n;
+            const UInt *ptabStops = pparaFmt->GetTabStops(&n);
+            for (UInt i = 0; i < n; ++i) {
+                char buf[20];
+                if (i > 0) retStr += ",";
+                gfc_sprintf(buf, sizeof(buf), "%d", ptabStops[i]);
+                retStr += buf;
+            }
+            retStr += "\"";
+        }
+        retStr += "><";
+        if (!pparaFmt->IsBullet()) retStr += "P";
+        else retStr += "LI";
+        retStr += " ALIGN=\"";
+        switch (pparaFmt->GetAlignment()) {
+        case GFxTextParagraphFormat::Align_Left: retStr += "LEFT"; break;
+        case GFxTextParagraphFormat::Align_Right: retStr += "RIGHT"; break;
+        case GFxTextParagraphFormat::Align_Center: retStr += "CENTER"; break;
+        case GFxTextParagraphFormat::Align_Justify: retStr += "JUSTIFY"; break;
+        }
+        retStr += "\">";
+
+        GFxTextParagraph::FormatRunIterator it = ppara->GetIterator();
+        for (; !it.IsFinished(); ++it) {
+            const GFxTextParagraph::StyledTextRun &run = *it;
+            if (run.Length == 1 && run.pText[0] == NewLineChar()) break;
+
+            bool isImageTag = false;
+            if (run.pFormat) {
+                GPtr<GFxTextHTMLImageTagDesc> pimageDesc = run.pFormat->GetImageDesc();
+                if (pimageDesc) {
+                    if (pimageDesc) {
+                        isImageTag = true;
+                        retStr += "<IMG SRC=\"";
+                        retStr += pimageDesc->Url;
+                        retStr += "\"";
+                        if (pimageDesc->ScreenWidth > 0) {
+                            retStr += " WIDTH=\"";
+                            char buf[20];
+                            gfc_sprintf(buf, sizeof(buf), "%d\"", TwipsToPixels(pimageDesc->ScreenWidth));
+                            retStr += buf;
+                        }
+                        if (pimageDesc->ScreenHeight > 0) {
+                            retStr += " HEIGHT=\"";
+                            char buf[20];
+                            gfc_sprintf(buf, sizeof(buf), "%d\"", TwipsToPixels(pimageDesc->ScreenHeight));
+                            retStr += buf;
+                        }
+                        if (pimageDesc->VSpace != 0) {
+                            retStr += " VSPACE=\"";
+                            char buf[20];
+                            gfc_sprintf(buf, sizeof(buf), "%d\"", TwipsToPixels(pimageDesc->VSpace));
+                            retStr += buf;
+                        }
+                        if (pimageDesc->HSpace != 0) {
+                            retStr += " HSPACE=\"";
+                            char buf[20];
+                            gfc_sprintf(buf, sizeof(buf), "%d\"", TwipsToPixels(pimageDesc->HSpace));
+                            retStr += buf;
+                        }
+                        if (!pimageDesc->Id.IsEmpty()) {
+                            retStr += " ID=\"";
+                            retStr += pimageDesc->Id;
+                            retStr += "\"";
+                        }
+                        retStr += " ALIGN=\"";
+                        switch (pimageDesc->Alignment) {
+                        case GFxTextHTMLImageTagDesc::Align_Left: retStr += "left"; break;
+                        case GFxTextHTMLImageTagDesc::Align_Right: retStr += "right"; break;
+                        case GFxTextHTMLImageTagDesc::Align_BaseLine: retStr += "baseline"; break;
+                        }
+                        retStr += "\">";
+                    }
+                } else {
+                    retStr += "<FONT";
+                    if (run.pFormat->IsFontNameSet()) {
+                        retStr += " FACE=\"";
+                        retStr += run.pFormat->GetFontName();
+                        retStr += "\"";
+                    }
+                    if (run.pFormat->IsFontSizeSet()) {
+                        retStr += " SIZE=\"";
+                        char buf[20];
+                        gfc_sprintf(buf, sizeof(buf), "%d\"", (UInt)run.pFormat->GetFontSize());
+                        retStr += buf;
+                    }
+                    if (run.pFormat->IsColorSet()) {
+                        retStr += " COLOR=\"#";
+                        char buf[20];
+                        gfc_sprintf(buf, sizeof(buf), "%.6X\"", UInt(run.pFormat->GetColor() & 0xFFFFFF));
+                        retStr += buf;
+                    }
+                    if (run.pFormat->IsLetterSpacingSet()) {
+                        retStr += " LETTERSPACING=\"";
+                        char buf[20];
+                        gfc_sprintf(buf, sizeof(buf), "%f\"", run.pFormat->GetLetterSpacing());
+                        retStr += buf;
+                    }
+                    if (run.pFormat->IsAlphaSet()) {
+                        retStr += " ALPHA=\"#";
+                        char buf[20];
+                        gfc_sprintf(buf, sizeof(buf), "%.2X\"", UInt(run.pFormat->GetAlpha() & 0xFF));
+                        retStr += buf;
+                    }
+                    retStr += " KERNING=\"";
+                    retStr += run.pFormat->IsKerning() ? "1" : "0";
+                    retStr += "\"";
+                    retStr += ">";
+                    if (run.pFormat->IsUrlSet()) {
+                        retStr += "<A HREF=\"";
+                        retStr += run.pFormat->GetUrl();
+                        retStr += "\">";
+                    }
+                    if (run.pFormat->IsBold()) retStr += "<B>";
+                    if (run.pFormat->IsItalic()) retStr += "<I>";
+                    if (run.pFormat->IsUnderline()) retStr += "<U>";
+                }
+            }
+            if (!isImageTag) {
+                for (UPInt i = 0; i < run.Length; ++i) {
+                    if (run.pText[i] != NewLineChar()) retStr.AppendChar(run.pText[i]);
+                }
+                if (run.pFormat) {
+                    if (run.pFormat->IsUnderline()) retStr += "</U>";
+                    if (run.pFormat->IsItalic()) retStr += "</I>";
+                    if (run.pFormat->IsBold()) retStr += "</B>";
+                    if (run.pFormat->IsUrlSet()) retStr += "</A>";
+                    retStr += "</FONT>";
+                }
+            }
+        }
+        retStr += "</";
+        if (!pparaFmt->IsBullet()) retStr += "P";
+        else retStr += "LI";
+        retStr += "></TEXTFORMAT>";
+    }
+    return retStr;
+}
+
+UPInt GFxStyledText::GetLength() const {
+    UPInt length = 0;
+    ParagraphsIterator paraIter = GetParagraphIterator();
+    while (!paraIter.IsFinished()) {
+        const GFxTextParagraph *ppara = *paraIter;
+        length += ppara->GetLength();
+        ++paraIter;
+    }
+    return length;
+}
+
+GFxString GFxStyledText::GetText() const {
+    GFxString retStr;
+    ParagraphsIterator paraIter = GetParagraphIterator();
+    while (!paraIter.IsFinished()) {
+        const GFxTextParagraph *ppara = *paraIter;
+        retStr.AppendString(ppara->GetText(), ppara->GetLength());
+        ++paraIter;
+    }
+    return retStr;
+}
+
+void GFxStyledText::GetText(GFxWideStringBuffer *pBuffer) const {
+    pBuffer->Clear();
+    ParagraphsIterator paraIter = GetParagraphIterator();
+    while (!paraIter.IsFinished()) {
+        const GFxTextParagraph *ppara = *paraIter;
+        const wchar_t *ptext = ppara->GetText();
+        UPInt len = ppara->GetLength();
+        wchar_t *pbuf = pBuffer->CreatePosition(pBuffer->GetLength(), len);
+        memcpy(pbuf, ptext, ppara->GetLength() * sizeof(wchar_t));
+        ++paraIter;
+    }
+    wchar_t *pbuf = pBuffer->CreatePosition(pBuffer->GetLength(), 1);
+    *pbuf = 0;
+}
+
+void GFxStyledText::InsertString(const wchar_t *pstr, UPInt startPos, UPInt length) { InsertString(pstr, startPos, length, GetDefaultTextFormat(), GetDefaultParagraphFormat()); }
+
+void GFxStyledText::InsertString(const wchar_t *pstr, UPInt pos, UPInt length, const GFxTextFormat *pdefTextFmt, const GFxTextParagraphFormat *pdefParaFmt) {
+    if (length > 0) {
+        if (pos > GetLength()) pos = GetLength();
+        if (length == GFC_MAX_UPINT) length = GFxWideStringBuffer::StrLen(pstr);
+        OnTextInserting(pos, length, pstr);
+
+        UPInt indexInPara = 0;
+        UPInt remainingSrcStrLen = length;
+        ParagraphsIterator paraIter = GetNearestParagraphByIndex(pos, &indexInPara);
+        UPInt insLineLen;
+        UPInt nextParaStartingPos = (!paraIter.IsFinished()) ? (*paraIter)->GetStartIndex() : 0;
+        do {
+            if (paraIter.IsFinished()) {
+                AppendNewParagraph(pdefParaFmt);
+                paraIter = GetParagraphIterator();
+                indexInPara = 0;
+            }
+            GFxTextParagraph &para = **paraIter;
+            if (para.GetLength() == 0) para.SetFormat(*pdefParaFmt);
+
+            // Up to the end of the line
+            SPInt posNewLine = GFxWideStringBuffer::StrChr(pstr, remainingSrcStrLen, NewLineChar());
+            insLineLen = remainingSrcStrLen;
+            if (posNewLine != -1) insLineLen = posNewLine + 1;
+            if (posNewLine != -1) {
+                // The rest of the paragraph moves into a new one
+                ParagraphsIterator newParaIter = paraIter;
+                ++newParaIter;
+                GFxTextParagraph &newPara = *InsertNewParagraph(newParaIter, pdefParaFmt);
+                if (para.GetFormat()) newPara.SetFormat(*para.GetFormat());
+                newPara.Copy(para, indexInPara, 0, para.GetLength() - indexInPara);
+
+                UPInt remLen = para.GetLength();
+                remLen -= indexInPara;
+                para.InsertString(pstr, indexInPara, insLineLen, pdefTextFmt);
+                if (remLen > 0) para.Shrink(remLen);
+            } else {
+                para.InsertString(pstr, indexInPara, insLineLen, pdefTextFmt);
+            }
+            indexInPara = 0;
+            remainingSrcStrLen -= insLineLen;
+            pstr += insLineLen;
+            para.SetStartIndex(nextParaStartingPos);
+            nextParaStartingPos += para.GetLength();
+            ++paraIter;
+        } while (remainingSrcStrLen > 0);
+
+        for (; !paraIter.IsFinished(); ++paraIter) {
+            GFxTextParagraph &para = **paraIter;
+            para.SetStartIndex(nextParaStartingPos);
+            nextParaStartingPos += para.GetLength();
+        }
+        if (pdefTextFmt->IsUrlSet()) SetMayHaveUrl();
+    }
+}
+
+void GFxStyledText::Remove(UPInt startPos, UPInt endPos) {
+    UPInt length;
+    if (endPos == GFC_MAX_UPINT) length = GetLength();
+    else length = endPos - startPos;
+    OnTextRemoving(startPos, length);
+
+    UPInt indexInPara;
+    ParagraphsIterator paraIter = GetParagraphByIndex(startPos, &indexInPara);
+    GFxTextParagraph *pprevPara = 0;
+    UPInt remainingLen = length;
+    bool needUniteParas = false;
+
+    if (!paraIter.IsFinished()) {
+        // Part of the first paragraph
+        GFxTextParagraph *ppara = *paraIter;
+        UPInt delLen = std::gmin(length, ppara->GetLength() - indexInPara);
+        if (delLen <= ppara->GetLength()) {
+            needUniteParas = (indexInPara + delLen >= ppara->GetLength());
+            pprevPara = *paraIter;
+            ppara->Remove(indexInPara, indexInPara + delLen);
+            remainingLen -= delLen;
+            ++paraIter;
+        }
+    }
+
+    while (!paraIter.IsFinished()) {
+        GFxTextParagraph &para = **paraIter;
+        UPInt paraLength = para.GetLength();
+        if (remainingLen >= paraLength) {
+            // The whole paragraph
+            OnParagraphRemoving(para);
+            paraIter.remove();
+            remainingLen -= paraLength;
+        } else {
+            if (pprevPara && needUniteParas) {
+                pprevPara->Copy(para, remainingLen, pprevPara->GetLength(), paraLength - remainingLen);
+                OnParagraphRemoving(para);
+                paraIter.remove();
+                needUniteParas = false;
+            }
+            break;
+        }
+        if (remainingLen == 0) break;
+    }
+
+    if (!paraIter.IsFinished() && pprevPara && needUniteParas) {
+        GFxTextParagraph *ppara = *paraIter;
+        pprevPara->Copy(*ppara, 0, pprevPara->GetLength(), ppara->GetLength());
+        OnParagraphRemoving(*ppara);
+        paraIter.remove();
+    }
+
+    for (; !paraIter.IsFinished(); ++paraIter) {
+        GFxTextParagraph *ppara = *paraIter;
+        ppara->SetStartIndex(ppara->GetStartIndex() - length);
+    }
+}
+
+void GFxStyledText::OnTextInserting(UPInt startPos, UPInt length, const wchar_t *ptxt) {}
+
+void GFxStyledText::OnTextRemoving(UPInt startPos, UPInt length) {}
+
+void GFxStyledText::OnParagraphRemoving(const GFxTextParagraph &para) {}
+
+void GFxStyledText::CheckIntegrity() const {
+    ParagraphsIterator paraIter = GetParagraphIterator();
+    GFxTextParagraph::CharactersIterator characterIter;
+    while (!paraIter.IsFinished()) {
+        const GFxTextParagraph *ppara = *paraIter;
+        ppara->CheckIntegrity();
+        characterIter = ppara->GetCharactersIterator();
+        ++paraIter;
+    }
+}
+
 void GFxStyledText::Clear() {
-    this->Paragraphs.resize_impl(0);
-    this->RTFlags &= 254;
+    Paragraphs.resize(0);
+    ClearMayHaveUrl();
 }
-#endif
 
-// 0x80564670, size 0x37C, TODO: __ct__14GFxTextDocViewFP14GFxFontManager
-// 0x80564AE0, size 0x58, TODO: __dt__31GRefCountBase<14GFxTextDocView>Fv
-// 0x80564B40, size 0x17C, line 2968
+//////////////////////////////////
+// Names of the HTML elements and attributes (the tables are sorted by name)
+enum GFxHTMLElementsEnum {
+    GFxHTML_A,
+    GFxHTML_B,
+    GFxHTML_BR,
+    GFxHTML_FONT,
+    GFxHTML_I,
+    GFxHTML_IMG,
+    GFxHTML_LI,
+    GFxHTML_P,
+    GFxHTML_TAB,
+    GFxHTML_TEXTFORMAT,
+    GFxHTML_U,
+
+    GFxHTML_ALIGN,
+    GFxHTML_ALPHA,
+    GFxHTML_BASELINE,
+    GFxHTML_BLOCKINDENT,
+    GFxHTML_COLOR,
+    GFxHTML_FACE,
+    GFxHTML_HEIGHT,
+    GFxHTML_HREF,
+    GFxHTML_HSPACE,
+    GFxHTML_ID,
+    GFxHTML_INDENT,
+    GFxHTML_KERNING,
+    GFxHTML_LEADING,
+    GFxHTML_LEFTMARGIN,
+    GFxHTML_LETTERSPACING,
+    GFxHTML_RIGHTMARGIN,
+    GFxHTML_SRC,
+    GFxHTML_SIZE,
+    GFxHTML_TARGET,
+    GFxHTML_TABSTOPS,
+    GFxHTML_VSPACE,
+    GFxHTML_WIDTH,
+
+    GFxHTML_LEFT,
+    GFxHTML_RIGHT,
+    GFxHTML_CENTER,
+    GFxHTML_JUSTIFY
+};
+
+struct GFxSGMLElementDesc {
+    const char *ElemName;
+    GFxHTMLElementsEnum ElemId;
+    bool ReqEndElement;
+    bool EmptyElement;
+
+    template<class CharT> struct Comparable {
+        const CharT *Str;
+        UPInt Size;
+
+        Comparable(const CharT *str, UPInt sz) : Str(str), Size(sz) {}
+    };
+    template<class CharT> struct Comparator {
+        int Compare(const GFxSGMLElementDesc &p1, const Comparable<CharT> &p2) const { return -GFxSGMLCharIter<CharT>::StrCompare(p2.Str, p1.ElemName, p2.Size); }
+    };
+
+    template<class CharT> static const GFxSGMLElementDesc *FindElem(const CharT *lookForName, UPInt nameSz, const GFxSGMLElementDesc *ptable, int tableSize) {
+        static Comparator<CharT> cmp;
+        Comparable<CharT> e(lookForName, nameSz);
+        SPInt i = std::find_index_in_sorted_primitive_array<Comparator<CharT>, const GFxSGMLElementDesc *, Comparable<CharT> >(ptable, (UPInt)tableSize, e, cmp);
+        if (i != -1) return &ptable[i];
+        return 0;
+    }
+};
+
+// An open element
+template<class CharT> struct GFxSGMLStackElemDesc {
+    const CharT *pElemName;
+    UPInt ElemNameSize;
+    const GFxSGMLElementDesc *pElemDesc;
+    UPInt StartPos;
+    GFxTextFormat TextFmt;
+    GFxTextParagraphFormat ParaFmt;
+
+    GFxSGMLStackElemDesc() : pElemName(0), ElemNameSize(0), pElemDesc(0) {}
+    GFxSGMLStackElemDesc(const CharT *pname, UPInt nameSize, const GFxSGMLElementDesc *pdesc, UPInt pos = 0) : pElemName(pname), ElemNameSize(nameSize), pElemDesc(pdesc), StartPos(pos) {}
+};
+
+template<class CharT> bool GFxStyledText::ParseHtml(const CharT *phtml, UPInt htmlSize, std::garray<HTMLImageTagInfo> *pimgInfoArr, bool multiline, bool condenseWhite) {
+    static const GFxSGMLElementDesc elementsTable[] = {
+        { "A", GFxHTML_A, true, false },
+        { "B", GFxHTML_B, true, false },
+        { "BR", GFxHTML_BR, false, true },
+        { "FONT", GFxHTML_FONT, true, false },
+        { "I", GFxHTML_I, true, false },
+        { "IMG", GFxHTML_IMG, false, true },
+        { "LI", GFxHTML_LI, false, false },
+        { "P", GFxHTML_P, false, false },
+        { "SBR", GFxHTML_BR, false, true },
+        { "TAB", GFxHTML_TAB, false, true },
+        { "TEXTFORMAT", GFxHTML_TEXTFORMAT, true, false },
+        { "U", GFxHTML_U, true, false }
+    };
+    static const GFxSGMLElementDesc attributesTable[] = {
+        { "ALIGN", GFxHTML_ALIGN },
+        { "ALPHA", GFxHTML_ALPHA },
+        { "BASELINE", GFxHTML_BASELINE },
+        { "BLOCKINDENT", GFxHTML_BLOCKINDENT },
+        { "CENTER", GFxHTML_CENTER },
+        { "COLOR", GFxHTML_COLOR },
+        { "FACE", GFxHTML_FACE },
+        { "HEIGHT", GFxHTML_HEIGHT },
+        { "HREF", GFxHTML_HREF },
+        { "HSPACE", GFxHTML_HSPACE },
+        { "ID", GFxHTML_ID },
+        { "INDENT", GFxHTML_INDENT },
+        { "JUSTIFY", GFxHTML_JUSTIFY },
+        { "KERNING", GFxHTML_KERNING },
+        { "LEADING", GFxHTML_LEADING },
+        { "LEFT", GFxHTML_LEFT },
+        { "LEFTMARGIN", GFxHTML_LEFTMARGIN },
+        { "LETTERSPACING", GFxHTML_LETTERSPACING },
+        { "RIGHT", GFxHTML_RIGHT },
+        { "RIGHTMARGIN", GFxHTML_RIGHTMARGIN },
+        { "SIZE", GFxHTML_SIZE },
+        { "SRC", GFxHTML_SRC },
+        { "TABSTOPS", GFxHTML_TABSTOPS },
+        { "TARGET", GFxHTML_TARGET },
+        { "VSPACE", GFxHTML_VSPACE },
+        { "WIDTH", GFxHTML_WIDTH }
+    };
+
+    std::garray<GFxSGMLStackElemDesc<CharT> > elementsStack;
+
+    GFxSGMLParser<CharT> parser(phtml, htmlSize);
+    if (condenseWhite) parser.SetCondenseWhite();
+
+    int type;
+    GFxTextParagraph *pcurPara = 0;
+    const GFxSGMLElementDesc *plastElemDesc = 0;
+    int p_elem_is_opened = 0;
+
+    GFxTextFormat defaultTextFmt(*GetDefaultTextFormat());
+    GFxTextParagraphFormat defaultParaFmt(*GetDefaultParagraphFormat());
+
+    while ((type = parser.GetNext()) != SGMLPS_FINISHED && type != SGMLPS_ERROR) {
+        switch (type) {
+        case SGMLPS_START_ELEMENT: {
+            const CharT *elemName;
+            UPInt elemLen;
+            parser.ParseStartElement(&elemName, &elemLen);
+
+            const GFxSGMLElementDesc *pelemDesc = GFxSGMLElementDesc::FindElem(elemName, elemLen, elementsTable, sizeof(elementsTable) / sizeof(elementsTable[0]));
+            plastElemDesc = pelemDesc;
+            if (pelemDesc) {
+                int prevStackIndex = (int)elementsStack.size() - 1;
+                if (pelemDesc->EmptyElement) {
+                    // <BR>, <IMG> and so on don't go on the stack
+                    switch (pelemDesc->ElemId) {
+                    case GFxHTML_BR:
+                        if (multiline) AppendString(NewLineStr(), 1);
+                        break;
+                    case GFxHTML_TAB:
+                        AppendString("\t", 1);
+                        break;
+                    case GFxHTML_IMG:
+                        if (pimgInfoArr) {
+                            const CharT *pattrName;
+                            UPInt attrSz;
+                            pimgInfoArr->push_back(HTMLImageTagInfo());
+                            HTMLImageTagInfo &imgInfo = pimgInfoArr->back();
+                            pcurPara = GetLastParagraph();
+                            if (!pcurPara) pcurPara = AppendNewParagraph(&defaultParaFmt);
+
+                            GFxTextFormat imgCharFmt;
+                            imgInfo.ParaId = pcurPara->GetId();
+                            while (parser.GetNextAttribute(&pattrName, &attrSz)) {
+                                const GFxSGMLElementDesc *pattrDesc = GFxSGMLElementDesc::FindElem(pattrName, attrSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                                if (pattrDesc) {
+                                    const CharT *pattrVal;
+                                    UPInt attrValSz;
+                                    if (parser.GetNextAttributeValue(&pattrVal, &attrValSz)) {
+                                        switch (pattrDesc->ElemId) {
+                                        case GFxHTML_SRC:
+                                            imgInfo.Url.AppendString(pattrVal, attrValSz);
+                                            break;
+                                        case GFxHTML_ID:
+                                            imgInfo.Id.AppendString(pattrVal, attrValSz);
+                                            break;
+                                        case GFxHTML_ALIGN: {
+                                            const GFxSGMLElementDesc *pattrValDesc = GFxSGMLElementDesc::FindElem(pattrVal, attrValSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                                            if (pattrValDesc) {
+                                                switch (pattrValDesc->ElemId) {
+                                                case GFxHTML_LEFT:
+                                                    imgInfo.Alignment = GFxTextHTMLImageTagDesc::Align_Left;
+                                                    break;
+                                                case GFxHTML_RIGHT:
+                                                    imgInfo.Alignment = GFxTextHTMLImageTagDesc::Align_Right;
+                                                    break;
+                                                case GFxHTML_BASELINE:
+                                                    imgInfo.Alignment = GFxTextHTMLImageTagDesc::Align_BaseLine;
+                                                    break;
+                                                }
+                                            }
+                                        } break;
+                                        case GFxHTML_WIDTH: {
+                                            int v;
+                                            if (parser.ParseInt(&v, pattrVal, attrValSz) && v >= 0) imgInfo.Width = PixelsToTwips((UInt)v);
+                                        } break;
+                                        case GFxHTML_HEIGHT: {
+                                            int v;
+                                            if (parser.ParseInt(&v, pattrVal, attrValSz) && v >= 0) imgInfo.Height = PixelsToTwips((UInt)v);
+                                        } break;
+                                        case GFxHTML_VSPACE: {
+                                            int v;
+                                            if (parser.ParseInt(&v, pattrVal, attrValSz)) imgInfo.VSpace = PixelsToTwips(v);
+                                        } break;
+                                        case GFxHTML_HSPACE: {
+                                            int v;
+                                            if (parser.ParseInt(&v, pattrVal, attrValSz)) imgInfo.HSpace = PixelsToTwips(v);
+                                        } break;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // The image stands for one character
+                            GPtr<GFxTextHTMLImageTagDesc> pimgDesc = *new GFxTextHTMLImageTagDesc;
+                            imgCharFmt.SetImageDesc(pimgDesc);
+                            pimgDesc->ScreenWidth = imgInfo.Width;
+                            pimgDesc->ScreenHeight = imgInfo.Height;
+                            pimgDesc->VSpace = imgInfo.VSpace;
+                            pimgDesc->HSpace = imgInfo.HSpace;
+                            pimgDesc->Url = imgInfo.Url;
+                            pimgDesc->Id = imgInfo.Id;
+                            pimgDesc->Alignment = imgInfo.Alignment;
+                            imgInfo.pTextImageDesc = pimgDesc;
+
+                            GFxTextFormat *ptextFmt;
+                            GFxTextParagraphFormat *pparaFmt;
+                            if (prevStackIndex >= 0) {
+                                ptextFmt = &elementsStack[prevStackIndex].TextFmt;
+                                pparaFmt = &elementsStack[prevStackIndex].ParaFmt;
+                            } else {
+                                ptextFmt = &defaultTextFmt;
+                                pparaFmt = &defaultParaFmt;
+                            }
+                            AppendString(" ", 1, &imgCharFmt, pparaFmt);
+                            ptextFmt->SetImageDesc(0);
+                            SetDefaultTextFormat(*ptextFmt);
+                        }
+                        break;
+                    }
+                } else {
+                    UPInt curPos = GetLength();
+                    elementsStack.push_back(GFxSGMLStackElemDesc<CharT>(elemName, elemLen, pelemDesc));
+                    GFxSGMLStackElemDesc<CharT> &stackElem = elementsStack[elementsStack.size() - 1];
+                    stackElem.StartPos = curPos;
+                    // The formats of the outer element are the defaults
+                    if (prevStackIndex >= 0) {
+                        stackElem.TextFmt = elementsStack[prevStackIndex].TextFmt;
+                        stackElem.ParaFmt = elementsStack[prevStackIndex].ParaFmt;
+                    } else {
+                        stackElem.TextFmt = defaultTextFmt;
+                        stackElem.ParaFmt = defaultParaFmt;
+                    }
+
+                    switch (pelemDesc->ElemId) {
+                    case GFxHTML_A: {
+                        const CharT *pattrName;
+                        UPInt attrSz;
+                        while (parser.GetNextAttribute(&pattrName, &attrSz)) {
+                            const GFxSGMLElementDesc *pattrDesc = GFxSGMLElementDesc::FindElem(pattrName, attrSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                            if (pattrDesc) {
+                                const CharT *pattrVal;
+                                UPInt attrValSz;
+                                if (parser.GetNextAttributeValue(&pattrVal, &attrValSz)) {
+                                    switch (pattrDesc->ElemId) {
+                                    case GFxHTML_HREF:
+                                        stackElem.TextFmt.SetUrl(pattrVal, attrValSz);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } break;
+                    case GFxHTML_LI: {
+                        stackElem.ParaFmt.SetBullet(true);
+                        GFxTextParagraph *ppara = GetLastParagraph();
+                        if (!ppara) {
+                            AppendNewParagraph(&stackElem.ParaFmt);
+                        } else if (ppara->GetLength() == 0) {
+                            ppara->SetFormat(stackElem.ParaFmt);
+                        } else {
+                            if (multiline) AppendString(NewLineStr(), 1);
+                            GetLastParagraph()->SetFormat(stackElem.ParaFmt);
+                        }
+                    } break;
+                    case GFxHTML_P: {
+                        pcurPara = GetLastParagraph();
+                        if (!pcurPara) {
+                            pcurPara = AppendNewParagraph();
+                        } else if (p_elem_is_opened) {
+                            if (multiline) AppendString(NewLineStr(), 1);
+                            pcurPara = GetLastParagraph();
+                        }
+                        if (pcurPara->GetLength() == 0) {
+                            const CharT *pattrName;
+                            UPInt attrSz;
+                            while (parser.GetNextAttribute(&pattrName, &attrSz)) {
+                                const GFxSGMLElementDesc *pattrDesc = GFxSGMLElementDesc::FindElem(pattrName, attrSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                                if (pattrDesc) {
+                                    const CharT *pattrVal;
+                                    UPInt attrValSz;
+                                    if (parser.GetNextAttributeValue(&pattrVal, &attrValSz)) {
+                                        switch (pattrDesc->ElemId) {
+                                        case GFxHTML_ALIGN: {
+                                            const GFxSGMLElementDesc *pattrValDesc = GFxSGMLElementDesc::FindElem(pattrVal, attrValSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                                            if (pattrValDesc) {
+                                                switch (pattrValDesc->ElemId) {
+                                                case GFxHTML_LEFT:
+                                                    stackElem.ParaFmt.SetAlignment(GFxTextParagraphFormat::Align_Left);
+                                                    break;
+                                                case GFxHTML_RIGHT:
+                                                    stackElem.ParaFmt.SetAlignment(GFxTextParagraphFormat::Align_Right);
+                                                    break;
+                                                case GFxHTML_CENTER:
+                                                    stackElem.ParaFmt.SetAlignment(GFxTextParagraphFormat::Align_Center);
+                                                    break;
+                                                case GFxHTML_JUSTIFY:
+                                                    stackElem.ParaFmt.SetAlignment(GFxTextParagraphFormat::Align_Justify);
+                                                    break;
+                                                }
+                                            }
+                                        } break;
+                                        }
+                                    }
+                                }
+                            }
+                            pcurPara->SetFormat(stackElem.ParaFmt);
+                        }
+                        ++p_elem_is_opened;
+                    } break;
+                    case GFxHTML_B:
+                        stackElem.TextFmt.SetBold(true);
+                        break;
+                    case GFxHTML_I:
+                        stackElem.TextFmt.SetItalic(true);
+                        break;
+                    case GFxHTML_U:
+                        stackElem.TextFmt.SetUnderline(true);
+                        break;
+                    case GFxHTML_FONT: {
+                        const CharT *pattrName;
+                        UPInt attrSz;
+                        while (parser.GetNextAttribute(&pattrName, &attrSz)) {
+                            const GFxSGMLElementDesc *pattrDesc = GFxSGMLElementDesc::FindElem(pattrName, attrSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                            if (pattrDesc) {
+                                const CharT *pattrVal;
+                                UPInt attrValSz;
+                                if (parser.GetNextAttributeValue(&pattrVal, &attrValSz)) {
+                                    switch (pattrDesc->ElemId) {
+                                    case GFxHTML_COLOR:
+                                        if (pattrVal[0] == '#') {
+                                            UPInt color;
+                                            if (parser.ParseHexInt(&color, pattrVal + 1, attrValSz - 1)) stackElem.TextFmt.SetColor((UInt32)color);
+                                        }
+                                        break;
+                                    case GFxHTML_FACE:
+                                        stackElem.TextFmt.SetFontName(pattrVal, attrValSz);
+                                        break;
+                                    case GFxHTML_SIZE:
+                                        int sz;
+                                        if (parser.ParseInt(&sz, pattrVal, attrValSz) && sz >= 0) stackElem.TextFmt.SetFontSize((Float)sz);
+                                        break;
+                                    case GFxHTML_KERNING:
+                                        int kern;
+                                        if (parser.ParseInt(&kern, pattrVal, attrValSz) && kern >= 0) {
+                                            if (kern != 0) stackElem.TextFmt.SetKerning(true);
+                                            else stackElem.TextFmt.ClearKerning();
+                                        }
+                                        break;
+                                    case GFxHTML_LETTERSPACING:
+                                        Float ls;
+                                        if (parser.ParseFloat(&ls, pattrVal, attrValSz)) stackElem.TextFmt.SetLetterSpacing(ls);
+                                        break;
+                                    case GFxHTML_ALPHA:
+                                        if (pattrVal[0] == '#') {
+                                            UPInt alpha;
+                                            if (parser.ParseHexInt(&alpha, pattrVal + 1, attrValSz - 1)) stackElem.TextFmt.SetAlpha((UByte)alpha);
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } break;
+                    case GFxHTML_TEXTFORMAT: {
+                        const CharT *pattrName;
+                        UPInt attrSz;
+                        while (parser.GetNextAttribute(&pattrName, &attrSz)) {
+                            const GFxSGMLElementDesc *pattrDesc = GFxSGMLElementDesc::FindElem(pattrName, attrSz, attributesTable, sizeof(attributesTable) / sizeof(attributesTable[0]));
+                            if (pattrDesc) {
+                                const CharT *pattrVal;
+                                UPInt attrValSz;
+                                if (parser.GetNextAttributeValue(&pattrVal, &attrValSz)) {
+                                    switch (pattrDesc->ElemId) {
+                                    case GFxHTML_INDENT: {
+                                        int indent;
+                                        if (parser.ParseInt(&indent, pattrVal, attrValSz)) stackElem.ParaFmt.SetIndent(indent);
+                                    } break;
+                                    case GFxHTML_BLOCKINDENT: {
+                                        int indent;
+                                        if (parser.ParseInt(&indent, pattrVal, attrValSz) && indent >= 0) stackElem.ParaFmt.SetBlockIndent(indent);
+                                    } break;
+                                    case GFxHTML_LEADING: {
+                                        int leading;
+                                        if (parser.ParseInt(&leading, pattrVal, attrValSz)) stackElem.ParaFmt.SetLeading(leading);
+                                    } break;
+                                    case GFxHTML_LEFTMARGIN: {
+                                        int margin;
+                                        if (parser.ParseInt(&margin, pattrVal, attrValSz) && margin >= 0) stackElem.ParaFmt.SetLeftMargin(margin);
+                                    } break;
+                                    case GFxHTML_RIGHTMARGIN: {
+                                        int margin;
+                                        if (parser.ParseInt(&margin, pattrVal, attrValSz) && margin >= 0) stackElem.ParaFmt.SetRightMargin(margin);
+                                    } break;
+                                    case GFxHTML_TABSTOPS: {
+                                        // [12,34,56]
+                                        UPInt i;
+                                        for (i = 0; i < attrValSz && GFxSGMLCharIter<CharT>::IsSpace(pattrVal[i]); ++i) {}
+                                        if (pattrVal[i] == '[') ++i;
+                                        UInt n = 1;
+                                        UPInt j;
+                                        for (j = i; j < attrValSz && pattrVal[j] != ']'; ++j) {
+                                            if (pattrVal[j] == ',') ++n;
+                                        }
+                                        stackElem.ParaFmt.SetTabStopsNum(n);
+                                        UInt idx = 0;
+                                        for (j = i; j < attrValSz && pattrVal[j] != ']';) {
+                                            UInt v = 0;
+                                            for (; j < attrValSz && GFxSGMLCharIter<CharT>::IsDigit(pattrVal[j]); ++j) {
+                                                v *= 10;
+                                                v += pattrVal[j] - '0';
+                                            }
+                                            for (; j < attrValSz && GFxSGMLCharIter<CharT>::IsSpace(pattrVal[j]); ++j) {}
+                                            stackElem.ParaFmt.SetTabStopsElement(idx, v);
+                                            ++idx;
+                                            if (pattrVal[j] == ',') {
+                                                for (++j; j < attrValSz && GFxSGMLCharIter<CharT>::IsSpace(pattrVal[j]); ++j) {}
+                                            }
+                                        }
+                                    } break;
+                                    }
+                                }
+                            }
+                        }
+                    } break;
+                    }
+                }
+            }
+        } break;
+        case SGMLPS_CONTENT: {
+            const CharT *content;
+            UPInt contentSize;
+            if (parser.ParseContent(&content, &contentSize) && contentSize > 0) {
+                GFxTextParagraph *ppara = GetLastParagraph();
+                // Spaces between two elements don't count
+                if (condenseWhite && contentSize <= 1 && content[0] == ' ' && ppara->GetLength() == 0) break;
+                if (elementsStack.size() > 0) {
+                    GFxSGMLStackElemDesc<CharT> &stackElem = elementsStack[elementsStack.size() - 1];
+                    AppendString(content, contentSize, &stackElem.TextFmt, &stackElem.ParaFmt);
+                } else {
+                    AppendString(content, contentSize);
+                }
+            }
+        } break;
+        case SGMLPS_END_ELEMENT:
+        case SGMLPS_EMPTY_ELEMENT_FINISHED: {
+            const CharT *elemName;
+            UPInt elemLen;
+            GFxSGMLStackElemDesc<CharT> *pstackElem = 0;
+            if (type == SGMLPS_END_ELEMENT) {
+                if (elementsStack.size() > 0) pstackElem = &elementsStack[elementsStack.size() - 1];
+                parser.ParseEndElement(&elemName, &elemLen);
+            } else {
+                // <BR/>
+                if (plastElemDesc && plastElemDesc->EmptyElement) break;
+                if (elementsStack.size() > 0) pstackElem = &elementsStack[elementsStack.size() - 1];
+                elemName = pstackElem->pElemName;
+                elemLen = pstackElem->ElemNameSize;
+            }
+            if (pstackElem) {
+                if (GFxSGMLParser<CharT>::StrCompare(elemName, elemLen, pstackElem->pElemName, pstackElem->ElemNameSize) != 0) {
+                    // Another element is open; look for the paragraph
+                    const GFxSGMLElementDesc *pelemDesc = GFxSGMLElementDesc::FindElem(elemName, elemLen, elementsTable, sizeof(elementsTable) / sizeof(elementsTable[0]));
+                    if (pelemDesc && p_elem_is_opened && (pelemDesc->ElemId == GFxHTML_P || pelemDesc->ElemId == GFxHTML_LI)) {
+                        while (elementsStack.size() > 0) {
+                            GFxSGMLStackElemDesc<CharT> &stackElem = elementsStack[elementsStack.size() - 1];
+                            if (stackElem.pElemDesc && pelemDesc->ElemId == stackElem.pElemDesc->ElemId) break;
+                            elementsStack.pop_back();
+                        }
+                        if (elementsStack.size() == 0) break;
+                        pstackElem = &elementsStack[elementsStack.size() - 1];
+                    } else {
+                        break;
+                    }
+                }
+                plastElemDesc = pstackElem->pElemDesc;
+                elementsStack.pop_back();
+                if (plastElemDesc) {
+                    switch (plastElemDesc->ElemId) {
+                    case GFxHTML_P:
+                        --p_elem_is_opened;
+                        if (type == SGMLPS_EMPTY_ELEMENT_FINISHED) break;
+                    case GFxHTML_LI:
+                        if (multiline) AppendString(NewLineStr(), 1);
+                        break;
+                    }
+                }
+            }
+        } break;
+        }
+    }
+
+    if (elementsStack.size() > 0) {
+        GFxSGMLStackElemDesc<CharT> &stackElem = elementsStack[elementsStack.size() - 1];
+        SetDefaultTextFormat(stackElem.TextFmt);
+        SetDefaultParagraphFormat(stackElem.ParaFmt);
+    }
+    return true;
+}
+
+// GFxTextDocView
+
+GFxTextDocView::GFxTextDocView(GFxFontManager *pfontMgr) : pFontManager(pfontMgr), pHighlight(0) {
+    pDocument = *new DocumentText(this);
+    SetAlignment(Align_Left);
+    SetVAlignment(VAlign_None);
+    SetReformatReq();
+    FormatCounter = 1;
+    SetTextAutoSize(TAS_Normal);
+    Flags = RTFlags = 0;
+    ViewRect.Clear();
+    pImageSubstitutor = 0;
+    SetFontScaleFactor(1.0f);
+    SetAutoFit();
+    SetDefaultShadow();
+}
+
 GFxTextDocView::~GFxTextDocView() {
-this->Close();
-delete this->pImageSubstitutor;
-this->pImageSubstitutor = 0;
-delete this->pHighlight;
+    Close();
+    ClearImageSubstitutor();
+    delete pHighlight;
 }
 
-// 0x80564CC0, size 0x5C, TODO: __dt__18GFxTextHighlighterFv
-// 0x80564D20, size 0xAC, TODO: __dt__Q23std74garray_base<20GFxTextHighlightDesc,Q23std30garray<20GFxTextHighlightDesc>>Fv
-// 0x80564DD0, size 0x104
-inline GFxTextDocView::ImageSubstitutor::~ImageSubstitutor() {}
+// Compares pieces of text; the text in the table is as long as SubStringLen says
+struct GFxImageSubstCmp {
+    struct Comparable {
+        const wchar_t *Str;
+        UPInt MaxLen;
+        Comparable(const wchar_t *str, UPInt maxLen) : Str(str), MaxLen(maxLen) {}
+    };
 
-// 0x80564EE0, size 0x320, TODO: AddImageDesc__Q214GFxTextDocView16ImageSubstitutorFRCQ314GFxTextDocView16ImageSubstitutor7Element
-// 0x80565200, size 0x14, line 2322
-template<> long std::find_insertion_index_in_sorted_array<GFxImageSubstCmp::Comparator, std::garray<GFxTextDocView::ImageSubstitutor::Element>, GFxImageSubstCmp::Comparable>(const std::garray<GFxTextDocView::ImageSubstitutor::Element> &a0, const GFxImageSubstCmp::Comparable &e, const GFxImageSubstCmp::Comparator &a2) {
-    unsigned long t1 = a0.Size;
-    return std::find_insertion_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator, std::garray<GFxTextDocView::ImageSubstitutor::Element>, GFxImageSubstCmp::Comparable>(a0, t1, e, a2);
-}
+    struct Comparator {
+        bool MatchFullLength;
 
-// 0x80565220, size 0x1C0, TODO: find_insertion_index_in_sorted_primitive_array<Q216GFxImageSubstCmp10Comparator,Q23std52garray<Q314GFxTextDocView16ImageSubstitutor7Element>,Q216GF...
-// 0x805653E0, size 0xA4, TODO: FindImageDesc__Q214GFxTextDocView16ImageSubstitutorFPCwUlPUl
-// 0x80565490, size 0x14, line 2290
-template<> long std::find_index_in_sorted_array<GFxImageSubstCmp::Comparator, std::garray<GFxTextDocView::ImageSubstitutor::Element>, GFxImageSubstCmp::Comparable>(const std::garray<GFxTextDocView::ImageSubstitutor::Element> &a0, const GFxImageSubstCmp::Comparable &e, const GFxImageSubstCmp::Comparator &a2) {
-    unsigned long t1 = a0.Size;
-    return std::find_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator, std::garray<GFxTextDocView::ImageSubstitutor::Element>, GFxImageSubstCmp::Comparable>(a0, t1, e, a2);
-}
+        Comparator(bool matchFullLength = true) : MatchFullLength(matchFullLength) {}
 
-// 0x805654B0, size 0x1B8, TODO: find_index_in_sorted_primitive_array<Q216GFxImageSubstCmp10Comparator,Q23std52garray<Q314GFxTextDocView16ImageSubstitutor7Element>,Q216GFxImageSubs...
-// 0x80565670, size 0x168, TODO: RemoveImageDesc__Q214GFxTextDocView16ImageSubstitutorFP16GFxTextImageDesc
-#ifdef NON_MATCHING
-// 0x805657E0, size 0x48, line 3057. Compiles, but does not match the original code.
-void GFxTextDocView::SetText(const char *a0, unsigned long a1) {
-    this->pDocument.pObject->SetText(a0, a1);
-    this->OnDocumentChanged(262);
-}
-#endif
+        int StrCompare(const wchar_t *dst, UPInt dstlen, const wchar_t *src, UPInt srclen) const {
+            if (dstlen != 0) {
+                int f, l;
+                UPInt initialSrcLen = srclen;
+                UPInt initialDstLen = dstlen;
+                do {
+                    f = (int)(*(dst++));
+                    l = (int)(*(src++));
+                } while (--dstlen && f && (f == l) && --srclen);
 
-#ifdef NON_MATCHING
-// 0x80565830, size 0x48, line 3063. Compiles, but does not match the original code.
-void GFxTextDocView::SetText(const wchar_t *a0, unsigned long a1) {
-    this->pDocument.pObject->SetText(a0, a1);
-    this->OnDocumentChanged(262);
-}
-#endif
+                if (f == l && srclen != 0 && (!MatchFullLength || dstlen != 0)) return int(initialDstLen - initialSrcLen);
+                return f - l;
+            }
+            return -int(srclen);
+        }
+        int Compare(const GFxTextDocView::ImageSubstitutor::Element &p1, const Comparable &p2) const { return -StrCompare(p2.Str, p2.MaxLen, p1.SubString, p1.SubStringLen); }
+    };
+};
 
-// 0x80565880, size 0x48, line 3069
-void GFxTextDocView::SetTextFormat(const GFxTextFormat &a0, unsigned long a1, unsigned long a2) {
-    this->pDocument.pObject->SetTextFormat(a0, a1, a2);
-    this->OnDocumentChanged(1);
-}
-
-// 0x805658D0, size 0x48, line 3075
-void GFxTextDocView::SetParagraphFormat(const GFxTextParagraphFormat &a0, unsigned long a1, unsigned long a2) {
-    this->pDocument.pObject->SetParagraphFormat(a0, a1, a2);
-    this->OnDocumentChanged(1);
-}
-
-// 0x80565920, size 0x14, line 3081
-void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &a0) {
-    this->pDocument->OnDocumentParagraphRemoving(a0);
-}
-
-// 0x80565940, size 0x18, line 3098
-void GFxTextDocView::DocumentText::OnTextInserting(unsigned long a0, unsigned long a1, const wchar_t *a2) {
-    this->pDocument->OnDocumentChanged(2);
-}
-
-// 0x80565960, size 0x18, line 3104
-void GFxTextDocView::DocumentText::OnTextRemoving(unsigned long a0, unsigned long a1) {
-    this->pDocument->OnDocumentChanged(2);
-}
-
-// 0x80565980, size 0x8, line 3133
-GFxString GFxTextDocView::GetText() const {
-    return this->pDocument.pObject->GetText();
-}
-
-// 0x80565990, size 0x8, line 3138
-GFxString GFxTextDocView::GetHtml() const {
-    return this->pDocument.pObject->GetHtml();
-}
-
-// 0x805659A0, size 0x98, line 3143
-void GFxTextDocView::ParseHtml(const char *putf8Str, unsigned long utf8Len, bool condenseWhite, std::garray<GFxStyledText::HTMLImageTagInfo> *pimgInfoArr) {
-    this->pDocument.pObject->Clear();
-    if (utf8Len == 0xffffffff) {
-        utf8Len = strlen(putf8Str);
+void GFxTextDocView::ImageSubstitutor::AddImageDesc(const Element &elem) {
+    if (!FindImageDesc(elem.SubString, elem.SubStringLen, 0)) {
+        static GFxImageSubstCmp::Comparator cmp(true);
+        GFxImageSubstCmp::Comparable e(elem.SubString, elem.SubStringLen);
+        SPInt i = std::find_insertion_index_in_sorted_array(Elements, e, cmp);
+        Elements.insert((UPInt)i, elem);
     }
-    this->pDocument.pObject->ParseHtml<char>(putf8Str, utf8Len, pimgInfoArr, ((GASPropFlags *)&this->Flags)->GetReadOnly(), condenseWhite);
-    this->OnDocumentChanged(262);
 }
 
-// 0x80565A40, size 0x2864, TODO: ParseHtml<c>__13GFxStyledTextFPCcUlPQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>bb_b
-// 0x805682C0, size 0xD0, TODO: find_index_in_sorted_primitive_array<Q218GFxSGMLElementDesc13Comparator<c>,PC18GFxSGMLElementDesc,Q218GFxSGMLElementDesc13Comparable<c>>__3stdFRCPC...
-// 0x80568390, size 0x1AC, TODO: __dt__23GFxSGMLStackElemDesc<c>Fv
-// 0x805686C0, size 0x3E8, TODO: __as__23GFxSGMLStackElemDesc<c>FRC23GFxSGMLStackElemDesc<c>
-// 0x80568BA0, size 0xDC, TODO: gconstruct<23GFxSGMLStackElemDesc<c>>__3stdFPv_P23GFxSGMLStackElemDesc<c>
-// 0x80568D60, size 0x98, line 3152
-void GFxTextDocView::ParseHtml(const wchar_t *pwStr, unsigned long strLen, bool condenseWhite, std::garray<GFxStyledText::HTMLImageTagInfo> *pimgInfoArr) {
-    this->pDocument.pObject->Clear();
-    if (strLen == 0xffffffff) {
-        strLen = gfc_wcslen(pwStr);
+GFxTextImageDesc *GFxTextDocView::ImageSubstitutor::FindImageDesc(const wchar_t *ptext, UPInt maxTextLen, UPInt *ptextLen) {
+    static GFxImageSubstCmp::Comparator cmp(false);
+    GFxImageSubstCmp::Comparable e(ptext, maxTextLen);
+    SPInt i = std::find_index_in_sorted_array(Elements, e, cmp);
+    if (i != -1) {
+        if (ptextLen) *ptextLen = Elements[i].SubStringLen;
+        return Elements[i].pImageDesc;
     }
-    this->pDocument.pObject->ParseHtml<wchar_t>(pwStr, strLen, pimgInfoArr, ((GASPropFlags *)&this->Flags)->GetReadOnly(), condenseWhite);
-    this->OnDocumentChanged(262);
+    return 0;
 }
 
-// 0x80568E00, size 0x2844, TODO: ParseHtml<w>__13GFxStyledTextFPCwUlPQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>bb_b
-// 0x8056B650, size 0xD0, TODO: find_index_in_sorted_primitive_array<Q218GFxSGMLElementDesc13Comparator<w>,PC18GFxSGMLElementDesc,Q218GFxSGMLElementDesc13Comparable<w>>__3stdFRCPC...
-// 0x8056B720, size 0x1AC, TODO: __dt__23GFxSGMLStackElemDesc<w>Fv
-// 0x8056B940, size 0x3E8, TODO: __as__23GFxSGMLStackElemDesc<w>FRC23GFxSGMLStackElemDesc<w>
-// 0x8056BE20, size 0xDC, TODO: gconstruct<23GFxSGMLStackElemDesc<w>>__3stdFPv_P23GFxSGMLStackElemDesc<w>
-// 0x8056BFE0, size 0x124, TODO: AppendText__14GFxTextDocViewFPCcUl
-// 0x8056C110, size 0x8C, line 3194
-void GFxTextDocView::AppendHtml(const char *putf8Str, unsigned long a1, bool condenseWhite) {
-    unsigned long v1;
-    if (a1 == 0xffffffff) {
-        unsigned long t1 = strlen(putf8Str);
-        v1 = t1;
+void GFxTextDocView::ImageSubstitutor::RemoveImageDesc(GFxTextImageDesc *pimgDesc) {
+    for (UPInt i = 0, n = Elements.size(); i < n;) {
+        if (Elements[i].pImageDesc == pimgDesc) Elements.remove(i);
+        else ++i;
+    }
+}
+
+void GFxTextDocView::SetText(const char *putf8Str, UPInt utf8Len) {
+    pDocument->SetText(putf8Str, utf8Len);
+    OnDocumentChanged(ViewNotify_SetText);
+}
+
+void GFxTextDocView::SetText(const wchar_t *pstr, UPInt length) {
+    pDocument->SetText(pstr, length);
+    OnDocumentChanged(ViewNotify_SetText);
+}
+
+void GFxTextDocView::SetTextFormat(const GFxTextFormat &fmt, UPInt startPos, UPInt endPos) {
+    pDocument->SetTextFormat(fmt, startPos, endPos);
+    OnDocumentChanged(ViewNotify_FormatChange);
+}
+
+void GFxTextDocView::SetParagraphFormat(const GFxTextParagraphFormat &fmt, UPInt startPos, UPInt endPos) {
+    pDocument->SetParagraphFormat(fmt, startPos, endPos);
+    OnDocumentChanged(ViewNotify_FormatChange);
+}
+
+void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &para) { pDocument->OnDocumentParagraphRemoving(para); }
+
+void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPos, UPInt length, const wchar_t *ptxt) { pDocument->OnDocumentChanged(ViewNotify_LengthChange); }
+
+void GFxTextDocView::DocumentText::OnTextRemoving(UPInt startPos, UPInt length) { pDocument->OnDocumentChanged(ViewNotify_LengthChange); }
+
+void GFxTextDocView::EditCommand(CommandType cmdId, const void *command) {
+    switch (cmdId) {
+    case Cmd_InsertChar: {
+        const InsertCharCommand *cmd = (const InsertCharCommand *)command;
+        pDocument->InsertString(&cmd->CharCode, cmd->PosAt, 1);
+    } break;
+    case Cmd_DeleteChar: {
+        const DeleteCharCommand *cmd = (const DeleteCharCommand *)command;
+        pDocument->Remove(cmd->PosAt, cmd->PosAt + 1);
+    } break;
+    }
+}
+
+GFxString GFxTextDocView::GetText() const { return pDocument->GetText(); }
+
+GFxString GFxTextDocView::GetHtml() const { return pDocument->GetHtml(); }
+
+void GFxTextDocView::ParseHtml(const char *phtml, UPInt htmlSize, bool condenseWhite, std::garray<GFxStyledText::HTMLImageTagInfo> *pimgInfoArr) {
+    pDocument->Clear();
+    if (htmlSize == GFC_MAX_UPINT) htmlSize = strlen(phtml);
+    pDocument->ParseHtml(phtml, htmlSize, pimgInfoArr, IsMultiline(), condenseWhite);
+    OnDocumentChanged(ViewNotify_SetText);
+}
+
+void GFxTextDocView::ParseHtml(const wchar_t *phtml, UPInt htmlSize, bool condenseWhite, std::garray<GFxStyledText::HTMLImageTagInfo> *pimgInfoArr) {
+    pDocument->Clear();
+    if (htmlSize == GFC_MAX_UPINT) htmlSize = gfc_wcslen(phtml);
+    pDocument->ParseHtml(phtml, htmlSize, pimgInfoArr, IsMultiline(), condenseWhite);
+    OnDocumentChanged(ViewNotify_SetText);
+}
+
+void GFxTextDocView::AppendText(const char *putf8Str, UPInt utf8Len) {
+    const GFxTextFormat *ptxtfmt;
+    const GFxTextParagraphFormat *pparafmt;
+    UPInt len = pDocument->GetLength();
+    if (len != 0 && pDocument->GetTextAndParagraphFormat(&ptxtfmt, &pparafmt, len - 1)) {
+        pDocument->AppendString(putf8Str, utf8Len, ptxtfmt, pparafmt);
     } else {
-        v1 = a1;
+        pDocument->AppendString(putf8Str, utf8Len);
     }
-    this->pDocument.pObject->ParseHtml<char>(putf8Str, v1, 0, ((GASPropFlags *)&this->Flags)->GetReadOnly(), condenseWhite);
-    this->OnDocumentChanged(6);
+    OnDocumentChanged(ViewNotify_LengthChange | ViewNotify_ResetScroll);
 }
 
-// 0x8056C1A0, size 0x6C, line 3208
-void GFxTextDocView::ReplaceText(const wchar_t *pstr, unsigned long startPos, unsigned long a2) {
-    this->pDocument.pObject->Remove(startPos, a2);
-    this->pDocument.pObject->InsertString(pstr, startPos, -1, this->pDocument.pObject->pDefaultTextFormat.pObject, this->pDocument.pObject->pDefaultParagraphFormat.pObject);
+void GFxTextDocView::AppendHtml(const char *putf8Str, UPInt utf8Len, bool condenseWhite) {
+    if (utf8Len == GFC_MAX_UPINT) utf8Len = strlen(putf8Str);
+    pDocument->ParseHtml(putf8Str, utf8Len, 0, IsMultiline(), condenseWhite);
+    OnDocumentChanged(ViewNotify_LengthChange | ViewNotify_ResetScroll);
 }
 
-// 0x8056C210, size 0xC4, line 3221
+void GFxTextDocView::ReplaceText(const wchar_t *pstr, UPInt startPos, UPInt endPos) {
+    pDocument->Remove(startPos, endPos);
+    pDocument->InsertString(pstr, startPos);
+}
+
 void GFxTextDocView::Close() {
-    if (this->pDocument.pObject) {
-        if (this->pDocument.pObject) {
-            this->pDocument.pObject->pRefCountImpl->pRelease(this->pDocument.pObject, 0);
-        }
-        this->pDocument.pObject = 0;
-        if (this->pDocumentListener.pObject) {
-            this->pDocumentListener.pObject->pRefCountImpl->pRelease(this->pDocumentListener.pObject, 0);
-        }
-        this->pDocumentListener.pObject = 0;
-        if (this->pEditorKit.pObject) {
-            this->pEditorKit.pObject->pRefCountImpl->pRelease(this->pEditorKit.pObject, 0);
-        }
-        this->pEditorKit.pObject = 0;
-        this->LineBuffer.Geom.Flags |= 1;
-        this->LineBuffer.RemoveLines(0, this->LineBuffer.Lines.Size);
+    if (pDocument) {
+        pDocument = 0;
+        SetDocumentListener(0);
+        pEditorKit = 0;
+        LineBuffer.ClearLines();
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8056C2E0, size 0x178, line 3233. Compiles, but does not match the original code.
-void GFxTextDocView::SetViewRect(const GRect<float> &rect, GFxTextDocView::UseType ut) {
-    bool v1 = ((rect.Left != ((const GFxTextDocView *)this)->ViewRect.Left || rect.Right != this->ViewRect.Right) || rect.Top != this->ViewRect.Top) || rect.Bottom != this->ViewRect.Bottom;
-    if (v1) {
-        ut = (GFxTextDocView::UseType)(unsigned int)(this->ViewRect.Right - this->ViewRect.Left);
-        this->ViewRect = rect;
-        GRect<float> textRect;
-        textRect.Left = this->ViewRect.Left + 40.0f;
-        textRect.Right = rect.Right - 40.0f;
-        textRect.Top = rect.Top + 40.0f;
-        textRect.Bottom = rect.Bottom - 40.0f;
-        this->LineBuffer.Geom.VisibleRect = textRect;
-        if (ut == 1) {
-            if (this->Flags & 8 && ut != (unsigned int)(this->ViewRect.Right - this->ViewRect.Left)) {
-                this->RTFlags |= 2;
-                return;
-            }
-            this->FormatCounter++;
-            unsigned int t1 = this->GetMaxHScroll();
-            unsigned int maxHScroll = t1;
-            if (this->LineBuffer.Geom.HScrollOffset > t1) {
-                this->SetHScrollOffset(maxHScroll);
-            }
-            unsigned int t2 = this->GetMaxVScroll();
-            unsigned int maxVScroll = t2;
-            if (this->LineBuffer.Geom.FirstVisibleLinePos > t2) {
-                this->SetVScrollOffset(maxVScroll);
+void GFxTextDocView::SetViewRect(const GRectF &rect, UseType ut) {
+    if (rect != ViewRect) {
+        UInt oldW = UInt(ViewRect.Width());
+        ViewRect = rect;
+        GRectF textRect(ViewRect);
+        textRect.Contract(GFX_TEXT_GUTTER);
+        LineBuffer.SetVisibleRect(textRect);
+        if (ut == UseExternally) {
+            if (IsWordWrap() && oldW != UInt(ViewRect.Width())) {
+                SetCompleteReformatReq();
+            } else {
+                ++FormatCounter;
+                UInt maxHScroll = GetMaxHScroll();
+                if (GetHScrollOffset() > maxHScroll) SetHScrollOffset(maxHScroll);
+                UInt maxVScroll = GetMaxVScroll();
+                if (GetVScrollOffset() > maxVScroll) SetVScrollOffset(maxVScroll);
             }
         }
     }
 }
-#endif
 
-// 0x8056C460, size 0x6C, line 3279
-void GFxTextDocView::OnDocumentChanged(unsigned int a0) {
-    if (a0 & 256) {
-        this->RTFlags |= 2;
+void GFxTextDocView::OnDocumentChanged(UInt notifyMask) {
+    if (notifyMask & ViewNotify_CompleteReformat) SetCompleteReformatReq();
+    else SetReformatReq();
+    if (notifyMask & ViewNotify_ResetScroll) {
+        SetHScrollOffset(0);
+        SetVScrollOffset(0);
+    }
+}
+
+void GFxTextDocView::OnDocumentParagraphRemoving(const GFxTextParagraph &para) {
+    GFxTextLineBuffer::Iterator linesIt = LineBuffer.Begin();
+    for (bool found = false; !linesIt.IsFinished(); ++linesIt) {
+        GFxTextLineBuffer::Line &line = *linesIt;
+        if (para.GetId() == line.GetParagraphId()) {
+            found = true;
+            line.SetTextPos(~0u);
+        } else if (found) {
+            break;
+        }
+    }
+    SetReformatReq();
+}
+
+GFxFontHandle *GFxTextDocView::FindFont(FindFontInfo *pfontInfo) {
+    // The font of the previous format can be used again
+    if (!(pfontInfo->pCurrentFont && pfontInfo->pPrevFormat && pfontInfo->pCurrentFormat->IsFontSame(*pfontInfo->pPrevFormat))) {
+        GPtr<GFxFontHandle> *ppcurrentFont = (pfontInfo->pFontCache) ? pfontInfo->pFontCache->get(pfontInfo->pCurrentFormat) : 0;
+        if (ppcurrentFont) {
+            pfontInfo->pCurrentFont = *ppcurrentFont;
+        } else {
+            if (pfontInfo->pCurrentFormat->IsFontHandleSet()) {
+                pfontInfo->pCurrentFont = pfontInfo->pCurrentFormat->GetFontHandle();
+            } else {
+                GFxFontManager *pfontMgr = GetFontManager();
+                if (pfontInfo->pCurrentFormat->IsFontNameSet()) {
+                    pfontInfo->pCurrentFont = *pfontMgr->CreateFontHandle(pfontInfo->pCurrentFormat->GetFontName(), pfontInfo->pCurrentFormat->IsBold(), pfontInfo->pCurrentFormat->IsItalic(),
+                                                                         DoesUseDeviceFont());
+                }
+                // Some font has to be there
+                if (!pfontInfo->pCurrentFont) pfontInfo->pCurrentFont = *pfontMgr->CreateAnyFontHandle("Arial");
+            }
+            if (pfontInfo->pFontCache) pfontInfo->pFontCache->set(pfontInfo->pCurrentFormat, pfontInfo->pCurrentFont);
+        }
+    }
+    pfontInfo->pPrevFormat = pfontInfo->pCurrentFormat;
+    return pfontInfo->pCurrentFont;
+}
+
+// Rounds to whole pixels
+template<class T> int AlignTwipsToPixel(T v) { return int(v); }
+template<class T> int RoundTwips(T v) { return (int(v + 0.5) / 20) * 20; }
+
+// State of the line that is being filled
+struct GFxLineCursor {
+    GFxTextLineBuffer::GlyphEntry *pPrevGrec;
+    GPtr<GFxFontHandle> pLastFont;
+    UInt LastCharCode;
+    UInt LastGlyphIndex;
+    Float LastAdvance;
+    int LastGlyphWidth;
+    UPInt LastColor;
+    GFxTextDocView *pDocView;
+    const GFxTextParagraph *pParagraph;
+    int LineWidth;
+    int LineWidthWithoutTrailingSpaces;
+    UInt LineLength;
+    Float MaxFontAscent;
+    Float MaxFontDescent;
+    Float MaxFontLeading;
+    GFxTextParagraph::CharactersIterator CharIter;
+    GFxTextParagraph::CharacterInfo CharInfoHolder;
+    int Indent;
+    int LeftMargin;
+    int RightMargin;
+    GFxTextLineBuffer::GlyphInserter GlyphIns;
+    UInt NumOfSpaces;
+    UInt NumOfTrailingSpaces;
+    Float FontScaleFactor;
+    bool LastKerning;
+    bool LineHasNewLine;
+
+    GFxLineCursor()
+        : pPrevGrec(0), pLastFont(0), LastCharCode(0), LastGlyphIndex(0), LastAdvance(0), LastGlyphWidth(0), LastColor(0), pDocView(0), pParagraph(0), LineWidth(0), LineWidthWithoutTrailingSpaces(0),
+          LineLength(0), MaxFontAscent(0), MaxFontDescent(0), MaxFontLeading(0), Indent(0), LeftMargin(0), RightMargin(0), NumOfSpaces(0), NumOfTrailingSpaces(0), FontScaleFactor(1.0f),
+          LastKerning(false), LineHasNewLine(false) {}
+    GFxLineCursor(GFxTextDocView *pdocView, const GFxTextParagraph *pparagraph, const GFxTextParagraph::CharactersIterator &charIter)
+        : pPrevGrec(0), pLastFont(0), LastCharCode(0), LastGlyphIndex(0), LastAdvance(0), LastGlyphWidth(0), LastColor(0), pDocView(pdocView), pParagraph(pparagraph), LineWidth(0),
+          LineWidthWithoutTrailingSpaces(0), LineLength(0), MaxFontAscent(0), MaxFontDescent(0), MaxFontLeading(0), CharIter(charIter), Indent(0), LeftMargin(0), RightMargin(0), NumOfSpaces(0),
+          NumOfTrailingSpaces(0), FontScaleFactor(1.0f), LastKerning(false), LineHasNewLine(false) {}
+
+    // Starts the next line
+    void Reset() {
+        pPrevGrec = 0;
+        LastAdvance = MaxFontAscent = MaxFontDescent = MaxFontLeading = 0;
+        LastKerning = LineHasNewLine = false;
+        LineWidthWithoutTrailingSpaces = 0;
+        LineLength = 0;
+        NumOfTrailingSpaces = 0;
+        NumOfSpaces = 0;
+    }
+
+    const GFxTextParagraph::CharacterInfo &operator*() {
+        if (pDocView->IsPasswordMode()) {
+            CharInfoHolder.Index = CharIter->Index;
+            CharInfoHolder.Character = '*';
+            CharInfoHolder.pFormat = CharIter->pFormat;
+            return CharInfoHolder;
+        }
+        return *CharIter;
+    }
+    bool IsFinished() const { return CharIter.IsFinished(); }
+    void operator+=(UInt n) { CharIter += n; }
+
+    void TrackFontParams(GFxFontResource *pfont, Float scale) {
+        Float ascent = pfont->GetAscent();
+        Float descent = pfont->GetDescent();
+        if (ascent == 0) ascent = 960.0f;
+        if (descent == 0) descent = 64.0f;
+        MaxFontAscent = std::gmax(MaxFontAscent, ascent * scale);
+        MaxFontDescent = std::gmax(MaxFontDescent, descent * scale);
+        MaxFontLeading = std::gmax(MaxFontLeading, pfont->GetLeading() * scale);
+    }
+
+    Float GetPrevGlyphAdvanceAdj(wchar_t code) const {
+        if (pPrevGrec) return pLastFont->GetFont()->GetKerningAdjustment(LastCharCode, code);
+        return 0;
+    }
+};
+
+Float GFxTextDocView::GetActualFontSize(const FindFontInfo &fontInfo, FormatParagraphInfo *pinfo) {
+    Float fontSize = fontInfo.pCurrentFormat->GetFontSize();
+    if (fontInfo.pCurrentFont->FontScaleFactor != 1.0f) {
+        fontSize *= fontInfo.pCurrentFont->FontScaleFactor;
+        if (!IsMultiline()) pinfo->ForceVerticalCenterAutoSize = true;
+    }
+    if (HasFontScaleFactor()) fontSize *= GetFontScaleFactor();
+    return fontSize;
+}
+
+void GFxTextDocView::FinalizeLine(GFxTextLineBuffer::Line *ptempLine, FormatParagraphInfo *pinfo, const GFxTextParagraphFormat &paraFormat, GFxLineCursor &lineCursor) {
+    int lastAdvance = AlignTwipsToPixel(lineCursor.LastAdvance);
+    if (lineCursor.pPrevGrec) lineCursor.pPrevGrec->SetAdvance(lastAdvance);
+    if (lineCursor.pLastFont) lineCursor.LineWidth += lineCursor.LastGlyphWidth;
+    else lineCursor.LineWidth += lastAdvance;
+    if (paraFormat.IsRightAlignment() || paraFormat.IsCenterAlignment()) lineCursor.LineWidth += lineCursor.RightMargin;
+
+    if (lineCursor.pParagraph->GetLength() == 0) {
+        // An empty paragraph has the height of the default font
+        FindFontInfo findFontInfo(pinfo->pFontCache);
+        findFontInfo.pCurrentFormat = lineCursor.pDocView->GetDefaultTextFormat();
+        GPtr<GFxFontHandle> pfontHandle = lineCursor.pDocView->FindFont(&findFontInfo);
+        Float fontSize = GetActualFontSize(findFontInfo, pinfo);
+        Float scale = PixelsToTwips(fontSize) / 1024.0f;
+        lineCursor.TrackFontParams(pfontHandle->GetFont(), scale);
+    }
+    Float fleading = (paraFormat.IsLeadingSet()) ? Float(paraFormat.GetLeading() * 20) : lineCursor.MaxFontLeading;
+    Float lineHeight = lineCursor.MaxFontAscent + lineCursor.MaxFontDescent;
+    int leading = RoundTwips(fleading);
+
+    GFxTextLineBuffer::Line *pcurLine;
+    // Short lines need less memory
+    UInt glyphsCount = lineCursor.GlyphIns.GetGlyphIndex();
+    UInt formatDataElemCount = lineCursor.GlyphIns.GetFormatDataElementsCount();
+    if (GetTextAutoSize() == TAS_Normal && lineCursor.LineLength <= 255 && glyphsCount <= 255 && leading >= -128 && leading <= 127 && lineHeight >= -32768.0f && lineHeight < 32768.0f &&
+        lineCursor.LineWidth >= -32768 && lineCursor.LineWidth < 32768) {
+        pcurLine = pinfo->pLinesIter->InsertNewLine(glyphsCount, formatDataElemCount, GFxTextLineBuffer::Line8);
     } else {
-        this->RTFlags |= 1;
+        pcurLine = pinfo->pLinesIter->InsertNewLine(glyphsCount, formatDataElemCount, GFxTextLineBuffer::Line32);
     }
-    if (a0 & 4) {
-        this->SetHScrollOffset(0);
-        this->SetVScrollOffset(0);
+    pcurLine->SetParagraphId((UInt)lineCursor.pParagraph->GetId());
+    pcurLine->SetParagraphModId(lineCursor.pParagraph->GetModCounter());
+    memcpy(pcurLine->GetGlyphs(), ptempLine->GetGlyphs(), sizeof(GFxTextLineBuffer::GlyphEntry) * glyphsCount);
+    memcpy(pcurLine->GetFormatData(), ptempLine->GetFormatData(), sizeof(GFxTextLineBuffer::GFxFormatDataEntry) * formatDataElemCount);
+    pcurLine->SetTextPos(ptempLine->GetTextPos());
+    pcurLine->SetTextLength(lineCursor.LineLength);
+    pcurLine->SetBaseLineOffset(lineCursor.MaxFontAscent);
+
+    if (!lineCursor.LineHasNewLine && IsWordWrap() && lineCursor.NumOfSpaces - lineCursor.NumOfTrailingSpaces > 0 && paraFormat.IsJustifyAlignment()) {
+        // The spaces share the rest of the line
+        int deltaW = int(GetTextRect().Width() - PixelsToTwips(1.5f)) - lineCursor.RightMargin - (lineCursor.LineWidthWithoutTrailingSpaces + lineCursor.Indent + lineCursor.LeftMargin);
+        if (deltaW > 0) {
+            int advDelta = deltaW / (lineCursor.NumOfSpaces - lineCursor.NumOfTrailingSpaces);
+            GFxTextLineBuffer::GlyphIterator git = pcurLine->Begin();
+            for (; !git.IsFinished(); ++git) {
+                GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+                if (ge.IsCharInvisible() && !ge.IsNewLineChar() && ge.GetLength() > 0) ge.SetAdvance(ge.GetAdvance() + advDelta);
+            }
+            lineCursor.LineWidth += deltaW;
+        }
+    }
+
+    int lineOffsetX = lineCursor.Indent + lineCursor.LeftMargin;
+    pcurLine->SetOffset(GPointF(Float(lineOffsetX), pinfo->NextOffsetY));
+    pcurLine->SetDimensions(lineCursor.LineWidth, int(lineHeight));
+    pcurLine->SetLeading(leading);
+
+    switch (paraFormat.GetAlignment()) {
+    case GFxTextParagraphFormat::Align_Right:
+        pcurLine->SetAlignment(GFxTextLineBuffer::Line::Align_Right);
+        pcurLine->SetOffsetX(std::gmax(0.0f, GetTextRect().Width() - Float(int(pcurLine->GetWidth()))));
+        if (IsAutoSizeX()) pinfo->NeedRecenterLines = true;
+        break;
+    case GFxTextParagraphFormat::Align_Center: {
+        pcurLine->SetAlignment(GFxTextLineBuffer::Line::Align_Center);
+        Float adjTextRect = GetTextRect().Width() - Float(lineCursor.LeftMargin);
+        pcurLine->SetOffsetX(Float(lineCursor.LeftMargin) + std::gmax(0.0f, adjTextRect / 2 - Float(int(pcurLine->GetWidth()) / 2)));
+        if (IsAutoSizeX()) pinfo->NeedRecenterLines = true;
+    } break;
+    default: pcurLine->SetAlignment(GFxTextLineBuffer::Line::Align_Left);
+    }
+
+    pinfo->ParaWidth = std::gmax(pinfo->ParaWidth, lineOffsetX + lineCursor.LineWidth);
+    pinfo->ParaHeight = int(pinfo->NextOffsetY + lineHeight - pinfo->ParaYOffset);
+    pinfo->NextOffsetY += lineHeight + Float(leading);
+    lineCursor.Indent = 0;
+    lineCursor.GlyphIns.Reset();
+    lineCursor.LastColor = 0;
+    lineCursor.pLastFont = 0;
+}
+
+void GFxTextDocView::FormatParagraph(const GFxTextParagraph &paragraph, FormatParagraphInfo *pinfo) {
+    FindFontInfo findFontInfo(pinfo->pFontCache);
+    const GFxTextParagraphFormat &paraFormat = *paragraph.GetFormat();
+    GFxLineCursor lineCursor(this, &paragraph, pinfo->CharIter), wordWrapPoint;
+    lineCursor.FontScaleFactor = GetFontScaleFactor();
+
+    // Every character can have an own font and an own color
+    UPInt maxGlyphCount = paragraph.GetLength();
+    if (paraFormat.IsBullet()) ++maxGlyphCount;
+    UInt linesz = GFxTextLineBuffer::CalcLineSize((UInt)maxGlyphCount, (UInt)maxGlyphCount * 2, GFxTextLineBuffer::Line32);
+    GFxTextLineBuffer::Line *ptempLine;
+    if (linesz < sizeof(pinfo->TempLineBuff)) {
+        ptempLine = (GFxTextLineBuffer::Line *)pinfo->TempLineBuff;
+        ptempLine->SetMemSize(linesz);
+    } else {
+        if (pinfo->pDynLine) {
+            if (linesz >= pinfo->pDynLine->GetMemSize()) {
+                LineBuffer.LineAllocator.FreeLine(pinfo->pDynLine);
+                pinfo->pDynLine = LineBuffer.LineAllocator.AllocLine(linesz + 100, GFxTextLineBuffer::Line32);
+            }
+            ptempLine = pinfo->pDynLine;
+        } else {
+            ptempLine = pinfo->pDynLine = LineBuffer.LineAllocator.AllocLine(linesz + 100, GFxTextLineBuffer::Line32);
+        }
+    }
+    ptempLine->InitLine32();
+    ptempLine->ClearInitialized();
+    ptempLine->SetNumGlyphs((UInt)maxGlyphCount);
+    ptempLine->SetTextPos((UInt)paragraph.GetStartIndex());
+    lineCursor.GlyphIns = GFxTextLineBuffer::GlyphInserter(ptempLine->GetGlyphs(), ptempLine->GetNumGlyphs(), ptempLine->GetFormatData());
+
+    pinfo->ParaWidth = 0;
+    pinfo->ParaHeight = 0;
+    pinfo->ParaLines = 0;
+
+    GFxTextParagraph::CharactersIterator savedCharIter;
+    GRectF glyphBounds;
+
+    if (paraFormat.IsBullet()) {
+        GFxTextLineBuffer::GlyphEntry &grec = lineCursor.GlyphIns.GetGlyph();
+        const GFxTextParagraph::CharacterInfo &chInfo = *lineCursor;
+        findFontInfo.pCurrentFormat = chInfo.pFormat;
+        if (findFontInfo.pCurrentFormat) {
+            GPtr<GFxFontHandle> pfontHandle = FindFont(&findFontInfo);
+            int glyphIndex = pfontHandle->GetFont()->GetGlyphIndex(0x25CF);
+            grec.SetIndex(glyphIndex);
+            grec.SetAdvance(300);
+            Float fontSize = 2 * GetActualFontSize(findFontInfo, pinfo) / 3;
+            grec.SetFontSize(fontSize);
+            grec.SetLength(0);
+            UPInt color = findFontInfo.pCurrentFormat->GetColor32();
+            lineCursor.GlyphIns.AddFont(pfontHandle);
+            lineCursor.GlyphIns.AddColor(GColor(color));
+            ++lineCursor.GlyphIns;
+            lineCursor.pLastFont = pfontHandle;
+            lineCursor.LastColor = color;
+        }
+        lineCursor.Indent = 400;
+        lineCursor.LineWidth = 300;
+    } else {
+        lineCursor.Indent = paraFormat.GetIndent() * 20;
+    }
+    lineCursor.LeftMargin = (paraFormat.GetLeftMargin() + paraFormat.GetBlockIndent()) * 20;
+    lineCursor.RightMargin = paraFormat.GetRightMargin() * 20;
+
+    UInt numTabStops = 0;
+    UInt tabStopsIndex = 0;
+    const UInt *ptabStops = paraFormat.GetTabStops(&numTabStops);
+
+    UInt deltaText;
+    for (; !lineCursor.IsFinished(); lineCursor += deltaText) {
+        const GFxTextParagraph::CharacterInfo &chInfo = *lineCursor;
+        deltaText = 1;
+        GPtr<GFxTextImageDesc> pimageDesc = 0;
+
+        // Pictures that stand for a piece of text
+        if (pImageSubstitutor) {
+            UPInt remainingLen;
+            const wchar_t *premainingStr = lineCursor.CharIter.GetRemainingTextPtr(&remainingLen);
+            UPInt textLen;
+            pimageDesc = pImageSubstitutor->FindImageDesc(premainingStr, remainingLen, &textLen);
+            if (pimageDesc) deltaText = textLen;
+        }
+        // <IMG>
+        if (!pimageDesc && chInfo.pFormat && chInfo.pFormat->IsImageDescSet() && chInfo.Character != 0) pimageDesc = chInfo.pFormat->GetImageDesc();
+
+        GFxFontResource *pfont = 0;
+        GPtr<GFxFontHandle> pfontHandle;
+        Float scale = 1.0f;
+        int glyphIndex;
+        Float glyphAdvance;
+        int lastAdvance;
+        int glyphWidth;
+        int adjLineWidth;
+        Float fontSize = -1;
+        bool isSpace, isNbsp;
+        if (!pimageDesc) {
+            isNbsp = (chInfo.Character == 0xA0);
+            isSpace = (!isNbsp && gfc_iswspace(chInfo.Character));
+
+            // The line can be wrapped behind this character
+            if (IsWordWrap() && (chInfo.Character == '-' || isSpace)) savedCharIter = lineCursor.CharIter;
+
+            if (findFontInfo.pCurrentFont && findFontInfo.pCurrentFormat == chInfo.pFormat) {
+                pfontHandle = findFontInfo.pCurrentFont;
+            } else {
+                findFontInfo.pCurrentFormat = chInfo.pFormat;
+                pfontHandle = FindFont(&findFontInfo);
+                if (!pfontHandle) continue;
+            }
+            pfont = pfontHandle->GetFont();
+            fontSize = GetActualFontSize(findFontInfo, pinfo);
+            scale = PixelsToTwips(fontSize) / 1024.0f;
+
+            if (chInfo.Character == NewLineChar()) {
+                glyphIndex = pfont->GetGlyphIndex(' ');
+                glyphAdvance = scale * (pfont->GetAdvance(glyphIndex) / 2);
+            } else {
+                glyphIndex = pfont->GetGlyphIndex(chInfo.Character);
+                if (glyphIndex == -1) {
+                    if (pinfo->pLog) {
+                        static int LogCount = 0;
+                        if (LogCount < 10) {
+                            ++LogCount;
+                            pinfo->pLog->LogError("GFxTextDocView::Format() - missing glyph %d. Make sure that SWF file includes character shapes for \"%s\" font.\n", chInfo.Character,
+                                                  pfont->GetName());
+                        }
+                    }
+                }
+                glyphAdvance = scale * pfont->GetAdvance(glyphIndex);
+            }
+
+            if (lineCursor.pPrevGrec) {
+                Float prevGlyphAdvanceAdj = 0;
+                if (lineCursor.LastKerning) prevGlyphAdvanceAdj = scale * lineCursor.GetPrevGlyphAdvanceAdj(chInfo.Character);
+                lastAdvance = int(lineCursor.LastAdvance + prevGlyphAdvanceAdj);
+            } else {
+                lastAdvance = int(lineCursor.LastAdvance);
+            }
+            glyphWidth = int(std::gmax(PixelsToTwips(1.0f) + scale * pfont->GetGlyphBounds(glyphIndex, &glyphBounds).Right, glyphAdvance));
+            adjLineWidth = isSpace ? 0 : glyphWidth;
+        } else {
+            findFontInfo.pCurrentFormat = chInfo.pFormat;
+            glyphIndex = -1;
+            isNbsp = isSpace = false;
+            glyphWidth = int(pimageDesc->GetScreenWidth());
+            adjLineWidth = glyphWidth;
+            glyphAdvance = GFX_TEXT_GUTTER + Float(glyphWidth);
+            lastAdvance = int(lineCursor.LastAdvance);
+        }
+
+        int newLineWidth = lineCursor.LineWidth + lastAdvance;
+        if (IsWordWrap() && !isSpace && Float(newLineWidth + adjLineWidth + (lineCursor.LeftMargin + lineCursor.Indent)) > GetTextRect().Width() - Float(lineCursor.RightMargin)) {
+            // The rest goes into a new line
+            newLineWidth = 0;
+            bool wordWrap = false;
+            UPInt newTextPos;
+            if (!wordWrapPoint.IsFinished()) {
+                GFxTextLineBuffer::GlyphInserter ins = wordWrapPoint.GlyphIns;
+                lineCursor.GlyphIns.ResetTo(ins);
+                lineCursor = wordWrapPoint;
+                wordWrapPoint = GFxLineCursor();
+                wordWrap = true;
+                newTextPos = paragraph.GetStartIndex() + (*lineCursor).Index + 1;
+            } else {
+                newTextPos = paragraph.GetStartIndex() + (*lineCursor).Index;
+            }
+            if (lineCursor.pPrevGrec) lineCursor.pPrevGrec->SetLength(0);
+            FinalizeLine(ptempLine, pinfo, paraFormat, lineCursor);
+            lineCursor.Reset();
+            tabStopsIndex = 0;
+            ptempLine->SetTextPos((UInt)newTextPos);
+            if (wordWrap) {
+                lineCursor.LineWidth = 0;
+                continue;
+            }
+        }
+        if (lineCursor.pPrevGrec) lineCursor.pPrevGrec->SetAdvance(lastAdvance);
+
+        GFxTextLineBuffer::GlyphEntry &grec = lineCursor.GlyphIns.GetGlyph();
+        grec.SetIndex(glyphIndex);
+        if (pimageDesc) {
+            lineCursor.GlyphIns.AddImage(pimageDesc);
+            grec.SetLength(deltaText);
+            lineCursor.LastKerning = false;
+
+            GPointF p(0, 0);
+            p = pimageDesc->Matrix.Transform(p);
+            lineCursor.MaxFontAscent = std::gmax(lineCursor.MaxFontAscent, -p.y);
+            lineCursor.MaxFontDescent = std::gmax(lineCursor.MaxFontDescent, pimageDesc->GetScreenHeight() - -p.y);
+        } else {
+            UPInt color = findFontInfo.pCurrentFormat->GetColor32();
+            grec.SetFontSize(fontSize);
+            if (pfontHandle != lineCursor.pLastFont) lineCursor.GlyphIns.AddFont(pfontHandle);
+            if (color != lineCursor.LastColor) lineCursor.GlyphIns.AddColor(GColor(color));
+
+            if (chInfo.Character == NewLineChar()) {
+                grec.SetLength(0);
+                grec.SetInvisibleChar();
+                grec.SetNewLineChar();
+                glyphWidth = 0;
+                lineCursor.LineHasNewLine = true;
+            } else {
+                if (isSpace || isNbsp) grec.SetInvisibleChar();
+                if (isSpace) {
+                    ++lineCursor.NumOfSpaces;
+                    ++lineCursor.NumOfTrailingSpaces;
+                } else {
+                    lineCursor.NumOfTrailingSpaces = 0;
+                    lineCursor.LineWidthWithoutTrailingSpaces = newLineWidth + adjLineWidth;
+                }
+                grec.SetLength(1);
+            }
+            if (findFontInfo.pCurrentFormat->IsUnderline()) grec.SetUnderline();
+            else grec.ClearUnderline();
+            if (findFontInfo.pCurrentFormat->IsUrlSet()) grec.SetUrl();
+            else grec.ClearUrl();
+
+            lineCursor.TrackFontParams(pfont, scale);
+            lineCursor.pLastFont = pfontHandle;
+            lineCursor.LastColor = color;
+            lineCursor.LastKerning = findFontInfo.pCurrentFormat->IsKerning();
+        }
+
+        if (tabStopsIndex < numTabStops && chInfo.Character == '\t') {
+            int nextTabStopPos = int(ptabStops[tabStopsIndex] * 20);
+            if (nextTabStopPos > newLineWidth) glyphAdvance = Float(nextTabStopPos - newLineWidth);
+            ++tabStopsIndex;
+        }
+        lineCursor.LineLength += grec.GetLength();
+        lineCursor.pPrevGrec = &grec;
+        lineCursor.LastCharCode = chInfo.Character;
+        lineCursor.LineWidth = newLineWidth;
+        lineCursor.LastGlyphIndex = glyphIndex;
+        lineCursor.LastAdvance = glyphAdvance;
+        if (findFontInfo.pCurrentFormat->IsLetterSpacingSet()) lineCursor.LastAdvance += PixelsToTwips(findFontInfo.pCurrentFormat->GetLetterSpacing());
+        lineCursor.LastGlyphWidth = glyphWidth;
+        ++lineCursor.GlyphIns;
+
+        if (IsWordWrap() && !pimageDesc && (chInfo.Character == '-' || isSpace)) {
+            wordWrapPoint = lineCursor;
+            wordWrapPoint.CharIter = savedCharIter;
+        }
+    }
+    if (ptempLine) {
+        lineCursor.LineHasNewLine = true;
+        FinalizeLine(ptempLine, pinfo, paraFormat, lineCursor);
     }
 }
 
-// 0x8056C4D0, size 0x108, TODO: OnDocumentParagraphRemoving__14GFxTextDocViewFRC16GFxTextParagraph
-// 0x8056C5E0, size 0x6BC, TODO: FindFont__14GFxTextDocViewFPQ214GFxTextDocView12FindFontInfo
-// 0x8056DBF0, size 0x94, TODO: clear__Q23std594ghash_set<Q23std95ghash_node<PC13GFxTextFormat,21GPtr<13GFxFontHandle>,Q23std33gidentity_hash<PC13GFxTextFormat>>,Q33std95ghash_nod...
-// 0x8056DCA0, size 0xCAC, TODO: FinalizeLine__14GFxTextDocViewFPQ217GFxTextLineBuffer4LinePQ214GFxTextDocView19FormatParagraphInfoRC22GFxTextParagraphFormatR13GFxLineCursor
-// 0x8056E970, size 0x3C, TODO: RoundTwips<f>__Ff_i
-#ifdef NON_MATCHING
-// 0x8056E9B0, size 0xE4, line 1147. Compiles, but does not match the original code.
-void GFxTextDocView::FindFontInfo::init() {
-    this->pPrevFormat = 0;
-    this->pCurrentFormat = 0;
-    GFxFontHandle *t1 = this->pCurrentFont.pObject;
-    if (t1) {
-        int t2 = t1->RefCount;
-        t1->RefCount--;
-        if (!t1->RefCount && t1) {
-            if (t1->pFontManager) {
-                t1->pFontManager->RemoveFontHandle(t1);
-            }
-            if (&t1->pSourceMovieDef && t1->pSourceMovieDef.pObject) {
-                t1->pSourceMovieDef.pObject->Release();
-            }
-            if (&t1->pFont && t1->pFont.pObject) {
-                t1->pFont.pObject->Release();
-            }
-            if (&t1->FontName) {
-                GFxString::DataDesc *t3 = t1->FontName.pData;
-                if (!(GAtomic_ExchangeAdd((unsigned long *)&t3->RefCount, 0xffffffff) - 1)) {
-                    GMemory::Free(t3);
+void GFxTextDocView::Format(GFxLog *plog) {
+    GFxStyledText *pdoc = GetStyledText();
+    FontCacheType fontCache;
+    if (GetTextAutoSize() != TAS_Normal) SetCompleteReformatReq();
+    GFxStyledText::ParagraphsIterator paraIter = pdoc->GetParagraphIterator();
+
+    GFxTextLineBuffer::Iterator linesIt = LineBuffer.Begin();
+    FormatParagraphInfo paraInfo;
+    paraInfo.pFontCache = &fontCache;
+    paraInfo.NextOffsetY = paraInfo.ParaYOffset = 0;
+    paraInfo.NeedRecenterLines = false;
+    paraInfo.ForceVerticalCenterAutoSize = false;
+    paraInfo.pLog = plog;
+    int textWidth = 0, textHeight = 0;
+
+    while (!paraIter.IsFinished()) {
+        const GFxTextParagraph *pparagraph = *paraIter;
+        if (!linesIt.IsFinished()) {
+            GFxTextLineBuffer::Line &curLine = *linesIt;
+            if (!IsCompleteReformatReq() && pparagraph->GetId() == curLine.GetParagraphId() && pparagraph->GetModCounter() == curLine.GetParagraphModId()) {
+                // The paragraph was not changed, its lines only move
+                UPInt pos = pparagraph->GetStartIndex();
+                for (; !linesIt.IsFinished(); ++linesIt) {
+                    GFxTextLineBuffer::Line &line = *linesIt;
+                    if (pparagraph->GetId() != line.GetParagraphId()) break;
+                    line.SetTextPos((UInt)pos);
+                    int oldX = int(line.GetOffsetX());
+                    int oldY = int(line.GetOffsetY());
+                    pos += line.GetTextLength();
+                    line.SetOffsetY(paraInfo.NextOffsetY);
+                    textWidth = std::gmax(textWidth, (int)line.GetWidth());
+                    if (pparagraph->GetLength() != 0 || (HasEditorKit() && !GetEditorKit()->IsReadOnly())) textHeight = int(paraInfo.NextOffsetY + Float(int(line.GetHeight())));
+                    paraInfo.NextOffsetY += Float(int(line.GetHeight()) + line.GetLeading());
+
+                    if (IsAutoSizeX()) {
+                        switch (line.GetAlignment()) {
+                        case GFxTextLineBuffer::Line::Align_Right:
+                            line.SetOffsetX(std::gmax(0.0f, GetTextRect().Width() - Float(int(line.GetWidth()))));
+                            paraInfo.NeedRecenterLines = true;
+                            break;
+                        case GFxTextLineBuffer::Line::Align_Center:
+                            line.SetOffsetX(std::gmax(0.0f, GetTextRect().Width() / 2 - Float(int(line.GetWidth()) / 2)));
+                            paraInfo.NeedRecenterLines = true;
+                            break;
+                        }
+                    }
+                    if (oldX != int(line.GetOffsetX()) || oldY != int(line.GetOffsetY())) LineBuffer.InvalidateCache();
+                }
+                ++paraIter;
+                continue;
+            } else {
+                if (curLine.GetTextPos() == ~0u) {
+                    // The paragraph of these lines does not exist any more
+                    UInt l = 0;
+                    UPInt paraId = curLine.GetParagraphId();
+                    for (GFxTextLineBuffer::Iterator it = linesIt; !it.IsFinished(); ++l, ++it) {
+                        if (paraId != it->GetParagraphId()) break;
+                    }
+                    if (l > 0) {
+                        linesIt.Remove(l);
+                        LineBuffer.InvalidateCache();
+                    }
+                    continue;
+                } else if (pparagraph->GetId() == curLine.GetParagraphId() && pparagraph->GetModCounter() != curLine.GetParagraphModId()) {
+                    // The old lines of the changed paragraph
+                    UInt l = 0;
+                    for (GFxTextLineBuffer::Iterator it = linesIt; !it.IsFinished(); ++l, ++it) {
+                        if (it->GetParagraphId() != pparagraph->GetId()) break;
+                    }
+                    linesIt.Remove(l);
+                    LineBuffer.InvalidateCache();
                 }
             }
-            GMemory::Free(t1);
+        }
+
+        paraInfo.pLinesIter = &linesIt;
+        paraInfo.CharIter = pparagraph->GetCharactersIterator();
+        paraInfo.ParaYOffset = paraInfo.NextOffsetY;
+        FormatParagraph(*pparagraph, &paraInfo);
+        LineBuffer.InvalidateCache();
+        textWidth = std::gmax(textWidth, paraInfo.ParaWidth);
+        if (pparagraph->GetLength() != 0 || (HasEditorKit() && !GetEditorKit()->IsReadOnly())) textHeight = int(paraInfo.ParaYOffset + Float(paraInfo.ParaHeight));
+        ++paraIter;
+    }
+
+    // Lines behind the last paragraph
+    if (!linesIt.IsFinished()) {
+        linesIt.Remove(LineBuffer.size() - linesIt.GetIndex());
+        LineBuffer.InvalidateCache();
+    }
+    TextWidth = textWidth;
+    TextHeight = textHeight;
+    ++FormatCounter;
+    ClearReformatReq();
+
+    bool valignApplied = false;
+    ViewVAlignment valign = GetVAlignment();
+    if (IsAutoSizeX() || IsAutoSizeY() || paraInfo.ForceVerticalCenterAutoSize) {
+        GRectF newViewRect = ViewRect;
+        if (IsAutoSizeX()) {
+            Float newW = Float(TextWidth) + GFX_TEXT_GUTTER * 2;
+            switch (GetAlignment()) {
+            case Align_Center: newViewRect.Left += newViewRect.Width() / 2 - newW / 2; break;
+            case Align_Right: newViewRect.Left = newViewRect.Right - newW; break;
+            }
+            newViewRect.Right = newViewRect.Left + newW;
+        }
+        if (IsAutoSizeY() || paraInfo.ForceVerticalCenterAutoSize) {
+            Float newH = Float(TextHeight) + GFX_TEXT_GUTTER * 2;
+            if ((valign == VAlign_None && paraInfo.ForceVerticalCenterAutoSize) || valign == VAlign_Center) newViewRect.Top += newViewRect.Height() / 2 - newH / 2;
+            else if (valign == VAlign_Bottom) newViewRect.Top = newViewRect.Bottom - newH;
+            newViewRect.Bottom = newViewRect.Top + newH;
+            valignApplied = true;
+        }
+        if (newViewRect != ViewRect) {
+            SetViewRect(newViewRect, UseInternally);
+            if (paraInfo.NeedRecenterLines) {
+                GFxTextLineBuffer::Iterator linesIt = LineBuffer.Begin();
+                for (; !linesIt.IsFinished(); ++linesIt) {
+                    GFxTextLineBuffer::Line &line = *linesIt;
+                    switch (line.GetAlignment()) {
+                    case GFxTextLineBuffer::Line::Align_Right: line.SetOffsetX(std::gmax(0.0f, GetTextRect().Width() - Float(int(line.GetWidth())))); break;
+                    case GFxTextLineBuffer::Line::Align_Center: line.SetOffsetX(std::gmax(0.0f, GetTextRect().Width() / 2 - Float(int(line.GetWidth()) / 2))); break;
+                    }
+                }
+            }
         }
     }
-    this->pCurrentFont.pObject = 0;
-}
-#endif
 
-// 0x8056EAB0, size 0x2AC4, TODO: FormatParagraph__14GFxTextDocViewFRC16GFxTextParagraphPQ214GFxTextDocView19FormatParagraphInfo
-// 0x80571580, size 0x1164, TODO: Format__14GFxTextDocViewFP6GFxLog
-#ifdef NON_MATCHING
-// 0x80572750, size 0x16C, line 4359. Compiles, but does not match the original code.
-void GFxTextDocView::Display(GFxDisplayContext &context, const GMatrix2D &mat, const GRenderer::Cxform &cx, bool nextFrame, GFxLog *a4) {
-    if (this->RTFlags & 3) {
-        this->Format(a4);
+    ViewTextAutoSize tas = GetTextAutoSize();
+    if (tas != TAS_Normal) {
+        GRectF maxTextRect = ViewRect;
+        maxTextRect.Contract(GFX_TEXT_GUTTER);
+        if (!IsMultiline() && valign == VAlign_None) valign = VAlign_Center;
+
+        Float scale = 1.0f;
+        Float hscale = 1.0f, vscale = 1.0f;
+        if (tas == TAS_Shrink) {
+            if (Float(textWidth) > maxTextRect.Width()) hscale = maxTextRect.Width() / Float(textWidth);
+            if (Float(textHeight) > maxTextRect.Height()) vscale = maxTextRect.Height() / Float(textHeight);
+            scale = std::gmin(vscale, hscale);
+        } else if (tas == TAS_Fit) {
+            hscale = maxTextRect.Width() / Float(textWidth);
+            vscale = maxTextRect.Height() / Float(textHeight);
+            scale = std::gmin(vscale, hscale);
+        }
+        if (scale != 1.0f) {
+            // The text has to be readable
+            int minLineH = LineBuffer.GetMinLineHeight();
+            if (minLineH > 0) {
+                Float fmlh = Float(minLineH);
+                if (fmlh * scale < 120.0f) scale = 120.0f / fmlh;
+            }
+            TextWidth = UInt(Float(textWidth) * scale);
+            TextHeight = UInt(Float(textHeight) * scale);
+            LineBuffer.Scale(scale);
+        }
     }
+
+    if (!valignApplied && valign != VAlign_None && !IsAutoSizeY()) {
+        GRectF maxTextRect = ViewRect;
+        maxTextRect.Contract(GFX_TEXT_GUTTER);
+        GRectF newTextRect = LineBuffer.GetVisibleRect();
+        Float textHeight = Float(TextHeight);
+        if (textHeight < maxTextRect.Height()) {
+            switch (valign) {
+            case VAlign_Center: newTextRect.Top = maxTextRect.Height() / 2 - textHeight / 2; break;
+            case VAlign_Bottom: newTextRect.Top = maxTextRect.Bottom - textHeight; break;
+            }
+            LineBuffer.SetVisibleRect(newTextRect);
+        } else {
+            LineBuffer.SetVisibleRect(maxTextRect);
+        }
+    }
+
+    UInt maxHScroll = GetMaxHScroll();
+    if (GetHScrollOffset() > maxHScroll) SetHScrollOffset(maxHScroll);
+    UInt maxVScroll = GetMaxVScroll();
+    if (GetVScrollOffset() > maxVScroll) SetVScrollOffset(maxVScroll);
+}
+
+void GFxTextDocView::Display(GFxDisplayContext &context, const GMatrix2D &mat, const GRenderer::Cxform &cx, bool nextFrame, GFxLog *plog) {
+    if (IsReformatReq()) Format(plog);
     GFxTextFieldParam param;
-    param.TextParam.pFont = 0;
-    param.TextParam.GlyphIndex = 0;
-    param.TextParam.FontSize = 0;
-    param.TextParam.Flags = 0;
-    param.TextParam.BlurX = 0;
-    param.TextParam.BlurY = 0;
-    param.TextParam.BlurStrength = 0;
-    param.TextParam.Outline = 0;
-    param.ShadowParam.pFont = 0;
-    param.ShadowParam.GlyphIndex = 0;
-    param.ShadowParam.FontSize = 0;
-    param.ShadowParam.Flags = 0;
-    param.ShadowParam.BlurX = 0;
-    param.ShadowParam.BlurY = 0;
-    param.ShadowParam.BlurStrength = 0;
-    param.ShadowParam.Outline = 0;
-    param.ShadowColor.Raw = 0;
-    param.ShadowOffsetX = 0;
-    param.ShadowOffsetY = 0;
-    param.TextParam.BlurX = this->Filter.BlurX;
-    param.TextParam.BlurY = this->Filter.BlurY;
-    param.TextParam.Flags = 128;
-    param.TextParam.BlurStrength = this->Filter.BlurStrength;
-    if (!(this->Filter.ShadowFlags & 1)) {
-        param.ShadowParam.Flags = this->Filter.ShadowFlags & 254;
-        param.ShadowParam.BlurX = this->Filter.ShadowBlurX;
-        param.ShadowParam.BlurY = this->Filter.ShadowBlurY;
-        param.ShadowParam.BlurStrength = this->Filter.ShadowStrength;
-        param.ShadowColor.Raw = this->Filter.ShadowColor.Raw;
-        param.ShadowOffsetX = this->Filter.ShadowOffsetX;
-        param.ShadowOffsetY = this->Filter.ShadowOffsetY;
+    param.LoadFromTextFilter(Filter);
+    if (IsAAForReadability()) {
+        param.TextParam.SetOptRead(true);
+        param.ShadowParam.SetOptRead(true);
     }
-    if (this->Flags & 64) {
-        param.TextParam.Flags |= 1;
-        param.ShadowParam.Flags |= 1;
+    if (IsAutoFit()) {
+        param.TextParam.SetAutoFit(true);
+        param.ShadowParam.SetAutoFit(true);
     }
-    if (this->Flags & 128) {
-        param.TextParam.Flags |= 2;
-        param.ShadowParam.Flags |= 2;
-    }
-    this->LineBuffer.Display(context, mat, cx, nextFrame, param);
+    LineBuffer.Display(context, mat, cx, nextFrame, param);
 }
-#endif
 
-// 0x805728C0, size 0x9C, line 4388
-bool GFxTextDocView::SetHScrollOffset(unsigned int hscroll) {
+bool GFxTextDocView::SetHScrollOffset(UInt hscroll) {
     bool rv = false;
-    if (hscroll <= this->GetMaxHScroll() || hscroll < this->LineBuffer.Geom.HScrollOffset) {
-        if (hscroll != this->LineBuffer.Geom.HScrollOffset) {
-            this->LineBuffer.SetHScrollOffset(hscroll);
-            if (this->pDocumentListener.pObject) {
-                this->pDocumentListener.pObject->View_OnHScroll(*this, hscroll);
-            }
+    if (hscroll <= GetMaxHScroll() || hscroll < LineBuffer.GetHScrollOffset()) {
+        if (hscroll != LineBuffer.GetHScrollOffset()) {
+            LineBuffer.SetHScrollOffset(hscroll);
+            if (GetDocumentListener()) GetDocumentListener()->View_OnHScroll(*this, hscroll);
             rv = true;
         }
     }
     return rv;
 }
 
-// 0x80572960, size 0x4, line 1016
-void GFxTextDocView::DocumentListener::View_OnHScroll(GFxTextDocView &a0, unsigned int a1) {
-}
-
-// 0x80572970, size 0x90, line 4406
-bool GFxTextDocView::SetVScrollOffset(unsigned int vscroll) {
+bool GFxTextDocView::SetVScrollOffset(UInt vscroll) {
     bool rv = false;
-    if (vscroll <= this->GetMaxVScroll() && vscroll != this->LineBuffer.Geom.FirstVisibleLinePos) {
-        this->LineBuffer.SetFirstVisibleLine(vscroll);
-        if (this->pDocumentListener.pObject) {
-            this->pDocumentListener.pObject->View_OnVScroll(*this, vscroll);
+    if (vscroll <= GetMaxVScroll()) {
+        if (vscroll != LineBuffer.GetFirstVisibleLineIndex()) {
+            LineBuffer.SetFirstVisibleLine(vscroll);
+            if (GetDocumentListener()) GetDocumentListener()->View_OnVScroll(*this, vscroll);
+            rv = true;
         }
-        rv = true;
     }
     return rv;
 }
 
-// 0x80572A00, size 0x4, line 1017
-void GFxTextDocView::DocumentListener::View_OnVScroll(GFxTextDocView &a0, unsigned int a1) {
+Float GFxTextDocView::GetTextWidth() {
+    if (IsReformatReq()) {
+        Format();
+        ClearReformatReq();
+    }
+    return (TextWidth != 0) ? Float(TextWidth) : 0;
 }
 
-// 0x80572A10, size 0x74, line 4424
-float GFxTextDocView::GetTextWidth() {
-    int t1 = this->RTFlags & 3;
-    int v1;
-    if (t1) {
-        this->Format(0);
-        v1 = this->RTFlags & 252;
-        int t2 = this->RTFlags & 252;
-        this->RTFlags = t2;
-    } else {
-        v1 = t1;
+Float GFxTextDocView::GetTextHeight() {
+    if (IsReformatReq()) {
+        Format();
+        ClearReformatReq();
     }
-    if (this->TextWidth) {
-        return (float)this->TextWidth;
-    }
-    return 0.0f;
+    return (TextHeight != 0) ? Float(TextHeight) : 0;
 }
 
-// 0x80572A90, size 0x74, line 4436
-float GFxTextDocView::GetTextHeight() {
-    int t1 = this->RTFlags & 3;
-    int v1;
-    if (t1) {
-        this->Format(0);
-        v1 = this->RTFlags & 252;
-        int t2 = this->RTFlags & 252;
-        this->RTFlags = t2;
-    } else {
-        v1 = t1;
+UInt GFxTextDocView::GetLinesCount() {
+    if (IsReformatReq()) {
+        Format();
+        ClearReformatReq();
     }
-    if (this->TextHeight) {
-        return (float)this->TextHeight;
-    }
-    return 0.0f;
+    return LineBuffer.size();
 }
 
-// 0x80572B10, size 0x4C, line 4449
-unsigned int GFxTextDocView::GetLinesCount() {
-    if (this->RTFlags & 3) {
-        this->Format(0);
-        this->RTFlags &= 252;
+UInt GFxTextDocView::GetMaxHScroll() {
+    if (IsReformatReq()) {
+        Format();
+        ClearReformatReq();
     }
-    return this->LineBuffer.Lines.Size;
+    int cursorWidth = HasEditorKit() ? 1200 : 0;
+    UInt v = UInt(std::gmax(0.0f, GetTextWidth() - LineBuffer.GetVisibleRect().Width() + Float(cursorWidth)));
+    return v;
 }
 
-// 0x80572B60, size 0x100, TODO: GetMaxHScroll__14GFxTextDocViewFv
-// 0x80572C60, size 0x230, TODO: GetMaxVScroll__14GFxTextDocViewFv
-// 0x80572E90, size 0x28, line 4510
+UInt GFxTextDocView::GetMaxVScroll() {
+    if (IsReformatReq()) {
+        Format();
+        ClearReformatReq();
+    }
+    if (!MaxVScroll.IsValid(FormatCounter)) {
+        if (LineBuffer.size() == 0) {
+            MaxVScroll.SetValue(0, FormatCounter);
+        } else {
+            UInt l = 0;
+            GFxTextLineBuffer::Iterator linesIt = LineBuffer.Last();
+            GFxTextLineBuffer::Line &lastLine = *linesIt;
+            int lineH = int(lastLine.GetHeight() + lastLine.GetNonNegLeading());
+            Float top = Float(lineH) + lastLine.GetOffsetY() - LineBuffer.GetVisibleRect().Bottom + LineBuffer.GetVisibleRect().Top;
+            for (; !linesIt.IsFinished(); --linesIt, ++l) {
+                GFxTextLineBuffer::Line &line = *linesIt;
+                if (l > 0 && line.GetOffsetY() < top) break;
+            }
+            MaxVScroll.SetValue(LineBuffer.size() - l, FormatCounter);
+        }
+    }
+    return MaxVScroll;
+}
+
 void GFxTextDocView::SetAutoSizeX() {
-    if (((const GFxTextDocView *)this)->Flags & 1) {
-        return;
+    if (!IsAutoSizeX()) {
+        Flags |= Flags_AutoSizeX;
+        SetCompleteReformatReq();
     }
-    this->Flags |= 1;
-    this->RTFlags |= 2;
 }
 
-// 0x80572EC0, size 0x28, line 4519
 void GFxTextDocView::SetAutoSizeY() {
-    if (((const GFxTextDocView *)this)->Flags & 2) {
-        return;
+    if (!IsAutoSizeY()) {
+        Flags |= Flags_AutoSizeY;
+        SetCompleteReformatReq();
     }
-    this->Flags |= 2;
-    this->RTFlags |= 2;
 }
 
-// 0x80572EF0, size 0x28, line 4528
 void GFxTextDocView::SetWordWrap() {
-    if (((const GFxTextDocView *)this)->Flags & 8) {
-        return;
+    if (!IsWordWrap()) {
+        Flags |= Flags_WordWrap;
+        SetCompleteReformatReq();
     }
-    this->Flags |= 8;
-    this->RTFlags |= 2;
 }
 
-// 0x80572F20, size 0x28, line 4537
 void GFxTextDocView::ClearWordWrap() {
-    if (!(((const GFxTextDocView *)this)->Flags & 8)) {
-        return;
-    }
-    this->Flags &= -9;
-    this->RTFlags |= 2;
-}
-
-// 0x80572F50, size 0x4C, line 4557
-const GRect<float> &GFxTextDocView::GetViewRect() {
-    if (this->RTFlags & 3) {
-        this->Format(0);
-        this->RTFlags &= 252;
-    }
-    return this->ViewRect;
-}
-
-// 0x80572FA0, size 0x39C, TODO: GetCharIndexAtPoint__14GFxTextDocViewFff
-// 0x80573340, size 0x2EC, TODO: GetCursorPosInLineByOffset__14GFxTextDocViewFUif
-// 0x80573630, size 0x38C, TODO: IsUrlAtPoint__14GFxTextDocViewFff
-#ifdef NON_MATCHING
-// 0x805739C0, size 0x74, line 4703. Compiles, but does not match the original code.
-void GFxTextDocView::SetFontScaleFactor(float a0) {
-    if (1.0f == a0) {
-        this->RTFlags &= -5;
-        this->FontScaleFactor = PixelsToTwips<unsigned short>(1);
-    } else {
-        this->RTFlags |= 4;
-        this->FontScaleFactor = (int)(20.0f * a0);
+    if (IsWordWrap()) {
+        Flags &= ~Flags_WordWrap;
+        SetCompleteReformatReq();
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80573A50, size 0xE0, line 4718. Compiles, but does not match the original code.
-unsigned int GFxTextDocView::GetLineIndexAtPoint(float a0, float y) {
-    if (this->RTFlags & 3) {
-        this->Format(0);
-        this->RTFlags &= 252;
+void GFxTextDocView::ForceReformat() {
+    if (IsReformatReq()) {
+        Format();
+        ClearReformatReq();
     }
-    GFxTextLineBuffer::Iterator it;
-    ((GFxTextLineBuffer *)&it)->FindLineAtYOffset(y + (float)this->LineBuffer.GetVScrollOffsetInTwips());
-    int v1 = 0;
-    if ((!it.pLineBuffer || it.CurrentPos >= it.pLineBuffer->Lines.Size) || (int)it.CurrentPos < 0) {
-        v1 = 1;
-    }
-    if (!v1) {
-        if ((int)it.CurrentPos < 0) {
-            return -1;
-        }
-        return it.CurrentPos;
-    }
-    return -1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80573B30, size 0xB8, line 4731. Compiles, but does not match the original code.
-unsigned int GFxTextDocView::GetLineIndexOfChar(unsigned long indexOfChar) {
-    if (this->RTFlags & 3) {
-        this->Format(0);
-        this->RTFlags &= 252;
-    }
-    GFxTextLineBuffer::Iterator it;
-    ((GFxTextLineBuffer *)&it)->FindLineByTextPos((unsigned long)&this->LineBuffer);
-    int v1 = 0;
-    if ((!it.pLineBuffer || it.CurrentPos >= it.pLineBuffer->Lines.Size) || (int)it.CurrentPos < 0) {
-        v1 = 1;
-    }
-    if (!v1) {
-        if ((int)it.CurrentPos < 0) {
-            return -1;
-        }
-        return it.CurrentPos;
-    }
-    return -1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80573BF0, size 0x100, line 4743. Compiles, but does not match the original code.
-unsigned long GFxTextDocView::GetLineOffset(unsigned int lineIndex) {
-    if (this->RTFlags & 3) {
-        this->Format(0);
-        this->RTFlags &= 252;
-    }
-    GFxTextLineBuffer::Iterator it;
-    char loc_14[4];
-    loc_14[0] = (this->LineBuffer.Geom.Flags >> 2) & 1;
-    it.pLineBuffer = &this->LineBuffer;
-    it.CurrentPos = lineIndex;
-    it.YOffset = 0.0f;
-    it.StaticText = (this->LineBuffer.Geom.Flags >> 2) & 1;
-    bool v1 = (!&this->LineBuffer || lineIndex >= it.pLineBuffer->Lines.size()) || (int)lineIndex < 0;
-    if (!v1) {
-        if (!(it.pLineBuffer->Lines[it.CurrentPos]->MemSize & 0x80000000)) {
-            return it.pLineBuffer->Lines[it.CurrentPos]->Data32.TextPos;
-        }
-        if ((it.pLineBuffer->Lines[it.CurrentPos]->Data32.TextPos & 0xffffff) == 0xffffff) {
-            return -1;
-        }
-        return it.pLineBuffer->Lines[it.CurrentPos]->Data32.TextPos & 0xffffff;
-    }
-    return -1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80573CF0, size 0xEC, line 4755. Compiles, but does not match the original code.
-unsigned long GFxTextDocView::GetLineLength(unsigned int lineIndex) {
-    if (this->RTFlags & 3) {
-        this->Format(0);
-        this->RTFlags &= 252;
-    }
-    GFxTextLineBuffer::Iterator it;
-    char loc_14[4];
-    loc_14[0] = (this->LineBuffer.Geom.Flags >> 2) & 1;
-    it.pLineBuffer = &this->LineBuffer;
-    it.CurrentPos = lineIndex;
-    it.YOffset = 0.0f;
-    it.StaticText = (this->LineBuffer.Geom.Flags >> 2) & 1;
-    bool v1 = (!&this->LineBuffer || lineIndex >= it.pLineBuffer->Lines.size()) || (int)lineIndex < 0;
-    if (!v1) {
-        if (it.pLineBuffer->Lines[it.CurrentPos]->MemSize & 0x80000000) {
-            return it.pLineBuffer->Lines[it.CurrentPos]->Data32.TextPos >> 24;
-        }
-        return it.pLineBuffer->Lines[it.CurrentPos]->Data32.TextLength;
-    }
-    return -1;
-}
-#endif
-
-// 0x80573DE0, size 0x1F0, TODO: GetLineText__14GFxTextDocViewFUiPUl
-// 0x80573FD0, size 0x250, TODO: GetLineMetrics__14GFxTextDocViewFUiPQ214GFxTextDocView11LineMetrics
-// 0x80574220, size 0x4E8, TODO: GetCharBoundaries__14GFxTextDocViewFP8GRect<f>Ul
-// 0x80574710, size 0x6B8, TODO: GetExactCharBoundaries__14GFxTextDocViewFP8GRect<f>Ul
-// 0x80574DD0, size 0xCC, TODO: GetFirstCharInParagraph__14GFxTextDocViewFUl
-// 0x80574EA0, size 0x13C, TODO: GetBottomVScroll__14GFxTextDocViewFv
-// 0x80574FE0, size 0x298, TODO: SetBottomVScroll__14GFxTextDocViewFUi
-// 0x80575280, size 0xA4, line 4972
-GFxTextEditorKit *GFxTextDocView::CreateEditorKit() {
-    if (!this->pEditorKit.pObject) {
-        void *t1 = GMemory::Alloc(68);
-        if (t1) {
-            *(int *)t1 = 0x56471e89;
-            *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-        }
-        void *v1 = t1;
-        if (t1) {
-            v1 = __ct__16GFxTextEditorKitFP14GFxTextDocView(t1, this);
-        }
-        if (this->pEditorKit.pObject) {
-            this->pEditorKit.pObject->pRefCountImpl->pRelease(this->pEditorKit.pObject, 0);
-        }
-        this->pEditorKit.pObject = (GFxTextEditorKit *)v1;
-    }
-    return this->pEditorKit.pObject;
 }
 
-// 0x80575330, size 0x8, line 4979
-GFxTextEditorKit *GFxTextDocView::GetEditorKit() {
-    return this->pEditorKit.pObject;
+const GRectF &GFxTextDocView::GetViewRect() {
+    ForceReformat();
+    return ViewRect;
 }
 
-#ifdef NON_MATCHING
-// 0x80575340, size 0xB8, line 5018. Compiles, but does not match the original code.
-GFxTextEditorKit::GFxTextEditorKit(GFxTextDocView *pdocview) {
-    if (pdocview) {
-        pdocview->pRefCountImpl->pAddRef(pdocview);
-    }
-    this->pDocView.pObject = pdocview;
-    this->CursorRect.FormatCounter = 0;
-    this->Flags = 0;
-    this->CursorTimer = 0.0f;
-    this->CursorPos = 0;
-    this->CursorColor.Raw = 0xff000000;
-    this->LastAdvanceTime = 0.0f;
-    this->LastHorizCursorPos = -1.0f;
-    this->CursorRect.Value.Left = 0.0f;
-    this->CursorRect.Value.Top = 0.0f;
-    this->CursorRect.Value.Right = 0.0f + 0.0f;
-    this->CursorRect.Value.Bottom = 0.0f + 0.0f;
-}
-#endif
+UPInt GFxTextDocView::GetCharIndexAtPoint(Float x, Float y) {
+    ForceReformat();
+    x -= LineBuffer.GetVisibleRect().Left - ViewRect.Left;
+    y -= LineBuffer.GetVisibleRect().Top - ViewRect.Top;
 
-// 0x80575400, size 0x58, TODO: __dt__33GRefCountBase<16GFxTextEditorKit>Fv
-// 0x80575460, size 0x8C, line 5028
-GFxTextEditorKit::~GFxTextEditorKit() {
-}
-
-// 0x805754F0, size 0x2C4, TODO: SetCursorPos__16GFxTextEditorKitFUl
-// 0x805757D0, size 0x8, line 5092
-unsigned long GFxTextEditorKit::GetCursorPos() const {
-    return this->CursorPos;
-}
-
-// 0x805757E0, size 0x78, line 5097
-void GFxTextEditorKit::Advance(float a0) {
-    const GFxTextEditorKit *t1 = (const GFxTextEditorKit *)this;
-    if (t1->Flags & 1) {
-        return;
-    }
-    float delta = a0 - this->LastAdvanceTime;
-    this->LastAdvanceTime = a0;
-    if (this->CursorTimer + delta > 0.5) {
-        if (!(t1->Flags & 8)) {
-            if (t1->Flags & 4) {
-                this->Flags &= -5;
-            } else {
-                this->Flags |= 4;
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineAtYOffset(y + Float(LineBuffer.GetVScrollOffsetInTwips()));
+    if (!it.IsFinished()) {
+        GFxTextLineBuffer::Line &line = *it;
+        Float lineOffX = line.GetOffsetX();
+        if (x >= lineOffX && x <= lineOffX + Float(int(line.GetWidth()))) {
+            // Character in the line
+            Float xoffInLine = x - lineOffX;
+            int xoffset = 0;
+            GFxTextLineBuffer::GlyphIterator git = line.Begin();
+            UInt i;
+            for (i = 0; !git.IsFinished(); ++git) {
+                GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+                xoffset += ge.GetAdvance();
+                if (Float(xoffset) > xoffInLine) break;
+                i += ge.GetLength();
             }
+            return line.GetTextPos() + i;
         }
-        this->CursorTimer = 0.0f;
-        this->Flags &= -9;
-        return;
     }
-    this->CursorTimer += delta;
+    return GFC_MAX_UPINT;
 }
 
-// 0x80575860, size 0x468, TODO: CalcCursorRectPosInLineBuffer__16GFxTextEditorKitFUlP9GPoint<f>PUiPUi
-// 0x80575CD0, size 0x340, TODO: GetGlyphEntryAtIndex__16GFxTextEditorKitFUlPUl
-// 0x80576010, size 0x988, TODO: Display__16GFxTextEditorKitFR17GFxDisplayContextRC9GMatrix2DRCQ29GRenderer6Cxform
-// 0x805769A0, size 0x60, line 5354
-void GFxTextEditorKit::ResetBlink(bool a0, bool a1) {
-    if (!(((const GFxTextEditorKit *)this)->Flags & 1)) {
-        if (a0) {
-            this->Flags |= 4;
-        } else {
-            this->Flags &= -5;
-        }
-    } else {
-        this->Flags &= -5;
-    }
-    this->CursorTimer = 0.0f;
-    if (!a1) {
-        return;
-    }
-    this->Flags |= 8;
+UPInt GFxTextDocView::GetCursorPosInLine(UInt lineIndex, Float x) {
+    if (lineIndex >= LineBuffer.size()) return GFC_MAX_UPINT;
+    ForceReformat();
+    return GetCursorPosInLineByOffset(lineIndex, x);
 }
 
-// 0x80576A00, size 0x520, TODO: ScrollToCursor__16GFxTextEditorKitFv
-#ifdef NON_MATCHING
-// 0x80576F20, size 0x25C, line 5430. Compiles, but does not match the original code.
-void GFxTextEditorKit::OnMouseDown(float x, float y, int a2) {
-    if ((a2 & 1) != 0) {
-        GFxTextDocView *t1 = this->pDocView.pObject;
-        float ax;
-        float ay;
-        if ((t1->RTFlags & 3) != 0) {
-            t1->Format(0);
-            t1->RTFlags &= 252;
-        }
-        ax = x - t1->ViewRect.Left;
-        ay = y - t1->ViewRect.Top;
-        GFxTextDocView *t2 = this->pDocView.pObject;
-        if ((t2->RTFlags & 3) != 0) {
-            t2->Format(0);
-            t2->RTFlags &= 252;
-        }
-        float t3 = ax - (t2->LineBuffer.Geom.VisibleRect.Left - t2->ViewRect.Left);
-        x = ay - (t2->LineBuffer.Geom.VisibleRect.Top - t2->ViewRect.Top);
-        int tmp1[16];
-        ((GFxTextLineBuffer *)tmp1)->FindLineAtYOffset(x + (float)t2->LineBuffer.GetVScrollOffsetInTwips());
-        int v2 = 0;
-        if ((tmp1[0] == 0 || (unsigned int)tmp1[1] >= *(int *)((char *)tmp1[0] + 0x4)) || tmp1[1] < 0) {
-            v2 = 1;
-        }
-        if (v2 != 0) {
-            tmp1[12] = (int)&t2->LineBuffer;
-            tmp1[13] = 0;
-            *(float *)((char *)tmp1 + 0x38) = 0.0f;
-            *(bool *)((char *)tmp1 + 0x3c) = ((GASPropFlags *)&t2->LineBuffer.Geom.Flags)->GetReadOnly();
-            tmp1[8] = (int)&t2->LineBuffer;
-            tmp1[9] = t2->LineBuffer.Lines.Size;
-            *(float *)((char *)tmp1 + 0x28) = 0.0f;
-            *(bool *)((char *)tmp1 + 0x2c) = ((GASPropFlags *)&t2->LineBuffer.Geom.Flags)->GetReadOnly();
-            tmp1[4] = (int)&t2->LineBuffer;
-            tmp1[5] = t2->LineBuffer.Lines.Size - 1;
-            *(float *)((char *)tmp1 + 0x18) = 0.0f;
-            *(bool *)((char *)tmp1 + 0x1c) = ((GASPropFlags *)&t2->LineBuffer.Geom.Flags)->GetReadOnly();
-            tmp1[0] = (int)&t2->LineBuffer;
-            tmp1[1] = t2->LineBuffer.Lines.Size - 1;
-            *(float *)((char *)tmp1 + 0x8) = 0.0f;
-            *(bool *)((char *)tmp1 + 0xc) = ((GASPropFlags *)&t2->LineBuffer.Geom.Flags)->GetReadOnly();
-        }
-        int v3 = 0;
-        if ((tmp1[0] == 0 || (unsigned int)tmp1[1] >= *(int *)((char *)tmp1[0] + 0x4)) || tmp1[1] < 0) {
-            v3 = 1;
-        }
-        unsigned long v5;
-        if (v3 == 0) {
-            int v4 = -1;
-            if (tmp1[1] >= 0) {
-                v4 = tmp1[1];
-            }
-            v5 = t2->GetCursorPosInLineByOffset(v4, t3);
-        } else {
-            v5 = -1 & ~(-((__cntlzw(t2->LineBuffer.Lines.Size) >> 5) & 1));
-        }
-        if (v5 != 0xffffffff && (this->Flags & 1) == 0) {
-            this->SetCursorPos(v5);
-        }
-    }
-}
-#endif
-
-// 0x80577180, size 0x1260, TODO: OnKeyDown__16GFxTextEditorKitFiRC19GFxSpecialKeysState
-// 0x805783E0, size 0x4, line 1022
-void GFxTextDocView::DocumentListener::Editor_OnChanged(GFxTextEditorKit &a0) {
-}
-
-// 0x805783F0, size 0x8, line 1020
-unsigned int GFxTextDocView::DocumentListener::Editor_OnKey(GFxTextEditorKit &a0, unsigned int a1) {
-    return a1;
-}
-
-// 0x80578400, size 0x110, TODO: OnChar__16GFxTextEditorKitFUl
-// 0x80578510, size 0x8, line 1021
-wchar_t GFxTextDocView::DocumentListener::Editor_OnCharacter(GFxTextEditorKit &a0, wchar_t a1) {
-    return a1;
-}
-
-// 0x80578520, size 0x118, TODO: OnDocumentChanged__16GFxTextEditorKitFUi
-// 0x805787E0, size 0x80, TODO: GetIteratorByNearestIndex__94GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>CFl
-// 0x80578860, size 0x60C, TODO: RemoveRange__94GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>FlUl
-// 0x80578E70, size 0x150, TODO: ExpandRange__94GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>FlUl
-// 0x80578FC0, size 0x7EC, TODO: SetRange__94GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>FRC35GRangeData<21GPtr<13GFxTextFormat>>
-// 0x805797B0, size 0xB8, TODO: StrCompare__18GFxSGMLCharIter<w>FPCwUlPCwUl
-// 0x80579870, size 0xF8, TODO: StrCompare__18GFxSGMLCharIter<w>FPCwPCcUl
-// 0x80579970, size 0x438, TODO: DecodeEscapedChar__18GFxSGMLCharIter<w>Fv
-// 0x80579DB0, size 0xC8, TODO: StrCompare__18GFxSGMLCharIter<c>FPCcUlPCcUl
-// 0x80579E80, size 0x100, TODO: StrCompare__18GFxSGMLCharIter<c>FPCcPCcUl
-// 0x80579F80, size 0x448, TODO: DecodeEscapedChar__18GFxSGMLCharIter<c>Fv
-#ifdef NON_MATCHING
-// 0x8057A3D0, size 0x1D4, line 934. Compiles, but does not match the original code.
-bool GFxSGMLParser<char>::ParseFloat(float *a0, const char *a1, unsigned long a2) {
-    if (!a1) {
-        return false;
-    }
-    double v = 0.0;
-    double sign = 1.0;
-    char *p;
-    char *pend = ((char *)a0 + (int)a1);
-    void *v1;
-    if ((signed char)*(unsigned char *)a0 == 45) {
-        v1 = (void *)((char *)a0 + 0x1);
-        sign = -1.0;
-    } else {
-        if ((signed char)*(unsigned char *)a0 == 43) {
-            p = ((char *)a0 + 0x1);
-        } else {
-            p = (char *)a0;
-        }
-        v1 = p;
-    }
-    GFxSGMLParser<char> *v2 = this;
-    void *v3 = v1;
-    while (v3 < pend && (signed char)*(unsigned char *)v3 != 46 && (signed char)*(unsigned char *)v3 != 44) {
-        int v4 = 0;
-        if ((signed char)*(unsigned char *)v3 < 0 || (signed char)*(unsigned char *)v3 >= 256) {
-            v4 = 1;
-        }
-        int v5;
-        if (v4) {
-            v5 = 0;
-        } else {
-            v5 = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x8) + (signed char)*(unsigned char *)v3 * 2) & 8;
-        }
-        if (!v5) {
-            return false;
-        }
-        v *= 10.0;
-        v += (double)((signed char)*(unsigned char *)v3 - 48);
-        v3 = (void *)((char *)v3 + 0x1);
-    }
-    GFxSGMLParser<char> *v11;
-    if (v3 < pend) {
-        GFxSGMLParser<char> *v10;
-        switch ((signed char)*(unsigned char *)v3) {
-        case 44:
-        case 46: {
-            p = ((char *)v3 + 0x1);
-            double frac = 0.0;
-            GFxSGMLParser<char> *v6 = v2;
-            unsigned int i;
-            int v7;
-            int v8;
-            int v9;
-            for (i = 0; i < (int)pend - (int)p; i++) {
-                v7 = 0;
-                if (*p < 0 || *p >= 256) {
-                    v7 = 1;
-                }
-                if (v7) {
-                    v8 = 0;
-                } else {
-                    v8 = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x8) + *p * 2) & 8;
-                }
-                if (!v8) {
-                    return false;
-                }
-                frac += (double)v9;
-                frac *= 0.1;
-                v9 = *p - 48;
-                p++;
-            }
-            v10 = v6;
-            v += frac;
+UPInt GFxTextDocView::GetCursorPosInLineByOffset(UInt lineIndex, Float relativeOffsetX) {
+    if (lineIndex >= LineBuffer.size()) return GFC_MAX_UPINT;
+    GFxTextLineBuffer::Line &line = LineBuffer[lineIndex];
+    Float xoffInLine = relativeOffsetX - line.GetOffsetX() + Float(LineBuffer.GetHScrollOffset());
+    int xoffset = 0;
+    GFxTextLineBuffer::GlyphIterator git = line.Begin();
+    UInt i;
+    for (i = 0; !git.IsFinished(); ++git) {
+        GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+        UInt advance = ge.GetAdvance();
+        if (Float(xoffset + advance) > xoffInLine) {
+            // The nearer side of the character
+            if (xoffInLine - Float(xoffset) > Float(advance / 2)) i += ge.GetLength();
             break;
         }
-        default: {
-            v10 = v2;
-            break;
-        }
-        }
-        v11 = v10;
-    } else {
-        v11 = v2;
+        xoffset += advance;
+        i += ge.GetLength();
     }
-    *(float *)v11 = (float)(v * sign);
-    return true;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8057A5B0, size 0xF4, line 912. Compiles, but does not match the original code.
-bool GFxSGMLParser<char>::ParseHexInt(unsigned long *a0, const char *a1, unsigned long a2) {
-    if (!a1) {
-        return false;
-    }
-    unsigned long v = 0;
-    unsigned int i;
-    char c;
-    GFxSGMLParser<char> *v1 = this;
-    for (i = 0; (unsigned int)i < (unsigned int)a1; i++) {
-        i = 0;
-        if ((signed char)*(unsigned char *)((char *)a0 + i) < 0 || (signed char)*(unsigned char *)((char *)a0 + i) >= 256) {
-            i = 1;
-        }
-        if (i) {
-            i = 0;
-        } else {
-            i = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x8) + (signed char)*(unsigned char *)((char *)a0 + i) * 2) & 1024;
-        }
-        if (!i) {
-            return false;
-        }
-        v <<= 4;
-        c = (signed char)*(unsigned char *)((char *)a0 + i);
-        if (c >= 256) {
-            i = c;
-        } else {
-            i = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x1c) + (c & 65535) * 2);
-        }
-        c = (signed char)(unsigned short)i;
-        if ((unsigned char)(c - 48) <= 9) {
-            v |= (c - 48) & 15;
-        } else if ((unsigned char)(c - 97) <= 5) {
-            v |= ((c - 97) & 15) + 10;
-        }
-    }
-    v1->CurState = v;
-    return true;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8057A6B0, size 0xD4, line 885. Compiles, but does not match the original code.
-bool GFxSGMLParser<char>::ParseInt(int *a0, const char *a1, unsigned long a2) {
-    int sign;
-    int v;
-    char *p;
-    if (!a1) {
-        return false;
-    }
-    v = 0;
-    sign = 1;
-    void *v2;
-    const char *v3;
-    if ((signed char)*(unsigned char *)a0 == 45) {
-        v2 = (void *)((char *)a0 + 0x1);
-        v3 = a1 + -1;
-        sign = -1;
-    } else {
-        const char *v1;
-        if ((signed char)*(unsigned char *)a0 == 43) {
-            p = ((char *)a0 + 0x1);
-            v1 = a1 + -1;
-        } else {
-            p = (char *)a0;
-            v1 = a1;
-        }
-        v2 = p;
-        v3 = v1;
-    }
-    unsigned int i;
-    GFxSGMLParser<char> *v4 = this;
-    for (i = 0; (unsigned int)i < (unsigned int)v3; i++) {
-        i = 0;
-        if ((signed char)*(unsigned char *)((char *)v2 + i) < 0 || (signed char)*(unsigned char *)((char *)v2 + i) >= 256) {
-            i = 1;
-        }
-        if (i) {
-            i = 0;
-        } else {
-            i = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x8) + (signed char)*(unsigned char *)((char *)v2 + i) * 2) & 8;
-        }
-        if (!i) {
-            return false;
-        }
-        v *= 10;
-        v = v + (signed char)*(unsigned char *)((char *)v2 + i) - 48;
-    }
-    v4->CurState = v * sign;
-    return true;
-}
-#endif
-
-// 0x8057A790, size 0x304, TODO: ParseContent__16GFxSGMLParser<c>FPPCcPUl
-// 0x8057AAA0, size 0xCC, TODO: ParseEndElement__16GFxSGMLParser<c>FPPCcPUl
-// 0x8057AB70, size 0xEC, TODO: ParseStartElement__16GFxSGMLParser<c>FPPCcPUl
-// 0x8057AC60, size 0x304, TODO: GetNextAttributeValue__16GFxSGMLParser<c>FPPCcPUl
-// 0x8057AF70, size 0x148, TODO: GetNextAttribute__16GFxSGMLParser<c>FPPCcPUl
-// 0x8057B0C0, size 0x500, TODO: GetNext__16GFxSGMLParser<c>Fv
-// 0x8057B5C0, size 0x1C8, TODO: ParseFloat__16GFxSGMLParser<w>FPfPCwUl
-#ifdef NON_MATCHING
-// 0x8057B790, size 0xE0, line 912. Compiles, but does not match the original code.
-bool GFxSGMLParser<wchar_t>::ParseHexInt(unsigned long *a0, const wchar_t *a1, unsigned long a2) {
-    if (!a1) {
-        return false;
-    }
-    unsigned long v = 0;
-    unsigned int i;
-    wchar_t c;
-    GFxSGMLParser<wchar_t> *v1 = this;
-    unsigned short v2;
-    for (i = 0; (unsigned int)i < (unsigned int)a1; i++) {
-        i = 0;
-        if (*(unsigned short *)((char *)a0 + i * 2) < 0 || (int)*(unsigned short *)((char *)a0 + i * 2) >= 256) {
-            i = 1;
-        }
-        if (i) {
-            i = 0;
-        } else {
-            i = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x8) + *(unsigned short *)((char *)a0 + i * 2) * 2) & 1024;
-        }
-        if (!i) {
-            return false;
-        }
-        v <<= 4;
-        if (*(unsigned short *)((char *)a0 + i * 2) >= 256) {
-            v2 = *(unsigned short *)((char *)a0 + i * 2);
-        } else {
-            c = *(unsigned short *)((char *)a0 + i * 2) & 65535;
-            v2 = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x1c) + c * 2);
-        }
-        c = v2 - 48;
-        if (c <= 9) {
-            v |= c & 15;
-        } else {
-            c = v2 - 97;
-            if (c <= 5) {
-                v |= (c & 15) + 10;
-            }
-        }
-    }
-    v1->CurState = v;
-    return true;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8057B870, size 0xD0, line 885. Compiles, but does not match the original code.
-bool GFxSGMLParser<wchar_t>::ParseInt(int *a0, const wchar_t *a1, unsigned long a2) {
-    int sign;
-    int v;
-    wchar_t *p;
-    if (!a1) {
-        return false;
-    }
-    unsigned short t1 = *(unsigned short *)a0;
-    v = 0;
-    sign = 1;
-    void *v2;
-    void *v3;
-    if ((int)t1 == 45) {
-        v2 = (void *)((char *)a0 + 0x2);
-        v3 = (void *)((char *)a1 + -0x1);
-        sign = -1;
-    } else {
-        void *v1;
-        if ((int)t1 == 43) {
-            p = (wchar_t *)((char *)a0 + 0x2);
-            v1 = (void *)((char *)a1 + -0x1);
-        } else {
-            p = (wchar_t *)a0;
-            v1 = (void *)a1;
-        }
-        v2 = p;
-        v3 = v1;
-    }
-    unsigned int i;
-    GFxSGMLParser<wchar_t> *v4 = this;
-    for (i = 0; (unsigned int)i < (unsigned int)v3; i++) {
-        unsigned short t2 = *(unsigned short *)((char *)v2 + i * 2);
-        i = 0;
-        if (t2 < 0 || (int)t2 >= 256) {
-            i = 1;
-        }
-        if (i) {
-            i = 0;
-        } else {
-            i = *(unsigned short *)((char *)*(int *)((char *)(&_current_locale)[14] + 0x8) + t2 * 2) & 8;
-        }
-        if (!i) {
-            return false;
-        }
-        v *= 10;
-        v = v + t2 - 48;
-    }
-    v4->CurState = v * sign;
-    return true;
-}
-#endif
-
-// 0x8057B940, size 0x31C, TODO: ParseContent__16GFxSGMLParser<w>FPPCwPUl
-// 0x8057BC60, size 0xCC, line 695
-bool GFxSGMLParser<wchar_t>::ParseEndElement(const wchar_t **a0, unsigned long *a1) {
-    bool t1 = false;
-    if (this->CurState == 4) {
-        this->ParseName(a0, a1);
-        switch (this->Iter.CurChar) {
-        case 62:
-            t1 = 0;
-            this->CurState = 32772;
-            t1 = (bool)t1;
-            wchar_t *t2 = this->Iter.pNextChar;
-            this->Iter.pCurChar = t2;
-            if (this->Iter.DoContentParsing) {
-                if ((int)*t2 == 38) {
-                    t1 = 1;
-                }
-            }
-            if (t1) {
-                this->Iter.DecodeEscapedChar();
-            } else if (this->Iter.pCurChar < this->Iter.pEnd) {
-                this->Iter.CurChar = *this->Iter.pCurChar;
-                this->Iter.pNextChar = this->Iter.pCurChar + 1;
-            }
-            t1 = 1;
-            break;
-        default:
-            this->CurState = 1;
-            break;
-        }
-    }
-    return t1;
+    return line.GetTextPos() + i;
 }
 
-// 0x8057BD30, size 0xEC, line 664
-static inline int ParseStartElement_inl1(int t1, GFxSGMLParser<wchar_t> *t2, int t3) {
-    if (t2->Iter.DoContentParsing && *t2->Iter.pNextChar == t1) {
-        t3 = 1;
-    }
-    if (t3) {
-        t2->Iter.DecodeEscapedChar();
-    } else if (t2->Iter.pCurChar < t2->Iter.pEnd) {
-        t2->Iter.CurChar = *t2->Iter.pCurChar;
-        t2->Iter.pNextChar = t2->Iter.pCurChar + 1;
-    }
-    return t3;
+UPInt GFxTextDocView::GetCursorPosAtPoint(Float x, Float y) {
+    ForceReformat();
+    x -= LineBuffer.GetVisibleRect().Left - ViewRect.Left;
+    y -= LineBuffer.GetVisibleRect().Top - ViewRect.Top;
+
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineAtYOffset(y + Float(LineBuffer.GetVScrollOffsetInTwips()));
+    if (it.IsFinished()) it = LineBuffer.Begin() + LineBuffer.size() - 1;
+    if (!it.IsFinished()) return GetCursorPosInLineByOffset(it.GetIndex(), x);
+    return (LineBuffer.size() == 0) ? 0 : GFC_MAX_UPINT;
 }
-bool GFxSGMLParser<wchar_t>::ParseStartElement(const wchar_t **a0, unsigned long *a1) {
+
+bool GFxTextDocView::IsUrlAtPoint(Float x, Float y) {
+    ForceReformat();
+    x -= LineBuffer.GetVisibleRect().Left - ViewRect.Left;
+    y -= LineBuffer.GetVisibleRect().Top - ViewRect.Top;
+
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineAtYOffset(y + Float(LineBuffer.GetVScrollOffsetInTwips()));
     bool rv = false;
-    if (this->CurState == 2) {
-        this->ParseName(a0, a1);
-        rv = true;
-        if (this->Iter.CurChar == 62) {
-            this->CurState = 32770;
-            int v1 = 0;
-            this->Iter.pCurChar = this->Iter.pNextChar;
-            v1 = ParseStartElement_inl1(38, this, v1);
-        } else if (this->Iter.CurChar == 47) {
-            this->CurState = 32770;
-        } else {
-            this->CurState = 6;
-            this->SkipSpaces();
+    if (!it.IsFinished()) {
+        GFxTextLineBuffer::Line &line = *it;
+        Float lineOffX = line.GetOffsetX();
+        if (x >= lineOffX && x <= lineOffX + Float(int(line.GetWidth()))) {
+            Float xoffInLine = x - lineOffX + Float(LineBuffer.GetHScrollOffset());
+            int xoffset = 0;
+            GFxTextLineBuffer::GlyphIterator git = line.Begin();
+            UInt i;
+            for (i = 0; !git.IsFinished(); ++git) {
+                GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+                UInt advance = ge.GetAdvance();
+                if (Float(xoffset + advance) > xoffInLine) {
+                    rv = ge.IsUrl();
+                    break;
+                }
+                xoffset += advance;
+                i += ge.GetLength();
+            }
         }
     }
     return rv;
 }
 
-#ifdef NON_MATCHING
-// 0x8057BE20, size 0x320, line 553. Compiles, but does not match the original code.
-bool GFxSGMLParser<wchar_t>::GetNextAttributeValue(const wchar_t **ppattrValue, unsigned long *pattrValueSz) {
-    bool rv = false;
-    if (this->CurState == 7) {
-        unsigned long t1 = this->Iter.CurChar;
-        switch (t1) {
-        case 34:
-        case 39: {
-            this->Iter.pCurChar = this->Iter.pNextChar;
-            bool v1 = this->Iter.DoContentParsing && *this->Iter.pNextChar == '&';
-            if (v1) {
-                this->Iter.DecodeEscapedChar();
-            } else if (this->Iter.pCurChar < this->Iter.pEnd) {
-                this->Iter.CurChar = *this->Iter.pCurChar;
-                this->Iter.pNextChar = this->Iter.pCurChar + 1;
-            }
-            *ppattrValue = this->Iter.pCurChar;
-            int v2 = 0;
-            *pattrValueSz = v2;
-            bool isInBuf = false;
-            bool t2 = this->Iter.DoContentParsing;
-            this->Iter.DoContentParsing = true;
-            if (!t2) {
-                if (1 && *this->Iter.pCurChar == '&') {
-                    v2 = 1;
-                }
-                if (v2) {
-                    this->Iter.DecodeEscapedChar();
-                }
-            }
-            while (this->Iter.pCurChar < this->Iter.pEnd && t1 != this->Iter.CurChar) {
-                bool v3 = this->Iter.DoContentParsing && *this->Iter.pCurChar == '&';
-                if (v3) {
-                    if (!isInBuf) {
-                        this->BufPos = 0;
-                        this->AppendToBuf(*ppattrValue, *pattrValueSz);
-                        isInBuf = true;
-                    }
-                    this->AppendCharToBuf(this->Iter.CurChar);
-                } else if (isInBuf) {
-                    this->AppendToBuf(this->Iter.pCurChar, ((int)this->Iter.pNextChar - (int)this->Iter.pCurChar) / 2);
-                } else {
-                    *pattrValueSz += ((int)this->Iter.pNextChar - (int)this->Iter.pCurChar) / 2;
-                }
-                this->Iter.pCurChar = this->Iter.pNextChar;
-                bool v4 = this->Iter.DoContentParsing && *this->Iter.pNextChar == '&';
-                if (v4) {
-                    this->Iter.DecodeEscapedChar();
-                } else if (this->Iter.pCurChar < this->Iter.pEnd) {
-                    this->Iter.CurChar = *this->Iter.pCurChar;
-                    this->Iter.pNextChar = this->Iter.pCurChar + 1;
-                }
-            }
-            this->Iter.DoContentParsing = false;
-            if (isInBuf) {
-                *ppattrValue = this->pBuffer;
-                *pattrValueSz = this->BufPos;
-            }
-            if (this->Iter.pCurChar >= this->Iter.pEnd) {
-                this->CurState = 1;
-                if (this->Iter.pCurChar >= this->Iter.pEnd) {
-                    this->CurState = 1;
-                    return rv;
-                }
-                return rv;
-            }
-            rv = true;
-            this->Iter.pCurChar = this->Iter.pNextChar;
-            bool v5 = this->Iter.DoContentParsing && *this->Iter.pNextChar == '&';
-            if (v5) {
-                this->Iter.DecodeEscapedChar();
-            } else if (this->Iter.pCurChar < this->Iter.pEnd) {
-                this->Iter.CurChar = *this->Iter.pCurChar;
-                this->Iter.pNextChar = this->Iter.pCurChar + 1;
-            }
-            this->SkipSpaces();
-            switch (this->Iter.CurChar) {
-            case 47:
-            case 62:
-                this->CurState = 8;
-                if (this->Iter.pCurChar >= this->Iter.pEnd) {
-                    this->CurState = 1;
-                    return rv;
-                }
-                return rv;
-            default:
-                this->CurState = 6;
-                if (this->Iter.pCurChar >= this->Iter.pEnd) {
-                    this->CurState = 1;
-                    return rv;
-                }
-                return rv;
-            }
-            break;
-        }
-        default:
-            this->CurState = 1;
-            break;
-        }
+void GFxTextDocView::SetFontScaleFactor(Float factor) {
+    if (factor == 1.0f) {
+        ClearHasFontScaleFactor();
+        FontScaleFactor = PixelsToTwips((UInt16)1);
+    } else {
+        SetHasFontScaleFactor();
+        FontScaleFactor = UInt16(PixelsToTwips(factor));
     }
-    if (this->Iter.pCurChar >= this->Iter.pEnd) {
-        this->CurState = 1;
-    }
-    return rv;
 }
-#endif
 
-// 0x8057C140, size 0x148, line 514
-bool GFxSGMLParser<wchar_t>::GetNextAttribute(const wchar_t **ppattrName, unsigned long *pattrNameSz) {
-    if (this->CurState == 1) {
-        return false;
+UInt GFxTextDocView::GetLineIndexAtPoint(Float x, Float y) {
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineAtYOffset(y + Float(LineBuffer.GetVScrollOffsetInTwips()));
+    if (!it.IsFinished()) return it.GetIndex();
+    return ~0u;
+}
+
+UInt GFxTextDocView::GetLineIndexOfChar(UPInt indexOfChar) {
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineByTextPos(indexOfChar);
+    if (!it.IsFinished()) return it.GetIndex();
+    return ~0u;
+}
+
+UPInt GFxTextDocView::GetLineOffset(UInt lineIndex) {
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.Begin() + lineIndex;
+    if (!it.IsFinished()) return it->GetTextPos();
+    return GFC_MAX_UPINT;
+}
+
+UPInt GFxTextDocView::GetLineLength(UInt lineIndex) {
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.Begin() + lineIndex;
+    if (!it.IsFinished()) return it->GetTextLength();
+    return GFC_MAX_UPINT;
+}
+
+const wchar_t *GFxTextDocView::GetLineText(UInt lineIndex, UPInt *plen) {
+    if (plen == 0) return 0;
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.Begin() + lineIndex;
+    if (!it.IsFinished()) {
+        UPInt textPos = it->GetTextPos();
+        UPInt indexInPara = 0;
+        GFxStyledText::ParagraphsIterator paraIter = pDocument->GetParagraphByIndex(textPos, &indexInPara);
+        if (!paraIter.IsFinished()) {
+            *plen = it->GetTextLength();
+            return (*paraIter)->GetText() + indexInPara;
+        }
     }
-    if (this->CurState == 7) {
-        this->SkipAttribute();
+    return 0;
+}
+
+bool GFxTextDocView::GetLineMetrics(UInt lineIndex, LineMetrics *pmetrics) {
+    if (pmetrics == 0) return false;
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.Begin() + lineIndex;
+    if (!it.IsFinished()) {
+        GFxTextLineBuffer::Line &line = *it;
+        pmetrics->Ascent = UInt(line.GetAscent());
+        pmetrics->Descent = UInt(line.GetDescent());
+        pmetrics->Width = line.GetWidth();
+        pmetrics->Height = line.GetHeight();
+        pmetrics->Leading = line.GetLeading();
+        pmetrics->FirstCharXOff = int(line.GetOffsetX());
+        return true;
     }
+    return false;
+}
+
+bool GFxTextDocView::GetCharBoundaries(GRectF *pCharRect, UPInt indexOfChar) {
+    if (!pCharRect || indexOfChar >= pDocument->GetLength()) return false;
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineByTextPos(indexOfChar);
     bool rv = false;
-    while (this->CurState == 6 && this->Iter.pCurChar < this->Iter.pEnd) {
-        this->ParseName(ppattrName, pattrNameSz);
-        this->SkipSpaces();
-        if (this->Iter.pCurChar < this->Iter.pEnd) {
-            if (this->Iter.CurChar == 61) {
-                int v1 = 0;
-                this->Iter.pCurChar = this->Iter.pNextChar;
-                int t1 = 38;
-                v1 = this->Iter.DoContentParsing && *this->Iter.pNextChar == t1 ? 1 : v1;
-                if (v1) {
-                    this->Iter.DecodeEscapedChar();
-                } else if (this->Iter.pCurChar >= this->Iter.pEnd == 0) {
-                    this->Iter.CurChar = *this->Iter.pCurChar;
-                    this->Iter.pNextChar = this->Iter.pCurChar + 1;
-                }
-                this->SkipSpaces();
-                this->CurState = 7;
+    if (!it.IsFinished()) {
+        GFxTextLineBuffer::Line &line = *it;
+        UPInt indexInLine = indexOfChar - line.GetTextPos();
+        GFxTextLineBuffer::GlyphIterator git = line.Begin();
+        int advance = 0;
+        for (UInt i = 0; !git.IsFinished(); ++git, ++i) {
+            const GFxTextLineBuffer::GlyphEntry &glyph = git.GetGlyph();
+            if (i == indexInLine) {
+                if (glyph.IsNewLineChar()) break;
                 rv = true;
-            } else {
-                this->SkipAttribute();
+                GFxFontResource *pfont = git.GetFont();
+                Float scale = PixelsToTwips(glyph.GetFontSize()) / 1024.0f;
+                pCharRect->Clear();
+                pCharRect->Right += Float(glyph.GetAdvance());
+                Float textHeight = scale * (pfont->GetAscent() + pfont->GetDescent());
+                pCharRect->Top = GFX_TEXT_GUTTER;
+                pCharRect->Bottom = GFX_TEXT_GUTTER + textHeight;
+                *pCharRect += GPointF(GFX_TEXT_GUTTER + Float(advance), line.GetOffsetY());
+                break;
             }
+            advance += glyph.GetAdvance();
         }
-    }
-    if (this->Iter.pCurChar < this->Iter.pEnd == 0) {
-        this->CurState = 1;
     }
     return rv;
 }
 
-// 0x8057C290, size 0x500, TODO: GetNext__16GFxSGMLParser<w>Fv
-// 0x8057C910, size 0x4, line 908
-void GFxStyledText::OnDocumentChanged() {
+bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRect, UPInt indexOfChar) {
+    UPInt len = GetLength();
+    if (!pCharRect || indexOfChar > len) return false;
+    ForceReformat();
+    if (indexOfChar == len) {
+        // Behind the last character
+        GFxTextLineBuffer::Iterator it = LineBuffer.FindLineByTextPos(indexOfChar);
+        if (!it.IsFinished()) {
+            GFxTextLineBuffer::Line &line = *it;
+            pCharRect->Left = pCharRect->Top = 0;
+            pCharRect->SetWidth(GFX_TEXT_GUTTER);
+            pCharRect->SetHeight(Float(int(line.GetHeight())));
+            *pCharRect += GPointF(GFX_TEXT_GUTTER + (line.GetOffsetX() + Float(int(line.GetWidth()))), GFX_TEXT_GUTTER + line.GetOffsetY());
+        }
+        return true;
+    }
+
+    GFxTextLineBuffer::Iterator it = LineBuffer.FindLineByTextPos(indexOfChar);
+    bool rv = false;
+    if (!it.IsFinished()) {
+        GFxTextLineBuffer::Line &line = *it;
+        UPInt indexInLine = indexOfChar - line.GetTextPos();
+        GFxTextLineBuffer::GlyphIterator git = line.Begin();
+        int advance = 0;
+        for (UInt i = 0; !git.IsFinished(); ++git, ++i) {
+            const GFxTextLineBuffer::GlyphEntry &glyph = git.GetGlyph();
+            if (i == indexInLine) {
+                rv = true;
+                GFxFontResource *pfont = git.GetFont();
+                Float scale = PixelsToTwips(glyph.GetFontSize()) / 1024.0f;
+                pfont->GetGlyphBounds(glyph.GetIndex(), pCharRect);
+                if (glyph.IsNewLineChar()) pCharRect->SetWidth(pCharRect->Width() / 2);
+                Float textHeight = scale * (pfont->GetAscent() + pfont->GetDescent());
+                pCharRect->Left *= scale;
+                pCharRect->Right *= scale;
+                pCharRect->Top = GFX_TEXT_GUTTER;
+                pCharRect->Bottom = GFX_TEXT_GUTTER + textHeight;
+                *pCharRect += GPointF(GFX_TEXT_GUTTER + Float(advance), line.GetOffsetY());
+                break;
+            }
+            advance += glyph.GetAdvance();
+        }
+    }
+    return rv;
 }
 
-// 0x8057C920, size 0x12C, TODO: SkipName__16GFxSGMLParser<w>Fv
-// 0x8057CA50, size 0x10C, TODO: SkipSpaces__16GFxSGMLParser<w>Fv
-// 0x8057CB60, size 0x154, line 861
-void GFxSGMLParser<wchar_t>::SkipComment() {
-    int state = 0;
-    while (this->Iter.CurChar && state != 3) {
-        this->Iter.pCurChar = this->Iter.pNextChar;
-        int v1 = 0;
-        if (this->Iter.DoContentParsing) {
-            if ((int)*this->Iter.pNextChar == 38) {
-                v1 = 1;
-            }
+UPInt GFxTextDocView::GetFirstCharInParagraph(UPInt indexOfChar) {
+    UPInt indexInPara = GFC_MAX_UPINT;
+    GFxStyledText::ParagraphsIterator paraIter = pDocument->GetParagraphByIndex(indexOfChar, &indexInPara);
+    if (!paraIter.IsFinished()) return indexOfChar - indexInPara;
+    return GFC_MAX_UPINT;
+}
+
+UInt GFxTextDocView::GetBottomVScroll() {
+    ForceReformat();
+    GFxTextLineBuffer::Iterator it = LineBuffer.BeginVisible(-Float(LineBuffer.GetVScrollOffsetInTwips()));
+    UInt index = 0;
+    while (it.IsVisible()) {
+        index = it.GetIndex();
+        ++it;
+    }
+    return index;
+}
+
+bool GFxTextDocView::SetBottomVScroll(UInt newBottomMostLine) {
+    if (newBottomMostLine >= LineBuffer.size()) newBottomMostLine = LineBuffer.size() - 1;
+    SPInt l = newBottomMostLine;
+    GFxTextLineBuffer::Iterator linesIt = LineBuffer.Begin() + newBottomMostLine;
+    if (!linesIt.IsFinished()) {
+        GFxTextLineBuffer::Line &bottomLine = *linesIt;
+        int lineH = int(bottomLine.GetHeight() + bottomLine.GetNonNegLeading());
+        Float top = Float(lineH) + bottomLine.GetOffsetY() - LineBuffer.GetVisibleRect().Bottom + LineBuffer.GetVisibleRect().Top;
+        UInt topMostLine = newBottomMostLine;
+        for (; l >= 0 && !linesIt.IsFinished(); --l, --linesIt) {
+            GFxTextLineBuffer::Line &line = *linesIt;
+            if (line.GetOffsetY() < top) break;
+            topMostLine = (UInt)l;
         }
-        if (v1) {
-            this->Iter.DecodeEscapedChar();
-        } else if (this->Iter.pCurChar < this->Iter.pEnd) {
-            this->Iter.CurChar = *this->Iter.pCurChar;
-            this->Iter.pNextChar = this->Iter.pCurChar + 1;
-        }
-        if (this->Iter.CurChar == 45) {
-            if (state < 2) {
-                state++;
+        return SetVScrollOffset(topMostLine);
+    }
+    return false;
+}
+
+GFxTextEditorKit *GFxTextDocView::CreateEditorKit() {
+    if (!pEditorKit) pEditorKit = *new GFxTextEditorKit(this);
+    return pEditorKit;
+}
+
+GFxTextEditorKit *GFxTextDocView::GetEditorKit() { return pEditorKit; }
+
+//////////////////////////////////
+// GFxTextEditorKit
+
+GFxTextEditorKit::GFxTextEditorKit(GFxTextDocView *pdocview)
+    : pDocView(pdocview), Flags(0) {
+    CursorTimer = 0;
+    CursorPos = 0;
+    CursorColor = GColor(0xFF000000);
+    LastAdvanceTime = 0;
+    LastHorizCursorPos = -1.0f;
+    CursorRect->Clear();
+}
+
+GFxTextEditorKit::~GFxTextEditorKit() {}
+
+void GFxTextEditorKit::SetCursorPos(UPInt pos) {
+    if (pos != GFC_MAX_UPINT) {
+        UPInt len = pDocView->GetLength();
+        if (pos > len) pos = len;
+        ResetBlink(true);
+        if (pDocView->pImageSubstitutor) {
+            // The cursor can not stand inside of a picture
+            UPInt textPos;
+            GFxTextLineBuffer::GlyphEntry *pge = GetGlyphEntryAtIndex(pos, &textPos);
+            if (pge && pge->GetLength() != 1 && textPos != pos) {
+                if (pos >= CursorPos) pos = textPos + pge->GetLength();
+                else pos = textPos;
             }
-        } else if (this->Iter.CurChar == 62) {
-            if (state == 2) {
-                state++;
-            }
-        } else {
-            state = 0;
         }
     }
-    if (this->Iter.pCurChar < this->Iter.pEnd && state == 3) {
-        this->Iter.pCurChar = this->Iter.pNextChar;
-        state = 38;
-        state = this->Iter.DoContentParsing && *this->Iter.pNextChar == state;
-        if (state) {
-            this->Iter.DecodeEscapedChar();
-            return;
-        }
-        if (this->Iter.pCurChar < this->Iter.pEnd) {
-            this->Iter.CurChar = *this->Iter.pCurChar;
-            this->Iter.pNextChar = this->Iter.pCurChar - -1;
+    CursorPos = pos;
+    CursorRect.Invalidate();
+    LastHorizCursorPos = -1.0f;
+
+    if (CursorPos != GFC_MAX_UPINT) {
+        ScrollToCursor();
+
+        // New text gets the format in front of the cursor
+        const GFxTextParagraphFormat *pparaFmt = 0;
+        const GFxTextFormat *ptextFmt = 0;
+        GFxStyledText *pdoc = pDocView->GetStyledText();
+        UPInt firstChar = pDocView->GetFirstCharInParagraph(CursorPos);
+        if (firstChar != GFC_MAX_UPINT) {
+            bool res;
+            if (firstChar != CursorPos) res = pdoc->GetTextAndParagraphFormat(&ptextFmt, &pparaFmt, CursorPos - 1);
+            else res = pdoc->GetTextAndParagraphFormat(&ptextFmt, &pparaFmt, CursorPos);
+            if (res) {
+                pDocView->SetDefaultParagraphFormat(pparaFmt);
+                pDocView->SetDefaultTextFormat(ptextFmt);
+            }
         }
     }
 }
 
-// 0x8057CCC0, size 0x80, TODO: GetIteratorByNearestIndex__94GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>Fl
-// 0x8057CD40, size 0x1BC, TODO: FindNearestRangeIndex__94GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>CFl
-// 0x8057CF00, size 0x164, TODO: Remove__Q294GRangeDataArray<21GPtr<13GFxTextFormat>,Q23std45garray<35GRangeData<21GPtr<13GFxTextFormat>>>>8IteratorFv
-#ifdef NON_MATCHING
-// 0x8057D070, size 0x248, line 423. Compiles, but does not match the original code.
-void GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > >::Iterator::InsertAfter(const GRangeData<GPtr<GFxTextFormat> > &range) {
-    long t1 = range.Index;
-    int t2 = *(int *)((char *)t1 + 0x4);
-    int t3 = range.Length + 1;
-    int t4 = t2 + 1;
-    *(int *)((char *)t1 + 0x4) = t4;
-    unsigned int v2;
-    for (v2 = t4; v2 < t2; v2++) {
-        int t5 = *(int *)t1 + v2 * 12;
-        if (t5 && t5 + 8 && *(int *)((char *)t5 + 0x8)) {
-            ((void (*)())*(int *)((char *)*(int *)((char *)*(int *)((char *)t5 + 0x8) + 0x4) + 0x4))();
+UPInt GFxTextEditorKit::GetCursorPos() const { return CursorPos; }
+
+void GFxTextEditorKit::Advance(Float timer) {
+    if (HasCursor()) {
+        Float delta = timer - LastAdvanceTime;
+        LastAdvanceTime = timer;
+        if (CursorTimer + delta > 0.5) {
+            if (!IsCursorTimerBlocked()) {
+                if (IsCursorBlink()) ClearCursorBlink();
+                else SetCursorBlink();
+            }
+            CursorTimer = 0;
+            ClearCursorTimerBlocked();
+        } else {
+            CursorTimer += delta;
         }
     }
-    int t6 = *(const int *)((char *)t1 + 0x8);
-    int t7 = t6 & 0x3fffffff;
-    if (!t4) {
-        unsigned int t8 = (unsigned int)t6 >> 30;
-        if (t8) {
-            if (!(t8 & 2) && !(t8 & 1)) {
-                *(int *)((char *)t1 + 0x8) &= 0xc0000000;
-                if (*(int *)t1) {
-                    GMemory::Free((void *)*(int *)t1);
-                }
-                *(int *)t1 = 0;
-            }
-        } else {
-            int t9 = *(int *)((char *)t1 + 0x8);
-            *(int *)((char *)t1 + 0x8) &= 0xc0000000;
-            int t10 = *(int *)t1;
-            if (t10) {
-                GMemory::Free((void *)t10);
-            }
-            *(int *)t1 = 0;
+}
+
+bool GFxTextEditorKit::CalcCursorRectPosInLineBuffer(UPInt charIndex, GPointF *ptopLeft, UInt *plineIndex, UInt *pglyphIndex) {
+    pDocView->ForceReformat();
+    UInt lineIndex = pDocView->GetLineIndexOfChar(charIndex);
+    if (lineIndex != ~0u) {
+        GFxTextLineBuffer::Line &line = pDocView->LineBuffer[lineIndex];
+        UPInt posInLine = CursorPos - line.GetTextPos();
+        int xoffset = 0;
+
+        GFxTextLineBuffer::GlyphIterator git = line.Begin();
+        UInt nGlyph = 0;
+        // Glyphs without a character
+        for (; !git.IsFinished(); ++nGlyph, ++git) {
+            GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+            if (ge.GetLength() != 0 || ge.IsNewLineChar()) break;
+            xoffset += ge.GetAdvance();
         }
-    } else if ((unsigned int)*(const int *)((char *)t1 + 0x4) > t7 || (unsigned int)*(const int *)((char *)t1 + 0x4) <= (unsigned int)t7 >> 1) {
-        unsigned int t11 = (unsigned int)t6 >> 30;
-        unsigned int t12 = *(int *)((char *)t1 + 0x4) + ((unsigned int)*(int *)((char *)t1 + 0x4) >> 2);
-        if (t11) {
-            if (!(t11 & 2) || t12 > t7) {
-                if (!(t11 & 1) || t12) {
-                    *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t12;
-                    if (!t12) {
-                        if (*(int *)t1) {
-                            GMemory::Free((void *)*(int *)t1);
-                        }
-                        *(int *)t1 = 0;
-                    } else if (*(int *)t1) {
-                        *(void **)t1 = GMemory::Realloc((void *)*(int *)t1, t12 * 12);
-                    } else {
-                        unsigned int t13 = t12 * 12;
-                        void *t14 = GMemory::Alloc(t13);
-                        *(void **)t1 = t14;
-                        memset(t14, 0, t13);
-                    }
-                }
-            }
-        } else {
-            *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t12;
-            if (!t12) {
-                int t16 = *(int *)t1;
-                if (t16) {
-                    GMemory::Free((void *)t16);
-                }
-                *(int *)t1 = 0;
+        for (UInt i = 0; i < posInLine && !git.IsFinished(); ++nGlyph, ++git) {
+            GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+            xoffset += ge.GetAdvance();
+            i += ge.GetLength();
+        }
+        ptopLeft->x = Float(xoffset) + line.GetOffsetX();
+        ptopLeft->y = line.GetOffsetY();
+        if (plineIndex) *plineIndex = lineIndex;
+        if (pglyphIndex) *pglyphIndex = nGlyph;
+        return true;
+    }
+    return false;
+}
+
+bool GFxTextEditorKit::CalcCursorRectPosOnScreen(UPInt charIndex, GPointF *ptopLeft, UInt *plineIndex, UInt *pglyphIndex) {
+    bool rv = CalcCursorRectPosInLineBuffer(charIndex, ptopLeft, plineIndex, pglyphIndex);
+    if (rv) {
+        ptopLeft->x -= Float(pDocView->LineBuffer.GetHScrollOffset());
+        ptopLeft->y -= Float(pDocView->LineBuffer.GetVScrollOffsetInTwips());
+        const GRectF &viewRect = pDocView->GetViewRect();
+        *ptopLeft = pDocView->LineBuffer.BufferToView(viewRect, *ptopLeft);
+        ptopLeft->x += viewRect.Left;
+        ptopLeft->y += viewRect.Top;
+    }
+    return rv;
+}
+
+GFxTextLineBuffer::GlyphEntry *GFxTextEditorKit::GetGlyphEntryAtIndex(UPInt charIndex, UPInt *ptextPos) {
+    UInt lineIndex = pDocView->GetLineIndexOfChar(charIndex);
+    if (lineIndex != ~0u) {
+        GFxTextLineBuffer::Line *pline = pDocView->LineBuffer.GetLine(lineIndex);
+        if (!pline) return 0;
+        UInt textPos = pline->GetTextPos();
+        UPInt posInLine = charIndex - textPos;
+
+        GFxTextLineBuffer::GlyphIterator git = pline->Begin();
+        GFxTextLineBuffer::GlyphEntry *pge = 0;
+        for (; !git.IsFinished(); ++git) {
+            GFxTextLineBuffer::GlyphEntry &ge = git.GetGlyph();
+            if (ge.GetLength() != 0 || ge.IsNewLineChar()) break;
+        }
+        UInt prevLen = 0;
+        for (UInt i = 0; i <= posInLine; ++git) {
+            textPos += prevLen;
+            if (git.IsFinished()) break;
+            pge = &git.GetGlyph();
+            prevLen = pge->GetLength();
+            i += prevLen;
+        }
+        if (ptextPos) *ptextPos = textPos;
+        return pge;
+    }
+    return 0;
+}
+
+void GFxTextEditorKit::Display(GFxDisplayContext &context, const GMatrix2D &mat, const GRenderer::Cxform &cx) {
+    GRenderer *prenderer = context.GetRenderer();
+    if (IsCursorBlink() && !IsReadOnly()) {
+        UInt lineIndex = ~0u;
+        if (!CursorRect.IsValid(pDocView->FormatCounter)) {
+            GRectF newCursorRect;
+            GPointF topLeft;
+            UInt glyphIndex;
+            if (CalcCursorRectPosInLineBuffer(CursorPos, &topLeft, &lineIndex, &glyphIndex)) {
+                GFxTextLineBuffer::Line &line = pDocView->LineBuffer[lineIndex];
+                newCursorRect.SetRect(topLeft, GSizeF(0, Float(int(line.GetHeight()))));
+
+                const GFxTextFormat *pdefFormat = pDocView->GetDefaultTextFormat();
+                if (pdefFormat && pdefFormat->IsColorSet()) CursorColor = pdefFormat->GetColor();
             } else {
-                int t17 = *(int *)t1;
-                if (t17) {
-                    *(void **)t1 = GMemory::Realloc((void *)t17, t12 * 12);
-                } else {
-                    unsigned int t18 = t12 * 12;
-                    void *t19 = GMemory::Alloc(t18);
-                    *(void **)t1 = t19;
-                    memset(t19, 0, t18);
-                }
+                // There are no lines, the default font gives the height
+                GFxTextDocView::FindFontInfo findFontInfo;
+                findFontInfo.pCurrentFormat = pDocView->GetDefaultTextFormat();
+                GPtr<GFxFontHandle> pfontHandle = pDocView->FindFont(&findFontInfo);
+                const GFxFontResource *pfont = pfontHandle->GetFont();
+                if (findFontInfo.pCurrentFormat->IsColorSet()) CursorColor = findFontInfo.pCurrentFormat->GetColor();
+
+                Float scale = PixelsToTwips(findFontInfo.pCurrentFormat->GetFontSize()) / 1024.0f;
+                Float h = scale * (pfont->GetAscent() + pfont->GetDescent());
+                newCursorRect.SetRect(GPointF(0, 0), GSizeF(0, h));
             }
+            CursorRect.SetValue(newCursorRect, pDocView->FormatCounter);
         }
-    }
-    int v3 = t2 * 12;
-    unsigned int i;
-    for (i = 0; i < t4 - t2; i++) {
-        int t20 = *(int *)t1 + v3;
-        if (t20) {
-            *(int *)t20 = 0;
-            *(int *)((char *)t20 + 0x4) = 0;
-            *(int *)((char *)t20 + 0x8) = 0;
+
+        GRectF actualCursorRect = *CursorRect;
+        const GRectF &textRect = pDocView->GetTextRect();
+        actualCursorRect -= GPointF(Float(pDocView->LineBuffer.GetHScrollOffset()), Float(pDocView->LineBuffer.GetVScrollOffsetInTwips()));
+        actualCursorRect += textRect.TopLeft();
+        if (actualCursorRect.Bottom > textRect.Bottom) {
+            // The last visible line may be cut
+            if (lineIndex == ~0u) lineIndex = pDocView->GetLineIndexOfChar(CursorPos);
+            if (pDocView->LineBuffer.IsLineVisible(lineIndex)) actualCursorRect.Bottom = textRect.Bottom;
         }
-        v3 += 12;
-    }
-    if ((unsigned int)t3 < *(int *)((char *)t1 + 0x4) - 1) {
-        memmove((void *)(*(int *)t1 + t3 * 12 + 12), (const void *)(*(int *)t1 + t3 * 12), (*(int *)((char *)t1 + 0x4) - 1 - t3) * 12);
-    }
-    int t21 = *(int *)t1 + t3 * 12;
-    int v1;
-    if (t21) {
-        int t22 = *(int *)((char *)v1 + 0x8);
-        *(int *)t21 = *(int *)v1;
-        *(int *)((char *)t21 + 0x4) = *(int *)((char *)v1 + 0x4);
-        if (t22) {
-            ((void (*)())*(int *)*(int *)((char *)t22 + 0x4))();
+
+        if (textRect.Contains(actualCursorRect)) {
+            actualCursorRect.Right = actualCursorRect.Left + 20; // one pixel
+
+            GMatrix2D m(mat);
+            GRectF newRect;
+            GFx_RecalculateRectToFit16Bit(m, actualCursorRect, &newRect);
+            prenderer->SetMatrix(m);
+            prenderer->SetCxform(cx);
+
+            // The cursor is one pixel wide and stands on a pixel
+            GMatrix2D mm(m);
+            mm.Append(context.ViewportMatrix);
+            GMatrix2D invmm(mm);
+            invmm.Invert();
+            GPointF p1 = mm.Transform(newRect.TopLeft());
+            p1.x = floorf(p1.x + 0.5f);
+            newRect.Left = invmm.Transform(p1).x;
+            p1.x += 1.0f;
+            p1 = invmm.Transform(p1);
+            newRect.Right = p1.x;
+
+            GColor transformedColor = cx.Transform(CursorColor);
+            GPointF coords[4];
+            coords[0] = newRect.TopLeft();
+            coords[1] = newRect.TopRight();
+            coords[2] = newRect.BottomLeft();
+            coords[3] = newRect.BottomRight();
+
+            struct VertexXY16i {
+                SInt16 x, y;
+            };
+            VertexXY16i icoords[4];
+            icoords[0].x = SInt16(floorf(coords[0].x + 0.5f));
+            icoords[0].y = SInt16(coords[0].y);
+            icoords[1].x = SInt16(floorf(coords[1].x + 0.5f));
+            icoords[1].y = SInt16(coords[1].y);
+            icoords[2].x = SInt16(floorf(coords[2].x + 0.5f));
+            icoords[2].y = SInt16(coords[2].y);
+            icoords[3].x = SInt16(floorf(coords[3].x + 0.5f));
+            icoords[3].y = SInt16(coords[3].y);
+
+            static const UInt16 indices[6] = { 0, 1, 2, 2, 1, 3 };
+
+            prenderer->FillStyleColor(transformedColor);
+            prenderer->SetVertexData(icoords, 4, GRenderer::Vertex_XY16i);
+            prenderer->SetIndexData(indices, 6, GRenderer::Index_16);
+            prenderer->DrawIndexedTriList(0, 0, 6, 0, 2);
+            prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+            prenderer->SetIndexData(0, 0, GRenderer::Index_None);
         }
-        *(int *)((char *)t21 + 0x8) = *(int *)((char *)v1 + 0x8);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8057D2C0, size 0x248, line 417. Compiles, but does not match the original code.
-static inline void InsertBefore_l1(const GRangeData<GPtr<GFxTextFormat> > &range) {
-    long t1 = range.Index;
-    unsigned long t2 = range.Length;
-    int t3 = *(int *)((char *)t1 + 0x4);
-    int t4 = t3 + 1;
-    *(int *)((char *)t1 + 0x4) = t4;
-    unsigned int v2;
-    for (v2 = t4; v2 < t3; v2++) {
-        int t5 = *(int *)t1 + v2 * 12;
-        if (t5 && t5 + 8 && *(int *)((char *)t5 + 0x8)) {
-            ((void (*)())*(int *)((char *)*(int *)((char *)*(int *)((char *)t5 + 0x8) + 0x4) + 0x4))();
+void GFxTextEditorKit::ResetBlink(bool state, bool blocked) {
+    if (!IsReadOnly()) {
+        if (state) SetCursorBlink();
+        else ClearCursorBlink();
+    } else {
+        ClearCursorBlink();
+    }
+    CursorTimer = 0;
+    if (blocked) SetCursorTimerBlocked();
+}
+
+bool GFxTextEditorKit::ScrollToCursor() {
+    GPointF topLeft;
+    UInt lineIndex;
+    bool rv = false;
+    if (CalcCursorRectPosOnScreen(CursorPos, &topLeft, &lineIndex)) {
+        const GRectF &textRect = pDocView->GetTextRect();
+        GRectF newCursorRect(topLeft, GSizeF(PixelsToTwips(1.0f), Float(int(pDocView->LineBuffer[lineIndex].GetHeight()))));
+        if (!textRect.Contains(newCursorRect)) {
+            int hscroll = (int)pDocView->GetHScrollOffset();
+            int prevHScroll = hscroll;
+            if (topLeft.x > textRect.Right) {
+                hscroll += int(topLeft.x - textRect.Right) + 1200;
+            } else if (topLeft.x < textRect.Left) {
+                hscroll -= int(textRect.Left - topLeft.x) + 1200;
+                hscroll = std::gmax(0, hscroll);
+            }
+            if (!pDocView->IsWordWrap() || hscroll < prevHScroll) rv = pDocView->SetHScrollOffset((UInt)hscroll);
+
+            if (lineIndex < pDocView->GetVScrollOffset()) {
+                rv |= pDocView->SetVScrollOffset(lineIndex);
+            } else if (lineIndex > pDocView->GetBottomVScroll()) {
+                rv |= pDocView->SetBottomVScroll(lineIndex);
+            }
         }
     }
-    int t6 = *(int *)((char *)t1 + 0x8);
-    int t7 = t6 & 0x3fffffff;
-    if (!t4) {
-        unsigned int t8 = (unsigned int)t6 >> 30;
-        if (t8) {
-            if (!(t8 & 2) && !(t8 & 1)) {
-                *(int *)((char *)t1 + 0x8) &= 0xc0000000;
-                if (*(int *)t1) {
-                    GASValue::operator delete((void *)*(int *)t1);
-                }
-                *(int *)t1 = 0;
-            }
-        } else {
-            int t9 = *(int *)((char *)t1 + 0x8);
-            *(int *)((char *)t1 + 0x8) &= 0xc0000000;
-            int t10 = *(int *)t1;
-            if (t10) {
-                GASValue::operator delete((void *)t10);
-            }
-            *(int *)t1 = 0;
+    return rv;
+}
+
+void GFxTextEditorKit::OnMouseDown(Float x, Float y, int buttons) {
+    if (buttons & 1) {
+        const GRectF &viewRect = pDocView->GetViewRect();
+        Float ax = x - viewRect.Left, ay = y - viewRect.Top;
+        UPInt pos = pDocView->GetCursorPosAtPoint(ax, ay);
+        if (pos != GFC_MAX_UPINT) {
+            if (HasCursor()) SetCursorPos(pos);
         }
-    } else if ((unsigned int)*(int *)((char *)t1 + 0x4) > t7 || (unsigned int)*(int *)((char *)t1 + 0x4) <= (unsigned int)t7 >> 1) {
-        unsigned int t11 = (unsigned int)t6 >> 30;
-        unsigned int t12 = *(int *)((char *)t1 + 0x4) + ((unsigned int)*(int *)((char *)t1 + 0x4) >> 2);
-        if (t11) {
-            if (!(t11 & 2) || t12 > t7) {
-                if (!(t11 & 1) || t12) {
-                    *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t12;
-                    if (!t12) {
-                        if (*(int *)t1) {
-                            GASValue::operator delete((void *)*(int *)t1);
-                        }
-                        *(int *)t1 = 0;
-                    } else if (*(int *)t1) {
-                        *(void **)t1 = GMemory::Realloc((void *)*(int *)t1, t12 * 12);
-                    } else {
-                        unsigned int t13 = t12 * 12;
-                        void *t14 = GASValue::operator new(t13);
-                        *(void **)t1 = t14;
-                        memset(t14, 0, t13);
-                    }
-                }
-            }
+    }
+}
+
+bool GFxTextEditorKit::OnKeyDown(int keyCode, const GFxSpecialKeysState &specKeysState) {
+    GFxTextDocView *pview = GetDocument();
+    UPInt len = pview->GetStyledText()->GetLength();
+    bool rv = false;
+    UPInt newPos = CursorPos;
+    if (pview->GetDocumentListener()) keyCode = pview->GetDocumentListener()->Editor_OnKey(*this, keyCode);
+
+    bool needChangeNotify = false;
+    Float lastHorizCursorPos = -1.0f;
+    switch (keyCode) {
+    case GFxKey::Left:
+        if (newPos == GFC_MAX_UPINT) newPos = len;
+        if (newPos > 0) --newPos;
+        break;
+
+    case GFxKey::Right:
+        if (newPos == GFC_MAX_UPINT) newPos = len;
+        else if (newPos < len) ++newPos;
+        break;
+
+    case GFxKey::Home:
+        if (specKeysState.IsCtrlPressed()) {
+            newPos = 0;
         } else {
-            *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t12;
-            if (!t12) {
-                int t16 = *(int *)t1;
-                if (t16) {
-                    GASValue::operator delete((void *)t16);
-                }
-                *(int *)t1 = 0;
+            UInt lineIndex = pDocView->GetLineIndexOfChar(CursorPos);
+            if (lineIndex != ~0u) newPos = pDocView->GetLineOffset(lineIndex);
+        }
+        break;
+
+    case GFxKey::End:
+        if (specKeysState.IsCtrlPressed()) {
+            newPos = len;
+        } else {
+            UInt lineIndex = pDocView->GetLineIndexOfChar(CursorPos);
+            if (lineIndex != ~0u) {
+                newPos = pDocView->GetLineOffset(lineIndex);
+                newPos += pDocView->GetLineLength(lineIndex);
+            }
+        }
+        break;
+
+    case GFxKey::PageUp: {
+        GPointF topLeft;
+        UInt lineIndex;
+        if (specKeysState.IsCtrlPressed()) {
+            lineIndex = pDocView->GetVScrollOffset();
+            newPos = pDocView->GetLineOffset(lineIndex);
+        } else if (CalcCursorRectPosOnScreen(CursorPos, &topLeft, &lineIndex)) {
+            lastHorizCursorPos = LastHorizCursorPos;
+            if (lastHorizCursorPos < 0) lastHorizCursorPos = topLeft.x;
+            UInt numLinesOnScreen = pDocView->GetBottomVScroll() - pDocView->GetVScrollOffset() + 1;
+            if (lineIndex < numLinesOnScreen) {
+                newPos = 0;
             } else {
-                int t17 = *(int *)t1;
-                if (t17) {
-                    *(void **)t1 = GMemory::Realloc((void *)t17, t12 * 12);
-                } else {
-                    unsigned int t18 = t12 * 12;
-                    void *t19 = GASValue::operator new(t18);
-                    *(void **)t1 = t19;
-                    memset(t19, 0, t18);
-                }
+                lineIndex -= numLinesOnScreen;
+                newPos = pDocView->GetCursorPosInLine(lineIndex, lastHorizCursorPos);
+            }
+        }
+    } break;
+
+    case GFxKey::PageDown: {
+        GPointF topLeft;
+        UInt lineIndex;
+        if (specKeysState.IsCtrlPressed()) {
+            lineIndex = pDocView->GetBottomVScroll();
+            newPos = pDocView->GetLineOffset(lineIndex);
+            newPos += pDocView->GetLineLength(lineIndex);
+        } else if (CalcCursorRectPosOnScreen(CursorPos, &topLeft, &lineIndex)) {
+            lastHorizCursorPos = LastHorizCursorPos;
+            if (lastHorizCursorPos < 0) lastHorizCursorPos = topLeft.x;
+            lineIndex += pDocView->GetBottomVScroll() - pDocView->GetVScrollOffset() + 1;
+            if (lineIndex >= pDocView->GetLinesCount()) newPos = len;
+            else newPos = pDocView->GetCursorPosInLine(lineIndex, lastHorizCursorPos);
+        }
+    } break;
+
+    case GFxKey::Up: {
+        GPointF topLeft;
+        UInt lineIndex;
+        if (CalcCursorRectPosOnScreen(CursorPos, &topLeft, &lineIndex)) {
+            if (lineIndex > 0) {
+                lastHorizCursorPos = LastHorizCursorPos;
+                if (lastHorizCursorPos < 0) lastHorizCursorPos = topLeft.x;
+                --lineIndex;
+                newPos = pDocView->GetCursorPosInLine(lineIndex, lastHorizCursorPos);
+            } else {
+                newPos = 0;
+            }
+        }
+    } break;
+
+    case GFxKey::Down: {
+        GPointF topLeft;
+        UInt lineIndex;
+        if (CalcCursorRectPosOnScreen(CursorPos, &topLeft, &lineIndex)) {
+            if (lineIndex + 1 < pDocView->GetLinesCount()) {
+                lastHorizCursorPos = LastHorizCursorPos;
+                if (lastHorizCursorPos < 0) lastHorizCursorPos = topLeft.x;
+                ++lineIndex;
+                newPos = pDocView->GetCursorPosInLine(lineIndex, lastHorizCursorPos);
+            } else {
+                newPos = len;
+            }
+        }
+    } break;
+
+    case GFxKey::Backspace:
+        if (!IsReadOnly()) {
+            if (CursorPos > 0) {
+                --newPos;
+                GFxTextDocView::DeleteCharCommand cmd(newPos);
+                pDocView->EditCommand(GFxTextDocView::Cmd_DeleteChar, &cmd);
+                needChangeNotify = true;
+            }
+        }
+        break;
+
+    case GFxKey::Delete:
+        if (!IsReadOnly()) {
+            if (CursorPos < len) {
+                GFxTextDocView::DeleteCharCommand cmd(newPos);
+                pDocView->EditCommand(GFxTextDocView::Cmd_DeleteChar, &cmd);
+                needChangeNotify = true;
+            }
+        }
+        break;
+
+    case GFxKey::Return:
+        if (!IsReadOnly()) {
+            if (pDocView->IsMultiline()) {
+                GFxTextDocView::InsertCharCommand cmd(CursorPos, pDocView->GetStyledText()->NewLineChar());
+                pDocView->EditCommand(GFxTextDocView::Cmd_InsertChar, &cmd);
+                needChangeNotify = true;
+                ++newPos;
+            }
+        }
+        break;
+
+    default: break;
+    }
+
+    if (CursorPos != newPos) {
+        SetCursorPos(newPos);
+        LastHorizCursorPos = lastHorizCursorPos;
+        rv = true;
+    }
+    if (needChangeNotify) {
+        if (pview->GetDocumentListener()) pview->GetDocumentListener()->Editor_OnChanged(*this);
+    }
+    return rv;
+}
+
+bool GFxTextEditorKit::OnChar(UPInt wcharCode) {
+    if (wcharCode == 0) return false;
+    GFxTextDocView *pview = GetDocument();
+    bool rv = false;
+    UPInt newPos = CursorPos;
+    bool needChangeNotify = false;
+    if (!IsReadOnly()) {
+        wchar_t wc = wchar_t(wcharCode);
+        if (wc > 31) {
+            if (pview->GetDocumentListener()) wc = pview->GetDocumentListener()->Editor_OnCharacter(*this, wc);
+            if (wc != 0) {
+                GFxTextDocView::InsertCharCommand cmd(CursorPos, wc);
+                pDocView->EditCommand(GFxTextDocView::Cmd_InsertChar, &cmd);
+                needChangeNotify = true;
+                ++newPos;
             }
         }
     }
-    int v3 = t3 * 12;
-    unsigned int i;
-    for (i = 0; i < t4 - t3; i++) {
-        int t20 = *(int *)t1 + v3;
-        if (t20) {
-            *(int *)t20 = 0;
-            *(int *)((char *)t20 + 0x4) = 0;
-            *(int *)((char *)t20 + 0x8) = 0;
-        }
-        v3 += 12;
+    if (CursorPos != newPos) {
+        SetCursorPos(newPos);
+        rv = true;
     }
-    if (t2 < *(int *)((char *)t1 + 0x4) - 1) {
-        memmove((void *)(*(int *)t1 + t2 * 12 + 12), (const void *)(*(int *)t1 + t2 * 12), (*(int *)((char *)t1 + 0x4) - 1 - t2) * 12);
+    if (needChangeNotify) {
+        if (pview->GetDocumentListener()) pview->GetDocumentListener()->Editor_OnChanged(*this);
     }
-    unsigned int t21 = *(int *)t1 + t2 * 12;
-    int v1;
-    if (t21) {
-        int t22 = *(int *)((char *)v1 + 0x8);
-        ((GRange *)t21)->operator=(*(const GRange *)v1);
-        if (t22) {
-            ((void (*)())*(int *)*(int *)((char *)t22 + 0x4))();
-        }
-        *(int *)((char *)t21 + 0x8) = *(int *)((char *)v1 + 0x8);
-    }
-}
-void GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > >::Iterator::InsertBefore(const GRangeData<GPtr<GFxTextFormat> > &range) {
-    InsertBefore_l1(range);
-}
-#endif
-
-// 0x8057D510, size 0x8C, line 389
-void GFxSGMLParser<char>::AppendCharToBuf(unsigned long uniChar) {
-    if (this->BufPos + 6 > this->BufSize) {
-        this->BufSize += 6;
-        this->pBuffer = (char *)GMemory::Realloc(this->pBuffer, this->BufSize);
-    }
-    char *t1 = this->pBuffer + this->BufPos;
-    long t2 = 0;
-    GUTF8Util::EncodeChar(t1, &t2, uniChar);
-    this->BufPos += t2;
+    return rv;
 }
 
-// 0x8057D5A0, size 0x8C, line 377
-void GFxSGMLParser<char>::AppendToBuf(const char *pstr, unsigned long sz) {
-    unsigned long t1 = this->BufSize;
-    if (this->BufPos + sz > t1) {
-        this->BufSize += sz;
-        this->pBuffer = (char *)GMemory::Realloc(this->pBuffer, this->BufSize);
+void GFxTextEditorKit::OnDocumentChanged(UInt notifyMask) {
+    if (notifyMask & (GFxTextDocView::ViewNotify_CompleteReformat | GFxTextDocView::ViewNotify_LengthChange)) {
+        if (!IsReadOnly() || IsSelectable()) SetCursorPos(0);
+    } else if (CursorPos > pDocView->GetLength()) {
+        SetCursorPos(pDocView->GetLength());
     }
-    memcpy(&this->pBuffer[this->BufPos], pstr, sz);
-    this->BufPos += sz;
 }
-
-// 0x8057D630, size 0x2A8, TODO: ParseName__16GFxSGMLParser<c>FPPCcPUl
-// 0x8057D8E0, size 0x5A4, TODO: SkipAttribute__16GFxSGMLParser<c>Fv
-// 0x8057DE90, size 0x154, TODO: SkipComment__16GFxSGMLParser<c>Fv
-// 0x8057DFF0, size 0x10C, TODO: SkipSpaces__16GFxSGMLParser<c>Fv
-// 0x8057E100, size 0x12C, TODO: SkipName__16GFxSGMLParser<c>Fv
-// 0x8057E350, size 0x2C4, TODO: ParseName__16GFxSGMLParser<w>FPPCwPUl
-// 0x8057E620, size 0x5A4, TODO: SkipAttribute__16GFxSGMLParser<w>Fv
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x80557DA0, size 0x168
-#pragma dont_inline on
-void emit_1(GFxTextFormat *p) { p->GFxTextFormat::~GFxTextFormat(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80557F10, size 0x58
-#pragma dont_inline on
-void emit_2(GRefCountBase<GFxTextFormat> *p) { p->GRefCountBase<GFxTextFormat>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80558D90, size 0x58
-#pragma dont_inline on
-void emit_3(GRefCountBase<GFxTextParagraphFormat> *p) { p->GRefCountBase<GFxTextParagraphFormat>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x805597B0, size 0x104
-#pragma dont_inline on
-void emit_4(GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > > *p) { p->GRangeDataArray<GPtr<GFxTextFormat>, std::garray<GRangeData<GPtr<GFxTextFormat> > > >::~GRangeDataArray(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x805598C0, size 0x70
-#pragma dont_inline on
-void emit_5(GPtr<GFxTextFormat> *p) { p->GPtr<GFxTextFormat>::~GPtr(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x80559930, size 0x100
-#pragma dont_inline on
-void emit_6(std::garray<GRangeData<GPtr<GFxTextFormat> > > *p) { p->std::garray<GRangeData<GPtr<GFxTextFormat> > >::~garray(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80559A30, size 0x70
-#pragma dont_inline on
-void emit_7(GPtr<GFxTextParagraphFormat> *p) { p->GPtr<GFxTextParagraphFormat>::~GPtr(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x8055A1D0, size 0x8
-#pragma dont_inline on
-void emit_8(const GPtr<GFxTextFormat> *p) { p->GPtr<GFxTextFormat>::operator GFxTextFormat *(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x8055A5C0, size 0x8
-#pragma dont_inline on
-void emit_9(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> *p, unsigned long a0) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x8055A650, size 0x70
-#pragma dont_inline on
-void emit_10(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> *p, const std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> &a0) { ::new (p) std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x8055A6C0, size 0x8
-#pragma dont_inline on
-void emit_11(const std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> *p, unsigned long a0) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x8055A6D0, size 0x74
-#pragma dont_inline on
-void emit_12(GFxTextFormatPtrWrapper<GFxTextFormat> *p) { p->GFxTextFormatPtrWrapper<GFxTextFormat>::~GFxTextFormatPtrWrapper(); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x8055A750, size 0x64
-#pragma dont_inline on
-void emit_13(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> *p, const GFxTextFormatPtrWrapper<GFxTextFormat> &a0, long a1) { ::new (p) std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor>(a0, a1); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x8055A7C0, size 0x60
-#pragma dont_inline on
-void emit_14(GFxTextFormatPtrWrapper<GFxTextFormat> *p, const GPtr<GFxTextFormat> &a0) { ::new (p) GFxTextFormatPtrWrapper<GFxTextFormat>(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x8055A820, size 0x14
-#pragma dont_inline on
-void emit_15(const std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> *p) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor>::is_empty(); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x8055A840, size 0x14
-#pragma dont_inline on
-void emit_16(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> > *p, unsigned long a0) { p->std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::E(a0); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x8055B030, size 0xD4
-#pragma dont_inline on
-void emit_17(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> > *p) { p->std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x8055B110, size 0x78
-#pragma dont_inline on
-void emit_18(GPtr<GFxTextFormat> *p, GFxTextFormat *a0) { p->GPtr<GFxTextFormat>::operator=(a0); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x8055B190, size 0x8
-#pragma dont_inline on
-void emit_19(const GPtr<GFxTextFormat> *p) { p->GPtr<GFxTextFormat>::GetPtr(); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x8055B1A0, size 0x4
-#pragma dont_inline on
-void emit_20(const GFxTextFormatPtrWrapper<GFxTextFormat> *p) { p->GFxTextFormatPtrWrapper<GFxTextFormat>::operator*(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x8055B1B0, size 0x60
-#pragma dont_inline on
-void emit_21(GFxTextFormatPtrWrapper<GFxTextFormat> *p, const GFxTextFormatPtrWrapper<GFxTextFormat> &a0) { ::new (p) GFxTextFormatPtrWrapper<GFxTextFormat>(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x8055B8C0, size 0x60
-#pragma dont_inline on
-void emit_22(GPtr<GFxTextFormat> *p, const GPtr<GFxTextFormat> &a0) { ::new (p) GPtr<GFxTextFormat>(a0); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x8055B920, size 0x5C
-#pragma dont_inline on
-void emit_23(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> *p) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor>::clear(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x8055BD70, size 0xC
-#pragma dont_inline on
-void emit_24(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> > *p) { ::new (p) std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x8055BD80, size 0xB4
-#pragma dont_inline on
-void emit_25(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> > *p) { p->std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>, GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::clear(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x8055BFE0, size 0x8
-#pragma dont_inline on
-void emit_26(GPtr<GFxTextFormat> *p, GFxTextFormat &a0) { ::new (p) GPtr<GFxTextFormat>(a0); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x8055C0D0, size 0x8
-#pragma dont_inline on
-void emit_27(GFxTextFormatPtrWrapper<GFxTextFormat> *p) { p->GFxTextFormatPtrWrapper<GFxTextFormat>::GetPtr(); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x8055CDD0, size 0x8
-#pragma dont_inline on
-void emit_28(const GPtr<GFxTextParagraphFormat> *p) { p->GPtr<GFxTextParagraphFormat>::operator GFxTextParagraphFormat *(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x8055D1C0, size 0x8
-#pragma dont_inline on
-void emit_29(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> *p, unsigned long a0) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_29() {}
-
-// 0x8055D250, size 0x70
-#pragma dont_inline on
-void emit_30(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> *p, const std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> &a0) { ::new (p) std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x8055D2C0, size 0x8
-#pragma dont_inline on
-void emit_31(const std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> *p, unsigned long a0) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x8055D2D0, size 0x74
-#pragma dont_inline on
-void emit_32(GFxTextFormatPtrWrapper<GFxTextParagraphFormat> *p) { p->GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::~GFxTextFormatPtrWrapper(); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x8055D350, size 0x64
-#pragma dont_inline on
-void emit_33(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> *p, const GFxTextFormatPtrWrapper<GFxTextParagraphFormat> &a0, long a1) { ::new (p) std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>(a0, a1); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x8055D3C0, size 0x60
-#pragma dont_inline on
-void emit_34(GFxTextFormatPtrWrapper<GFxTextParagraphFormat> *p, const GPtr<GFxTextParagraphFormat> &a0) { ::new (p) GFxTextFormatPtrWrapper<GFxTextParagraphFormat>(a0); }
-#pragma dont_inline reset
-void flush_34() {}
-
-// 0x8055D420, size 0x14
-#pragma dont_inline on
-void emit_35(const std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> *p) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>::is_empty(); }
-#pragma dont_inline reset
-void flush_35() {}
-
-// 0x8055D440, size 0x14
-#pragma dont_inline on
-void emit_36(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> > *p, unsigned long a0) { p->std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::E(a0); }
-#pragma dont_inline reset
-void flush_36() {}
-
-// 0x8055DC30, size 0xD4
-#pragma dont_inline on
-void emit_37(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> > *p) { p->std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_37() {}
-
-// 0x8055DD10, size 0x78
-#pragma dont_inline on
-void emit_38(GPtr<GFxTextParagraphFormat> *p, GFxTextParagraphFormat *a0) { p->GPtr<GFxTextParagraphFormat>::operator=(a0); }
-#pragma dont_inline reset
-void flush_38() {}
-
-// 0x8055DD90, size 0x8
-#pragma dont_inline on
-void emit_39(const GPtr<GFxTextParagraphFormat> *p) { p->GPtr<GFxTextParagraphFormat>::GetPtr(); }
-#pragma dont_inline reset
-void flush_39() {}
-
-// 0x8055DDA0, size 0x4
-#pragma dont_inline on
-void emit_40(const GFxTextFormatPtrWrapper<GFxTextParagraphFormat> *p) { p->GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::operator*(); }
-#pragma dont_inline reset
-void flush_40() {}
-
-// 0x8055DDB0, size 0x60
-#pragma dont_inline on
-void emit_41(GFxTextFormatPtrWrapper<GFxTextParagraphFormat> *p, const GFxTextFormatPtrWrapper<GFxTextParagraphFormat> &a0) { ::new (p) GFxTextFormatPtrWrapper<GFxTextParagraphFormat>(a0); }
-#pragma dont_inline reset
-void flush_41() {}
-
-// 0x8055E4C0, size 0x60
-#pragma dont_inline on
-void emit_42(GPtr<GFxTextParagraphFormat> *p, const GPtr<GFxTextParagraphFormat> &a0) { ::new (p) GPtr<GFxTextParagraphFormat>(a0); }
-#pragma dont_inline reset
-void flush_42() {}
-
-// 0x8055E520, size 0x5C
-#pragma dont_inline on
-void emit_43(std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> *p) { p->std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>::clear(); }
-#pragma dont_inline reset
-void flush_43() {}
-
-// 0x8055E970, size 0xC
-#pragma dont_inline on
-void emit_44(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> > *p) { ::new (p) std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >(); }
-#pragma dont_inline reset
-void flush_44() {}
-
-// 0x8055E980, size 0xB4
-#pragma dont_inline on
-void emit_45(std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> > *p) { p->std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor, std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>, GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::clear(); }
-#pragma dont_inline reset
-void flush_45() {}
-
-// 0x8055EBB0, size 0x8
-#pragma dont_inline on
-void emit_46(GPtr<GFxTextParagraphFormat> *p, GFxTextParagraphFormat &a0) { ::new (p) GPtr<GFxTextParagraphFormat>(a0); }
-#pragma dont_inline reset
-void flush_46() {}
-
-// 0x8055ECE0, size 0x8
-#pragma dont_inline on
-void emit_47(GFxTextFormatPtrWrapper<GFxTextParagraphFormat> *p) { p->GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::GetPtr(); }
-#pragma dont_inline reset
-void flush_47() {}
-
-// 0x8055FA80, size 0x68
-#pragma dont_inline on
-void emit_48(std::garray<GFxStyledText::ParagraphPtrWrapper> *p) { p->std::garray<GFxStyledText::ParagraphPtrWrapper>::~garray(); }
-#pragma dont_inline reset
-void flush_48() {}
-
-// 0x8055FAF0, size 0x8
-#pragma dont_inline on
-void emit_49(std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> > *p) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::clear(); }
-#pragma dont_inline reset
-void flush_49() {}
-
-// 0x8055FB00, size 0x1A8
-#pragma dont_inline on
-void emit_50(std::garray<GFxStyledText::ParagraphPtrWrapper> *p, unsigned long a0) { p->std::garray<GFxStyledText::ParagraphPtrWrapper>::resize_impl(a0); }
-#pragma dont_inline reset
-void flush_50() {}
-
-// 0x8055FCB0, size 0xC0
-#pragma dont_inline on
-void emit_51(GFxTextParagraph *p) { p->GFxTextParagraph::~GFxTextParagraph(); }
-#pragma dont_inline reset
-void flush_51() {}
-
-// 0x8055FD70, size 0x68
-#pragma dont_inline on
-void emit_52(std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> > *p) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::~garray_base(); }
-#pragma dont_inline reset
-void flush_52() {}
-
-// 0x8055FDE0, size 0xD8
-#pragma dont_inline on
-void emit_53(std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> > *p, unsigned long a0) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::resize(a0); }
-#pragma dont_inline reset
-void flush_53() {}
-
-// 0x8055FEC0, size 0x14
-#pragma dont_inline on
-void emit_54(void *a0) { std::gconstruct<GFxStyledText::ParagraphPtrWrapper>(a0); }
-#pragma dont_inline reset
-void flush_54() {}
-
-// 0x8055FEE0, size 0xCC
-#pragma dont_inline on
-void emit_55(std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> > *p, unsigned long a0) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::reserve(a0); }
-#pragma dont_inline reset
-void flush_55() {}
-
-// 0x8055FFB0, size 0xC
-#pragma dont_inline on
-void emit_56(const std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> > *p) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::capacity(); }
-#pragma dont_inline reset
-void flush_56() {}
-
-// 0x8055FFC0, size 0x90
-#pragma dont_inline on
-void emit_57(GFxStyledText::ParagraphPtrWrapper *p) { p->GFxStyledText::ParagraphPtrWrapper::~ParagraphPtrWrapper(); }
-#pragma dont_inline reset
-void flush_57() {}
-
-// 0x80560050, size 0x58
-#pragma dont_inline on
-void emit_58(GRefCountBase<GFxStyledText> *p) { p->GRefCountBase<GFxStyledText>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_58() {}
-
-// 0x80560260, size 0x58
-#pragma dont_inline on
-void emit_59(GRefCountBase<GFxTextAllocator> *p) { p->GRefCountBase<GFxTextAllocator>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_59() {}
-
-// 0x80560590, size 0x14
-#pragma dont_inline on
-void emit_60(GFxStyledText::ParagraphPtrWrapper *p, const GFxStyledText::ParagraphPtrWrapper &a0) { ::new (p) GFxStyledText::ParagraphPtrWrapper(a0); }
-#pragma dont_inline reset
-void flush_60() {}
-
-// 0x805636F0, size 0x14
-#pragma dont_inline on
-void emit_61(unsigned int a0) { TwipsToPixels<unsigned int>(a0); }
-#pragma dont_inline reset
-void flush_61() {}
-
-// 0x80563710, size 0x1C
-#pragma dont_inline on
-void emit_62(int a0) { TwipsToPixels<int>(a0); }
-#pragma dont_inline reset
-void flush_62() {}
-
-// 0x80564400, size 0x9C
-#pragma dont_inline on
-void emit_63(std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> > *p, unsigned long a0) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::remove(a0); }
-#pragma dont_inline reset
-void flush_63() {}
-
-// 0x805644A0, size 0x48
-#pragma dont_inline on
-void emit_64(const std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::iterator *p) { p->std::garray_base<GFxStyledText::ParagraphPtrWrapper, std::garray<GFxStyledText::ParagraphPtrWrapper> >::iterator::IsFinished(); }
-#pragma dont_inline reset
-void flush_64() {}
-
-// 0x805649F0, size 0xEC
-#pragma dont_inline on
-void emit_65(GFxStyledText *p) { p->GFxStyledText::~GFxStyledText(); }
-#pragma dont_inline reset
-void flush_65() {}
-
-// 0x805682B0, size 0x8
-#pragma dont_inline on
-void emit_66(unsigned int a0) { PixelsToTwips<unsigned int>(a0); }
-#pragma dont_inline reset
-void flush_66() {}
-
-// 0x80568540, size 0xA4
-#pragma dont_inline on
-void emit_67(GFxTextImageDesc *p) { p->GFxTextImageDesc::~GFxTextImageDesc(); }
-#pragma dont_inline reset
-void flush_67() {}
-
-// 0x805685F0, size 0x58
-#pragma dont_inline on
-void emit_68(GRefCountBase<GFxTextImageDesc> *p) { p->GRefCountBase<GFxTextImageDesc>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_68() {}
-
-// 0x80568650, size 0x68
-#pragma dont_inline on
-void emit_69(std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > > *p) { p->std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > >::~garray_base(); }
-#pragma dont_inline reset
-void flush_69() {}
-
-// 0x80568AB0, size 0x10
-#pragma dont_inline on
-void emit_70(std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > > *p, unsigned long a0) { p->std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > >::operator[](a0); }
-#pragma dont_inline reset
-void flush_70() {}
-
-// 0x80568AC0, size 0xD8
-#pragma dont_inline on
-void emit_71(std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > > *p, unsigned long a0) { p->std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > >::resize(a0); }
-#pragma dont_inline reset
-void flush_71() {}
-
-// 0x80568C80, size 0xCC
-#pragma dont_inline on
-void emit_72(std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > > *p, unsigned long a0) { p->std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > >::reserve(a0); }
-#pragma dont_inline reset
-void flush_72() {}
-
-// 0x80568D50, size 0xC
-#pragma dont_inline on
-void emit_73(const std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > > *p) { p->std::garray_base<GFxSGMLStackElemDesc<char>, std::garray<GFxSGMLStackElemDesc<char> > >::capacity(); }
-#pragma dont_inline reset
-void flush_73() {}
-
-// 0x8056B8D0, size 0x68
-#pragma dont_inline on
-void emit_74(std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > > *p) { p->std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > >::~garray_base(); }
-#pragma dont_inline reset
-void flush_74() {}
-
-// 0x8056BD30, size 0x10
-#pragma dont_inline on
-void emit_75(std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > > *p, unsigned long a0) { p->std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > >::operator[](a0); }
-#pragma dont_inline reset
-void flush_75() {}
-
-// 0x8056BD40, size 0xD8
-#pragma dont_inline on
-void emit_76(std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > > *p, unsigned long a0) { p->std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > >::resize(a0); }
-#pragma dont_inline reset
-void flush_76() {}
-
-// 0x8056BF00, size 0xCC
-#pragma dont_inline on
-void emit_77(std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > > *p, unsigned long a0) { p->std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > >::reserve(a0); }
-#pragma dont_inline reset
-void flush_77() {}
-
-// 0x8056BFD0, size 0xC
-#pragma dont_inline on
-void emit_78(const std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > > *p) { p->std::garray_base<GFxSGMLStackElemDesc<wchar_t>, std::garray<GFxSGMLStackElemDesc<wchar_t> > >::capacity(); }
-#pragma dont_inline reset
-void flush_78() {}
-
-// 0x8056CCA0, size 0x360
-#pragma dont_inline on
-void emit_79(std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> > *p, const std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_ref &a0) { p->set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_ref>(a0); }
-#pragma dont_inline reset
-void flush_79() {}
-
-// 0x8056D000, size 0x4
-#pragma dont_inline on
-void emit_80(std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_80() {}
-
-// 0x8056D010, size 0x100
-#pragma dont_inline on
-void emit_81(std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > *p, const std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_ref &a0) { p->std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::operator=(a0); }
-#pragma dont_inline reset
-void flush_81() {}
-
-// 0x8056D110, size 0x34
-#pragma dont_inline on
-void emit_82(std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> *p, const std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_82() {}
-
-// 0x8056D150, size 0xC
-#pragma dont_inline on
-void emit_83(const std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_83() {}
-
-// 0x8056D160, size 0xFC
-#pragma dont_inline on
-void emit_84(std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > *p) { p->std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::~ghash_node(); }
-#pragma dont_inline reset
-void flush_84() {}
-
-// 0x8056D260, size 0x30
-#pragma dont_inline on
-void emit_85(std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> *p, const std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_85() {}
-
-// 0x8056D290, size 0x34
-#pragma dont_inline on
-void emit_86(std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > *p, const std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_ref &a0) { ::new (p) std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >(a0); }
-#pragma dont_inline reset
-void flush_86() {}
-
-// 0x8056D2D0, size 0x14
-#pragma dont_inline on
-void emit_87(const std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_87() {}
-
-// 0x8056D2F0, size 0x14
-#pragma dont_inline on
-void emit_88(std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_88() {}
-
-// 0x8056D310, size 0x290
-#pragma dont_inline on
-void emit_89(std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_89() {}
-
-// 0x8056D5A0, size 0xA8
-#pragma dont_inline on
-void emit_90(std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_90() {}
-
-// 0x8056D650, size 0xE4
-#pragma dont_inline on
-void emit_91(std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_91() {}
-
-// 0x8056D740, size 0x438
-#pragma dont_inline on
-void emit_92(std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> > *p, const std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > &a0) { p->add<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > >(a0); }
-#pragma dont_inline reset
-void flush_92() {}
-
-// 0x8056DB80, size 0x10
-#pragma dont_inline on
-void emit_93(GFxFontHandle *p) { p->GFxFontHandle::AddRef(); }
-#pragma dont_inline reset
-void flush_93() {}
-
-// 0x8056DB90, size 0x8
-#pragma dont_inline on
-void emit_94(const GPtr<GFxFontHandle> *p) { p->GPtr<GFxFontHandle>::operator->(); }
-#pragma dont_inline reset
-void flush_94() {}
-
-// 0x8056DBA0, size 0x8
-#pragma dont_inline on
-void emit_95(const std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > *p) { p->std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::get_hash(); }
-#pragma dont_inline reset
-void flush_95() {}
-
-// 0x8056DBB0, size 0x24
-#pragma dont_inline on
-void emit_96(GPtr<GFxFontHandle> *p, const GPtr<GFxFontHandle> &a0) { ::new (p) GPtr<GFxFontHandle>(a0); }
-#pragma dont_inline reset
-void flush_96() {}
-
-// 0x8056DBE0, size 0xC
-#pragma dont_inline on
-void emit_97(std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_althashf, std::ghashset_entry<std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >, std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_97() {}
-
-// 0x8056DC90, size 0xC
-#pragma dont_inline on
-void emit_98(std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_ref *p, const GFxTextFormat *const &a0, const GPtr<GFxFontHandle> &a1) { ::new (p) std::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_98() {}
-
-// 0x8056E950, size 0x18
-#pragma dont_inline on
-void emit_99(float a0) { AlignTwipsToPixel<float>(a0); }
-#pragma dont_inline reset
-void flush_99() {}
-
-// 0x8056EAA0, size 0xC
-#pragma dont_inline on
-void emit_100(GPtr<GFxFontHandle> *p) { ::new (p) GPtr<GFxFontHandle>(); }
-#pragma dont_inline reset
-void flush_100() {}
-
-// 0x805726F0, size 0x5C
-#pragma dont_inline on
-void emit_101(std::ghash_uncached<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> > *p) { p->std::ghash_uncached<const GFxTextFormat *, GPtr<GFxFontHandle>, std::gidentity_hash<const GFxTextFormat *> >::~ghash_uncached(); }
-#pragma dont_inline reset
-void flush_101() {}
-
-// 0x80573A40, size 0xC
-#pragma dont_inline on
-void emit_102(unsigned short a0) { PixelsToTwips<unsigned short>(a0); }
-#pragma dont_inline reset
-void flush_102() {}
-
-// 0x805757C0, size 0x8
-#pragma dont_inline on
-void emit_103(const GPtr<GFxTextDocView::DocumentText> *p) { p->GPtr<GFxTextDocView::DocumentText>::operator->(); }
-#pragma dont_inline reset
-void flush_103() {}
-
-// 0x80578640, size 0x90
-#pragma dont_inline on
-void emit_104(GFxTextDocView::DocumentText *p) { p->GFxTextDocView::DocumentText::~DocumentText(); }
-#pragma dont_inline reset
-void flush_104() {}
-
-// 0x805786D0, size 0x10C
-#pragma dont_inline on
-void emit_105(GFxTextHTMLImageTagDesc *p) { p->GFxTextHTMLImageTagDesc::~GFxTextHTMLImageTagDesc(); }
-#pragma dont_inline reset
-void flush_105() {}
-
-// 0x8057C790, size 0x17C
-#pragma dont_inline on
-void emit_106(GFxTextAllocator *p) { p->GFxTextAllocator::~GFxTextAllocator(); }
-#pragma dont_inline reset
-void flush_106() {}
-
-// 0x8057E230, size 0x7C
-#pragma dont_inline on
-void emit_107(GFxSGMLParser<wchar_t> *p, unsigned long a0) { p->GFxSGMLParser<wchar_t>::AppendCharToBuf(a0); }
-#pragma dont_inline reset
-void flush_107() {}
-
-// 0x8057E2B0, size 0x94
-#pragma dont_inline on
-void emit_108(GFxSGMLParser<wchar_t> *p, const wchar_t *a0, unsigned long a1) { p->GFxSGMLParser<wchar_t>::AppendToBuf(a0, a1); }
-#pragma dont_inline reset
-void flush_108() {}

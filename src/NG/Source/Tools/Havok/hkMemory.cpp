@@ -1,65 +1,51 @@
-// hkMemory.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "hk.h"
 
-#define HK_BODIES
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
-#include "walle/havok_inline.h"
+struct MEMAllocator;
+extern "C" void *MEMAllocFromAllocator(MEMAllocator *allocator, unsigned long size);
+extern "C" void MEMFreeToAllocator(MEMAllocator *allocator, void *block);
+extern "C" MEMAllocator DemoAllocator2;
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_0_0_E8EA { virtual void f0(int); };
-extern "C" int DemoAllocator2[];
-extern "C" void MEMFreeToAllocator(void *, int);
-extern "C" int __vt__8hkMemory[];
-extern "C" int s_instance__8hkMemory[];
+hkMemory *hkMemory::s_instance;
 
-// 0x8034E6AC, size 0x30, hkMemory::constructor
-extern "C" void *__ct__8hkMemoryFv(hkMemory *self) {
-    *(int *)self = (int)__vt__8hkMemory;
-    self->m_referenceCount = 1;
-    self->m_memoryUsed = 0;
-    self->m_memoryState = (MemoryState)0;
-    self->m_criticalMemoryLimit = 0x7fffffff;
-    return self;
+hkMemory::hkMemory() {
+    m_referenceCount = 1;
+    m_memoryUsed = 0;
+    m_memoryState = MEMORY_STATE_OK;
+    m_criticalMemoryLimit = 0x7fffffff;
 }
 
-// 0x8034E6DC, size 0x4C, hkMemory::destructor
-hkMemory::~hkMemory() {
+hkMemory::~hkMemory() {}
 
+// The distance to the start of the block stands in front of the aligned address
+static inline void *hkMemoryRoundUp(void *pvoid, int alignment) {
+    char *p = reinterpret_cast<char *>(pvoid);
+    char *aligned = reinterpret_cast<char *>((alignment + reinterpret_cast<unsigned long>(p)) & ~(alignment - 1));
+    reinterpret_cast<int *>(aligned)[-1] = int(aligned - p);
+    return aligned;
 }
 
-// 0x8034E728, size 0x58, TODO: hkRevolutionMalloc__Fii
-// 0x8034E780, size 0x18, hkRevolutionFree
-extern "C" void hkRevolutionFree__FPv(void *a0) {
-    MEMFreeToAllocator(DemoAllocator2, (int)a0 - *(int *)((char *)a0 - 0x4));
+void *hkRevolutionMalloc(int size, int alignment) {
+    void *p = MEMAllocFromAllocator(&DemoAllocator2, size + alignment);
+    return hkMemoryRoundUp(p, alignment);
 }
 
-// 0x8034E798, size 0x7C, hkMemory::replaceInstance
-extern "C" void replaceInstance__8hkMemoryFP8hkMemory(hkMemory *a0) {
-    if (a0) {
-        a0->m_referenceCount++;
+void hkRevolutionFree(void *p) {
+    int offset = reinterpret_cast<int *>(p)[-1];
+    MEMFreeToAllocator(&DemoAllocator2, reinterpret_cast<char *>(p) - offset);
+}
+
+void hkMemory::replaceInstance(hkMemory *memory) {
+    if (memory) memory->addReference();
+    if (s_instance) s_instance->removeReference();
+    s_instance = memory;
+}
+
+int hkMemory::getAllocatedSize(int size) {
+    if (size > 16) {
+        size = HK_NEXT_MULTIPLE_OF(16, size);
+        return size + 16;
     }
-    if (s_instance__8hkMemory[0]) {
-        (*(int *)((char *)s_instance__8hkMemory[0] + 0x10))--;
-        if (!*(int *)((char *)s_instance__8hkMemory[0] + 0x10) && s_instance__8hkMemory[0]) {
-            ((VObj_0_0_E8EA *)s_instance__8hkMemory[0])->f0(1);
-        }
-    }
-    s_instance__8hkMemory[0] = (int)a0;
+    return size + 8;
 }
 
-#ifdef NON_MATCHING
-// 0x8034E814, size 0x20, hkMemory::getAllocatedSize. Compiles, but does not match the original code.
-extern "C" int getAllocatedSize__8hkMemoryFi(hkMemory *a0, int a1) {
-    if (a1 <= 16) {
-        return a1 + 8;
-    }
-    return ((a1 + 15) & 0xfffffff0) + 16;
-}
-#endif
-
-// 0x8034E834, size 0x8, hkMemory::isOk
-extern "C" int isOk__8hkMemoryCFv(hkMemory *self) {
-    return 0x1000000;
-}
+hkBool hkMemory::isOk() const { return true; }

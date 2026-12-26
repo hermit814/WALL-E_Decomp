@@ -106,10 +106,17 @@ extern "C" void removeActionImmediately__8hkpWorldFP9hkpAction(hkpWorld *a0, hkp
 struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_12_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); };
 struct VObj_0_16_0319 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(const hkAabb *, int *); };
+struct VObj_0_21_1A26 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual int f21(const hkpCollidable *, const hkpCollidable *); };
 struct VObj_0_4_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
 struct VObj_0_5_646F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int *, int *); };
 struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
 struct VObj_0_6_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
+struct VObj_0_7_C61B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpCollidable *); };
+struct VObj_0_7_5C73 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpLinkedCollidable *); };
+struct VObj_0_8_CA1E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(hkpCollidable *); };
+struct VObj_0_8_6008 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(hkpLinkedCollidable *); };
+struct VObj_0_9_C61B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(hkpCollidable *); };
+struct VObj_0_9_5C73 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(hkpLinkedCollidable *); };
 extern "C" void *__ct__21hkpConstraintInstanceFP9hkpEntityP9hkpEntityP17hkpConstraintDataQ221hkpConstraintInstance18ConstraintPriority(hkpConstraintInstance *, hkpEntity *, hkpEntity *, hkpConstraintData *, int);
 extern "C" void *__ct__Q219hkpReportContactMgr7FactoryFP8hkpWorld(void *, hkpWorld *);
 extern "C" void *__ct__Q229hkpSimpleConstraintContactMgr7FactoryFP8hkpWorld(void *, hkpWorld *);
@@ -145,7 +152,7 @@ extern "C" void removePhantomBP__21hkpWorldOperationUtilFP8hkpWorldP10hkpPhantom
 extern "C" int removeReference__14hkpWorldObjectFv(hkpWorldObject *);
 extern "C" int setFixedRigidBodyPointersToZero__21hkpConstraintInstanceFP8hkpWorld(hkpConstraintInstance *, hkpWorld *);
 #ifdef NON_MATCHING
-extern "C" void hkWorld_updateFilterOnSinglePhantom__FP10hkpPhantomP13hkpCollidableP18hkpCollisionFilter(hkpPhantom *a0, hkpCollidable *a1, hkpCollisionFilter *a2);
+extern "C" void hkWorld_updateFilterOnSinglePhantom__FP10hkpPhantomP13hkpCollidableP18hkpCollisionFilter(hkpPhantom *const a0, hkpCollidable *a1, hkpCollisionFilter *a2);
 extern "C" void updateCollisionFilterOnEntity__8hkpWorldFP9hkpEntity36hkpUpdateCollisionFilterOnEntityMode29hkpUpdateCollectionFilterMode(hkpWorld *a0, hkpEntity *a1, int a2, int a3);
 extern "C" void updateCollisionFilterOnPhantom__8hkpWorldFP10hkpPhantom29hkpUpdateCollectionFilterMode(hkpWorld *a0, hkpPhantom *a1, int a2);
 extern "C" void updateCollisionFilterOnWorld__8hkpWorldF35hkpUpdateCollisionFilterOnWorldMode29hkpUpdateCollectionFilterMode(hkpWorld *a0, int a1, int a2);
@@ -167,7 +174,6 @@ struct VObj_0_2_586C { virtual void f0(); virtual void f1(); virtual void f2(cha
 struct VObj_0_2_0E93 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpTypedBroadPhaseDispatcher *, int, int); };
 struct VObj_0_2_1C37 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpWorldOperationQueue *, int, int); };
 struct VObj_0_2_5C2C { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpAction **, int, int); };
-struct VObj_0_21_1A26 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual int f21(const hkpCollidable *, const hkpCollidable *); };
 struct VObj_0_24_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual int f24(int); };
 struct VObj_0_3_01D2 { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(float); };
 struct VObj_0_3_B4DB { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(char *, int, int); };
@@ -189,13 +195,7 @@ struct VObj_0_6_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); 
 struct VObj_0_6_C343 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(hkAabb *); };
 struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 struct VObj_0_7_8DB7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(const hkTransform *, float, hkAabb *); };
-struct VObj_0_7_C61B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpCollidable *); };
-struct VObj_0_7_5C73 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpLinkedCollidable *); };
-struct VObj_0_8_CA1E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(hkpCollidable *); };
-struct VObj_0_8_6008 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(hkpLinkedCollidable *); };
 struct VObj_0_8_646F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(int *, int *); };
-struct VObj_0_9_C61B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(hkpCollidable *); };
-struct VObj_0_9_5C73 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(hkpLinkedCollidable *); };
 extern "C" void *__ct__18hkpCollisionFilterFv(hkpCollisionFilter *);
 extern "C" int __vt__22hkpNullCollisionFilter[];
 extern "C" void _reserveMore__16hkSmallArrayUtilFPvi(void *, int);
@@ -415,31 +415,32 @@ extern "C" void updateCollisionFilterOnWorld__8hkpWorldF35hkpUpdateCollisionFilt
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803D38B4, size 0x17C, hkWorld_updateFilterOnSinglePhantom. Compiles, but does not match the original code.
-extern "C" void hkWorld_updateFilterOnSinglePhantom__FP10hkpPhantomP13hkpCollidableP18hkpCollisionFilter(hkpPhantom *a0, hkpCollidable *a1, hkpCollisionFilter *a2) {
-    signed char t1 = (unsigned int)((VObj_0_8_CA1E *)a0)->f8(a1) >> 24;
-    if ((signed char)((unsigned int)((VObj_0_21_1A26 *)a2)->f21(&a0->m_collidable, a1) >> 24)) {
-        if (!t1) {
-            ((VObj_0_7_C61B *)a0)->f7(a1);
+// 0x803D38B4, size 0x17C, hkWorld_updateFilterOnSinglePhantom
+static inline void hkWorld_updateFilterOnSinglePhantom__FP10hkpPhantomP13hkpCollidableP18hkpCollisionFilter_inl1(hkpPhantom *t2, hkpCollidable *t3, hkpCollisionFilter *t4, signed char t5) {
+    if ((signed char)((unsigned int)((VObj_0_21_1A26 *)t4)->f21(&t2->m_collidable, t3) >> 24)) {
+        if (!t5) {
+            ((VObj_0_7_C61B *)t2)->f7(t3);
         }
-        if (a1->m_broadPhaseHandle.m_type == 2) {
-            if (!(signed char)((unsigned int)((VObj_0_8_6008 *)((char *)a1 + a1->m_ownerOffset))->f8(&a0->m_collidable) >> 24)) {
-                ((VObj_0_7_5C73 *)((char *)a1 + a1->m_ownerOffset))->f7(&a0->m_collidable);
+        if (t3->m_broadPhaseHandle.m_type != 2 == 0) {
+            if (!(signed char)((unsigned int)((VObj_0_8_6008 *)((char *)t3 + t3->m_ownerOffset))->f8(&t2->m_collidable) >> 24)) {
+                ((VObj_0_7_5C73 *)((char *)t3 + t3->m_ownerOffset))->f7((hkpLinkedCollidable *)&t2->m_collidable);
             }
         }
     } else {
-        if (t1) {
-            ((VObj_0_9_C61B *)a0)->f9(a1);
+        if (t5) {
+            ((VObj_0_9_C61B *)t2)->f9(t3);
         }
-        if (a1->m_broadPhaseHandle.m_type == 2) {
-            if ((signed char)((unsigned int)((VObj_0_8_6008 *)((char *)a1 + a1->m_ownerOffset))->f8(&a0->m_collidable) >> 24)) {
-                ((VObj_0_9_5C73 *)((char *)a1 + a1->m_ownerOffset))->f9(&a0->m_collidable);
+        if (t3->m_broadPhaseHandle.m_type == 2) {
+            if ((signed char)((unsigned int)((VObj_0_8_6008 *)((char *)t3 + t3->m_ownerOffset))->f8(&t2->m_collidable) >> 24)) {
+                ((VObj_0_9_5C73 *)((char *)t3 + t3->m_ownerOffset))->f9(&t2->m_collidable);
             }
         }
     }
 }
-#endif
+extern "C" void hkWorld_updateFilterOnSinglePhantom__FP10hkpPhantomP13hkpCollidableP18hkpCollisionFilter(hkpPhantom *const a0, hkpCollidable *a1, hkpCollisionFilter *a2) {
+    int t1 = (unsigned int)((VObj_0_8_CA1E *)a0)->f8(a1) >> 24;
+    hkWorld_updateFilterOnSinglePhantom__FP10hkpPhantomP13hkpCollidableP18hkpCollisionFilter_inl1(a0, a1, a2, t1);
+}
 
 #ifdef NON_MATCHING
 // 0x803D3A30, size 0x628, hkpWorld::updateCollisionFilterOnPhantom. Compiles, but does not match the original code.

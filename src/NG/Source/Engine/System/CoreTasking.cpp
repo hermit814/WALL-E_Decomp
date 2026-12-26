@@ -113,30 +113,28 @@ void System::CoreJobProcessor::Start() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802ADFDC, size 0xA8, line 454. Compiles, but does not match the original code.
+// 0x802ADFDC, size 0xA8, line 454
+static inline void Stop_inl1(System::CoreJobProcessor *t2, int t3, int &t4) {
+    for (; t4 < *(int *)((char *)t2 + 0x4); ++t4) {
+        OSLockMutex((t3 = *(int *)((char *)t2 + 0x8) + t4 * 76) + 44);
+        unsigned char *t5 = (unsigned char *)((char *)t3 + 0x44);
+        while (!*t5) {
+            OSWaitCond((void *)(t3 + 36), (void *)(t3 + 44));
+        }
+        *t5 = 0;
+        OSUnlockMutex(t3 + 44);
+    }
+}
 void System::CoreJobProcessor::Stop() {
-int d__ __attribute__((aligned(16))); (void)d__;
-    int t1;
-    int i;
+    int d__ __attribute__((aligned(16)));
     *(unsigned char *)((char *)this + 0xb4) = 1;
     OSLockMutex((int)&this->addJobEvent.mutex);
     *(unsigned char *)((char *)this + 0x48) = 1;
     OSSignalCond(&this->addJobEvent);
     OSUnlockMutex((int)&this->addJobEvent.mutex);
-    i = 0;
-    while (i < *(int *)((char *)this + 0x4)) {
-        t1 = *(int *)((char *)this + 0x8) + i * 76;
-        OSLockMutex(t1 + 44);
-        while (!*(unsigned char *)((char *)t1 + 0x44)) {
-            OSWaitCond((void *)(t1 + 36), (void *)(t1 + 44));
-        }
-        *(unsigned char *)((char *)t1 + 0x44) = 0;
-        OSUnlockMutex(t1 + 44);
-        i++;
-    }
+    int t1 = 0;
+    Stop_inl1(this, t1, t1);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x802AE084, size 0xE4, line 500. Compiles, but does not match the original code.

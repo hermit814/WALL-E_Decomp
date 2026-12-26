@@ -281,64 +281,76 @@ void zNPCNoMoveLoop::Activate() {
     t1->SetControl(&this->noMoveControl);
 }
 
-#ifdef NON_MATCHING
-// 0x800FA140, size 0x33C, line 370. Compiles, but does not match the original code.
+// 0x800FA140, size 0x33C, line 370
+static inline xAnimPlay *ActionUpdate_inl1(xModelInstance *p81) {
+    return p81->Anim;
+}
+static inline xModelInstance *ActionUpdate_inl2(zNPCEntity *const &p1126) {
+    return p1126->model;
+}
 zNPCStateResult zNPCNoMoveLoop::ActionUpdate(float dt) {
     this->npcBase->npcSteering->ApplySteering(dt);
     zNPCEntity *t1 = this->npcBase->npcEntity;
-    float t2 = this->npcBase->npcSteering->curTurnRate;
+    zNPCSteering *p1393 = this->npcBase->npcSteering;
+    float t2 = p1393->curTurnRate;
     if (this->actionAnim.enabled && this->actionAnim.usingLean) {
         float v4 = this->actionAnim.FindLeanAmt(t2);
-        if (t1->model && t1->model->Anim && t1->model->Anim->Single) {
-            t1->model->Anim->Single->BilinearLerp[0] = 1.0f + v4;
-        }
         float v1;
+        if (t1->model && t1->model->Anim && t1->model->Anim->Single) {
+            float p1348 = 1.0f + v4;
+            *(0 + t1->model->Anim->Single->BilinearLerp) = 1.0f + v4;
+        }
     }
     int v7 = this->timer.Update(dt);
-    if (v7 == 2) {
+    bool p1193 = v7 == 2;
+    if ((unsigned short)p1193) {
+        zNPCEntity *p143;
         unsigned int t3 = this->actionAnim.animStateID;
-        int v8;
-        if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-            if ((int)t3 && t3 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-                v8 = 0;
-            } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
+        unsigned int v8;
+        p143 = this->npcBase->npcEntity;
+        if (!p143->model || !p143->model->Anim || !p143->model->Anim->Single || !ActionUpdate_inl1(p143->model)->Single->State || !p143->model->Anim->Single->State->Data) {
+            v8 = 0;
+        } else {
+            xAnimPlay *p7 = ActionUpdate_inl2(p143)->Anim;
+            if ((int)t3 && this->actionAnim.animStateID != p7->Single->State->ID) {
                 v8 = 0;
             } else {
-                v8 = 0;
-                if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                    v8 = 1;
+                xAnimState *p100 = p143->model->Anim->Single->State;
+                v8 = p100->Flags;
+                if ((short)(v8 & 112)) {
+                    v8 = 0;
+                } else {
+                    v8 = p143->model->Anim->Single->Time >= p100->Data->Duration && 0.0f == p143->model->Anim->Single->CurrentSpeed ? 1 : 0;
                 }
             }
-        } else {
-            v8 = 0;
         }
         if (v8) {
             return zNPCStateResult::Done;
         }
         return zNPCStateResult::NotDone;
     }
+    unsigned int v9;
     unsigned int t4 = this->actionAnim.animStateID;
-    int v9;
-    if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t4 && t4 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-            v9 = 0;
-        } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
+    zNPCEntity *p1832 = this->npcBase->npcEntity;
+    zNPCBase *p1466 = this->npcBase;
+    xAnimPlay *p1025 = p1832->model->Anim;
+    if (!(this->npcBase->npcEntity->model && p1832->model->Anim) || !p1832->model->Anim->Single || !p1832->model->Anim->Single->State || !p1832->model->Anim->Single->State->Data) {
+        v9 = 0;
+    } else {
+        const int p1217 = (int)this->actionAnim.animStateID;
+        xAnimSingle *p1427 = p1832->model->Anim->Single;
+        if ((int)this->actionAnim.animStateID && t4 != p1427->State->ID) {
             v9 = 0;
         } else {
-            v9 = 0;
-            if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                v9 = 1;
-            }
+            xAnimState *p1744 = p1832->model->Anim->Single->State;
+            v9 = 112 & p1744->Flags ? 0 : p1832->model->Anim->Single->Time >= p1744->Data->Duration && 0.0f == ((const xAnimSingle *)p1832->model->Anim->Single)->CurrentSpeed ? 1 : 0;
         }
-    } else {
-        v9 = 0;
     }
     if (v9) {
-        this->actionAnim.StartOnNPC(this->npcBase->npcEntity, false);
+        this->actionAnim.StartOnNPC(p1466->npcEntity, false);
     }
     return zNPCStateResult::NotDone;
 }
-#endif
 
 // 0x800FA480, size 0xBC, line 393
 void zNPCIdleAction::Activate() {
@@ -386,11 +398,11 @@ void zNPCOneShotAnimAction::Activate() {
 }
 
 // 0x800FA840, size 0x21C, line 431
-static inline unsigned int ActionUpdate_inl1(const unsigned int p204) {
+static inline unsigned int ActionUpdate_inl1_2(const unsigned int p204) {
     unsigned int t3 = p204;
     return p204;
 }
-static inline int ActionUpdate_inl2(zNPCOneShotAnimAction *p376) {
+static inline int ActionUpdate_inl2_2(zNPCOneShotAnimAction *p376) {
     zNPCEntity *t1 = p376->npcBase->npcEntity;
     float p936;
     float p1257;
@@ -411,7 +423,7 @@ static inline int ActionUpdate_inl2(zNPCOneShotAnimAction *p376) {
         }
         float v1;
     }
-    unsigned int t3 = ActionUpdate_inl1(p902->animStateID);
+    unsigned int t3 = ActionUpdate_inl1_2(p902->animStateID);
     p743 = p376->npcBase->npcEntity->model;
     if (!p743 || p743->Anim == 0 || !p743->Anim->Single || !p743->Anim->Single->State || !p743->Anim->Single->State->Data) {
         v7 = 0;
@@ -431,7 +443,7 @@ static inline int ActionUpdate_inl2(zNPCOneShotAnimAction *p376) {
 zNPCStateResult zNPCOneShotAnimAction::ActionUpdate(float a0) {
     zNPCSteering *const p1354 = this->npcBase->npcSteering;
     p1354->ApplySteering(a0);
-    int v7 = ActionUpdate_inl2(this);
+    int v7 = ActionUpdate_inl2_2(this);
     if (!v7) {
         return zNPCStateResult::NotDone;
     } else {
@@ -808,7 +820,7 @@ void zNPCWanderAction::Exit() {
 }
 
 // 0x800FC0F0, size 0x27C, line 714
-static inline zNPCStateResult ActionUpdate_inl1_2(unsigned int p522, zNPCWanderAction *p523, int p524) {
+static inline zNPCStateResult ActionUpdate_inl1_3(unsigned int p522, zNPCWanderAction *p523, int p524) {
     zNPCEntity *p330 = p523->npcBase->npcEntity;
     xModelInstance *p304 = p330->model;
     xModelInstance *p964 = p330->model;
@@ -852,7 +864,7 @@ zNPCStateResult zNPCWanderAction::ActionUpdate(float dt) {
     if (2 == v7) {
         return zNPCStateResult::TimerDone;
     } else {
-        zNPCStateResult p858 = ActionUpdate_inl1_2(this->actionAnim.animStateID, this, v8);
+        zNPCStateResult p858 = ActionUpdate_inl1_3(this->actionAnim.animStateID, this, v8);
         return p858;
     }
 }
@@ -876,45 +888,51 @@ void zNPCFleeAction::Deactivate() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800FC4A0, size 0x27C, line 746. Compiles, but does not match the original code.
+// 0x800FC4A0, size 0x27C, line 746
+static inline xModelInstance *ActionUpdate_inl1_4(zNPCBase *p1597) {
+    return p1597->npcEntity->model;
+}
 zNPCStateResult zNPCFleeAction::ActionUpdate(float dt) {
     this->npcBase->npcSteering->ApplySteering(dt);
     zNPCEntity *t1 = this->npcBase->npcEntity;
     float t2 = this->npcBase->npcSteering->curTurnRate;
-    if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v4 = this->actionAnim.FindLeanAmt(t2);
+    unsigned int t3;
+    zNPCActionAnim *p1894 = &this->actionAnim;
+    if (p1894->enabled != false && p1894->usingLean) {
+        t2 = p1894->FindLeanAmt(t2);
         if (t1->model && t1->model->Anim && t1->model->Anim->Single) {
-            t1->model->Anim->Single->BilinearLerp[0] = 1.0f + v4;
+            xAnimPlay *p1721 = t1->model->Anim;
+            0[p1721->Single->BilinearLerp] = 1.0f + t2;
         }
-        float v1;
     }
-    int v7 = this->timer.Update(dt);
-    if (v7 == 2) {
+    if (2 == this->timer.Update(dt)) {
         return zNPCStateResult::TimerDone;
     }
-    unsigned int t3 = this->actionAnim.animStateID;
-    int v8;
-    if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t3 && t3 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-            v8 = 0;
-        } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
+    zNPCBase *p1420 = this->npcBase;
+    unsigned char v8;
+    t3 = p1894->animStateID;
+    xModelInstance *p90 = p1420->npcEntity->model;
+    zNPCEntity *p1157 = p1420->npcEntity;
+    if (!p90 || !(ActionUpdate_inl1_4(p1420)->Anim != 0) || !p90->Anim->Single || !p1157->model->Anim->Single->State || (bool)!p90->Anim->Single->State->Data) {
+        v8 = 0;
+    } else {
+        xAnimPlay *p314 = p1157->model->Anim;
+        if ((int)t3 && p1894->animStateID != p314->Single->State->ID) {
             v8 = 0;
         } else {
-            v8 = 0;
-            if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                v8 = 1;
+            xAnimState *p1008 = p90->Anim->Single->State;
+            if (p1008->Flags & 112U) {
+                v8 = 0;
+            } else {
+                v8 = 0;
+                if (p90->Anim->Single->Time >= p1008->Data->Duration && !(0 != p90->Anim->Single->CurrentSpeed)) {
+                    v8 = 1;
+                }
             }
         }
-    } else {
-        v8 = 0;
     }
-    if (v8) {
-        return zNPCStateResult::AnimDone;
-    }
-    return zNPCStateResult::NotDone;
+    return v8 ? zNPCStateResult::AnimDone : zNPCStateResult::NotDone;
 }
-#endif
 
 // 0x800FC720, size 0x154, line 765
 void zNPCIdleWithFidgetControl::Initialize() {

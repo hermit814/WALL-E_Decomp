@@ -434,28 +434,38 @@ int d__ __attribute__((aligned(16))); (void)d__;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8017BD40, size 0x104, line 690. Compiles, but does not match the original code.
+// 0x8017BD40, size 0x104, line 690
+static inline zPlayerContainer *zPlayerResourcesUnloadHIP_inl1(xGlobals *p1401) {
+    return &p1401->players;
+}
+static inline void zPlayerResourcesUnloadHIP_inl2() {
+    zPlayerContainer *p1275 = zPlayerResourcesUnloadHIP_inl1((xGlobals *const)xglobals);
+    memset(&xglobals->players, 0, 16U);
+    p1275->numPlayers = 0;
+}
 void zPlayerResourcesUnloadHIP() {
-    int i = 0;
-    for (; i < xglobals->players.numPlayers; i++) {
-        xglobals->players.playerArray[i]->Exit();
+    int i;
+    int p2491 = 0;
+    int p571;
+    while (!(p2491 >= xglobals->players.numPlayers)) {
+        ((zPlayer *)((const xGlobals *)xglobals)->players.playerArray[p2491])->Exit();
+        p2491++;
     }
-    int i_2 = 0;
-    for (; i_2 < 4; i_2++) {
-        if ((int)playerHipLoaded[i_2]) {
-            xUtil_idtag2string(gPlayerTags[i_2], 0);
-            xSTUnLoadSceneMany(gPlayerTags[i_2], 5);
+    {
+        unsigned int p1026 = 0;
+        for (; !(4 <= (int)p1026); ++p1026) {
+            if (!(int)playerHipLoaded[p1026]) {
+                continue;
+            }
+            xUtil_idtag2string(gPlayerTags[p1026], (int)0);
+            xSTUnLoadSceneMany(gPlayerTags[p1026], 5);
         }
     }
     xMemPopBase(sMemDepthJustHIPStartPlayer);
-    sMemDepthJustHIPStartPlayer = -1;
-    xGlobals *t1 = xglobals;
-    memset(&t1->players, 0, 16);
-    t1->players.numPlayers = 0;
-    globals.playerLoaded = false;
+    sMemDepthJustHIPStartPlayer = 1 * -1;
+    zPlayerResourcesUnloadHIP_inl2();
+    globals.playerLoaded = 0;
 }
-#endif
 
 // 0x8017BE50, size 0x5F8, line 725
 // TODO: bool zPlayerResourcesScenesUseSamePlayers(unsigned int, unsigned int)

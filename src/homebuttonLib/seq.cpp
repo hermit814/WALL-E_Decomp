@@ -1,218 +1,338 @@
-// seq.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "hbmsyn.h"
 
+struct _HBMSEQSEQUENCE;
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void __HBMSEQReadHeader__FP15_HBMSEQSEQUENCEPUc(void *a1, unsigned char *a2);
-extern "C" void HBMSYNInitSynth(void *, void *, int, int);
-extern "C" void HBMSYNQuitSynth(void *);
-extern "C" void HBMSYNSetMasterVolume(void *, int);
-extern "C" int OSDisableInterrupts(void);
-extern "C" int OSRestoreInterrupts(int);
-extern "C" int __HBMSEQSequenceList[];
-#ifdef NON_MATCHING
-extern "C" void HBMSEQSetState(void *a0, int a1);
-typedef struct xE40 { char b[40]; } xE40;
-typedef struct xS40_cb4d { char p0[4]; void *x4; char p8[4]; void *xc; char p10[8]; int x18; int x1c; int x20; int x24; } xS40_cb4d;
-extern "C" void HBMSYNMidiInput(void *, void *);
-extern "C" void __HBMSEQInitTracks__FP15_HBMSEQSEQUENCEPUci(void *, unsigned char *, int);
-extern "C" void __HBMSEQRunEvent__FP11HBMSYNSYNTHP12_HBMSEQTRACK(void *, void *);
-extern "C" int __init;
-#endif
+struct _HBMSEQTRACK {
+    _HBMSEQSEQUENCE *sequence;
+    u8 *data;
+    u8 *dataEnd;
+    u8 *current;
+    u8 status;
+    f32 beatsPerSec;
+    u32 defaultTicksPerFrame;
+    u32 ticksPerFrame;
+    u32 delay;
+    u32 state;
+};
+typedef _HBMSEQTRACK HBMSEQTRACK;
 
-// 0x80607BE8, size 0x2E4, TODO: __HBMSEQRunEvent__FP11HBMSYNSYNTHP12_HBMSEQTRACK
-// 0x80607ECC, size 0x11C, TODO: __HBMSEQInitTracks__FP15_HBMSEQSEQUENCEPUci
-#ifdef NON_MATCHING
-// 0x80607FE8, size 0x8C, __HBMSEQReadHeader. Compiles, but does not match the original code.
-extern "C" void __HBMSEQReadHeader__FP15_HBMSEQSEQUENCEPUc(void *a1, unsigned char *a2) {
-    unsigned short t1 = *(unsigned short *)((char *)a2 + 0x8);
-    int t2 = *(int *)((char *)a2 + 0x4);
-    unsigned short t3 = *(unsigned short *)((char *)a2 + 0xa);
-    *(unsigned short *)((char *)a1 + 0x8) = t3;
-    *(unsigned short *)((char *)a1 + 0xa) = *(short *)((char *)a2 + 0xc);
-    if ((int)t1 != 1) {
-        if ((int)t1 < 1) {
-            if (t1 >= 0) {
-                *(unsigned short *)((char *)a1 + 0x8) = 1;
-                __HBMSEQInitTracks__FP15_HBMSEQSEQUENCEPUci(a1, &(a2 + 14)[t2] + -6, 1);
-            }
-        }
+struct _HBMSEQSEQUENCE {
+    _HBMSEQSEQUENCE *next;
+    u32 state;
+    u16 nTracks;
+    s16 timeFormat;
+    u32 tracksRunning;
+    u32 end;
+    HBMSYNSYNTH synth;
+    HBMSEQTRACK track[64];
+};
+typedef _HBMSEQSEQUENCE HBMSEQSEQUENCE;
+
+static HBMSEQSEQUENCE *__HBMSEQSequenceList;
+static int __init;
+
+static u8 __HBMSEQMidiEventLength[128] = {
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+static inline void __HBMSEQPushSequenceList(HBMSEQSEQUENCE *sequence) {
+    BOOL old = OSDisableInterrupts();
+    if (__HBMSEQSequenceList) {
+        sequence->next = __HBMSEQSequenceList;
     } else {
-        __HBMSEQInitTracks__FP15_HBMSEQSEQUENCEPUci(a1, &(a2 + 14)[t2] + -6, t3);
+        sequence->next = NULL;
     }
-    *(int *)((char *)a1 + 0xc) = *(unsigned short *)((char *)a1 + 0x8);
+    __HBMSEQSequenceList = sequence;
+    OSRestoreInterrupts(old);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80608074, size 0x28. Compiles, but does not match the original code.
-extern "C" void HBMSEQInit(void) {
+static inline void __HBMSEQRemoveSequenceFromList(HBMSEQSEQUENCE *sequence) {
+    BOOL old;
+    HBMSEQSEQUENCE *thisSequence;
+    HBMSEQSEQUENCE *next;
+    old = OSDisableInterrupts();
+    thisSequence = __HBMSEQSequenceList;
+    __HBMSEQSequenceList = NULL;
+    while (thisSequence) {
+        next = thisSequence->next;
+        if (thisSequence != sequence) {
+            __HBMSEQPushSequenceList(thisSequence);
+        }
+        thisSequence = next;
+    }
+    OSRestoreInterrupts(old);
+}
+
+static inline u32 __HBMSEQGetIntTrack(HBMSEQTRACK *track) {
+    u32 value = *track->current & 0x7F;
+    u8 c = *track->current;
+    while (c & 0x80) {
+        track->current++;
+        c = *track->current;
+        value = (value << 7) + (c & 0x7F);
+    }
+    track->current++;
+    return value;
+}
+
+static inline u32 __HBMSEQGetTicksPerFrame(HBMSEQSEQUENCE *sequence, f32 beatsPerSec) {
+    return (u32)(65536.0f * (96.0f / (32000.0f / beatsPerSec / sequence->timeFormat)));
+}
+
+static inline void __HBMSEQTrackEnd(HBMSEQTRACK *track) {
+    HBMSEQSEQUENCE *sequence = track->sequence;
+    sequence->tracksRunning--;
+    track->state = 0;
+    if (sequence->tracksRunning == 0) {
+        sequence->end = 1;
+    }
+}
+
+static inline void __HBMSEQSetTicksPerFrame(HBMSEQTRACK *track, f32 beatsPerSec) {
+    HBMSEQSEQUENCE *sequence = track->sequence;
+    track->beatsPerSec = beatsPerSec;
+    track->ticksPerFrame = (u32)(65536.0f * (96.0f / (32000.0f / track->beatsPerSec / sequence->timeFormat)));
+}
+
+static inline void __HBMSEQTempoMetaEvent(HBMSEQTRACK *track) {
+    u32 data;
+    __HBMSEQGetIntTrack(track);
+    data = *track->current;
+    track->current++;
+    data = (data << 8) + *track->current;
+    track->current++;
+    data = (data << 8) + *track->current;
+    track->current++;
+    f32 beatsPerSec = 1000000.0f / (f32)data;
+    __HBMSEQSetTicksPerFrame(track, beatsPerSec);
+
+}
+
+static inline void __HBMSEQMetaEvent(HBMSEQTRACK *track) {
+    u8 type = *track->current;
+    track->current++;
+    switch (type) {
+    case 47:
+        __HBMSEQTrackEnd(track);
+        break;
+    case 81:
+        __HBMSEQTempoMetaEvent(track);
+        break;
+    default:
+        track->current += __HBMSEQGetIntTrack(track);
+        break;
+    }
+}
+
+static void __HBMSEQRunEvent(HBMSYNSYNTH *synth, HBMSEQTRACK *track) {
+    u8 ch[3];
+    u8 event = *track->current;
+    if (event >= 0x80) {
+        track->status = event;
+        track->current++;
+    }
+    switch (track->status) {
+    case 0xF0:
+    case 0xF7:
+        track->current += __HBMSEQGetIntTrack(track);
+        break;
+    case 0xFF:
+        __HBMSEQMetaEvent(track);
+        break;
+    default:
+        ch[0] = track->status;
+        switch (__HBMSEQMidiEventLength[ch[0] - 0x80]) {
+        case 0:
+            break;
+        case 1:
+            ch[1] = *track->current;
+            track->current++;
+            break;
+        case 2:
+            ch[1] = *track->current;
+            track->current++;
+            ch[2] = *track->current;
+            track->current++;
+            break;
+        }
+        HBMSYNMidiInput(synth, ch);
+        break;
+    }
+    if (track->current >= track->dataEnd) {
+        __HBMSEQTrackEnd(track);
+    }
+}
+
+static void __HBMSEQInitTracks(HBMSEQSEQUENCE *sequence, u8 *stream, int tracks) {
+    HBMSEQTRACK *track = &sequence->track[0];
+    u8 *read = stream;
+    while (tracks) {
+        while (true) {
+            u32 chunkID = ((u32 *)read)[0];
+            u32 bytes = ((u32 *)read)[1];
+            read += 8;
+            if (chunkID == 'MTrk') {
+                track->sequence = sequence;
+                track->data = read;
+                track->dataEnd = read + bytes;
+                track->current = read;
+                track->defaultTicksPerFrame = __HBMSEQGetTicksPerFrame(sequence, 2.0f);
+                read += bytes;
+                track->state = 0;
+                break;
+            }
+            read += bytes;
+        }
+        tracks--;
+        track++;
+    }
+}
+
+static void __HBMSEQReadHeader(HBMSEQSEQUENCE *sequence, u8 *midiStream) {
+    u8 *read = midiStream;
+    u32 bytes;
+    u16 fileType;
+    read += 4;
+    bytes = *(u32 *)read;
+    read += 4;
+    fileType = *(u16 *)read;
+    read += 2;
+    sequence->nTracks = *(u16 *)read;
+    read += 2;
+    sequence->timeFormat = *(s16 *)read;
+    read += 2;
+    read += bytes - 6;
+    switch (fileType) {
+    case 0:
+        sequence->nTracks = 1;
+        __HBMSEQInitTracks(sequence, read, 1);
+        break;
+    case 1:
+        __HBMSEQInitTracks(sequence, read, sequence->nTracks);
+        break;
+    }
+    sequence->tracksRunning = sequence->nTracks;
+}
+
+static inline void __HBMSEQRunTrack(HBMSEQSEQUENCE *sequence, HBMSEQTRACK *track) {
+    u32 ticks = track->ticksPerFrame;
+    if (track->delay > ticks) {
+        track->delay -= ticks;
+        return;
+    }
+    while (ticks >= track->delay) {
+        ticks -= track->delay;
+        __HBMSEQRunEvent(&sequence->synth, track);
+        if (track->state == 0) {
+            break;
+        }
+        track->delay = __HBMSEQGetIntTrack(track) << 16;
+    }
+    track->delay -= ticks;
+}
+
+extern "C" {
+
+void HBMSEQSetState(HBMSEQSEQUENCE *sequence, u32 state);
+
+void HBMSEQInit(void) {
     if (__init) {
         return;
     }
+    __HBMSEQSequenceList = NULL;
     __init = 1;
-    __HBMSEQSequenceList[0] = 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8060809C, size 0x18. Compiles, but does not match the original code.
-extern "C" void HBMSEQQuit(void) {
-    __HBMSEQSequenceList[0] = 0;
+void HBMSEQQuit(void) {
+    __HBMSEQSequenceList = NULL;
     __init = 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x806080B4, size 0x184. Compiles, but does not match the original code.
-extern "C" void HBMSEQRunAudioFrame(void) {
-    void *v1 = (void *)(__HBMSEQSequenceList[0]);
+void HBMSEQRunAudioFrame(void) {
+    HBMSEQSEQUENCE *sequence = __HBMSEQSequenceList;
     if (!__init) {
         return;
     }
-    while (v1) {
-        if ((unsigned int)(*(int *)((char *)v1 + 0x4) - 1) <= 1) {
-            int v3 = (int)v1 + 9244;
-            for (unsigned int v2 = 0; v2 < *(unsigned short *)((char *)v1 + 0x8); v2++) {
-                if ((unsigned int)(*(int *)((char *)v3 + 0x24) - 1) <= 1) {
-                    unsigned int v4 = *(int *)((char *)v3 + 0x1c);
-                    if ((unsigned int)*(int *)((char *)v3 + 0x20) > v4) {
-                        *(int *)((char *)v3 + 0x20) -= v4;
-                    } else {
-                        while (v4 >= *(int *)((char *)v3 + 0x20)) {
-                            v4 -= *(int *)((char *)v3 + 0x20);
-                            __HBMSEQRunEvent__FP11HBMSYNSYNTHP12_HBMSEQTRACK((void *)((int)v1 + 20), (void *)v3);
-                            if (!*(int *)((char *)v3 + 0x24)) {
-                                break;
-                            }
-                            unsigned char v5 = *(unsigned char *)*(void **)((char *)v3 + 0xc);
-                            int v6 = v5 & 127;
-                            unsigned char v7 = v5;
-                            while (v7 & 128) {
-                                void *t1 = *(void **)((char *)v3 + 0xc);
-                                *(void **)((char *)v3 + 0xc) = (void *)((char *)t1 + 0x1);
-                                v5 = *(unsigned char *)((char *)t1 + 0x1);
-                                v6 = (v6 << 7) + (v5 & 127);
-                                v7 = v5;
-                            }
-                            (*(int *)((char *)v3 + 0xc))++;
-                            *(int *)((char *)v3 + 0x20) = v6 << 16;
-                        }
-                        *(int *)((char *)v3 + 0x20) -= v4;
-                    }
+
+    while (sequence) {
+        if (sequence->state == 1 || sequence->state == 2) {
+            for (u32 i = 0; i < sequence->nTracks; i++) {
+                HBMSEQTRACK *track = &sequence->track[i];
+                if (track->state == 1 || track->state == 2) {
+                    __HBMSEQRunTrack(sequence, track);
                 }
-                v3 += 40;
             }
         }
-        if (*(int *)((char *)v1 + 0x10)) {
-            if ((unsigned int)*(int *)((char *)v1 + 0x4) == 2) {
-                HBMSEQSetState((void *)v1, 0);
-                HBMSEQSetState((void *)v1, 2);
+        if (sequence->end) {
+            if (sequence->state == 2) {
+                HBMSEQSetState(sequence, 0);
+                HBMSEQSetState(sequence, 2);
             } else {
-                HBMSEQSetState((void *)v1, 0);
+                HBMSEQSetState(sequence, 0);
             }
         }
-        v1 = (void *)((int)*(void **)(int)v1);
+        sequence = sequence->next;
     }
 }
-#endif
 
-// 0x80608238, size 0x90
-extern "C" void HBMSEQAddSequence(void *a0, int a1, int a2, int a3, int a4) {
-    HBMSYNInitSynth(((char *)a0 + 0x14), (void *)a2, a3, a4);
-    *(int *)((char *)a0 + 0x4) = 0;
-    __HBMSEQReadHeader__FP15_HBMSEQSEQUENCEPUc(a0, (unsigned char *)a1);
-    int t1 = OSDisableInterrupts();
-    if (__HBMSEQSequenceList[0]) {
-        *(int *)a0 = __HBMSEQSequenceList[0];
-    } else {
-        *(int *)a0 = 0;
-    }
-    __HBMSEQSequenceList[0] = (int)a0;
-    OSRestoreInterrupts(t1);
+void HBMSEQAddSequence(HBMSEQSEQUENCE *sequence, u8 *midiStream, void *wavetable, void *samples, u32 dlsDecoder) {
+    HBMSYNInitSynth(&sequence->synth, wavetable, samples, dlsDecoder);
+    sequence->state = 0;
+    __HBMSEQReadHeader(sequence, midiStream);
+    __HBMSEQPushSequenceList(sequence);
 }
 
-// 0x806082C8, size 0x98
-static inline void HBMSEQRemoveSequence_inl1(int t4) {
-    int t2 = __HBMSEQSequenceList[0];
-    __HBMSEQSequenceList[0] = 0;
-    unsigned int v1 = t2;
-    while (v1) {
-        void *t3 = *(void **)v1;
-        if (v1 != t4) {
-            t2 = OSDisableInterrupts();
-            if (__HBMSEQSequenceList[0]) {
-                *(int *)v1 = __HBMSEQSequenceList[0];
-            } else {
-                *(int *)v1 = 0;
-            }
-            __HBMSEQSequenceList[0] = v1;
-            OSRestoreInterrupts(t2);
-        }
-        v1 = (unsigned int)t3;
-    }
-}
-extern "C" void HBMSEQRemoveSequence(int a0) {
-    int t1 = OSDisableInterrupts();
-    HBMSEQRemoveSequence_inl1(a0);
-    OSRestoreInterrupts(t1);
-    HBMSYNQuitSynth((void *)(a0 + 20));
+void HBMSEQRemoveSequence(HBMSEQSEQUENCE *sequence) {
+    __HBMSEQRemoveSequenceFromList(sequence);
+    HBMSYNQuitSynth(&sequence->synth);
 }
 
-#ifdef NON_MATCHING
-// 0x80608360, size 0x138. Compiles, but does not match the original code.
-extern "C" void HBMSEQSetState(void *a0, int a1) {
-    int tmp1;
-    switch (a1) {
+void HBMSEQSetState(HBMSEQSEQUENCE *sequence, u32 state) {
+    int i;
+    BOOL old;
+    u8 ch[3];
+    switch (state) {
     case 1:
-    case 2: {
-        if (!*(int *)((char *)a0 + 0x4)) {
-            int t1 = OSDisableInterrupts();
-            for (int v2 = 0; v2 < *(unsigned short *)((char *)a0 + 0x8); v2++) {
-                void *t2 = ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].x4;
-                ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].xc = t2;
-                ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].x1c = ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].x18;
-                unsigned char v3 = *(unsigned char *)t2;
-                int v4 = v3 & 127;
-                while (v3 & 128) {
-                    void *t3 = ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].xc;
-                    ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].xc = (void *)((char *)t3 + 0x1);
-                    v3 = *(unsigned char *)((char *)t3 + 0x1);
-                    v4 = (v4 << 7) + (v3 & 127);
-                }
-                *(int *)((char *)&((xE40 *)((char *)a0 + 0x241c))[v2] + 0xc) = *(int *)((char *)&((xE40 *)((char *)a0 + 0x241c))[v2] + 0xc) + 1;
-                ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].x20 = v4 << 16;
-                ((xS40_cb4d *)((char *)a0 + 0x241c))[v2].x24 = 1;
+    case 2:
+        if (sequence->state == 0) {
+            BOOL old = OSDisableInterrupts();
+            for (int i = 0; i < sequence->nTracks; i++) {
+                HBMSEQTRACK *track = &sequence->track[i];
+                track->current = track->data;
+                track->ticksPerFrame = track->defaultTicksPerFrame;
+                track->delay = __HBMSEQGetIntTrack(track) << 16;
+                track->state = 1;
             }
-            *(int *)((char *)a0 + 0xc) = *(unsigned short *)((char *)a0 + 0x8);
-            OSRestoreInterrupts(t1);
+            sequence->tracksRunning = sequence->nTracks;
+            OSRestoreInterrupts(old);
         }
-        *(int *)((char *)a0 + 0x10) = 0;
+        sequence->end = 0;
         break;
-    }
     case 0:
-    case 3: {
-        for (int v5 = 0; v5 < 16; v5++) {
-            int t4 = OSDisableInterrupts();
-            *((unsigned char *)&tmp1) = v5 | 176;
-            *(unsigned char *)((char *)&tmp1 + 0x1) = 123;
-            *(unsigned char *)((char *)&tmp1 + 0x2) = 0;
-            HBMSYNMidiInput((void *)((char *)a0 + 0x14), &tmp1);
-            OSRestoreInterrupts(t4);
+    case 3:
+        for (i = 0; i < 16; i++) {
+            old = OSDisableInterrupts();
+            ch[0] = 0xB0 | i;
+            ch[1] = 0x7B;
+            ch[2] = 0;
+            HBMSYNMidiInput(&sequence->synth, ch);
+            OSRestoreInterrupts(old);
         }
         break;
     }
-    }
-    *(int *)((char *)a0 + 0x4) = a1;
-}
-#endif
-
-// 0x80608498, size 0x8
-extern "C" int HBMSEQGetState(int a0) {
-    return *(int *)((char *)a0 + 0x4);
+    sequence->state = state;
 }
 
-// 0x806084A0, size 0x8
-extern "C" void HBMSEQSetVolume(int a0, int a1) {
-    HBMSYNSetMasterVolume((void *)(a0 + 20), a1);
-}
+u32 HBMSEQGetState(HBMSEQSEQUENCE *sequence) { return sequence->state; }
+
+void HBMSEQSetVolume(HBMSEQSEQUENCE *sequence, s32 dB) { HBMSYNSetMasterVolume(&sequence->synth, dB); }
+
+}  // extern "C"

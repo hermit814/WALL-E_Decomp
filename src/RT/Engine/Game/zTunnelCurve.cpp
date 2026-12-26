@@ -180,32 +180,24 @@ void zTunnelCurve::GetMatrixFromOffset(float u, xMat3x3 *mat) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801C7E60, size 0x98, line 224. Compiles, but does not match the original code.
+// 0x801C7E60, size 0x98, line 224
 void zTunnelCurve::UpdatePlayer(const xVec3 &a0, bool a1) {
-    float t1 = this->prevPlayerU;
     float u;
-    xVec3 posOnCurve;
-    posOnCurve = this->curve.project_point(a0, &u, &this->playerDistToCurve, t1, -1.0f, -1.0f);
+    xVec3 t1 = this->curve.project_point(a0, &u, &this->playerDistToCurve, this->prevPlayerU, -1.0f, -1.0f);
     this->prevPlayerU = u;
     this->GetMatrixFromOffset(u, &this->playerMat);
-    this->playerMat.pos = posOnCurve;
+    this->playerMat.pos = t1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801C7F00, size 0x98, line 263. Compiles, but does not match the original code.
+// 0x801C7F00, size 0x98, line 263
 void zTunnelCurve::UpdateCamera(const xVec3 &a0) {
-    float t1 = this->prevCamU;
-    float dist;
     float u;
-    xVec3 posOnCurve;
-    posOnCurve = this->curve.project_point(a0, &u, &dist, t1, -1.0f, -1.0f);
+    float dist;
+    xVec3 posOnCurve = this->curve.project_point(a0, &u, &dist, this->prevCamU, -1.0f, -1.0f);
     this->prevCamU = u;
     this->GetMatrixFromOffset(u, &this->cameraMat);
     this->cameraMat.pos = posOnCurve;
 }
-#endif
 
 // 0x801C7FA0, size 0x14, line 278
 void zTunnelCurve::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {

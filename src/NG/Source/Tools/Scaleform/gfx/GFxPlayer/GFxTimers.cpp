@@ -1,76 +1,141 @@
-// GFxTimers.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxTimers.cpp - setInterval, setTimeout and their timers
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxTimers.h"
+#include "GFxPlayerImpl.h"
+#include "GFxNumber.h"
 
+inline void GASIntervalTimer::Start(GFxMovieRoot *proot) { Float currentTime = proot->TimeElapsed; InvokeTime = currentTime + Interval * 0.001f; }
 
-// Functions and globals defined in other units, or later in this one
+// Calls the function if its time has come
+bool GASIntervalTimer::Invoke(GFxMovieRoot *proot, Float frameTime) {
+    if (!Active) return false;
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+    Float currentTime = proot->TimeElapsed;
+    bool retval = false;
+    if (currentTime >= InvokeTime) {
+        GASFunctionRef function;
+        GASObjectInterface *thisPtr = 0;
+        GPtr<GASObject> object;
+        GPtr<GFxASCharacter> character;
+        GASEnvironment *penv = 0;
 
-// 0x805A2930, size 0x510, TODO: Invoke__16GASIntervalTimerFP12GFxMovieRootf
-#ifdef NON_MATCHING
-// 0x805A2E40, size 0xC0, line 154. Compiles, but does not match the original code.
-float GASIntervalTimer::GetNextInterval(float a0, float a1) const {
-    int interval;
-    interval = this->Interval;
-    if ((float)interval < 1000.0f * a1 / 10.0f) {
-        interval = (int)(1000.0f * a1 / 10.0f);
+        if (!Function.IsNull()) {
+            function = Function;
+        } else {
+            object = GPtr<GASObject>(Object);
+            if (object) {
+                thisPtr = object;
+            } else if ((character = GPtr<GFxASCharacter>(Character))) {
+                thisPtr = character;
+                penv = character->GetASEnvironment();
+            }
+            if (thisPtr) {
+                GASValue methodVal;
+                if (thisPtr->GetMemberRaw(proot->GetLevelMovie(0)->GetASEnvironment()->GetSC(), MethodName, &methodVal)) function = methodVal.ToFunction();
+            }
+        }
+
+        if (!function.IsNull()) {
+            GASValue result;
+            if (penv == 0) {
+                if (LevelHandle) {
+                    GPtr<GFxASCharacter> levelMovie = LevelHandle->ResolveCharacter(proot);
+                    penv = levelMovie->GetASEnvironment();
+                }
+                if (penv == 0) penv = proot->GetLevelMovie(0)->GetASEnvironment();
+            }
+
+            int nArgs = (int)Params.size();
+            if (nArgs > 0) {
+                for (int i = nArgs - 1; i >= 0; --i) penv->Push(Params[i]);
+            }
+            function(GASFnCall(&result, thisPtr, penv, nArgs, penv->GetTopIndex()));
+            if (nArgs > 0) penv->Drop(nArgs);
+        }
+
+        if (Timeout) {
+            Active = false;
+        } else {
+            Float interval = GetNextInterval(currentTime, frameTime);
+            if (interval > 0) InvokeTime += interval;
+            else InvokeTime = currentTime;
+        }
+        retval = true;
     }
-    if (!interval) {
-        return 0.0f;
+    return retval;
+}
+
+// Time from the last call to the next one; at most ten calls for one frame
+Float GASIntervalTimer::GetNextInterval(Float currentTime, Float frameTime) const {
+    int interval = Interval;
+    if (interval < frameTime * 1000.0f / 10) interval = int(frameTime * 1000.0f / 10);
+    if (interval == 0) return 0;
+    return (int(interval + (currentTime - InvokeTime) * 1000.0f) / interval * interval) * 0.001f;
+}
+
+void GASIntervalTimer::Clear() { Active = false; }
+
+// setInterval(function, interval[, params ..]) or setInterval(object, methodName, interval[, params ..])
+void GASIntervalTimer::SetInterval(const GASFnCall &fn) {
+    fn.Result->SetUndefined();
+    if (fn.NArgs < 2) return;
+
+    GASIntervalTimer *timer;
+    int nextArg = 1;
+    if (fn.Arg(0).IsFunction()) {
+        timer = new GASIntervalTimer(fn.Arg(0).ToFunction(), fn.Env->GetSC());
+    } else if (fn.Arg(0).IsObject()) {
+        timer = new GASIntervalTimer(fn.Arg(0).ToObject(), fn.Arg(1).ToString(fn.Env));
+        nextArg = 2;
+    } else if (fn.Arg(0).IsCharacter()) {
+        timer = new GASIntervalTimer(fn.Arg(0).ToASCharacter(fn.Env), fn.Arg(1).ToString(fn.Env));
+        nextArg = 2;
+    } else {
+        return;
     }
-    return 0.001f * (float)(interval * ((interval ^ 0x80000000) / interval));
-}
-#endif
 
-// 0x805A2F00, size 0xC, line 166
-void GASIntervalTimer::Clear() {
-    this->Active = false;
+    if (fn.NArgs <= nextArg) {
+        // No interval
+        delete timer;
+        return;
+    }
+
+    if (fn.Env->GetTarget()) timer->LevelHandle = fn.Env->GetTarget()->GetASRootMovie()->GetCharacterHandle();
+    timer->Interval = (int)fn.Arg(nextArg++).ToNumber(fn.Env);
+    for (int i = nextArg; i < fn.NArgs; ++i) timer->Params.push_back(fn.Arg(i));
+
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    int id = proot->AddIntervalTimer(timer);
+    fn.Result->SetInt(id);
+    timer->Start(proot);
 }
 
-// 0x805A2F10, size 0x710, TODO: SetInterval__16GASIntervalTimerFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x805A3620, size 0xB8, line 222. Compiles, but does not match the original code.
 void GASIntervalTimer::ClearInterval(const GASFnCall &fn) {
-    GFxMovieRoot *proot;
     if (fn.NArgs >= 1) {
-        GASEnvironment *t1 = fn.Env;
-        proot = t1->GetMovieRoot();
-        GASValue &t2 = fn.Arg(0);
-        GASEnvironment *t3 = fn.Env;
-        int v1 = 0;
-        int loc_8[2];
-        if (!((loc_8[0] & 0x7ff00000) ^ 0x7ff00000) && (loc_8[1] & -1) | (loc_8[0] & 0xfffff)) {
-            v1 = 1;
-        }
-        if (!v1) {
-            proot->ClearIntervalTimer((int)t2.ToNumber(t3));
-        }
+        GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+        Double x = fn.Arg(0).ToNumber(fn.Env);
+        if (!GASNumberUtil::IsNaN(x)) proot->ClearIntervalTimer((int)x);
     }
 }
-#endif
 
-// 0x805A36E0, size 0x3E8, TODO: SetTimeout__16GASIntervalTimerFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x805A3AD0, size 0xB8, line 270. Compiles, but does not match the original code.
-void GASIntervalTimer::ClearTimeout(const GASFnCall &fn) {
-    if (fn.NArgs >= 1) {
-        GASEnvironment *t1 = fn.Env;
-        GFxMovieRoot *t2 = t1->GetMovieRoot();
-        GASValue &t3 = fn.Arg(0);
-        GASEnvironment *t4 = fn.Env;
-        int v1 = 0;
-        int loc_8[2];
-        if (!((loc_8[0] & 0x7ff00000) ^ 0x7ff00000) && (loc_8[1] & -1) | (loc_8[0] & 0xfffff)) {
-            v1 = 1;
-        }
-        if (!v1) {
-            t2->ClearIntervalTimer((int)t3.ToNumber(t4));
-        }
-    }
+// setTimeout(function, interval[, params ..])
+void GASIntervalTimer::SetTimeout(const GASFnCall &fn) {
+    fn.Result->SetUndefined();
+    if (fn.NArgs < 2) return;
+
+    GASIntervalTimer *timer;
+    if (fn.Arg(0).IsFunction()) timer = new GASIntervalTimer(fn.Arg(0).ToFunction(), fn.Env->GetSC());
+    else return;
+
+    if (fn.Env->GetTarget()) timer->LevelHandle = fn.Env->GetTarget()->GetASRootMovie()->GetCharacterHandle();
+    timer->Interval = (int)fn.Arg(1).ToNumber(fn.Env);
+    timer->Timeout = true;
+    for (int i = 2; i < fn.NArgs; ++i) timer->Params.push_back(fn.Arg(i));
+
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    int id = proot->AddIntervalTimer(timer);
+    fn.Result->SetInt(id);
+    timer->Start(proot);
 }
-#endif
+
+void GASIntervalTimer::ClearTimeout(const GASFnCall &fn) { ClearInterval(fn); }

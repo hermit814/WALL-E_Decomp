@@ -1,396 +1,396 @@
-// fmod_music.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_music.h"
+#include "fmod_globals.h"
+#include "fmod_memory.h"
+#include "fmod_soundi.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__Q24FMOD11MusicSampleFv(void *self);
-extern "C" int getLengthInternal__Q24FMOD9MusicSongFPUiUi(void *self, unsigned int *a1, unsigned int a2);
-extern "C" int getPositionInternal__Q24FMOD9MusicSongFPUiUi(void *self, unsigned int *a1, unsigned int a2);
-struct VObj_14_8_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); };
-extern "C" void *__ct__Q24FMOD8ChannelIFv(void *);
-extern "C" void initNode__Q24FMOD14LinkedListNodeFv(void *);
-extern "C" int isPlaying__Q24FMOD8ChannelIFPb(void *, bool *);
-#ifdef NON_MATCHING
-extern "C" int setBPM__Q24FMOD9MusicSongFi(void *a0, int a1);
-typedef struct xE4 { char b[4]; } xE4;
-extern "C" int addDSP__Q24FMOD8ChannelIFPQ24FMOD4DSPI(void *, void *);
-extern "C" int allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib(void *, void **, int, int, int *, bool);
-extern "C" int init__Q24FMOD8ChannelIFv(void *);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb(void *, void *, bool, bool, bool);
-extern "C" int setPaused__Q24FMOD8ChannelIFb(void *, bool);
-extern "C" int setPosition__Q24FMOD8ChannelIFUiUi(void *, unsigned int, unsigned int);
-extern "C" int setVolume__Q24FMOD8ChannelIFfb(void *, float, bool);
-extern "C" int stopEx__Q24FMOD8ChannelIFbbbbbbb(void *, bool, bool, bool, bool, bool, bool, bool);
-extern "C" int stop__Q24FMOD9MusicSongFv(void *);
-#endif
+namespace FMOD {
 
-#ifdef NON_MATCHING
-// 0x8068F050, size 0x1C4, FMOD::MusicSong::play. Compiles, but does not match the original code.
-extern "C" int play__Q24FMOD9MusicSongFv(void *a0) {
-    int t1 = stop__Q24FMOD9MusicSongFv(a0);
-    if (!t1) {
-        *(int *)((char *)a0 + 0x7e0) = *(unsigned char *)((char *)a0 + 0x4f0);
-        *(int *)((char *)a0 + 0x7f0) = *(int *)((char *)a0 + 0x468);
-        *(int *)((char *)a0 + 0x7f8) = 0;
-        *(int *)((char *)a0 + 0x7fc) = 0;
-        *(int *)((char *)a0 + 0x80c) = 0;
-        *(int *)((char *)a0 + 0x808) = 0;
-        *(int *)((char *)a0 + 0x45c) = 0;
-        *(int *)((char *)a0 + 0x7ec) = 0;
-        *(int *)((char *)a0 + 0x800) = 0;
-        *(int *)((char *)a0 + 0x804) = 0;
-        *(int *)((char *)a0 + 0x464) = 0;
-        *(unsigned char *)((char *)a0 + 0x7e9) = 0;
-        if (((char *)a0 + 0x400)) {
-            initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x400));
-            initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x424));
-            *(float *)((char *)a0 + 0x43c) = 1.0f;
-            *(float *)((char *)a0 + 0x438) = 1.0f;
-            *(float *)((char *)a0 + 0x454) = 1.0f;
-            *(float *)((char *)a0 + 0x450) = 1.0f;
-            *(float *)((char *)a0 + 0x444) = 0.0f;
-            *(float *)((char *)a0 + 0x440) = 0.0f;
-            *(float *)((char *)a0 + 0x44c) = 1.0f;
-            *(float *)((char *)a0 + 0x448) = 1.0f;
-        }
-        *(int *)((char *)a0 + 0x410) = *(int *)((char *)a0 + 0x1e0);
-        *(int *)((char *)a0 + 0x414) = *(int *)((char *)a0 + 0x1e0);
-        *(float *)((char *)a0 + 0x438) = 1.0f;
-        if (*(int *)((char *)a0 + 0x1e4)) {
-            memset((void *)*(int *)((char *)a0 + 0x1e4), 0, *(int *)((char *)a0 + 0x4f4) << 8);
-        }
-        setBPM__Q24FMOD9MusicSongFi(a0, *(int *)((char *)a0 + 0x46c));
-        if (*(int *)((char *)a0 + 0x2e8) && ((char *)a0 + 0x2ec)) {
-            for (int v1 = 0; v1 < *(int *)((char *)a0 + 0x2e8); v1++) {
-                void *t2 = *(void **)((char *)&((xE4 *)a0)[v1] + 0x2ec);
-                memset(t2, 0, 672);
-                initNode__Q24FMOD14LinkedListNodeFv(t2);
-                *(int *)((char *)t2 + 0x260) = *(unsigned char *)((char *)a0 + v1 + 0x4b0);
-                *(int *)((char *)t2 + 0x254) = *(unsigned char *)((char *)a0 + v1 + 0x470);
-            }
-        }
-        if (*(int *)((char *)a0 + 0x3ec)) {
-            for (int v2 = 0; v2 < *(int *)((char *)a0 + 0x3ec); v2++) {
-                int t3 = *(int *)((char *)a0 + 0x3f0) + v2 * 580;
-                memset((void *)t3, 0, 580);
-                init__Q24FMOD8ChannelIFv((void *)(t3 + 20));
-                *(int *)((char *)t3 + 0xc) = v2;
-                *(int *)((char *)t3 + 0x30) = v2;
-                *(void **)((char *)t3 + 0x1b8) = a0;
-            }
-        }
-        *(unsigned char *)((char *)a0 + 0x7e8) = 1;
-        return 0;
+MusicSample gDummySample;
+MusicVirtualChannel gDummyVirtualChannel;
+MusicChannel gDummyChannel;
+MusicInstrument gDummyInstrument;
+
+unsigned char gSineTable[] = {
+    0, 24, 49, 74, 97, 120, 141, 161, 180, 197, 212, 224, 235, 244, 250, 253,
+    255, 253, 250, 244, 235, 224, 212, 197, 180, 161, 141, 120, 97, 74, 49, 24,
+};
+
+signed char gFineSineTable[256] = {
+    0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 16, 17, 19, 20, 22, 23,
+    24, 26, 27, 29, 30, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
+    45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 56, 57, 58, 59,
+    59, 60, 60, 61, 61, 62, 62, 62, 63, 63, 63, 64, 64, 64, 64, 64,
+    64, 64, 64, 64, 64, 64, 63, 63, 63, 62, 62, 62, 61, 61, 60, 60,
+    59, 59, 58, 57, 56, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46,
+    45, 44, 43, 42, 41, 39, 38, 37, 36, 34, 33, 32, 30, 29, 27, 26,
+    24, 23, 22, 20, 19, 17, 16, 14, 12, 11, 9, 8, 6, 5, 3, 2,
+    0, -2, -3, -5, -6, -8, -9, -11, -12, -14, -16, -17, -19, -20, -22, -23,
+    -24, -26, -27, -29, -30, -32, -33, -34, -36, -37, -38, -39, -41, -42, -43, -44,
+    -45, -46, -47, -48, -49, -50, -51, -52, -53, -54, -55, -56, -56, -57, -58, -59,
+    -59, -60, -60, -61, -61, -62, -62, -62, -63, -63, -63, -64, -64, -64, -64, -64,
+    -64, -64, -64, -64, -64, -64, -63, -63, -63, -62, -62, -62, -61, -61, -60, -60,
+    -59, -59, -58, -57, -56, -56, -55, -54, -53, -52, -51, -50, -49, -48, -47, -46,
+    -45, -44, -43, -42, -41, -39, -38, -37, -36, -34, -33, -32, -30, -29, -27, -26,
+    -24, -23, -22, -20, -19, -17, -16, -14, -12, -11, -9, -8, -6, -5, -3, -2,
+};
+
+int gPeriodTable[] = {
+    27392, 25856, 24384, 23040, 21696, 20480, 19328, 18240, 17216, 16256, 15360, 14496,
+    13696, 12928, 12192, 11520, 10848, 10240, 9664, 9120, 8608, 8128, 7680, 7248,
+    6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624,
+    3424, 3232, 3048, 2880, 2712, 2560, 2416, 2280, 2152, 2032, 1920, 1812,
+    1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 906,
+    856, 808, 762, 720, 678, 640, 604, 570, 538, 508, 480, 453,
+    428, 404, 381, 360, 339, 320, 302, 285, 269, 254, 240, 226,
+    214, 202, 190, 180, 170, 160, 151, 143, 135, 127, 120, 113,
+    107, 101, 95, 90, 85, 80, 75, 71, 67, 63, 60, 56,
+    53, 50, 47, 45, 42, 40, 37, 35, 33, 31, 30, 28,
+    26, 25, 23, 22, 21, 20, 18, 17, 16, 15, 15, 14,
+    0, 0,
+};
+
+int gITLogPeriodTable[] = {
+    54784, 51712, 48768, 46080, 43392, 40960, 38656, 36480, 34432, 32512, 30720, 28992,
+    27392, 25856, 24384, 23040, 21696, 20480, 19328, 18240, 17216, 16256, 15360, 14496,
+    13696, 12928, 12192, 11520, 10848, 10240, 9664, 9120, 8608, 8128, 7680, 7248,
+    6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624,
+    3424, 3232, 3048, 2880, 2712, 2560, 2416, 2280, 2152, 2032, 1920, 1812,
+    1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 906,
+    856, 808, 762, 720, 678, 640, 604, 570, 538, 508, 480, 453,
+    428, 404, 381, 360, 339, 320, 302, 285, 269, 254, 240, 226,
+    214, 202, 190, 180, 170, 160, 151, 143, 135, 127, 120, 113,
+    107, 101, 95, 90, 85, 80, 75, 71, 67, 63, 60, 56,
+    53, 50, 47, 45, 42, 40, 37, 35, 33, 31, 30, 28,
+    26, 25, 23, 22, 21, 20, 18, 17, 16, 15, 15, 14,
+};
+
+FMOD_RESULT MusicSong::play() {
+    FMOD_RESULT result;
+    int count;
+
+    result = stop();
+    if (result != FMOD_OK) {
+        return result;
     }
-    return t1;
-}
-#endif
 
-// 0x8068F220, size 0xE8, FMOD::MusicSong::spawnNewVirtualChannel
-extern "C" int spawnNewVirtualChannel__Q24FMOD9MusicSongFPQ24FMOD12MusicChannelPQ24FMOD11MusicSamplePPQ24FMOD19MusicVirtualChannel(void *a0, void *a1, void *a2, void **a3) {
-    int t1 = *(int *)((char *)a0 + 0x3ec);
-    int v1 = 0;
-    int i;
-    for (i = 0; i < t1; i++) {
-        int t2 = *(int *)((char *)a0 + 0x3f0) + i * 580;
-        if (!*(unsigned char *)((char *)t2 + 0x10)) {
-            *(unsigned char *)((char *)t2 + 0x10) = 1;
-            v1 = t2;
+    mGlobalVolume = mDefaultGlobalVolume;
+    mSpeed = mDefaultSpeed;
+    mRow = 0;
+    mOrder = 0;
+    mNextOrder = 0;
+    mNextRow = 0;
+    mMixSamplesLeft = 0;
+    mTick = 0;
+    mPatternDelay = 0;
+    mPatternDelayTick = 0;
+    mPCMOffset = 0;
+    mFinished = false;
+
+    new (&mChannelGroup) ChannelGroupI();
+
+    mChannelGroup.mDSPHead = mDSPHead;
+    mChannelGroup.mDSPMixTarget = mDSPHead;
+    mChannelGroup.mVolume = 1.0f;
+
+    if (mVisited) {
+        memset(mVisited, 0, mNumOrders * 256);
+    }
+
+    setBPM(mDefaultBPM);
+
+    if (mNumChannels && mMusicChannel) {
+        for (count = 0; count < mNumChannels; count++) {
+            MusicChannel *cptr = mMusicChannel[count];
+
+            memset(cptr, 0, sizeof(MusicChannel));
+
+            cptr->mVirtualChannelHead.initNode();
+            cptr->mChannelVolume = mDefaultVolume[count];
+            cptr->mPan = mDefaultPan[count];
+        }
+    }
+
+    if (mNumVirtualChannels) {
+        for (count = 0; count < mNumVirtualChannels; count++) {
+            MusicVirtualChannel *vcptr = &mVirtualChannel[count];
+
+            memset(vcptr, 0, sizeof(MusicVirtualChannel));
+
+            vcptr->mChannel.init();
+            vcptr->mIndex = count;
+            vcptr->mChannel.mIndex = count;
+            vcptr->mSong = this;
+        }
+    }
+
+    mPlaying = true;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT MusicSong::spawnNewVirtualChannel(MusicChannel *channel, MusicSample *sample, MusicVirtualChannel **newvchannel) {
+    MusicVirtualChannel *vcptr = 0;
+    int count;
+
+    for (count = 0; count < mNumVirtualChannels; count++) {
+        MusicVirtualChannel *current = &mVirtualChannel[count];
+
+        if (!current->mInUse) {
+            current->mInUse = true;
+            vcptr = current;
             break;
         }
     }
-    if (!v1) {
-        return 33;
+
+    if (!vcptr) {
+        return FMOD_ERR_INTERNAL;
     }
-    void *t3 = *(void **)a1;
-    *(void **)v1 = t3;
-    *(void **)((char *)v1 + 0x4) = a1;
-    *(int *)((char *)*(void **)v1 + 0x4) = v1;
-    *(int *)*(void **)((char *)v1 + 0x4) = v1;
-    *(unsigned char *)((char *)v1 + 0x1bf) = 0;
-    *(int *)((char *)v1 + 0x1e8) = 0;
-    *(int *)((char *)v1 + 0x1ec) = 0;
-    *(int *)((char *)v1 + 0x1f4) = 64;
-    *(int *)((char *)v1 + 0x1f0) = 0x400000;
-    *(int *)((char *)v1 + 0x1f8) = 0;
-    *(unsigned char *)((char *)v1 + 0x1fc) = 0;
-    *(int *)((char *)v1 + 0x200) = 0;
-    *(int *)((char *)v1 + 0x204) = 0;
-    *(int *)((char *)v1 + 0x20c) = 128;
-    *(int *)((char *)v1 + 0x208) = 0x800000;
-    *(int *)((char *)v1 + 0x210) = 0;
-    *(unsigned char *)((char *)v1 + 0x214) = 0;
-    *(int *)((char *)v1 + 0x218) = 0;
-    *(int *)((char *)v1 + 0x21c) = 0;
-    *(int *)((char *)v1 + 0x220) = 0;
-    *(int *)((char *)v1 + 0x224) = 0;
-    *(int *)((char *)v1 + 0x228) = 0;
-    *(unsigned char *)((char *)v1 + 0x22c) = 0;
-    *(int *)((char *)v1 + 0x230) = 1024;
-    if (a3) {
-        *a3 = (void *)v1;
+
+    vcptr->addAfter(&channel->mVirtualChannelHead);
+
+    vcptr->mBackground = false;
+    vcptr->mEnvVolume.mTick = 0;
+    vcptr->mEnvVolume.mPosition = 0;
+    vcptr->mEnvVolume.mValue = 64;
+    vcptr->mEnvVolume.mFraction = 64 << 16;
+    vcptr->mEnvVolume.mDelta = 0;
+    vcptr->mEnvVolume.mStopped = false;
+    vcptr->mEnvPan.mTick = 0;
+    vcptr->mEnvPan.mPosition = 0;
+    vcptr->mEnvPan.mValue = 128;
+    vcptr->mEnvPan.mFraction = 128 << 16;
+    vcptr->mEnvPan.mDelta = 0;
+    vcptr->mEnvPan.mStopped = false;
+    vcptr->mEnvPitchTick = 0;
+    vcptr->mEnvPitchPosition = 0;
+    vcptr->mEnvPitchFraction = 0;
+    vcptr->mEnvPitchValue = 0;
+    vcptr->mEnvPitchDelta = 0;
+    vcptr->mEnvPitchStopped = false;
+    vcptr->mFadeOutVolume = 1024;
+
+    if (newvchannel) {
+        *newvchannel = vcptr;
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8068F310, size 0xA8, FMOD::MusicVirtualChannel::cleanUp
-extern "C" int cleanUp__Q24FMOD19MusicVirtualChannelFv(void *self) {
-    bool tmp1;
-    tmp1 = false;
-    isPlaying__Q24FMOD8ChannelIFPb(((char *)self + 0x14), &tmp1);
-    if (!tmp1) {
-        if (*(int *)((char *)*(int *)((char *)self + 0x1b8) + 0x3fc)) {
-            ((VObj_14_8_663C *)*(int *)((char *)*(int *)((char *)*(int *)((char *)self + 0x1b8) + 0x3fc) + *(int *)((char *)self + 0x30) * 4))->f8();
+FMOD_RESULT MusicVirtualChannel::cleanUp() {
+    bool isplaying = false;
+
+    mChannel.isPlaying(&isplaying);
+
+    if (!isplaying) {
+        if (mSong->mDSPChannel) {
+            mSong->mDSPChannel[mChannel.mIndex]->remove();
         }
-        *(unsigned char *)((char *)self + 0x1c0) = 0;
-        *(int *)*(int *)((char *)self + 0x4) = *(int *)self;
-        *(int *)((char *)*(int *)self + 0x4) = *(int *)((char *)self + 0x4);
-        *(void **)((char *)self + 0x4) = self;
-        *(void **)self = self;
-        *(int *)((char *)self + 0x8) = 0;
-        *(unsigned char *)((char *)self + 0x10) = 0;
+
+        mNoteControl = 0;
+        removeNode();
+        mInUse = false;
     }
-    return 0;
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x8068F3C0, size 0x94, FMOD::MusicSong::setBPM. Compiles, but does not match the original code.
-extern "C" int setBPM__Q24FMOD9MusicSongFi(void *a0, int a1) {
-    if (a1 < 1) {
-        a1 = 1;
-    }
-    *(int *)((char *)a0 + 0x7f4) = a1;
-    float t1 = 2.0f * (float)a1 / 5.0f * *(float *)((char *)a0 + 0x7d4);
-    if (t1 >= 0.01f) {
-        *(int *)((char *)a0 + 0x460) = (int)((float)*(int *)((char *)*(void **)((char *)a0 + 0x1c) + 0x108) / t1);
-    }
-    return 0;
-}
-#endif
+FMOD_RESULT MusicSong::setBPM(int bpm) {
+    float hz;
 
-// 0x8068F460, size 0x110, TODO: stop__Q24FMOD9MusicSongFv
-#ifdef NON_MATCHING
-// 0x8068F570, size 0x1A4, FMOD::MusicSong::playSound. Compiles, but does not match the original code.
-extern "C" int playSound__Q24FMOD9MusicSongFPQ24FMOD11MusicSamplePQ24FMOD19MusicVirtualChannelbPQ24FMOD13_SNDMIXPLUGIN(void *a0, void *a1, void *a2, bool a3, void *a4) {
-    void *tmp1;
-    tmp1 = (void *)*(int *)((char *)a2 + 0x44);
-    int t1 = *(int *)((char *)a0 + 0x3f4);
-    int v2;
-    if (*(unsigned char *)((char *)a2 + 0x11)) {
-        v2 = *(int *)((char *)a2 + 0xc) + *(int *)((char *)a0 + 0x3ec);
-    } else {
-        v2 = *(int *)((char *)a2 + 0xc);
+    if (bpm < 1) {
+        bpm = 1;
     }
-    int t2 = allocateChannel__Q24FMOD11ChannelPoolFPPQ24FMOD11ChannelRealiiPib((void *)t1, &tmp1, v2, 1, 0, false);
-    if (t2) {
-        return t2;
-    }
-    *(bool *)((char *)a2 + 0x11) = *(unsigned char *)((char *)a2 + 0x11) == 0;
-    if (*(int *)((char *)a2 + 0x44)) {
-        setVolume__Q24FMOD8ChannelIFfb((void *)((char *)a2 + 0x14), 0.0f, false);
-    }
-    *(void **)((char *)a2 + 0x44) = tmp1;
-    if (a4) {
-        *(void **)((char *)a2 + 0xa0) = a4;
-    } else {
-        *(void **)((char *)a2 + 0xa0) = (void *)((char *)a0 + 0x400);
-    }
-    int t3 = *(int *)a1;
-    int t4 = play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb((void *)((char *)a2 + 0x14), (void *)t3, true, true, false);
-    if (t4) {
-        stopEx__Q24FMOD8ChannelIFbbbbbbb((void *)((char *)a2 + 0x14), false, false, true, true, false, false, false);
-        return t4;
-    }
-    int t5 = *(int *)((char *)a2 + 0x1dc);
-    if (t5) {
-        setPosition__Q24FMOD8ChannelIFUiUi((void *)((char *)a2 + 0x14), t5, 2);
-        *(int *)((char *)a2 + 0x1dc) = 0;
-    }
-    void *t6 = *(void **)((char *)a0 + 0x3fc);
-    if (t6) {
-        ((VObj_14_8_663C *)((int *)t6)[*(int *)((char *)a2 + 0x30)])->f8();
-        if (a3) {
-            addDSP__Q24FMOD8ChannelIFPQ24FMOD4DSPI((void *)((char *)a2 + 0x14), (void *)(*(int **)((char *)a0 + 0x3fc))[*(int *)((char *)a2 + 0x30)]);
-        }
-    }
-    setPaused__Q24FMOD8ChannelIFb((void *)((char *)a2 + 0x14), false);
-    return 0;
-}
-#endif
 
-// 0x8068F720, size 0x100, FMOD::MusicSong::fineTune2Hz
-extern "C" int fineTune2Hz__Q24FMOD9MusicSongFUcPUi(void *a0, unsigned char a1, unsigned int *a2) {
-    if (!a2) {
-        return 37;
+    mBPM = bpm;
+
+    hz = 2.0f * (float)bpm / 5.0f;
+    hz *= mMasterSpeed;
+
+    if (hz >= 0.01f) {
+        mMixSamplesPerTick = (int)(waveformat->frequency / hz);
     }
-    switch (a1) {
-    case 0: {
-        *a2 = 8363;
-        break;
-    }
-    case 1: {
-        *a2 = 8413;
-        break;
-    }
-    case 2: {
-        *a2 = 8463;
-        break;
-    }
-    case 3: {
-        *a2 = 8529;
-        break;
-    }
-    case 4: {
-        *a2 = 8581;
-        break;
-    }
-    case 5: {
-        *a2 = 8651;
-        break;
-    }
-    case 6: {
-        *a2 = 8723;
-        break;
-    }
-    case 7: {
-        *a2 = 8757;
-        break;
-    }
-    case 8: {
-        *a2 = 7895;
-        break;
-    }
-    case 9: {
-        *a2 = 7941;
-        break;
-    }
-    case 10: {
-        *a2 = 7985;
-        break;
-    }
-    case 11: {
-        *a2 = 8046;
-        break;
-    }
-    case 12: {
-        *a2 = 8107;
-        break;
-    }
-    case 13: {
-        *a2 = 8169;
-        break;
-    }
-    case 14: {
-        *a2 = 8232;
-        break;
-    }
-    case 15: {
-        *a2 = 8280;
-        break;
-    }
-    default: {
-        *a2 = 8363;
-        break;
-    }
-    }
-    return 0;
+
+    return FMOD_OK;
 }
 
-// 0x8068F820, size 0x64, FMOD::MusicSong::getLengthInternal
-extern "C" int getLengthInternal__Q24FMOD9MusicSongFPUiUi(void *self, unsigned int *a1, unsigned int a2) {
-    if (a2 == 256) {
-        *a1 = *(int *)((char *)self + 0x4f4);
-        return 0;
-    } else {
-        if (a2 == 1024) {
-            *a1 = *(int *)((char *)self + 0x4f8);
-            return 0;
-        } else {
-            if (a2 == 512) {
-                *a1 = *(int *)((char *)*(int *)((char *)self + 0x1dc) + *(unsigned char *)((char *)self + *(int *)((char *)self + 0x7fc) + 0x1e8) * 8);
-                return 0;
-            } else {
-                return 0;
+FMOD_RESULT MusicSong::stop() {
+    mPlaying = false;
+    mFinished = true;
+
+    if (mMusicChannel) {
+        int count;
+
+        for (count = 0; count < mNumChannels; count++) {
+            MusicChannel *cptr = mMusicChannel[count];
+
+            if (cptr && cptr->mVirtualChannelHead.getNodeNext()) {
+                while (!cptr->mVirtualChannelHead.isEmpty()) {
+                    MusicVirtualChannel *vcptr = (MusicVirtualChannel *)cptr->mVirtualChannelHead.getNodeNext();
+
+                    vcptr->mChannel.stopEx(false, false, true, true, false, false, false);
+                    vcptr->mChannel.mRealChannel[0] = 0;
+
+                    if (mDSPChannel) {
+                        mDSPChannel[vcptr->mChannel.mIndex]->remove();
+                    }
+
+                    vcptr->cleanUp();
+                }
             }
         }
     }
+
+    return FMOD_OK;
 }
 
-// 0x8068F890, size 0x58, FMOD::MusicSong::getPositionInternal
-extern "C" int getPositionInternal__Q24FMOD9MusicSongFPUiUi(void *self, unsigned int *a1, unsigned int a2) {
-    if (a2 == 256) {
-        *a1 = *(int *)((char *)self + 0x7fc);
-        return 0;
+FMOD_RESULT MusicSong::playSound(MusicSample *sample, MusicVirtualChannel *vcptr, bool addtodsp, struct _SNDMIXPLUGIN *plugin) {
+    FMOD_RESULT result;
+    ChannelI *channeli = &vcptr->mChannel;
+    ChannelReal *channel = channeli->mRealChannel[0];
+
+    result = mChannelPool->allocateChannel(&channel, vcptr->mAlternate ? vcptr->mIndex + mNumVirtualChannels : vcptr->mIndex, 1, 0, false);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    vcptr->mAlternate = !vcptr->mAlternate;
+
+    if (channeli->mRealChannel[0]) {
+        vcptr->mChannel.setVolume(0.0f, false);
+    }
+
+    channeli->mRealChannel[0] = channel;
+
+    if (plugin) {
+        channeli->mChannelGroup = (ChannelGroupI *)plugin;
     } else {
-        if (a2 == 1024) {
-            *a1 = *(unsigned char *)((char *)self + *(int *)((char *)self + 0x7fc) + 0x1e8);
-            return 0;
-        } else {
-            if (a2 == 512) {
-                *a1 = *(int *)((char *)self + 0x7f8);
-                return 0;
-            } else {
-                return 0;
-            }
+        channeli->mChannelGroup = &mChannelGroup;
+    }
+
+    result = channeli->play(sample->mSound, true, true, false);
+    if (result != FMOD_OK) {
+        channeli->stopEx(false, false, true, true, false, false, false);
+        return result;
+    }
+
+    if (vcptr->mSampleOffset) {
+        channeli->setPosition(vcptr->mSampleOffset, FMOD_TIMEUNIT_PCM);
+        vcptr->mSampleOffset = 0;
+    }
+
+    if (mDSPChannel) {
+        mDSPChannel[channeli->mIndex]->remove();
+
+        if (addtodsp) {
+            channeli->addDSP(mDSPChannel[channeli->mIndex]);
         }
     }
+
+    channeli->setPaused(false);
+
+    return FMOD_OK;
 }
 
-// 0x8068F8F0, size 0x10, FMOD::MusicSong::getLengthCallback
-extern "C" int getLengthCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi(void *self, void *a1, unsigned int *a2, unsigned int a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+FMOD_RESULT MusicSong::fineTune2Hz(unsigned char finetune, unsigned int *speed) {
+    if (!speed) {
+        return FMOD_ERR_INVALID_PARAM;
     }
-    return getLengthInternal__Q24FMOD9MusicSongFPUiUi(v1, (unsigned int *)a1, (unsigned int)a2);
-}
 
-// 0x8068F900, size 0x10, FMOD::MusicSong::getPositionCallback
-extern "C" int getPositionCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi(void *self, void *a1, unsigned int *a2, unsigned int a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    switch (finetune) {
+    case 0:
+        *speed = 8363;
+        break;
+    case 1:
+        *speed = 8413;
+        break;
+    case 2:
+        *speed = 8463;
+        break;
+    case 3:
+        *speed = 8529;
+        break;
+    case 4:
+        *speed = 8581;
+        break;
+    case 5:
+        *speed = 8651;
+        break;
+    case 6:
+        *speed = 8723;
+        break;
+    case 7:
+        *speed = 8757;
+        break;
+    case 8:
+        *speed = 7895;
+        break;
+    case 9:
+        *speed = 7941;
+        break;
+    case 10:
+        *speed = 7985;
+        break;
+    case 11:
+        *speed = 8046;
+        break;
+    case 12:
+        *speed = 8107;
+        break;
+    case 13:
+        *speed = 8169;
+        break;
+    case 14:
+        *speed = 8232;
+        break;
+    case 15:
+        *speed = 8280;
+        break;
+    default:
+        *speed = 8363;
+        break;
     }
-    return getPositionInternal__Q24FMOD9MusicSongFPUiUi(v1, (unsigned int *)a1, (unsigned int)a2);
+
+    return FMOD_OK;
 }
 
-// 0x8068F910, size 0x4C, TODO: __sinit_\fmod_music_cpp
-// 0x8068F960, size 0x28, FMOD::MusicSample::constructor
-extern "C" void *__ct__Q24FMOD11MusicSampleFv(void *self) {
-    *(int *)self = 0;
-    *(int *)((char *)self + 0x4) = 8363;
-    *(unsigned char *)((char *)self + 0x8) = 255;
-    *(int *)((char *)self + 0xc) = 0;
-    *(int *)((char *)self + 0x10) = 0;
-    *(int *)((char *)self + 0x14) = 0;
-    return self;
+FMOD_RESULT MusicSong::getLengthInternal(unsigned int *length, FMOD_TIMEUNIT lengthtype) {
+    if (lengthtype == FMOD_TIMEUNIT_MODORDER) {
+        *length = mNumOrders;
+        return FMOD_OK;
+    } else if (lengthtype == FMOD_TIMEUNIT_MODPATTERN) {
+        *length = mNumPatterns;
+        return FMOD_OK;
+    } else if (lengthtype == FMOD_TIMEUNIT_MODROW) {
+        *length = mPattern[mOrderList[mOrder]].mRows;
+        return FMOD_OK;
+    }
+
+    return FMOD_OK;
 }
 
-// 0x8068F990, size 0x38, FMOD::MusicVirtualChannel::constructor
-extern "C" void *__ct__Q24FMOD19MusicVirtualChannelFv(void *self) {
-    initNode__Q24FMOD14LinkedListNodeFv(self);
-    __ct__Q24FMOD8ChannelIFv(((char *)self + 0x14));
-    return self;
+FMOD_RESULT MusicSong::getPositionInternal(unsigned int *position, FMOD_TIMEUNIT postype) {
+    if (postype == FMOD_TIMEUNIT_MODORDER) {
+        *position = mOrder;
+        return FMOD_OK;
+    } else if (postype == FMOD_TIMEUNIT_MODPATTERN) {
+        *position = mOrderList[mOrder];
+        return FMOD_OK;
+    } else if (postype == FMOD_TIMEUNIT_MODROW) {
+        *position = mRow;
+        return FMOD_OK;
+    }
+
+    return FMOD_OK;
 }
 
-// 0x8068F9D0, size 0x38, FMOD::MusicChannel::constructor
-extern "C" void *__ct__Q24FMOD12MusicChannelFv(void *self) {
-    initNode__Q24FMOD14LinkedListNodeFv(self);
-    __ct__Q24FMOD8ChannelIFv(((char *)self + 0x14));
-    return self;
+FMOD_RESULT MusicSong::getLengthCallback(FMOD_CODEC_STATE *codec_state, unsigned int *length, FMOD_TIMEUNIT lengthtype) {
+    return ((MusicSong *)codec_state)->getLengthInternal(length, lengthtype);
 }
 
-// 0x8068FA10, size 0x50, FMOD::MusicInstrument::constructor
-extern "C" void *__ct__Q24FMOD15MusicInstrumentFv(void *a0) {
-    void *v1 = (void *)((char *)a0 + 0x20);
-    do {
-        __ct__Q24FMOD11MusicSampleFv(v1);
-        v1 = (void *)((char *)v1 + 0x30);
-    } while (v1 < (void *)((char *)a0 + 0x320));
-    return a0;
+FMOD_RESULT MusicSong::getPositionCallback(FMOD_CODEC_STATE *codec_state, unsigned int *position, FMOD_TIMEUNIT postype) {
+    return ((MusicSong *)codec_state)->getPositionInternal(position, postype);
+}
+
 }

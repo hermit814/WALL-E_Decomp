@@ -1,50 +1,154 @@
-// lyt_arcResourceAccessor.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "types.h"
+#include "ut.h"
+#include "charwriter.h"
+#include "textwriter.h"
+#include "lyt.h"
 
+typedef struct ARCHandle {
+    void *archiveStartAddr;
+    void *FSTStart;
+    void *fileStart;
+    u32 entryNum;
+    char *FSTStringStart;
+    u32 FSTLength;
+    u32 currDir;
+} ARCHandle;
+typedef struct ARCFileInfo { ARCHandle *handle; u32 startOffset; u32 length; } ARCFileInfo;
+typedef struct ARCDir { ARCHandle *handle; u32 entryNum; u32 location; u32 next; } ARCDir;
+typedef struct ARCDirEntry { ARCHandle *handle; u32 entryNum; BOOL isDir; char *name; } ARCDirEntry;
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int ARCInitHandle(void *, void *);
-extern "C" void *__ct__Q36nw4hbm3lyt16ResourceAccessorFv(void *);
-extern "C" int __vt__Q36nw4hbm3lyt19ArcResourceAccessor[];
-extern "C" int strcmp(const char *, const char *);
-extern "C" char *strncpy(char *, const char *, unsigned long);
-
-// 0x805F571C, size 0xDC, TODO: FindNameResource__37@unnamed@lyt_arcResourceAccessor_cpp@FP9ARCHandlePCc
-// 0x805F57F8, size 0x148, TODO: GetResourceSub__37@unnamed@lyt_arcResourceAccessor_cpp@FP9ARCHandlePCcUlPCcPUl
-// 0x805F5940, size 0x5C, nw4hbm::lyt::ArcResourceAccessor::constructor
-extern "C" void *__ct__Q36nw4hbm3lyt19ArcResourceAccessorFv(void *self) {
-    __ct__Q36nw4hbm3lyt16ResourceAccessorFv(self);
-    *(int *)((char *)self + 0x28) = 0;
-    *(int *)((char *)self + 0x2c) = 0;
-    *(int *)self = (int)__vt__Q36nw4hbm3lyt19ArcResourceAccessor;
-    *(int *)((char *)self + 0x20) = 0;
-    *(int *)((char *)self + 0x24) = 0;
-    *(void **)((char *)self + 0x28) = ((char *)self + 0x28);
-    *(void **)((char *)self + 0x2c) = ((char *)self + 0x28);
-    return self;
+extern "C" {
+int stricmp(const char *, const char *);
+BOOL ARCInitHandle(void *arcStart, ARCHandle *handle);
+BOOL ARCFastOpen(ARCHandle *handle, s32 entrynum, ARCFileInfo *af);
+s32 ARCConvertPathToEntrynum(ARCHandle *handle, const char *pathPtr);
+void *ARCGetStartAddrInMem(ARCFileInfo *af);
+u32 ARCGetLength(ARCFileInfo *af);
+BOOL ARCClose(ARCFileInfo *af);
+BOOL ARCChangeDir(ARCHandle *handle, const char *dirName);
+BOOL ARCOpenDir(ARCHandle *handle, const char *dirName, ARCDir *dir);
+BOOL ARCReadDir(ARCDir *dir, ARCDirEntry *dirent);
+BOOL ARCCloseDir(ARCDir *dir);
 }
 
-// 0x805F599C, size 0x7C, nw4hbm::lyt::ArcResourceAccessor::Attach
-extern "C" int Attach__Q36nw4hbm3lyt19ArcResourceAccessorFPvPCc(void *self, void *a1, const char *a2) {
-    if (!ARCInitHandle(a1, ((char *)self + 0x4))) {
-        return 0;
-    }
-    *(void **)((char *)self + 0x20) = a1;
-    strncpy((char *)((char *)self + 0x30), a2, 127);
-    *(unsigned char *)((char *)self + 0xaf) = 0;
-    return 1;
-}
+using namespace nw4hbm;
+using namespace nw4hbm::lyt;
 
-// 0x805F5A18, size 0x20, TODO: GetResource__Q36nw4hbm3lyt19ArcResourceAccessorFUlPCcPUl
-// 0x805F5A38, size 0x70, nw4hbm::lyt::ArcResourceAccessor::GetFont
-static inline int GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc_inl1(const char *t1, void *t2, void *t3) {
-    for (; t3 != (char *)t2 + 0x28; t3 = *(void **)t3) {
-        if (!strcmp(t1, (const char *)((char *)t3 + 0x8))) {
-            return *(int *)((char *)t3 + 0x88);
+namespace {
+
+s32 FindNameResource(ARCHandle *pArcHandle, const char *resName) {
+    s32 entryNum = -1;
+    ARCDir dir;
+    ARCDirEntry dirEntry;
+    ARCOpenDir(pArcHandle, ".", &dir);
+    while (ARCReadDir(&dir, &dirEntry)) {
+        if (dirEntry.isDir) {
+            ARCChangeDir(pArcHandle, dirEntry.name);
+            entryNum = FindNameResource(pArcHandle, resName);
+            ARCChangeDir(pArcHandle, "..");
+            if (entryNum != -1) {
+                break;
+            }
+        } else if (stricmp(resName, dirEntry.name) == 0) {
+            entryNum = dirEntry.entryNum;
+            break;
         }
     }
-    return 0;
+    ARCCloseDir(&dir);
+    return entryNum;
 }
-extern "C" int GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc(void *self, const char *a1) {
-    return GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc_inl1(a1, self, (void *)*(void **)((char *)self + 0x28));
+
+void *GetResourceSub(ARCHandle *pArcHandle, const char *resRootDir, u32 resType, const char *name, u32 *pSize) {
+    s32 entryNum = -1;
+    if (ARCConvertPathToEntrynum(pArcHandle, resRootDir) != -1) {
+        if (ARCChangeDir(pArcHandle, resRootDir)) {
+            if (resType == 0) {
+                entryNum = FindNameResource(pArcHandle, name);
+            } else {
+                char resTypeStr[5];
+                resTypeStr[0] = (char)(resType >> 24);
+                resTypeStr[1] = (char)(resType >> 16);
+                resTypeStr[2] = (char)(resType >> 8);
+                resTypeStr[3] = (char)(resType >> 0);
+                resTypeStr[4] = 0;
+                if (ARCConvertPathToEntrynum(pArcHandle, resTypeStr) != -1) {
+                    if (ARCChangeDir(pArcHandle, resTypeStr)) {
+                        entryNum = ARCConvertPathToEntrynum(pArcHandle, name);
+                        ARCChangeDir(pArcHandle, "..");
+                    }
+                }
+            }
+            ARCChangeDir(pArcHandle, "..");
+        }
+    }
+    if (entryNum != -1) {
+        ARCFileInfo arcFileInfo;
+        ARCFastOpen(pArcHandle, entryNum, &arcFileInfo);
+        void *resPtr = ARCGetStartAddrInMem(&arcFileInfo);
+        if (pSize) {
+            *pSize = ARCGetLength(&arcFileInfo);
+        }
+        ARCClose(&arcFileInfo);
+        return resPtr;
+    }
+    return NULL;
 }
+
+}  // namespace
+
+namespace nw4hbm {
+namespace lyt {
+
+class FontRefLink {
+public:
+    const char *GetFontName() const { return mFontName; }
+    ut::Font *GetFont() const { return mpFont; }
+    ut::LinkListNode mLink;
+    char mFontName[128];
+    ut::Font *mpFont;
+};
+typedef ut::LinkList<FontRefLink, 0> FontRefLinkList;
+
+class ArcResourceAccessor : public ResourceAccessor {
+public:
+    ArcResourceAccessor();
+    virtual ~ArcResourceAccessor() {}
+    virtual void *GetResource(u32 resType, const char *name, u32 *pSize);
+    virtual ut::Font *GetFont(const char *name);
+    bool Attach(void *archiveStart, const char *resourceRootDirectory);
+
+    ARCHandle mArcHandle;
+    void *mArcBuf;
+    FontRefLinkList mFontList;
+    char mResRootDir[128];
+};
+
+
+ArcResourceAccessor::ArcResourceAccessor() : mArcBuf(NULL) {}
+
+bool ArcResourceAccessor::Attach(void *archiveStart, const char *resourceRootDirectory) {
+    BOOL bSuccess = ARCInitHandle(archiveStart, &mArcHandle);
+    if (!bSuccess) {
+        return false;
+    }
+    mArcBuf = archiveStart;
+    strncpy(mResRootDir, resourceRootDirectory, sizeof(mResRootDir) - 1);
+    mResRootDir[sizeof(mResRootDir) - 1] = 0;
+    return true;
+}
+
+void *ArcResourceAccessor::GetResource(u32 resType, const char *name, u32 *pSize) {
+    return GetResourceSub(&mArcHandle, mResRootDir, resType, name, pSize);
+}
+
+ut::Font *ArcResourceAccessor::GetFont(const char *name) {
+    for (FontRefLinkList::Iterator it = mFontList.GetBeginIter(); it != mFontList.GetEndIter(); ++it) {
+        if (strcmp(name, it->GetFontName()) == 0) {
+            return it->GetFont();
+        }
+    }
+    return NULL;
+}
+
+}  // namespace lyt
+}  // namespace nw4hbm

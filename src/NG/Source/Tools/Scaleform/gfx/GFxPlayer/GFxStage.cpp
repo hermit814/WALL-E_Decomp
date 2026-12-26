@@ -1,163 +1,136 @@
-// GFxStage.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxStage.cpp - ActionScript Stage class: size, scale mode and alignment of the movie
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxStage.h"
+#include "GFxAction.h"
+#include "GFxAsBroadcaster.h"
 
+GASStageObject::GASStageObject(GASEnvironment *penv) { Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Stage)); }
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__14GASStageObjectFP14GASEnvironment(void *, void *);
-extern "C" int __vt__14GASStageObject[];
+// The functions of Stage are those of AsBroadcaster
+static void GFx_StageFuncStub(const GASFnCall &fn) { fn.Result->SetUndefined(); }
 
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
+static const GASNameFunction GFx_StageFunctionTable[] = {
+    {"addListener", &GFx_StageFuncStub},
+    {"removeListener", &GFx_StageFuncStub},
+    {"broadcastMessage", &GFx_StageFuncStub},
+    {0, 0},
+};
 
-// 0x8054C880, size 0xA0, line 29
-GASStageObject::GASStageObject(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
-    GPtr<GASObject> tmp1 = penv->GetPrototype((GASBuiltinType)18);
-    this->Set__proto__(&penv->StringContext, tmp1.pObject);
+GASStageProto::GASStageProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor) : GASPrototype<GASStageObject, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, GFx_StageFunctionTable, pprototype);
 }
 
-// 0x8054C920, size 0x38, line 37
-void GFx_StageFuncStub(const GASFnCall &a0) {
-    GASValue *t1 = a0.Result;
-    t1->DropRefs();
-    t1->T.Type = 0;
-}
-
-// 0x8054C960, size 0x2F4, line 50
-extern const GASNameFunction GASArrayFunctionTable[];
-extern const GASNameFunction GAS_AsBcFunctionTable[];
-extern const GASNameFunction GAS_BooleanFunctionTable[];
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-extern const GASNameFunction GAS_ColorFunctionTable[];
-extern const GASNameFunction GAS_DateFunctionTable[];
-extern const GASNameFunction GAS_FunctionObjectTable[];
-extern const GASNameFunction GAS_MatrixFunctionTable[];
-extern const GASNameFunction GAS_MouseFunctionTable[];
-extern const GASNameFunction GAS_MovieClipLoaderFuncTable[];
-extern const GASNameFunction GAS_SoundFunctionTable[];
-extern const GASNameFunction GAS_StringFunctionTable[];
-extern const GASNameFunction GAS_TextFieldExtFunctionTable[];
-extern const GASNameFunction GAS_TextFieldFunctionTable[];
-extern const GASNameFunction GAS_TextFormatFunctionTable[];
-extern const GASNameFunction GFx_BitmapDataFunctionTable[];
-extern const GASNameFunction GFx_StageFunctionTable[];
-extern const GASNameFunction MovieClipFunctionTable[];
-extern const GASNameFunction NumberFunctionTable[];
-GASStageProto::GASStageProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASStageObject, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, GFx_StageFunctionTable, prototype);
-}
-
-// 0x8054CC60, size 0xBC, TODO: __dt__47GASPrototype<14GASStageObject,14GASEnvironment>Fv
-// 0x8054CD20, size 0xB0, TODO: __dt__14GASStageObjectFv
-// 0x8054CDD0, size 0x9C, line 56
 void GASStageProto::GlobalCtor(const GASFnCall &fn) {
-    void *t1 = GMemory::Alloc(48);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    void *v1 = t1;
-    if (t1) {
-        GASEnvironment *t2 = fn.Env;
-        v1 = __ct__14GASStageObjectFP14GASEnvironment(t1, t2);
-    }
-    fn.Result->SetAsObject((GASObject *)v1);
-    if (v1) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v1 + 0x4) + 0x4))(v1, 0);
-    }
+    GPtr<GASStageObject> pobj = *new GASStageObject(fn.Env);
+    fn.Result->SetAsObject(pobj.GetPtr());
 }
 
-// 0x8054CE70, size 0x36C, TODO: __ct__20GASStageCtorFunctionFP16GASStringContextP12GFxMovieRoot
-// 0x8054D1E0, size 0x544, TODO: GetMemberRaw__20GASStageCtorFunctionFP16GASStringContextRC9GASStringP8GASValue
-// 0x8054D730, size 0x5A0, TODO: SetMember__20GASStageCtorFunctionFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-#ifdef NON_MATCHING
-// 0x8054DCD0, size 0x118, line 188. Compiles, but does not match the original code.
+// ***** Stage itself is the constructor function
+
+GASStageCtorFunction::GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot *movieRoot) : GASFunctionObject(GASStageProto::GlobalCtor), MovieRoot(movieRoot) {
+    GASAsBroadcaster::Initialize(psc, this);
+
+    GASObject::SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_width), GASValue(GASValue::UNSET), GASPropFlags());
+    GASObject::SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_height), GASValue(GASValue::UNSET), GASPropFlags());
+    SetConstMemberRaw(psc, "scaleMode", GASValue(GASValue::UNSET));
+    SetConstMemberRaw(psc, "align", GASValue(GASValue::UNSET));
+    SetConstMemberRaw(psc, "showMenu", GASValue(true));
+}
+
+bool GASStageCtorFunction::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val) {
+    GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+
+    if (name.CompareBuiltIn_CaseCheck(psc->GetBuiltin(GASBuiltin_width), psc->IsCaseSensitive())) {
+        val->SetInt(int(TwipsToPixels(movieRoot->VisibleFrameRect.Width())));
+        return true;
+    } else if (name.CompareBuiltIn_CaseCheck(psc->GetBuiltin(GASBuiltin_height), psc->IsCaseSensitive())) {
+        val->SetInt(int(TwipsToPixels(movieRoot->VisibleFrameRect.Height())));
+        return true;
+    } else if (psc->CompareConstString_CaseCheck(name, "scaleMode")) {
+        const char *scaleMode;
+        switch (movieRoot->GetViewScaleMode()) {
+            case GFxMovieView::SM_NoScale: scaleMode = "noScale"; break;
+            case GFxMovieView::SM_ExactFit: scaleMode = "exactFit"; break;
+            case GFxMovieView::SM_NoBorder: scaleMode = "noBorder"; break;
+            default: scaleMode = "showAll"; break;
+        }
+        val->SetString(psc->CreateConstString(scaleMode));
+        return true;
+    } else if (psc->CompareConstString_CaseCheck(name, "align")) {
+        const char *align;
+        switch (movieRoot->GetViewAlignment()) {
+            case GFxMovieView::Align_TopCenter: align = "T"; break;
+            case GFxMovieView::Align_BottomCenter: align = "B"; break;
+            case GFxMovieView::Align_CenterLeft: align = "L"; break;
+            case GFxMovieView::Align_CenterRight: align = "R"; break;
+            case GFxMovieView::Align_TopLeft: align = "LT"; break;
+            case GFxMovieView::Align_TopRight: align = "TR"; break;
+            case GFxMovieView::Align_BottomLeft: align = "LB"; break;
+            case GFxMovieView::Align_BottomRight: align = "RB"; break;
+            default: align = ""; break;
+        }
+        val->SetString(psc->CreateConstString(align));
+        return true;
+    }
+    return GASObject::GetMemberRaw(psc, name, val);
+}
+
+bool GASStageCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags) {
+    GPtr<GFxMovieRoot> pmovieRoot = MovieRoot;
+    GASStringContext *psc = penv->GetSC();
+
+    if (psc->CompareConstString_CaseCheck(name, "scaleMode")) {
+        const GASString &scaleModeStr = val.ToString(penv);
+        GFxMovieView::ScaleModeType scaleMode, prevScaleMode = pmovieRoot->GetViewScaleMode();
+
+        if (psc->CompareConstString_CaseInsensitive(scaleModeStr, "noScale")) scaleMode = GFxMovieView::SM_NoScale;
+        else if (psc->CompareConstString_CaseInsensitive(scaleModeStr, "exactFit")) scaleMode = GFxMovieView::SM_ExactFit;
+        else if (psc->CompareConstString_CaseInsensitive(scaleModeStr, "noBorder")) scaleMode = GFxMovieView::SM_NoBorder;
+        else scaleMode = GFxMovieView::SM_ShowAll;
+        pmovieRoot->SetViewScaleMode(scaleMode);
+
+        // Listeners get onResize only when the movie is not scaled
+        if (prevScaleMode != scaleMode && scaleMode == GFxMovieView::SM_NoScale) NotifyOnResize(penv);
+        return true;
+    } else if (psc->CompareConstString_CaseCheck(name, "align")) {
+        const GASString &alignStr = val.ToString(penv).ToUpper();
+        GFxMovieView::AlignType align;
+        UInt char1 = 0, char2 = 0;
+        UInt len = alignStr.GetLength();
+        if (len >= 1) {
+            char1 = alignStr.GetCharAt(0);
+            if (len >= 2) char2 = alignStr.GetCharAt(1);
+        }
+
+        if ((char1 == 'T' && char2 == 'L') || (char1 == 'L' && char2 == 'T')) align = GFxMovieView::Align_TopLeft;
+        else if ((char1 == 'T' && char2 == 'R') || (char1 == 'R' && char2 == 'T')) align = GFxMovieView::Align_TopRight;
+        else if ((char1 == 'B' && char2 == 'L') || (char1 == 'L' && char2 == 'B')) align = GFxMovieView::Align_BottomLeft;
+        else if ((char1 == 'B' && char2 == 'R') || (char1 == 'R' && char2 == 'B')) align = GFxMovieView::Align_BottomRight;
+        else if (char1 == 'T') align = GFxMovieView::Align_TopCenter;
+        else if (char1 == 'B') align = GFxMovieView::Align_BottomCenter;
+        else if (char1 == 'L') align = GFxMovieView::Align_CenterLeft;
+        else if (char1 == 'R') align = GFxMovieView::Align_CenterRight;
+        else align = GFxMovieView::Align_Center;
+        pmovieRoot->SetViewAlignment(align);
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}
+
 bool GASStageCtorFunction::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val, const GASPropFlags &flags) {
-    GASGlobalContext *t1 = psc->pContext;
-    bool v2;
-    GASStringNode *v1;
-    if (psc->SWFVersion > 6) {
-        v1 = name.pNode;
-        v2 = t1->Builtins[105].pNode == v1;
-    } else {
-        if (!name.pNode->pLower) {
-            name.pNode->ResolveLowercase_Impl();
-        }
-        v1 = name.pNode;
-        v2 = t1->Builtins[105].pNode->pLower == v1->pLower;
-    }
-    if (v2) {
+    if (name.CompareBuiltIn_CaseCheck(psc->GetBuiltin(GASBuiltin_width), psc->IsCaseSensitive()) || name.CompareBuiltIn_CaseCheck(psc->GetBuiltin(GASBuiltin_height), psc->IsCaseSensitive())) {
+        // Cannot be set
         return true;
     }
-    GASGlobalContext *t3 = psc->pContext;
-    bool v3;
-    if (psc->SWFVersion > 6) {
-        v3 = t3->Builtins[106].pNode == v1;
-    } else {
-        if (!v1->pLower) {
-            v1->ResolveLowercase_Impl();
-        }
-        v3 = t3->Builtins[106].pNode->pLower == name.pNode->pLower;
-    }
-    if (v3) {
-        return true;
-    }
-    return this->GASObject::SetMemberRaw(psc, name, val, flags);
+    return GASObject::SetMemberRaw(psc, name, val, flags);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8054DDF0, size 0x84, line 199. Compiles, but does not match the original code.
-void GASStageCtorFunction::NotifyOnResize(GASEnvironment *penv) {
-    GASString tmp1 = penv->CreateConstString("onResize");
-    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
-    GASAsBroadcaster::BroadcastMessage(penv, c1, tmp1, 0, 0);
-    unsigned long t1 = tmp1.pNode->RefCount;
-    tmp1.pNode->RefCount--;
-    if (!tmp1.pNode->RefCount) {
-        tmp1.pNode->ReleaseNode();
-    }
-}
-#endif
+void GASStageCtorFunction::NotifyOnResize(GASEnvironment *penv) { GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onResize"), 0, 0); }
 
-#ifdef NON_MATCHING
-// 0x8054DE80, size 0xE0, line 204. Compiles, but does not match the original code.
 void GASStageCtorFunction::NotifyOnResize(const GASFnCall &fn) {
     GASValue stageCtorVal;
-    if (fn.Env->StringContext.pContext->pGlobal.pObject->GetMemberRaw(&fn.Env->StringContext, fn.Env->StringContext.GetBuiltin((GASBuiltinType)18), &stageCtorVal)) {
-        GASObject *t1 = stageCtorVal.ToObject();
-        GASObject *v2 = t1;
-        if (t1) {
-            v2 = (GASObject *)((char *)t1 + 0x10);
-        }
-        if (v2) {
-            GASAsBroadcaster::BroadcastMessage(fn.Env, v2, fn.Env->CreateConstString("onResize"), 0, 0);
-        }
+    if (fn.Env->GetGC()->pGlobal->GetMemberRaw(fn.Env->GetSC(), fn.Env->GetBuiltin(GASBuiltin_Stage), &stageCtorVal)) {
+        GASObjectInterface *pstageObj = stageCtorVal.ToObject();
+        if (pstageObj) GASAsBroadcaster::BroadcastMessage(fn.Env, pstageObj, fn.Env->CreateConstString("onResize"), 0, 0);
     }
 }
-#endif
-
-// 0x8054DFF0, size 0xA4, TODO: __dt__13GASStageProtoFv
-// 0x8054E0A0, size 0x104, TODO: DoesImplement__47GASPrototype<14GASStageObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x8054E1B0, size 0x300, TODO: AddInterface__47GASPrototype<14GASStageObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8054E4B0, size 0x260, TODO: GetMemberRaw__47GASPrototype<14GASStageObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8054E710, size 0xC, TODO: GetConstructor__47GASPrototype<14GASStageObject,14GASEnvironment>Fv
-// 0x8054E720, size 0x14, TODO: GetMember__47GASPrototype<14GASStageObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8054E740, size 0x8, line 50
-GASObjectInterface::ObjectType GASStageObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)22;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x8054DF60, size 0x88
-#pragma dont_inline on
-void emit_1(GASStageCtorFunction *p) { p->GASStageCtorFunction::~GASStageCtorFunction(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// virtual table of GASStageCtorFunction
-void emit_vt_2(GASStageCtorFunction *p) { p->GASStageCtorFunction::~GASStageCtorFunction(); }

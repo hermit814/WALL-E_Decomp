@@ -20,7 +20,7 @@ extern "C" int getAccumulator__28hkpVelocityAccumulatorOffsetFP22hkpVelocityAccu
 extern "C" int getJacobians__32hkpJacobianBallSocketChainSchemaFP17hkpJacobianSchema(void *self, void *a1);
 extern "C" float getLinearDv0UserTau__8hkSolverFRC19hkp1Lin2AngJacobianRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorRC13hkpSolverInfoff(void *a0, void *a1, void *a2, const hkpSolverInfo *a3, float a4, float a5);
 extern "C" int getMatrixBuffer__32hkpJacobianBallSocketChainSchemaFv(void *a0);
-extern "C" int getTempBuffer__32hkpJacobianBallSocketChainSchemaFv(void *a0);
+extern "C" int getTempBuffer__32hkpJacobianBallSocketChainSchemaFv(const void *a0);
 extern "C" void loadVelocityAccumulators__8hkSolverFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulator(void *a1, void *a2);
 extern "C" void popVelocityAccumulators__8hkSolverFv(void);
 extern "C" void storeVelocityAccumulators__8hkSolverFR22hkpVelocityAccumulatorR22hkpVelocityAccumulator(void *a1, void *a2);
@@ -245,19 +245,20 @@ extern "C" int getJacobians__32hkpJacobianBallSocketChainSchemaFP17hkpJacobianSc
     return (int)((char *)self + 0x10);
 }
 
-#ifdef NON_MATCHING
-// 0x803A9068, size 0x30, hkpJacobianBallSocketChainSchema::getAccumulatorOffsetsBase. Compiles, but does not match the original code.
+// 0x803A9068, size 0x30, hkpJacobianBallSocketChainSchema::getAccumulatorOffsetsBase
 extern "C" int getAccumulatorOffsetsBase__32hkpJacobianBallSocketChainSchemaFv(void *a0) {
-    return (int)((char *)&((xE48 *)a0)[(*(unsigned short *)a0 << 2) - *(unsigned short *)a0]) + (*(unsigned short *)a0 * 144) + ((*(unsigned short *)a0 + 1) << 4) + 16;
+    unsigned short *t1 = (unsigned short *)a0;
+    int t2 = (int)(char *)((xE48 *)a0 + ((*t1 << 2) - *t1)) + *t1 * 144;
+    return t2 + 16 + (*t1 + 1 << 4);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803A9098, size 0x24, hkpJacobianBallSocketChainSchema::getTempBuffer. Compiles, but does not match the original code.
-extern "C" int getTempBuffer__32hkpJacobianBallSocketChainSchemaFv(void *a0) {
-    return (int)((char *)&((xE48 *)a0)[(*(unsigned short *)a0 << 2) - *(unsigned short *)a0]) + (*(unsigned short *)a0 * 144) + 16;
+// 0x803A9098, size 0x24, hkpJacobianBallSocketChainSchema::getTempBuffer
+extern "C" int getTempBuffer__32hkpJacobianBallSocketChainSchemaFv(const void *a0) {
+    unsigned short t1 = *(const unsigned short *)a0;
+    int t2 = (int)(char *)((xE48 *)a0 + (t1 * 4 - t1));
+    t2 = t2 + t1 * 144 + 16;
+    return t2;
 }
-#endif
 
 // 0x803A90BC, size 0x1C, hkpJacobianBallSocketChainSchema::getMatrixBuffer
 extern "C" int getMatrixBuffer__32hkpJacobianBallSocketChainSchemaFv(void *a0) {
@@ -290,13 +291,11 @@ extern "C" int getAccumulatorOffsetsBase__29hkpJacobianPoweredChainSchemaFv(void
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803A97AC, size 0x34, hkpJacobianPoweredChainSchema::getVelocityBuffer. Compiles, but does not match the original code.
+// 0x803A97AC, size 0x34, hkpJacobianPoweredChainSchema::getVelocityBuffer
 extern "C" int getVelocityBuffer__29hkpJacobianPoweredChainSchemaFv(void *a0) {
-    int t1 = (*(unsigned short *)((char *)a0 + 0x4) << 2) - *(unsigned short *)((char *)a0 + 0x4);
-    return (int)(((char *)&((xE48 *)a0)[t1]) + (t1 << 5) + *(unsigned short *)((char *)a0 + 0x4) * 960 + (*(unsigned short *)((char *)a0 + 0x4) << 5) + 64);
+    unsigned short *t1 = (unsigned short *)((char *)a0 + 0x4);
+    return (int)((char *)((xE48 *)a0 + ((*t1 << 2) - *t1)) + 64 + ((*t1 << 2) - *t1 << 5) + *t1 * 960 + (*t1 << 5));
 }
-#endif
 
 // 0x803A97E0, size 0x2C, hkpJacobianPoweredChainSchema::getTempBuffer
 extern "C" int getTempBuffer__29hkpJacobianPoweredChainSchemaFv(void *a0) {

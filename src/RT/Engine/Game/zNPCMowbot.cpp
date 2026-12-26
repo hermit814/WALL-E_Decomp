@@ -1080,7 +1080,7 @@ zNPCStateResult zNPCMowbotEngageMainState::PushGloatState() {
 }
 
 // 0x80124060, size 0x270, line 795
-static inline unsigned int ActionUpdate_inl1_3(float p536, zNPCMowbotAttackState *p537) {
+static inline unsigned int ActionUpdate_inl1_5(float p536, zNPCMowbotAttackState *p537) {
     p537->npcBase->npcSteering->ApplySteering(p536);
     zNPCEntity *t1 = p537->npcBase->npcEntity;
     const float t2 = p537->npcBase->npcSteering->curTurnRate;
@@ -1098,7 +1098,7 @@ static inline unsigned int ActionUpdate_inl1_3(float p536, zNPCMowbotAttackState
     unsigned int p724 = t3;
     return t3;
 }
-static inline bool ActionUpdate_inl2_2(xModelInstance *p1018) {
+static inline bool ActionUpdate_inl2_3(xModelInstance *p1018) {
     return !p1018;
 }
 zNPCStateResult zNPCMowbotAttackState::ActionUpdate(const float a0) {
@@ -1108,10 +1108,10 @@ zNPCStateResult zNPCMowbotAttackState::ActionUpdate(const float a0) {
     } else {
         spawnFXWaitTimer = 0.0f;
     }
-    unsigned int t3 = ActionUpdate_inl1_3(a0, this);
+    unsigned int t3 = ActionUpdate_inl1_5(a0, this);
     int v7;
     xModelInstance *p417 = this->npcBase->npcEntity->model;
-    if (ActionUpdate_inl2_2(p417) || !this->npcBase->npcEntity->model->Anim || this->npcBase->npcEntity->model->Anim->Single != 0 == 0 || !this->npcBase->npcEntity->model->Anim->Single->State || !p417->Anim->Single->State->Data) {
+    if (ActionUpdate_inl2_3(p417) || !this->npcBase->npcEntity->model->Anim || this->npcBase->npcEntity->model->Anim->Single != 0 == 0 || !this->npcBase->npcEntity->model->Anim->Single->State || !p417->Anim->Single->State->Data) {
         v7 = 0;
     } else if ((int)(p113 = t3) && p113 != p417->Anim->Single->State->ID) {
         v7 = 0;

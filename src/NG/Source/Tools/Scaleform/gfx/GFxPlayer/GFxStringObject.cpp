@@ -1,411 +1,392 @@
-// GFxStringObject.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxStringObject.cpp - ActionScript String class
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxStringObject.h"
+#include "GFxArray.h"
+#include "GFxAction.h"
+#include "GFxFunction.h"
+#include "GFxNumber.h"
+#include "GUTF8Util.h"
+#include "GTLTypes.h"
 
+// ***** GASStringObject
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
-extern "C" void *__ct__9GFxStringFPCcUl(void *, void *, unsigned long);
-extern "C" void *__ct__9GFxStringFv(void *);
-extern "C" int __vt__15GASStringObject[];
-extern "C" int __vt__21GASStringCtorFunction[];
-#ifdef NON_MATCHING
-namespace GASNumberUtil { double NaN(); }
-extern "C" unsigned long strlen(const char *);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x80554700, size 0xC, line 46
-char *GASStringObject::GetTextValue(GASEnvironment *a0) const {
-    return this->Value.pNode->pData;
+const char *GASStringObject::GetTextValue(GASEnvironment *penv) const {
+    return Value.ToCStr();
 }
 
-// 0x80554710, size 0x128, line 51
 bool GASStringObject::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val) {
-    GASGlobalContext *t1 = psc->pContext;
-    bool v1;
-    if (psc->SWFVersion > 6) {
-        bool t2 = t1->Builtins[129].pNode == name.pNode;
-        v1 = t2;
-    } else {
-        name.pNode->ResolveLowercase();
-        bool t3 = t1->Builtins[129].pNode->pLower == name.pNode->pLower;
-        v1 = t3;
-    }
-    if (v1) {
-        if (!this->GASObject::GetMemberRaw(psc, name, val) || val->T.Type == 9) {
-            val->SetInt(this->Value.GetLength());
-        }
+    // The length of the text, unless the script has set the member
+    if (name.CompareBuiltIn_CaseCheck(psc->GetBuiltin(GASBuiltin_length), psc->IsCaseSensitive())) {
+        if (!GASObject::GetMemberRaw(psc, name, val) || !val->IsSet()) val->SetInt(Value.GetLength());
         return true;
     }
-    bool t4 = this->GASObject::GetMemberRaw(psc, name, val);
-    return t4;
+    return GASObject::GetMemberRaw(psc, name, val);
 }
 
-// 0x80554840, size 0x68, line 67
-void GASStringObject::SetValue(GASEnvironment *penv, const GASValue &a1) {
-    GASString s = a1.ToString(penv, -1);
-    this->Value.operator=(s.ToCStr());
+void GASStringObject::SetValue(GASEnvironment *penv, const GASValue &v) {
+    GASString s(v.ToString(penv));
+    Value = s.ToCStr();
 }
 
-// 0x805548B0, size 0x20, line 73
 GASValue GASStringObject::GetValue() const {
-    GASValue ret_;
-    ret_.T.Type = 4;
-    ret_.V.pStringNode = this->Value.pNode;
-    this->Value.pNode->RefCount++;
-    return ret_;
+    return GASValue(Value);
 }
 
-// 0x805548D0, size 0x150, TODO: StringCharAt__14GASStringProtoFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x80554A20, size 0x110, line 95. Compiles, but does not match the original code.
+// ***** String prototype
+
+void GASStringProto::StringCharAt(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+    const GASString &str = pThis->GetString();
+
+    GASString retVal(fn.Env->GetBuiltin(GASBuiltin_empty_));
+    int index = (int)fn.Arg(0).ToNumber(fn.Env);
+    if (index >= 0 && index < (int)str.GetLength()) retVal = retVal.AppendChar(str.GetCharAt(index));
+    fn.Result->SetString(retVal);
+}
+
 void GASStringProto::StringCharCodeAt(const GASFnCall &fn) {
-    GASStringProto *c1 = static_cast<GASStringProto *>(fn.ThisPtr);
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+    const GASString &str = pThis->GetString();
+
     if (fn.NArgs >= 1) {
-        GASValue &t1 = fn.Arg(0);
-        int index = (int)t1.ToNumber(fn.Env);
-        if (index >= 0) {
-            if (index < (int)c1->Value.GetLength()) {
-                GASValue *t2 = fn.Result;
-                double t3 = (double)c1->Value.GetCharAt(index);
-                if (t2->T.Type >= 4) {
-                    t2->DropRefs();
-                }
-                t2->T.Type = 3;
-                t2->NV.NumberValue = t3;
-                return;
-            }
+        int index = (int)fn.Arg(0).ToNumber(fn.Env);
+        if (index >= 0 && index < (int)str.GetLength()) {
+            fn.Result->SetNumber(str.GetCharAt(index));
+            return;
         }
     }
-    double t4 = GASNumberUtil::NaN();
-    GASValue *t5 = fn.Result;
-    if (t5->T.Type >= 4) {
-        t5->DropRefs();
-    }
-    t5->T.Type = 3;
-    t5->NV.NumberValue = t4;
+    fn.Result->SetNumber(GASNumberUtil::NaN());
 }
-#endif
 
-// 0x80554B30, size 0x13C, line 113
 void GASStringProto::StringConcat(const GASFnCall &fn) {
-    GASStringNode *t1 = static_cast<GASStringProto *>(fn.ThisPtr)->Value.pNode;
-    int t2 = t1->Size;
-    GFxString retVal(t1->pData, t2);
-    t2 = 0;
-    for (; t2 < fn.NArgs; t2++) {
-        GASString s = fn.Arg(t2).ToString(fn.Env, -1);
-        retVal.operator+=(s.ToCStr());
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    GFxString retVal(pThis->GetString().ToCStr(), pThis->GetString().GetSize());
+    for (int i = 0; i < fn.NArgs; ++i) {
+        GASString s(fn.Arg(i).ToString(fn.Env));
+        retVal += s.ToCStr();
     }
     fn.Result->SetString(fn.Env->CreateString(retVal));
 }
 
-// 0x80554C70, size 0x298, TODO: StringIndexOf__14GASStringProtoFRC9GASFnCall
-// 0x80554F10, size 0x284, TODO: StringLastIndexOf__14GASStringProtoFRC9GASFnCall
-#ifdef NON_MATCHING
-// 0x805551A0, size 0x160, line 258. Compiles, but does not match the original code.
-void GASStringProto::StringSlice(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
+void GASStringProto::StringIndexOf(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    if (fn.NArgs < 1) {
+        fn.Result->SetNumber(-1);
+        return;
     }
+
+    GASString searchAddRef(fn.Arg(0).ToString(fn.Env));
+    if (searchAddRef.GetLength() == 0) {
+        fn.Result->SetNumber(0);
+        return;
+    }
+
+    const char *search = searchAddRef.ToCStr();
+    const char *str = pThis->GetString().ToCStr();
+    int start = 0;
+    if (fn.NArgs > 1) start = (int)fn.Arg(1).ToNumber(fn.Env);
+
+    // Looks for the first character, then compares the rest
+    UInt32 chr;
+    UInt32 first = GUTF8Util::DecodeNextChar(&search);
+    for (int i = 0; (chr = GUTF8Util::DecodeNextChar(&str)) != 0; i++) {
+        if (i >= start && chr == first) {
+            const char *s1 = str;
+            const char *s2 = search;
+            UInt32 c1, c2;
+            do {
+                c1 = GUTF8Util::DecodeNextChar(&s1);
+                c2 = GUTF8Util::DecodeNextChar(&s2);
+            } while (c1 && c2 && c1 == c2);
+            if (c2 == 0) {
+                fn.Result->SetInt(i);
+                return;
+            }
+            if (c1 == 0) {
+                fn.Result->SetNumber(-1);
+                return;
+            }
+        }
+    }
+    fn.Result->SetNumber(-1);
+}
+
+void GASStringProto::StringLastIndexOf(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    if (fn.NArgs < 1) {
+        fn.Result->SetNumber(-1);
+        return;
+    }
+
+    GASString asStr(pThis->GetString());
+    GASString searchAddRef(fn.Arg(0).ToString(fn.Env));
+    if (searchAddRef.GetLength() == 0) {
+        fn.Result->SetNumber(asStr.GetLength());
+        return;
+    }
+
+    const char *str = asStr.ToCStr();
+    const char *search = searchAddRef.ToCStr();
+    int start = 0x7FFFFFF;
+    if (fn.NArgs > 1) start = (int)fn.Arg(1).ToNumber(fn.Env);
+
+    UInt32 chr;
+    UInt32 first = GUTF8Util::DecodeNextChar(&search);
+    int lastIndex = -1;
+    for (int i = 0; (chr = GUTF8Util::DecodeNextChar(&str)) != 0; i++) {
+        if (i <= start && chr == first) {
+            const char *s1 = str;
+            const char *s2 = search;
+            UInt32 c1, c2;
+            do {
+                c1 = GUTF8Util::DecodeNextChar(&s1);
+                c2 = GUTF8Util::DecodeNextChar(&s2);
+            } while (c1 && c2 && c1 == c2);
+            if (c2 == 0) lastIndex = i;
+            if (c1 == 0) break;
+        }
+    }
+    fn.Result->SetInt(lastIndex);
+}
+
+void GASStringProto::StringSlice(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
     int start = 0;
     int length = -1;
-    int tmp1[6];
-    if (fn.NArgs >= 1) {
-        fn.Arg(0).ToNumber(fn.Env);
-        start = tmp1[3];
-    }
+    if (fn.NArgs >= 1) start = (int)fn.Arg(0).ToNumber(fn.Env);
     if (fn.NArgs >= 2) {
-        fn.Arg(1).ToNumber(fn.Env);
-        int end = tmp1[3];
+        int end = (int)fn.Arg(1).ToNumber(fn.Env);
         if (end < start) {
-            GASValue *t1 = fn.Result;
-            GASGlobalContext *t2 = fn.Env->StringContext.pContext;
-            if (t1->T.Type >= 4) {
-                t1->DropRefs();
-            }
-            t1->T.Type = 4;
-            t1->V.pStringNode = t2->Builtins[0].pNode;
-            t2->Builtins[0].pNode->RefCount++;
+            fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
             return;
         }
         length = end - start;
     }
-    ((GASStringProto *)tmp1)->StringSubstring((static_cast<GASStringProto *>(fn.ThisPtr))->Value, start, length);
-    GASValue *t3 = fn.Result;
-    if (t3->T.Type >= 4) {
-        t3->DropRefs();
-    }
-    t3->T.Type = 4;
-    t3->V.pStringNode = (GASStringNode *)tmp1[0];
-    (*(int *)((char *)tmp1[0] + 0xc))++;
-    int t4 = *(int *)((char *)tmp1[0] + 0xc);
-    (*(int *)((char *)tmp1[0] + 0xc))--;
-    if (!*(int *)((char *)tmp1[0] + 0xc)) {
-        ((GASStringNode *)tmp1[0])->ReleaseNode();
-    }
+    fn.Result->SetString(StringSubstring(pThis->GetString(), start, length));
 }
-#endif
 
-// 0x80555300, size 0x178, TODO: StringSplit__14GASStringProtoFRC9GASFnCall
-// 0x80555480, size 0x324, TODO: StringSplit__14GASStringProtoFP14GASEnvironmentRC9GASStringPCci
-#ifdef NON_MATCHING
-// 0x805557C0, size 0xC0, line 396. Compiles, but does not match the original code.
+void GASStringProto::StringSplit(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    const char *psearch = 0;
+    GASString str(fn.Env->GetBuiltin(GASBuiltin_empty_));
+    if (fn.NArgs >= 1) {
+        str = fn.Arg(0).ToString(fn.Env);
+        psearch = str.ToCStr();
+    }
+    int limit = 0x3FFFFFFF;
+    if (fn.NArgs >= 2) {
+        limit = (int)fn.Arg(1).ToNumber(fn.Env);
+        if (limit < 0) limit = 0;
+    }
+    GPtr<GASArrayObject> retVal = StringSplit(fn.Env, pThis->GetString(), psearch, limit);
+    fn.Result->SetAsObject(retVal.GetPtr());
+}
+
+GPtr<GASArrayObject> GASStringProto::StringSplit(GASEnvironment *penv, const GASString &str, const char *delimiters, int limit) {
+    GPtr<GASArrayObject> retVal = static_cast<GASArrayObject *>(penv->OperatorNew(penv->GetBuiltin(GASBuiltin_Array)).GetPtr());
+    const char *search = delimiters;
+    GASStringContext *psc = penv->GetSC();
+    const char *pstr = str.ToCStr();
+    if (limit < 0) limit = 0;
+
+    UInt32 c1, c2;
+    if (!delimiters) {
+        // The whole text
+        retVal->PushBack(GASValue(str));
+        return retVal;
+    }
+    if (delimiters[0] == 0) {
+        // Every character for itself
+        GFxString tmpStr;
+        while ((c1 = GUTF8Util::DecodeNextChar(&pstr)) != 0) {
+            tmpStr.Clear();
+            tmpStr.AppendChar(c1);
+            retVal->PushBack(GASValue(psc->CreateString(tmpStr)));
+        }
+        return retVal;
+    }
+
+    int count = 0;
+    const char *start = pstr;
+    do {
+        const char *delim = search;
+        const char *pword = pstr;
+        const char *pprev;
+        const char *pnext = 0;
+        do {
+            pprev = pstr;
+            c1 = GUTF8Util::DecodeNextChar(&pstr);
+            c2 = GUTF8Util::DecodeNextChar(&delim);
+            if (!pnext) pnext = pstr;
+            if (!c1 || !c2) break;
+            if (c1 != c2) {
+                pstr = pnext;
+                break;
+            }
+        } while (1);
+
+        if (c2 == 0) {
+            if (count >= limit) break;
+            retVal->PushBack(GASValue(CreateStringFromCStr(psc, start, pword)));
+            pstr = pprev;
+            start = pprev;
+            count++;
+        }
+        if (c1 == 0) {
+            if (count < limit) retVal->PushBack(GASValue(CreateStringFromCStr(psc, start, pword)));
+            break;
+        }
+    } while (1);
+    return retVal;
+}
+
 GASString GASStringProto::StringSubstring(const GASString &self, int start, int length) {
-    if (!length) {
-        return ((GASStringManager *)this)->CreateEmptyString();
-    }
-    if (start < 0) {
-        start = 0;
-    }
-    unsigned int t1 = self.GetLength();
-    if (start >= t1) {
-        return ((GASStringManager *)this)->CreateEmptyString();
-    }
-    if (length < 0 || start + length > t1) {
-        length = t1 - start;
-    }
-    return ((GASString *)this)->Substring((int)&self, start);
+    if (length == 0) return self.GetManager()->CreateEmptyString();
+    if (start < 0) start = 0;
+    int utf8Len = (int)self.GetLength();
+    if (start >= utf8Len) return self.GetManager()->CreateEmptyString();
+    if (length < 0 || start + length > utf8Len) length = utf8Len - start;
+    return self.Substring(start, start + length);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80555880, size 0x9C, line 416. Compiles, but does not match the original code.
-GASString GASStringProto::CreateStringFromCStr(GASStringContext *psc, const char *start, const char *a2) {
-    unsigned long v1;
-    if (!start) {
-        unsigned long t1 = strlen((const char *)psc);
-        v1 = t1;
-    } else {
-        v1 = (int)start - (int)psc;
-    }
-    int len = v1;
-    if ((int)v1 < 0) {
-        len = 0;
-    }
-    if (len > 0) {
-        GASString ret_ = ((GASStringContext *)this)->CreateString((const char *)psc, len);
-        return ret_;
-    }
-    return GASString((GASStringNode *)*(int *)((char *)this->RefCount + 0x10));
+GASString GASStringProto::CreateStringFromCStr(GASStringContext *psc, const char *start, const char *end) {
+    int len = (end == 0) ? (int)gfc_strlen(start) : (int)(end - start);
+    if (len < 0) len = 0;
+    if (len > 0) return psc->CreateString(start, len);
+    return psc->GetBuiltin(GASBuiltin_empty_);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80555920, size 0x134, line 427. Compiles, but does not match the original code.
 void GASStringProto::StringSubstr(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-    }
-    int start = 0;
-    int length = -1;
-    int tmp1[6];
-    if (fn.NArgs >= 1) {
-        fn.Arg(0).ToNumber(fn.Env);
-        start = tmp1[3];
-        if (start < 0) {
-            start += (static_cast<GASStringProto *>(fn.ThisPtr))->Value.GetLength();
-        }
-    }
-    if (fn.NArgs >= 2) {
-        fn.Arg(1).ToNumber(fn.Env);
-        length = tmp1[3];
-        if (length < 0) {
-            length = 0;
-        }
-    }
-    ((GASStringProto *)tmp1)->StringSubstring((static_cast<GASStringProto *>(fn.ThisPtr))->Value, start, length);
-    GASValue *t1 = fn.Result;
-    if (t1->T.Type >= 4) {
-        t1->DropRefs();
-    }
-    t1->T.Type = 4;
-    t1->V.pStringNode = (GASStringNode *)tmp1[0];
-    (*(int *)((char *)tmp1[0] + 0xc))++;
-    int t2 = *(int *)((char *)tmp1[0] + 0xc);
-    (*(int *)((char *)tmp1[0] + 0xc))--;
-    if (!*(int *)((char *)tmp1[0] + 0xc)) {
-        ((GASStringNode *)tmp1[0])->ReleaseNode();
-    }
-}
-#endif
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
 
-#ifdef NON_MATCHING
-// 0x80555A60, size 0x188, line 454. Compiles, but does not match the original code.
-void GASStringProto::StringSubstring(const GASFnCall &fn) {
-    if (fn.ThisPtr) {
-    }
     int start = 0;
     int length = -1;
-    int tmp1[6];
     if (fn.NArgs >= 1) {
-        fn.Arg(0).ToNumber(fn.Env);
-        start = tmp1[3];
+        start = (int)fn.Arg(0).ToNumber(fn.Env);
+        if (start < 0) start += (int)pThis->GetString().GetLength();
     }
     if (fn.NArgs >= 2) {
-        fn.Arg(1).ToNumber(fn.Env);
-        int end = tmp1[3];
+        length = (int)fn.Arg(1).ToNumber(fn.Env);
+        if (length < 0) length = 0;
+    }
+    fn.Result->SetString(StringSubstring(pThis->GetString(), start, length));
+}
+
+void GASStringProto::StringSubstring(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    int start = 0;
+    int length = -1;
+    if (fn.NArgs >= 1) start = (int)fn.Arg(0).ToNumber(fn.Env);
+    if (fn.NArgs >= 2) {
+        int end = (int)fn.Arg(1).ToNumber(fn.Env);
         if (end < start) {
-            if (start >= (static_cast<GASStringProto *>(fn.ThisPtr))->Value.GetLength()) {
-                GASValue *t1 = fn.Result;
-                GASGlobalContext *t2 = fn.Env->StringContext.pContext;
-                if (t1->T.Type >= 4) {
-                    t1->DropRefs();
-                }
-                t1->T.Type = 4;
-                t1->V.pStringNode = t2->Builtins[0].pNode;
-                t2->Builtins[0].pNode->RefCount++;
+            int utf8Len = (int)pThis->GetString().GetLength();
+            if (start >= utf8Len) {
+                fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
                 return;
             }
-            int v3 = start;
-            start = end;
-            end = v3;
+            std::gswap(start, end);
         }
-        if (start < 0) {
-            start = 0;
-        }
+        if (start < 0) start = 0;
         length = end - start;
     }
-    ((GASStringProto *)tmp1)->StringSubstring((static_cast<GASStringProto *>(fn.ThisPtr))->Value, start, length);
-    GASValue *t3 = fn.Result;
-    if (t3->T.Type >= 4) {
-        t3->DropRefs();
-    }
-    t3->T.Type = 4;
-    t3->V.pStringNode = (GASStringNode *)tmp1[0];
-    (*(int *)((char *)tmp1[0] + 0xc))++;
-    int t4 = *(int *)((char *)tmp1[0] + 0xc);
-    (*(int *)((char *)tmp1[0] + 0xc))--;
-    if (!*(int *)((char *)tmp1[0] + 0xc)) {
-        ((GASStringNode *)tmp1[0])->ReleaseNode();
-    }
+    fn.Result->SetString(StringSubstring(pThis->GetString(), start, length));
 }
-#endif
 
-// 0x80555BF0, size 0x94, line 502
 void GASStringProto::StringToLowerCase(const GASFnCall &fn) {
-    GASStringProto *c1 = static_cast<GASStringProto *>(fn.ThisPtr);
-    fn.Result->SetString(c1->Value.ToLower());
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+    fn.Result->SetString(pThis->GetString().ToLower());
 }
 
-// 0x80555C90, size 0x70, line 509
-void GASStringProto::StringToString(const GASFnCall &a0) {
-    GASStringProto *c1 = static_cast<GASStringProto *>(a0.ThisPtr);
-    a0.Result->SetString(c1->Value);
+void GASStringProto::StringToString(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+    fn.Result->SetString(pThis->GetString());
 }
 
-// 0x80555D00, size 0x94, line 516
 void GASStringProto::StringToUpperCase(const GASFnCall &fn) {
-    GASStringProto *c1 = static_cast<GASStringProto *>(fn.ThisPtr);
-    fn.Result->SetString(c1->Value.ToUpper());
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+    fn.Result->SetString(pThis->GetString().ToUpper());
 }
 
-// 0x80555DA0, size 0x70, line 523
-void GASStringProto::StringValueOf(const GASFnCall &a0) {
-    GASStringProto *c1 = static_cast<GASStringProto *>(a0.ThisPtr);
-    a0.Result->SetString(c1->Value);
+void GASStringProto::StringValueOf(const GASFnCall &fn) {
+    GASStringObject *pThis = (GASStringObject *)fn.ThisPtr;
+    GASSERT(pThis);
+    fn.Result->SetString(pThis->GetString());
 }
 
-// 0x80555E10, size 0x320, line 548
-extern const GASNameFunction GASArrayFunctionTable[];
-extern const GASNameFunction GAS_AsBcFunctionTable[];
-extern const GASNameFunction GAS_BooleanFunctionTable[];
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-extern const GASNameFunction GAS_ColorFunctionTable[];
-extern const GASNameFunction GAS_DateFunctionTable[];
-extern const GASNameFunction GAS_FunctionObjectTable[];
-extern const GASNameFunction GAS_MatrixFunctionTable[];
-extern const GASNameFunction GAS_MouseFunctionTable[];
-extern const GASNameFunction GAS_MovieClipLoaderFuncTable[];
-extern const GASNameFunction GAS_SoundFunctionTable[];
-extern const GASNameFunction GAS_StringFunctionTable[];
-extern const GASNameFunction GAS_TextFieldExtFunctionTable[];
-extern const GASNameFunction GAS_TextFieldFunctionTable[];
-extern const GASNameFunction GAS_TextFormatFunctionTable[];
-extern const GASNameFunction GFx_BitmapDataFunctionTable[];
-extern const GASNameFunction GFx_StageFunctionTable[];
-extern const GASNameFunction MovieClipFunctionTable[];
-extern const GASNameFunction NumberFunctionTable[];
-GASStringProto::GASStringProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASStringObject, GASEnvironment>(psc, prototype, constructor) {
-    InitFunctionMembers(psc, GAS_StringFunctionTable, prototype);
+static const GASNameFunction GAS_StringFunctionTable[] = {
+    {"charAt", GASStringProto::StringCharAt},
+    {"charCodeAt", GASStringProto::StringCharCodeAt},
+    {"concat", GASStringProto::StringConcat},
+    {"indexOf", GASStringProto::StringIndexOf},
+    {"lastIndexOf", GASStringProto::StringLastIndexOf},
+    {"slice", GASStringProto::StringSlice},
+    {"split", GASStringProto::StringSplit},
+    {"substr", GASStringProto::StringSubstr},
+    {"substring", GASStringProto::StringSubstring},
+    {"toLowerCase", GASStringProto::StringToLowerCase},
+    {"toString", GASStringProto::StringToString},
+    {"toUpperCase", GASStringProto::StringToUpperCase},
+    {"valueOf", GASStringProto::StringValueOf},
+    {0, 0},
+};
+
+GASStringProto::GASStringProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASStringObject, GASEnvironment>(psc, pprototype, constructor) {
+    InitFunctionMembers(psc, GAS_StringFunctionTable, pprototype);
 }
 
-// 0x80556130, size 0xC8, TODO: __dt__48GASPrototype<15GASStringObject,14GASEnvironment>Fv
-// 0x80556200, size 0xD0, TODO: __dt__15GASStringObjectFv
-// 0x805562D0, size 0x12C, line 561
-GASStringCtorFunction::GASStringCtorFunction(GASStringContext *psc) : GASFunctionObject(GASStringCtorFunction::GlobalCtor) {
-    const GASNameFunction *v5 = GASStringCtorFunction::StaticFunctionTable;
-    while (v5->Name) {
-        {
-            GASValue tmp4((void (*)(const GASFnCall &))v5->Function);
-            GASPropFlags loc_8;
-            loc_8.Flags = 7;
-            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
-        }
-        v5 = (const GASNameFunction *)((char *)v5 + 0x8);
+// ***** String constructor
+
+const GASNameFunction GASStringCtorFunction::StaticFunctionTable[] = {
+    {"fromCharCode", GASStringCtorFunction::StringFromCharCode},
+    {0, 0},
+};
+
+GASStringCtorFunction::GASStringCtorFunction(GASStringContext *psc) : GASFunctionObject(GlobalCtor) {
+    const GASNameFunction *ftable = &StaticFunctionTable[0];
+    while (ftable->Name) {
+        SetConstMemberRaw(psc, ftable->Name, GASValue(ftable->Function),
+                          GASPropFlags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly));
+        ftable++;
     }
 }
 
-// 0x80556400, size 0xFC, line 571
 void GASStringCtorFunction::StringFromCharCode(const GASFnCall &fn) {
     GFxString result;
-    int i = 0;
-    for (; i < fn.NArgs; i++) {
-        GASValue &t1 = fn.Arg(i);
-        result.AppendChar((unsigned int)t1.ToNumber(fn.Env));
+    for (int i = 0; i < fn.NArgs; i++) {
+        UInt32 c = (UInt32)fn.Arg(i).ToNumber(fn.Env);
+        result.AppendChar(c);
     }
     fn.Result->SetString(fn.Env->CreateString(result));
 }
 
-// 0x80556500, size 0xEC, line 587
 GASObject *GASStringCtorFunction::CreateNewObject(GASStringContext *psc) const {
-    void *t1=GASValue::operator new(52);
-    GASObject *o = (GASObject *)t1;
-    if (t1) {
-        GRefCountBaseImpl::InitNewRefCountMem(&static_cast<GRefCountBaseImpl &>(*o));
-    }
-    if (t1) {
-        __ct__9GASObjectFP16GASStringContext(o, 0);
-        *(int *)((char *)o + 0xc) = (int)__vt__15GASStringObject;
-        *(int *)((char *)o + 0x10) = (int)(__vt__15GASStringObject + 3);
-        GASStringNodeHolder t2 = psc->pContext->Builtins[0];
-        ((GASStringCtorFunction *)o)->Def = (GASFunctionDef *)t2.pNode;
-        t2.pNode->RefCount++;
-    }
-    GASValue tmp2((GASValue::type)9);
-    o->SetMemberRaw(psc, psc->GetBuiltin((GASBuiltinType)129), tmp2, GASPropFlags(0));
+    GASObject *o = new GASStringObject(psc);
+    // The length is calculated when it is read
+    o->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_length), GASValue(GASValue::UNSET));
     return o;
 }
 
-// 0x805565F0, size 0xE8, line 594
 void GASStringCtorFunction::GlobalCtor(const GASFnCall &fn) {
-    if (!fn.NArgs) {
-        fn.Result->SetString(*(const GASString *)fn.Env->StringContext.pContext->Builtins);
-        return;
-    }
-    fn.Result->SetString(fn.Arg(0).ToString(fn.Env, -1));
+    if (fn.NArgs == 0) fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
+    else fn.Result->SetString(fn.Arg(0).ToString(fn.Env));
 }
-
-// 0x805566E0, size 0x58, TODO: __dt__21GASStringCtorFunctionFv
-// 0x80556740, size 0xA4, TODO: __dt__14GASStringProtoFv
-// 0x805567F0, size 0x104, TODO: DoesImplement__48GASPrototype<15GASStringObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x80556900, size 0x300, TODO: AddInterface__48GASPrototype<15GASStringObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80556C00, size 0x330, TODO: GetMemberRaw__48GASPrototype<15GASStringObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80556F30, size 0xC, TODO: GetConstructor__48GASPrototype<15GASStringObject,14GASEnvironment>Fv
-// 0x80556F40, size 0x14, TODO: GetMember__48GASPrototype<15GASStringObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80556F60, size 0x8, line 55
-GASObjectInterface::ObjectType GASStringObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)7;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x805557B0, size 0xC
-#pragma dont_inline on
-void emit_1(const GASStringContext *p, const GFxString &a0) { p->GASStringContext::CreateString(a0); }
-#pragma dont_inline reset
-void flush_1() {}

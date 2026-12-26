@@ -1,21 +1,15 @@
-// GTimer.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GTimer.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+extern "C" long long OSGetTime(void);
 
+#define OS_BUS_CLOCK (*(UInt32 *)0x800000F8)
+#define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
+#define OSTicksToMicroseconds(ticks) (((ticks) * 8) / (OS_TIMER_CLOCK / 125000))
 
-// Functions and globals defined in other units, or later in this one
-namespace GTimer { unsigned long long GetProfileTicks(); }
-namespace GTimer { unsigned long long GetTicks(); }
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x805D49D0, size 0x4, line 98
-unsigned long long GTimer::GetTicks() {
-    return GTimer::GetProfileTicks();
+UInt64 GTimer::GetTicks() {
+    return GetProfileTicks();
 }
 
-// 0x805D49E0, size 0x54, TODO: GetProfileTicks__6GTimerFv
+UInt64 GTimer::GetProfileTicks() {
+    return OSTicksToMicroseconds(OSGetTime());
+}

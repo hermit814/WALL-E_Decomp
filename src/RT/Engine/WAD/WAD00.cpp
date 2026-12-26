@@ -79,6 +79,7 @@ extern unsigned int PLAYER_RUMBLE_ID;
 int ReadRaw(st_FILELOADINFO *, void *, int, int);
 void RecurseChild(xBase *, xEntBoulder **, int &);
 namespace World { void RefQuat3_DecompressStride4(float *, const short *); }
+namespace World { void RefQuat_Lerp(float *, const float *, const float *, float, bool); }
 void SingleUpdate(xAnimSingle *, float);
 void Swap8(char *, int);
 void XOrdInsert(st_XORDEREDARRAY *, void *, int (*)(void *, void *));
@@ -310,6 +311,7 @@ extern xModelPool *sxModelPoolList;
 namespace  { extern internal_system systems[256]; }
 namespace  { extern int systems_size; }
 extern "C" double tan(double);
+namespace  { void transform_combo_vertices(xVec3 *, const combo_vertex *, int, const xVec3 *); }
 extern xAssetTypeIDEntry typeList[248];
 namespace xDecal { void update_conveyed_decal(decal_instance *, float); }
 namespace  { extern zQueue vfxPool; }
@@ -424,7 +426,6 @@ bool LinkParametersMatch(unsigned int, Sext::EventAny *, const Sext::LinkAssetBa
 extern "C" float NormalizeSafe__5xVec3Fv(void *);
 extern "C" void OSReport(const char *, ...);
 extern "C" void PSMTXConcat(void *, void *, void *);
-namespace World { void RefQuat_Lerp(float *, const float *, const float *, float, bool); }
 extern "C" void Scale__5xVec3FRC5xVec3f(void *, void *, float);
 namespace OSWii { int SetShutdownCallback(bool (*)(void)); }
 bool ShutdownCB();
@@ -491,7 +492,6 @@ int sortAssets(const void *, const void *);
 extern "C" double sqrt(double);
 extern unsigned int state[624];
 extern "C" unsigned long strlen(const char *);
-namespace  { void transform_combo_vertices(xVec3 *, const combo_vertex *, int, const xVec3 *); }
 namespace UIMgr { extern unsigned int uiDisabledWhenPadMissing; }
 namespace xDecal { void update(float); }
 namespace  { extern float uvmap_uscale; }

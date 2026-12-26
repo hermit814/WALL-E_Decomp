@@ -1,644 +1,710 @@
-// GFxMesh.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxMesh.cpp - triangles and lines of shapes, kept for a range of scales
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxMesh.h"
+#include "GFxEdgeAAGen.h"
+#include "GFxDisplayContext.h"
+#include "GTessellator.h"
+#include "GStroker.h"
+#include "GStrokerAA.h"
+#include "GMath.h"
 
+// ***** GFxMesh
 
-// Functions and globals defined in other units, or later in this one
-#ifdef NON_MATCHING
-struct VObj_C_14_496B { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(GRenderer::CachedData *, int); };
-extern "C" void __dl__16GNewOverrideBaseFPv(void *);
-extern "C" void *__dt__14GFxVertexArrayFv(void *, int);
-extern "C" void *__dt__Q29GRenderer10CachedDataFv(void *, int);
-extern "C" int __vt__10GFxMeshSet[];
-extern "C" void *memset(void *, int, unsigned long);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x804EBE80, size 0x34, line 73
-inline GFxMesh::GFxMesh() {
+GFxMesh::GFxMesh() {
     StyleCount = 0;
-    Styles[0] = 0xffffffff;
-    Styles[1] = 0xffffffff;
-    Styles[2] = 0xffffffff;
-    FillType = (GRenderer::GouraudFillType)0;
+    Styles[0] = 0xFFFFFFFF;
+    Styles[1] = 0xFFFFFFFF;
+    Styles[2] = 0xFFFFFFFF;
+    FillType = GRenderer::GFill_Color;
 }
 
-#ifdef NON_MATCHING
-// 0x804EBEC0, size 0x278, line 85. Compiles, but does not match the original code.
-void GFxMesh::AddTriangles(unsigned int a0, const GTessellator &sourceTess) {
-    if (!(int)this->TriangleIndices.Size) {
-        this->Styles[0] = a0;
-        this->StyleCount = 1;
+void GFxMesh::AddTriangles(UInt style, const GTessellator &sourceTess) {
+    if (TriangleIndices.size() == 0) {
+        SetStyle(style);
+    } else {
+        GASSERT(Styles[0] == style);
     }
-    unsigned int t1 = sourceTess.Triangles.Size;
-    unsigned long t2 = this->TriangleIndices.Size;
-    unsigned int index;
-    unsigned int triangle;
-    this->TriangleIndices.resize(t2 + ((t1 << 2) - t1));
-    triangle = 0;
-    if (t1 > 0) {
-        if (t1 >> 1) {
-            unsigned long v1 = t2 << 1;
-            int i;
-            unsigned int v2;
-            int v3;
-            unsigned int v4;
-            int v5;
-            for (i = 0; i < (int)(t1 >> 1); i++) {
-                v2 = (triangle & 1023) * 12;
-                v3 = *(int *)((char *)sourceTess.Triangles.Blocks + ((triangle >> 8) & 0xfffffc));
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + v1) = *(int *)(v3 + v2);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v1 + 2)) = *(int *)((char *)(v3 + v2) + 0x4);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v1 + 2 + 2)) = *(int *)((char *)(v3 + v2) + 0x8);
-                triangle++;
-                v4 = (triangle & 1023) * 12;
-                v5 = (triangle >> 8) & 0xfffffc;
-                index = *(int *)((char *)sourceTess.Triangles.Blocks + v5);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v1 + 2 + 2 + 2)) = *(int *)((char *)v4 + index);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v1 + 2 + 2 + 2 + 2)) = *(int *)((char *)(index + v4) + 0x4);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v1 + 2 + 2 + 2 + 2 + 2)) = *(int *)((char *)(index + v4) + 0x8);
-                v1 = v1 + 2 + 2 + 2 + 2 + 2 + 2;
-                triangle++;
-            }
-            if (t1 & 1) {
-                unsigned long v6 = v1;
-                int i1;
-                unsigned int v7;
-                for (i1 = 0; i1 < (int)(t1 & 1); i1++) {
-                    index = *(int *)((char *)sourceTess.Triangles.Blocks + ((triangle >> 8) & 0xfffffc));
-                    v7 = (triangle & 1023) * 12;
-                    *(unsigned short *)((char *)this->TriangleIndices.Buffer + v6) = *(int *)((char *)v7 + index);
-                    *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v6 + 2)) = *(int *)((char *)(index + v7) + 0x4);
-                    *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v6 + 2 + 2)) = *(int *)((char *)(index + v7) + 0x8);
-                    v6 = v6 + 2 + 2 + 2;
-                    triangle++;
+
+    UInt triCount = sourceTess.GetNumTriangles();
+    UInt index = (UInt)TriangleIndices.size();
+    TriangleIndices.resize(index + triCount * 3);
+    for (UInt triangle = 0; triangle < triCount; triangle++) {
+        const GTessellator::TriangleType &t = sourceTess.GetTriangle(triangle);
+        TriangleIndices[index++] = (UInt16)t.v1;
+        TriangleIndices[index++] = (UInt16)t.v2;
+        TriangleIndices[index++] = (UInt16)t.v3;
+    }
+}
+
+void GFxMesh::SetEdgeAAStyles(UInt styleCount, UInt style0, UInt style1, UInt style2) {
+    StyleCount = styleCount;
+    Styles[0] = style0;
+    Styles[1] = style1;
+    Styles[2] = style2;
+}
+
+void GFxMesh::SetGouraudFillType(GRenderer::GouraudFillType fillType) { FillType = fillType; }
+
+void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, UInt fillsSize, UInt vertexStartIndex, UInt vertexCount, Float scaleMultiplier, bool useEdgeAA) {
+    GRenderer *prenderer = dc.GetRenderer();
+    if (TriangleIndices.size() > 0) {
+        if (useEdgeAA) {
+            // Up to three textures are mixed
+            GRenderer::FillTexture ft[3];
+            GRenderer::FillTexture *pft[3] = {0, 0, 0};
+            if (fillsSize) {
+                for (UInt styleIndex = 0; styleIndex < StyleCount; styleIndex++) {
+                    if (Styles[styleIndex] != 0xFFFFFFFF) {
+                        if (pfills[Styles[styleIndex]].GetFillTexture(&ft[styleIndex], dc, scaleMultiplier)) pft[styleIndex] = &ft[styleIndex];
+                    }
                 }
             }
+            prenderer->FillStyleGouraud(FillType, pft[0], pft[1], pft[2]);
         } else {
-            unsigned long v8 = t2 << 1;
-            int i2;
-            unsigned int v9;
-            for (i2 = 0; i2 < (int)t1; i2++) {
-                index = *(int *)((char *)sourceTess.Triangles.Blocks + ((triangle >> 8) & 0xfffffc));
-                v9 = (triangle & 1023) * 12;
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + v8) = *(int *)((char *)v9 + index);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v8 + 2)) = *(int *)((char *)(index + v9) + 0x4);
-                *(unsigned short *)((char *)this->TriangleIndices.Buffer + (v8 + 2 + 2)) = *(int *)((char *)(index + v9) + 0x8);
-                v8 = v8 + 2 + 2 + 2;
-                triangle++;
-            }
+            pfills[Styles[0]].Apply(dc, scaleMultiplier);
         }
+
+        GRenderer::CacheProvider cp(&TriangleIndicesCache);
+        prenderer->SetIndexData(&TriangleIndices[0], (int)TriangleIndices.size(), GRenderer::Index_16, &cp);
+        prenderer->DrawIndexedTriList(vertexStartIndex, 0, vertexCount, 0, GetTriangleCount());
     }
 }
-#endif
 
-// 0x804EC140, size 0x14, line 116
-void GFxMesh::SetEdgeAAStyles(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3) {
-    this->StyleCount = a0;
-    this->Styles[0] = a1;
-    this->Styles[1] = a2;
-    this->Styles[2] = a3;
+// ***** GFxCachedStroke
+
+static GStrokerTypes::LineCapType GFx_SWFToFxStroke_LineCap(GFxLineStyle::LineStyle style) {
+    switch (style) {
+        case GFxLineStyle::LineCap_None: return GStrokerTypes::ButtCap;
+        case GFxLineStyle::LineCap_Square: return GStrokerTypes::SquareCap;
+        default: return GStrokerTypes::RoundCap;
+    }
 }
 
-// 0x804EC160, size 0x8, line 123
-void GFxMesh::SetGouraudFillType(GRenderer::GouraudFillType a0) {
-    this->FillType = a0;
+static GStrokerTypes::LineJoinType GFx_SWFToFxStroke_LineJoin(GFxLineStyle::LineStyle style) {
+    switch (style) {
+        case GFxLineStyle::LineJoin_Bevel: return GStrokerTypes::BevelJoin;
+        case GFxLineStyle::LineJoin_Miter: return GStrokerTypes::MiterJoin;
+        default: return GStrokerTypes::RoundJoin;
+    }
 }
 
-// 0x804EC170, size 0x1B0, TODO: Display__7GFxMeshFRC17GFxDisplayContextPC12GFxFillStyleUiUiUifb
-#ifdef NON_MATCHING
-// 0x804EC320, size 0xA4, line 222. Compiles, but does not match the original code.
-GFxCachedStroke::GFxCachedStroke() : Vertices((GRenderer::VertexFormat)0, 0) {
-    this->Coords.Buffer = 0;
-    this->Coords.Size = 0;
-    this->Coords.BufferSize = 0;
-    this->CoordsCache.pRenderer = 0;
-    this->CoordsCache.hData = 0;
-    this->CoordCounts.Buffer = 0;
-    this->CoordCounts.Size = 0;
-    this->CoordCounts.BufferSize = 0;
-    this->VerticesCache.pRenderer = 0;
-    this->VerticesCache.hData = 0;
-    this->Style = -1;
-    this->pCachedMesh = 0;
-    this->CachedWidth = -4.0f;
-    this->CachedScaleFlag = false;
-    this->CachedStrokeMatrixSx = 0.0f;
-    this->CachedStrokeMatrixSy = 0.0f;
-    this->EdgeAADisabled = false;
-    this->UsedStrokerAA = false;
-    this->EdgeAA = false;
-    this->AllowCxformAddAlpha = false;
+GFxCachedStroke::GFxCachedStroke() : Vertices(GRenderer::Vertex_None) {
+    Style = -1;
+    pCachedMesh = 0;
+    CachedWidth = -4.0f;
+    CachedScaleFlag = false;
+    CachedStrokeMatrixSx = 0;
+    CachedStrokeMatrixSy = 0;
+    EdgeAADisabled = false;
+    UsedStrokerAA = false;
+    EdgeAA = false;
+    AllowCxformAddAlpha = false;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EC3D0, size 0x1C8, line 247. Compiles, but does not match the original code.
 GFxCachedStroke::~GFxCachedStroke() {
-    if (this->VerticesCache.pRenderer) {
-        ((VObj_C_14_496B *)this->VerticesCache.pRenderer)->f14(&this->VerticesCache, 1);
-    }
-    this->VerticesCache.pRenderer = 0;
-    this->VerticesCache.hData = 0;
-    if (this->CoordsCache.pRenderer) {
-        ((VObj_C_14_496B *)this->CoordsCache.pRenderer)->f14(&this->CoordsCache, 1);
-    }
-    GFxMesh *t1 = this->pCachedMesh;
-    this->CoordsCache.pRenderer = 0;
-    this->CoordsCache.hData = 0;
-    if (t1) {
-        t1->TriangleIndicesCache.ReleaseData((GRenderer::CachedDataType)2);
-        __dt__Q29GRenderer10CachedDataFv(&t1->TriangleIndicesCache, -1);
-        t1->TriangleIndices.~garray();
-        GASValue::operator delete(t1);
-    }
-    if (&this->CoordCounts) {
-        this->CoordCounts.Size = 0;
-        if (this->CoordCounts.BufferSize >> 30) {
-            if (!((this->CoordCounts.BufferSize >> 30) & 2) && !((this->CoordCounts.BufferSize >> 30) & 1)) {
-                this->CoordCounts.BufferSize &= 0xc0000000;
-                if (this->CoordCounts.Buffer) {
-                    GASValue::operator delete(this->CoordCounts.Buffer);
-                }
-                this->CoordCounts.Buffer = 0;
-            }
-        } else {
-            unsigned int *t2 = this->CoordCounts.Buffer;
-            unsigned long t3 = this->CoordCounts.BufferSize;
-            this->CoordCounts.BufferSize &= 0xc0000000;
-            if (t2) {
-                GASValue::operator delete(t2);
-            }
-            this->CoordCounts.Buffer = 0;
-        }
-        if (this->CoordCounts.Buffer) {
-            GASValue::operator delete(this->CoordCounts.Buffer);
-        }
-    }
-    if (&this->Coords) {
-        this->Coords.Size = 0;
-        if (this->Coords.BufferSize >> 30) {
-            if (!((this->Coords.BufferSize >> 30) & 2) && !((this->Coords.BufferSize >> 30) & 1)) {
-                this->Coords.BufferSize &= 0xc0000000;
-                if (this->Coords.Buffer) {
-                    GASValue::operator delete(this->Coords.Buffer);
-                }
-                this->Coords.Buffer = 0;
-            }
-        } else {
-            short *t4 = this->Coords.Buffer;
-            unsigned long t5 = this->Coords.BufferSize;
-            this->Coords.BufferSize &= 0xc0000000;
-            if (t4) {
-                GASValue::operator delete(t4);
-            }
-            this->Coords.Buffer = 0;
-        }
-        if (this->Coords.Buffer) {
-            GASValue::operator delete(this->Coords.Buffer);
-        }
-    }
+    VerticesCache.ReleaseData(GRenderer::Cached_Vertex);
+    CoordsCache.ReleaseData(GRenderer::Cached_Vertex);
+    if (pCachedMesh) delete pCachedMesh;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804EC5A0, size 0x468, line 259. Compiles, but does not match the original code.
-void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &a0, unsigned int a1, float scaleMultiplier) {
-    unsigned int t1 = *(int *)((char *)a0.Paths.Blocks + ((a1 >> 4) & 0xffffffc)) + (a1 & 63) * 24;
-    if (!(int)this->Coords.Size) {
-        this->Style = *(int *)((char *)t1 + 0x14);
+void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &cshape, UInt pathIndex, Float scaleMultiplier) {
+    const GCompoundShape::SPath &path = cshape.GetPath(pathIndex);
+    if (Coords.size() == 0) {
+        Style = path.GetLineStyle();
+    } else {
+        GASSERT(Style == path.GetLineStyle());
     }
-    unsigned int v1 = *(int *)((char *)t1 + 0x4);
-    unsigned int startIndex = this->Coords.Size;
-    unsigned int j;
-    this->Coords.resize(startIndex + (v1 << 1));
-    j = 0;
-    unsigned int v2 = startIndex << 1;
-    int v10;
-    if (v1 > 0) {
-        if (v1 >> 1) {
-            unsigned int v3 = v2;
-            int i;
-            unsigned int v4;
-            unsigned int v5;
-            int v6;
-            int v7;
-            int v8;
-            int v9;
-            for (i = 0; i < v1 >> 1; i++) {
-                v4 = startIndex + 3;
-                v5 = (startIndex + 1) << 1;
-                startIndex += 4;
-                *(unsigned short *)((char *)this->Coords.Buffer + v3) = (int)(scaleMultiplier * *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + (((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc)) + ((*(int *)((char *)t1 + 0x8) + j) & 255) * 8));
-                v6 = ((*(int *)((char *)t1 + 0x8) + j) & 255) << 3;
-                v7 = ((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc;
-                *(unsigned short *)((char *)this->Coords.Buffer + v5) = (int)(scaleMultiplier * *(float *)((char *)(*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + v7) + v6) + 0x4));
-                j++;
-                *(unsigned short *)((char *)this->Coords.Buffer + (v3 + 4)) = (int)(scaleMultiplier * *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + (((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc)) + ((*(int *)((char *)t1 + 0x8) + j) & 255) * 8));
-                v2 = v3 + 4 + 4;
-                v8 = ((*(int *)((char *)t1 + 0x8) + j) & 255) << 3;
-                v9 = ((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc;
-                this->Coords.Buffer[v4] = (int)(scaleMultiplier * *(float *)((char *)(*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + v9) + v8) + 0x4));
-                v3 = v2;
-                j++;
+
+    UInt numVertices = path.GetNumVertices();
+    UInt startIndex = (UInt)Coords.size();
+    Coords.resize(startIndex + numVertices * 2);
+    struct {
+        UInt vertex;
+    } pos;
+    for (pos.vertex = 0; pos.vertex < numVertices; pos.vertex++, startIndex += 2) {
+        Coords[startIndex] = (SInt16)(path.GetVertex(pos.vertex).x * scaleMultiplier);
+        Coords[startIndex + 1] = (SInt16)(path.GetVertex(pos.vertex).y * scaleMultiplier);
+    }
+    CoordCounts.push_back(numVertices * 2);
+}
+
+void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &style, const GMatrix2D &mat, Float scaleMultiplier, Float errorTolerance, bool cxformAddAlpha, bool canBlend) {
+    GFxRenderConfig &rconfig = *context.GetRenderConfig();
+    Float strokeScaleFactor = 1.0f;
+    Float resultScaleFactor = 1.0f;
+    Float width = (Float)style.GetWidth();
+    bool matrixPreMultiply = true;
+    bool useCachedStroke = false;
+    Float sx, sy;
+    Float rot, rotf;
+    Float screenSpaceWidth;
+
+    // Lines that overlap would be seen with transparent colors
+    bool useStrokerAA = !canBlend;
+    if (style.CanBlend()) useStrokerAA = false;
+
+    bool useEdgeAA = rconfig.IsUsingEdgeAA();
+    if (style.HasComplexFill() && !rconfig.IsEdgeAATextured()) useEdgeAA = false;
+
+    if ((rconfig.GetStrokeRenderFlags() != GFxRenderConfig::RF_StrokeHairline) && (style.GetWidth() != 0)) {
+        sx = (Float)mat.GetXScale();
+        sy = (Float)mat.GetYScale();
+
+        switch (style.GetScaling()) {
+            case GFxLineStyle::LineScaling_None:
+                strokeScaleFactor = 1.0f;
+                resultScaleFactor = sqrtf(sx * sx + sy * sy) * 0.707106781f;
+                break;
+
+            case GFxLineStyle::LineScaling_Normal:
+                resultScaleFactor = sqrtf(sx * sx + sy * sy) * 0.707106781f;
+                if (rconfig.GetStrokeRenderFlags() != GFxRenderConfig::RF_StrokeNormal) {
+                    strokeScaleFactor = 1.0f;
+                    matrixPreMultiply = false;
+                } else {
+                    strokeScaleFactor = resultScaleFactor;
+                }
+                break;
+
+            case GFxLineStyle::LineScaling_Vertical: {
+                rot = (Float)mat.GetRotation();
+                rotf = 1.414213562f * std::gmax<Float>(cosf(rot - Float(GFC_MATH_PI) / 4.0f), 0.0f);
+                Float sx2 = sx * sinf(rot);
+                Float sy2 = sy * cosf(rot);
+                resultScaleFactor = strokeScaleFactor = rotf * sqrtf(sx2 * sx2 + sy2 * sy2);
+                break;
             }
-            v10 = v1 << 1;
-            v1 &= 1;
-            if (v1) {
-                int i1;
-                unsigned int v11;
-                int v12;
-                int v13;
-                for (i1 = 0; i1 < v1; i1++) {
-                    v11 = (startIndex + 1) << 1;
-                    startIndex += 2;
-                    *(unsigned short *)((char *)this->Coords.Buffer + v3) = (int)(scaleMultiplier * *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + (((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc)) + ((*(int *)((char *)t1 + 0x8) + j) & 255) * 8));
-                    v2 = v3 + 4;
-                    v12 = ((*(int *)((char *)t1 + 0x8) + j) & 255) << 3;
-                    v13 = ((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc;
-                    *(unsigned short *)((char *)this->Coords.Buffer + v11) = (int)(scaleMultiplier * *(float *)((char *)(*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + v13) + v12) + 0x4));
-                    j++;
+
+            case GFxLineStyle::LineScaling_Horizontal: {
+                rot = (Float)mat.GetRotation();
+                rotf = 1.414213562f * std::gmax<Float>(cosf(rot + Float(GFC_MATH_PI) / 4.0f), 0.0f);
+                Float sx2 = sx * cosf(rot);
+                Float sy2 = sy * sinf(rot);
+                resultScaleFactor = strokeScaleFactor = rotf * sqrtf(sx2 * sx2 + sy2 * sy2);
+                break;
+            }
+        }
+
+        // Thin lines always get smooth edges, and no line is thinner than a pixel
+        screenSpaceWidth = width * resultScaleFactor * context.GetPixelScale();
+        if (screenSpaceWidth <= rconfig.GetStrokerAAWidth() * 20.0f) useStrokerAA = true;
+        if (screenSpaceWidth < 20.0f) width = 20.0f / (resultScaleFactor * context.GetPixelScale());
+        width *= strokeScaleFactor;
+
+        if (pCachedMesh) {
+            if ((matrixPreMultiply == CachedScaleFlag) && (!UsedStrokerAA || (useStrokerAA == UsedStrokerAA)) && (useEdgeAA == EdgeAA) && (!cxformAddAlpha || AllowCxformAddAlpha) &&
+                (width > CachedWidth - 4.0f) && (width < CachedWidth + 4.0f)) {
+                if (!matrixPreMultiply) {
+                    useCachedStroke = true;
+                } else {
+                    // Lines depend on the scale here
+                    Float scaleTolerance = 0.0000078125f * scaleMultiplier;
+                    if ((sy >= CachedStrokeMatrixSy - scaleTolerance) && (sy <= CachedStrokeMatrixSy + scaleTolerance) &&
+                        (((sx >= CachedStrokeMatrixSx - scaleTolerance) && (sx <= CachedStrokeMatrixSx + scaleTolerance)) ||
+                         ((sx >= -CachedStrokeMatrixSx - scaleTolerance) && (sx <= -CachedStrokeMatrixSx + scaleTolerance))))
+                        useCachedStroke = true;
                 }
             }
-        } else {
-            int i2;
-            unsigned int v14;
-            int v15;
-            int v16;
-            for (i2 = 0; i2 < v1; i2++) {
-                v14 = (startIndex + 1) << 1;
-                startIndex += 2;
-                *(unsigned short *)((char *)this->Coords.Buffer + v2) = (int)(scaleMultiplier * *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + (((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc)) + ((*(int *)((char *)t1 + 0x8) + j) & 255) * 8));
-                v2 += 4;
-                v15 = ((*(int *)((char *)t1 + 0x8) + j) & 255) << 3;
-                v16 = ((*(int *)((char *)t1 + 0x8) + j) >> 6) & 0x3fffffc;
-                *(unsigned short *)((char *)this->Coords.Buffer + v14) = (int)(scaleMultiplier * *(float *)((char *)(*(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + v16) + v15) + 0x4));
-                j++;
+
+            if (!useCachedStroke) {
+                VerticesCache.ReleaseData(GRenderer::Cached_Vertex);
+                pCachedMesh->Clear();
+                Vertices.Clear();
             }
-            v10 = v1 << 1;
-        }
-    } else {
-        v10 = v1 << 1;
-    }
-    this->CoordCounts.push_back(v10);
-}
-#endif
-
-// 0x804ECA10, size 0x1FAC, TODO: Display__15GFxCachedStrokeFR17GFxDisplayContextRC12GFxLineStyleRC9GMatrix2Dffbb
-// 0x804EF460, size 0x4, line 47
-GPointType::GPointType() {
-}
-
-// 0x804EF5B0, size 0x5C, TODO: BoundCheckPoint__15GFxCachedStrokeFP9GPoint<f>ff
-#ifdef NON_MATCHING
-// 0x804EF610, size 0xE8, line 1078. Compiles, but does not match the original code.
-GFxMeshSet::GFxMeshSet(float screenPixelSize, float curveError, bool aaDisabled, bool optTriangles) : Vertices((GRenderer::VertexFormat)0, 0) {
-    this->Meshes.Buffer = 0;
-    this->Meshes.Size = 0;
-    this->Meshes.BufferSize = 0;
-    this->Strokes.Buffer = 0;
-    this->Strokes.Size = 0;
-    this->Strokes.BufferSize = 0;
-    this->VerticesCache.pRenderer = 0;
-    this->VerticesCache.hData = 0;
-    this->Shapes.Buffer = 0;
-    this->Shapes.Size = 0;
-    this->Shapes.BufferSize = 0;
-    this->ScreenPixelSize = screenPixelSize;
-    this->PixelCurveError = curveError;
-    this->ScaleMultiplier = 1.0f;
-    this->ScaleMultiplierInv = 1.0f;
-    this->EdgeAADisabled = aaDisabled;
-    this->EdgeAA = false;
-    this->EdgeAAFailed = false;
-    this->AllowCxformAddAlpha = false;
-    this->OptimizeTriangles = optTriangles;
-}
-#endif
-
-// 0x804EF8A0, size 0x68, TODO: __dt__Q23std64garray_base<15GFxCachedStroke,Q23std25garray<15GFxCachedStroke>>Fv
-// 0x804EF910, size 0xD8, TODO: resize__Q23std64garray_base<15GFxCachedStroke,Q23std25garray<15GFxCachedStroke>>FUl
-// 0x804EFD50, size 0xE8, TODO: __dt__7GFxMeshFv
-// 0x804EFE40, size 0x368, TODO: Display__10GFxMeshSetFR17GFxDisplayContextRC9GMatrix2DRCQ29GRenderer6CxformQ29GRenderer9BlendTypeRCQ23std22garray<12GFxFillStyle>RCQ23std22garray<1...
-#ifdef NON_MATCHING
-// 0x804F01B0, size 0x108, line 1186. Compiles, but does not match the original code.
-void GFxMeshSet::SetShapeBounds(const GRect<float> &a0, float a1) {
-    float maxf;
-    float v1;
-    if (a0.Bottom >= 0.0f) {
-        v1 = a0.Bottom;
-    } else {
-        v1 = -a0.Bottom;
-    }
-    float v2;
-    if (a0.Top >= 0.0f) {
-        v2 = a0.Top;
-    } else {
-        v2 = -a0.Top;
-    }
-    float v3;
-    if (v1 < v2) {
-        v3 = v2;
-    } else {
-        v3 = v1;
-    }
-    float v4;
-    if (a0.Right >= 0.0f) {
-        v4 = a0.Right;
-    } else {
-        v4 = -a0.Right;
-    }
-    float v5;
-    if (a0.Left >= 0.0f) {
-        v5 = a0.Left;
-    } else {
-        v5 = -a0.Left;
-    }
-    float v6;
-    if (v4 < v5) {
-        v6 = v5;
-    } else {
-        v6 = v4;
-    }
-    float v7;
-    if (v3 < v6) {
-        v7 = v6;
-    } else {
-        v7 = v3;
-    }
-    if (v7 < 0.01f) {
-        this->ScaleMultiplier = 1.0f;
-    } else {
-        float v8;
-        if (50.0f + 2.0f * a1 + 20.0f < 2000.0f) {
-            v8 = 2000.0f;
         } else {
-            v8 = 50.0f + 2.0f * a1 + 20.0f;
+            pCachedMesh = new GFxMesh;
+            if (!pCachedMesh) return;
         }
-        maxf = v7 + v8;
-        this->ScaleMultiplier = 32766.0f / maxf;
+
+        if (!useCachedStroke) {
+            GMatrix2D m, mInv;
+
+            bool needEdgeAA = rconfig.IsUsingEdgeAA() && !EdgeAADisabled;
+            if (style.HasComplexFill() && !rconfig.IsEdgeAATextured()) needEdgeAA = false;
+            if (cxformAddAlpha && !rconfig.HasVertexFormat(GRenderer::Vertex_XY16iCF32)) {
+                const GFxRenderConfig &caps = rconfig;
+                if (rconfig.HasCxformAddAlpha()) needEdgeAA = false;
+                if (!caps.HasCxformAddAlpha()) cxformAddAlpha = false;
+            }
+
+            if (matrixPreMultiply) {
+                // Lines are made in the scale of the screen and transformed back, without the translation
+                m.M_[0][0] = mat.M_[0][0];
+                m.M_[1][0] = mat.M_[1][0];
+                m.M_[0][1] = mat.M_[0][1];
+                m.M_[1][1] = mat.M_[1][1];
+                mInv.SetInverse(m);
+            }
+
+            GCompoundShape lineShape;
+            UInt i, j, c, index;
+            GPoint<Float> pt;
+
+            for (j = 0, index = 0; j < CoordCounts.size(); j++) {
+                c = CoordCounts[j];
+                lineShape.BeginPath(-1, -1, Style);
+                if (matrixPreMultiply) {
+                    for (i = 0; i < c; i += 2, index += 2) {
+                        m.Transform(&pt, GPoint<Float>(Coords[index], Coords[index + 1]));
+                        lineShape.AddVertex(pt.x, pt.y);
+                    }
+                } else {
+                    for (i = 0; i < c; i += 2, index += 2) lineShape.AddVertex(Coords[index], Coords[index + 1]);
+                }
+            }
+
+            if (useStrokerAA) {
+                GStrokerAA strokerAA;
+                strokerAA.SetStartLineCap(GFx_SWFToFxStroke_LineCap(style.GetStartCap()));
+                strokerAA.SetEndLineCap(GFx_SWFToFxStroke_LineCap(style.GetEndCap()));
+                strokerAA.SetLineJoin(GFx_SWFToFxStroke_LineJoin(style.GetJoin()));
+                if (style.GetJoin() == GFxLineStyle::LineJoin_Miter) strokerAA.SetMiterLimit(style.GetMiterSize());
+                strokerAA.SetCurveTolerance(scaleMultiplier * errorTolerance);
+
+                if (needEdgeAA) {
+                    Float aaWidth = 20.0f * scaleMultiplier / context.GetPixelScale();
+                    if (!matrixPreMultiply) aaWidth /= resultScaleFactor;
+                    strokerAA.SetAntiAliasWidth(aaWidth);
+                    strokerAA.SetSolidWidth(std::gmax<Float>(0.0f, width * scaleMultiplier - aaWidth));
+                } else {
+                    strokerAA.SetAntiAliasWidth(0);
+                    strokerAA.SetSolidWidth(width * scaleMultiplier);
+                }
+                strokerAA.Tessellate(lineShape, Style);
+
+                if (needEdgeAA) {
+                    AllowCxformAddAlpha = cxformAddAlpha;
+
+                    UPInt outsideColor;
+                    UPInt fillFactor = 0, outsideFactor = 0;
+                    GColor c = style.GetColor();
+                    GColor nc = c;
+                    nc.SetBlue(c.GetRed());
+                    nc.SetRed(c.GetBlue());
+
+                    if (AllowCxformAddAlpha || style.HasComplexFill()) {
+                        Vertices.SetFormat(GRenderer::Vertex_XY16iCF32);
+                        if (style.HasComplexFill()) {
+                            fillFactor = 0xFFFFFFFF;
+                            outsideFactor = 0x00FFFFFF;
+                        } else {
+                            fillFactor = 0xFF000000;
+                            outsideFactor = 0;
+                        }
+                        outsideColor = nc.Raw;
+                    } else {
+                        Vertices.SetFormat(GRenderer::Vertex_XY16iC32);
+                        outsideColor = nc.Raw & 0x00FFFFFF;
+                    }
+
+                    pCachedMesh->SetEdgeAAStyles(1, 0, 0xFFFFFFFF, 0xFFFFFFFF);
+                    pCachedMesh->SetGouraudFillType(style.HasComplexFill() ? GRenderer::GFill_1Texture : GRenderer::GFill_Color);
+
+                    if (strokerAA.GetNumVertices() <= 0xFFFE) {
+                        Vertices.Resize(strokerAA.GetNumVertices());
+                        if (matrixPreMultiply) {
+                            for (j = 0; j < strokerAA.GetNumVertices(); j++) {
+                                const GStrokerAA::VertexType &v = strokerAA.GetVertex(j);
+                                mInv.Transform(&pt, GPoint<Float>(v.x, v.y));
+                                BoundCheckPoint(&pt, sx, sy);
+                                GFxVertexRef vr = Vertices.GetVertexRef(j);
+                                UInt32 color = (v.id == -1) ? outsideColor : nc.Raw;
+                                UInt32 factor = (v.id == -1) ? outsideFactor : fillFactor;
+                                vr.InitVertex(pt.x, pt.y, color);
+                                vr.SetFactor(factor);
+                            }
+                        } else {
+                            for (j = 0; j < strokerAA.GetNumVertices(); j++) {
+                                const GStrokerAA::VertexType &v = strokerAA.GetVertex(j);
+                                GFxVertexRef vr = Vertices.GetVertexRef(j);
+                                UInt32 color = (v.id == -1) ? outsideColor : nc.Raw;
+                                UInt32 factor = (v.id == -1) ? outsideFactor : fillFactor;
+                                vr.InitVertex(v.x, v.y, color);
+                                vr.SetFactor(factor);
+                            }
+                        }
+                        EdgeAA = true;
+                    }
+                } else {
+                    Vertices.SetFormat(GRenderer::Vertex_XY16i);
+                    Vertices.Resize(strokerAA.GetNumVertices());
+                    pCachedMesh->SetStyle(0);
+                    if (matrixPreMultiply) {
+                        for (j = 0; j < strokerAA.GetNumVertices(); j++) {
+                            const GStrokerAA::VertexType &v = strokerAA.GetVertex(j);
+                            mInv.Transform(&pt, GPoint<Float>(v.x, v.y));
+                            BoundCheckPoint(&pt, sx, sy);
+                            Vertices.GetVertexRef(j).InitVertex(pt.x, pt.y);
+                        }
+                    } else {
+                        for (j = 0; j < strokerAA.GetNumVertices(); j++) {
+                            const GStrokerAA::VertexType &v = strokerAA.GetVertex(j);
+                            Vertices.GetVertexRef(j).InitVertex(v.x, v.y);
+                        }
+                    }
+                }
+
+                if (Vertices.GetSize() > 0) {
+                    for (j = 0; j < strokerAA.GetNumTriangles(); j++) {
+                        const GStrokerAA::TriangleType &t = strokerAA.GetTriangle(j);
+                        pCachedMesh->AddTriangle((UInt16)t.v1, (UInt16)t.v2, (UInt16)t.v3);
+                    }
+                }
+                context.AddTessTriangles(pCachedMesh->GetTriangleCount());
+            } else {
+                GTessellator strokeTess;
+                GStroker stroker;
+                GCompoundShape strokeShape;
+
+                // Negative, the outer edges are smoothed
+                Float edgeAAWidth = -10.0f * scaleMultiplier / context.GetPixelScale();
+                if (!matrixPreMultiply) edgeAAWidth /= resultScaleFactor;
+
+                Float strokeWidth = width * scaleMultiplier;
+                if (needEdgeAA) {
+                    strokeWidth += 2.0f * edgeAAWidth;
+                    if (strokeWidth < 1.0f) strokeWidth = 1.0f;
+                }
+
+                stroker.SetLineJoin(GFx_SWFToFxStroke_LineJoin(style.GetJoin()));
+                stroker.SetStartLineCap(GFx_SWFToFxStroke_LineCap(style.GetStartCap()));
+                stroker.SetEndLineCap(GFx_SWFToFxStroke_LineCap(style.GetEndCap()));
+                stroker.SetWidth(strokeWidth);
+                if (style.GetJoin() == GFxLineStyle::LineJoin_Miter) stroker.SetMiterLimit(style.GetMiterSize());
+
+                strokeShape.SetCurveTolerance(scaleMultiplier * errorTolerance);
+                strokeShape.RemoveAll();
+                stroker.GenerateStroke(lineShape, Style, strokeShape);
+
+                strokeTess.SetFillRule(GTessellator::FillNonZero);
+                bool optimizeTriangles = rconfig.IsOptimizingTriangles();
+                strokeTess.SetDirOptimization(true);
+                strokeTess.SetCoherenceOptimization(optimizeTriangles);
+                strokeTess.SetMonotoneOptimization(optimizeTriangles);
+                strokeTess.SetPilotTriangulation(optimizeTriangles);
+                strokeTess.Monotonize(strokeShape, 1);
+
+                if (strokeTess.GetNumVertices() > 0) {
+                    VerticesCache.ReleaseData(GRenderer::Cached_Vertex);
+                    EdgeAA = false;
+
+                    if (needEdgeAA) {
+                        std::garray<GFxFillStyle> strokeFillStyles;
+                        if (style.HasComplexFill()) {
+                            strokeFillStyles.push_back(*style.GetComplexFill());
+                        } else {
+                            GFxFillStyle strokeFillStyle;
+                            strokeFillStyle.SetColor(style.GetColor());
+                            strokeFillStyles.push_back(strokeFillStyle);
+                        }
+
+                        GFxEdgeAAGenerator aaGen(strokeTess, &strokeFillStyles);
+                        if (style.HasComplexFill()) aaGen.SetDefaultFactorRGB(0x00FFFFFF);
+                        aaGen.ProcessAndSortEdges(edgeAAWidth, GEdgeAA::AA_OuterEdges);
+
+                        if (aaGen.GetVertexCount() <= 0xFFFE) {
+                            bool edgeGenSuccess;
+                            AllowCxformAddAlpha = cxformAddAlpha;
+                            if (AllowCxformAddAlpha || style.HasComplexFill()) Vertices.SetFormat(GRenderer::Vertex_XY16iCF32);
+                            else Vertices.SetFormat(GRenderer::Vertex_XY16iC32);
+
+                            if (matrixPreMultiply) edgeGenSuccess = aaGen.GenerateSolidMesh(&Vertices, pCachedMesh, mInv);
+                            else edgeGenSuccess = aaGen.GenerateSolidMesh(&Vertices, pCachedMesh, 1.0f);
+                            context.AddTessTriangles(pCachedMesh->GetTriangleCount());
+
+                            if (edgeGenSuccess) {
+                                EdgeAA = true;
+                                if (style.HasComplexFill()) {
+                                    pCachedMesh->SetEdgeAAStyles(1, 0, 0xFFFFFFFF, 0xFFFFFFFF);
+                                    pCachedMesh->SetGouraudFillType(GRenderer::GFill_1Texture);
+                                }
+                            }
+                        }
+                    }
+
+                    if (!EdgeAA) {
+                        Vertices.SetFormat(GRenderer::Vertex_XY16i);
+                        Vertices.Resize(strokeTess.GetNumVertices());
+                        if (matrixPreMultiply) {
+                            for (i = 0; i < strokeTess.GetNumVertices(); i++) {
+                                const GPointType &v = strokeTess.GetVertex(i);
+                                mInv.Transform(&pt, GPoint<Float>(v.x, v.y));
+                                BoundCheckPoint(&pt, sx, sy);
+                                Vertices.GetVertexRef(i).InitVertex(pt.x, pt.y);
+                            }
+                        } else {
+                            for (i = 0; i < strokeTess.GetNumVertices(); i++) {
+                                const GPointType &v = strokeTess.GetVertex(i);
+                                Vertices.GetVertexRef(i).InitVertex(v.x, v.y);
+                            }
+                        }
+
+                        for (i = 0; i < strokeTess.GetNumMonotones(); i++) {
+                            strokeTess.TriangulateMonotone(i);
+                            pCachedMesh->AddTriangles(0, strokeTess);
+                        }
+                        context.AddTessTriangles(pCachedMesh->GetTriangleCount());
+                    }
+                }
+            }
+
+            UsedStrokerAA = useStrokerAA;
+            CachedWidth = width;
+            CachedScaleFlag = matrixPreMultiply;
+            CachedStrokeMatrixSx = sx;
+            CachedStrokeMatrixSy = sy;
+        }
+
+        if (Vertices.GetSize() > 0) {
+            GRenderer::CacheProvider cp(&VerticesCache);
+            Vertices.ApplyToRenderer(rconfig.GetRenderer(), &cp);
+
+            GFxFillStyle strokeFillStyle;
+            const GFxFillStyle *pfill = 0;
+            UInt fillsSize = 0;
+            Float multiplier = 1.0f;
+            if (style.HasComplexFill()) {
+                pfill = style.GetComplexFill();
+                multiplier /= scaleMultiplier;
+                fillsSize = 1;
+            } else if (!EdgeAA) {
+                strokeFillStyle.SetColor(style.GetColor());
+                pfill = &strokeFillStyle;
+            }
+            pCachedMesh->Display(context, pfill, fillsSize, 0, Vertices.GetSize(), multiplier, EdgeAA);
+        }
+        return;
     }
-    this->ScaleMultiplierInv = 1.0f / this->ScaleMultiplier;
+
+    // Lines of one pixel, the renderer draws them
+    style.Apply(rconfig.GetRenderer());
+    UInt j, index;
+    GRenderer::CacheProvider cp(&CoordsCache);
+    rconfig.GetRenderer()->SetVertexData(&Coords[0], (int)(Coords.size() / 2), GRenderer::Vertex_XY16i, &cp);
+    index = 0;
+    for (j = 0; j < CoordCounts.size(); j++) {
+        rconfig.GetRenderer()->DrawLineStrip(index / 2, CoordCounts[j] / 2 - 1);
+        index += CoordCounts[j];
+    }
 }
-#endif
 
-// 0x804F02C0, size 0xE78, TODO: AddTesselatedShape__10GFxMeshSetFRC14GCompoundShapeRCQ23std22garray<12GFxFillStyle>R17GFxDisplayContext
-// 0x804F1140, size 0x124, TODO: __dt__10GFxMeshSetFv
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+// Keeps a point inside of the range of 16-bit coordinates
+void GFxCachedStroke::BoundCheckPoint(GPoint<Float> *pt, Float sx, Float sy) {
+    if (fabsf(pt->x) > 32767.0f) pt->x = (pt->x > 32767.0f) ? 32767.0f : -32768.0f;
+    if (fabsf(pt->y) > 32767.0f) pt->y = (pt->y > 32767.0f) ? 32767.0f : -32768.0f;
+}
 
-// 0x804EE9C0, size 0x60
-#pragma dont_inline on
-void emit_1(GPodVector<bool> *p) { p->GPodVector<bool>::~GPodVector(); }
-#pragma dont_inline reset
-void flush_1() {}
+// ***** GFxMeshSet
 
-// 0x804EEA20, size 0xB0
-#pragma dont_inline on
-void emit_2(GPodBVector<GTessellator::PathInfoType, 6> *p) { p->GPodBVector<GTessellator::PathInfoType, 6>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_2() {}
+GFxMeshSet::GFxMeshSet(Float screenPixelSize, Float curveError, bool aaDisabled, bool optTriangles) : Vertices(GRenderer::Vertex_None) {
+    ScreenPixelSize = screenPixelSize;
+    PixelCurveError = curveError;
+    ScaleMultiplier = 1.0f;
+    ScaleMultiplierInv = 1.0f;
+    EdgeAADisabled = aaDisabled;
+    EdgeAA = false;
+    EdgeAAFailed = false;
+    AllowCxformAddAlpha = false;
+    OptimizeTriangles = optTriangles;
+}
 
-// 0x804EEAD0, size 0xB0
-#pragma dont_inline on
-void emit_3(GPodBVector<GTessellator::EdgeType, 10> *p) { p->GPodBVector<GTessellator::EdgeType, 10>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_3() {}
+void GFxMeshSet::Display(GFxDisplayContext &context, const GMatrix2D &mat, const GRenderer::Cxform &cx, GRenderer::BlendType blend, const std::garray<GFxFillStyle> &fills, const std::garray<GFxLineStyle> &lineStyles) {
+    GRenderer *prenderer = context.GetRenderer();
 
-// 0x804EEB80, size 0xB0
-#pragma dont_inline on
-void emit_4(GPodBVector<GTessellator::MonoChainType, 6> *p) { p->GPodBVector<GTessellator::MonoChainType, 6>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_4() {}
+    // Vertices are stored with a scale
+    GMatrix2D m(mat);
+    m.PrependScaling(ScaleMultiplierInv);
+    prenderer->SetCxform(cx);
 
-// 0x804EEC30, size 0xB0
-#pragma dont_inline on
-void emit_5(GPodBVector<unsigned int, 10> *p) { p->GPodBVector<unsigned int, 10>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_5() {}
+    bool canBlend = false;
+    if (blend > GRenderer::Blend_Layer) canBlend = true;
+    else if (cx.M_[3][0] < 0.997f) canBlend = true;
 
-// 0x804EECE0, size 0x60
-#pragma dont_inline on
-void emit_6(GPodVector<GTessellator::MonoChainType *> *p) { p->GPodVector<GTessellator::MonoChainType *>::~GPodVector(); }
-#pragma dont_inline reset
-void flush_6() {}
+    UInt ishape, imesh, istrip;
+    bool needMeshData = true;
+    // Lines lie in the middle of the pixels
+    Float strokeOffset = 5.0f / context.GetPixelScale();
 
-// 0x804EED40, size 0xB0
-#pragma dont_inline on
-void emit_7(GPodBVector<GTessellator::IntersectionType, 6> *p) { p->GPodBVector<GTessellator::IntersectionType, 6>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_7() {}
+    for (ishape = 0, imesh = 0, istrip = 0; ishape < Shapes.size(); ishape++) {
+        UInt i;
+        if (needMeshData) {
+            GRenderer::CacheProvider cp(&VerticesCache);
+            if (Vertices.GetSize() > 0) Vertices.ApplyToRenderer(prenderer, &cp);
+            else if (cp.GetCachedData(prenderer)) prenderer->SetVertexData(0, 0, GRenderer::Vertex_None, &cp);
+            prenderer->SetMatrix(m);
+            needMeshData = false;
+        }
 
-// 0x804EEDF0, size 0x60
-#pragma dont_inline on
-void emit_8(GPodVector<int> *p) { p->GPodVector<int>::~GPodVector(); }
-#pragma dont_inline reset
-void flush_8() {}
+        for (i = 0; (i < Shapes[ishape].MeshCount) && (imesh < Meshes.size()); i++, imesh++)
+            Meshes[imesh].Display(context, fills.size() ? &fills[0] : 0, (UInt)fills.size(), Shapes[ishape].VertexStartIndex, Shapes[ishape].VertexCount, ScaleMultiplierInv, IsUsingEdgeAA());
 
-// 0x804EEE50, size 0xB0
-#pragma dont_inline on
-void emit_9(GPodBVector<GPointType, 10> *p) { p->GPodBVector<GPointType, 10>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_9() {}
+        if (Shapes[ishape].StrokeCount) {
+            GMatrix2D strokeMat(m);
+            strokeMat.AppendTranslation(strokeOffset, strokeOffset);
+            prenderer->SetMatrix(strokeMat);
+            for (i = 0; (i < Shapes[ishape].StrokeCount) && (istrip < Strokes.size()); i++, istrip++)
+                Strokes[istrip].Display(context, lineStyles[Strokes[istrip].GetStyle()], mat, ScaleMultiplier, PixelCurveError, GetAllowCxformAddAlpha(), canBlend);
+            needMeshData = true;
+        }
+    }
 
-// 0x804EEF00, size 0x60
-#pragma dont_inline on
-void emit_10(GPodVector<GTessellator::ScanChainType> *p) { p->GPodVector<GTessellator::ScanChainType>::~GPodVector(); }
-#pragma dont_inline reset
-void flush_10() {}
+    prenderer->SetVertexData(0, 0, GRenderer::Vertex_None, 0);
+    prenderer->SetIndexData(0, 0, GRenderer::Index_None, 0);
+}
 
-// 0x804EEF60, size 0xB0
-#pragma dont_inline on
-void emit_11(GPodBVector<GTessellator::BaseLineType, 4> *p) { p->GPodBVector<GTessellator::BaseLineType, 4>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_11() {}
+// The scale lets the coordinates use all 16 bits
+void GFxMeshSet::SetShapeBounds(const GRect<Float> &bound, Float strokeExtent) {
+    Float maxf = std::gmax<Float>(std::gmax<Float>(std::gabs(bound.Left), std::gabs(bound.Right)), std::gmax<Float>(std::gabs(bound.Top), std::gabs(bound.Bottom)));
+    if (maxf < 0.01f) {
+        ScaleMultiplier = 1.0f;
+    } else {
+        // Room for lines and for smooth edges (whose corners can be 2.5 pixels long), in twips
+        Float pixel = 20.0f;
+        Float edgeAAAdjust = std::gmax<Float>(100.0f * 20.0f, 2.5f * 20.0f + 2.0f * strokeExtent + pixel);
+        maxf += edgeAAAdjust;
+        ScaleMultiplier = 32766.0f / maxf;
+    }
+    ScaleMultiplierInv = 1.0f / ScaleMultiplier;
+}
 
-// 0x804EF010, size 0xB0
-#pragma dont_inline on
-void emit_12(GPodBVector<GTessellator::PendingEndType, 6> *p) { p->GPodBVector<GTessellator::PendingEndType, 6>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_12() {}
+void GFxMeshSet::AddTesselatedShape(const GCompoundShape &shape, const std::garray<GFxFillStyle> &fills, GFxDisplayContext &context) {
+    UInt i, j;
+    GTessellator tess;
+    GFxRenderConfig &rconfig = *context.GetRenderConfig();
+    MeshSubShape subshape;
 
-// 0x804EF0C0, size 0xB0
-#pragma dont_inline on
-void emit_13(GPodBVector<GTessellator::MonotoneType, 6> *p) { p->GPodBVector<GTessellator::MonotoneType, 6>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_13() {}
+    tess.SetFillRule(shape.IsNonZeroFill() ? GTessellator::FillNonZero : GTessellator::FillEvenOdd);
+    tess.SetDirOptimization(true);
+    tess.SetCoherenceOptimization(OptimizeTriangles);
+    tess.SetMonotoneOptimization(OptimizeTriangles);
+    tess.SetPilotTriangulation(OptimizeTriangles);
+    tess.Monotonize(shape, 1);
 
-// 0x804EF170, size 0xB0
-#pragma dont_inline on
-void emit_14(GPodBVector<GTessellator::MonoVertexType, 10> *p) { p->GPodBVector<GTessellator::MonoVertexType, 10>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_14() {}
+    // Indices have 16 bits
+    if (tess.GetNumVertices() > 0xFFFE) return;
+    tess.SortMonotonesByStyle();
 
-// 0x804EF220, size 0xB0
-#pragma dont_inline on
-void emit_15(GPodBVector<GTessellator::TriangleType, 10> *p) { p->GPodBVector<GTessellator::TriangleType, 10>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_15() {}
+    bool hasVertexCF32 = rconfig.HasVertexFormat(GRenderer::Vertex_XY16iCF32);
+    bool useEdgeAA = false;
+    if (rconfig.IsUsingEdgeAA() && !EdgeAADisabled) {
+        useEdgeAA = true;
+        if (AllowCxformAddAlpha && rconfig.HasCxformAddAlpha() && !hasVertexCF32) {
+            useEdgeAA = false;
+        } else if (!rconfig.IsEdgeAATextured()) {
+            for (i = 0; i < fills.size(); i++) {
+                if (!fills[i].IsSolidFill()) {
+                    useEdgeAA = false;
+                    break;
+                }
+            }
+        }
+    }
 
-// 0x804EF2D0, size 0xB0
-#pragma dont_inline on
-void emit_16(GPodBVector<unsigned int, 8> *p) { p->GPodBVector<unsigned int, 8>::~GPodBVector(); }
-#pragma dont_inline reset
-void flush_16() {}
+    if (useEdgeAA) {
+        useEdgeAA = false;
+        GFxEdgeAAGenerator aaGen(tess, &fills);
+        GFxVertexArray newVertices(GRenderer::Vertex_None);
+        UInt meshCount;
 
-// 0x804EF380, size 0x1C
-#pragma dont_inline on
-void emit_17(GPodBVector<GTessellator::TriangleType, 10> *p, unsigned int a0) { ::new (p) GPodBVector<GTessellator::TriangleType, 10>(a0); }
-#pragma dont_inline reset
-void flush_17() {}
+        aaGen.ProcessAndSortEdges(-0.5f * ScreenPixelSize, GEdgeAA::AA_AllEdges);
 
-// 0x804EF3A0, size 0x20
-#pragma dont_inline on
-void emit_18(GPodBVector<unsigned int, 8> *p) { ::new (p) GPodBVector<unsigned int, 8>(); }
-#pragma dont_inline reset
-void flush_18() {}
+        if ((Vertices.GetSize() + aaGen.GetVertexCount()) <= 0xFFFE) {
+            if (Vertices.GetFormat() != GRenderer::Vertex_None) {
+                newVertices.SetFormat(Vertices.GetFormat());
+            } else {
+                GRenderer::VertexFormat vf = GRenderer::Vertex_XY16iC32;
+                if (hasVertexCF32) {
+                    if (AllowCxformAddAlpha) {
+                        vf = GRenderer::Vertex_XY16iCF32;
+                    } else {
+                        for (UInt i = 0; i < fills.size(); i++) {
+                            if (!fills[i].IsSolidFill()) {
+                                vf = GRenderer::Vertex_XY16iCF32;
+                                break;
+                            }
+                        }
+                    }
+                    if (vf == GRenderer::Vertex_XY16iCF32) AllowCxformAddAlpha = true;
+                }
+                newVertices.SetFormat(vf);
+            }
 
-// 0x804EF3C0, size 0x1C
-#pragma dont_inline on
-void emit_19(GPodBVector<GTessellator::MonoVertexType, 10> *p, unsigned int a0) { ::new (p) GPodBVector<GTessellator::MonoVertexType, 10>(a0); }
-#pragma dont_inline reset
-void flush_19() {}
+            if (!aaGen.IsUsingTextures() || (newVertices.GetFormat() == GRenderer::Vertex_XY16iC32)) {
+                Meshes.resize(Meshes.size() + 1);
+                meshCount = 1;
+                aaGen.GenerateSolidMesh(&newVertices, &Meshes[Meshes.size() - 1], ScaleMultiplier);
+            } else {
+                meshCount = aaGen.GenerateTexturedMeshes(&newVertices, &Meshes, ScaleMultiplier);
+            }
+            UInt count;
+            for (count = 0; count < meshCount; count++) context.AddTessTriangles(Meshes[Meshes.size() - 1 - count].GetTriangleCount());
 
-// 0x804EF3E0, size 0x20
-#pragma dont_inline on
-void emit_20(GPodBVector<GTessellator::MonotoneType, 6> *p) { ::new (p) GPodBVector<GTessellator::MonotoneType, 6>(); }
-#pragma dont_inline reset
-void flush_20() {}
+            if ((Vertices.GetSize() + newVertices.GetSize()) > 0xFFFE) {
+                Meshes.resize(Meshes.size() - meshCount);
+            } else {
+                subshape.VertexStartIndex = Vertices.GetSize();
+                subshape.VertexCount = newVertices.GetSize();
+                subshape.MeshCount = meshCount;
+                if (Vertices.GetFormat() == GRenderer::Vertex_None) Vertices.SetFormat(newVertices.GetFormat());
+                Vertices.AppendVertices(newVertices);
+                useEdgeAA = true;
+            }
+        } else {
+            EdgeAAFailed = true;
+        }
+    }
+    if (useEdgeAA) EdgeAA = true;
 
-// 0x804EF400, size 0x20
-#pragma dont_inline on
-void emit_21(GPodBVector<GTessellator::PendingEndType, 6> *p) { ::new (p) GPodBVector<GTessellator::PendingEndType, 6>(); }
-#pragma dont_inline reset
-void flush_21() {}
+    // Without smooth edges
+    if (!EdgeAA) {
+        subshape.VertexStartIndex = Vertices.GetSize();
+        subshape.VertexCount = tess.GetNumVertices();
+        if (Vertices.GetFormat() == GRenderer::Vertex_None) Vertices.SetFormat(GRenderer::Vertex_XY16i);
+        Vertices.Resize(subshape.VertexStartIndex + subshape.VertexCount);
+        if (Vertices.GetSize() == subshape.VertexStartIndex + subshape.VertexCount) {
+            for (i = 0, j = subshape.VertexStartIndex; i < subshape.VertexCount; i++, j++) {
+                const GPointType &v = tess.GetVertex(i);
+                Vertices.GetVertexRef(j).InitVertex(v.x * ScaleMultiplier, v.y * ScaleMultiplier);
+            }
+        } else {
+            return;
+        }
 
-// 0x804EF420, size 0x20
-#pragma dont_inline on
-void emit_22(GPodBVector<GTessellator::BaseLineType, 4> *p) { ::new (p) GPodBVector<GTessellator::BaseLineType, 4>(); }
-#pragma dont_inline reset
-void flush_22() {}
+        for (i = 0; i < tess.GetNumMonotones(); i++) {
+            int style = tess.GetMonotone(i).style - 1;
+            tess.TriangulateMonotone(i);
+            if ((i == 0) || (style != (int)Meshes[Meshes.size() - 1].GetStyle())) {
+                Meshes.resize(Meshes.size() + 1);
+                subshape.MeshCount++;
+            }
+            Meshes[Meshes.size() - 1].AddTriangles(style, tess);
+            context.AddTessTriangles(tess.GetNumTriangles());
+        }
+    }
 
-// 0x804EF440, size 0x14
-#pragma dont_inline on
-void emit_23(GPodVector<GTessellator::ScanChainType> *p) { ::new (p) GPodVector<GTessellator::ScanChainType>(); }
-#pragma dont_inline reset
-void flush_23() {}
+    // Paths with the same line style become one stroke
+    std::garray<bool> pathsMatched;
+    pathsMatched.resize(shape.GetNumPaths());
+    for (i = 0; i < shape.GetNumPaths(); i++) pathsMatched[i] = false;
 
-// 0x804EF470, size 0x14
-#pragma dont_inline on
-void emit_24(GPodVector<int> *p) { ::new (p) GPodVector<int>(); }
-#pragma dont_inline reset
-void flush_24() {}
+    for (i = 0; i < shape.GetNumPaths(); i++) {
+        if (!pathsMatched[i]) {
+            const GCompoundShape::SPath &path = shape.GetPath(i);
+            if (path.GetLineStyle() >= 0 && path.GetNumVertices() > 1) {
+                Strokes.resize(Strokes.size() + 1);
+                subshape.StrokeCount++;
+                Strokes.back().SetEdgeAADisabled(EdgeAADisabled);
+                Strokes.back().AddShapePathVertices(shape, i, ScaleMultiplier);
 
-// 0x804EF490, size 0x20
-#pragma dont_inline on
-void emit_25(GPodBVector<GTessellator::IntersectionType, 6> *p) { ::new (p) GPodBVector<GTessellator::IntersectionType, 6>(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x804EF4B0, size 0x20
-#pragma dont_inline on
-void emit_26(GPodBVector<unsigned int, 10> *p) { ::new (p) GPodBVector<unsigned int, 10>(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x804EF4D0, size 0x14
-#pragma dont_inline on
-void emit_27(GPodVector<GTessellator::MonoChainType *> *p) { ::new (p) GPodVector<GTessellator::MonoChainType *>(); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x804EF4F0, size 0x20
-#pragma dont_inline on
-void emit_28(GPodBVector<GTessellator::MonoChainType, 6> *p) { ::new (p) GPodBVector<GTessellator::MonoChainType, 6>(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x804EF510, size 0x1C
-#pragma dont_inline on
-void emit_29(GPodBVector<GTessellator::EdgeType, 10> *p, unsigned int a0) { ::new (p) GPodBVector<GTessellator::EdgeType, 10>(a0); }
-#pragma dont_inline reset
-void flush_29() {}
-
-// 0x804EF530, size 0x20
-#pragma dont_inline on
-void emit_30(GPodBVector<GTessellator::PathInfoType, 6> *p) { ::new (p) GPodBVector<GTessellator::PathInfoType, 6>(); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x804EF550, size 0x1C
-#pragma dont_inline on
-void emit_31(GPodBVector<GPointType, 10> *p, unsigned int a0) { ::new (p) GPodBVector<GPointType, 10>(a0); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x804EF570, size 0x14
-#pragma dont_inline on
-void emit_32(GPodVector<bool> *p) { ::new (p) GPodVector<bool>(); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x804EF590, size 0x14
-#pragma dont_inline on
-void emit_33(GPodVector<unsigned int> *p) { ::new (p) GPodVector<unsigned int>(); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x804EF700, size 0x194
-#pragma dont_inline on
-void emit_34(std::garray<GFxCachedStroke> *p, unsigned long a0) { p->std::garray<GFxCachedStroke>::resize_impl(a0); }
-#pragma dont_inline reset
-void flush_34() {}
-
-// 0x804EF9F0, size 0x10
-#pragma dont_inline on
-void emit_35(void *a0) { std::gconstruct<GFxCachedStroke>(a0); }
-#pragma dont_inline reset
-void flush_35() {}
-
-// 0x804EFA00, size 0xCC
-#pragma dont_inline on
-void emit_36(std::garray_base<GFxCachedStroke, std::garray<GFxCachedStroke> > *p, unsigned long a0) { p->std::garray_base<GFxCachedStroke, std::garray<GFxCachedStroke> >::reserve(a0); }
-#pragma dont_inline reset
-void flush_36() {}
-
-// 0x804EFAD0, size 0xC
-#pragma dont_inline on
-void emit_37(const std::garray_base<GFxCachedStroke, std::garray<GFxCachedStroke> > *p) { p->std::garray_base<GFxCachedStroke, std::garray<GFxCachedStroke> >::capacity(); }
-#pragma dont_inline reset
-void flush_37() {}
-
-// 0x804EFAE0, size 0x68
-#pragma dont_inline on
-void emit_38(std::garray_base<GFxMesh, std::garray<GFxMesh> > *p) { p->std::garray_base<GFxMesh, std::garray<GFxMesh> >::~garray_base(); }
-#pragma dont_inline reset
-void flush_38() {}
-
-// 0x804EFB50, size 0xD8
-#pragma dont_inline on
-void emit_39(std::garray_base<GFxMesh, std::garray<GFxMesh> > *p, unsigned long a0) { p->std::garray_base<GFxMesh, std::garray<GFxMesh> >::resize(a0); }
-#pragma dont_inline reset
-void flush_39() {}
-
-// 0x804EFC30, size 0x3C
-#pragma dont_inline on
-void emit_40(void *a0) { std::gconstruct<GFxMesh>(a0); }
-#pragma dont_inline reset
-void flush_40() {}
-
-// 0x804EFC70, size 0xCC
-#pragma dont_inline on
-void emit_41(std::garray_base<GFxMesh, std::garray<GFxMesh> > *p, unsigned long a0) { p->std::garray_base<GFxMesh, std::garray<GFxMesh> >::reserve(a0); }
-#pragma dont_inline reset
-void flush_41() {}
-
-// 0x804EFD40, size 0xC
-#pragma dont_inline on
-void emit_42(const std::garray_base<GFxMesh, std::garray<GFxMesh> > *p) { p->std::garray_base<GFxMesh, std::garray<GFxMesh> >::capacity(); }
-#pragma dont_inline reset
-void flush_42() {}
+                for (j = i + 1; j < shape.GetNumPaths(); j++) {
+                    const GCompoundShape::SPath &path2 = shape.GetPath(j);
+                    if (path2.GetLineStyle() == path.GetLineStyle()) {
+                        pathsMatched[j] = true;
+                        if (path2.GetLineStyle() >= 0 && path2.GetNumVertices() > 1) Strokes.back().AddShapePathVertices(shape, j, ScaleMultiplier);
+                    }
+                }
+            }
+        }
+    }
+    Shapes.push_back(subshape);
+}

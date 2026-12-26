@@ -1,519 +1,657 @@
-// fmod_codec_playlist.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
 
+#include "fmod_codec_playlist.h"
+#include "fmod_globals.h"
+#include "fmod_os.h"
 
-// Functions and globals defined in other units, or later in this one
-extern "C" int closeCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATE(void *self, void *a1);
-extern "C" int getPLSToken__Q24FMOD13CodecPlaylistFPciPi(void *a0, char *a1, int a2, int *a3);
-extern "C" int openCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3);
-extern "C" int openInternal__Q24FMOD13CodecPlaylistFUiP22FMOD_CREATESOUNDEXINFO(void *a0, unsigned int a1, void *a2);
-extern "C" int readCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4);
-extern "C" int setPositionCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
-extern "C" int FMOD_strnicmp(void *, void *, int);
-extern "C" int atoi(const char *);
-extern "C" int getByte__Q24FMOD4FileFPUc(void *, unsigned char *);
-extern "C" int isNewLine__Q24FMOD13CodecPlaylistFc(void *, char);
-extern "C" void *memset(void *, int, unsigned long);
-extern "C" int metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(void *, int, const char *, void *, unsigned int, int, bool);
-extern "C" int playlistcodec__4FMOD[];
-extern "C" int seek__Q24FMOD4FileFii(void *, int, int);
-extern "C" int skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(void *, int *);
-#ifdef NON_MATCHING
-extern "C" int readASX__Q24FMOD13CodecPlaylistFv(void *a0);
-extern "C" int readLine__Q24FMOD13CodecPlaylistFPciPi(void *a0, char *a1, int a2, int *a3);
-extern "C" int readPLS__Q24FMOD13CodecPlaylistFv(void *a0);
-extern "C" int readSimple__Q24FMOD13CodecPlaylistFv(void *a0);
-extern "C" int skipSimpleComments__Q24FMOD13CodecPlaylistFv(void *a0);
-extern "C" int FMOD_strlen(void *);
-extern "C" int FMOD_strncmp(void *, void *, int);
-extern "C" int FMOD_strupr(void *);
-extern "C" int gGlobal__4FMOD;
-extern "C" int getName__Q24FMOD4FileFPPc(void *, char **);
-extern "C" int getNextXMLTag__Q24FMOD13CodecPlaylistFPcPiPcPi(void *, char *, int *, char *, int *);
-extern "C" int readM3U__Q24FMOD13CodecPlaylistFv(void *);
-extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
-#endif
+extern "C" int atoi(const char *s);
 
-// 0x80666DF0, size 0x9C, FMOD::CodecPlaylist::getDescriptionEx
-extern "C" int getDescriptionEx__Q24FMOD13CodecPlaylistFv(void) {
-    memset(playlistcodec__4FMOD, 0, 80);
-    playlistcodec__4FMOD[0] = (int)"FMOD Playlist Reader Codec";
-    playlistcodec__4FMOD[1] = 0x10100;
-    playlistcodec__4FMOD[3] = 2;
-    playlistcodec__4FMOD[4] = (int)openCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO;
-    playlistcodec__4FMOD[5] = (int)closeCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATE;
-    playlistcodec__4FMOD[6] = (int)readCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEPvUiPUi;
-    playlistcodec__4FMOD[8] = (int)setPositionCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEiUiUi;
-    playlistcodec__4FMOD[15] = 15;
-    playlistcodec__4FMOD[16] = 516;
-    return (int)playlistcodec__4FMOD;
+namespace FMOD {
+
+FMOD_CODEC_DESCRIPTION_EX playlistcodec;
+
+FMOD_CODEC_DESCRIPTION_EX *CodecPlaylist::getDescriptionEx() {
+    memset(&playlistcodec, 0, sizeof(FMOD_CODEC_DESCRIPTION_EX));
+
+    playlistcodec.name = "FMOD Playlist Reader Codec";
+    playlistcodec.version = 0x00010100;
+    playlistcodec.timeunits = FMOD_TIMEUNIT_PCM;
+    playlistcodec.open = &CodecPlaylist::openCallback;
+    playlistcodec.close = &CodecPlaylist::closeCallback;
+    playlistcodec.read = &CodecPlaylist::readCallback;
+    playlistcodec.setposition = &CodecPlaylist::setPositionCallback;
+
+    playlistcodec.mType = FMOD_SOUND_TYPE_PLAYLIST;
+    playlistcodec.mSize = sizeof(CodecPlaylist);
+
+    return &playlistcodec;
 }
 
-#ifdef NON_MATCHING
-// 0x80666E90, size 0x240, FMOD::CodecPlaylist::openInternal. Compiles, but does not match the original code.
-extern "C" int openInternal__Q24FMOD13CodecPlaylistFUiP22FMOD_CREATESOUNDEXINFO(void *a0, unsigned int a1, void *a2) {
-    gGlobal__4FMOD = *(int *)((char *)a0 + 0x10);
-    *(int *)((char *)a0 + 0x18) = 0;
-    *(int *)((char *)a0 + 0x1c) = 0;
-    *(int *)((char *)a0 + 0x3c) = 15;
-    *(int *)((char *)a0 + 0xd0) = 0;
-    int t1 = *(int *)((char *)a0 + 0xd4);
-    int t2 = seek__Q24FMOD4FileFii((void *)t1, 0, 0);
-    if (t2) {
-        return t2;
+FMOD_RESULT CodecPlaylist::openInternal(FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    FMOD_RESULT result;
+    char buffer[16];
+
+    init(FMOD_SOUND_TYPE_PLAYLIST);
+
+    numsubsounds = 0;
+    waveformat = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    int t3 = skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(a0, 0);
-    if (t3) {
-        return t3;
+
+    result = skipWhiteSpace();
+    if (result != FMOD_OK) {
+        return result;
     }
-    int tmp2[7];
-    memset(tmp2, 0, 16);
-    int t4 = *(int *)((char *)a0 + 0xd4);
-    int t5 = read__Q24FMOD4FileFPvUiUiPUi((void *)t4, tmp2, 12, 1, 0);
-    switch (t5) {
-    default:
-        return t5;
+
+    memset(buffer, 0, sizeof(buffer));
+
+    result = mFile->read(buffer, 12, 1, 0);
+    if (result != FMOD_OK && result != FMOD_ERR_FILE_EOF) {
+        return result;
     }
-    int v3;
-    if (!FMOD_strnicmp((void *)"#EXTM3U", tmp2, 7)) {
-        int t6 = readM3U__Q24FMOD13CodecPlaylistFv(a0);
-        v3 = t6;
-        if (t6) {
-            return t6;
+
+    if (!FMOD_strnicmp("#EXTM3U", buffer, 7)) {
+        result = readM3U();
+        if (result != FMOD_OK) {
+            return result;
         }
-    } else if (!FMOD_strnicmp((void *)"[PLAYLIST]", tmp2, 10)) {
-        int t7 = readPLS__Q24FMOD13CodecPlaylistFv(a0);
-        v3 = t7;
-        if (t7) {
-            return t7;
+    } else if (!FMOD_strnicmp("[PLAYLIST]", buffer, 10)) {
+        result = readPLS();
+        if (result != FMOD_OK) {
+            return result;
         }
-    } else if (!FMOD_strnicmp((void *)"<ASX VERSION", tmp2, 12)) {
-        int t8 = readASX__Q24FMOD13CodecPlaylistFv(a0);
-        v3 = t8;
-        if (t8) {
-            return t8;
+    } else if (!FMOD_strnicmp("<ASX VERSION", buffer, 12)) {
+        result = readASX();
+        if (result != FMOD_OK) {
+            return result;
         }
     } else {
-        int t9 = *(int *)((char *)a0 + 0xd4);
-        char *tmp1;
-        int t10 = getName__Q24FMOD4FileFPPc((void *)t9, &tmp1);
-        if (t10) {
-            return t10;
-        }
-        char *t11 = tmp1;
-        int t12 = FMOD_strlen(t11);
-        if (FMOD_strncmp(&tmp1[t12] + -4, (void *)".pls", 4)) {
-            if (FMOD_strncmp(&tmp1[t12] + -4, (void *)".m3u", 4)) {
-                if (FMOD_strncmp(&tmp1[t12] + -4, (void *)".asx", 4)) {
-                    if (FMOD_strncmp(&tmp1[t12] + -4, (void *)".wax", 4)) {
-                        return 25;
-                    }
-                }
-            }
-        }
-        int t13 = readSimple__Q24FMOD13CodecPlaylistFv(a0);
-        v3 = t13;
-        if (t13) {
-            return t13;
-        }
-    }
-    memset((void *)((char *)a0 + 0xdc), 0, 296);
-    *(int *)((char *)a0 + 0x18) = 0;
-    *(void **)((char *)a0 + 0x1c) = (void *)((char *)a0 + 0xdc);
-    return v3;
-}
-#endif
+        char *name;
+        int len;
 
-#ifdef NON_MATCHING
-// 0x806670D0, size 0x2E8, FMOD::CodecPlaylist::readASX. Compiles, but does not match the original code.
-extern "C" int readASX__Q24FMOD13CodecPlaylistFv(void *a0) {
-    int tmp5;
-    char tmp4[512];
-    int tmp3[128];
-    int tmp2;
-    int tmp1;
-    tmp2 = 512;
-    tmp1 = 512;
-    int t1 = *(int *)((char *)a0 + 0xd4);
-    int t2 = seek__Q24FMOD4FileFii((void *)t1, 0, 0);
-    if (t2) {
-        return t2;
-    }
-    int t3 = getNextXMLTag__Q24FMOD13CodecPlaylistFPcPiPcPi(a0, (char *)&tmp5, &tmp2, 0, 0);
-    if (t3) {
-        return t3;
-    }
-    if (FMOD_strnicmp((void *)"ASX VERSION", &tmp5, 11)) {
-        return 25;
-    }
-    while (true) {
-        tmp2 = 512;
-        tmp1 = 512;
-        if (getNextXMLTag__Q24FMOD13CodecPlaylistFPcPiPcPi(a0, (char *)&tmp5, &tmp2, tmp4, &tmp1)) {
-            break;
+        result = mFile->getName(&name);
+        if (result != FMOD_OK) {
+            return result;
         }
-        int t4 = tmp1;
-        ((unsigned char *)&tmp5)[tmp2] = 0;
-        tmp4[t4] = 0;
-        if (!FMOD_strnicmp((void *)"ENTRY", &tmp5, 5)) {
-            metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "ENTRY", 0, 0, 3, false);
-            continue;
-        }
-        int t5 = tmp1;
-        if (!t5) {
-            int v6 = 0;
-            int v7 = 0;
-            unsigned char v8;
-            do {
-                v8 = ((unsigned char *)&tmp5)[v6];
-                v6++;
-            } while (v8 != 34);
-            int *v9 = tmp3;
-            unsigned char v10;
-            do {
-                unsigned char t6 = ((unsigned char *)&tmp5)[v6];
-                v10 = t6;
-                v6++;
-                if (v10 != 34) {
-                    *(unsigned char *)v9 = v10;
-                    v7++;
-                    v9 = (int *)((char *)v9 + 0x1);
-                }
-            } while ((signed char)v10 != 34);
-            ((unsigned char *)tmp3)[v7] = 0;
-            if (!FMOD_strnicmp((void *)"REF HREF", &tmp5, 8)) {
-                metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "FILE", tmp3, v7 + 1, 3, false);
-                continue;
-            }
-            if (!FMOD_strnicmp((void *)"MOREINFO HREF", &tmp5, 13)) {
-                metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "MOREINFO", tmp3, v7 + 1, 3, false);
-                continue;
-            }
-            if (!FMOD_strnicmp((void *)"DURATION VALUE", &tmp5, 14)) {
-                metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "DURATION", tmp3, v7 + 1, 3, false);
-                continue;
-            }
-            if (!FMOD_strnicmp((void *)"LOGO HREF", &tmp5, 9)) {
-                metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "LOGO", tmp3, v7 + 1, 3, false);
-                continue;
-            }
-            if (!FMOD_strnicmp((void *)"BANNER HREF", &tmp5, 11)) {
-                metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "BANNER", tmp3, v7 + 1, 3, false);
-                continue;
-            }
-            continue;
-        }
-        metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, (const char *)FMOD_strupr(&tmp5), tmp4, t5 + 1, 3, false);
-    }
-    return 0;
-}
-#endif
 
-// 0x806673C0, size 0x1AC, TODO: getNextXMLTag__Q24FMOD13CodecPlaylistFPcPiPcPi
-// 0x80667570, size 0x2E0, TODO: readM3U__Q24FMOD13CodecPlaylistFv
-// 0x80667850, size 0x254, FMOD::CodecPlaylist::readPLS
-extern "C" int readPLS__Q24FMOD13CodecPlaylistFv(void *a0) {
-    char tmp3[512];
-    int tmp2;
-    int tmp1;
-    int t2 = seek__Q24FMOD4FileFii((void *)*(const int *)((char *)a0 + 0xd4), 0, 0);
-    if (t2) {
-        return t2;
-    }
-    if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, 0)) {
-        return 25;
-    }
-    if (FMOD_strnicmp(tmp3, (void *)"[playlist]", 10)) {
-        return 25;
-    }
-    for (;;) {
-        if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, 0)) {
-            break;
-        }
-        if (!FMOD_strnicmp((void *)"File", tmp3, 4)) {
-            if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, &tmp2)) {
-                break;
-            }
-            metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "FILE", tmp3, tmp2 + 1, 3, false);
-            continue;
-        }
-        if (!FMOD_strnicmp((void *)"Title", tmp3, 5)) {
-            if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, &tmp2)) {
-                break;
-            }
-            metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "TITLE", tmp3, tmp2 + 1, 3, false);
-            continue;
-        }
-        if (!FMOD_strnicmp((void *)"Length", tmp3, 6)) {
-            tmp1 = 0;
-            if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, &tmp2)) {
-                break;
-            }
-            tmp3[tmp2] = 0;
-            tmp1 = atoi(tmp3);
-            metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "LENGTH", &tmp1, 4, 1, false);
-            continue;
-        }
-        if (!FMOD_strnicmp((void *)"NumberOfEntries", tmp3, 15)) {
-            if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, 0)) {
-                break;
-            }
-            continue;
-        }
-        if (FMOD_strnicmp((void *)"Version", tmp3, 7)) {
-            continue;
-        }
-        if (getPLSToken__Q24FMOD13CodecPlaylistFPciPi(a0, tmp3, 512, 0)) {
-            break;
-        }
-    }
-    return 0;
-}
+        len = FMOD_strlen(name);
 
-#ifdef NON_MATCHING
-// 0x80667AB0, size 0x1CC, FMOD::CodecPlaylist::getPLSToken. Compiles, but does not match the original code.
-extern "C" int getPLSToken__Q24FMOD13CodecPlaylistFPciPi(void *a0, char *a1, int a2, int *a3) {
-    unsigned char tmp1;
-    int tmp2;
-    tmp2 = 0;
-    int t1 = skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(a0, &tmp2);
-    if (t1) {
-        return t1;
-    }
-    int v3 = 0;
-    char *v4 = a1;
-    int v5;
-    unsigned char v10;
-    do {
-        int t2 = *(int *)((char *)a0 + 0xd4);
-        int t3 = getByte__Q24FMOD4FileFPUc((void *)t2, &tmp1);
-        v5 = t3;
-        if (t3) {
-            return t3;
-        }
-        char *v8;
-        int v9;
-        switch (tmp1) {
-        default: {
-            char *v6;
-            int v7;
-            if (v3 < a2) {
-                *v4 = tmp1;
-                v6 = v4 + 1;
-                v7 = v3 + 1;
-            } else {
-                v6 = v4;
-                v7 = v3;
-            }
-            v8 = v6;
-            v9 = v7;
-            break;
-        }
-        case 10:
-        case 13: {
-            v8 = v4;
-            break;
-        }
-        }
-        if ((int)tmp1 == 61) {
-            int t4 = *(int *)((char *)a0 + 0xd4);
-            int t5 = -1 - (v9 + tmp2);
-            int t6 = seek__Q24FMOD4FileFii((void *)t4, t5, 1);
-            if (t6) {
-                return t6;
-            }
-            int t7 = *(int *)((char *)a0 + 0xd4);
-            int t8 = getByte__Q24FMOD4FileFPUc((void *)t7, &tmp1);
-            if (t8) {
-                return t8;
-            }
-            int t9 = *(int *)((char *)a0 + 0xd4);
-            int t10 = v9 + tmp2;
-            int t11 = seek__Q24FMOD4FileFii((void *)t9, t10, 1);
-            v5 = t11;
-            if (t11) {
-                return t11;
-            }
-            signed char t12 = (signed char)tmp1;
-            if (isNewLine__Q24FMOD13CodecPlaylistFc(a0, t12)) {
-                v3 = v9 + 1;
-                v4 = v8;
-                break;
-            }
-        }
-        v10 = tmp1;
-        if (v10 == 93) {
-            int t13 = *(int *)((char *)a0 + 0xd4);
-            int t14 = seek__Q24FMOD4FileFii((void *)t13, -v9, 1);
-            if (t14) {
-                return t14;
-            }
-            int t15 = *(int *)((char *)a0 + 0xd4);
-            int t16 = getByte__Q24FMOD4FileFPUc((void *)t15, &tmp1);
-            if (t16) {
-                return t16;
-            }
-            int t17 = *(int *)((char *)a0 + 0xd4);
-            int t18 = seek__Q24FMOD4FileFii((void *)t17, v9 + 1, 1);
-            v5 = t18;
-            if (t18) {
-                return t18;
-            }
-            v10 = tmp1;
-            if (v10 == 91) {
-                v3 = v9 + 1;
-                v4 = v8;
-                break;
-            }
-        }
-        v3 = v9;
-        v4 = v8;
-    } while (!isNewLine__Q24FMOD13CodecPlaylistFc(a0, (signed char)v10));
-    if (a3) {
-        *a3 = v3;
-    }
-    a1[v3] = 0;
-    return v5;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80667C80, size 0xA4, FMOD::CodecPlaylist::readSimple. Compiles, but does not match the original code.
-extern "C" int readSimple__Q24FMOD13CodecPlaylistFv(void *a0) {
-    int tmp1;
-    char tmp2[528];
-    tmp1 = 0;
-    int t1 = *(int *)((char *)a0 + 0xd4);
-    int t2 = seek__Q24FMOD4FileFii((void *)t1, 0, 0);
-    if (t2) {
-        return t2;
-    }
-    while (true) {
-        if (!skipSimpleComments__Q24FMOD13CodecPlaylistFv(a0)) {
-            if (readLine__Q24FMOD13CodecPlaylistFPciPi(a0, tmp2, 512, &tmp1)) {
-                break;
+        if (!FMOD_strncmp(&name[len - 4], ".pls", 4) || !FMOD_strncmp(&name[len - 4], ".m3u", 4) || !FMOD_strncmp(&name[len - 4], ".asx", 4) || !FMOD_strncmp(&name[len - 4], ".wax", 4)) {
+            result = readSimple();
+            if (result != FMOD_OK) {
+                return result;
             }
         } else {
+            return FMOD_ERR_FORMAT;
+        }
+    }
+
+    memset(&mWaveFormat, 0, sizeof(FMOD_CODEC_WAVEFORMAT));
+    waveformat = &mWaveFormat;
+
+    numsubsounds = 0;
+
+    return result;
+}
+
+FMOD_RESULT CodecPlaylist::readASX() {
+    FMOD_RESULT result;
+    char tag[512];
+    char data[512];
+    char s[512];
+    int taglen = 512;
+    int datalen = 512;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    result = getNextXMLTag(tag, &taglen, 0, 0);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (FMOD_strnicmp("ASX VERSION", tag, 11)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    while (1) {
+        taglen = 512;
+        datalen = 512;
+
+        result = getNextXMLTag(tag, &taglen, data, &datalen);
+        if (result != FMOD_OK) {
             break;
         }
-        metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(a0, 8, "FILE", tmp2, tmp1 + 1, 3, false);
-    }
-    return 0;
-}
-#endif
 
-// 0x80667D30, size 0xC8, FMOD::CodecPlaylist::readLine
-extern "C" int readLine__Q24FMOD13CodecPlaylistFPciPi(void *a0, char *a1, int a2, int *a3) {
-    unsigned char tmp1;
-    int v2 = 0;
-    int t1 = skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(a0, 0);
-    if (t1) {
-        return t1;
-    } else {
-        char *v3 = a1;
-        do {
-            t1 = getByte__Q24FMOD4FileFPUc((void *)*(int *)((char *)a0 + 0xd4), &tmp1);
-            if (t1) {
-                return t1;
+        tag[taglen] = 0;
+        data[datalen] = 0;
+
+        if (!FMOD_strnicmp("ENTRY", tag, 5)) {
+            metaData(FMOD_TAGTYPE_PLAYLIST, "ENTRY", 0, 0, FMOD_TAGDATATYPE_STRING, false);
+        } else if (!datalen) {
+            char c;
+            int count = 0;
+            int len = 0;
+
+            while (tag[count++] != '"') {
             }
-            char *v6;
-            int v7;
-            switch (tmp1) {
-            default:
-                if (v2 < a2) {
-                    *v3 = tmp1;
-                    t1 = v2 + 1;
-                    v6 = v6 = v3 + 1;
-                } else {
-                    t1 = v2;
-                    v6 = v6 = v3;
+
+            do {
+                c = tag[count++];
+                if (c != '"') {
+                    s[len++] = c;
                 }
-                v7 = t1;
-                break;
-            case 10:
-            case 13:
-                v6 = v3;
-                break;
+            } while (c != '"');
+
+            s[len] = 0;
+
+            if (!FMOD_strnicmp("REF HREF", tag, 8)) {
+                metaData(FMOD_TAGTYPE_PLAYLIST, "FILE", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+            } else if (!FMOD_strnicmp("MOREINFO HREF", tag, 13)) {
+                metaData(FMOD_TAGTYPE_PLAYLIST, "MOREINFO", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+            } else if (!FMOD_strnicmp("DURATION VALUE", tag, 14)) {
+                metaData(FMOD_TAGTYPE_PLAYLIST, "DURATION", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+            } else if (!FMOD_strnicmp("LOGO HREF", tag, 9)) {
+                metaData(FMOD_TAGTYPE_PLAYLIST, "LOGO", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+            } else if (!FMOD_strnicmp("BANNER HREF", tag, 11)) {
+                metaData(FMOD_TAGTYPE_PLAYLIST, "BANNER", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
             }
-            tmp1 = (signed char)tmp1;
-            v2 = v7;
-            v3 = v6;
-        } while (!isNewLine__Q24FMOD13CodecPlaylistFc(a0, tmp1));
-        if (a3) {
-            *a3 = v2;
+        } else {
+            metaData(FMOD_TAGTYPE_PLAYLIST, FMOD_strupr(tag), data, datalen + 1, FMOD_TAGDATATYPE_STRING, false);
         }
-        a1[v2] = 0;
-        return 0;
     }
+
+    return FMOD_OK;
 }
 
-#ifdef NON_MATCHING
-// 0x80667E00, size 0xCC, FMOD::CodecPlaylist::skipSimpleComments. Compiles, but does not match the original code.
-extern "C" int skipSimpleComments__Q24FMOD13CodecPlaylistFv(void *a0) {
-    unsigned char tmp1;
-    int tmp2;
-    tmp2 = 0;
-    while (true) {
-        int t1 = skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(a0, &tmp2);
-        if (t1) {
-            return t1;
+FMOD_RESULT CodecPlaylist::getNextXMLTag(char *tag, int *taglen, char *data, int *datalen) {
+    FMOD_RESULT result;
+    int count = 0;
+    int len = 0;
+    unsigned char c = 0;
+
+    result = skipWhiteSpace();
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
         }
-        int t2 = *(int *)((char *)a0 + 0xd4);
-        int t3 = getByte__Q24FMOD4FileFPUc((void *)t2, &tmp1);
-        if (t3) {
-            return t3;
+    } while (c != '<');
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
         }
-        switch (tmp1) {
-        default: {
+
+        *tag++ = c;
+        count++;
+    } while (c != '>' && count < *taglen);
+
+    *taglen = count - 1;
+    count = 0;
+
+    result = skipWhiteSpace();
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (datalen) {
+        len = *datalen;
+    }
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (count < len) {
+            *data++ = c;
+            count++;
+        }
+    } while (c != '<');
+
+    if (datalen) {
+        *datalen = count - 1;
+    }
+
+    result = mFile->getByte(&c);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (c == '/') {
+        do {
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                return result;
+            }
+        } while (c != '>');
+    } else {
+        result = mFile->seek(-2, SEEK_CUR);
+        if (result != FMOD_OK) {
+            return result;
+        }
+    }
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecPlaylist::readM3U() {
+    FMOD_RESULT result;
+    char s[512];
+    int length = 0;
+    int count = 0;
+    unsigned char c;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        s[count++] = c;
+    } while (!isNewLine(c) && result == FMOD_OK);
+
+    if (FMOD_strnicmp(s, "#EXTM3U", 7)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    while (1) {
+        count = 0;
+
+        result = skipWhiteSpace();
+        if (result != FMOD_OK) {
             break;
         }
-        }
-        signed char t6;
-        do {
-            int t4 = *(int *)((char *)a0 + 0xd4);
-            int t5 = getByte__Q24FMOD4FileFPUc((void *)t4, &tmp1);
-            if (t5) {
-                return t5;
+
+            do {
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                break;
             }
-            t6 = (signed char)tmp1;
-        } while (!isNewLine__Q24FMOD13CodecPlaylistFc(a0, t6));
+
+            s[count++] = c;
+        } while (c != ':' && result == FMOD_OK);
+
+        if (FMOD_strnicmp("#EXTINF", s, 7)) {
+            return FMOD_ERR_FORMAT;
+        }
+
+        result = skipWhiteSpace();
+        if (result != FMOD_OK) {
+            break;
+        }
+
+        count = 0;
+
+        do {
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            s[count++] = c;
+        } while (c != ',' && result == FMOD_OK);
+
+        s[count - 1] = 0;
+        length = atoi(s);
+
+        metaData(FMOD_TAGTYPE_PLAYLIST, "LENGTH", &length, sizeof(int), FMOD_TAGDATATYPE_INT, false);
+
+        result = skipWhiteSpace();
+        if (result != FMOD_OK) {
+            break;
+        }
+
+        count = 0;
+
+        do {
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            if (c != '\n' && c != '\r') {
+                s[count++] = c;
+            }
+        } while (!isNewLine(c) && result == FMOD_OK);
+
+        s[count] = 0;
+
+        metaData(FMOD_TAGTYPE_PLAYLIST, "TITLE", s, count + 1, FMOD_TAGDATATYPE_STRING, false);
+
+        result = skipWhiteSpace();
+        if (result != FMOD_OK) {
+            break;
+        }
+
+        count = 0;
+
+        do {
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            if (c != '\n' && c != '\r') {
+                s[count++] = c;
+            }
+        } while (!isNewLine(c) && result == FMOD_OK);
+
+        s[count] = 0;
+
+        metaData(FMOD_TAGTYPE_PLAYLIST, "FILE", s, count, FMOD_TAGDATATYPE_STRING, false);
     }
-    int t7 = *(int *)((char *)a0 + 0xd4);
-    int t8 = seek__Q24FMOD4FileFii((void *)t7, -1, 1);
-    int v3 = 0;
-    if (t8) {
-        v3 = t8;
+
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecPlaylist::readPLS() {
+    FMOD_RESULT result;
+    char s[512];
+    int len;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
     }
-    return v3;
-}
-#endif
 
-// 0x80667ED0, size 0xA8, TODO: skipWhiteSpace__Q24FMOD13CodecPlaylistFPi
-// 0x80667F80, size 0x7C, TODO: isNewLine__Q24FMOD13CodecPlaylistFc
-// 0x80668000, size 0x10, FMOD::CodecPlaylist::openCallback
-extern "C" int openCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEUiP22FMOD_CREATESOUNDEXINFO(void *self, void *a1, unsigned int a2, void *a3) {
-    void *v1;
-    if (self) {
-        v1 = ((char *)self + -0x18);
-    } else {
-        v1 = self;
+    result = getPLSToken(s, 512);
+    if (result != FMOD_OK) {
+        return FMOD_ERR_FORMAT;
     }
-    return openInternal__Q24FMOD13CodecPlaylistFUiP22FMOD_CREATESOUNDEXINFO(v1, (unsigned int)a1, (void *)a2);
+
+    if (FMOD_strnicmp(s, "[playlist]", 10)) {
+        return FMOD_ERR_FORMAT;
+    }
+
+    while (1) {
+        result = getPLSToken(s, 512);
+        if (result != FMOD_OK) {
+            break;
+        }
+
+        if (!FMOD_strnicmp("File", s, 4)) {
+            result = getPLSToken(s, 512, &len);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            metaData(FMOD_TAGTYPE_PLAYLIST, "FILE", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+        } else if (!FMOD_strnicmp("Title", s, 5)) {
+            result = getPLSToken(s, 512, &len);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            metaData(FMOD_TAGTYPE_PLAYLIST, "TITLE", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+        } else if (!FMOD_strnicmp("Length", s, 6)) {
+            int length = 0;
+
+            result = getPLSToken(s, 512, &len);
+            if (result != FMOD_OK) {
+                break;
+            }
+
+            s[len] = 0;
+            length = atoi(s);
+
+            metaData(FMOD_TAGTYPE_PLAYLIST, "LENGTH", &length, sizeof(int), FMOD_TAGDATATYPE_INT, false);
+        } else if (!FMOD_strnicmp("NumberOfEntries", s, 15)) {
+            result = getPLSToken(s, 512);
+            if (result != FMOD_OK) {
+                break;
+            }
+        } else if (!FMOD_strnicmp("Version", s, 7)) {
+            result = getPLSToken(s, 512);
+            if (result != FMOD_OK) {
+                break;
+            }
+        }
+    }
+
+    return FMOD_OK;
 }
 
-// 0x80668010, size 0x8, FMOD::CodecPlaylist::closeCallback
-extern "C" int closeCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATE(void *self, void *a1) {
-    return 0;
+FMOD_RESULT CodecPlaylist::getPLSToken(char *buffer, int size, int *length) {
+    FMOD_RESULT result;
+    int count = 0;
+    int whitespace = 0;
+    unsigned char c;
+
+    result = skipWhiteSpace(&whitespace);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (c != '\n' && c != '\r' && count < size) {
+            buffer[count++] = c;
+        }
+
+        if (c == '=') {
+            result = mFile->seek(-(count + whitespace) - 1, SEEK_CUR);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mFile->seek(count + whitespace, SEEK_CUR);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (isNewLine(c)) {
+                count++;
+                break;
+            }
+        }
+
+        if (c == ']') {
+            result = mFile->seek(-count, SEEK_CUR);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mFile->getByte(&c);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            result = mFile->seek(count + 1, SEEK_CUR);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            if (c == '[') {
+                count++;
+                break;
+            }
+        }
+    } while (!isNewLine(c));
+
+    if (length) {
+        *length = count;
+    }
+
+    buffer[count] = 0;
+
+    return result;
 }
 
-// 0x80668020, size 0x8, FMOD::CodecPlaylist::readCallback
-extern "C" int readCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEPvUiPUi(void *self, void *a1, void *a2, unsigned int a3, unsigned int *a4) {
-    return 0;
+FMOD_RESULT CodecPlaylist::readSimple() {
+    FMOD_RESULT result;
+    char s[512];
+    int len = 0;
+
+    result = mFile->seek(0, SEEK_SET);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    while (1) {
+        result = skipSimpleComments();
+        if (result != FMOD_OK) {
+            break;
+        }
+
+        result = readLine(s, 512, &len);
+        if (result != FMOD_OK) {
+            break;
+        }
+
+        metaData(FMOD_TAGTYPE_PLAYLIST, "FILE", s, len + 1, FMOD_TAGDATATYPE_STRING, false);
+    }
+
+    return FMOD_OK;
 }
 
-// 0x80668030, size 0x8, FMOD::CodecPlaylist::setPositionCallback
-extern "C" int setPositionCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4) {
-    return 0;
+FMOD_RESULT CodecPlaylist::readLine(char *buffer, int size, int *length) {
+    FMOD_RESULT result;
+    int count = 0;
+    unsigned char c;
+
+    result = skipWhiteSpace();
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (c != '\n' && c != '\r' && count < size) {
+            buffer[count++] = c;
+        }
+    } while (!isNewLine(c));
+
+    if (length) {
+        *length = count;
+    }
+
+    buffer[count] = 0;
+
+    return FMOD_OK;
 }
 
-// 0x80668040, size 0xC, TODO: __sinit_\fmod_codec_playlist_cpp
+FMOD_RESULT CodecPlaylist::skipSimpleComments() {
+    FMOD_RESULT result;
+    int count = 0;
+    unsigned char c;
+
+    while (1) {
+        result = skipWhiteSpace(&count);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        if (c == '#' || c == '[') {
+            do {
+                result = mFile->getByte(&c);
+                if (result != FMOD_OK) {
+                    return result;
+                }
+            } while (!isNewLine(c));
+        } else {
+            result = mFile->seek(-1, SEEK_CUR);
+            if (result != FMOD_OK) {
+                return result;
+            }
+
+            return FMOD_OK;
+        }
+    }
+}
+
+FMOD_RESULT CodecPlaylist::skipWhiteSpace(int *count) {
+    FMOD_RESULT result;
+    int num = 0;
+    unsigned char c;
+
+    do {
+        result = mFile->getByte(&c);
+        if (result != FMOD_OK) {
+            return result;
+        }
+
+        num++;
+    } while (c == ' ' || c == '\t' || c == '\n' || c == '\r');
+
+    result = mFile->seek(-1, SEEK_CUR);
+    if (result != FMOD_OK) {
+        return result;
+    }
+
+    if (count) {
+        *count = num - 1;
+    }
+
+    return FMOD_OK;
+}
+
+bool CodecPlaylist::isNewLine(char c) {
+    switch (c) {
+    case '\n':
+        return true;
+    case '\r': {
+        unsigned char next;
+
+        mFile->getByte(&next);
+        mFile->seek(-1, SEEK_CUR);
+
+        return next != '\n';
+    }
+    default:
+        return false;
+    }
+}
+
+FMOD_RESULT CodecPlaylist::openCallback(FMOD_CODEC_STATE *codec_state, FMOD_MODE usermode, FMOD_CREATESOUNDEXINFO *userexinfo) {
+    return ((CodecPlaylist *)codec_state)->openInternal(usermode, userexinfo);
+}
+
+FMOD_RESULT CodecPlaylist::closeCallback(FMOD_CODEC_STATE *codec_state) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecPlaylist::readCallback(FMOD_CODEC_STATE *codec_state, void *buffer, unsigned int sizebytes, unsigned int *bytesread) {
+    return FMOD_OK;
+}
+
+FMOD_RESULT CodecPlaylist::setPositionCallback(FMOD_CODEC_STATE *codec_state, int subsound, unsigned int position, FMOD_TIMEUNIT postype) {
+    return FMOD_OK;
+}
+
+}

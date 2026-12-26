@@ -15,9 +15,12 @@ struct RCM__ { int h[3]; hkpWorld *m_world; hkpEntity *m_bodyA, *m_bodyB; };
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_8_EA26 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(hkpConstraintOwner *, hkpContactPointProperties *); };
 extern "C" int __vt__19hkpReportContactMgr[];
 extern "C" int __vt__Q219hkpReportContactMgr7Factory[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
+extern "C" void fireContactPointAddedInternal__21hkpEntityCallbackUtilFP9hkpEntityR25hkpContactPointAddedEvent(hkpEntity *, void *);
+extern "C" void fireContactPointAdded__20hkpWorldCallbackUtilFP8hkpWorldR25hkpContactPointAddedEvent(void *, hkpWorld *, void *);
 extern "C" void fireContactPointRemovedInternal__21hkpEntityCallbackUtilFP9hkpEntityR27hkpContactPointRemovedEvent(hkpEntity *, void *);
 extern "C" void fireContactPointRemoved__20hkpWorldCallbackUtilFP8hkpWorldR27hkpContactPointRemovedEvent(hkpWorld *, void *);
 #ifdef NON_MATCHING
@@ -30,10 +33,7 @@ inline __vec2x32float__ ps_neg(register __vec2x32float__ a) { register __vec2x32
 inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
 typedef struct xE4 { char b[4]; } xE4;
 struct VObj_0_5_D846 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int, hkpConstraintOwner *); };
-struct VObj_0_8_EA26 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(hkpConstraintOwner *, hkpContactPointProperties *); };
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
-extern "C" void fireContactPointAddedInternal__21hkpEntityCallbackUtilFP9hkpEntityR25hkpContactPointAddedEvent(hkpEntity *, void *);
-extern "C" void fireContactPointAdded__20hkpWorldCallbackUtilFP8hkpWorldR25hkpContactPointAddedEvent(void *, hkpWorld *, void *);
 extern "C" void fireContactProcessInternal__21hkpEntityCallbackUtilFP9hkpEntityR22hkpContactProcessEvent(hkpEntity *, hkpContactProcessEvent *);
 extern "C" void fireContactProcess__20hkpWorldCallbackUtilFP8hkpWorldR22hkpContactProcessEvent(hkpWorld *, hkpContactProcessEvent *);
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
@@ -122,15 +122,15 @@ extern "C" int addContactPointImpl__19hkpReportContactMgrFRC9hkpCdBodyRC9hkpCdBo
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803C2474, size 0x104, hkpReportContactMgr::addToiImpl. Compiles, but does not match the original code.
+// 0x803C2474, size 0x104, hkpReportContactMgr::addToiImpl
 extern "C" int addToiImpl__19hkpReportContactMgrFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutputfR14hkContactPointPC11hkpGskCacheRfR25hkpContactPointProperties(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionOutput *a4, float a5, hkContactPoint *a6, const hkpGskCache *a7, float *a8, hkpContactPointProperties *a9) {
-    a9->m_friction.m_value = 0;
-    a9->m_maxImpulse.m_value = 0;
+    void *t2;
+    a9->m_maxImpulse.m_value = a9->m_friction.m_value = 0;
     a9->m_restitution = 0;
     a9->m_flags = 1;
     int tmp1[16];
-    *(float *)((char *)tmp1 + 0x1c) = *a8;
+    float *t3 = (float *)((char *)tmp1 + 0x1c);
+    *t3 = *a8;
     tmp1[0] = (int)a1;
     tmp1[1] = (int)a2;
     tmp1[2] = 0;
@@ -143,7 +143,7 @@ extern "C" int addToiImpl__19hkpReportContactMgrFRC9hkpCdBodyRC9hkpCdBodyRC24hkp
     tmp1[8] = 0;
     *(float *)((char *)tmp1 + 0x30) = a5;
     void *t1 = *(void **)((char *)a0 + 0x14);
-    void *t2 = *(void **)((char *)a0 + 0x10);
+    t2 = *(void **)((char *)a0 + 0x10);
     fireContactPointAdded__20hkpWorldCallbackUtilFP8hkpWorldR25hkpContactPointAddedEvent((void *)*(int *)((char *)a0 + 0xc), (hkpWorld *)tmp1, (void *)a2);
     if (*(unsigned short *)((char *)t2 + 0x1f4)) {
         fireContactPointAddedInternal__21hkpEntityCallbackUtilFP9hkpEntityR25hkpContactPointAddedEvent((hkpEntity *)t2, tmp1);
@@ -151,14 +151,13 @@ extern "C" int addToiImpl__19hkpReportContactMgrFRC9hkpCdBodyRC9hkpCdBodyRC24hkp
     if (*(unsigned short *)((char *)t1 + 0x1f4)) {
         fireContactPointAddedInternal__21hkpEntityCallbackUtilFP9hkpEntityR25hkpContactPointAddedEvent((hkpEntity *)t1, tmp1);
     }
-    if (tmp1[8] != 1) {
-        *a8 = *(float *)((char *)tmp1 + 0x1c);
-        return tmp1[8];
+    if (tmp1[8] == 1) {
+        ((VObj_0_8_EA26 *)a0)->f8(a4->m_constraintOwner.m_storage, a9);
+    } else {
+        *a8 = *t3;
     }
-    ((VObj_0_8_EA26 *)a0)->f8(a4->m_constraintOwner.m_storage, a9);
     return tmp1[8];
 }
-#endif
 
 // 0x803C2578, size 0x94, hkpReportContactMgr::removeToiImpl
 struct CPRE__ { unsigned short m_id; void *m_props; hkpEntity *m_a, *m_b; int m_x; void *m_mgr; hkpConstraintOwner *m_owner; int m_y; };

@@ -122,6 +122,25 @@ void zSoundAsset_Preload_Start() {
     s_soundAssetPreloadThread.Start(&s_soundAssetPreloadRunner);
 }
 
+namespace  { zSoundAssetPreloadRunnable s_soundAssetPreloadRunner; }
+char zz_bss_219dc[4];
+ReverbManager reverbMgrInstance;
+namespace  { zQueue__v8 sPhysQueue; }
+zSoundSourcesPhysics zSoundSourcesPhysics::ms_slotsPhysStorage[512];
+namespace _OGSoundsNamedNS { World::_OGSoundsNamedSchema _OGSoundsNamedschema; }
+char zz_bss_51340[8];
+zSoundsNamed *s_pSoundsNamedInSceneHead;
+zSoundsNamed *s_pSoundsNamedInSceneTail;
+namespace  { World::xOGSchema<World::SpringboardEntity> SpringboardSchema; }
+char zz_bss_51368[264];
+zSurfaceProps *zsps;
+int sMapperCount;
+zMaterialMapAsset *sMapper[20];
+xSurface sDefaultSurface;
+zSurfaceProps sDefaultSurfaceProps;
+zSurfAssetIN sDefaultSurfaceAsset;
+xSurface *pDefaultSurface;
+
 // 0x801C18D0, size 0x50, line 577
 bool zSoundAsset_Preload_Step() {
     bool v1;

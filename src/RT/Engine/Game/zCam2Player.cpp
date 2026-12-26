@@ -911,110 +911,100 @@ void zCam2Player::clamp_players_nearwall() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80090020, size 0x320, line 646. Compiles, but does not match the original code.
+// 0x80090020, size 0x320, line 646
+static inline float apply_basis_inl1() {
+    float t34;
+    return t34;
+}
 void zCam2Player::apply_basis() {
-int d__ __attribute__((aligned(16))); (void)d__;
+    float t6;
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
     float t5;
     float t18;
     float t28;
     float t3;
     float t15;
-    float t25;
     float t1;
-    float t14;
     float t24;
-    float t2;
     float t16;
+    float t2;
     float t26;
     double t4;
-    double t6;
     double t7;
     double t8;
-    float t9;
     float t10;
-    float t11;
     float t12;
     float t13;
-    double t17;
-    double t19;
-    double t20;
-    double t21;
-    float t22;
-    float t23;
-    double t27;
+    float t9;
+    float t11;
     double t29;
-    double t30;
-    double t31;
     float t32;
     float t33;
-    float t34;
-    float t35;
-    float t36;
-    if (zCam2PlayerNS::tweak::spring::enable != 0.0f) {
-        t1 = this->mBasis.phi.mGoal;
-        t2 = this->mBasis.theta.mGoal;
-        t3 = this->mBasis.dist.mGoal;
+    float t34 = apply_basis_inl1();
+    if (!(signed char)!zCam2PlayerNS::tweak::spring::enable) {
+        zCam2Player::basis_traits &t14 = this->mBasis;
+        t1 = t14.phi.mGoal;
+        t2 = t14.theta.mGoal;
+        t3 = t14.dist.mGoal;
         t4 = cos(t1);
         t5 = t3 * (float)t4;
-        t6 = sin(t2);
-        this->coll_spatial.coord.cart.x = t5 * (float)t6 + this->mBasis.origin.mGoal.x;
+        t4 = sin(t2);
+        xVec3 *t17 = &this->coll_spatial.coord.cart;
+        t17->x = t14.origin.mGoal.x + t5 * (float)t4;
         t7 = sin(t1);
-        this->coll_spatial.coord.cart.y = t3 * (float)t7 + this->mBasis.origin.mGoal.y;
+        t17->y = t14.origin.mGoal.y + t3 * (float)t7;
         t8 = cos(t2);
-        t9 = this->coll_spatial.coord.cart.x;
-        t10 = this->mBasis.phi.mGoal;
-        t11 = t5 * (float)t8 + this->mBasis.origin.mGoal.z;
-        t12 = this->coll_spatial.coord.cart.y;
-        t13 = this->mBasis.yaw.mGoal;
-        this->coll_spatial.coord.cart.z = t11;
-        this->mBasis.location.x = t9;
-        this->mBasis.location.y = t12;
-        this->mBasis.location.z = t11;
+        t9 = t17->x;
+        t10 = t14.phi.mGoal;
+        t11 = t14.origin.mGoal.z + t5 * (float)t8;
+        t12 = t17->y;
+        t13 = (double)t14.yaw.mGoal;
+        t17->z = (float)t11;
+        t14.location.assign(t9, t12, t11);
         xMat3x3Euler(&this->coll_mat, t13, t10, 0.0f);
         xQuatFromMat((xQuat *)&this->coll_spatial.orient, &this->coll_mat);
-        t14 = this->mBasis.phi.mCurrent;
-        t15 = this->mBasis.theta.mCurrent;
-        t16 = this->mBasis.dist.mCurrent;
-        t17 = cos(t14);
-        t18 = t16 * (float)t17;
-        t19 = sin(t15);
-        this->spatial.coord.cart.x = t18 * (float)t19 + this->mBasis.origin.mCurrent.x;
-        t20 = sin(t14);
-        this->spatial.coord.cart.y = t16 * (float)t20 + this->mBasis.origin.mCurrent.y;
-        t21 = cos(t15);
-        t22 = this->mBasis.phi.mCurrent;
-        t23 = this->mBasis.yaw.mCurrent;
-        this->spatial.coord.cart.z = t18 * (float)t21 + this->mBasis.origin.mCurrent.z;
-        xMat3x3Euler(&this->mat, t23, t22, 0.0f);
+        t1 = t14.phi.mCurrent;
+        t15 = (&t14.theta)->mCurrent;
+        t16 = t14.dist.mCurrent;
+        t7 = cos(t1);
+        t18 = t16 * (float)t7;
+        t4 = sin(t15);
+        this->spatial.coord.cart.x = t18 * (float)t4 + t14.origin.mCurrent.x;
+        t7 = sin(t1);
+        this->spatial.coord.cart.y = t16 * (float)t7 + t14.origin.mCurrent.y;
+        t4 = cos(t15);
+        const float t19 = t14.phi.mCurrent;
+        t6 = ((const zCam2Player *)this)->mBasis.yaw.mCurrent;
+        this->spatial.coord.cart.z = (double)(t18 * (float)t4 + t14.origin.mCurrent.z);
+        xMat3x3Euler(&this->mat, t6, t19, 0.0f);
         xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
     } else {
-        t24 = this->mBasis.phi.mGoal;
-        t25 = this->mBasis.theta.mGoal;
-        t26 = this->mBasis.dist.mGoal;
-        t27 = cos(t24);
-        t28 = t26 * (float)t27;
-        t29 = sin(t25);
-        this->coll_spatial.coord.cart.x = t28 * (float)t29 + this->mBasis.origin.mGoal.x;
-        t30 = sin(t24);
-        this->coll_spatial.coord.cart.y = t26 * (float)t30 + this->mBasis.origin.mGoal.y;
-        t31 = cos(t25);
+        zCam2Player::basis_traits &t20 = this->mBasis;
+        t24 = t20.phi.mGoal;
+        t15 = t20.theta.mGoal;
+        t26 = t20.dist.mGoal;
+        t7 = cos(t24);
+        t28 = t26 * (float)t7;
+        t29 = sin(t15);
+        this->coll_spatial.coord.cart.x = t28 * (float)t29 + t20.origin.mGoal.x;
+        t4 = sin(t24);
+        this->coll_spatial.coord.cart.y = t26 * (float)t4 + t20.origin.mGoal.y;
+        t29 = cos(t15);
         t32 = this->coll_spatial.coord.cart.x;
-        t33 = this->mBasis.phi.mGoal;
-        t34 = t28 * (float)t31 + this->mBasis.origin.mGoal.z;
-        t35 = this->coll_spatial.coord.cart.y;
-        t36 = this->mBasis.yaw.mGoal;
+        t33 = t20.phi.mGoal;
+        t34 = t28 * (float)t29 + t20.origin.mGoal.z;
+        t12 = this->coll_spatial.coord.cart.y;
+        t18 = t20.yaw.mGoal;
         this->coll_spatial.coord.cart.z = t34;
-        this->mBasis.location.x = t32;
-        this->mBasis.location.y = t35;
-        this->mBasis.location.z = t34;
-        xMat3x3Euler(&this->coll_mat, t36, t33, 0.0f);
+        t20.location.assign(t32, t12, t34);
+        t6 = t20.yaw.mGoal;
+        xMat3x3Euler(&this->coll_mat, t6, t33, 0);
         xQuatFromMat((xQuat *)&this->coll_spatial.orient, &this->coll_mat);
         this->mat = this->coll_mat;
         this->spatial = this->coll_spatial;
     }
 }
-#endif
 
 // 0x80090360, size 0x2C, line 676
 void zCam2Player::GetTargets(xVec3 *a0, xVec3 *a1) const {

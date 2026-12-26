@@ -1,42 +1,60 @@
-#ifdef NON_MATCHING
-// 0x800DDFF0, size 0x204, line 25. Compiles, but does not match the original code.
-void GradientCurve::zGradientCurve::Create(Sext::GradientCurve *asset) {
+// 0x800DDFF0, size 0x204, line 25
+static inline float Create_inl1(int p738, float p737, float p739, GradientCurve::zGradientCurve *p740) {
+    p740->lookupTable[p738] = p740->EvaluateFull(p739 = p737);
+    return p739;
+}
+static inline float *Create_inl2(unsigned int p863, __points__ &p864, GradientCurve::zGradientCurve *p865) {
+    unsigned int p2359 = p863 * 12;
+    p865->points[p863].time = *(float *)(float *)((char *)(p863 * 12 + p864.data._p) - 0xc);
+    unsigned int p1911 = p2359;
+    p865->points[p863].val = *(float *)((char *)(p864.data._p + p1911) - 0x8);
+    p865->points[p863].type = (eInterpolationType)*(unsigned char *)((char *)(p864.data._p + p1911) - 0x4);
+    return (float *)(float *)((char *)(p1911 + p864.data._p) - 0xc);
+}
+static inline void Create_inl3() {
+    float p298;
     float oneOverLookupMax;
+}
+void GradientCurve::zGradientCurve::Create(Sext::GradientCurve *asset) {
     if (asset) {
-        this->id = asset->id;
-        this->numPoints = asset->points.count + 2;
-        unsigned int t1 = (asset->points.count + 2) * 12;
-        void *t2 = Memory::AllocGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)18, false);
+        unsigned long long p952 = asset->id;
+        this->id = p952;
+        __points__ &p627 = asset->points;
+        unsigned int p57 = asset->points.count;
+        this->numPoints = 2 + p627.count;
+        void *t2 = Memory::AllocGlobalHeap((unsigned int)((p57 + 2) * 12), cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)18, false);
         this->points = (GradientCurve::zGradientCurve::sCurvePoint *)t2;
         if (t2) {
+            float *p1249 = (float *)t2;
             *(float *)t2 = 0.0f;
             this->points->val = asset->startVal;
             this->points->type = (eInterpolationType)0;
             unsigned int i = 1;
-            for (; i < this->numPoints - 1; i++) {
-                this->points[i].time = *(float *)((char *)(asset->points.data._p + i * 12) - 0xc);
-                this->points[i].val = *(float *)((char *)(asset->points.data._p + i * 12) - 0x8);
-                this->points[i].type = (eInterpolationType)*(unsigned char *)((char *)(asset->points.data._p + i * 12) - 0x4);
+            for (; !(i >= this->numPoints - (int)1); i += (int)1) {
+                float *p736 = Create_inl2(i, p627, this);
             }
             this->points[this->numPoints - 1].time = 1.0f;
             this->points[this->numPoints - 1].val = asset->endVal;
             this->points[this->numPoints - 1].type = (eInterpolationType)asset->endInterpType;
-            if (this->numPoints > 3) {
+            const unsigned int p2166 = this->numPoints;
+            if (p2166 > 3) {
                 std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> tmp1;
-                std::sort<GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &>((GradientCurve::zGradientCurve::sCurvePoint *)((char *)this->points + 0xc), &this->points[this->numPoints - 1], tmp1);
+                std::sort<GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &>((GradientCurve::zGradientCurve::sCurvePoint *)(0xc + (char *)this->points), &this->points[this->numPoints - 1], tmp1);
             }
             this->lookupTable = (float *)Memory::AllocGlobalHeap(2048, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)18, false);
-            oneOverLookupMax = 0.001953125f;
+            float p537 = 0.001953125f;
             int i_2 = 0;
             float t;
-            for (; i_2 < 512; i_2++) {
-                t = (float)i_2 * oneOverLookupMax;
-                this->lookupTable[i_2] = this->EvaluateFull(t);
+            int p951 = 1;
+            int p1103 = 512;
+            while ((short)(p1103 > i_2)) {
+                t = Create_inl1(i_2, (float)i_2 * p537, t, this);
+                i_2 = i_2 + p951;
             }
         }
     }
+    Create_inl3();
 }
-#endif
 
 // 0x800DE860, size 0x30, line 91
 float GradientCurve::zGradientCurve::Evaluate(float a0) const {

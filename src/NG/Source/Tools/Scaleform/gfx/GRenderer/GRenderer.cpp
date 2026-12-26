@@ -1,113 +1,225 @@
-// GRenderer.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GContainers.h"
+#include "GRenderer.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+GRenderer::Cxform GRenderer::Cxform::Identity;
 
-
-// Functions and globals defined in other units, or later in this one
-template<class T0> void GImageResizeFilter2x2(unsigned char *, int, int, int, int, const unsigned char *, int, int, int, int, void (*)(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int));
-void GPixelFilterBilinearGray8(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int);
-void GPixelFilterBilinearRGB24(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int);
-void GPixelFilterBilinearRGBA32(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int);
-void GPixelFilterBilinearRGBtoRGBA32(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int);
-unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x805B0EC0, size 0x30, line 45
-inline GRenderer::Cxform::Cxform() { SetIdentity(); }
-
-#ifdef NON_MATCHING
-// 0x805B0EF0, size 0x94, line 53. Compiles, but does not match the original code.
-void GRenderer::Cxform::Concatenate(const GRenderer::Cxform &a0) {
-    this->M_[0][1] += this->M_[0][0] * a0.M_[0][1];
-    this->M_[1][1] += this->M_[1][0] * a0.M_[1][1];
-    this->M_[2][1] += this->M_[2][0] * a0.M_[2][1];
-    this->M_[3][1] += this->M_[3][0] * a0.M_[3][1];
-    this->M_[0][0] *= a0.M_[0][0];
-    this->M_[1][0] *= a0.M_[1][0];
-    this->M_[2][0] *= a0.M_[2][0];
-    this->M_[3][0] *= a0.M_[3][0];
-}
-#endif
-
-// 0x805B0F90, size 0x188, TODO: Transform__Q29GRenderer6CxformCF6GColor
-// 0x805B1120, size 0x3C, line 81
-void GRenderer::Cxform::Format(char *a0) const {
-    gfc_sprintf(a0, 512, "    *         +\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n", this->M_[0][0], this->M_[0][1], this->M_[1][0], this->M_[1][1], this->M_[2][0], this->M_[2][1], this->M_[3][0], this->M_[3][1]);
+GRenderer::Cxform::Cxform() {
+    SetIdentity();
 }
 
-// 0x805B1160, size 0x2C, line 96
+// The transformation c comes first, then ours
+void GRenderer::Cxform::Concatenate(const Cxform &c) {
+    M_[0][1] += M_[0][0] * c.M_[0][1];
+    M_[1][1] += M_[1][0] * c.M_[1][1];
+    M_[2][1] += M_[2][0] * c.M_[2][1];
+    M_[3][1] += M_[3][0] * c.M_[3][1];
+
+    M_[0][0] *= c.M_[0][0];
+    M_[1][0] *= c.M_[1][0];
+    M_[2][0] *= c.M_[2][0];
+    M_[3][0] *= c.M_[3][0];
+}
+
+GColor GRenderer::Cxform::Transform(const GColor in) const {
+    return GColor((UByte)std::gclamp<Float>(Float(in.GetRed()) * M_[0][0] + M_[0][1], 0, 255),
+                  (UByte)std::gclamp<Float>(Float(in.GetGreen()) * M_[1][0] + M_[1][1], 0, 255),
+                  (UByte)std::gclamp<Float>(Float(in.GetBlue()) * M_[2][0] + M_[2][1], 0, 255),
+                  (UByte)std::gclamp<Float>(Float(in.GetAlpha()) * M_[3][0] + M_[3][1], 0, 255));
+}
+
+void GRenderer::Cxform::Format(char *pbuffer) const {
+    gfc_sprintf(pbuffer, 512, "    *         +\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n", M_[0][0], M_[0][1], M_[1][0], M_[1][1], M_[2][0], M_[2][1], M_[3][0], M_[3][1]);
+}
+
 void GRenderer::Cxform::SetIdentity() {
-    *(float *)this = 1.0f;
-    *(float *)((char *)this + 0x8) = 1.0f;
-    *(float *)((char *)this + 0x10) = 1.0f;
-    *(float *)((char *)this + 0x18) = 1.0f;
-    *(float *)((char *)this + 0x4) = 0.0f;
-    *(float *)((char *)this + 0xc) = 0.0f;
-    *(float *)((char *)this + 0x14) = 0.0f;
-    *(float *)((char *)this + 0x1c) = 0.0f;
+    M_[0][0] = 1.0f;
+    M_[1][0] = 1.0f;
+    M_[2][0] = 1.0f;
+    M_[3][0] = 1.0f;
+    M_[0][1] = 0.0f;
+    M_[1][1] = 0.0f;
+    M_[2][1] = 0.0f;
+    M_[3][1] = 0.0f;
 }
 
-// 0x805B1190, size 0x78, line 108
 bool GRenderer::Cxform::IsIdentity() const {
-    return (1.0f == this->M_[0][0] && 1.0f == this->M_[1][0] && 1.0f == this->M_[2][0] && 1.0f == this->M_[3][0] && 0.0f == this->M_[0][1] && 0.0f == this->M_[1][1] && 0.0f == this->M_[2][1] && 0.0f == this->M_[3][1]);
+    return M_[0][0] == 1.0f && M_[1][0] == 1.0f && M_[2][0] == 1.0f && M_[3][0] == 1.0f && M_[0][1] == 0.0f && M_[1][1] == 0.0f && M_[2][1] == 0.0f && M_[3][1] == 0.0f;
 }
 
-// 0x805B1210, size 0x110, line 397
-void GRenderer::ResizeImage(unsigned char *a0, int a1, int a2, int a3, const unsigned char *a4, int srcWidth, int srcHeight, int a7, GRenderer::ResizeImageType type) {
+// Walks over a line without divisions
+class GLinearInterpolator {
+public:
+    GLinearInterpolator() {}
+    GLinearInterpolator(int y1, int y2, int count) : Count(count), Left((y2 - y1) / count), Rem((y2 - y1) % count), Y(y1), Mod(Rem) {
+        if (Mod <= 0) {
+            Mod += count;
+            Rem += count;
+            Left--;
+        }
+        Mod -= count;
+    }
+    void operator++() {
+        Mod += Rem;
+        Y += Left;
+        if (Mod > 0) {
+            Mod -= Count;
+            Y++;
+        }
+    }
+    int y() const { return Y; }
+
+private:
+    int Count;
+    int Left;
+    int Rem;
+    int Y;
+    int Mod;
+};
+
+typedef void (*GPixelFilterFunction)(UByte *pDst, const UByte *pSrc11, const UByte *pSrc21, const UByte *pSrc12, const UByte *pSrc22, int xFract, int yFract);
+
+inline void GPixelFilterBilinearRGBA32(UByte *pDst, const UByte *pSrc11, const UByte *pSrc21, const UByte *pSrc12, const UByte *pSrc22, int xFract, int yFract) {
+    int channel[4] = { 32768, 32768, 32768, 32768 };
+    int weight = (256 - xFract) * (256 - yFract);
+    channel[0] += weight * *pSrc11++;
+    channel[1] += weight * *pSrc11++;
+    channel[2] += weight * *pSrc11++;
+    channel[3] += weight * *pSrc11++;
+
+    weight = xFract * (256 - yFract);
+    channel[0] += weight * *pSrc21++;
+    channel[1] += weight * *pSrc21++;
+    channel[2] += weight * *pSrc21++;
+    channel[3] += weight * *pSrc21++;
+
+    weight = (256 - xFract) * yFract;
+    channel[0] += weight * *pSrc12++;
+    channel[1] += weight * *pSrc12++;
+    channel[2] += weight * *pSrc12++;
+    channel[3] += weight * *pSrc12++;
+
+    weight = xFract * yFract;
+    channel[0] += weight * *pSrc22++;
+    channel[1] += weight * *pSrc22++;
+    channel[2] += weight * *pSrc22++;
+    channel[3] += weight * *pSrc22++;
+
+    *pDst++ = (UByte)(channel[0] >> 16);
+    *pDst++ = (UByte)(channel[1] >> 16);
+    *pDst++ = (UByte)(channel[2] >> 16);
+    *pDst++ = (UByte)(channel[3] >> 16);
+}
+
+inline void GPixelFilterBilinearRGB24(UByte *pDst, const UByte *pSrc11, const UByte *pSrc21, const UByte *pSrc12, const UByte *pSrc22, int xFract, int yFract) {
+    int channel[3] = { 32768, 32768, 32768 };
+    int weight = (256 - xFract) * (256 - yFract);
+    channel[0] += weight * *pSrc11++;
+    channel[1] += weight * *pSrc11++;
+    channel[2] += weight * *pSrc11++;
+
+    weight = xFract * (256 - yFract);
+    channel[0] += weight * *pSrc21++;
+    channel[1] += weight * *pSrc21++;
+    channel[2] += weight * *pSrc21++;
+
+    weight = (256 - xFract) * yFract;
+    channel[0] += weight * *pSrc12++;
+    channel[1] += weight * *pSrc12++;
+    channel[2] += weight * *pSrc12++;
+
+    weight = xFract * yFract;
+    channel[0] += weight * *pSrc22++;
+    channel[1] += weight * *pSrc22++;
+    channel[2] += weight * *pSrc22++;
+
+    *pDst++ = (UByte)(channel[0] >> 16);
+    *pDst++ = (UByte)(channel[1] >> 16);
+    *pDst++ = (UByte)(channel[2] >> 16);
+}
+
+inline void GPixelFilterBilinearRGBtoRGBA32(UByte *pDst, const UByte *pSrc11, const UByte *pSrc21, const UByte *pSrc12, const UByte *pSrc22, int xFract, int yFract) {
+    GPixelFilterBilinearRGB24(pDst, pSrc11, pSrc21, pSrc12, pSrc22, xFract, yFract);
+    pDst[3] = 255;
+}
+
+inline void GPixelFilterBilinearGray8(UByte *pDst, const UByte *pSrc11, const UByte *pSrc21, const UByte *pSrc12, const UByte *pSrc22, int xFract, int yFract) {
+    *pDst = (UByte)(((*pSrc11 * (256 - xFract) + *pSrc21 * xFract) * (256 - yFract) + (*pSrc22 * xFract + *pSrc12 * (256 - xFract)) * yFract + 32768) >> 16);
+}
+
+template<class PixelFilter> void GImageResizeFilter2x2(UByte *pDst, int dstWidth, int dstHeight, int dstPitch, int dstBpp, const UByte *pSrc, int srcWidth, int srcHeight, int srcPitch, int srcBpp, PixelFilter filter) {
+    GPodVector<int> srcCoordX;
+    int x, y;
+
+    srcCoordX.allocate(dstWidth, 0);
+    int start = (srcWidth << 7) / dstWidth;
+    GLinearInterpolator ix(start, start + (srcWidth << 8), dstWidth);
+    for (x = 0; x < dstWidth; ++x) {
+        srcCoordX[x] = ix.y() - 128;
+        ++ix;
+    }
+
+    start = (srcHeight << 7) / dstHeight;
+    GLinearInterpolator iy(start, start + (srcHeight << 8), dstHeight);
+    UByte *pDst2 = pDst;
+    for (y = 0; y < dstHeight; ++y) {
+        int yFract = iy.y() - 128;
+        int yInt = yFract >> 8;
+        yFract &= 0xFF;
+
+        const UByte *pSrcRow1 = (yInt < 0) ? pSrc : pSrc + srcPitch * yInt;
+        ++yInt;
+        if (yInt >= srcHeight) yInt = srcHeight - 1;
+        const UByte *pSrcRow2 = pSrc + srcPitch * yInt;
+
+        UByte *pDst3 = pDst2;
+        int xInt, xFract, x1, x2;
+
+        // The left edge
+        for (x = 0; x < dstWidth; ++x) {
+            xFract = srcCoordX[x];
+            xInt = xFract >> 8;
+            if (xInt >= 0) break;
+            filter(pDst3, pSrcRow1, pSrcRow1, pSrcRow2, pSrcRow2, xFract & 0xFF, yFract);
+            pDst3 += dstBpp;
+        }
+
+        int srcWidth1 = srcWidth - 1;
+        for (; x < dstWidth; ++x) {
+            xFract = srcCoordX[x];
+            xInt = xFract >> 8;
+            if (xInt >= srcWidth1) break;
+            x1 = xInt * srcBpp;
+            x2 = (xInt + 1) * srcBpp;
+            filter(pDst3, pSrcRow1 + x1, pSrcRow1 + x2, pSrcRow2 + x1, pSrcRow2 + x2, xFract & 0xFF, yFract);
+            pDst3 += dstBpp;
+        }
+
+        // The right edge
+        pSrcRow1 += srcWidth1 * srcBpp;
+        pSrcRow2 += srcWidth1 * srcBpp;
+        for (; x < dstWidth; ++x) {
+            xFract = srcCoordX[x];
+            filter(pDst3, pSrcRow1, pSrcRow1, pSrcRow2, pSrcRow2, xFract & 0xFF, yFract);
+            pDst3 += dstBpp;
+        }
+        ++iy;
+        pDst2 += dstPitch;
+    }
+}
+
+void GRenderer::ResizeImage(UByte *pDst, int dstWidth, int dstHeight, int dstPitch, const UByte *pSrc, int srcWidth, int srcHeight, int srcPitch, ResizeImageType type) {
     switch (type) {
-    case (GRenderer::ResizeImageType)0: {
-        type = (GRenderer::ResizeImageType)3;
-        GImageResizeFilter2x2<void (*)(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int)>(a0, a1, a2, a3, 3, a4, srcWidth, srcHeight, a7, type, GPixelFilterBilinearRGB24);
+    case ResizeRgbToRgb:
+        GImageResizeFilter2x2(pDst, dstWidth, dstHeight, dstPitch, 3, pSrc, srcWidth, srcHeight, srcPitch, 3, GPixelFilterBilinearRGB24);
         break;
-    }
-    case (GRenderer::ResizeImageType)1: {
-        type = (GRenderer::ResizeImageType)4;
-        GImageResizeFilter2x2<void (*)(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int)>(a0, a1, a2, a3, 4, a4, srcWidth, srcHeight, a7, type, GPixelFilterBilinearRGBA32);
+    case ResizeRgbaToRgba:
+        GImageResizeFilter2x2(pDst, dstWidth, dstHeight, dstPitch, 4, pSrc, srcWidth, srcHeight, srcPitch, 4, GPixelFilterBilinearRGBA32);
         break;
-    }
-    case (GRenderer::ResizeImageType)2: {
-        type = (GRenderer::ResizeImageType)3;
-        GImageResizeFilter2x2<void (*)(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int)>(a0, a1, a2, a3, 4, a4, srcWidth, srcHeight, a7, type, GPixelFilterBilinearRGBtoRGBA32);
+    case ResizeRgbToRgba:
+        GImageResizeFilter2x2(pDst, dstWidth, dstHeight, dstPitch, 4, pSrc, srcWidth, srcHeight, srcPitch, 3, GPixelFilterBilinearRGBtoRGBA32);
         break;
-    }
-    case (GRenderer::ResizeImageType)3: {
-        type = (GRenderer::ResizeImageType)1;
-        GImageResizeFilter2x2<void (*)(unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, const unsigned char *, int, int)>(a0, a1, a2, a3, 1, a4, srcWidth, srcHeight, a7, type, GPixelFilterBilinearGray8);
+    case ResizeGray:
+        GImageResizeFilter2x2(pDst, dstWidth, dstHeight, dstPitch, 1, pSrc, srcWidth, srcHeight, srcPitch, 1, GPixelFilterBilinearGray8);
         break;
-    }
     }
 }
-
-// 0x805B1320, size 0x308, TODO: GImageResizeFilter2x2<PFPUcPCUcPCUcPCUcPCUcii_v>__FPUciiiiPCUciiiiPFPUcPCUcPCUcPCUcPCUcii_v_v
-#ifdef NON_MATCHING
-// 0x805B1630, size 0x50, line 284. Compiles, but does not match the original code.
-void GPixelFilterBilinearGray8(unsigned char *a0, const unsigned char *a1, const unsigned char *a2, const unsigned char *a3, const unsigned char *a4, int a5, int a6) {
-    *a0 = (a6 * (*a4 * a5 + *a3 * (256 - a5)) + 0x10000 + (256 - a6) * (*a1 * (256 - a5) + *a2 * a5) - 32768) >> 16;
-}
-#endif
-
-// 0x805B1680, size 0x104, TODO: GPixelFilterBilinearRGBtoRGBA32__FPUcPCUcPCUcPCUcPCUcii
-#ifdef NON_MATCHING
-// 0x805B1790, size 0x138, line 191. Compiles, but does not match the original code.
-void GPixelFilterBilinearRGBA32(unsigned char *a0, const unsigned char *a1, const unsigned char *a2, const unsigned char *a3, const unsigned char *a4, int a5, int a6) {
-    int arr_6099[4] = { 32768, 32768, 32768, 32768 };
-    int weight;
-    weight = (256 - a5) * (256 - a6);
-    int v1 = arr_6099[2] + weight * a1[2];
-    int v2 = arr_6099[1] + weight * a1[1];
-    int v3 = arr_6099[0] + weight * *a1;
-    weight = arr_6099[3] + weight * a1[3];
-    *a0 = (v3 + a5 * (256 - a6) * *a2 + (256 - a5) * a6 * *a3 + a5 * a6 * *a4) >> 16;
-    a0[1] = (v2 + a5 * (256 - a6) * a2[1] + (256 - a5) * a6 * a3[1] + a5 * a6 * a4[1]) >> 16;
-    a0[2] = (v1 + a5 * (256 - a6) * a2[2] + (256 - a5) * a6 * a3[2] + a5 * a6 * a4[2]) >> 16;
-    a0[3] = (weight + a5 * (256 - a6) * a2[3] + (256 - a5) * a6 * a3[3] + a5 * a6 * a4[3]) >> 16;
-}
-#endif
-
-// 0x805B18D0, size 0xFC, TODO: GPixelFilterBilinearRGB24__FPUcPCUcPCUcPCUcPCUcii
-// 0x805B19D0, size 0x34, TODO: __sinit_\GRenderer_cpp

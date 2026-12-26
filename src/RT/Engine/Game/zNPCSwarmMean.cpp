@@ -1306,42 +1306,47 @@ void zNPCSwarmMean::Render() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80141A70, size 0x124, line 989. Compiles, but does not match the original code.
-int zNPCSwarmMean::GetRandomAliveChildNum() {
-    int v1 = 0;
-    int i;
-    for (i = 0; i < this->numberOfSwarmers; i++) {
-        if (this->memberStatus[i] > 0) {
-            v1++;
+// 0x80141A70, size 0x124, line 989
+static inline int GetRandomAliveChildNum_inl1(int t1, int t2, zNPCSwarmMean *t3) {
+    t2 = 0;
+    int i = 0;
+    while (i < t3->numberOfSwarmers) {
+        if (t3->memberStatus[i] > 0) {
+            t2++;
         }
+        i++;
     }
-    int i_2;
-    if (!v1) {
-        i_2 = -1;
-        return i_2;
+    if (!t2) {
+        t2 = t1;
+        return t1;
     }
-    int randomChildNum = (int)((float)v1 * xrand_GenRandFloatLessThanOne());
+    float t4 = (float)t2;
+    t2 = (int)(t4 * xrand_GenRandFloatLessThanOne());
     i = 0;
-    for (; i < this->numberOfSwarmers; i++) {
-        if (this->memberStatus[i] > 0) {
-            if (!randomChildNum) {
-                i_2 = i;
-                return i_2;
+    for (; i < t3->numberOfSwarmers; i++) {
+        if (t3->memberStatus[i] > 0) {
+            if (!t2) {
+                t2 = i;
+                return t2;
             }
-            randomChildNum--;
+            t2--;
+        } else {
+            continue;
         }
     }
-    i_2 = 0;
-    for (; i_2 < this->numberOfSwarmers; i_2++) {
-        if (this->memberStatus[i_2] > 0) {
-            return i_2;
+    i = 0;
+    for (; i < t3->numberOfSwarmers; i++) {
+        if (t3->memberStatus[i] > 0) {
+            return i;
         }
     }
-    i_2 = -1;
-    return i_2;
+    i = t1;
+    return i;
 }
-#endif
+int zNPCSwarmMean::GetRandomAliveChildNum() {
+    short i_2;
+    return GetRandomAliveChildNum_inl1(-1, i_2, this);
+}
 
 #ifdef NON_MATCHING
 // 0x80141BA0, size 0xE60, line 1072. Compiles, but does not match the original code.

@@ -259,14 +259,12 @@ extern "C" void switchToStreamMode__18hkpConvexListAgentFR18hkpConstraintOwner(v
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8036E04C, size 0x4C, hkpConvexListAgent::switchToGskMode. Compiles, but does not match the original code.
+// 0x8036E04C, size 0x4C, hkpConvexListAgent::switchToGskMode
 extern "C" void switchToGskMode__18hkpConvexListAgentFR18hkpConstraintOwner(void *a0, hkpConstraintOwner *a1) {
     hkAgent1nMachine_Destroy((void *)((char *)a0 + 0x30), *(int *)((char *)a0 + 0x74), *(int *)((char *)a0 + 0x8), (int)a1);
-    *(int *)((char *)a0 + 0x30) = 0;
+    *(int *)((char *)a0 + 48U) = 0;
     *(unsigned char *)((char *)a0 + 0x78) = 1;
 }
-#endif
 
 // 0x8036E098, size 0x7C, hkpConvexListAgent::cleanup
 extern "C" void cleanup__18hkpConvexListAgentFR18hkpConstraintOwner(void *self, hkpConstraintOwner *a1) {

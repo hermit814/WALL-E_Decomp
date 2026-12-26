@@ -768,105 +768,124 @@ void xEntDefaultTranslate(xEnt *ent, xVec3 *a1, xMat4x3 *dmat) {
     ent->bound.sph.center += *a1;
 }
 
-#ifdef NON_MATCHING
-// 0x80031190, size 0x308, line 1587. Compiles, but does not match the original code.
-void xEntMotionToMatrix(xEnt *ent, xEntFrame *frame) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    if (frame->mode & 4096 && frame->mode & 32) {
-        if (frame->mode & 1024) {
-            float t1 = frame->rot.axis.x + frame->drot.axis.x;
-            float t2 = frame->rot.axis.y + frame->drot.axis.y;
-            float n3 = t1;
+// 0x80031190, size 0x308, line 1587
+static inline void xEntMotionToMatrix_inl1(xEntFrame *p432, float p433, float &p435, float p434) {
+    xMat4x3 &p881 = p432->mat;
+    xEntFrame *p1454 = p432;
+    p1454->dvel.assign(p433, p434, (double)(p435 = p881.at.z * p1454->dvel.z + (p881.right.z * p1454->dvel.x + p881.up.z * p1454->dvel.y)));
+}
+static inline void xEntMotionToMatrix_inl2(xEntFrame *p472, float p473, float p474) {
+    if (p473 < 0.0f) {
+        float p124 = 6.2831855f;
+        p474 = p473 + p124;
+    } else {
+        p474 = p473;
+    }
+    p472->rot.angle = p474;
+    xMat3x3Rot((xMat3x3 *)p472, &p472->rot.axis, (float)(double)p474);
+}
+static inline void xEntMotionToMatrix_inl3(const float &p1076, float &p1077) {
+    p1077 = p1076;
+}
+static inline void xEntMotionToMatrix_inl4(xEntFrame *p1283, float p1284, float p1285, float p1286) {
+    p1283->dpos.x = p1284;
+    p1283->dpos.y = p1285;
+    p1283->dpos.z = p1286;
+}
+void xEntMotionToMatrix(xEnt *const ent, xEntFrame *frame) {
+    int d__ __attribute__((aligned(16)));
+    (void)d__;
+    if ((frame->mode & 4096) != false && frame->mode & 32) {
+        int p1000 = 1024 & frame->mode;
+        if (p1000) {
+            float n3;
+            xVec3 *p1507 = &frame->drot.axis;
+            float t1 = frame->rot.axis.x + p1507->x;
+            xRot &p1255 = frame->rot;
+            float t2 = p1255.axis.y + p1507->y;
+            float p1788 = t1;
             float n4 = t2;
-            float n5 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.x = n3;
-            float t3 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.y = n4;
-            frame->rot.axis.z = n5;
+            float p1195 = p1255.axis.z;
+            p1255.axis.x = p1788;
+            float t3 = p1255.axis.z + p1507->z;
+            p1255.axis.y = n4;
+            p1255.axis.z = (float)(p1195 + p1507->z);
             xMat3x3Euler((xMat3x3 *)frame, t1, t2, t3);
         } else {
             float t4 = frame->rot.angle + frame->drot.angle;
             float t5 = (float)fmod(t4, 6.2831854820251465);
             float v1;
-            if (t5 < 0.0f) {
-                v1 = t5 + 6.2831855f;
-            } else {
-                v1 = t5;
-            }
-            frame->rot.angle = v1;
-            xMat3x3RotC((xMat3x3 *)frame, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z, (float)(double)v1);
+            xEntMotionToMatrix_inl2(frame, t5, v1);
         }
         frame->drot.angle = 0.0f;
     }
     if (frame->mode & 2) {
+        xEntFrame *t6;
         if (frame->mode & 2048) {
-            float n6 = frame->mat.at.x * frame->dpos.z + (frame->mat.right.x * frame->dpos.x + frame->mat.up.x * frame->dpos.y);
-            float n7 = frame->mat.at.y * frame->dpos.z + (frame->mat.right.y * frame->dpos.x + frame->mat.up.y * frame->dpos.y);
-            float n8 = frame->mat.at.z * frame->dpos.z + (frame->mat.right.z * frame->dpos.x + frame->mat.up.z * frame->dpos.y);
-            frame->dpos.x = n6;
-            frame->dpos.y = n7;
-            frame->dpos.z = n8;
+            xVec3 *p1755 = &frame->mat.at;
+            float n6 = p1755->x * frame->dpos.z + (frame->mat.right.x * frame->dpos.x + frame->mat.up.x * frame->dpos.y);
+            xVec3 &p938 = frame->mat.right;
+            float n7 = p1755->y * frame->dpos.z + (p938.y * frame->dpos.x + frame->mat.up.y * frame->dpos.y);
+            float n8 = p938.z * frame->dpos.x + frame->mat.up.z * frame->dpos.y + p1755->z * frame->dpos.z;
+            xEntMotionToMatrix_inl4(frame, n6, n7, n8);
         }
-        xEntFrame *t6 = ent->frame;
+        t6 = ent->frame;
         float n9 = t6->mat.pos.x + frame->dpos.x;
-        float n10 = t6->mat.pos.y + frame->dpos.y;
-        float n11 = t6->mat.pos.z + frame->dpos.z;
-        t6->mat.pos.x = n9;
-        t6->mat.pos.y = n10;
-        t6->mat.pos.z = n11;
+        xVec3 *p831 = &t6->mat.pos;
+        p831->x = n9;
+        float n10 = p831->y + frame->dpos.y;
+        p831->y = n10;
+        p831->z = p831->z + frame->dpos.z;
         xEntFrame *t7 = ent->frame;
-        t7->dpos.x = 0.0f;
-        t7->dpos.y = 0.0f;
-        t7->dpos.z = 0.0f;
+        xVec3Init(&t7->dpos, 0.0f, 0, 0.0f);
     }
-    if (frame->mode & 8) {
-        if (frame->mode & 2048) {
-            float n12 = frame->mat.at.x * frame->dvel.z + (frame->mat.right.x * frame->dvel.x + frame->mat.up.x * frame->dvel.y);
-            float n13 = frame->mat.at.y * frame->dvel.z + (frame->mat.right.y * frame->dvel.x + frame->mat.up.y * frame->dvel.y);
-            float n14 = frame->mat.at.z * frame->dvel.z + (frame->mat.right.z * frame->dvel.x + frame->mat.up.z * frame->dvel.y);
-            frame->dvel.x = n12;
-            frame->dvel.y = n13;
-            frame->dvel.z = n14;
+    if ((frame->mode & 8) != false) {
+        if (!((unsigned short)(frame->mode & 2048) == false)) {
+            float n14;
+            xVec3 *p1412 = &frame->mat.right;
+            float n12 = p1412->x * frame->dvel.x + frame->mat.up.x * frame->dvel.y + frame->mat.at.x * frame->dvel.z;
+            float n13 = p1412->y * frame->dvel.x + frame->mat.up.y * frame->dvel.y + frame->mat.at.y * frame->dvel.z;
+            xEntMotionToMatrix_inl1(frame, n12, n14, n13);
         }
-        float n15 = frame->vel.x + frame->dvel.x;
-        float n16 = frame->vel.y + frame->dvel.y;
-        float n17 = frame->vel.z + frame->dvel.z;
-        frame->vel.x = n15;
-        frame->vel.y = n16;
-        frame->vel.z = n17;
+        xVec3 &p832 = frame->vel;
+        float n15 = p832.x + frame->dvel.x;
+        float n16 = p832.y + frame->dvel.y;
+        float n17 = p832.z + frame->dvel.z;
+        xVec3Init(&p832, n15, n16, n17);
         xEntFrame *t8 = ent->frame;
-        t8->dvel.x = 0.0f;
-        t8->dvel.y = 0.0f;
-        t8->dvel.z = 0.0f;
+        t8->dvel.y = t8->dvel.x = 0.0f;
+        t8->dvel.z = t8->dvel.y;
     }
-    if (!(frame->mode & 4096) && frame->mode & 32) {
+    if (!(frame->mode & 4096U) && (bool)(frame->mode & 32U)) {
         if (frame->mode & 1024) {
             float t9 = frame->rot.axis.x + frame->drot.axis.x;
-            float t10 = frame->rot.axis.y + frame->drot.axis.y;
-            float n18 = t9;
-            float n19 = t10;
+            float t10 = ((const xEntFrame *)frame)->rot.axis.y + frame->drot.axis.y;
+            float n18 = frame->rot.axis.x + frame->drot.axis.x;
             float n20 = frame->rot.axis.z + frame->drot.axis.z;
+            frame->rot.axis.y = t10;
             frame->rot.axis.x = n18;
-            float t11 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.y = n19;
+            xMat3x3 *p265 = (xMat3x3 *)frame;
+            float p268 = frame->rot.axis.y;
+            float p269 = frame->rot.axis.z + frame->drot.axis.z;
             frame->rot.axis.z = n20;
-            xMat3x3Euler((xMat3x3 *)frame, t9, t10, t11);
+            xMat3x3Euler(p265, t9, p268, p269);
         } else {
-            float t12 = frame->rot.angle + frame->drot.angle;
-            float t13 = (float)fmod(t12, 6.2831854820251465);
             float v2;
+            float t13 = (float)fmod(frame->rot.angle + frame->drot.angle, 6.2831854820251465);
             if (t13 < 0.0f) {
-                v2 = t13 + 6.2831855f;
+                float p140 = 6.2831855f;
+                xEntMotionToMatrix_inl3(t13 + p140, v2);
             } else {
                 v2 = t13;
             }
+            xMat3x3 *const p515 = (xMat3x3 *)frame;
             frame->rot.angle = v2;
-            xMat3x3RotC((xMat3x3 *)frame, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z, (float)(double)v2);
+            float p1756 = (float)(double)frame->rot.angle;
+            xMat3x3RotC(p515, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z, p1756);
         }
         frame->drot.angle = 0.0f;
     }
 }
-#endif
 
 // 0x800314B0, size 0x4C8, line 1638
 // TODO: void xEntMove(xEnt *, xScene *, float)

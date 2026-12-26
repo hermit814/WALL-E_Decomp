@@ -1,1086 +1,619 @@
-// GFxButton.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+#include "GFxButton.h"
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxAction.h"
+#include "GFxCharacter.h"
+#include "GFxDisplayContext.h"
+#include "GFxEvent.h"
+#include "GFxFilterDesc.h"
+#include "GFxFunction.h"
+#include "GFxLoadProcess.h"
+#include "GFxLog.h"
+#include "GFxMovieDef.h"
+#include "GFxPlayerImpl.h"
+#include "GFxRenderConfig.h"
+#include "GFxSprite.h"
+#include "GFxStream.h"
 
+// Creates the button events that follow from the state of the mouse
+void GFx_GenerateMouseButtonEvents(GFxMouseButtonState *ms) {
+    GPtr<GFxASCharacter> ActiveEntity = ms->ActiveEntity;
+    GPtr<GFxASCharacter> TopmostEntity = ms->TopmostEntity;
 
-// Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
-extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
-extern "C" void *__dt__Q221GFxButtonCharacterDef18GFxButtonSoundInfoFv(void *, int);
-extern "C" int __vt__15GASButtonObject[];
-extern "C" int __vt__21GFxButtonCharacterDef[];
-#ifdef NON_MATCHING
-struct VObj_C_10_E8EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(int); };
-struct VObj_C_11_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
-struct VObj_C_23_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(); };
-struct VObj_C_90_9823 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual int f90(GASStringContext *, GASStringNodeHolder *, GASValue *); };
-unsigned int GFx_LoadFilters(GFxStream *, GFxFilterDesc *);
-extern "C" void *memset(void *, int, unsigned long);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-// 0x8048F8F0, size 0x4D8, TODO: GFx_GenerateMouseButtonEvents__FP19GFxMouseButtonState
-// 0x8048FDD0, size 0x10, line 493
-bool GFxASCharacter::OnButtonEvent(const GFxEventId &a0) {
-    return this->OnEvent(a0);
-}
-
-// 0x8048FDE0, size 0x8, line 234
-bool GFxCharacter::OnEvent(const GFxEventId &a0) {
-    return false;
-}
-
-#ifdef NON_MATCHING
-// 0x8048FE90, size 0x1DC, line 922. Compiles, but does not match the original code.
-bool GFxButtonRecord::Read(GFxLoadProcess *p, GFxTagType tagType) {
-    p->ProcessInfo.Stream.UnusedBits = 0;
-    int flags = p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos;
-    if (flags < 1) {
-        ((GFxStream *)&p->ProcessInfo)->PopulateBuffer1();
-    }
-    flags = p->ProcessInfo.Stream.Pos + 1;
-    p->ProcessInfo.Stream.Pos = flags;
-    unsigned char t1 = p->ProcessInfo.Stream.Buffer[p->ProcessInfo.Stream.Pos];
-    if (t1) {
-        this->HitTest = (t1 >> 3) & 1;
-        this->Down = ((GASPropFlags *)&p->ProcessInfo.Stream.Buffer[p->ProcessInfo.Stream.Pos])->GetReadOnly();
-        this->Over = ((GFxStaticTextCharacterDef *)(&p->ProcessInfo.Stream.Buffer[p->ProcessInfo.Stream.Pos] + -72))->HasInstances();
-        this->Up = t1 & 1;
-        p->ProcessInfo.Stream.UnusedBits = 0;
-        if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
-            ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
-        }
-        GFxLoaderImpl::SWFProcessInfo *v1;
-        unsigned int v3;
-        v1->Stream.Pos = v3 + 2;
-        this->CharacterId.Id = (v1->Stream.Buffer[v3] & 0xffff00ff) | (((&v1->Stream.Buffer[v3])[1] & 0xff) << 8);
-        v1 = &p->ProcessInfo;
-        unsigned char v2 = t1;
-        v3 = p->ProcessInfo.Stream.Pos;
-        p = (GFxLoadProcess *)&p->ProcessInfo;
-        *(unsigned char *)((char *)p + 0x15) = 0;
-        if ((int)(p->ProcessInfo.Stream.ParseFlags - (int)p->ProcessInfo.Stream.pParseControl) < 2) {
-            ((GFxStream *)p)->PopulateBuffer(2);
-        }
-        p->ProcessInfo.Stream.pParseControl = (GFxParseControl *)((char *)p->ProcessInfo.Stream.pParseControl + 0x2);
-        this->ButtonLayer = (*(unsigned char *)((char *)p + (int)p->ProcessInfo.Stream.pParseControl + 0x30) & 0xffff00ff) | ((*(unsigned char *)((char *)p + (int)p->ProcessInfo.Stream.pParseControl + 0x31) & 0xff) << 8);
-        ((GFxStream *)v1)->ReadMatrix(&this->ButtonMatrix);
-        if (tagType == 34) {
-            ((GFxStream *)v1)->ReadCxformRgba(&this->ButtonCxform);
-        }
-        if (v2 & 16) {
-            GFx_LoadFilters((GFxStream *)v1, 0);
-        }
-        if (v2 & 32) {
-            unsigned char blendMode = v1->Stream.Pos;
-            v1->Stream.UnusedBits = 0;
-            if ((int)(v1->Stream.DataSize - blendMode) < 1) {
-                blendMode = (unsigned char)v1;
-                ((GFxStream *)blendMode)->PopulateBuffer1();
+    if (ms->MouseButtonStateLast & 1) {
+        // The button was down
+        if (!ms->MouseInsideEntityLast) {
+            if (TopmostEntity == ActiveEntity) {
+                // back over the active entity
+                if (ActiveEntity) ActiveEntity->OnButtonEvent(GFxEventId::Event_DragOver);
+                ms->MouseInsideEntityLast = true;
             }
-            v1->Stream.Pos++;
-            blendMode = v1->Stream.Buffer[v1->Stream.Pos];
-            if ((unsigned char)(blendMode + 255) > 13) {
-                blendMode = 1;
-            }
-            this->BlendMode = (GRenderer::BlendType)blendMode;
         } else {
-            this->BlendMode = (GRenderer::BlendType)0;
-        }
-        return true;
-    }
-    return false;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80490070, size 0x138, line 980. Compiles, but does not match the original code.
-GFxButtonAction::~GFxButtonAction() {
-    unsigned long n = this->Actions.size();
-    unsigned long i = 0;
-    for (; i < n; i++) {
-        this->Actions[i]->pRefCountImpl->pRelease(this->Actions[i], 0);
-    }
-    this->Actions.Size = 0;
-    unsigned int t1 = ((const GFxButtonAction *)this)->Actions.BufferSize >> 30;
-    if (t1) {
-        if (!(t1 & 2) && !(t1 & 1)) {
-            this->Actions.BufferSize &= 0xc0000000;
-            if (this->Actions.Buffer) {
-                GMemory::Free(this->Actions.Buffer);
+            if (TopmostEntity != ActiveEntity) {
+                // left the active entity
+                if (ActiveEntity) ActiveEntity->OnButtonEvent(GFxEventId::Event_DragOut);
+                ms->MouseInsideEntityLast = false;
             }
-            this->Actions.Buffer = 0;
         }
-    } else {
-        GASActionBufferData **t2 = this->Actions.Buffer;
-        unsigned long t3 = this->Actions.BufferSize;
-        this->Actions.BufferSize &= 0xc0000000;
-        if (t2) {
-            GMemory::Free(t2);
+
+        // trackAsMenu
+        if (!ActiveEntity || ActiveEntity->GetTrackAsMenu()) {
+            if (TopmostEntity && TopmostEntity != ActiveEntity && TopmostEntity->GetTrackAsMenu()) {
+                ActiveEntity = TopmostEntity;
+                ActiveEntity->OnButtonEvent(GFxEventId::Event_DragOver);
+                ms->MouseInsideEntityLast = true;
+            }
         }
-        this->Actions.Buffer = 0;
-    }
-    if (&this->Actions) {
-        this->Actions.Size = 0;
-        unsigned int t4 = ((const GFxButtonAction *)this)->Actions.BufferSize >> 30;
-        if (t4) {
-            if (!(t4 & 2) && !(t4 & 1)) {
-                this->Actions.BufferSize &= 0xc0000000;
-                if (this->Actions.Buffer) {
-                    GMemory::Free(this->Actions.Buffer);
+
+        if ((ms->MouseButtonStateCurrent & 1) == 0) {
+            // The button was released
+            ms->MouseButtonStateLast &= ~1;
+
+            if (ActiveEntity) {
+                if (ms->MouseInsideEntityLast) {
+                    ActiveEntity->OnButtonEvent(GFxEventId::Event_Release);
+                } else {
+                    if (!ActiveEntity->GetTrackAsMenu()) ActiveEntity->OnButtonEvent(GFxEventId::Event_ReleaseOutside);
+                    ActiveEntity = 0;
                 }
-                this->Actions.Buffer = 0;
             }
-        } else {
-            GASActionBufferData **t5 = this->Actions.Buffer;
-            unsigned long t6 = this->Actions.BufferSize;
-            this->Actions.BufferSize &= 0xc0000000;
-            if (t5) {
-                GMemory::Free(t5);
+        }
+    }
+
+    if ((ms->MouseButtonStateLast & 1) == 0) {
+        // The button was up: the active entity is the one below the mouse
+        if (TopmostEntity != ActiveEntity) {
+            if (ActiveEntity) ActiveEntity->OnButtonEvent(GFxEventId::Event_RollOut);
+            ActiveEntity = TopmostEntity;
+            if (ActiveEntity) ActiveEntity->OnButtonEvent(GFxEventId::Event_RollOver);
+            ms->MouseInsideEntityLast = true;
+        }
+
+        if (ms->MouseButtonStateCurrent & 1) {
+            // The button was pressed
+            if (ActiveEntity) ActiveEntity->OnButtonEvent(GFxEventId::Event_Press);
+            ms->MouseInsideEntityLast = true;
+            ms->MouseButtonStateLast |= 1;
+        }
+    }
+
+    ms->MouseButtonStateLast = (ms->MouseButtonStateCurrent & ~1) | (ms->MouseButtonStateLast & 1);
+
+    ms->ActiveEntity = ActiveEntity;
+    ms->TopmostEntity = TopmostEntity;
+}
+
+// ***** Button on the stage
+
+struct GFxButtonCharacter : public GFxASCharacter {
+    GFxButtonCharacterDef *pDef;
+    std::garray<GPtr<GFxCharacter> > RecordCharacter;
+
+    enum MouseFlagsType { IDLE = 0, FLAG_OVER = 1, FLAG_DOWN = 2, OVER_DOWN = FLAG_OVER | FLAG_DOWN };
+    int LastMouseFlags;
+    int MouseFlags;
+    GFxMouseState MouseState;
+    mutable GPtr<GASButtonObject> ASButtonObj;
+
+    enum ButtonState { Up = 0, Over = 1, Down = 2, Hit = 3 };
+
+    GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *parent, GFxResourceId id)
+        : GFxASCharacter(pbindingDefImpl, parent, id), pDef(def), LastMouseFlags(IDLE), MouseFlags(IDLE), MouseState(Event_MouseUp) {
+        GASSERT(pDef);
+        TrackAsMenu = pDef->Menu;
+
+        UPInt r, R_num = pDef->ButtonRecords.size();
+        RecordCharacter.resize(R_num);
+
+        for (r = 0; r < R_num; r++) {
+            GFxButtonRecord *bdef = &pDef->ButtonRecords[r];
+
+            // The definition of the character
+            GFxCharacterCreateInfo ccinfo = pbindingDefImpl->GetCharacterCreateInfo(bdef->CharacterId);
+            if (ccinfo.pCharDef) {
+                const GMatrix2D &mat = pDef->ButtonRecords[r].ButtonMatrix;
+                const GRenderer::Cxform &cx = pDef->ButtonRecords[r].ButtonCxform;
+
+                GPtr<GFxCharacter> ch = *ccinfo.pCharDef->CreateCharacterInstance(this, id, ccinfo.pBindDefImpl);
+                RecordCharacter[r] = ch;
+                ch->SetMatrix(mat);
+                ch->SetCxform(cx);
+                ch->Restart();
+                ch->SetBlendMode(bdef->BlendMode);
             }
-            this->Actions.Buffer = 0;
         }
-        if (this->Actions.Buffer) {
-            GMemory::Free(this->Actions.Buffer);
-        }
-    }
-}
-#endif
 
-// 0x804901B0, size 0x44, line 1014
-GFxButtonCharacterDef::GFxButtonCharacterDef() {
-    this->Sound = 0;
-}
+        ASButtonObj = *new GASButtonObject(GetGC(), this);
+        pProto = ASButtonObj->Get__proto__();
+    }
 
-// 0x804903B0, size 0x68, TODO: __dt__Q23std64garray_base<15GFxButtonAction,Q23std25garray<15GFxButtonAction>>Fv
-// 0x80490420, size 0xD8, TODO: resize__Q23std64garray_base<15GFxButtonAction,Q23std25garray<15GFxButtonAction>>FUl
-// 0x80490600, size 0x40, TODO: __dt__11GFxResourceFv
-// 0x80490640, size 0x104, line 1021
-GFxButtonCharacterDef::~GFxButtonCharacterDef() {
-delete this->Sound;
-}
+    virtual ~GFxButtonCharacter() {}
 
-// 0x80490750, size 0x64, TODO: __dt__Q221GFxButtonCharacterDef18GFxButtonSoundInfoFv
-// 0x804907C0, size 0xB0, TODO: __dt__Q23std51garray<Q221GFxButtonCharacterDef16GFxSoundEnvelope>Fv
-#ifdef NON_MATCHING
-// 0x80490870, size 0x560, line 1027. Compiles, but does not match the original code.
-void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream *in) {
-    this->LoopCount = 0;
-    this->OutPoint = 0;
-    this->InPoint = 0;
-    in->ReadUInt(2);
-    this->StopPlayback = in->ReadUInt(1) != 0;
-    this->NoMultiple = in->ReadUInt(1) != 0;
-    this->HasEnvelope = in->ReadUInt(1) != 0;
-    this->HasLoops = in->ReadUInt(1) != 0;
-    this->HasOutPoint = in->ReadUInt(1) != 0;
-    bool t1 = in->ReadUInt(1) != 0;
-    this->HasInPoint = t1;
-    if (t1) {
-        in->UnusedBits = 0;
-        if ((int)(in->DataSize - in->Pos) < 4) {
-            in->PopulateBuffer(4);
+    virtual GFxCharacterDef *GetCharacterDef() const { return pDef; }
+
+    virtual void Restart() {
+        LastMouseFlags = IDLE;
+        MouseFlags = IDLE;
+        MouseState = Event_MouseUp;
+        UPInt r, R_num = RecordCharacter.size();
+        for (r = 0; r < R_num; r++) {
+            RecordCharacter[r]->Restart();
         }
-        unsigned int t2 = in->Pos;
-        unsigned char t3 = (&in->Buffer[t2])[2];
-        unsigned char t4 = (&in->Buffer[t2])[3];
-        in->Pos += 4;
-        this->InPoint = (((((in->Buffer[t2] & 0xffff00ff) | (((&in->Buffer[t2])[1] & 0xff) << 8)) & 0xff00ffff) | ((t3 & 0xff) << 16)) & 0xffffff) | ((t4 & 0xff) << 24);
     }
-    if (this->HasOutPoint) {
-        in->UnusedBits = 0;
-        if ((int)(in->DataSize - in->Pos) < 4) {
-            in->PopulateBuffer(4);
+
+    virtual void AdvanceFrame(bool nextFrame, Float framePos) {
+        // Drag with the mouse
+        GFxASCharacter::DoMouseDrag();
+
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            if (!RecordCharacter[i]) continue;
+            if (rec.MatchMouseState(MouseState)) RecordCharacter[i]->AdvanceFrame(nextFrame, framePos);
         }
-        unsigned int t5 = in->Pos;
-        unsigned char t6 = (&in->Buffer[t5])[2];
-        unsigned char t7 = (&in->Buffer[t5])[3];
-        in->Pos += 4;
-        this->OutPoint = (((((in->Buffer[t5] & 0xffff00ff) | (((&in->Buffer[t5])[1] & 0xff) << 8)) & 0xff00ffff) | ((t6 & 0xff) << 16)) & 0xffffff) | ((t7 & 0xff) << 24);
     }
-    if (this->HasLoops) {
-        in->UnusedBits = 0;
-        if ((int)(in->DataSize - in->Pos) < 2) {
-            in->PopulateBuffer(2);
+
+    virtual void Display(GFxDisplayContext &context) {
+        if (pDef->ButtonRecords.size() == 0) return;
+
+        GFxResourceBinding *psave = context.pResourceBinding;
+        context.pResourceBinding = &pDefImpl->ResourceBinding;
+
+        GRenderer *prenderer = context.GetRenderer();
+
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            GFxCharacter *ch = RecordCharacter[i];
+            if (!ch) continue;
+            if (rec.MatchMouseState(MouseState)) {
+                prenderer->PushBlendMode(ch->GetBlendMode());
+                ch->Display(context);
+                prenderer->PopBlendMode();
+            }
         }
-        unsigned int t8 = in->Pos;
-        unsigned char t9 = in->Buffer[t8];
-        unsigned char t10 = (&in->Buffer[t8])[1];
-        in->Pos += 2;
-        this->LoopCount = (t9 & 0xffff00ff) | ((t10 & 0xff) << 8);
+
+        context.pResourceBinding = psave;
+        DoDisplayCallback();
     }
-    if (this->HasEnvelope) {
-        in->UnusedBits = 0;
-        int nPoints = in->DataSize - in->Pos;
-        if (nPoints < 1) {
-            in->PopulateBuffer1();
+
+    virtual bool PointTestLocal(const GPoint<Float> &pt, bool testShape) const {
+        if (!GetBounds(GMatrix2D()).Contains(pt)) return false;
+        if (!testShape) return true;
+
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            if (rec.CharacterId == GFxResourceId::InvalidId || !rec.HitTest) continue;
+
+            GFxCharacter *ch = RecordCharacter[i];
+            if (!ch) continue;
+            GMatrix2D m = ch->GetMatrix();
+            GPoint<Float> p = m.TransformByInverse(pt);
+            if (ch->PointTestLocal(p, testShape)) return true;
         }
-        unsigned int t11 = in->Pos;
-        nPoints = t11 + 1;
-        in->Pos = nPoints;
-        unsigned char t12 = in->Buffer[t11];
-        unsigned long t13 = ((const GFxButtonCharacterDef::GFxSoundInfo *)this)->Envelopes.BufferSize;
-        this->Envelopes.Size = t12;
-        unsigned long t14 = t13 & 0x3fffffff;
-        if (!t12) {
-            unsigned int t15 = t13 >> 30;
-            if (t15) {
-                if (!(t15 & 2) && !(t15 & 1)) {
-                    this->Envelopes.BufferSize &= 0xc0000000;
-                    if (this->Envelopes.Buffer) {
-                        GMemory::Free(this->Envelopes.Buffer);
+        return false;
+    }
+
+    virtual GFxASCharacter *GetTopMostMouseEntity(const GPoint<Float> &pt, bool testAll) {
+        if (!GetVisible()) return 0;
+
+        GMatrix2D m = GetMatrix();
+        GPoint<Float> p = m.TransformByInverse(pt);
+
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            if (rec.CharacterId == GFxResourceId::InvalidId || !rec.HitTest) continue;
+
+            GPoint<Float> SubP = rec.ButtonMatrix.TransformByInverse(p);
+            if (i < RecordCharacter.size() && RecordCharacter[i] && RecordCharacter[i]->GetCharacterDef()->PointTestLocal(SubP, true, 0)) return this;
+        }
+        return 0;
+    }
+
+    virtual bool IsTabable() const {
+        if (!GetVisible()) return false;
+        return TabEnabled.IsDefined() ? TabEnabled.IsTrue() : true;
+    }
+
+    virtual ObjectType GetObjectType() const { return Object_Button; }
+
+    virtual GRect<Float> GetBoundsOfRecord(const GMatrix2D &transform, UInt recNumber) const {
+        GRect<Float> bounds(0);
+        GMatrix2D m;
+        if (RecordCharacter[recNumber]) {
+            m = transform;
+            m.Prepend(RecordCharacter[recNumber]->GetMatrix());
+            bounds = RecordCharacter[recNumber]->GetBounds(m);
+        }
+        return bounds;
+    }
+
+    virtual GRect<Float> GetBounds(const GMatrix2D &transform) const {
+        GRect<Float> bounds(0);
+        GRect<Float> tempRect;
+        bool boundsInit = false;
+        GMatrix2D m;
+
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            if (rec.MatchMouseState(MouseState)) {
+                tempRect = GetBoundsOfRecord(transform, i);
+                if (!tempRect.IsNull()) {
+                    if (!boundsInit) {
+                        bounds = tempRect;
+                        boundsInit = true;
+                    } else {
+                        bounds.Union(tempRect);
                     }
-                    this->Envelopes.Buffer = 0;
                 }
-            } else {
-                GFxButtonCharacterDef::GFxSoundEnvelope *t16 = this->Envelopes.Buffer;
-                unsigned long t17 = this->Envelopes.BufferSize;
-                this->Envelopes.BufferSize &= 0xc0000000;
-                if (t16) {
-                    GMemory::Free(t16);
-                }
-                this->Envelopes.Buffer = 0;
             }
-        } else if (t12 > t14 || t12 <= t14 >> 1) {
-            unsigned int t18 = t13 >> 30;
-            unsigned int t19 = this->Envelopes.size() + (this->Envelopes.size() >> 2);
-            if (t18) {
-                if (!(t18 & 2) || t19 > t14) {
-                    if (!(t18 & 1) || t19) {
-                        this->Envelopes.BufferSize = (this->Envelopes.BufferSize & 0xc0000000) | t19;
-                        if (!t19) {
-                            if (this->Envelopes.Buffer) {
-                                GMemory::Free(this->Envelopes.Buffer);
-                            }
-                            this->Envelopes.Buffer = 0;
-                        } else if (this->Envelopes.Buffer) {
-                            this->Envelopes.Buffer = (GFxButtonCharacterDef::GFxSoundEnvelope *)GMemory::Realloc(this->Envelopes.Buffer, t19 << 3);
-                        } else {
-                            unsigned int t20 = t19 << 3;
-                            void *t21 = GMemory::Alloc(t20);
-                            this->Envelopes.Buffer = (GFxButtonCharacterDef::GFxSoundEnvelope *)t21;
-                            memset(t21, 0, t20);
+        }
+        return bounds;
+    }
+
+    virtual GRect<Float> GetBoundsOfState(const GMatrix2D &transform, ButtonState state) const {
+        GRect<Float> bounds(0);
+        GRect<Float> tempRect;
+        GMatrix2D m;
+
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            if ((state == Hit && rec.HitTest) || (state == Down && rec.Down) || (state == Over && rec.Over) || (state == Up && rec.Up)) {
+                tempRect = GetBoundsOfRecord(transform, i);
+                if (!tempRect.IsNull()) {
+                    if (bounds.IsNull()) bounds = tempRect;
+                    else bounds.Union(tempRect);
+                }
+            }
+        }
+        return bounds;
+    }
+
+    virtual GRect<Float> GetFocusRect() const {
+        GMatrix2D m;
+        GRect<Float> tempRect;
+
+        // The hit area comes first, then the states of the button
+        if (!(tempRect = GetBoundsOfState(m, Hit)).IsNull()) return tempRect;
+        if (!(tempRect = GetBoundsOfState(m, Down)).IsNull()) return tempRect;
+        if (!(tempRect = GetBoundsOfState(m, Over)).IsNull()) return tempRect;
+        if (!(tempRect = GetBoundsOfState(m, Up)).IsNull()) return tempRect;
+        return GetBounds(m);
+    }
+
+    virtual void OnGettingKeyboardFocus() {
+        if (!GetMovieRoot()->DisableFocusRolloverEvent.IsTrue()) OnButtonEvent(GFxEventId::Event_RollOver);
+    }
+
+    virtual void OnLosingKeyboardFocus() {
+        if (GetMovieRoot()->IsFocusRectShown() && !GetMovieRoot()->DisableFocusRolloverEvent.IsTrue()) OnButtonEvent(GFxEventId::Event_RollOut);
+    }
+
+    virtual bool OnButtonEvent(const GFxEventId &event) {
+        if (!Enabled) return false;
+
+        bool handlerFound = false;
+
+        switch (event.Id) {
+            case GFxEventId::Event_RollOut:
+            case GFxEventId::Event_ReleaseOutside:
+                MouseState = Event_MouseUp;
+                break;
+            case GFxEventId::Event_Release:
+            case GFxEventId::Event_RollOver:
+                MouseState = MOUSE_OVER;
+                break;
+            case GFxEventId::Event_DragOut:
+                if (TrackAsMenu) MouseState = Event_MouseUp;
+                else MouseState = MOUSE_OVER;
+                break;
+            case GFxEventId::Event_Press:
+            case GFxEventId::Event_DragOver:
+                MouseState = Event_MouseDown;
+                break;
+        }
+
+        int c = 0, kc = 0;
+        switch (event.Id) {
+            case GFxEventId::Event_RollOver: c |= GFxButtonAction::IDLE_TO_OVER_UP; break;
+            case GFxEventId::Event_RollOut: c |= GFxButtonAction::OVER_UP_TO_IDLE; break;
+            case GFxEventId::Event_Press: c |= GFxButtonAction::OVER_UP_TO_OVER_DOWN; break;
+            case GFxEventId::Event_Release: c |= GFxButtonAction::OVER_DOWN_TO_OVER_UP; break;
+            case GFxEventId::Event_DragOut: c |= GFxButtonAction::OVER_DOWN_TO_OUT_DOWN; break;
+            case GFxEventId::Event_DragOver: c |= GFxButtonAction::OUT_DOWN_TO_OVER_DOWN; break;
+            case GFxEventId::Event_ReleaseOutside: c |= GFxButtonAction::OUT_DOWN_TO_IDLE; break;
+            case GFxEventId::Event_KeyPress: kc = event.ConvertToButtonKeyCode(); break;
+        }
+
+        // The characters of the new state start again
+        RestartCharacters(c);
+
+        // The actions of the button
+        for (UInt i = 0; i < pDef->ButtonActions.size(); i++) {
+            if (((pDef->ButtonActions[i].Conditions & c) & ~0xFE00) || ((kc > 0) && (((pDef->ButtonActions[i].Conditions & 0xFE00) >> 9) == kc))) {
+                GFxSprite *pparentSprite = GetParent()->ToSprite();
+                if (pparentSprite) {
+                    GASEnvironment *penv = pparentSprite->GetASEnvironment();
+                    UPInt n = pDef->ButtonActions[i].Actions.size();
+                    for (UPInt j = 0; j < n; j++) {
+                        if (!pDef->ButtonActions[i].Actions[j]->IsNull()) {
+                            GPtr<GASActionBuffer> pbuff = *new GASActionBuffer(penv->GetSC(), pDef->ButtonActions[i].Actions[j]);
+                            pparentSprite->AddActionBuffer(pbuff, GFxMovieRoot::AP_Frame);
                         }
                     }
+                    if (n > 0) handlerFound = true;
                 }
-            } else {
-                unsigned long t22 = this->Envelopes.BufferSize;
-                this->Envelopes.BufferSize = (t22 & 0xc0000000) | t19;
-                if (!t19) {
-                    GFxButtonCharacterDef::GFxSoundEnvelope *t23 = this->Envelopes.Buffer;
-                    if (t23) {
-                        GMemory::Free(t23);
-                    }
-                    this->Envelopes.Buffer = 0;
-                } else {
-                    GFxButtonCharacterDef::GFxSoundEnvelope *t24 = this->Envelopes.Buffer;
-                    if (t24) {
-                        this->Envelopes.Buffer = (GFxButtonCharacterDef::GFxSoundEnvelope *)GMemory::Realloc(t24, t19 << 3);
-                    } else {
-                        unsigned int t25 = t19 << 3;
-                        void *t26 = GMemory::Alloc(t25);
-                        this->Envelopes.Buffer = (GFxButtonCharacterDef::GFxSoundEnvelope *)t26;
-                        memset(t26, 0, t25);
+            }
+        }
+
+        // The method of the button
+        GASEnvironment *penv = GetASEnvironment();
+        GASString methodName(event.GetFunctionName(penv->GetSC()));
+        if (!methodName.IsEmpty()) {
+            GASValue method;
+            if (GetMember(penv, methodName, &method)) {
+                GFxMovieRoot::ActionEntry *pe = GetMovieRoot()->InsertEmptyAction();
+                if (pe) pe->SetAction(this, event);
+                handlerFound = true;
+            }
+        }
+        return handlerFound;
+    }
+
+    void RestartCharacters(int condition) {
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); i++) {
+            bool restart = false;
+            GFxButtonRecord *rec = &pDef->ButtonRecords[i];
+
+            switch (MouseState) {
+                case MOUSE_OVER:
+                    if (rec->Over && (condition & GFxButtonAction::IDLE_TO_OVER_UP)) restart = true;
+                    break;
+            }
+
+            if (restart == true) RecordCharacter[i]->Restart();
+        }
+    }
+
+    virtual UPInt GetStandardMemberBitMask() const {
+        return UPInt(M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1 << M_target) | (1 << M_url) | (1 << M_highquality) | (1 << M_focusrect) | (1 << M_soundbuftime) | (1 << M_quality) |
+                     (1 << M_xmouse) | (1 << M_ymouse) | (1 << M_blendMode) | (1 << M_cacheAsBitmap) | (1 << M_filters) | (1 << M_enabled) | (1 << M_trackAsMenu) | (1 << M_tabEnabled) |
+                     (1 << M_tabIndex) | (1 << M_useHandCursor));
+    }
+
+    virtual GASObject *GetASObject() { return ASButtonObj; }
+    virtual const GASObject *GetASObject() const { return ASButtonObj; }
+
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *pval) {
+        if (name.IsStandardMember() && GetStandardMember(GetStandardMemberConstant(name), pval, false)) return true;
+
+        if (ASButtonObj) return ASButtonObj->GetMember(penv, name, pval);
+
+        if (penv) {
+            GASStringContext *psc = penv->GetSC();
+            if (name == psc->GetBuiltin(GASBuiltin__global)) {
+                pval->SetAsObject(psc->pContext->pGlobal);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    virtual bool OnKeyEvent(const GFxEventId &id, int *pkeyMask) {
+        GASEnvironment *penv = GetASEnvironment();
+        GASString methodName(id.GetFunctionName(penv->GetSC()));
+
+        if (!methodName.IsEmpty()) {
+            GASValue method;
+            if ((id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp) && GetMemberRaw(penv->GetSC(), methodName, &method)) {
+                if (penv->GetVersion() >= 6) {
+                    if (GetMovieRoot()->IsKeyboardFocused(this)) {
+                        GFxMovieRoot::ActionEntry *pe = GetMovieRoot()->InsertEmptyAction();
+                        if (pe) pe->SetAction(this, id);
                     }
                 }
             }
         }
-        int i = 0;
-        while (i < t12) {
-            in->UnusedBits = 0;
-            if ((int)(in->DataSize - in->Pos) < 4) {
-                in->PopulateBuffer(4);
+
+        if (id.Id == GFxEventId::Event_KeyDown) {
+            if (!(*pkeyMask & 1)) {
+                if (OnButtonEvent(GFxEventId(GFxEventId::Event_KeyPress, id.KeyCode, id.AsciiCode))) *pkeyMask |= 1;
             }
-            unsigned int t27 = in->Pos;
-            unsigned char t28 = (&in->Buffer[t27])[2];
-            unsigned char t29 = (&in->Buffer[t27])[3];
-            in->Pos += 4;
-            this->Envelopes[i].Mark44 = (((((in->Buffer[t27] & 0xffff00ff) | (((&in->Buffer[t27])[1] & 0xff) << 8)) & 0xff00ffff) | ((t28 & 0xff) << 16)) & 0xffffff) | ((t29 & 0xff) << 24);
-            in->UnusedBits = 0;
-            if ((int)(in->DataSize - in->Pos) < 2) {
-                in->PopulateBuffer(2);
+
+            GFxMovieRoot *proot = GetMovieRoot();
+            if (proot->IsKeyboardFocused(this) && (id.KeyCode == GFxKey::Return || id.KeyCode == GFxKey::Space)) {
+                // Return and space work like the mouse button
+                OnButtonEvent(GFxEventId::Event_Press);
+                GPtr<GFxButtonCharacter> thisHolder = this;
+                GetMovieRoot()->Advance(0.0f, 0);
+                OnButtonEvent(GFxEventId::Event_Release);
             }
-            unsigned int t30 = in->Pos;
-            unsigned char t31 = in->Buffer[t30];
-            unsigned char t32 = (&in->Buffer[t30])[1];
-            in->Pos += 2;
-            this->Envelopes[i].Level0 = (t31 & 0xffff00ff) | ((t32 & 0xff) << 8);
-            in->UnusedBits = 0;
-            if ((int)(in->DataSize - in->Pos) < 2) {
-                in->PopulateBuffer(2);
-            }
-            unsigned int t33 = in->Pos;
-            unsigned char t34 = in->Buffer[t33];
-            unsigned char t35 = (&in->Buffer[t33])[1];
-            in->Pos += 2;
-            i++;
-            this->Envelopes[i].Level1 = (t34 & 0xffff00ff) | ((t35 & 0xff) << 8);
+        }
+        return true;
+    }
+
+    virtual UInt GetCursorType() const {
+        const GASEnvironment *penv = GetASEnvironment();
+        GASValue val;
+        if (const_cast<GFxButtonCharacter *>(this)->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_useHandCursor), &val)) {
+            if (val.ToBool(penv)) return 1;
+        }
+        return GFxASCharacter::GetCursorType();
+    }
+};
+
+// ***** GFxButtonRecord
+
+// Returns false at the end of the records
+bool GFxButtonRecord::Read(GFxLoadProcess *p, GFxTagType tagType) {
+    int flags = p->ReadU8();
+    if (flags == 0) return false;
+
+    HitTest = (flags & 8) ? true : false;
+    Down = (flags & 4) ? true : false;
+    Over = (flags & 2) ? true : false;
+    Up = (flags & 1) ? true : false;
+
+    GFxStream *in = p->GetStream();
+    CharacterId = GFxResourceId(p->ReadU16());
+    ButtonLayer = p->ReadU16();
+    in->ReadMatrix(&ButtonMatrix);
+
+    if (tagType == GFxTag_ButtonCharacter2) in->ReadCxformRgba(&ButtonCxform);
+
+    if (flags & 0x10) GFx_LoadFilters(in, 0);
+
+    if (flags & 0x20) {
+        UByte blendMode = in->ReadU8();
+        if ((blendMode < 1) || (blendMode > 14)) blendMode = 1;
+        BlendMode = (GRenderer::BlendType)blendMode;
+    } else {
+        BlendMode = GRenderer::Blend_None;
+    }
+    return true;
+}
+
+// ***** GFxButtonAction
+
+GFxButtonAction::~GFxButtonAction() {
+    for (UPInt i = 0, n = Actions.size(); i < n; i++) Actions[i]->Release();
+    Actions.resize(0);
+}
+
+void GFxButtonAction::Read(GFxStream *pin, GFxTagType tagType) {
+    // The condition
+    if (tagType == GFxTag_ButtonCharacter) {
+        Conditions = OVER_DOWN_TO_OVER_UP;
+    } else {
+        GASSERT(tagType == GFxTag_ButtonCharacter2);
+        Conditions = pin->ReadU16();
+    }
+
+    pin->LogParseAction("-- actions in button\n");
+    GASActionBufferData *a = new GASActionBufferData;
+    a->Read(pin);
+    Actions.push_back(a);
+}
+
+// ***** GFxButtonCharacterDef
+
+GFxButtonCharacterDef::GFxButtonCharacterDef() : Sound(0) {}
+
+GFxButtonCharacterDef::~GFxButtonCharacterDef() { delete Sound; }
+
+void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream *in) {
+    InPoint = OutPoint = LoopCount = 0;
+    in->ReadUInt(2);
+    StopPlayback = in->ReadUInt(1) != 0;
+    NoMultiple = in->ReadUInt(1) != 0;
+    HasEnvelope = in->ReadUInt(1) != 0;
+    HasLoops = in->ReadUInt(1) != 0;
+    HasOutPoint = in->ReadUInt(1) != 0;
+    HasInPoint = in->ReadUInt(1) != 0;
+    if (HasInPoint) InPoint = in->ReadU32();
+    if (HasOutPoint) OutPoint = in->ReadU32();
+    if (HasLoops) LoopCount = in->ReadU16();
+    if (HasEnvelope) {
+        int nPoints = in->ReadU8();
+        Envelopes.resize(nPoints);
+        for (int i = 0; i < nPoints; i++) {
+            Envelopes[i].Mark44 = in->ReadU32();
+            Envelopes[i].Level0 = in->ReadU16();
+            Envelopes[i].Level1 = in->ReadU16();
         }
     } else {
-        this->Envelopes.Size = 0;
-        unsigned int t36 = ((const GFxButtonCharacterDef::GFxSoundInfo *)this)->Envelopes.BufferSize >> 30;
-        if (t36) {
-            if (!(t36 & 2) && !(t36 & 1)) {
-                this->Envelopes.BufferSize &= 0xc0000000;
-                if (this->Envelopes.Buffer) {
-                    GMemory::Free(this->Envelopes.Buffer);
-                }
-                this->Envelopes.Buffer = 0;
+        Envelopes.resize(0);
+    }
+
+    in->LogParse("  HasEnvelope = %d\n", HasEnvelope);
+    in->LogParse("  HasLoops = %d\n", HasLoops);
+    in->LogParse("  HasOutPoint = %d\n", HasOutPoint);
+    in->LogParse("  HasInPoint = %d\n", HasInPoint);
+    in->LogParse("  InPoint = %d\n", InPoint);
+    in->LogParse("  OutPoint = %d\n", OutPoint);
+    in->LogParse("  LoopCount = %d\n", LoopCount);
+    in->LogParse("  envelope size = %d\n", Envelopes.size());
+}
+
+void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType) {
+    if (tagType == GFxTag_ButtonCharacter) {
+        // The old button tag: the records ..
+        for (;;) {
+            GFxButtonRecord r;
+            if (!r.Read(p, tagType)) break;
+
+            // The records are sorted by layer
+            UInt i;
+            for (i = 0; i < ButtonRecords.size(); i++) {
+                if (ButtonRecords[i].ButtonLayer > r.ButtonLayer) break;
             }
-        } else {
-            GFxButtonCharacterDef::GFxSoundEnvelope *t37 = this->Envelopes.Buffer;
-            unsigned long t38 = this->Envelopes.BufferSize;
-            this->Envelopes.BufferSize &= 0xc0000000;
-            if (t37) {
-                GMemory::Free(t37);
+            ButtonRecords.insert(i, r);
+        }
+
+        // .. and the actions
+        ButtonActions.resize(ButtonActions.size() + 1);
+        ButtonActions.back().Read(p->GetStream(), tagType);
+    } else if (tagType == GFxTag_ButtonSound) {
+        GASSERT(Sound == 0);
+        Sound = new GFxButtonSoundDef();
+        p->LogParse("button sound options:\n");
+        for (int i = 0; i < 4; i++) {
+            GFxButtonSoundInfo &bs = Sound->ButtonSounds[i];
+            bs.SoundId = p->ReadU16();
+            if (bs.SoundId > 0) {
+                p->LogParse("\n    SoundId = %d\n", bs.SoundId);
+                bs.SoundStyle.Read(p->GetStream());
             }
-            this->Envelopes.Buffer = 0;
+        }
+    } else if (tagType == GFxTag_ButtonCharacter2) {
+        Menu = p->ReadU8() != 0;
+
+        int Button2_actionOffset = p->ReadU16();
+        int NextActionPos = p->Tell() + Button2_actionOffset - 2;
+
+        for (;;) {
+            GFxButtonRecord r;
+            if (!r.Read(p, tagType)) break;
+
+            UInt i;
+            for (i = 0; i < ButtonRecords.size(); i++) {
+                if (ButtonRecords[i].ButtonLayer > r.ButtonLayer) break;
+            }
+            ButtonRecords.insert(i, r);
+        }
+
+        if (Button2_actionOffset > 0) {
+            p->SetPosition(NextActionPos);
+
+            for (;;) {
+                int NextActionOffset = p->ReadU16();
+                NextActionPos = p->Tell() + NextActionOffset - 2;
+
+                ButtonActions.resize(ButtonActions.size() + 1);
+                ButtonActions.back().Read(p->GetStream(), tagType);
+
+                if (NextActionOffset == 0 || p->Tell() >= p->GetTagEndPosition()) break;
+                p->SetPosition(NextActionPos);
+            }
         }
     }
-    in->LogParse("  HasEnvelope = %d\n", this->HasEnvelope);
-    in->LogParse("  HasLoops = %d\n", this->HasLoops);
-    in->LogParse("  HasOutPoint = %d\n", this->HasOutPoint);
-    in->LogParse("  HasInPoint = %d\n", this->HasInPoint);
-    in->LogParse("  InPoint = %d\n", this->InPoint);
-    in->LogParse("  OutPoint = %d\n", this->OutPoint);
-    in->LogParse("  LoopCount = %d\n", this->LoopCount);
-    in->LogParse("  envelope size = %d\n", this->Envelopes.size());
-}
-#endif
-
-// 0x80490EB0, size 0xBCC, TODO: Read__21GFxButtonCharacterDefFP14GFxLoadProcess10GFxTagType
-#ifdef NON_MATCHING
-// 0x80491A80, size 0x14. Compiles, but does not match the original code.
-GFxButtonCharacterDef::GFxButtonSoundInfo::GFxButtonSoundInfo() {
-    this->SoundStyle.Envelopes.Buffer = 0;
-    this->SoundStyle.Envelopes.Size = 0;
-    this->SoundStyle.Envelopes.BufferSize = 0;
-}
-#endif
-
-// 0x80491AA0, size 0x28C, TODO: CreateCharacterInstance__21GFxButtonCharacterDefFP14GFxASCharacter13GFxResourceIdP15GFxMovieDefImpl
-// 0x80491DB0, size 0x148, line 222
-GASButtonObject::GASButtonObject(GASGlobalContext *gCtxt, GFxASCharacter *pbutton) : GASObject((GASStringContext *)0), pButton(pbutton) {
-    commonInit();
-    GASEnvironment *penv = pbutton->GetASEnvironment();
-    Set__proto__(penv->GetSC(), gCtxt->GetPrototype((GASBuiltinType)9));
 }
 
-// 0x80491F00, size 0x74, TODO: __dt__26GWeakPtr<14GFxASCharacter>Fv
-#ifdef NON_MATCHING
-// 0x80491F80, size 0x3C, line 637. Compiles, but does not match the original code.
-GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType result) const {
-    GPtr<GASObject> ret_;
-    ret_.pObject = 0;
-    GASBuiltinType v2 = result;
-    result = (GASBuiltinType)&ret_;
-    GASBuiltinType tmp1;
-    tmp1 = v2;
-    this->Prototypes.get(tmp1, (GPtr<GASObject> *)result);
-    return ret_;
-}
-#endif
-
-// 0x80492070, size 0x4, line 144
-void GFxCharacter::SetBlendMode(GRenderer::BlendType a0) {
+GFxCharacter *GFxButtonCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id, GFxMovieDefImpl *pbindingImpl) {
+    GFxCharacter *ch = new GFxButtonCharacter(this, pbindingImpl, parent, id);
+    return ch;
 }
 
-// 0x80492080, size 0x4, line 224
-void GFxCharacter::Restart() {
-}
+// ***** The ActionScript class
 
-// 0x80492090, size 0x44, line 127
-void GFxCharacter::SetCxform(const GRenderer::Cxform &a0) {
-    this->ColorTransform = a0;
-}
+void GASButtonObject::commonInit() {}
 
-// 0x804923E0, size 0x4, line 1190
-void GASButtonObject::commonInit() {
-}
+static const GASNameFunction GAS_ButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
 
-// 0x804923F0, size 0x350, line 1201
-extern const GASNameFunction GAS_ButtonFunctionTable[];
-GASButtonProto::GASButtonProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASButtonObject, GASEnvironment>(psc, prototype, constructor) {
+GASButtonProto::GASButtonProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASButtonObject, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_ButtonFunctionTable, prototype);
-    SetMemberRaw(psc, psc->GetBuiltin((GASBuiltinType)107), GASValue(true), GASPropFlags(3));
+    SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_useHandCursor), GASValue(true), GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
 }
 
-// 0x80492740, size 0xC8, TODO: __dt__48GASPrototype<15GASButtonObject,14GASEnvironment>Fv
-// 0x80492810, size 0xDC, TODO: __dt__15GASButtonObjectFv
-// 0x804928F0, size 0xBC, line 1209
 void GASButtonProto::GlobalCtor(const GASFnCall &fn) {
-    void *t1 = GMemory::Alloc(56);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    if (t1) {
-        __ct__9GASObjectFP16GASStringContext(t1, 0);
-        *(int *)((char *)t1 + 0xc) = (int)__vt__15GASButtonObject;
-        *(int *)((char *)t1 + 0x10) = (int)(__vt__15GASButtonObject + 3);
-        *(int *)((char *)t1 + 0x30) = 0;
-        *(int *)((char *)t1 + 0x34) = 0;
-    }
-    fn.Result->SetAsObject((GASObject *)t1);
-    if (t1) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x4))(t1, 0);
-    }
+    GPtr<GASObject> pobj = *new GASButtonObject((GASStringContext *)0);
+    fn.Result->SetAsObject(pobj);
 }
-
-// 0x804929B0, size 0xA4, TODO: __dt__14GASButtonProtoFv
-// 0x80492A60, size 0x104, TODO: DoesImplement__48GASPrototype<15GASButtonObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
-// 0x80492B70, size 0x300, TODO: AddInterface__48GASPrototype<15GASButtonObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80492E70, size 0x260, TODO: GetMemberRaw__48GASPrototype<15GASButtonObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804930D0, size 0xC, TODO: GetConstructor__48GASPrototype<15GASButtonObject,14GASEnvironment>Fv
-// 0x804930E0, size 0x14, TODO: GetMember__48GASPrototype<15GASButtonObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80493100, size 0x18, line 188
-GRect<float> GFxButtonCharacterDef::GetBoundsLocal() const {
-    GRect<float> ret_;
-    ret_.Left = 0.0f;
-    ret_.Top = 0.0f;
-    ret_.Right = 0.0f;
-    ret_.Bottom = 0.0f;
-    return ret_;
-}
-
-// 0x80493120, size 0xC, line 205
-unsigned int GFxButtonCharacterDef::GetResourceTypeCode() const {
-    return 33024;
-}
-
-// 0x80493130, size 0x8, line 82
-bool GFxCharacterDef::PointTestLocal(const GPoint<float> &a0, bool a1, const GFxPointTestCacheProvider *a2) const {
-    return false;
-}
-
-// 0x80493140, size 0x8, line 90
-unsigned int GFxCharacterDef::GetVersion() const {
-    return 0;
-}
-
-// 0x80493150, size 0x10, line 462
-GFxResourceKey GFxResource::GetKey() {
-    GFxResourceKey ret_;
-    ret_.pKeyInterface = 0;
-    ret_.hKeyData = 0;
-    return ret_;
-}
-
-// 0x80493160, size 0x9C, TODO: GetASCharacter__15GASButtonObjectFv
-// 0x80493200, size 0x8, line 229
-GASObjectInterface::ObjectType GASButtonObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)11;
-}
-
-// 0x80493210, size 0x8, line 298
-GFxCharacterDef *GFxButtonCharacter::GetCharacterDef() const {
-    return this->pDef;
-}
-
-// 0x80493220, size 0x88, line 311
-void GFxButtonCharacter::Restart() {
-    this->LastMouseFlags = 0;
-    this->MouseFlags = 0;
-    this->MouseState = (GFxMouseState)0;
-    unsigned long r;
-    unsigned long R_num = this->RecordCharacter.Size;
-    r = 0;
-    for (; r < R_num; r++) {
-        this->RecordCharacter.Buffer[r].pObject->Restart();
-    }
-}
-
-#ifdef NON_MATCHING
-// 0x804932B0, size 0xF4, line 342. Compiles, but does not match the original code.
-void GFxButtonCharacter::AdvanceFrame(bool nextFrame, float framePos) {
-    this->DoMouseDrag();
-    unsigned int i = 0;
-    int v1;
-    for (; i < this->pDef->ButtonRecords.size(); i++) {
-        if (this->RecordCharacter[i].pObject) {
-            if (!this->MouseState && this->pDef->ButtonRecords[i].Up) {
-                v1 = 1;
-            } else if (this->MouseState == 1 && this->pDef->ButtonRecords[i].Down) {
-                v1 = 1;
-            } else if (this->MouseState == 2 && this->pDef->ButtonRecords[i].Over) {
-                v1 = 1;
-            } else {
-                v1 = 0;
-            }
-            if (v1) {
-                this->RecordCharacter[i].pObject->AdvanceFrame(nextFrame, framePos);
-            }
-        }
-    }
-}
-#endif
-
-// 0x804933B0, size 0x4, line 230
-void GFxCharacter::AdvanceFrame(bool a0, float a1) {
-}
-
-#ifdef NON_MATCHING
-// 0x804933C0, size 0x164, line 357. Compiles, but does not match the original code.
-void GFxButtonCharacter::Display(GFxDisplayContext &context) {
-    GFxResourceBinding *psave;
-    GRenderer *prenderer;
-    if ((int)this->pDef->ButtonRecords.size()) {
-        psave = context.pResourceBinding;
-        context.pResourceBinding = &this->pDefImpl.pObject->ResourceBinding;
-        prenderer = context.pRenderConfig.pObject->pRenderer.pObject;
-        unsigned int i = 0;
-        int v1;
-        for (; i < this->pDef->ButtonRecords.size(); i++) {
-            GFxCharacter *t1 = this->RecordCharacter[i].pObject;
-            if (t1) {
-                if (!this->MouseState && this->pDef->ButtonRecords[i].Up) {
-                    v1 = 1;
-                } else if (this->MouseState == 1 && this->pDef->ButtonRecords[i].Down) {
-                    v1 = 1;
-                } else if (this->MouseState == 2 && this->pDef->ButtonRecords[i].Over) {
-                    v1 = 1;
-                } else {
-                    v1 = 0;
-                }
-                if (v1) {
-                    ((VObj_C_10_E8EA *)prenderer)->f10(t1->GetBlendMode());
-                    t1->Display(context);
-                    ((VObj_C_11_663C *)prenderer)->f11();
-                }
-            }
-        }
-        context.pResourceBinding = psave;
-        this->DoDisplayCallback();
-    }
-}
-#endif
-
-// 0x80493530, size 0x4, line 222
-void GFxCharacter::Display(GFxDisplayContext &a0) {
-}
-
-// 0x80493540, size 0x8, line 138
-GRenderer::BlendType GFxCharacter::GetBlendMode() const {
-    return (GRenderer::BlendType)0;
-}
-
-#ifdef NON_MATCHING
-// 0x80493550, size 0x19C, line 394. Compiles, but does not match the original code.
-bool GFxButtonCharacter::PointTestLocal(const GPoint<float> &pt, bool testShape) const {
-    GMatrix2D tmp2;
-    tmp2.SetIdentity();
-    xVec3 tmp1;
-    ((GFxButtonCharacter *)&tmp1)->GetBounds(*(const GMatrix2D *)this);
-    int v3 = 0;
-    xVec3 loc_14;
-    if (pt.x <= *(float *)((char *)&loc_14 + 0x4) && pt.x >= *((float *)&tmp1) && pt.y <= *(float *)((char *)&loc_14 + 0x8) && pt.y >= *((float *)&loc_14)) {
-        v3 = 1;
-    }
-    if (!v3) {
-        return false;
-    }
-    if (!testShape) {
-        return true;
-    }
-    unsigned int i = 0;
-    GMatrix2D m;
-    GPoint<float> p;
-    for (; i < this->pDef->ButtonRecords.Size; i++) {
-        if (this->pDef->ButtonRecords.Buffer[i].CharacterId.Id != 0x40000 && this->pDef->ButtonRecords.Buffer[i].HitTest) {
-            GFxCharacter *t1 = this->RecordCharacter.Buffer[i].pObject;
-            if (t1) {
-                m = t1->Matrix_1;
-                m.TransformByInverse(&p, pt);
-                if (t1->PointTestLocal(p, testShape)) {
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-#endif
-
-// 0x804936F0, size 0x8, line 177
-bool GFxCharacter::PointTestLocal(const GPoint<float> &a0, bool a1) const {
-    return false;
-}
-
-#ifdef NON_MATCHING
-// 0x80493700, size 0x160, line 422. Compiles, but does not match the original code.
-GFxASCharacter *GFxButtonCharacter::GetTopMostMouseEntity(const GPoint<float> &pt, bool a1) {
-    if (!this->GetVisible()) {
-        return 0;
-    }
-    GMatrix2D m;
-    m.SetMatrix(this->Matrix_1);
-    GPoint<float> p;
-    m.TransformByInverse(&p, pt);
-    unsigned int i = 0;
-    GPoint<float> SubP;
-    for (; i < this->pDef->ButtonRecords.Size; i++) {
-        if (this->pDef->ButtonRecords.Buffer[i].CharacterId.Id != 0x40000 && this->pDef->ButtonRecords.Buffer[i].HitTest) {
-            this->pDef->ButtonRecords.Buffer[i].ButtonMatrix.TransformByInverse(&SubP, p);
-            if (i < this->RecordCharacter.Size && this->RecordCharacter.Buffer[i].pObject) {
-                GFxCharacterDef *t1 = this->RecordCharacter.Buffer[i].pObject->GetCharacterDef();
-                if (t1->PointTestLocal(SubP, true, 0)) {
-                    return this;
-                }
-            }
-        }
-    }
-    return 0;
-}
-#endif
-
-// 0x80493860, size 0x68, line 456
-bool GFxButtonCharacter::IsTabable() const {
-    if (!this->GetVisible()) {
-        return false;
-    }
-    if (this->TabEnabled.Value) {
-        return this->TabEnabled.Value == 1;
-    }
-    return true;
-}
-
-// 0x804938D0, size 0xFC, TODO: GetBoundsOfRecord__18GFxButtonCharacterCFRC9GMatrix2DUi
-// 0x804939D0, size 0x18, line 171
-GRect<float> GFxCharacter::GetBounds(const GMatrix2D &a0) const {
-    GRect<float> ret_;
-    ret_.Left = 0.0f;
-    ret_.Top = 0.0f;
-    ret_.Right = 0.0f;
-    ret_.Bottom = 0.0f;
-    return ret_;
-}
-
-// 0x804939F0, size 0x214, TODO: GetBounds__18GFxButtonCharacterCFRC9GMatrix2D
-// 0x80493C10, size 0x234, TODO: GetBoundsOfState__18GFxButtonCharacterCFRC9GMatrix2DQ218GFxButtonCharacter11ButtonState
-#ifdef NON_MATCHING
-// 0x80493E50, size 0x268, line 565. Compiles, but does not match the original code.
-GRect<float> GFxButtonCharacter::GetFocusRect() const {
-    GMatrix2D m;
-    GRect<float> tempRect;
-    xVec3 tmp4;
-    ((GFxButtonCharacter *)&tmp4)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    tempRect.Left = *((float *)&tmp4);
-    xVec3 loc_3c;
-    tempRect.Top = *((float *)&loc_3c);
-    tempRect.Right = *(float *)((char *)&loc_3c + 0x4);
-    tempRect.Bottom = *(float *)((char *)&loc_3c + 0x8);
-    bool v5 = *(float *)((char *)&loc_3c + 0x4) == *((float *)&tmp4) && *(float *)((char *)&loc_3c + 0x8) == *((float *)&loc_3c);
-    GRect<float> ret_;
-    if (!v5) {
-        ret_ = tempRect;
-        return ret_;
-    }
-    xVec3 tmp3;
-    ((GFxButtonCharacter *)&tmp3)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    tempRect.Left = *((float *)&tmp3);
-    xVec3 loc_2c;
-    tempRect.Top = *((float *)&loc_2c);
-    tempRect.Right = *(float *)((char *)&loc_2c + 0x4);
-    tempRect.Bottom = *(float *)((char *)&loc_2c + 0x8);
-    bool v6 = *(float *)((char *)&loc_2c + 0x4) == *((float *)&tmp3) && *(float *)((char *)&loc_2c + 0x8) == *((float *)&loc_2c);
-    if (!v6) {
-        ret_ = tempRect;
-        return ret_;
-    }
-    xVec3 tmp2;
-    ((GFxButtonCharacter *)&tmp2)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    tempRect.Left = *((float *)&tmp2);
-    xVec3 loc_1c;
-    tempRect.Top = *((float *)&loc_1c);
-    tempRect.Right = *(float *)((char *)&loc_1c + 0x4);
-    tempRect.Bottom = *(float *)((char *)&loc_1c + 0x8);
-    bool v7 = *(float *)((char *)&loc_1c + 0x4) == *((float *)&tmp2) && *(float *)((char *)&loc_1c + 0x8) == *((float *)&loc_1c);
-    if (!v7) {
-        ret_ = tempRect;
-        return ret_;
-    }
-    xVec3 tmp1;
-    ((GFxButtonCharacter *)&tmp1)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    tempRect.Left = *((float *)&tmp1);
-    xVec3 loc_c;
-    tempRect.Top = *((float *)&loc_c);
-    tempRect.Right = *(float *)((char *)&loc_c + 0x4);
-    tempRect.Bottom = *(float *)((char *)&loc_c + 0x8);
-    bool v8 = *(float *)((char *)&loc_c + 0x4) == *((float *)&tmp1) && *(float *)((char *)&loc_c + 0x8) == *((float *)&loc_c);
-    if (!v8) {
-        ret_ = tempRect;
-        return ret_;
-    }
-    ret_ = this->GetBounds(m);
-    return ret_;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x804940C0, size 0x78, line 581. Compiles, but does not match the original code.
-void GFxButtonCharacter::OnGettingKeyboardFocus() {
-    if (this->GetMovieRoot()->DisableFocusRolloverEvent.Value != 1) {
-        int tmp1[5];
-        tmp1[0] = 0;
-        *(unsigned short *)((char *)tmp1 + 0x4) = 0;
-        *(unsigned char *)((char *)tmp1 + 0x6) = 4;
-        *(unsigned char *)((char *)tmp1 + 0x7) = 0;
-        *(unsigned char *)((char *)tmp1 + 0x8) = 0;
-        this->OnButtonEvent(*(const GFxEventId *)tmp1);
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80494140, size 0x98, line 588. Compiles, but does not match the original code.
-void GFxButtonCharacter::OnLosingKeyboardFocus() {
-    if (this->GetMovieRoot()->IsShowingRect) {
-        if (this->GetMovieRoot()->DisableFocusRolloverEvent.Value != 1) {
-            int tmp1[5];
-            tmp1[0] = 0;
-            *(unsigned short *)((char *)tmp1 + 0x4) = 0;
-            *(unsigned char *)((char *)tmp1 + 0x6) = 5;
-            *(unsigned char *)((char *)tmp1 + 0x7) = 0;
-            *(unsigned char *)((char *)tmp1 + 0x8) = 0;
-            this->OnButtonEvent(*(const GFxEventId *)tmp1);
-        }
-    }
-}
-#endif
-
-// 0x804941E0, size 0x510, TODO: OnButtonEvent__18GFxButtonCharacterFRC10GFxEventId
-// 0x804946F0, size 0xC, line 794
-unsigned long GFxButtonCharacter::GetStandardMemberBitMask() const {
-    return 0xefffafcf;
-}
-
-// 0x80494700, size 0x8, line 823
-GASObject *GFxButtonCharacter::GetASObject() const {
-    return this->ASButtonObj.pObject;
-}
-
-// 0x80494710, size 0x8, line 822
-GASObject *GFxButtonCharacter::GetASObject() {
-    return this->ASButtonObj.pObject;
-}
-
-// 0x80494720, size 0x40C, TODO: OnKeyEvent__18GFxButtonCharacterFRC10GFxEventIdPi
-#ifdef NON_MATCHING
-// 0x80494B30, size 0xC0, line 902. Compiles, but does not match the original code.
-unsigned int GFxButtonCharacter::GetCursorType() const {
-    GASEnvironment *penv = (GASEnvironment *)((VObj_C_23_005A *)this)->f23();
-    GASValue val;
-    val.T.Type = 0;
-    if (((VObj_C_90_9823 *)this)->f90(&penv->StringContext, &penv->StringContext.pContext->Builtins[107], &val)) {
-        if (val.ToBool(penv)) {
-            if (val.T.Type >= 4) {
-                val.DropRefs();
-            }
-            return 1;
-        }
-        if (val.T.Type >= 4) {
-            val.DropRefs();
-        }
-        return 0;
-    }
-    if (val.T.Type >= 4) {
-        val.DropRefs();
-    }
-    return 0;
-}
-#endif
-
-// 0x80494BF0, size 0x8, line 430
-GRenderer::BlendType GFxASCharacter::GetBlendMode() const {
-    return this->BlendMode;
-}
-
-// 0x80494C00, size 0x8, line 431
-void GFxASCharacter::SetBlendMode(GRenderer::BlendType a0) {
-    this->BlendMode = a0;
-}
-
-// 0x80494C10, size 0x8, line 434
-void GFxASCharacter::SetVisible(bool a0) {
-    this->Visible = a0;
-}
-
-// 0x80494C20, size 0x8, line 435
-bool GFxASCharacter::GetVisible() const {
-    return this->Visible;
-}
-
-// 0x80494C30, size 0x8, line 439
-bool GFxASCharacter::GetAcceptAnimMoves() const {
-    return this->AcceptAnimMoves;
-}
-
-// 0x80494C40, size 0x8, line 462
-bool GFxASCharacter::IsFocusEnabled() const {
-    return true;
-}
-
-// 0x80494C50, size 0x4, line 463
-void GFxASCharacter::FillTabableArray(std::garray<GPtr<GFxASCharacter> > &a0, bool *a1) {
-}
-
-// 0x80494C60, size 0x4, line 472
-void GFxASCharacter::OnLosingMouseInput() {
-}
-
-// 0x80494C70, size 0xC, line 498
-void GFxASCharacter::SetDisplayCallback(void (*a0)(void *), void *a1) {
-    this->pDisplayCallback = a0;
-    this->DisplayCallbackUserPtr = a1;
-}
-
-// 0x80494C80, size 0x1C, line 503
-void GFxASCharacter::DoDisplayCallback() {
-    if (!this->pDisplayCallback) {
-        return;
-    }
-    this->pDisplayCallback(this->DisplayCallbackUserPtr);
-}
-
-// 0x80494CA0, size 0x8, line 731
-bool GFxASCharacter::ReplaceChildCharacterOnLoad(GFxASCharacter *a0, GFxASCharacter *a1) {
-    return false;
-}
-
-// 0x80494CB0, size 0x8, line 754
-bool GFxASCharacter::ExecuteBuffer(GASActionBuffer *a0) {
-    return false;
-}
-
-// 0x80494CC0, size 0x8, line 208
-char *GASObjectInterface::GetTextValue(GASEnvironment *a0) const {
-    return 0;
-}
-
-// 0x80494CD0, size 0x4, line 145
-void GFxCharacter::SetFilters(const GFxTextFilter &a0) {
-}
-
-// 0x80494CE0, size 0x14, line 199
-GFxFontManager *GFxCharacter::GetFontManager() const {
-    GFxASCharacter *t1 = this->pParent;
-    return t1->GetFontManager();
-}
-
-// 0x80494D00, size 0x4C, line 236
-void GFxCharacter::OnEventLoad() {
-    int tmp1[6];
-    tmp1[0] = 0;
-    *(unsigned short *)((char *)tmp1 + 0x4) = 0;
-    *(unsigned char *)((char *)tmp1 + 0x6) = 10;
-    *(unsigned char *)((char *)tmp1 + 0x7) = 0;
-    *(unsigned char *)((char *)tmp1 + 0x8) = 0;
-    this->OnEvent(*(const GFxEventId *)tmp1);
-}
-
-// 0x80494D50, size 0x4C, line 238
-void GFxCharacter::OnEventUnload() {
-    int tmp1[6];
-    tmp1[0] = 0;
-    *(unsigned short *)((char *)tmp1 + 0x4) = 0;
-    *(unsigned char *)((char *)tmp1 + 0x6) = 11;
-    *(unsigned char *)((char *)tmp1 + 0x7) = 0;
-    *(unsigned char *)((char *)tmp1 + 0x8) = 0;
-    this->OnEvent(*(const GFxEventId *)tmp1);
-}
-
-// 0x80494DA0, size 0x8, line 244
-bool GFxCharacter::OnCharEvent(unsigned long a0) {
-    return false;
-}
-
-// 0x80494DB0, size 0x8, line 247
-bool GFxCharacter::OnMouseWheelEvent(int a0) {
-    return false;
-}
-
-// 0x80494DC0, size 0x10, line 252
-void GFxCharacter::PropagateMouseEvent(const GFxEventId &a0) {
-    this->OnEvent(a0);
-}
-
-// 0x80494DD0, size 0x10, line 265
-void GFxCharacter::PropagateKeyEvent(const GFxEventId &a0, int *a1) {
-    this->OnKeyEvent(a0, a1);
-}
-
-// 0x80494DE0, size 0x10, line 241
-bool GFxCharacter::OnKeyEvent(const GFxEventId &a0, int *a1) {
-    return this->OnEvent(a0);
-}
-
-// 0x80494DF0, size 0x8, line 284
-bool GFxCharacter::IsUsedAsMask() const {
-    return false;
-}
-
-// 0x80494E00, size 0xF4, line 825
-bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, GASValue *pval) {
-    if (name.pNode->HashFlags & 0x20000000) {
-        GFxASCharacter::StandardMember t1 = this->GetStandardMemberConstant(name);
-        if (this->GetStandardMember(t1, pval, false)) {
-            return true;
-        }
-    }
-    GASButtonObject *t2 = this->ASButtonObj.pObject;
-    if (t2) {
-        return t2->GetMember(penv, name, pval);
-    }
-    if (penv && name.pNode == penv->StringContext.pContext->Builtins[49].pNode) {
-        pval->SetAsObject(penv->StringContext.pContext->pGlobal.pObject);
-        return true;
-    }
-    return false;
-}
-
-// 0x80494F00, size 0x8, line 465
-GASObjectInterface::ObjectType GFxButtonCharacter::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)3;
-}
-
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
-
-// 0x8048FDF0, size 0x9C
-#pragma dont_inline on
-void emit_1(GWeakPtr<GFxASCharacter> *p) { p->GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80490200, size 0x1A8
-#pragma dont_inline on
-void emit_2(std::garray<GFxButtonAction> *p, unsigned long a0) { p->std::garray<GFxButtonAction>::resize_impl(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80490500, size 0x1C
-#pragma dont_inline on
-void emit_3(void *a0) { std::gconstruct<GFxButtonAction>(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80490520, size 0xCC
-#pragma dont_inline on
-void emit_4(std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> > *p, unsigned long a0) { p->std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> >::reserve(a0); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804905F0, size 0xC
-#pragma dont_inline on
-void emit_5(const std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> > *p) { p->std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> >::capacity(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x80490DD0, size 0xD8
-#pragma dont_inline on
-void emit_6(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogParse(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80491D30, size 0x8
-#pragma dont_inline on
-void emit_7(GASObjectInterface *p) { p->GASObjectInterface::Get__proto__(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x80491D40, size 0x8
-#pragma dont_inline on
-void emit_8(const GPtr<GASButtonObject> *p) { p->GPtr<GASButtonObject>::operator->(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x80491D50, size 0x60
-#pragma dont_inline on
-void emit_9(GPtr<GASButtonObject> *p, GASButtonObject &a0) { p->GPtr<GASButtonObject>::operator=(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x80491FC0, size 0x40
-#pragma dont_inline on
-void emit_10(GRefCountBaseImpl *p, unsigned long a0) { GRefCountBaseImpl::operator new(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x80492000, size 0x70
-#pragma dont_inline on
-void emit_11(GPtr<GFxCharacter> *p) { p->GPtr<GFxCharacter>::~GPtr(); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804920E0, size 0x34
-#pragma dont_inline on
-void emit_12(GFxCharacter *p, const GMatrix2D &a0) { p->GFxCharacter::SetMatrix(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x80492120, size 0x8
-#pragma dont_inline on
-void emit_13(const GPtr<GFxCharacter> *p) { p->GPtr<GFxCharacter>::operator->(); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x80492130, size 0x80
-#pragma dont_inline on
-void emit_14(GPtr<GFxCharacter> *p, const GPtr<GFxCharacter> &a0) { p->GPtr<GFxCharacter>::operator=(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x804921B0, size 0x10
-#pragma dont_inline on
-void emit_15(std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > > *p, unsigned long a0) { p->std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > >::operator[](a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x804921C0, size 0x8
-#pragma dont_inline on
-void emit_16(GPtr<GFxCharacter> *p, GFxCharacter &a0) { ::new (p) GPtr<GFxCharacter>(a0); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x804921D0, size 0x10
-#pragma dont_inline on
-void emit_17(std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> > *p, unsigned long a0) { p->std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> >::operator[](a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804921E0, size 0x1C0
-#pragma dont_inline on
-void emit_18(std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > > *p, unsigned long a0) { p->std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > >::resize(a0); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804923A0, size 0x8
-#pragma dont_inline on
-void emit_19(const std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> > *p) { p->std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> >::size(); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x804923B0, size 0xC
-#pragma dont_inline on
-void emit_20(GPtr<GASButtonObject> *p) { ::new (p) GPtr<GASButtonObject>(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804923C0, size 0x14
-#pragma dont_inline on
-void emit_21(std::garray<GPtr<GFxCharacter> > *p) { ::new (p) std::garray<GPtr<GFxCharacter> >(); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x80494F10, size 0x134
-#pragma dont_inline on
-void emit_22(GFxButtonCharacter *p) { p->GFxButtonCharacter::~GFxButtonCharacter(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// virtual table of GFxButtonCharacter
-void emit_vt_23(GFxButtonCharacter *p) { p->GFxButtonCharacter::~GFxButtonCharacter(); }

@@ -1,139 +1,198 @@
-#ifdef UNIT_GFxAction
-// 0x80474320, size 0x8, line 83
-GASPropFlags::GASPropFlags(unsigned char a0) {
-    this->Flags = a0;
-}
+#ifndef INC_GFXOBJECT_H
+#define INC_GFXOBJECT_H
 
-// 0x804634E0, size 0x8, line 210
-GASObjectInterface::ObjectType GASObjectInterface::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)0;
-}
+#include "GRefCount.h"
+#include "GTLTypes.h"
+#include "GFxASString.h"
+#include "GFxStringHash.h"
+#include "GFxStringBuiltins.h"
+#include "GFxValue.h"
 
-// 0x80463720, size 0x40, line 213
-// TODO: GASObjectInterface::MemberVisitor::~MemberVisitor()
+struct GASFunctionDef;
+struct GASFunctionObject;
+struct GASObject;
+struct GFxSprite;
 
-// 0x80474C20, size 0x18, line 256
-// TODO: bool GASObjectInterface::IsTypeASCharacter(GASObjectInterface::ObjectType)
-
-#ifdef NON_MATCHING
-// 0x8047FDD0, size 0x40, line 259. Compiles, but does not match the original code.
-bool GASObjectInterface::IsASCharacter() const {
-    if ((unsigned int)(this->GetObjectType() - 2) > 2) {
-        return false;
+struct GASPropFlags {
+    enum { PropFlag_DontEnum = 0x01, PropFlag_DontDelete = 0x02, PropFlag_ReadOnly = 0x04, PropFlag_Mask = 0x07 };
+    UByte Flags;
+    GASPropFlags(UByte flags) : Flags(flags) {}
+    GASPropFlags() : Flags(0) {}
+    bool GetDontEnum() const { return (Flags & PropFlag_DontEnum) != 0; }
+    bool GetDontDelete() const { return (Flags & PropFlag_DontDelete) != 0; }
+    bool GetReadOnly() const { return (Flags & PropFlag_ReadOnly) != 0; }
+    UByte GetFlags() const { return Flags; }
+    void SetFlags(UByte flags) { Flags = flags; }
+    UByte SetFlags(const UByte setTrue, const UByte setFalse) {
+        Flags &= ~setFalse;
+        return Flags |= setTrue;
     }
-    return true;
-}
-#endif
+    GASPropFlags &operator=(const GASPropFlags &src) { Flags = src.Flags; return *this; }
+    GASPropFlags(const GASPropFlags &flags) : Flags(flags.Flags) {}
+};
 
-// 0x80474870, size 0xA4, line 290
-// TODO: GASFunctionRef GASObjectInterface::Get__constructor__(GASStringContext *)
-//   locals: GASValue val
+struct GASMember {
+    GASValue Value;
+    ~GASMember() {}
+    void operator=(const GASMember &src) {
+        Value = src.Value;
+        Value.SetPropFlags(src.Value.GetPropFlags());
+    }
+    GASMember(const GASMember &src) : Value(src.Value) { Value.SetPropFlags(src.Value.GetPropFlags()); }
+    const GASValue &GetMemberValue() const { return Value; }
+    GASMember() { Value.SetPropFlags(0); }
+    GASMember(const GASValue &val, GASPropFlags flags) : Value(val) { Value.SetPropFlags(flags.GetFlags()); }
+    GASPropFlags GetMemberFlags() const { return GASPropFlags(Value.GetPropFlags()); }
+    void SetMemberFlags(const GASPropFlags &flags) { Value.SetPropFlags(flags.GetFlags()); }
+    void SetMemberValue(const GASValue &val) { Value = val; }
+};
 
-// 0x8047B2F0, size 0xA4, line 305
-// TODO: GASFunctionRef GASObjectInterface::Get_constructor(GASStringContext *)
-//   locals: GASValue val
+struct GASObjectInterface {
+    enum VisitMemberFlags { VisitMember_Prototype = 0x01, VisitMember_ChildClips = 0x02, VisitMember_DontEnum = 0x04 };
+    enum ObjectType { Object_Unknown = 0, Object_BaseCharacter = 1, Object_Sprite = 2, Object_ASCharacter_Begin = 2, Object_Button = 3, Object_TextField = 4, Object_ASCharacter_End = 4, Object_ASObject = 5, Object_ASObject_Begin = 5, Object_Array = 6, Object_String = 7, Object_Number = 8, Object_Boolean = 9, Object_MovieClipObject = 10, Object_ButtonASObject = 11, Object_TextFieldASObject = 12, Object_Matrix = 13, Object_Point = 14, Object_Rectangle = 15, Object_ColorTransform = 16, Object_Capabilities = 17, Object_Transform = 18, Object_Color = 19, Object_Key = 20, Object_Function = 21, Object_Stage = 22, Object_MovieClipLoader = 23, Object_BitmapData = 24, Object_LoadVars = 25, Object_TextFormat = 26, Object_ASObject_End = 26 };
+    struct MemberVisitor;
+    struct MemberVisitor {
+        virtual ~MemberVisitor() {}
+        MemberVisitor() {}
+        virtual void Visit(const GASString &name, const GASValue &val, UByte flags) = 0;
+    };
+    virtual ~GASObjectInterface();
+    virtual const char *GetTextValue(GASEnvironment *penv) const { return 0; }
+    virtual ObjectType GetObjectType() const { return Object_Unknown; }
+    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags = GASPropFlags()) = 0;
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val) = 0;
+    virtual bool FindMember(GASStringContext *psc, const GASString &name, GASMember *pmember) = 0;
+    virtual bool DeleteMember(GASStringContext *psc, const GASString &name) = 0;
+    virtual bool SetMemberFlags(GASStringContext *psc, const GASString &name, UByte flags) = 0;
+    virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags = 0) const = 0;
+    virtual bool HasMember(GASStringContext *psc, const GASString &name, bool inclPrototypes) = 0;
+    virtual bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val, const GASPropFlags &flags = GASPropFlags()) = 0;
+    virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val) = 0;
+    virtual GASFunctionRef ToFunction();
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual GASFunctionRef Get__constructor__(GASStringContext *psc) {
+        GASValue val;
+        if (GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin___constructor__), &val)) return val.ToFunction();
+        return GASFunctionRef(0);
+    }
+    virtual bool IsSuper() const { return false; }
+    virtual void AddInterface(GASStringContext *psc, int index, GASFunctionObject *ctor) {}
+    virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces = true) const { return false; }
+    virtual bool Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback, const GASValue &userData) { return false; }
+    virtual bool Unwatch(GASStringContext *psc, const GASString &prop) { return false; }
+    GPtr<GASObject> pProto;
+    static bool IsTypeASCharacter(GASObjectInterface::ObjectType t) { return t >= Object_ASCharacter_Begin && t <= Object_ASCharacter_End; }
+    GASFunctionRef Get_constructor(GASStringContext *psc) {
+        GASValue val;
+        if (GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_constructor), &val)) return val.ToFunction();
+        return GASFunctionRef(0);
+    }
+    bool IsASCharacter() const { return IsTypeASCharacter(GetObjectType()); }
+    GASObject *Get__proto__() { return pProto; }
+    bool IsSprite() const { return GetObjectType() == 2; }
+    GASObjectInterface();
+    GFxASCharacter *ToASCharacter();
+    GASObject *ToASObject();
+    GFxSprite *ToSprite();
+    const GFxSprite *ToSprite() const;
+    GASObject *FindOwner(GASStringContext *, const GASString &);
+    static bool IsTypeASObject(GASObjectInterface::ObjectType t) { return t >= Object_ASObject_Begin && t <= Object_ASObject_End; }
+    bool IsASObject() const { return IsTypeASObject(GetObjectType()); }
+    bool IsFunction() const { return GetObjectType() == Object_Function; }
+    bool GetConstMemberRaw(GASStringContext *psc, const char *pmember, GASValue *val) { return GetMemberRaw(psc, GASString(psc->CreateConstString(pmember)), val); }
+    bool SetConstMemberRaw(GASStringContext *psc, const char *pmember, const GASValue &val, const GASPropFlags &flags) { return SetMemberRaw(psc, GASString(psc->CreateConstString(pmember)), val, flags); }
+    bool SetConstMemberRaw(GASStringContext *psc, const char *pmember, const GASValue &val) { return SetMemberRaw(psc, GASString(psc->CreateConstString(pmember)), val, GASPropFlags()); }
+    void Set_constructor(GASStringContext *psc, const GASFunctionRef &ctor) { SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_constructor), GASValue(ctor), GASPropFlags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete)); }
+    void Set__constructor__(GASStringContext *psc, const GASFunctionRef &ctor) { SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin___constructor__), GASValue(ctor), GASPropFlags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete)); }
+};
 
-// 0x80474920, size 0x8, line 314
-bool GASObjectInterface::IsSuper() const {
-    return false;
-}
+struct GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
+    struct Watchpoint;
+    struct Watchpoint {
+        GASFunctionRef Callback;
+        GASValue UserData;
+        Watchpoint() : Callback(0) {}
+    };
+    typedef GASStringHash<GASMember> MemberHash;
+    GASStringHash<GASMember> Members;
+    GASFunctionRef ResolveHandler;
+    GASStringHash<GASObject::Watchpoint> *pWatchpoints;
+    bool ArePropertiesSet;
+    bool IsListenerSet;
+    virtual ~GASObject() { if (pWatchpoints) delete pWatchpoints; }
+    virtual const char *GetTextValue(GASEnvironment *penv) const { return 0; }
+    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags = GASPropFlags());
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, UByte);
+    virtual void VisitMembers(GASStringContext *psc, GASObjectInterface::MemberVisitor *pvisitor, UInt visitFlags = 0) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val, const GASPropFlags &flags = GASPropFlags());
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual ObjectType GetObjectType() const { return Object_ASObject; }
+    virtual void Set__proto__(GASStringContext *psc, GASObject *protoObj) {
+        if (!pProto) SetMemberRaw(psc, psc->GetBuiltin((GASBuiltinType)62), GASValue((GASValue::type)9), GASPropFlags(3));
+        pProto = protoObj;
+    }
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual GASValue GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *penv, const GASObject *prototype) const { return this == prototype; }
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual GFxASCharacter *GetASCharacter() { return 0; }
+    virtual GFxASCharacter *GetASCharacter() const { return 0; }
+    GASObject(GASStringContext *psc = 0);
+    void Init();
+    GASObject(GASStringContext *, GASObject *);
+    GASObject(GASEnvironment *);
+    bool InvokeWatchpoint(GASEnvironment *, const GASString &, const GASValue &, GASValue *);
+};
+//? GASObject::Watchpoint::Watchpoint(const GASObject::Watchpoint &)  debug 0x48  GFxObject
+//? GASObject::Watchpoint::operator=(const GASObject::Watchpoint &)  debug 0x48  GFxObject
+//? GASObject::Watchpoint::~Watchpoint()  debug 0x68  debug GFxAction
 
-// 0x80474930, size 0x4, line 318
-void GASObjectInterface::AddInterface(GASStringContext *a0, int a1, GASFunctionObject *a2) {
-}
+struct GASNameFunction {
+    char *Name;
+    void (*Function)(const GASFnCall &fn);
+};
 
-// 0x80474940, size 0x8, line 320
-bool GASObjectInterface::InstanceOf(GASEnvironment *a0, const GASObject *a1, bool a2) const {
-    return false;
-}
+struct GASFunctionObject : public GASObject {
+    GASFunctionDef *Def;
+    virtual ~GASFunctionObject();
+    virtual ObjectType GetObjectType() const { return Object_Function; }
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual GASObject *CreateNewObject(GASStringContext *psc) const { return 0; }
+    virtual GASFunctionRef ToFunction();
+    GASFunctionObject(GASStringContext *psc = 0);
+    GASFunctionObject(GASEnvironment *, GASFunctionDef *);
+    GASFunctionObject(GASStringContext *, GASObject *, void (*)(const GASFnCall &));
+    GASFunctionObject(void (*)(const GASFnCall &));
+    GASFunctionObject(GASFunctionDef *);
+    void SetProtoAndCtor(GASStringContext *, GASObject *);
+    int GetNumArgs() const;
+    GASFunctionObject(GASEnvironment *penv) : Def(0) {}
+};
 
-// 0x80462610, size 0xCC, line 367
-// TODO: GASObject::~GASObject()
+struct GASObjectCtorFunction : public GASFunctionObject {
+    static const GASNameFunction StaticFunctionTable[2];
+    virtual GASObject *CreateNewObject(GASStringContext *psc) const { return 0; }
+    static void RegisterClass(const GASFnCall &);
+    GASObjectCtorFunction(GASStringContext *);
+};
+//? GASObjectCtorFunction::~GASObjectCtorFunction()  debug 0x58  GFxObject
 
-// 0x80480940, size 0x8, line 373
-// TODO: char * GASObject::GetTextValue(GASEnvironment *) const
-
-// 0x80463BC0, size 0x8, line 386
-GASObjectInterface::ObjectType GASObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)5;
-}
-
-// 0x80469B70, size 0xC4, line 398
-// TODO: void GASObject::Set__proto__(GASStringContext *, GASObject *)
-
-// 0x80480670, size 0x10, line 415
-// TODO: bool GASObject::DoesImplement(GASEnvironment *, const GASObject *) const
-
-// 0x80480690, size 0x8, line 423
-GFxASCharacter *GASObject::GetASCharacter() {
-    return 0;
-}
-
-// 0x80480680, size 0x8, line 424
-GFxASCharacter *GASObject::GetASCharacter() const {
-    return 0;
-}
-
-// 0x8047EBA0, size 0x8, line 445
-GASObjectInterface::ObjectType GASFunctionObject::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)21;
-}
-
-// 0x8047B3A0, size 0x8, line 462
-GASObject *GASFunctionObject::CreateNewObject(GASStringContext *a0) const {
-    return 0;
-}
-
-// 0x8047EB40, size 0x54, line 503
-// TODO: GASObject * GASCustomFunctionObject::CreateNewObject(GASStringContext *) const
-
-#endif
-
-#ifdef UNIT_GFxButton
-// 0x80494CC0, size 0x8, line 208
-char *GASObjectInterface::GetTextValue(GASEnvironment *a0) const {
-    return 0;
-}
-
-// 0x80491D30, size 0x8, line 278
-GASObject *GASObjectInterface::Get__proto__() {
-    return this->pProto.pObject;
-}
-
-#endif
-
-#ifdef UNIT_GFxCharacter
-// 0x8049AE30, size 0x38, line 261
-bool GASObjectInterface::IsSprite() const {
-    return this->GetObjectType() == 2;
-}
-
-#endif
-
-#ifdef UNIT_GFxObject
-#ifdef NON_MATCHING
-// 0x8050CE60, size 0x44, line 134. Compiles, but does not match the original code.
-GASMember::GASMember(const GASMember &src) {
-    this->Value.T.PropFlags = src.Value.T.PropFlags;
-}
-#endif
-
-// 0x8050C630, size 0x40, line 141
-// TODO: void GASMember::operator=(const GASMember &)
-
-// 0x805110A0, size 0x8, line 322
-bool GASObjectInterface::Watch(GASStringContext *a0, const GASString &a1, const GASFunctionRef &a2, const GASValue &a3) {
-    return false;
-}
-
-// 0x80511180, size 0x8, line 323
-bool GASObjectInterface::Unwatch(GASStringContext *a0, const GASString &a1) {
-    return false;
-}
-
-// 0x80511AE0, size 0x8, line 482
-GASObject *GASObjectCtorFunction::CreateNewObject(GASStringContext *a0) const {
-    return 0;
-}
+// Function object of a function that a movie defines
+struct GASCustomFunctionObject : public GASFunctionObject {
+    GASCustomFunctionObject(GASEnvironment *penv, GASFunctionDef *pdef) : GASFunctionObject(penv, pdef) {}
+    virtual GASObject *CreateNewObject(GASStringContext *psc) const { return new GASObject(); }
+};
 
 #endif

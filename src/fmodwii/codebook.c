@@ -1,332 +1,300 @@
-// codebook.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#pragma legacy_struct_alignment on
+#define OGG_FILE "codebook.c"
+#include "ogg.h"
+#include "codec.h"
+#include "codebook.h"
+#include "misc.h"
+#include "math.h"
 
+/* unpacks a codebook from the packet buffer into the codebook struct, readies the codebook auxiliary structures for decode *************/
+int vorbis_staticbook_unpack(oggpack_buffer *opb, static_codebook *s) {
+    int i, j;
+    memset(s, 0, sizeof(*s));
 
-// Functions and globals defined in other units, or later in this one
-int decode_packed_entry_number(void *, int);
-#ifdef NON_MATCHING
-void *FMOD_Memory_allocC(int, int, int);
-int _book_maptype1_quantvals(void *);
-int _ilog(int);
-void *memset(void *, int, unsigned long);
-int oggpack_read(void *, int);
-void vorbis_staticbook_clear(void *);
-#endif
+    /* make sure alignment is correct */
+    if (oggpack_read(opb, 24) != 0x564342) goto _eofout;
 
-#ifdef NON_MATCHING
-// 0x806936B0, size 0x358. Compiles, but does not match the original code.
-int vorbis_staticbook_unpack(int a0, void *a1) {
-    int v2;
-    int v3;
-    int v6;
-    int v8;
-    int v9;
-    int v10;
-    int v5;
-    int t6;
-    int v1;
-    int v7;
-    int t1;
-    int t2;
-    int t3;
-    int t4;
-    int t5;
-    int t7;
-    void *t8;
-    int t9;
-    int t10;
-    int t11;
-    int v4;
-    int t12;
-    int t13;
-    int t14;
-    int t15;
-    int t16;
-    void *t18;
-    int t19;
-    int t20;
-    int t21;
-    void *t22;
-    int t23;
-    int t24;
-    int t25;
-    int t26;
-    int t27;
-    int t28;
-    int t29;
-    int t30;
-    int t31;
-    int t32;
-    void *t34;
-    int t35;
-    int t36;
-    int t37;
-    int t38;
-    int t39;
-    int t40;
-    int t41;
-    int t42;
-    int t43;
-    void *t45;
-    int t46;
-    int t47;
-    memset(a1, 0, 40);
-    t1 = oggpack_read((void *)a0, 24);
-    if ((unsigned int)t1 == 0x564342) {
-        t2 = oggpack_read((void *)a0, 16);
-        *(int *)a1 = t2;
-        t3 = oggpack_read((void *)a0, 24);
-        *(int *)((char *)a1 + 0x4) = t3;
-        if (t3 != -1) {
-            t4 = oggpack_read((void *)a0, 1);
-            if (t4) {
-                if (t4 != 1) {
-                    return -1;
-                }
-                t5 = oggpack_read((void *)a0, 5);
-                t6 = t5 + 1;
-                t7 = *(int *)((char *)a1 + 0x4) << 2;
-                t8 = FMOD_Memory_allocC(t7, (int)"codebook.c", 79);
-                *(void **)((char *)a1 + 0x8) = t8;
-                if (t8) {
-                    v1 = t6;
-                    v2 = 0;
-                    while (v2 < *(int *)((char *)a1 + 0x4)) {
-                        t9 = *(int *)((char *)a1 + 0x4) - v2;
-                        t10 = _ilog(t9);
-                        t11 = oggpack_read((void *)a0, t10);
-                        if (t11 == -1) {
-                            goto lab46_1;
-                        }
-                        v3 = v2;
-                        v4 = 0;
-                        while (v4 < t11 && v3 < *(int *)((char *)a1 + 0x4)) {
-                            (*(int **)((char *)a1 + 0x8))[v3] = v1;
-                            v3++;
-                            v4++;
-                        }
-                        v1++;
-                        v2 = v3;
-                    }
-                    t12 = oggpack_read((void *)a0, 4);
-                    *(int *)((char *)a1 + 0xc) = t12;
-                    switch ((unsigned int)t12) {
-                    case 1:
-                    case 2: {
-                        t13 = oggpack_read((void *)a0, 32);
-                        *(int *)((char *)a1 + 0x10) = t13;
-                        t14 = oggpack_read((void *)a0, 32);
-                        *(int *)((char *)a1 + 0x14) = t14;
-                        t15 = oggpack_read((void *)a0, 4);
-                        *(int *)((char *)a1 + 0x18) = t15 + 1;
-                        t16 = oggpack_read((void *)a0, 1);
-                        v5 = 0;
-                        *(int *)((char *)a1 + 0x1c) = t16;
-                        switch (*(int *)((char *)a1 + 0xc)) {
-                        case 1: {
-                            v5 = _book_maptype1_quantvals(a1);
-                            break;
-                        }
-                        case 2: {
-                            v5 = *(int *)((char *)a1 + 0x4) * *(int *)a1;
-                            break;
-                        }
-                        }
-                        t18 = FMOD_Memory_allocC(v5 << 2, (int)"codebook.c", 125);
-                        *(void **)((char *)a1 + 0x20) = t18;
-                        if (t18) {
-                            for (v6 = 0; v6 < v5; v6++) {
-                                t19 = *(int *)((char *)a1 + 0x18);
-                                t20 = oggpack_read((void *)a0, t19);
-                                (*(int **)((char *)a1 + 0x20))[v6] = t20;
-                            }
-                            if (!v5 || (*(int **)((char *)a1 + 0x20))[v5 - 1] != -1) {
-                            }
-                        }
-                        break;
-                    }
-                    case 0:
-                        return 0;
-                    }
-                    lab46_1:;
-                }
-            } else {
-                t21 = *(int *)((char *)a1 + 0x4) << 2;
-                t22 = FMOD_Memory_allocC(t21, (int)"codebook.c", 47);
-                *(void **)((char *)a1 + 0x8) = t22;
-                if (t22) {
-                    t23 = oggpack_read((void *)a0, 1);
-                    if (t23) {
-                        v7 = 0;
-                        while (v7 < *(int *)((char *)a1 + 0x4)) {
-                            t24 = oggpack_read((void *)a0, 1);
-                            if (t24) {
-                                t25 = oggpack_read((void *)a0, 5);
-                                if (t25 == -1) {
-                                    goto lab46_4;
-                                }
-                                t26 = *(int *)((char *)a1 + 0x8);
-                                ((int *)t26)[v7] = t25 + 1;
-                            } else {
-                                t27 = *(int *)((char *)a1 + 0x8);
-                                ((int *)t27)[v7] = 0;
-                            }
-                            v7++;
-                        }
-                        t28 = oggpack_read((void *)a0, 4);
-                        *(int *)((char *)a1 + 0xc) = t28;
-                        switch ((unsigned int)t28) {
-                        case 1:
-                        case 2: {
-                            t29 = oggpack_read((void *)a0, 32);
-                            *(int *)((char *)a1 + 0x10) = t29;
-                            t30 = oggpack_read((void *)a0, 32);
-                            *(int *)((char *)a1 + 0x14) = t30;
-                            t31 = oggpack_read((void *)a0, 4);
-                            *(int *)((char *)a1 + 0x18) = t31 + 1;
-                            t32 = oggpack_read((void *)a0, 1);
-                            v5 = 0;
-                            *(int *)((char *)a1 + 0x1c) = t32;
-                            switch (*(int *)((char *)a1 + 0xc)) {
-                            case 1: {
-                                v5 = _book_maptype1_quantvals(a1);
-                                break;
-                            }
-                            case 2: {
-                                v5 = *(int *)((char *)a1 + 0x4) * *(int *)a1;
-                                break;
-                            }
-                            }
-                            t34 = FMOD_Memory_allocC(v5 << 2, (int)"codebook.c", 125);
-                            *(void **)((char *)a1 + 0x20) = t34;
-                            if (t34) {
-                                for (v8 = 0; v8 < v5; v8++) {
-                                    t35 = *(int *)((char *)a1 + 0x18);
-                                    t36 = oggpack_read((void *)a0, t35);
-                                    (*(int **)((char *)a1 + 0x20))[v8] = t36;
-                                }
-                                if (!v5 || (*(int **)((char *)a1 + 0x20))[v5 - 1] != -1) {
-                                }
-                            }
-                            break;
-                        }
-                        case 0:
-                            return 0;
-                        }
-                        lab46_4:;
-                    } else {
-                        v9 = 0;
-                        while (v9 < *(int *)((char *)a1 + 0x4)) {
-                            t37 = oggpack_read((void *)a0, 5);
-                            if (t37 != -1) {
-                                t38 = *(int *)((char *)a1 + 0x8);
-                                ((int *)t38)[v9] = t37 + 1;
-                            } else {
-                                goto lab46_6;
-                            }
-                            v9++;
-                        }
-                        t39 = oggpack_read((void *)a0, 4);
-                        *(int *)((char *)a1 + 0xc) = t39;
-                        switch ((unsigned int)t39) {
-                        case 1:
-                        case 2: {
-                            t40 = oggpack_read((void *)a0, 32);
-                            *(int *)((char *)a1 + 0x10) = t40;
-                            t41 = oggpack_read((void *)a0, 32);
-                            *(int *)((char *)a1 + 0x14) = t41;
-                            t42 = oggpack_read((void *)a0, 4);
-                            *(int *)((char *)a1 + 0x18) = t42 + 1;
-                            t43 = oggpack_read((void *)a0, 1);
-                            v5 = 0;
-                            *(int *)((char *)a1 + 0x1c) = t43;
-                            switch (*(int *)((char *)a1 + 0xc)) {
-                            case 1: {
-                                v5 = _book_maptype1_quantvals(a1);
-                                break;
-                            }
-                            case 2: {
-                                v5 = *(int *)((char *)a1 + 0x4) * *(int *)a1;
-                                break;
-                            }
-                            }
-                            t45 = FMOD_Memory_allocC(v5 << 2, (int)"codebook.c", 125);
-                            *(void **)((char *)a1 + 0x20) = t45;
-                            if (t45) {
-                                for (v10 = 0; v10 < v5; v10++) {
-                                    t46 = *(int *)((char *)a1 + 0x18);
-                                    t47 = oggpack_read((void *)a0, t46);
-                                    (*(int **)((char *)a1 + 0x20))[v10] = t47;
-                                }
-                                if (!v5 || (*(int **)((char *)a1 + 0x20))[v5 - 1] != -1) {
-                                }
-                            }
-                            break;
-                        }
-                        case 0:
-                            return 0;
-                        }
-                        lab46_6:;
-                    }
-                }
-            }
+    /* first the basic parameters */
+    s->dim = oggpack_read(opb, 16);
+    s->entries = oggpack_read(opb, 24);
+    if (s->entries == -1) goto _eofout;
+
+    /* codeword ordering.... length ordered or unordered? */
+    switch ((int)oggpack_read(opb, 1)) {
+    case 0:
+        /* unordered */
+        s->lengthlist = _ogg_malloc(sizeof(*s->lengthlist) * s->entries, 47);
+        if (!s->lengthlist) {
+            goto _eofout;
         }
-    }
-    vorbis_staticbook_clear(a1);
-    return -1;
-}
-#endif
 
-// 0x80693A10, size 0x1D8, TODO: decode_packed_entry_number
-// 0x80693BF0, size 0x54
-int vorbis_book_decode(void *a0, int a1) {
-    if (*(int *)((char *)a0 + 0x8) > 0) {
-        int t1 = decode_packed_entry_number(a0, a1);
-        if (t1 >= 0) {
-            return ((int *)*(void **)((char *)a0 + 0x18))[t1];
-        }
-    }
-    return -1;
-}
+        /* allocated but unused entries? */
+        if (oggpack_read(opb, 1)) {
+            /* yes, unused entries */
 
-// 0x80693C50, size 0x138, TODO: vorbis_book_decodevs_add
-#ifdef NON_MATCHING
-// 0x80693D90, size 0x23C. Compiles, but does not match the original code.
-int vorbis_book_decodev_add(void *a0, void *a1, int a2, int a3) {
-    int v2;
-    if (*(int *)((char *)a0 + 0x8) > 0) {
-        if (*(int *)a0 > 8) {
-            int v1 = 0;
-            while (v1 < a3) {
-                int t1 = decode_packed_entry_number(a0, a2);
-                if (t1 == -1) {
-                    return -1;
-                } else {
-                    int t2 = *(int *)((char *)a0 + 0x10) + (t1 * *(int *)a0 << 2);
-                    v2 = v1;
-                    int v3 = v1 << 2;
-                    int v4 = 0;
-                    while (v4 < *(int *)a0) {
-                        *(float *)((char *)a1 + v3) = *(float *)((char *)a1 + v3) + ((float *)t2)[v4];
-                        v2++;
-                        v3 += 4;
-                        v4++;
-                    }
-                }
-                v1 = v2;
+            for (i = 0; i < s->entries; i++) {
+                if (oggpack_read(opb, 1)) {
+                    int num = oggpack_read(opb, 5);
+                    if (num == -1) goto _eofout;
+                    s->lengthlist[i] = num + 1;
+                } else
+                    s->lengthlist[i] = 0;
             }
         } else {
-            int v5 = 0;
-            while (v5 < a3) {
-                int t3 = decode_packed_entry_number(a0, a2);
-                if (t3 == -1) {
-                    return -1;
-                } else {
-                    int t4 = *(int *)a0;
-                    int t5 = *(int *)((char *)a0 + 0x10) + (t3 * t4 << 2);
-                    if ((unsigned int)t4 <= 8) {
-                        int (*t6)(int, int, int, int) = ((int (**)(int, int, int, int))"")[t4];
-                        return t6((int)t6, t5, t4, 0);
+            /* all entries used; no tagging */
+            for (i = 0; i < s->entries; i++) {
+                int num = oggpack_read(opb, 5);
+                if (num == -1) goto _eofout;
+                s->lengthlist[i] = num + 1;
+            }
+        }
+
+        break;
+    case 1:
+        /* ordered */
+        {
+            int length = oggpack_read(opb, 5) + 1;
+            s->lengthlist = _ogg_malloc(sizeof(*s->lengthlist) * s->entries, 79);
+            if (!s->lengthlist) {
+                goto _eofout;
+            }
+
+            for (i = 0; i < s->entries;) {
+                int num = oggpack_read(opb, _ilog(s->entries - i));
+                if (num == -1) goto _eofout;
+                for (j = 0; j < num && i < s->entries; j++, i++) s->lengthlist[i] = length;
+                length++;
+            }
+        }
+        break;
+    default:
+        /* EOF */
+        return -1;
+    }
+
+    /* Do we have a mapping to unpack? */
+    switch ((s->maptype = oggpack_read(opb, 4))) {
+    case 0:
+        /* no mapping */
+        break;
+    case 1:
+    case 2:
+        /* implicitly populated value mapping */
+        /* explicitly populated value mapping */
+
+        s->q_min = oggpack_read(opb, 32);
+        s->q_delta = oggpack_read(opb, 32);
+        s->q_quant = oggpack_read(opb, 4) + 1;
+        s->q_sequencep = oggpack_read(opb, 1);
+
+        {
+            int quantvals = 0;
+            switch (s->maptype) {
+            case 1:
+                quantvals = _book_maptype1_quantvals(s);
+                break;
+            case 2:
+                quantvals = s->entries * s->dim;
+                break;
+            }
+
+            /* quantized values */
+            s->quantlist = _ogg_malloc(sizeof(*s->quantlist) * quantvals, 125);
+            if (!s->quantlist) {
+                goto _eofout;
+            }
+            for (i = 0; i < quantvals; i++) s->quantlist[i] = oggpack_read(opb, s->q_quant);
+
+            if (quantvals && s->quantlist[quantvals - 1] == -1) goto _eofout;
+        }
+        break;
+    default:
+        goto _errout;
+    }
+
+    /* all set */
+    return 0;
+
+_errout:
+_eofout:
+    vorbis_staticbook_clear(s);
+    return -1;
+}
+
+/* the 'eliminate the decode tree' optimization actually requires the codewords to be MSb first, not LSb.  This is an annoying inelegancy (and one of the first places where carefully thought out design turned out to be wrong; Vorbis II and future Ogg codecs should go to an MSb bitpacker), but not actually the huge hit it appears to be.  The first-stage decode table catches most words so that bitreverse is not in the main execution path. */
+
+static ogg_uint32_t bitreverse(ogg_uint32_t x) {
+    x = ((x >> 16) & 0x0000ffff) | ((x << 16) & 0xffff0000);
+    x = ((x >> 8) & 0x00ff00ff) | ((x << 8) & 0xff00ff00);
+    x = ((x >> 4) & 0x0f0f0f0f) | ((x << 4) & 0xf0f0f0f0);
+    x = ((x >> 2) & 0x33333333) | ((x << 2) & 0xcccccccc);
+    return ((x >> 1) & 0x55555555) | ((x << 1) & 0xaaaaaaaa);
+}
+
+static int decode_packed_entry_number(codebook *book, oggpack_buffer *b) {
+    int read = book->dec_maxlength;
+    int lo, hi;
+    int lok = oggpack_look(b, book->dec_firsttablen);
+
+    if (lok >= 0) {
+        int entry = book->dec_firsttable[lok];
+        if (entry & 0x80000000UL) {
+            lo = (entry >> 15) & 0x7fff;
+            hi = book->used_entries - (entry & 0x7fff);
+        } else {
+            oggpack_adv(b, book->dec_codelengths[entry - 1]);
+            return entry - 1;
+        }
+    } else {
+        lo = 0;
+        hi = book->used_entries;
+    }
+
+    lok = oggpack_look(b, read);
+
+    while (lok < 0 && read > 1) lok = oggpack_look(b, --read);
+    if (lok < 0) return -1;
+
+    /* bisect search for the codeword in the ordered list */
+    {
+        ogg_uint32_t testword = bitreverse((ogg_uint32_t)lok);
+
+        while (hi - lo > 1) {
+            int p = (hi - lo) >> 1;
+            int test = book->codelist[lo + p] > testword;
+            lo += p & (test - 1);
+            hi -= p & (-test);
+        }
+
+        if (book->dec_codelengths[lo] <= read) {
+            oggpack_adv(b, book->dec_codelengths[lo]);
+            return lo;
+        }
+    }
+
+    oggpack_adv(b, read);
+    return -1;
+}
+
+/* Decode side is specced and easier, because we don't need to find matches using different criteria; we simply read and map.  There are two things we need to do 'depending':
+
+   We may need to support interleave.  We don't really, but it's convenient to do it here rather than rebuild the vector later.
+
+   Cascades may be additive or multiplicitive; this is not inherent in the codebook, but set in the code using the codebook.  Like interleaving, it's easiest to do it here.
+   addmul==0 -> declarative (set the value)
+   addmul==1 -> additive
+   addmul==2 -> multiplicitive */
+
+/* returns the [original, not compacted] entry number or -1 on eof *********/
+int vorbis_book_decode(codebook *book, oggpack_buffer *b) {
+    if (book->used_entries > 0) {
+        int packed_entry = decode_packed_entry_number(book, b);
+        if (packed_entry >= 0) return book->dec_index[packed_entry];
+    }
+
+    /* if there's no dec_index, the codebook unpacking isn't collapsed */
+    return -1;
+}
+
+/* returns 0 on OK or -1 on eof *************************************/
+int vorbis_book_decodevs_add(codebook *book, float *a, oggpack_buffer *b, int n) {
+    if (book->used_entries > 0) {
+        int step = n / book->dim;
+        int *entry = alloca(sizeof(*entry) * step);
+        float **t = alloca(sizeof(*t) * step);
+        int i, j, o;
+
+        for (i = 0; i < step; i++) {
+            entry[i] = decode_packed_entry_number(book, b);
+            if (entry[i] == -1) return -1;
+            t[i] = book->valuelist + entry[i] * book->dim;
+        }
+        for (i = 0, o = 0; i < book->dim; i++, o += step)
+            for (j = 0; j < step; j++) a[o + j] += t[j][i];
+    }
+    return 0;
+}
+
+int vorbis_book_decodev_add(codebook *book, float *a, oggpack_buffer *b, int n) {
+    if (book->used_entries > 0) {
+        int i, j, entry;
+        float *t;
+
+        if (book->dim > 8) {
+            for (i = 0; i < n;) {
+                entry = decode_packed_entry_number(book, b);
+                if (entry == -1) return -1;
+                t = book->valuelist + entry * book->dim;
+                for (j = 0; j < book->dim;) a[i++] += t[j++];
+            }
+        } else {
+            for (i = 0; i < n;) {
+                entry = decode_packed_entry_number(book, b);
+                if (entry == -1) return -1;
+                t = book->valuelist + entry * book->dim;
+                j = 0;
+                switch ((int)book->dim) {
+                case 8:
+                    a[i++] += t[j++];
+                case 7:
+                    a[i++] += t[j++];
+                case 6:
+                    a[i++] += t[j++];
+                case 5:
+                    a[i++] += t[j++];
+                case 4:
+                    a[i++] += t[j++];
+                case 3:
+                    a[i++] += t[j++];
+                case 2:
+                    a[i++] += t[j++];
+                case 1:
+                    a[i++] += t[j++];
+                case 0:
+                    break;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* unlike the others, we guard against n not being an integer number of <dim> internally rather than in the upper layer (called only by floor0) */
+int vorbis_book_decodev_set(codebook *book, float *a, oggpack_buffer *b, int n) {
+    if (book->used_entries > 0) {
+        int i, j, entry;
+        float *t;
+
+        for (i = 0; i < n;) {
+            entry = decode_packed_entry_number(book, b);
+            if (entry == -1) return -1;
+            t = book->valuelist + entry * book->dim;
+            for (j = 0; j < book->dim;) a[i++] = t[j++];
+        }
+    } else {
+        int i, j;
+
+        for (i = 0; i < n;) {
+            for (j = 0; j < book->dim;) a[i++] = 0.f;
+        }
+    }
+    return 0;
+}
+
+int vorbis_book_decodevv_add(codebook *book, float **a, int offset, int ch, oggpack_buffer *b, int n) {
+    int i, j, entry;
+    int chptr = 0;
+    if (book->used_entries > 0) {
+        for (i = offset / ch; i < (offset + n) / ch;) {
+            entry = decode_packed_entry_number(book, b);
+            if (entry == -1) return -1;
+            {
+                const float *t = book->valuelist + entry * book->dim;
+                for (j = 0; j < book->dim; j++) {
+                    a[chptr++][i] += t[j];
+                    if (chptr == ch) {
+                        chptr = 0;
+                        i++;
                     }
                 }
             }
@@ -334,68 +302,3 @@ int vorbis_book_decodev_add(void *a0, void *a1, int a2, int a3) {
     }
     return 0;
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x80693FD0, size 0xF8. Compiles, but does not match the original code.
-int vorbis_book_decodev_set(void *a0, void *a1, int a2, int a3) {
-    if (*(int *)((char *)a0 + 0x8) > 0) {
-        int v1 = 0;
-        while (v1 < a3) {
-            int t1 = decode_packed_entry_number(a0, a2);
-            if (t1 == -1) {
-                return -1;
-            }
-            int v2 = v1;
-            for (int v3 = 0; v3 < *(int *)a0; v3++) {
-                ((float *)a1)[v2] = ((float *)(*(int *)((char *)a0 + 0x10) + (t1 * *(int *)a0 << 2)))[v3];
-                v2++;
-            }
-            v1 = v2;
-        }
-    } else {
-        int v4 = 0;
-        while (v4 < a3) {
-            int v5 = v4;
-            while (*(int *)a0 > 0) {
-                ((float *)a1)[v5] = 0.0f;
-                v5++;
-            }
-            v4 = v5;
-        }
-    }
-    return 0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x806940D0, size 0xEC. Compiles, but does not match the original code.
-int vorbis_book_decodevv_add(void *a0, void *a1, int a2, int a3, int a4, int a5) {
-    if (*(int *)((char *)a0 + 0x8) > 0) {
-        int v1 = a2 / a3;
-        int v2 = 0;
-        while (v1 < (a2 + a5) / a3) {
-            int t1 = decode_packed_entry_number(a0, a4);
-            if (t1 == -1) {
-                return -1;
-            }
-            int v3 = v1 << 2;
-            int v4 = v2;
-            for (int v5 = 0; v5 < *(int *)a0; v5++) {
-                *(float *)((char *)((int *)a1)[v4] + v3) = *(float *)((char *)((int *)a1)[v4] + v3) + ((float *)(*(int *)((char *)a0 + 0x10) + (t1 * *(int *)a0 << 2)))[v5];
-                int v6;
-                if (v4 + 1 == a3) {
-                    v1++;
-                    v3 += 4;
-                    v6 = 0;
-                } else {
-                    v6 = v4 + 1;
-                }
-                v4 = v6;
-            }
-            v2 = v4;
-        }
-    }
-    return 0;
-}
-#endif

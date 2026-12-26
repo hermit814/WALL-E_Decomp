@@ -1,35 +1,33 @@
-#ifdef NON_MATCHING
-// 0x80025EC0, size 0x134, line 653. Compiles, but does not match the original code.
+// 0x80025EC0, size 0x134, line 653
 namespace {
 void transform_combo_vertices(xVec3 *a0, const combo_vertex *a1, int a2, const xVec3 *a3) {
-    xVec3 *end_vert = &a0[a2];
     xVec3 *s0;
     xVec3 *s1_2;
-    xVec3 *s2;
-    float o_2;
     xVec3 *v1 = a0;
     const combo_vertex *v2;
-    for (v2 = a1; v1 != end_vert; v2 = (const combo_vertex *)((char *)v2 + 0x10)) {
-        s0 = (xVec3 *)&a3[v2->index[0]];
-        if (v2->count == 1) {
+    for (v2 = a1; v1 != a0 + a2; v2 = (const combo_vertex *)((char *)v2 + 0x10)) {
+        s0 = (xVec3 *)(a3 + v2->index[0]);
+        if (v2->count != 1 == 0) {
             xVec3Copy(v1, s0);
         } else if (v2->count == 2) {
-            v1->x = (1.0f - v2->n) * s0->x + v2->n * a3[v2->index[1]].x;
-            v1->y = (1.0f - v2->n) * s0->y + v2->n * a3[v2->index[1]].y;
-            v1->z = (1.0f - v2->n) * s0->z + v2->n * a3[v2->index[1]].z;
+            float t1 = 1.0f - v2->n;
+            const xVec3 *t2 = a3 + v2->index[1];
+            v1->x = t1 * s0->x + v2->n * t2->x;
+            v1->y = t1 * s0->y + v2->n * t2->y;
+            v1->z = t1 * s0->z + v2->n * t2->z;
         } else {
-            s1_2 = (xVec3 *)(v2->index[1] * 12);
-            s2 = (xVec3 *)&a3[v2->index[2]];
-            o_2 = 1.0f - v2->n - v2->m;
-            v1->x = v2->m * a3[v2->index[2]].x + (o_2 * s0->x + v2->n * *(float *)((char *)s1_2 + (int)a3));
-            v1->y = v2->m * s2->y + (o_2 * s0->y + v2->n * *(float *)((char *)s1_2 + (int)a3 + 0x4));
-            v1->z = v2->m * s2->z + (o_2 * s0->z + v2->n * *(float *)((char *)s1_2 + (int)a3 + 0x8));
+            s1_2 = (xVec3 *)(*(v2->index - -1) * 12);
+            float t3 = 1.0f - v2->n - v2->m;
+            v1->x = v2->m * a3[v2->index[2]].x + (t3 * s0->x + v2->n * *(float *)((char *)s1_2 + (int)a3));
+            xVec3 *t4 = (xVec3 *)(a3 + v2->index[2]);
+            v1->y = t3 * s0->y + v2->n * *(float *)((char *)s1_2 + (int)a3 + 0x4) + v2->m * t4->y;
+            v1->z = v2->m * t4->z + (t3 * s0->z + v2->n * *(float *)((char *)s1_2 + (int)a3 + 0x8));
+            s0 = t4;
         }
         v1 = (xVec3 *)((char *)v1 + 0xc);
     }
 }
 }
-#endif
 
 // 0x80026000, size 0xD60, line 813
 // TODO: void @unnamed@WAD00_cpp@::clip_decal(@unnamed@WAD00_cpp@::clip_decal_params &)

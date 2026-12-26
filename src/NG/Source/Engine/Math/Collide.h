@@ -45,51 +45,56 @@ Math::CollKDTree::LineGradient::LineGradient(const Math::Vector &a0, const Math:
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8025CB4C, size 0x19C, line 263. Compiles, but does not match the original code.
+// 0x8025CB4C, size 0x19C, line 263
+static inline void PlaneIntersectCapsule_inl1(float t1, Math::Vector &t2, float t3, const Math::CollKDTree::LineGradient *t4) {
+    t2.data.y = t4->dydz * t3 + t1;
+}
+static inline float PlaneIntersectCapsule_inl2(float t5, const Math::CollKDTree::LineGradient *t6, const float t7) {
+    return t6->dxdz * t5 + t7;
+}
+static inline float PlaneIntersectCapsule_inl3(const Math::Vector &t8) {
+    return t8.data.z;
+}
+static inline float PlaneIntersectCapsule_inl4(const Math::Vector &t9) {
+    float t10 = t9.data.x;
+    return t9.data.x;
+}
 void Math::CollKDTree::LineGradient::PlaneIntersectCapsule(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2, unsigned int a3, float a4) const {
     float delta;
-    float lineMax;
     float lineMin;
     switch (a3) {
     default:
         return;
-    case 0: {
+    case 0:
         lineMin = xmin(a1.data.x, a2.data.x);
-        lineMax = xmax(a1.data.x, a2.data.x);
-        lineMin = lineMin > a4 ? lineMin : a4;
-        lineMin = lineMin < lineMax ? lineMin : lineMax;
-        delta = lineMin - a1.data.x;
-        a0.data.x = lineMin;
-        a0.data.y = this->dydx * delta + a1.data.y;
-        a0.data.z = this->dzdx * delta + a1.data.z;
+        delta = xmax(a1.data.x, (&a2.data)->x);
+        float t11 = xmin(xmax(lineMin, a4), delta);
+        float t12 = t11 - a1.data.x;
+        a0.data.x = t11;
+        a0.data.y = this->dydx * t12 + (float)a1.data.y;
+        a0.data.z = (float)PlaneIntersectCapsule_inl3(a1) + this->dzdx * t12;
         return;
-    }
-    case 4: {
+    case 4:
         lineMin = xmin(a1.data.y, a2.data.y);
-        lineMax = xmax(a1.data.y, a2.data.y);
-        lineMin = lineMin > a4 ? lineMin : a4;
-        lineMin = lineMin < lineMax ? lineMin : lineMax;
-        delta = lineMin - a1.data.y;
-        a0.data.x = this->dxdy * delta + a1.data.x;
+        delta = xmax(a1.data.y, a2.data.y);
+        lineMin = xmax(lineMin, a4);
+        lineMin = xmin(lineMin, delta);
+        a0.data.x = this->dxdy * (delta = lineMin - (float)a1.data.y) + PlaneIntersectCapsule_inl4(a1);
         a0.data.y = lineMin;
-        a0.data.z = this->dzdy * delta + a1.data.z;
+        a0.data.z = this->dzdy * delta + (float)PlaneIntersectCapsule_inl3(a1);
         return;
-    }
-    case 8: {
-        lineMin = xmin(a1.data.z, a2.data.z);
-        lineMax = xmax(a1.data.z, a2.data.z);
-        lineMin = lineMin > a4 ? lineMin : a4;
-        lineMin = lineMin < lineMax ? lineMin : lineMax;
-        delta = lineMin - a1.data.z;
-        a0.data.x = this->dxdz * delta + a1.data.x;
-        a0.data.y = this->dydz * delta + a1.data.y;
+    case 8:
+        lineMin = xmin(PlaneIntersectCapsule_inl3(a1), a2.data.z);
+        delta = xmax(PlaneIntersectCapsule_inl3(a1), a2.data.z);
+        lineMin = xmax(lineMin, a4);
+        lineMin = lineMin < delta ? lineMin : delta;
+        float t13 = lineMin - PlaneIntersectCapsule_inl3(a1);
+        a0.data.x = PlaneIntersectCapsule_inl2(t13, this, a1.data.x);
+        PlaneIntersectCapsule_inl1(a1.data.y, a0, t13, this);
         a0.data.z = lineMin;
         return;
     }
-    }
 }
-#endif
 
 // 0x8025CCE8, size 0x6F0, line 378
 // TODO: Math::CollKDTree * Math::CollKDTree_CollideBox<Graphics::ProjectShadowView::ShadowCache, Graphics::Renderable3D>(const Math::CollKDTree &, const Math::Vector &, const Math::Vector &, Graphics::ProjectShadowView::ShadowCache &, Graphics::Renderable3D *)

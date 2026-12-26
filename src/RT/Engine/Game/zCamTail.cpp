@@ -29,25 +29,43 @@ void zNearHitSphereCollector::Reset() {
     this->m_earlyOutDistance = 3.40282e+38f;
 }
 
-#ifdef NON_MATCHING
-// 0x800A95F0, size 0x110, line 246. Compiles, but does not match the original code.
+// 0x800A95F0, size 0x110, line 246
+static inline zCamTail *create_inl1_2(zCamTail *p1158) {
+    xCamOrientType p1001 = (xCamOrientType)0;
+    p1158->orient_type = p1001;
+    zCamTail *const  p571 = p1158;
+    return p571;
+}
+static inline float create_inl2_2() {
+    return -10.0f;
+}
+static inline void create_inl3(zCamTail *p2369) {
+    p2369->driver = 0;
+}
 void zCamTail::create() {
     this->xCam::create();
     this->coord_type = (xCamCoordType)0;
-    this->orient_type = (xCamOrientType)0;
-    this->flags |= 1024;
-    this->cfg_common.priority = 129;
-    this->tailToFollowBlend = 0.5f;
-    this->collisionFrac = 1.0f;
-    this->fov = 1.5707964f;
-    this->smoothSpeed = 0.0f;
-    this->upOffset = 1.0f;
-    this->atOffset = -10.0f;
-    this->poleDist = Math::sqrt(-10.0f * -10.0f + 1.0f * 1.0f);
-    this->tunnelCurve = 0;
-    this->driver = 0;
+    zCamTail *p571 = create_inl1_2(this);
+    const zCamTail *p1339 = (const zCamTail *)p571;
+    const int p2020 = p1339->flags;
+    p571->flags = p2020 | 1024;
+    p571->cfg_common.priority = 129;
+    p571->tailToFollowBlend = 0.5f;
+    p571->collisionFrac = 1.0f;
+    p571->fov = 1.5707964f;
+    p571->smoothSpeed = 0.0f;
+    p571->upOffset = 1.0f;
+    p571->atOffset = create_inl2_2();
+    float p2489 = ((const zCamTail *)p571)->atOffset;
+    float p237 = 1.0f;
+    const zCamTail *p1903 = (const zCamTail *)p571;
+    float p2488 = p1903->atOffset;
+    float p2105 = p2489 * p2488 + p237 * p237;
+    p237 = (float)p2105;
+    p571->poleDist = Math::sqrt(p237);
+    p571->tunnelCurve = 0;
+    create_inl3(p571);
 }
-#endif
 
 // 0x800A9700, size 0x34, line 272
 void zCamTail::start() {

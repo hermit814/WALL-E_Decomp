@@ -1,214 +1,182 @@
-// GFxLoader.cpp
-// Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h.
+// GFxLoader.cpp - interface for loading movies, and the default states for opening files and making images
 
-#define INLINE_DTORS
-#include "walle/gfx_types.h"
+#include "GFxLoader.h"
+#include "GFxLoaderImpl.h"
+#include "GFxImageResource.h"
+#include "GFxLog.h"
+#include "GFxRenderConfig.h"
 
+// ***** GFxFileOpener
 
-// Functions and globals defined in other units, or later in this one
-struct VObj_C_1_005A { char pad[12]; virtual void f0(); virtual int f1(); };
-struct VObj_C_8_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
-extern void (*GFx_GFX_TagLoaderTable[5])(GFxLoadProcess *, GFxTagInfo &);
-extern void (*GFx_SWF_TagLoaderTable[85])(GFxLoadProcess *, GFxTagInfo &);
-extern "C" int __vt__9GFxLoader[];
-#ifdef NON_MATCHING
-extern "C" void *__ct__13GBufferedFileFP5GFile(void *, void *);
-extern "C" void *__ct__8GSysFileFPCcii(void *, void *, int, int);
-#endif
-
-// Emit unused functions, and inline only what is marked inline.
-#pragma force_active on
-
-#ifdef NON_MATCHING
-// 0x804DE8E0, size 0xF8, line 37. Compiles, but does not match the original code.
 GFile *GFxFileOpener::OpenFile(const char *purl) {
-    int v1 = 0;
-    void *t1 = GMemory::Alloc(48);
-    void *v2 = t1;
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    int loc_8[1];
-    if (t1) {
-        void *t2 = GMemory::Alloc(20);
-        if (t2) {
-            *(int *)t2 = 0x56471e89;
-            *(int *)((char *)t2 + 0x4) = 0x9fe1234a;
-        }
-        void *v3 = t2;
-        if (t2) {
-            v3 = __ct__8GSysFileFPCcii(t2, (void *)purl, 1, 438);
-        }
-        loc_8[0] = (int)v3;
-        v1 = 1;
-        v2 = __ct__13GBufferedFileFP5GFile(v2, v3);
-    }
-    if (v1 && loc_8[0]) {
-        ((void (*)())*(int *)((char *)*(int *)((char *)loc_8[0] + 0x4) + 0x4))();
-    }
-    return (GFile *)v2;
+    return new GBufferedFile(GPtr<GSysFile>(*new GSysFile(purl, GFileConstants::Open_Read)));
 }
-#endif
 
-// 0x804DE9E0, size 0x40, line 49
-long long GFxFileOpener::GetFileModifyTime(const char *a0) {
+SInt64 GFxFileOpener::GetFileModifyTime(const char *purl) {
     GFileStat fileStat;
-    if (GSysFile::GetFileStat(&fileStat, a0)) {
-        return fileStat.ModifyTime;
-    }
-    return 0xffffffffffffffffULL;
+    if (GSysFile::GetFileStat(&fileStat, purl)) return fileStat.ModifyTime;
+    return -1;
 }
 
-// 0x804DEA20, size 0xCC, line 64
+// Opens a file and reports errors to the log
 GFile *GFxFileOpener::OpenFileEx(const char *pfilename, GFxLog *plog) {
-    int t1 = ((VObj_C_1_005A *)this)->f1();
-    GFile *pin = (GFile *)t1;
-    int errCode = 16;
-    if (t1) {
-        errCode = ((VObj_C_8_005A *)t1)->f8();
-    }
+    GFile *pin = OpenFile(pfilename);
+    int errCode = 0x10;
+    if (pin) errCode = pin->GetErrorCode();
+
     if (!pin || errCode) {
-        if (plog) {
-            ((GFxLogBase<GFxLog> *)((char *)plog + 0x14))->LogError("Error: GFxLoader failed to open '%s'\n", pfilename);
-        }
-        if (pin) {
-            pin->pRefCountImpl->pRelease(pin, 0);
-        }
+        if (plog) plog->LogError("Error: GFxLoader failed to open '%s'\n", pfilename);
+        if (pin) pin->Release();
         return 0;
     }
     return pin;
 }
 
-#ifdef NON_MATCHING
-// 0x804DEAF0, size 0xC4, line 94. Compiles, but does not match the original code.
-void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const GFxURLBuilder::LocationInfo &loc) {
-    if (GFxURLBuilder::IsPathAbsolute(loc.FileName.pData->Data)) {
-        ppath->operator=(loc.FileName);
-        return;
+// ***** GFxURLBuilder
+
+// Joins the path of the parent and the file name
+void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc) {
+    if (IsPathAbsolute(loc.FileName)) {
+        *ppath = loc.FileName;
+    } else {
+        UPInt length = loc.ParentPath.GetSize();
+        if (length > 0) {
+            *ppath = loc.ParentPath;
+
+            UInt32 cend = loc.ParentPath[length - 1];
+            if ((cend != '\\') && (cend != '/')) *ppath += "/";
+            *ppath += loc.FileName;
+        } else {
+            *ppath = loc.FileName;
+        }
     }
-    unsigned long t1 = loc.ParentPath.pData->Size & 0x7fffffff;
-    if (t1) {
-        ppath->operator=(loc.ParentPath);
-        unsigned long cend = (signed char)*(unsigned char *)((char *)loc.ParentPath.pData + t1 + 0xb);
-        switch (cend) {
-        default:
-            ppath->operator+=("/");
+}
+
+// Absolute are "http://", "c:\", "\\share" and "/", relative "directory/file", "./file" and "../file"
+bool GFxURLBuilder::IsPathAbsolute(const char *putf8str) {
+    if (!putf8str || !*putf8str) return true;
+
+    UInt32 charVal = GUTF8Util::DecodeNextChar(&putf8str);
+    if ((charVal == '/') || (charVal == '\\')) return true;
+
+    while (charVal != 0) {
+        if (charVal == ':') {
+            // Protocol or drive
+            charVal = GUTF8Util::DecodeNextChar(&putf8str);
+            if ((charVal == '/') || (charVal == '\\')) return true;
+        } else if ((charVal == '/') || (charVal == '\\')) {
             break;
         }
-        ppath->operator+=(loc.FileName);
-        return;
+        charVal = GUTF8Util::DecodeNextChar(&putf8str);
     }
-    ppath->operator=(loc.FileName);
+    return false;
 }
-#endif
 
-// 0x804DEBC0, size 0xAC, TODO: IsPathAbsolute__13GFxURLBuilderFPCc
-// 0x804DEC70, size 0xB8, TODO: ExtractFilePath__13GFxURLBuilderFP9GFxString
-// 0x804DED30, size 0x474, TODO: CreateImage__15GFxImageCreatorFRC18GFxImageCreateInfo
-#ifdef NON_MATCHING
-// 0x804DF1B0, size 0x70, line 277. Compiles, but does not match the original code.
-GImage *GFxImageCreator::LoadBuiltinImage(GFile *a0, GFxFileConstants::FileFormatType a1, GFxResource::ResourceUse a2) {
-    GImage *v3;
-    if (a0 != (GFile *)13) {
-        GImage *v1;
-        if (a0 != (GFile *)14) {
-            GImage *pimage;
-            if (a0 != (GFile *)10) {
-                pimage = 0;
-            } else {
-                GImage *t1 = ((GImage *)this)->ReadJpeg(a0);
-                pimage = t1;
-            }
-            v1 = pimage;
-        } else {
-            GImage *t2 = GImage::ReadDDS((GFile *)this);
-            v1 = t2;
+// Removes the file name; false when there is no path
+bool GFxURLBuilder::ExtractFilePath(GFxString *ppath) {
+    SPInt length = (SPInt)ppath->GetLength();
+    SPInt i;
+    for (i = length - 1; i >= 0; i--) {
+        UInt32 charVal = ppath->GetCharAt(i);
+        if ((charVal == '/') || (charVal == '\\')) {
+            *ppath = ppath->Substring(0, i + 1);
+            break;
         }
-        v3 = v1;
-    } else {
-        int v2;
-        if (a1 == 3) {
-            v2 = 9;
-        } else {
-            v2 = 0;
+    }
+    return i >= 0;
+}
+
+// ***** GFxImageCreator
+
+GImageInfoBase *GFxImageCreator::CreateImage(const GFxImageCreateInfo &info) {
+    GPtr<GImage> pimage;
+    UInt twidth, theight;
+
+    switch (info.Type) {
+        case GFxImageCreateInfo::Input_Image:
+            pimage = info.pImage;
+            twidth = pimage->Width;
+            theight = pimage->Height;
+            break;
+
+        case GFxImageCreateInfo::Input_File: {
+            GPtr<GFile> pfile = *info.pFileOpener->OpenFile(info.pFileInfo->FileName);
+            if (!pfile) return 0;
+
+            pimage = *LoadBuiltinImage(pfile, info.pFileInfo->Format, info.Use);
+            if (!pimage) return 0;
+
+            twidth = info.pFileInfo->TargetWidth;
+            theight = info.pFileInfo->TargetHeight;
+            break;
         }
-        GImage *t3 = GImage::ReadTga((GFile *)this, (GImageBase::ImageFormat)v2);
-        v3 = t3;
-    }
-    return v3;
-}
-#endif
 
-// 0x804DF220, size 0x190, TODO: __ct__9GFxLoaderFP13GFxFileOpenerUc
-// 0x804DF3B0, size 0xA0, line 416
-GFxLoader::~GFxLoader() {
-    if (this->pImpl) {
-        this->pImpl->Release(0);
+        default: return new GImageInfo((GImage *)0);
     }
-    if (this->pStrongResourceLib) {
-        this->pStrongResourceLib->Release(0);
-    }
-}
 
-#ifdef NON_MATCHING
-// 0x804DF450, size 0x14, line 425. Compiles, but does not match the original code.
-GFxSharedState *GFxLoader::GetSharedImpl() const {
-    if (!this->pImpl) {
-        return this->pImpl;
-    }
-    return (GFxSharedState *)((char *)this->pImpl + 0x10);
-}
-#endif
+    // Image info with the image data
+    if (IsKeepingImageData()) return new GImageInfo(pimage, twidth, theight);
 
-// 0x804DF470, size 0x78, line 430
-bool GFxLoader::CheckTagLoader(int a0) const {
-    bool v3;
-    if (this->pImpl) {
-        void (*v2)(GFxLoadProcess *, GFxTagInfo &);
-        if ((unsigned int)a0 < 85) {
-            void (*t1)(GFxLoadProcess *, GFxTagInfo &) = GFx_SWF_TagLoaderTable[a0];
-            v2 = t1;
-        } else {
-            void (*v1)(GFxLoadProcess *, GFxTagInfo &);
-            if ((unsigned int)a0 >= 1000 && (unsigned int)a0 < 1005) {
-                v1 = GFx_GFX_TagLoaderTable[a0 - 1000];
-            } else {
-                v1 = 0;
-            }
-            v2 = v1;
-        }
-        v3 = v2 != 0;
-    } else {
-        v3 = false;
-    }
-    return v3 != 0;
-}
-
-// 0x804DF4F0, size 0x34, line 472
-GFxMovieDef *GFxLoader::CreateMovie(const char *a0, unsigned int a1) {
-    if (!a0 || !*a0) {
+    if (!info.pRenderConfig || !info.pRenderConfig->GetRenderer()) {
+        GFC_DEBUG_WARNING(1, "GFxImageCreator::CreateImage failed, renderer not specified");
         return 0;
     }
-    GFxLoaderImpl *t1 = this->pImpl;
-    if (t1) {
-        return t1->CreateMovie(a0, a1);
-    }
-    return 0;
+
+    // The data is needed again when the textures get lost
+    if (info.pRenderConfig->GetRendererCapBits() & GRenderer::Cap_CanLoseData) return new GImageInfo(pimage, twidth, theight);
+
+    GPtr<GTexture> ptexture = *info.pRenderConfig->GetRenderer()->CreateTexture();
+    if (!ptexture || !ptexture->InitTexture(pimage, twidth, theight)) return 0;
+    return new GImageInfo(ptexture, twidth, theight);
 }
 
-// 0x804DF590, size 0xA0, TODO: LogError__19GFxLogBase<6GFxLog>CFPCce
-// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+GImage *GFxImageCreator::LoadBuiltinImage(GFile *pin, GFxFileConstants::FileFormatType format, GFxResource::ResourceUse use) {
+    GImage *pimage = 0;
 
-// 0x804DF530, size 0x60
-#pragma dont_inline on
-void emit_1(GFxParseControl *p) { p->GFxParseControl::~GFxParseControl(); }
-#pragma dont_inline reset
-void flush_1() {}
+    switch (format) {
+        case GFxFileConstants::File_TGA:
+            pimage = GImage::ReadTga(pin, (use == GFxResource::Use_FontTexture) ? GImageBase::Image_A_8 : GImageBase::Image_None);
+            break;
+        case GFxFileConstants::File_DDS: pimage = GImage::ReadDDS(pin); break;
+        case GFxFileConstants::File_JPEG: pimage = GImage::ReadJpeg(pin); break;
+        default: break;
+    }
+    return pimage;
+}
 
-// 0x804DF630, size 0x8
-#pragma dont_inline on
-void emit_2(const GFxLogBase<GFxLoaderImpl> *p) { p->GFxLogBase<GFxLoaderImpl>::IsVerboseActionErrors(); }
-#pragma dont_inline reset
-void flush_2() {}
+// ***** GFxLoader
+
+inline void GFx_ValidateEvaluation() {}
+
+GFxLoader::GFxLoader(GFxFileOpener *pfileOpener, UByte verboseParseFlags) {
+    GFx_ValidateEvaluation();
+
+    pStrongResourceLib = new GFxResourceLib();
+    pImpl = new GFxLoaderImpl(pStrongResourceLib);
+    if (pImpl) {
+        SetFileOpener(pfileOpener);
+        GPtr<GFxParseControl> pparseControl = *new GFxParseControl(verboseParseFlags);
+        SetParseControl(pparseControl);
+    }
+}
+
+// A second loader with the states of the first one. Not used by the player.
+GFxLoader::GFxLoader(const GFxLoader &src) {
+    pImpl = new GFxLoaderImpl(*src.pImpl);
+    pStrongResourceLib = src.pStrongResourceLib;
+    if (pStrongResourceLib) pStrongResourceLib->AddRef();
+}
+
+GFxLoader::~GFxLoader() {
+    if (pImpl) pImpl->Release();
+    if (pStrongResourceLib) pStrongResourceLib->Release();
+}
+
+GFxSharedState *GFxLoader::GetSharedImpl() const { return pImpl; }
+
+bool GFxLoader::CheckTagLoader(int tagType) const { return pImpl ? pImpl->CheckTagLoader(tagType) : 0; }
+
+GFxMovieDef *GFxLoader::CreateMovie(const char *pfilename, UInt loadConstants) {
+    if (!pfilename || !*pfilename) return 0;
+    return pImpl ? pImpl->CreateMovie(pfilename, loadConstants) : 0;
+}
