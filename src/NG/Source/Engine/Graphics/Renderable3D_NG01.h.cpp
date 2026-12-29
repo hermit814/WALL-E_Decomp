@@ -26,8 +26,8 @@ inline void Graphics::Renderable3D::ComputeViewMatrix(Graphics::ViewMatrix &obje
     {
 
         Math::Matrix43 tempMat;
-        const Math::Matrix43 &worldMat = GetWorldMatrix();
-        ComputeObjectMatrix(tempMat, worldMat, viewport.znear, viewport.perspScale, viewport.orthoScale, viewport.cameraMat, scaleLockPos, cameraRelativeFlags);
+
+        ComputeObjectMatrix(tempMat, viewport.cameraMat, viewport.znear, viewport.perspScale, viewport.orthoScale, GetWorldMatrix(), scaleLockPos, cameraRelativeFlags);
 
 
 
@@ -51,8 +51,7 @@ inline void Graphics::Renderable3D::ComputeObjectMatrix(Math::Matrix43 &mat, con
     }
     else
     {
-        const Math::Matrix43 &worldMat = GetWorldMatrix();
-        ComputeObjectMatrix(mat, worldMat, viewport.znear, viewport.perspScale, viewport.orthoScale, viewport.cameraMat, scaleLockPos, cameraRelativeFlags);
+        ComputeObjectMatrix(mat, viewport.cameraMat, viewport.znear, viewport.perspScale, viewport.orthoScale, xform->worldMat, scaleLockPos, cameraRelativeFlags);
     }
 
 

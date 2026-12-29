@@ -7,16 +7,15 @@ inline const char*xLightEffectBase::GetEffectName()
 #undef k_MAX_X_LIGHTS
 #define k_MAX_X_LIGHTS 32
 
-namespace {
-xLight *sLight[k_MAX_X_LIGHTS];
-xLight sTempLights[k_MAX_TEMP_LIGHTS];
-Graphics::LightPointSpot sNGLights[k_MAX_X_LIGHTS];
-int sLightTotal;
-xLightAsset sTempLightAssets[k_MAX_TEMP_LIGHTS];
-}
-
 OG_ASSET_TYPE(light, eBaseTypeLight)
 
+namespace {
+xLight *sLight[k_MAX_X_LIGHTS];
+int sLightTotal;
+xLight sTempLights[k_MAX_TEMP_LIGHTS];
+xLightAsset sTempLightAssets[k_MAX_TEMP_LIGHTS];
+Graphics::LightPointSpot sNGLights[k_MAX_X_LIGHTS];
+}
 
 enum {
     f_XLIGHT_ON = 0x1,

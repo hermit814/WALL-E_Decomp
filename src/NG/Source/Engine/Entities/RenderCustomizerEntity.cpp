@@ -1,278 +1,507 @@
-// 0x802457B8, size 0x394, line 62
-// TODO: World::RenderCustomizerData * World::UVMovementSettingsEntity::CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &)
+// RenderCustomizerEntity.cpp: written by hand, 24 of 24 functions match the original (REV0).
 
-char zz_data_e64[4] = { 1 };
-char zz_data_e68[36] = { 1 };
+#define MAX_DTR_FRONTBUFFER 8
+World::DTRFrontBufferEntity *DTR_FRONTBUFFER[MAX_DTR_FRONTBUFFER];
+int nDTR_FRONTBUFFER;
+
+
+// line 25, expanded wherever it is used
+World::UVMovementSettingsEntity *World::UVMovementSettingsEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(UVMovementSettings));
+
+    UVMovementSettingsEntity *ent = RenderCustomizerBaseEntity::Create<UVMovementSettingsEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+
+
+    ent->mAsset = (UVMovementSettings *)baseAsset;
+
+
+
+    return ent;
+}
+
+// line 41, expanded wherever it is used
+World::UVMovementSettingsEntity::UVMovementSettingsEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL)
+{
+    typeID = 0x4A900000;
+}
+
+// 0x802457B8, size 0x394, line 62
+void *World::UVMovementSettingsEntity::CreateInstanceData(Memory::StackAllocator &allocator, ModelInstanceArticle &article, const ModelInstanceAsset::PackCustomizerInfo &customizerInfo, const ModelInstanceParamData &paramData)
+
+{
+
+    UVMovementInstanceData *instanceData = new (allocator, eMemMgrTag_Graphics) UVMovementInstanceData;
+    Graphics::Renderable3D *rend = article.GetModel().GetRenderable(paramData.rendIndex);
+
+
+
+    instanceData->uvMatrix.MakeIdentity();
+
+
+    instanceData->uvMatrix.MakeEuler(0.0f, 0.0f, DEG2RAD(mAsset->InitialDegree));
+    instanceData->uvMatrix.MakeScale(mAsset->InitialScale.U, mAsset->InitialScale.V, 1.0f);
+    instanceData->uvMatrix.MakeTranslate(mAsset->InitialTranslate.U, mAsset->InitialTranslate.V, 0.0f);
+
+    instanceData->scale.Assign(mAsset->InitialScale.U, mAsset->InitialScale.V);
+    instanceData->scalePerSec.Assign(mAsset->ScalePerSec.U, mAsset->ScalePerSec.V);
+
+    instanceData->rotation = DEG2RAD(mAsset->InitialDegree);
+    instanceData->rotationPerSec = DEG2RAD(mAsset->DegreePerSec);
+
+    instanceData->translation.Assign(mAsset->InitialTranslate.U, mAsset->InitialTranslate.V);
+    instanceData->translationPerSec.Assign(mAsset->TranslatePerSec.U, mAsset->TranslatePerSec.V);
+
+    const Graphics::Effect *effect = rend->GetGeometry()->GetEffect();
+    if (effect)
+    {
+
+        Graphics::Effect::ParamData *rendParamData = rend->GetParamData();
+        unsigned short paramHandle = effect->FindParam(Graphics::Effect::ExposureRenderable, paramData.paramIndex);
+        instanceData->rows = NULL;
+
+        if (paramHandle != 0xFFFF && rendParamData)
+        {
+
+            instanceData->rows = &rendParamData->Get<float>(paramHandle);
+        }
+    }
+
+
+
+
+    return instanceData;
+}
 
 // 0x80245B4C, size 0x44, line 107
-void World::UVMovementSettingsEntity::Deactivate() {
-    void (World::UVMovementSettingsEntity::*fn1)() = &World::UVMovementSettingsEntity::Destroy;
-    (this->*fn1)();
+void World::UVMovementSettingsEntity::Deactivate()
+{
+    DeferDestroy();
 }
 
 // 0x80245B90, size 0x14, line 112
-void World::UVMovementSettingsEntity::Destroy() {
-    if (!this) {
-        return;
-    }
-    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+void World::UVMovementSettingsEntity::Destroy()
+{
+    RenderCustomizerBaseEntity::Deactivate<UVMovementSettingsEntity>();
+}
+
+// line 117, expanded wherever it is used
+void World::UVMovementSettingsEntity::DeferDestroy()
+{
+
+    Graphics::Limbo::AutoMemberCommand<UVMovementSettingsEntity>(this, &UVMovementSettingsEntity::Destroy);
 }
 
 // 0x80245BA4, size 0x8, line 123
-unsigned int World::UVMovementSettingsEntity::GetInstanceDataSize() {
-    return 96;
+unsigned int World::UVMovementSettingsEntity::GetInstanceDataSize()
+{
+
+    return sizeof(UVMovementInstanceData);
 }
 
-#ifdef NON_MATCHING
-// 0x80245BAC, size 0x460, line 128. Compiles, but does not match the original code.
-void World::UVMovementSettingsEntity::Apply(World::RenderCustomizerData *userData) {
-    float dt;
-    float t1 = Globals::dt;
-    if (((World::UVMovementInstanceData *)userData)->rows) {
-        Math::Matrix43 resultMat;
-        Math::Matrix43 translateMat;
-        Math::Matrix43 scaleMat;
-        ((World::UVMovementInstanceData *)userData)->scale.data.x += ((World::UVMovementInstanceData *)userData)->scalePerSec.data.x * t1;
-        ((World::UVMovementInstanceData *)userData)->scale.data.y += ((World::UVMovementInstanceData *)userData)->scalePerSec.data.y * t1;
-        ((World::UVMovementInstanceData *)userData)->rotation = ((World::UVMovementInstanceData *)userData)->rotationPerSec * t1 + ((World::UVMovementInstanceData *)userData)->rotation;
-        ((World::UVMovementInstanceData *)userData)->translation.data.x += ((World::UVMovementInstanceData *)userData)->translationPerSec.data.x * t1;
-        ((World::UVMovementInstanceData *)userData)->translation.data.y += ((World::UVMovementInstanceData *)userData)->translationPerSec.data.y * t1;
-        ((World::UVMovementInstanceData *)userData)->rotation = (float)fmod(((World::UVMovementInstanceData *)userData)->rotation, 6.2831854820251465);
-        float t2 = ((World::UVMovementInstanceData *)userData)->translation.data.x;
-        if (t2 < 0.0f) {
-            ((World::UVMovementInstanceData *)userData)->translation.data.x += 1.0f;
-        } else {
-            dt = 1.0f;
-            if (t2 > dt) {
-                ((World::UVMovementInstanceData *)userData)->translation.data.x -= dt;
-            }
+// 0x80245BAC, size 0x460, line 128
+void World::UVMovementSettingsEntity::Apply(RenderCustomizerData *userData)
+{
+    UVMovementInstanceData *instanceData = (UVMovementInstanceData *)userData;
+
+    float dt = Globals::dt;
+    if (instanceData->rows)
+    {
+
+        Math::Matrix43 resultMat, rotateMat, translateMat, scaleMat, tempMat;
+
+
+
+
+        instanceData->scale += instanceData->scalePerSec * dt;
+
+
+        instanceData->rotation += instanceData->rotationPerSec * dt;
+
+
+        instanceData->translation += instanceData->translationPerSec * dt;
+
+        instanceData->rotation = Math::fmod(instanceData->rotation, 2.0f * M_PI);
+
+
+
+        if (instanceData->translation.x() < 0.0f)
+        {
+            instanceData->translation.x() += 1.0f;
         }
-        float t3 = ((World::UVMovementInstanceData *)userData)->translation.data.y;
-        if (t3 < 0.0f) {
-            ((World::UVMovementInstanceData *)userData)->translation.data.y += 1.0f;
-        } else {
-            dt = 1.0f;
-            if (t3 > dt) {
-                ((World::UVMovementInstanceData *)userData)->translation.data.y -= dt;
-            }
+
+
+        else if (instanceData->translation.x() > 1.0f)
+        {
+            instanceData->translation.x() -= 1.0f;
         }
-        *(float *)((char *)&scaleMat + 0xc) = Math::vec4OneX.data.w * ((World::UVMovementInstanceData *)userData)->scale.data.x;
-        *((float *)&scaleMat) = Math::vec4OneX.data.x * ((World::UVMovementInstanceData *)userData)->scale.data.x;
-        *(float *)((char *)&scaleMat + 0x4) = Math::vec4OneX.data.y * ((World::UVMovementInstanceData *)userData)->scale.data.x;
-        *(float *)((char *)&scaleMat + 0x8) = Math::vec4OneX.data.z * ((World::UVMovementInstanceData *)userData)->scale.data.x;
-        *(float *)((char *)&scaleMat + 0x10) = Math::vec4OneY.data.x * ((World::UVMovementInstanceData *)userData)->scale.data.y;
-        *(float *)((char *)&scaleMat + 0x14) = Math::vec4OneY.data.y * ((World::UVMovementInstanceData *)userData)->scale.data.y;
-        *(float *)((char *)&scaleMat + 0x18) = Math::vec4OneY.data.z * ((World::UVMovementInstanceData *)userData)->scale.data.y;
-        *(float *)((char *)&scaleMat + 0x1c) = Math::vec4OneY.data.w * ((World::UVMovementInstanceData *)userData)->scale.data.y;
-        *(float *)((char *)&scaleMat + 0x20) = Math::vec4OneZ.data.x * 1.0f;
-        *(float *)((char *)&scaleMat + 0x24) = Math::vec4OneZ.data.y * 1.0f;
-        *(float *)((char *)&scaleMat + 0x28) = Math::vec4OneZ.data.z * 1.0f;
-        *(float *)((char *)&scaleMat + 0x2c) = Math::vec4OneZ.data.w * 1.0f;
-        translateMat = Math::_matIdentity;
-        translateMat.v[0].data.w = ((World::UVMovementInstanceData *)userData)->translation.data.x;
-        translateMat.v[1].data.w = ((World::UVMovementInstanceData *)userData)->translation.data.y;
-        translateMat.v[2].data.w = 0.0f;
-        if (((const World::UVMovementInstanceData *)((World::UVMovementInstanceData *)userData))->rotation < 1e-05f && ((const World::UVMovementInstanceData *)((World::UVMovementInstanceData *)userData))->rotation > -1e-05f) {
-            PSMTXConcat(&translateMat, &scaleMat, &resultMat);
-        } else {
-            Math::Matrix43 rotateMat;
-            Math::Matrix43 tempMat;
-            rotateMat.MakeEulerInternal(0.0f, 0.0f, ((World::UVMovementInstanceData *)userData)->rotation);
-            rotateMat.v[0].data.w = Math::vec4Zero.data.x;
-            rotateMat.v[1].data.w = Math::vec4Zero.data.y;
-            rotateMat.v[2].data.w = Math::vec4Zero.data.z;
-            PSMTXConcat(&rotateMat, &scaleMat, &tempMat);
-            PSMTXConcat(&translateMat, &tempMat, &resultMat);
+
+
+
+        if (instanceData->translation.y() < 0.0f)
+        {
+            instanceData->translation.y() += 1.0f;
         }
-        float t4 = resultMat.v[2].data.w;
-        float t5 = resultMat.v[1].data.w;
-        float t6 = resultMat.v[0].data.w;
-        Math::Vector pos;
-        pos.data.x = t6;
-        pos.data.z = t4;
-        pos.data.y = t5;
-        float t7 = resultMat.v[0].data.x;
-        *((World::UVMovementInstanceData *)userData)->rows = t7;
-        float t8 = resultMat.v[1].data.x;
-        ((World::UVMovementInstanceData *)userData)->rows[1] = t8;
-        ((World::UVMovementInstanceData *)userData)->rows[2] = pos.data.x;
-        dt = 0.0f;
-        ((World::UVMovementInstanceData *)userData)->rows[3] = dt;
-        float t9 = resultMat.v[0].data.y;
-        ((World::UVMovementInstanceData *)userData)->rows[4] = t9;
-        float t10 = resultMat.v[1].data.y;
-        ((World::UVMovementInstanceData *)userData)->rows[5] = t10;
-        ((World::UVMovementInstanceData *)userData)->rows[6] = pos.data.y;
-        ((World::UVMovementInstanceData *)userData)->rows[7] = dt;
+
+
+        else if (instanceData->translation.y() > 1.0f)
+        {
+            instanceData->translation.y() -= 1.0f;
+        }
+
+
+
+        scaleMat.MakeScale(instanceData->scale.x(), instanceData->scale.y(), 1.0f);
+
+
+        translateMat.MakeTranslate(instanceData->translation.x(), instanceData->translation.y(), 0.0f);
+
+
+        if (instanceData->rotation < 0.00001f && instanceData->rotation > -0.00001f)
+        {
+            Math::Mul(resultMat, scaleMat, translateMat);
+        }
+        else
+        {
+            rotateMat.MakeEuler(0.0f, 0.0f, instanceData->rotation);
+            Math::Mul(tempMat, scaleMat, rotateMat);
+            Math::Mul(resultMat, tempMat, translateMat);
+        }
+
+
+        Math::Vector pos = resultMat.GetPos();
+
+
+        instanceData->rows[0] = resultMat.GetRow0().x();
+        instanceData->rows[1] = resultMat.GetRow0().y();
+        instanceData->rows[2] = pos.x();
+        instanceData->rows[3] = 0.0f;
+
+        instanceData->rows[4] = resultMat.GetRow1().x();
+        instanceData->rows[5] = resultMat.GetRow1().y();
+        instanceData->rows[6] = pos.y();
+        instanceData->rows[7] = 0.0f;
     }
+
 }
-#endif
 
 // 0x8024600C, size 0x4, line 213
-void World::UVMovementSettingsEntity::DestroyInstanceData() {
+void World::UVMovementSettingsEntity::DestroyInstanceData()
+{
+}
+
+// line 218, expanded wherever it is used
+World::TextureAnimationSettingsEntity *World::TextureAnimationSettingsEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(TextureAnimationSettings));
+
+    TextureAnimationSettingsEntity *ent = RenderCustomizerBaseEntity::Create<TextureAnimationSettingsEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+
+
+    ent->mAsset = (TextureAnimationSettings *)baseAsset;
+
+
+
+    return ent;
+}
+
+// line 234, expanded wherever it is used
+World::TextureAnimationSettingsEntity::TextureAnimationSettingsEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL)
+{
+    typeID = 0x4AA00000;
 }
 
 // 0x80246010, size 0xF4, line 233
-// TODO: World::RenderCustomizerData * World::TextureAnimationSettingsEntity::CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &)
+void *World::TextureAnimationSettingsEntity::CreateInstanceData(Memory::StackAllocator &allocator, ModelInstanceArticle &article, const ModelInstanceAsset::PackCustomizerInfo &customizerInfo, const ModelInstanceParamData &paramData)
+{
 
-char zz_data_e98[20] = { 1 };
+
+    TextureAnimationInstanceData *instanceData = new (allocator, eMemMgrTag_Graphics) TextureAnimationInstanceData;
+    Graphics::Renderable3D *rend = article.GetModel().GetRenderable(paramData.rendIndex);
+
+
+
+
+
+    instanceData->translation.Assign(0.0f);
+
+
+
+    instanceData->currentTextureFrameTableIndex = 0;
+    instanceData->currentTime = 0.0f;
+    instanceData->currentTextureIndex = mAsset->TextureFrameTable[instanceData->currentTextureFrameTableIndex].TextureIndex;
+    instanceData->timeToDisplay = mAsset->TextureFrameTable[instanceData->currentTextureFrameTableIndex].DisplayFrames / 60.0f;
+
+    const Graphics::Effect *effect = rend->GetGeometry()->GetEffect();
+    if (effect)
+    {
+
+        Graphics::Effect::ParamData *rendParamData = rend->GetParamData();
+        unsigned short paramHandle = effect->FindParam(Graphics::Effect::ExposureRenderable, paramData.paramIndex);
+        instanceData->rows = NULL;
+
+        if (paramHandle != 0xFFFF && rendParamData)
+        {
+
+            instanceData->rows = &rendParamData->Get<float>(paramHandle);
+        }
+    }
+
+
+
+    return instanceData;
+}
 
 // 0x80246104, size 0x44, line 273
-void World::TextureAnimationSettingsEntity::Deactivate() {
-    void (World::TextureAnimationSettingsEntity::*fn1)() = &World::TextureAnimationSettingsEntity::Destroy;
-    (this->*fn1)();
+void World::TextureAnimationSettingsEntity::Deactivate()
+{
+    DeferDestroy();
 }
 
 // 0x80246148, size 0x14, line 278
-void World::TextureAnimationSettingsEntity::Destroy() {
-    if (!this) {
-        return;
-    }
-    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+void World::TextureAnimationSettingsEntity::Destroy()
+{
+    RenderCustomizerBaseEntity::Deactivate<TextureAnimationSettingsEntity>();
+}
+
+// line 283, expanded wherever it is used
+void World::TextureAnimationSettingsEntity::DeferDestroy()
+{
+
+    Graphics::Limbo::AutoMemberCommand<TextureAnimationSettingsEntity>(this, &TextureAnimationSettingsEntity::Destroy);
 }
 
 // 0x8024615C, size 0x8, line 289
-unsigned int World::TextureAnimationSettingsEntity::GetInstanceDataSize() {
-    return 32;
+unsigned int World::TextureAnimationSettingsEntity::GetInstanceDataSize()
+{
+
+    return sizeof(TextureAnimationInstanceData);
 }
 
-#ifdef NON_MATCHING
-// 0x80246164, size 0x20C, line 294. Compiles, but does not match the original code.
-void World::TextureAnimationSettingsEntity::Apply(World::RenderCustomizerData *a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    if (*(int *)((char *)a0 + 0x4)) {
-        float t2 = *(float *)((char *)a0 + 0x1c);
-        float t3 = *(float *)((char *)*(int *)((char *)this + 0x10) + 0x8) * Globals::dt + *(float *)((char *)a0 + 0x18);
-        *(float *)((char *)a0 + 0x18) = t3;
-        if (t3 >= t2) {
-            int t4 = *(int *)((char *)a0 + 0x10) + 1;
-            *(float *)((char *)a0 + 0x18) = 0.0f;
-            *(int *)((char *)a0 + 0x10) = t4;
-            if ((unsigned int)t4 >= *(int *)*(int *)((char *)this + 0x10) * *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4)) {
-                *(int *)((char *)a0 + 0x10) = 0;
+// 0x80246164, size 0x20C, line 294
+void World::TextureAnimationSettingsEntity::Apply(RenderCustomizerData *userData)
+{
+    TextureAnimationInstanceData *instanceData = (TextureAnimationInstanceData *)userData;
+    float dt = Globals::dt;
+
+    if (instanceData->rows)
+    {
+
+        instanceData->currentTime += mAsset->TextureAnimationRateMultiplier * dt;
+
+        if (instanceData->currentTime >= instanceData->timeToDisplay)
+        {
+
+            instanceData->currentTime = 0.0f;
+
+
+            instanceData->currentTextureFrameTableIndex++;
+            if (instanceData->currentTextureFrameTableIndex >= mAsset->TextureRows * mAsset->TextureColumns)
+            {
+                instanceData->currentTextureFrameTableIndex = 0;
             }
-            int t5 = *(int *)((char *)a0 + 0x10) << 3;
-            int t6 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x10) + 0x10) + *(int *)((char *)a0 + 0x10) * 8);
-            *(int *)((char *)a0 + 0x14) = t6;
-            int t7 = t6 - 1;
-            *(float *)((char *)a0 + 0x1c) = *(float *)((char *)(*(int *)((char *)*(int *)((char *)this + 0x10) + 0x10) + t5) + 0x4) / 60.0f;
-            unsigned int t8 = t7 / *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4);
-            float t9 = (float)(t7 - t8 * *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4)) / (float)*(int *)((char *)*(int *)((char *)this + 0x10) + 0x4);
-            *(float *)((char *)a0 + 0x8) = t9;
-            *(float *)((char *)a0 + 0xc) = (float)(*(int *)*(int *)((char *)this + 0x10) - t8) / (float)*(int *)*(int *)((char *)this + 0x10);
-            if (t9 < 0.0f) {
-                *(float *)((char *)a0 + 0x8) = t9 + 1.0f;
-            } else {
-                if (t9 > 1.0f) {
-                    *(float *)((char *)a0 + 0x8) = t9 - 1.0f;
-                }
+            instanceData->currentTextureIndex = mAsset->TextureFrameTable[instanceData->currentTextureFrameTableIndex].TextureIndex;
+            instanceData->timeToDisplay = mAsset->TextureFrameTable[instanceData->currentTextureFrameTableIndex].DisplayFrames / 60.0f;
+
+
+
+            int row = (instanceData->currentTextureIndex - 1) / mAsset->TextureColumns;
+            int column = (instanceData->currentTextureIndex - 1) - row * mAsset->TextureColumns;
+            instanceData->translation.x() = (float)column / (float)mAsset->TextureColumns;
+            instanceData->translation.y() = (float)(mAsset->TextureRows - row) / (float)mAsset->TextureRows;
+
+
+            if (instanceData->translation.x() < 0.0f)
+            {
+                instanceData->translation.x() += 1.0f;
             }
-            float t10 = *(float *)((char *)a0 + 0xc);
-            if (t10 < 0.0f) {
-                *(float *)((char *)a0 + 0xc) = t10 + 1.0f;
-            } else {
-                if (t10 > 1.0f) {
-                    *(float *)((char *)a0 + 0xc) = t10 - 1.0f;
-                }
+
+
+            else if (instanceData->translation.x() > 1.0f)
+            {
+                instanceData->translation.x() -= 1.0f;
             }
-            *(float *)*(int *)((char *)a0 + 0x4) = 1.0f;
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0x4) = 0.0f;
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0x8) = *(float *)((char *)a0 + 0x8);
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0xc) = 0.0f;
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0x10) = 0.0f;
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0x14) = 1.0f;
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0x18) = *(float *)((char *)a0 + 0xc);
-            *(float *)((char *)*(int *)((char *)a0 + 0x4) + 0x1c) = 0.0f;
+
+
+
+            if (instanceData->translation.y() < 0.0f)
+            {
+                instanceData->translation.y() += 1.0f;
+            }
+
+
+            else if (instanceData->translation.y() > 1.0f)
+            {
+                instanceData->translation.y() -= 1.0f;
+            }
+
+
+
+            instanceData->rows[0] = 1.0f;
+            instanceData->rows[1] = 0.0f;
+            instanceData->rows[2] = instanceData->translation.x();
+            instanceData->rows[3] = 0.0f;
+
+            instanceData->rows[4] = 0.0f;
+            instanceData->rows[5] = 1.0f;
+            instanceData->rows[6] = instanceData->translation.y();
+            instanceData->rows[7] = 0.0f;
         }
     }
+
 }
-#endif
 
 // 0x80246370, size 0x4, line 366
-void World::TextureAnimationSettingsEntity::DestroyInstanceData() {
+void World::TextureAnimationSettingsEntity::DestroyInstanceData()
+{
+}
+
+// line 480, expanded wherever it is used
+World::DTRMovieEntity *World::DTRMovieEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(DTRMovieSettings));
+
+    DTRMovieEntity *ent = RenderCustomizerBaseEntity::Create<DTRMovieEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+
+
+    ent->mAsset = (DTRMovieSettings *)baseAsset;
+
+
+
+    return ent;
+}
+
+// line 496, expanded wherever it is used
+World::DTRMovieEntity::DTRMovieEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL)
+{
+    typeID = 0x4AB00000;
 }
 
 // 0x80246374, size 0x8, line 532
-void *World::DTRMovieEntity::CreateInstanceData(Memory::StackAllocator &a, World::ModelInstanceArticle &b, const World::ModelInstanceAsset::PackCustomizerInfo &c, const World::ModelInstanceParamData &d) {
-    return 0;
+void *World::DTRMovieEntity::CreateInstanceData(Memory::StackAllocator &allocator, ModelInstanceArticle &article, const ModelInstanceAsset::PackCustomizerInfo &customizerInfo, const ModelInstanceParamData &paramData)
+{
+
+
+    return NULL;
 }
 
-char zz_data_eb8[20] = { 1 };
-
 // 0x8024637C, size 0x44, line 538
-void World::DTRMovieEntity::Deactivate() {
-    void (World::DTRMovieEntity::*fn1)() = &World::DTRMovieEntity::Destroy;
-    (this->*fn1)();
+void World::DTRMovieEntity::Deactivate()
+{
+    DeferDestroy();
 }
 
 // 0x802463C0, size 0x14, line 542
-void World::DTRMovieEntity::Destroy() {
-    if (!this) {
-        return;
-    }
-    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+void World::DTRMovieEntity::Destroy()
+{
+    RenderCustomizerBaseEntity::Deactivate<DTRMovieEntity>();
+}
+
+// line 567, expanded wherever it is used
+void World::DTRMovieEntity::DeferDestroy()
+{
+
+    Graphics::Limbo::AutoMemberCommand<DTRMovieEntity>(this, &DTRMovieEntity::Destroy);
 }
 
 // 0x802463D4, size 0x8, line 606
-unsigned int World::DTRMovieEntity::GetInstanceDataSize() {
-    return 8;
+unsigned int World::DTRMovieEntity::GetInstanceDataSize()
+{
+
+
+    return sizeof(RenderCustomizerData) + sizeof(void *);
 }
 
 // 0x802463DC, size 0x4, line 611
-void World::DTRMovieEntity::Apply(World::RenderCustomizerData *a0) {
+void World::DTRMovieEntity::Apply(RenderCustomizerData *userData)
+{
+
 }
 
 // 0x802463E0, size 0x4, line 615
-void World::DTRMovieEntity::DestroyInstanceData() {
+void World::DTRMovieEntity::DestroyInstanceData()
+{
+
+}
+
+// line 619, expanded wherever it is used
+World::DTRFrontBufferEntity *World::DTRFrontBufferEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(DTRFrontBufferSettings));
+
+    DTRFrontBufferEntity *ent = RenderCustomizerBaseEntity::Create<DTRFrontBufferEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+
+
+    ent->mAsset = (DTRFrontBufferSettings *)baseAsset;
+    NGASSERT(nDTR_FRONTBUFFER < MAX_DTR_FRONTBUFFER);
+    DTR_FRONTBUFFER[nDTR_FRONTBUFFER++] = ent;
+
+    return ent;
+}
+
+// line 635, expanded wherever it is used
+World::DTRFrontBufferEntity::DTRFrontBufferEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL)
+{
+    typeID = 0x4AC00000;
 }
 
 // 0x802463E4, size 0x8, line 644
-void *World::DTRFrontBufferEntity::CreateInstanceData(Memory::StackAllocator &a, World::ModelInstanceArticle &b, const World::ModelInstanceAsset::PackCustomizerInfo &c, const World::ModelInstanceParamData &d) {
-    return 0;
+void *World::DTRFrontBufferEntity::CreateInstanceData(Memory::StackAllocator &allocator, ModelInstanceArticle &article, const ModelInstanceAsset::PackCustomizerInfo &customizerInfo, const ModelInstanceParamData &paramData)
+{
+
+
+    return NULL;
 }
 
-char zz_data_ed8[20] = { 1 };
-
 // 0x802463EC, size 0xBC, line 650
-static inline int Deactivate_inl1_2(World::DTRFrontBufferEntity *t1, int t2) {
-    for (t2 = 0; t2 < nDTR_FRONTBUFFER; t2++) {
-        if (DTR_FRONTBUFFER[t2] == t1) {
-            DTR_FRONTBUFFER[t2] = DTR_FRONTBUFFER[nDTR_FRONTBUFFER - 1];
+void World::DTRFrontBufferEntity::Deactivate()
+{
+    DeferDestroy();
+}
+
+// 0x802464A8, size 0x14, line 654
+void World::DTRFrontBufferEntity::Destroy()
+{
+    RenderCustomizerBaseEntity::Deactivate<DTRFrontBufferEntity>();
+}
+
+// line 659, expanded wherever it is used
+void World::DTRFrontBufferEntity::DeferDestroy()
+{
+    for (int i = 0; i < nDTR_FRONTBUFFER; i++)
+    {
+        if (DTR_FRONTBUFFER[i] == this)
+        {
+            DTR_FRONTBUFFER[i] = DTR_FRONTBUFFER[nDTR_FRONTBUFFER - 1];
             nDTR_FRONTBUFFER--;
-            DTR_FRONTBUFFER[nDTR_FRONTBUFFER - 1] = 0;
-            t2 = nDTR_FRONTBUFFER;
+            DTR_FRONTBUFFER[nDTR_FRONTBUFFER - 1] = NULL;
             break;
         }
     }
-    void (World::DTRFrontBufferEntity::*fn2)() = &World::DTRFrontBufferEntity::Destroy;
-    (t1 ->* fn2)();
-    return t2;
-}
-void World::DTRFrontBufferEntity::Deactivate() {
-    int v1;
-    v1 = Deactivate_inl1_2(this, v1);
-}
-
-char zz_data_ef8[16] = { 1 };
-namespace World { World::Schema *renderModeSchema = (World::Schema *)&RenderModeNS::schema; }
-
-// 0x802464A8, size 0x14, line 654
-void World::DTRFrontBufferEntity::Destroy() {
-    if (!this) {
-        return;
-    }
-    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+    Graphics::Limbo::AutoMemberCommand<DTRFrontBufferEntity>(this, &DTRFrontBufferEntity::Destroy);
 }
 
 // 0x802464BC, size 0x8, line 675
-unsigned int World::DTRFrontBufferEntity::GetInstanceDataSize() {
-    return 8;
+unsigned int World::DTRFrontBufferEntity::GetInstanceDataSize()
+{
+
+
+    return sizeof(RenderCustomizerData) + sizeof(void *);
 }
 
 // 0x802464C4, size 0x4, line 681
-void World::DTRFrontBufferEntity::Apply(World::RenderCustomizerData *a0) {
+void World::DTRFrontBufferEntity::Apply(RenderCustomizerData *userData)
+{
+
+
 }
 
 // 0x802464C8, size 0x4, line 686
-void World::DTRFrontBufferEntity::DestroyInstanceData() {
+void World::DTRFrontBufferEntity::DestroyInstanceData()
+{
+
 }

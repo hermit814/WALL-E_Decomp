@@ -3,8 +3,15 @@
 World::SchemaRegistrator *World::SchemaRegistrator::head;
 int World::SchemaRegistrator::size;
 bool World::SchemaRegistrator::commit;
+namespace
+{
+WorldModule worldmod;
+}
+static System::ModuleRegistrator worldModReg(&worldmod, "WorldModule");
+
 namespace World
 {
+System::Module *worldModule = &worldmod;
 namespace WorldPrivate
 {
 Util::PoolArray<World::Schema *> schemas;

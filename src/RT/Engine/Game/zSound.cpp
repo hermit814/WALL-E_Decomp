@@ -18,6 +18,19 @@ extern "C" int strcmp(const char *, const char *) __attribute__((nothrow)) __att
 #define OSRoundDown32B(x) (((U32)(x)) & ~(32 - 1))
 #define SOUND_MEMORY_SIZE 0x880000
 
+namespace
+{
+struct FileHandleData : public DVDFileInfo { // size 0x48 (names of the last two members: my own)
+    int curPos;
+    int lastResult;
+    bool done;
+    bool failed;
+    FileHandleData() : curPos(0), lastResult(0), done(false), failed(false) {}
+    int WaitForCallback();
+    static void DvdCallback(long, DVDFileInfo *);
+};
+}
+
 namespace FMOD
 {
 extern Global *gGlobal;

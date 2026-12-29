@@ -1,340 +1,734 @@
+// ModelInstanceArticle.cpp: written by hand, 21 of 21 functions match the original (REV0).
+
+#define ALIGN_SIZE(size, align) (((size) + (align) - 1) & ~((align) - 1))
+
+namespace World
+{
+namespace
+{
+MIAPoolConfig miaPoolConfig[] = { { 300, 368 } };
+
+#define NUM_MIA_POOL_CONFIGS (int)(sizeof(miaPoolConfig) / sizeof(miaPoolConfig[0]))
+
+// list of preallocated items: the free ones, and the entries of those in use
+template <class T> struct MIALinkedList
+{
+    struct ListEntry
+    {
+        T *item;
+        ListEntry *next;
+    };
+
+    ListEntry *entryList;
+    T *buf;
+    int itemCount;
+    int itemSize;
+    ListEntry *availEntries;
+    ListEntry *unusedList;
+
+    void Init(int count, int size)
+    {
+        NGASSERT(count > 0);
+        NGASSERT(size > 0);
+        itemCount = count;
+        itemSize = size;
+        entryList = NewArray<ListEntry>(Memory::GlobalHeap, eMemMgrTag_Model, count);
+        buf = NewArray<T>(Memory::GlobalHeap, eMemMgrTag_Model, count * size);
+        for (int i = 0; i < count; i++)
+        {
+            entryList[i].item = buf + i * size;
+            entryList[i].next = &entryList[i + 1];
+        }
+        entryList[count - 1].next = NULL;
+        availEntries = entryList;
+        unusedList = NULL;
+    }
+
+    void Cleanup()
+    {
+        DeleteArray(Memory::GlobalHeap, buf, itemCount * itemSize);
+        DeleteArray(Memory::GlobalHeap, entryList, itemCount);
+    }
+
+    T *Alloc(bool construct)
+    {
+        ListEntry *entry = availEntries;
+        if (entry == NULL)
+            return NULL;
+        T *item = entry->item;
+        availEntries = entry->next;
+        entry->next = unusedList;
+        unusedList = entry;
+        if (construct)
+        {
+            for (int i = 0; i < itemSize; i++)
+                new (&item[i]) T;
+        }
+        return item;
+    }
+
+    bool Destroy(T *item, bool destruct)
+    {
+        if (item < buf || item >= buf + itemCount * itemSize)
+            return false;
+        if (destruct)
+        {
+            for (int i = 0; i < itemSize; i++)
+                item[i].~T();
+        }
+        ListEntry *entry = unusedList;
+        entry->item = item;
+        unusedList = entry->next;
+        entry->next = availEntries;
+        availEntries = entry;
+        return true;
+    }
+};
+
+MIALinkedList<char> miaMemPools[1];
+MIALinkedList<ModelInstanceArticle> miaPool;
+}
+}
+
+
 // 0x8024059C, size 0x1C, line 50
-void World::ModelInstanceArticleSchema::Fix(World::Asset *a0, long a1, int a2) {
-    *(int *)((char *)a0 + 0x18) = *(int *)((char *)a0 + 0x18) + a1;
-    *(int *)((char *)a0 + 0x1c) = *(int *)((char *)a0 + 0x1c) + a1;
+void World::ModelInstanceArticleSchema::Fix(World::Asset *baseAsset, long addrOffset, int size)
+{
+    ModelInstanceAsset *asset = (ModelInstanceAsset *)baseAsset;
+    asset->Fix(addrOffset);
 }
 
 // 0x802405B8, size 0x8, line 55
-int World::ModelInstanceArticleSchema::GetArticleSize(int &a0, const World::Asset *a1) {
+int World::ModelInstanceArticleSchema::GetArticleSize(int &align, const World::Asset *baseAsset)
+{
+    NGASSERT(false);
+
     return 0;
 }
 
 // 0x802405C0, size 0x4, line 60
-void World::ModelInstanceArticleSchema::CreateArticle(Overseer::Goodie *a0, const World::Asset *a1, void *a2, int a3) {
+void World::ModelInstanceArticleSchema::CreateArticle(Overseer::Goodie *goodie, const World::Asset *baseAsset, void *mem, int size)
+{
+    NGASSERT(false);
+
 }
 
 // 0x802405C4, size 0x55C, line 66
-// TODO: void World::ModelInstanceArticle::GetRenderCustomizerInfo(World::ModelInstanceArticle::CreateInfo &, const Graphics::ModelPrototype &, Overseer::Goodie *, const World::ModelInstanceAsset &)
-//   locals: unk::EntityHandle *customizerHandle; unsigned int customizerIndex; int paramCount; World::ModelInstanceParamDa
-//           ta *paramData; int paramIndex
+void World::ModelInstanceArticle::GetRenderCustomizerInfo(CreateInfo &info, const Graphics::ModelPrototype &modelProto, Overseer::Goodie *goodie, const ModelInstanceAsset &asset)
+{
+    info.validRenderCustomizerCount = 0;
+    const ModelInstanceAsset::PackCustomizerInfo *customizerInfo = asset.renderCustomizers.Get();
+
+
+    info.memSize = ALIGN_SIZE(info.memSize, 16) + asset.renderCustomizerCount * sizeof(RenderCustomizerData *);
+    EntityHandle<RenderCustomizerBaseEntity> *customizerHandle;
+
+    unsigned int customizerIndex;
+
+    for (customizerIndex = 0; customizerIndex < asset.renderCustomizerCount; customizerIndex++)
+    {
+
+        const ModelInstanceParamData *paramData;
+        int paramCount = modelProto.InstanceParamLookup(customizerInfo[customizerIndex].paramKey, paramData);
+        if (paramCount)
+        {
+            if (goodie)
+            {
+                customizerHandle = goodie->Find<RenderCustomizerBaseEntity>(customizerInfo[customizerIndex].customizerID);
+            }
+            else
+
+            {
+                customizerHandle = (EntityHandle<RenderCustomizerBaseEntity> *)Overseer::GetScadManager()->FindEntity(customizerInfo[customizerIndex].customizerID);
+            }
+            if (customizerHandle)
+            {
+
+                int paramIndex;
+                for (paramIndex = 0; paramIndex < paramCount; paramIndex++)
+                {
+                    customizerHandle->Activate(Util::Referrer(NULL, "RenderCustomizer", false));
+                }
+                RenderCustomizerBaseEntity *customizerEntity = **customizerHandle;
+                info.validRenderCustomizerCount += paramCount;
+                info.memSize = ALIGN_SIZE(info.memSize, 16) + paramCount * customizerEntity->GetInstanceDataSize();
+            }
+        }
+    }
+    info.memSize = ALIGN_SIZE(info.memSize, 16) + info.validRenderCustomizerCount * sizeof(RenderCustomizerInfo);
+}
 
 // 0x80240B20, size 0x4E8, line 109
-// TODO: void World::ModelInstanceArticle::CreateRenderCustomizers(Memory::StackAllocator &, const World::ModelInstanceArticle::CreateInfo &, const Graphics::ModelPrototype &, Overseer::Goodie *, const World::ModelInstanceAsset &)
-//   locals: unk::EntityHandle *customizer; World::RenderCustomizerBaseEntity *customizerEntity; unsigned int customizerInd
-//           ex; int paramCount; World::ModelInstanceParamData *paramData; int pidx
-
-// 0x80241008, size 0xAC8, line 159
-// TODO: void World::ModelInstanceArticle::GetCreateInfo(World::ModelInstanceArticle::CreateInfo &, Overseer::Goodie *, const World::ModelInstanceAsset &, World::EntityHandle<World::ModelPrototypeEntity> *, World::EntityHandle<World::LightKitEntity> *)
-//   locals: unsigned long long *curInstParam; int i; unsigned int i; unsigned int dwordSize; World::ModelInstanceParamData
-//            *result
-
-// 0x80241D48, size 0x7A0, line 256
-// TODO: void World::ModelInstanceArticle::Create(void *, const World::ModelInstanceArticle::CreateInfo &, Overseer::Goodie *, const World::ModelInstanceAsset &, bool)
-//   locals: Graphics::ModelPrototype *proto; int rendCount; Memory::StackAllocator allocator; void *modelCreateBuffer; voi
-//           d *allParamCargoBuffer; void *allParamDataBuffer; Memory::StackAllocator paramDataAllocator; World::ModelProto
-//           typeAsset *protoAsset; unsigned long long *curInstParam; int allRendCount; int endi; int i; Graphics::Effect::
-//           ParamData *paramData; void *paramDataBuffer; int paramDataSize; Graphics::Effect *effect; Graphics::Renderable
-//           3D *rend; unsigned int i; unsigned int dwordSize; unsigned int wordSize; int paramCount; World::ModelInstanceP
-//           aramData *result; Graphics::SamplerContext context; Graphics::Texture *texture; SamplerParamData *samp; unk::E
-//           ntityHandle *textureHandle; int pidx; Graphics::Sampler *sampler; unsigned short phandle; float *srcData; Math
-//           ::Vector4 shadowColor; unsigned int finalShadowColor; float shadowAlpha; Graphics::Space::RenderAttrib viewAtt
-//           rib; Graphics::Material *mat; Graphics::Geometry *geom
-
-// 0x80242C48, size 0x18, line 503
-void World::ModelInstanceArticle::Destroy() {
-    if (!this->protoEnt) {
+void World::ModelInstanceArticle::CreateRenderCustomizers(Memory::StackAllocator &allocator, const CreateInfo &info, const Graphics::ModelPrototype &modelProto, Overseer::Goodie *goodie, const ModelInstanceAsset &asset)
+{
+    allocator.PushAlign(16);
+    renderCustomizerCount = 0;
+    renderCustomizers = NULL;
+    if (info.validRenderCustomizerCount > 0)
+    {
+        renderCustomizers = NewArray<RenderCustomizerInfo>(allocator, eMemMgrTag_Model, info.validRenderCustomizerCount);
+    }
+    else
+    {
         return;
     }
-    this->model.Destroy();
+
+    const ModelInstanceAsset::PackCustomizerInfo *customizerInfo = asset.renderCustomizers.Get();
+
+    EntityHandle<RenderCustomizerBaseEntity> *customizer;
+    RenderCustomizerBaseEntity *customizerEntity;
+    unsigned int customizerIndex;
+
+
+    for (customizerIndex = 0; customizerIndex < asset.renderCustomizerCount; customizerIndex++)
+    {
+
+        const ModelInstanceParamData *paramData;
+        int paramCount = modelProto.InstanceParamLookup(customizerInfo[customizerIndex].paramKey, paramData);
+        if (paramCount)
+        {
+            if (goodie)
+            {
+                customizer = goodie->Find<RenderCustomizerBaseEntity>(customizerInfo[customizerIndex].customizerID);
+            }
+            else
+
+            {
+                customizer = (EntityHandle<RenderCustomizerBaseEntity> *)Overseer::GetScadManager()->FindEntity(customizerInfo[customizerIndex].customizerID);
+            }
+            if (customizer)
+            {
+                customizerEntity = **customizer;
+                for (int pidx = 0; pidx < paramCount; pidx++)
+                {
+                    allocator.PushAlign(16);
+                    renderCustomizers[renderCustomizerCount].instanceData = (RenderCustomizerData *)customizerEntity->CreateInstanceData(allocator, *this, customizerInfo[customizerIndex], paramData[pidx]);
+                    renderCustomizers[renderCustomizerCount].renderCustomizerEntity = customizerEntity;
+                    renderCustomizerCount++;
+                }
+            }
+        }
+    }
+}
+
+// 0x80241008, size 0xAC8, line 159
+void World::ModelInstanceArticle::GetCreateInfo(CreateInfo &info, Overseer::Goodie *goodie, const ModelInstanceAsset &asset, EntityHandle<ModelPrototypeEntity> *protoHandle, EntityHandle<LightKitEntity> *lightKitHandle)
+
+
+{
+
+
+
+
+    if (protoHandle == NULL)
+    {
+
+        if (asset.modelPrototypeID == 0)
+        {
+            memset(&info, 0, sizeof(info));
+            info.memAlign = 1;
+            return;
+        }
+
+        if (goodie)
+            protoHandle = goodie->Find<ModelPrototypeEntity>(asset.modelPrototypeID);
+        else
+
+            protoHandle = (EntityHandle<ModelPrototypeEntity> *)Overseer::GetScadManager()->FindEntity(asset.modelPrototypeID);
+
+    }
+
+
+
+    protoHandle->Activate(Util::Referrer(NULL, "ModelPrototype", false));
+    info.protoEnt = **protoHandle;
+
+    const Graphics::ModelPrototype &modelProto = *info.protoEnt->GetModelPrototype();
+
+    int rendCount = modelProto.GetRenderableCount();
+
+    info.modelCreateSize = modelProto.GetCreateModelSize(info.modelCreateAlign);
+
+
+    info.allParamDataBufferSize = 0;
+    for (int i = 0; i < rendCount; i++)
+    {
+        const Graphics::Effect *effect = modelProto.GetRenderableBuilder(i)->GetMaterial()->GetEffect();
+        info.allParamDataBufferSize = ALIGN_SIZE(info.allParamDataBufferSize, 16) + Graphics::Effect::ParamData::GetTotalSize(effect->GetParamDataSize(Graphics::Effect::ExposureRenderable));
+
+    }
+
+
+    info.paramCargoInfo.textureCount = 0;
+    info.paramCargoInfo.bufferSize = 0;
+    const unsigned long long *curInstParam = asset.instanceParams.Get();
+    for (unsigned int i = 0; i < asset.instanceParamCount; i++)
+    {
+        const ModelInstanceParamData *result;
+        unsigned int dwordSize = (((unsigned int)*curInstParam & 0xFF) + 2) >> 1;
+        if (modelProto.InstanceParamLookup(*curInstParam, result))
+        {
+
+            if (result->paramType == 3)
+            {
+                if (((const SamplerParamData *)(curInstParam + 1))->textureID != 0)
+                {
+                    info.paramCargoInfo.textureCount++;
+                    info.paramCargoInfo.bufferSize += sizeof(TextureResourceEntity *);
+                }
+            }
+        }
+        curInstParam += dwordSize + 1;
+    }
+    info.memAlign = MAX(info.modelCreateAlign, 16);
+    info.memSize = info.modelCreateSize;
+    info.memSize = ALIGN_SIZE(info.memSize, 4) + info.paramCargoInfo.bufferSize;
+
+    info.memSize = info.allParamDataBufferSize + ALIGN_SIZE(info.memSize, 16);
+
+
+
+    if (lightKitHandle == NULL && asset.lightKitID != 0)
+    {
+        if (goodie)
+            lightKitHandle = goodie->Find<LightKitEntity>(asset.lightKitID);
+        else
+            lightKitHandle = (EntityHandle<LightKitEntity> *)Overseer::GetScadManager()->FindEntity(asset.lightKitID);
+
+    }
+
+    if (lightKitHandle)
+    {
+        lightKitHandle->Activate(Util::Referrer(NULL, "LightKit", false));
+        info.lightKitEnt = **lightKitHandle;
+    }
+    else
+        info.lightKitEnt = NULL;
+
+
+    GetRenderCustomizerInfo(info, modelProto, goodie, asset);
+}
+
+// 0x80241D48, size 0x7A0, line 256
+void World::ModelInstanceArticle::Create(void *mem, const CreateInfo &info, Overseer::Goodie *goodie, const ModelInstanceAsset &asset, bool temporary)
+{
+
+
+
+
+
+
+    if (info.protoEnt == NULL)
+    {
+        protoEnt = NULL;
+        return;
+    }
+    const Graphics::ModelPrototype *proto = info.protoEnt->GetModelPrototype();
+    int rendCount = proto->GetRenderableCount();
+
+
+    memoryPtr = mem;
+    Memory::StackAllocator allocator(mem, info.memSize);
+    allocator.PushAlign(info.modelCreateAlign);
+    void *modelCreateBuffer = NewArray<unsigned char>(allocator, eMemMgrTag_Model, info.modelCreateSize);
+    allocator.PushAlign(4);
+    void *allParamCargoBuffer = NewArray<unsigned char>(allocator, eMemMgrTag_Model, info.paramCargoInfo.bufferSize);
+    allocator.PushAlign(16);
+    void *allParamDataBuffer = NewArray<unsigned char>(allocator, eMemMgrTag_Model, info.allParamDataBufferSize);
+
+    protoEnt = info.protoEnt;
+    paramCargo.textureCount = info.paramCargoInfo.textureCount;
+    paramCargo.textureEnts = (TextureResourceEntity **)allParamCargoBuffer;
+    lightKitEnt = info.lightKitEnt;
+    projectShadowCache = 0xFFFFFFFF;
+    simpleShadowCachePtr = NULL;
+    simpleShadowCastOn.Init();
+    sceneRefCount = 0;
+
+    proto->CreateModel(&model, modelCreateBuffer, info.modelCreateSize, Math::Matrix43::Identity(), temporary, NULL);
+
+
+
+
+
+
+
+
+
+
+    Memory::StackAllocator paramDataAllocator(allParamDataBuffer, info.allParamDataBufferSize);
+    const ModelPrototypeAsset *protoAsset = (const ModelPrototypeAsset *)info.protoEnt->GetHandle()->GetGoodie()->GetAsset();
+
+    for (int i = 0, endi = rendCount; i < endi; i++)
+    {
+        Graphics::Renderable3D *rend = model.GetRenderable(i);
+
+        const Graphics::Effect *effect = rend->GetGeometry()->GetEffect();
+        const Graphics::Effect::ParamFormatTable *paramFormats = effect->GetParamFormatTable(Graphics::Effect::ExposureRenderable);
+        int paramDataSize = Graphics::Effect::ParamData::GetTotalSize(effect->GetParamDataSize(Graphics::Effect::ExposureRenderable));
+
+        paramDataAllocator.PushAlign(16);
+        void *paramDataBuffer = NewArray<unsigned char>(paramDataAllocator, eMemMgrTag_Model, paramDataSize);
+
+        Graphics::Effect::ParamData *paramData = effect->CreateParamData(Graphics::Effect::ExposureRenderable, paramDataBuffer, paramDataSize);
+        memcpy(paramData, rend->GetParamData(), paramDataSize);
+        ShaderEntity::HackSetupLightParams(paramData, effect, Graphics::Effect::ExposureRenderable);
+        rend->SetParamData(paramData);
+    }
+
+    int textureIndex = 0;
+
+    const unsigned long long *curInstParam = asset.instanceParams.Get();
+    for (unsigned int i = 0; i < asset.instanceParamCount; i++)
+    {
+        const ModelInstanceParamData *result;
+        int paramCount = proto->InstanceParamLookup(*curInstParam, result);
+        unsigned int wordSize = ((unsigned int)*curInstParam & 0xFF) + 1;
+        unsigned int dwordSize = (wordSize + 1) >> 1;
+        if (paramCount)
+        {
+        if (result->paramType == 3)
+        {
+            const SamplerParamData *samp = (const SamplerParamData *)(curInstParam + 1);
+            Graphics::Texture *texture = NULL;
+            if (samp->textureID != 0)
+            {
+
+                EntityHandle<TextureResourceEntity> *textureHandle;
+
+
+
+
+                textureHandle = goodie ? goodie->Find<TextureResourceEntity>(samp->textureID) : (EntityHandle<TextureResourceEntity> *)Overseer::GetScadManager()->FindEntity(samp->textureID);
+
+
+                textureHandle->Activate(Util::Referrer(this, "ParamCargo", true));
+                paramCargo.textureEnts[textureIndex] = **textureHandle;
+
+                texture = (*textureHandle)->GetTexture();
+                textureIndex++;
+            }
+
+
+            Graphics::SamplerContext context;
+            context.SetWad(samp->wad);
+            context.SetMipmapLODBias(samp->mipmaplodbias);
+
+
+            for (int pidx = 0; pidx < paramCount; ++pidx, ++result)
+            {
+                Graphics::Renderable3D *rend = model.GetRenderable(result->rendIndex);
+                unsigned short phandle = rend->GetGeometry()->GetEffect()->FindParam(Graphics::Effect::ExposureRenderable, result->paramIndex);
+                Graphics::Sampler *sampler = &rend->GetParamData()->Get<Graphics::Sampler>(phandle);
+                sampler->Assign(texture, context);
+            }
+        }
+        else
+        {
+
+            const float *srcData = (const float *)(curInstParam + 1);
+            for (int pidx = 0; pidx < paramCount; ++pidx, ++result)
+            {
+                Graphics::Renderable3D *rend = model.GetRenderable(result->rendIndex);
+                unsigned short phandle = rend->GetGeometry()->GetEffect()->FindParam(Graphics::Effect::ExposureRenderable, result->paramIndex);
+                memcpy(&rend->GetParamData()->Get<float>(phandle), srcData, wordSize * sizeof(float));
+            }
+        }
+        }
+        curInstParam += dwordSize + 1;
+    }
+
+
+    int allRendCount = model.GetRenderableCount();
+    for (int i = 0, endi = allRendCount; i < endi; i++)
+    {
+        Graphics::Renderable3D *rend = model.GetRenderable(i);
+
+        rend->SetParentInstance(this);
+
+
+        if (protoAsset->lightMask)
+            rend->SetLightMask(rend->GetLightMask() | (1 << (protoAsset->lightMask - 1)));
+        else
+            rend->SetLightMask(rend->GetLightMask() | 0xF);
+
+
+        Graphics::Space::RenderAttrib viewAttrib = *rend->GetViewAttrib();
+
+
+
+        rend->SetViewAttrib(viewAttrib);
+        rend->SetViewportVisibleMask((Graphics::Viewport::VisibilityMask)1);
+
+
+        if (info.lightKitEnt)
+        {
+            Graphics::Geometry *geom = rend->GetGeometry();
+            const Graphics::Material *mat = geom->GetMaterial();
+            if (mat->GetMaterialFlags() & 0x1)
+            {
+                rend->SetLightKit(&info.lightKitEnt->GetLightKit()->data, 255);
+            }
+        }
+
+        if (!temporary)
+            rend->SetProjectShadowCachePtr(&projectShadowCache);
+
+
+
+        if (asset.shadowFlags & 0x1)
+            rend->SetProjectShadowFlag(0x80);
+        if (asset.shadowFlags & 0x2)
+            rend->SetProjectShadowFlag(0x100);
+        if (asset.shadowFlags & 0x4)
+            rend->SetViewAttribSpaceFilter(6, 7);
+
+
+
+        float shadowAlpha = Basic::GetA(asset.shadowColorOverride) / 255.0f;
+        unsigned int finalShadowColor = protoAsset->shadowColor;
+        if (shadowAlpha > 0.0f)
+            finalShadowColor = asset.shadowColorOverride;
+
+        Math::Vector4 shadowColor;
+        shadowColor[0] = Basic::GetR(finalShadowColor) / 255.0f;
+        shadowColor[1] = Basic::GetG(finalShadowColor) / 255.0f;
+        shadowColor[2] = Basic::GetB(finalShadowColor) / 255.0f;
+        shadowColor[3] = Basic::GetA(finalShadowColor) / 255.0f;
+        rend->SetShadowColor(shadowColor);
+
+
+        rend->SetShadowCastDepth(asset.shadowMaxDepthOverride > 0.0f ? asset.shadowMaxDepthOverride : protoAsset->shadowMaxDepth > 0.0f ? protoAsset->shadowMaxDepth : 10.0f);
+        rend->SetShadowCastStartDepth(asset.shadowStartDepthOverride > 0.0f ? asset.shadowStartDepthOverride : protoAsset->shadowStartDepth);
+        rend->SetShadowMinBlur(asset.shadowMinBlurOverride ? asset.shadowMinBlurOverride : protoAsset->shadowMinBlur);
+        rend->SetShadowMaxBlur(asset.shadowMaxBlurOverride ? asset.shadowMaxBlurOverride : protoAsset->shadowMaxBlur);
+    }
+
+
+    CreateRenderCustomizers(allocator, info, *proto, goodie, asset);
+
+    model.CommitWorldTransformDetached();
+
+
+
+    model.InvalidateUpdateFrame();
+
+    if (temporary)
+        model.AttachTemporaryRenderables(&ModelInstanceArticle::DetachCallback);
+    else
+        model.AttachRenderables();
+}
+
+// 0x80242C48, size 0x18, line 503
+void World::ModelInstanceArticle::Destroy()
+{
+    if (protoEnt == NULL)
+        return;
+    model.Destroy();
 }
 
 // 0x80242C60, size 0x108, line 510
-void World::ModelInstanceArticle::DestroyTemporary() {
-    World::Entity *t4;
-    if (this->protoEnt) {
-        if (this->lightKitEnt) {
-            World::EntityHandleBase *t1 = this->lightKitEnt->handle;
-            t1->rc.count--;
-            if (!t1->rc.count) {
-                Overseer::Goodie *t3 = t1->goodie;
-                t4 = t1->entity;
-                t1->entity = (World::Entity *)(!t3->schema ? 0 : t3->schema->CreateStub(t1, (const World::Asset *)(t1->goodie->blobloid.blobFlags & 2 ? ((VObj_0_2_005A *)t3->blobloid.memHandle)->f2() : (int)t3->blobloid.memHandle->entry->baseAddr), t3->blobloid.blobUID, t3->blobloid.blobSize));
-                t4->Deactivate();
-            }
-            this->lightKitEnt = 0;
-        }
-        this->model.DestroyTemporary();
+void World::ModelInstanceArticle::DestroyTemporary()
+{
+    if (protoEnt == NULL)
+        return;
+
+
+    if (lightKitEnt)
+    {
+        lightKitEnt->GetHandle()->Deactivate(Util::Referrer(this, "LightKit", false));
+        lightKitEnt = NULL;
     }
+    model.DestroyTemporary();
 }
 
 // 0x80242D68, size 0x54, line 525
-void World::ModelInstanceArticle::DetachCallback(Graphics::Node *a0) {
-    ((Graphics::Scene *)this->simpleShadowCastOn.rend)->RemoveRenderable((Graphics::Renderable *)this);
-    if (this) {
-        this->~ModelInstanceArticle();
-    }
+void World::ModelInstanceArticle::DetachCallback(Graphics::Node *node)
+{
+    Graphics::Renderable3D *rend = (Graphics::Renderable3D *)node;
+
+
+
+    rend->GetScene()->RemoveRenderable(rend);
+
+
+    if (rend) rend->~Renderable3D();
 }
 
 // 0x80242DBC, size 0xC0, line 545
-static inline void Detach_inl1(World::ModelPrototypeEntity *t5, Graphics::Renderable3D * &t6, Graphics::Builder ** &t7, World::ModelInstanceArticle *t8, int t9, int &t10) {
-    unsigned short t1;
-    unsigned short t3;
-    if (t5) {
-        t1 = t8->model.renderableCount;
-        t9 = 0;
-        while (t9 != t1) {
-            t6 = t8->model.renderables[t9];
-            t6->attached = false;
-            t6->detachPending = false;
-            t6->RenderDetach();
-            t9++;
-        }
-        t3 = t8->model.modelProto->geomCount;
-        t7 = t8->model.modelProto->builders;
-        t10 = 0;
-        while (t3 > t10) {
-            t7[t10]->DetachGeometry(t8->model.geoms[t10]);
-            t10++;
-        }
+void World::ModelInstanceArticle::Detach()
+{
+    if (protoEnt)
+    {
+        model.DetachRenderables();
+        model.DetachGeometries();
     }
-}
-static inline void Detach_inl2(Graphics::Renderable3D *t11, Graphics::Builder **t12, World::ModelInstanceArticle *t13, int t14) {
-    int v2;
-    Detach_inl1(t13->protoEnt, t11, t12, t13, t14, v2);
-}
-void World::ModelInstanceArticle::Detach() {
-    Graphics::Renderable3D *t2;
-    Graphics::Builder **t4;
-    int v1;
-    Detach_inl2(t2, t4, this, v1);
 }
 
-#ifdef NON_MATCHING
-// 0x80242E84, size 0x318, line 553. Compiles, but does not match the original code.
-void World::ModelInstanceArticle::Deactivate() {
-    if (this->protoEnt) {
-        int i = 0;
-        World::EntityStub *v2;
-        int v1;
-        for (; i < this->paramCargo.textureCount; i++) {
-            World::EntityHandleBase *t1 = this->paramCargo.textureEnts[i]->handle;
-            int t2 = t1->rc.count;
-            t1->rc.count--;
-            if (!t1->rc.count) {
-                Overseer::Goodie *t3 = t1->goodie;
-                World::Entity *t4 = t1->entity;
-                if (!t3->schema) {
-                    v2 = 0;
-                } else {
-                    if (t3->blobloid.blobFlags & 2) {
-                        v1 = ((VObj_0_2_005A *)t3->blobloid.memHandle)->f2();
-                    } else {
-                        v1 = (int)t3->blobloid.memHandle->entry->baseAddr;
-                    }
-                    World::Schema *t5 = t3->schema;
-                    unsigned long long t6 = t3->blobloid.blobUID;
-                    int t7 = t3->blobloid.blobSize;
-                    World::EntityStub *t8 = t5->CreateStub(t1, (const World::Asset *)v1, t6, t7);
-                    v2 = t8;
-                }
-                t1->entity = (World::Entity *)v2;
-                t4->Deactivate();
-            }
-        }
-        World::EntityHandleBase *t9 = this->protoEnt->handle;
-        int t10 = t9->rc.count;
-        t9->rc.count--;
-        if (!t9->rc.count) {
-            Overseer::Goodie *t11 = t9->goodie;
-            World::Entity *t12 = t9->entity;
-            World::EntityStub *v4;
-            if (!t11->schema) {
-                v4 = 0;
-            } else {
-                int v3;
-                if (t11->blobloid.blobFlags & 2) {
-                    v3 = ((VObj_0_2_005A *)t11->blobloid.memHandle)->f2();
-                } else {
-                    v3 = (int)t11->blobloid.memHandle->entry->baseAddr;
-                }
-                World::Schema *t13 = t11->schema;
-                unsigned long long t14 = t11->blobloid.blobUID;
-                int t15 = t11->blobloid.blobSize;
-                World::EntityStub *t16 = t13->CreateStub(t9, (const World::Asset *)v3, t14, t15);
-                v4 = t16;
-            }
-            t9->entity = (World::Entity *)v4;
-            t12->Deactivate();
-        }
-        if (this->lightKitEnt) {
-            World::EntityHandleBase *t17 = this->lightKitEnt->handle;
-            int t18 = t17->rc.count;
-            t17->rc.count--;
-            if (!t17->rc.count) {
-                Overseer::Goodie *t19 = t17->goodie;
-                World::Entity *t20 = t17->entity;
-                World::EntityStub *v6;
-                if (!t19->schema) {
-                    v6 = 0;
-                } else {
-                    int v5;
-                    if (t19->blobloid.blobFlags & 2) {
-                        v5 = ((VObj_0_2_005A *)t19->blobloid.memHandle)->f2();
-                    } else {
-                        v5 = (int)t19->blobloid.memHandle->entry->baseAddr;
-                    }
-                    World::Schema *t21 = t19->schema;
-                    unsigned long long t22 = t19->blobloid.blobUID;
-                    int t23 = t19->blobloid.blobSize;
-                    World::EntityStub *t24 = t21->CreateStub(t17, (const World::Asset *)v5, t22, t23);
-                    v6 = t24;
-                }
-                t17->entity = (World::Entity *)v6;
-                t20->Deactivate();
-            }
-        }
-        int i_2 = 0;
-        World::EntityStub *v8;
-        int v7;
-        for (; i_2 < this->renderCustomizerCount; i_2++) {
-            World::EntityHandleBase *t25 = this->renderCustomizers[i_2].renderCustomizerEntity->handle;
-            int t26 = t25->rc.count;
-            t25->rc.count--;
-            if (!t25->rc.count) {
-                Overseer::Goodie *t27 = t25->goodie;
-                World::Entity *t28 = t25->entity;
-                if (!t27->schema) {
-                    v8 = 0;
-                } else {
-                    if (t27->blobloid.blobFlags & 2) {
-                        v7 = ((VObj_0_2_005A *)t27->blobloid.memHandle)->f2();
-                    } else {
-                        v7 = (int)t27->blobloid.memHandle->entry->baseAddr;
-                    }
-                    World::Schema *t29 = t27->schema;
-                    unsigned long long t30 = t27->blobloid.blobUID;
-                    int t31 = t27->blobloid.blobSize;
-                    World::EntityStub *t32 = t29->CreateStub(t25, (const World::Asset *)v7, t30, t31);
-                    v8 = t32;
-                }
-                t25->entity = (World::Entity *)v8;
-                t28->Deactivate();
-            }
-        }
+// 0x80242E84, size 0x318, line 553
+void World::ModelInstanceArticle::Deactivate()
+{
+    if (protoEnt == NULL)
+        return;
+
+    for (int i = 0; i < paramCargo.textureCount; i++)
+        paramCargo.textureEnts[i]->GetHandle()->Deactivate(Util::Referrer(this, "ParamCargo", true));
+    protoEnt->GetHandle()->Deactivate(Util::Referrer(NULL, "ModelPrototype", false));
+    if (lightKitEnt)
+        lightKitEnt->GetHandle()->Deactivate(Util::Referrer(NULL, "LightKit", false));
+
+    for (int i = 0; i < renderCustomizerCount; i++)
+    {
+        renderCustomizers[i].renderCustomizerEntity->GetHandle()->Deactivate(Util::Referrer(NULL, "RenderCustomizer", false));
     }
 }
-#endif
 
 // 0x8024319C, size 0x88, line 569
-void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int applyMask) {
-    RenderCustomizerInfo *t1 = this->renderCustomizers;
-    int i = 0;
-    while (i < this->renderCustomizerCount) {
-        if (applyMask & t1[i].renderCustomizerEntity->typeID) {
-            t1[i].renderCustomizerEntity->Apply(t1[i].instanceData);
+void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int applyMask)
+{
+    RenderCustomizerInfo *customizers = renderCustomizers;
+    int i;
+    for (i = 0; i < renderCustomizerCount; i++)
+    {
+        if (applyMask & customizers[i].renderCustomizerEntity->GetTypeID())
+        {
+            customizers[i].renderCustomizerEntity->Apply(customizers[i].instanceData);
         }
-        i++;
+
     }
 }
 
 // 0x80243224, size 0xA8, line 583
-void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int applyMask, World::UVMovementInstanceData *instanceData) {
-    RenderCustomizerInfo *t1 = this->renderCustomizers;
+void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int applyMask, UVMovementInstanceData *instanceData)
+{
+    RenderCustomizerInfo *customizers = renderCustomizers;
     int i;
-    i = 0;
-    World::UVMovementInstanceData *v1;
-    for (; i < this->renderCustomizerCount; i++) {
-        if (applyMask & t1[i].renderCustomizerEntity->typeID) {
-            World::RenderCustomizerData *t2 = t1[i].instanceData;
-            instanceData->SetRows(t2->GetRows());
-            v1 = instanceData;
-            instanceData = (World::UVMovementInstanceData *)((char *)instanceData + 0x60);
-            t1[i].renderCustomizerEntity->Apply(v1);
+    for (i = 0; i < renderCustomizerCount; i++)
+    {
+        if (applyMask & customizers[i].renderCustomizerEntity->GetTypeID())
+        {
+            instanceData->SetRows(customizers[i].instanceData->GetRows());
+            customizers[i].renderCustomizerEntity->Apply(instanceData++);
         }
     }
 }
 
 // 0x802432CC, size 0x10, line 597
-World::RenderCustomizerData *World::ModelInstanceArticle::GetInstanceData(int a0) {
-    return this->renderCustomizers[a0].instanceData;
+World::RenderCustomizerData *World::ModelInstanceArticle::GetInstanceData(int index)
+{
+
+    NGASSERT(index < renderCustomizerCount); NGASSERT(index >= 0);
+
+
+
+    return renderCustomizers[index].instanceData;
 }
 
 // 0x802432DC, size 0x1C, line 606
-int World::ModelInstanceArticle::GetInstanceDataSize(int a0) {
-    World::RenderCustomizerData *t1 = this->renderCustomizers[a0].instanceData;
-    return t1->GetSize();
+int World::ModelInstanceArticle::GetInstanceDataSize(int index)
+{
+
+    NGASSERT(index < renderCustomizerCount); NGASSERT(index >= 0);
+
+    return renderCustomizers[index].instanceData->GetSize();
 }
 
-char zz_data_e1c[4] = { 1 };
-
 // 0x802432F8, size 0x84, line 614
-void World::ModelInstanceArticle::AmendViewportVisibleMask(Graphics::Viewport::VisibilityMask mask) {
-    int i = this->model.renderableCount - 1;
-    for (int v1 = i * 4; i >= 0; i--, v1 -= 4) {
-        v1 = *(int *)((char *)this->model.renderables + (i << 2));
-        void (Graphics::Renderable::*fn2)(Graphics::Viewport::VisibilityMask);
-        fn2 = &Graphics::Renderable::SetViewportVisibleMask;
-        ((Graphics::Renderable *)v1 ->* fn2)(mask);
+void World::ModelInstanceArticle::AmendViewportVisibleMask(Graphics::Viewport::VisibilityMask mask)
+{
+    for (int i = model.GetRenderableCount() - 1; i >= 0; i--)
+    {
+
+        model.GetRenderable(i)->AmendViewportVisibleMask(mask);
     }
 }
 
 // 0x8024337C, size 0x5CC, line 788
-// TODO: void World::ModelInstanceArticlePool::Init()
-//   locals: int i; int size; int count
+void World::ModelInstanceArticlePool::Init()
+{
 
-#ifdef NON_MATCHING
-// 0x80243948, size 0xF4, line 811. Compiles, but does not match the original code.
-void World::ModelInstanceArticlePool::Destroy() {
-    char *t1 = World::miaPool.buf;
-    int t2 = World::miaPool.itemCount * World::miaPool.itemSize;
-    unsigned int v1;
-    for (v1 = 0; v1 < t2; v1++) {
-        ((VObj_0_0_E8EA *)((char *)t1 + v1 * 144))->f0(-1);
+
+    for (int i = 0; i < NUM_MIA_POOL_CONFIGS; i++)
+    {
+        int count = miaPoolConfig[i].count;
+        int size = miaPoolConfig[i].memSize;
+
+        NGASSERT(count > 0); NGASSERT(size > 0);
+
+
+
+        miaMemPools[i].Init(count, size);
     }
-    DeleteArray((Memory::GlobalHeapEnum)0, t1, 1);
-    DeleteArray((Memory::GlobalHeapEnum)0, World::miaPool.entryList, 1);
-    DeleteArray((Memory::GlobalHeapEnum)0, World::miaMemPools[0].buf, 1);
-    DeleteArray((Memory::GlobalHeapEnum)0, World::miaMemPools[0].entryList, 1);
+
+
+    miaPool.Init(1200, 1);
+
+
 }
-#endif
+
+// 0x80243948, size 0xF4, line 811
+void World::ModelInstanceArticlePool::Destroy()
+{
+
+    miaPool.Cleanup();
+    for (int i = 0; i < NUM_MIA_POOL_CONFIGS; i++)
+        miaMemPools[i].Cleanup();
+
+}
 
 // 0x80243A3C, size 0x16C, line 820
-// TODO: World::ModelInstanceArticle * World::ModelInstanceArticlePool::Create(const World::ModelInstanceArticle::CreateInfo &, Overseer::Goodie *, const World::ModelInstanceAsset &, bool)
-//   locals: void *mem; int memSize; int configIndex
+World::ModelInstanceArticle *World::ModelInstanceArticlePool::Create(const ModelInstanceArticle::CreateInfo &info, Overseer::Goodie *goodie, const ModelInstanceAsset &asset, bool temporary)
+{
+    void *mem = NULL;
+    int memSize = info.memSize;
 
-#ifdef NON_MATCHING
-// 0x80243BA8, size 0x15C, line 854. Compiles, but does not match the original code.
-void World::ModelInstanceArticlePool::Destroy(World::ModelInstanceArticle *art) {
-    ((VObj_0_1_663C *)art)->f1();
-    void *mem = art->memoryPtr;
-    int v1;
-    if (mem < World::miaMemPools[0].buf || mem >= &World::miaMemPools[0].buf[World::miaMemPools[0].itemCount * World::miaMemPools[0].itemSize]) {
-        v1 = 0;
-    } else {
-        ListEntry *t1 = World::miaMemPools[0].unusedList;
-        v1 = 1;
-        t1->item = (char *)mem;
-        World::miaMemPools[0].unusedList = t1->next;
-        t1->next = World::miaMemPools[0].availEntries;
-        World::miaMemPools[0].availEntries = t1;
+
+
+    int configIndex = 0; while (configIndex < NUM_MIA_POOL_CONFIGS && memSize > miaPoolConfig[configIndex].memSize)
+    {
+        configIndex++;
     }
-    if (v1) {
-        mem = 0;
+    if (configIndex < NUM_MIA_POOL_CONFIGS)
+    {
+        mem = miaMemPools[configIndex].Alloc(false);
     }
-    if (mem && mem) {
-        Memory::FreeGlobalHeap(mem, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+
+    if (mem == NULL)
+    {
+
+        mem = NewArray<char>(Memory::GlobalHeap, eMemMgrTag_Model, memSize, info.modelCreateAlign);
     }
-    art->memoryPtr = 0;
-    if (art >= (World::ModelInstanceArticle *)World::miaPool.buf && art < (World::ModelInstanceArticle *)((char *)World::miaPool.buf + (World::miaPool.itemCount * World::miaPool.itemSize) * 144)) {
-        int v2;
-        for (v2 = 0; v2 < World::miaPool.itemSize; v2++) {
-            ((VObj_0_0_E8EA *)&art[v2])->f0(-1);
-        }
-        ListEntry *t2 = World::miaPool.unusedList;
-        t2->item = (char *)art;
-        World::miaPool.unusedList = t2->next;
-        t2->next = World::miaPool.availEntries;
-        World::miaPool.availEntries = t2;
-    }
+
+
+
+
+
+
+    ModelInstanceArticle *art = miaPool.Alloc(true);
+
+
+    art->Create(mem, info, goodie, asset, temporary);
+
+    return art;
 }
-#endif
+
+// 0x80243BA8, size 0x15C, line 854
+void World::ModelInstanceArticlePool::Destroy(ModelInstanceArticle *art)
+{
+    art->Destroy();
+
+    void *mem = art->memoryPtr;
+    for (int idx = 0; idx < NUM_MIA_POOL_CONFIGS; idx++)
+    {
+        if (miaMemPools[idx].Destroy((char *)mem, false))
+        {
+            mem = NULL;
+            break;
+        }
+    }
+    if (mem)
+        DeleteArray(Memory::GlobalHeap, (char *)mem, 0);
+
+    art->memoryPtr = NULL;
+    miaPool.Destroy(art, true);
+}

@@ -1,5 +1,8 @@
-// Header of the hand-written game files (src/RT, src/NG/Source/Engine). They are not part of the build yet, see
-// "Hand-written game files" in README.md. The files under src/generated still use include/walle/types.h.
+// Header of the hand-written game files (src/RT, src/NG/Source/Engine), see "Hand-written game files" in
+// README.md. The files under src/generated use include/walle/types.h.
+//
+// "//@ NAME" marks an inline function that a source file can define itself: tools/handwritten.py then
+// leaves it out, up to the next line that starts with "//".
 // Generated from the DWARF v2 debug info, symbol table and vtables of
 // WALLEWiiMaster.elf. Names, offsets and types are the originals; anything the
 // debug info does not record is marked.
@@ -38,7 +41,7 @@ enum DisplayStatus { DisplayStatus_Ok = 0, DisplayStatus_NoModeSet = 1, DisplayS
 enum DodgeDir { DODGE_FRONT = 0, DODGE_LEFT = 1, DODGE_BACK = 2, DODGE_RIGHT = 3 };
 enum DodgeState { DODGE_NONE = 0, DODGE_START = 1, DODGE_EXECUTE = 2 };
 namespace Domains {
-enum enActType { enActType_unk };
+enum enActType { ACT_CHECKPOINT, ACT_LOAD_PARCEL, ACT_LOAD_TEXTURE_PARCEL, ACT_LOAD_PARCEL_DEBUG, ACT_LOAD_MEMFAST_PARCEL, ACT_REGISTER_ENTS = 7, ACT_UNLOAD_ALL = 8 };
 }
 namespace Domains {
 enum enVolIdx { MEMVOL_IDX_MAIN = 0, MEMVOL_IDX_WORK = 1, MEMVOL_IDX_TRACK = 2, MEMVOL_IDX_NOMORE = 3 };
@@ -97,13 +100,14 @@ namespace GStrokerTypes {
 enum LineJoinType { LineJoinType_unk };
 }
 namespace Graphics {
-enum ChannelBufferEnum { ChannelBufferEnum_unk };
+enum ChannelBufferEnum { ChannelBuffer };
 }
 namespace Graphics {
 enum PrimitiveType { PRIM_POINTLIST = 184, PRIM_LINELIST = 168, PRIM_LINESTRIP = 176, PRIM_TRILIST = 144, PRIM_TRIFAN = 160, PRIM_TRISTRIP = 152, PRIM_QUADLIST = 128 };
 }
 namespace Graphics {
 enum RenderStateCull { RenderStateCull_unk };
+enum RenderStateBlend { RSV_BLEND_ZERO = 0, RSV_BLEND_ONE = 1, RSV_BLEND_SRCCOLOR = 2, RSV_BLEND_INVSRCCOLOR = 3, RSV_BLEND_SRCALPHA = 4, RSV_BLEND_INVSRCALPHA = 5 };
 }
 namespace Graphics {
 enum SamplerStateAddress { SamplerStateAddress_unk };
@@ -118,7 +122,13 @@ enum HIO2DeviceType { HIO2_DEVICE_INVALID = -1, HIO2_DEVICE_EXI2USB_0 = 0, HIO2_
 enum HK_MEMORY_CLASS { HK_MEMORY_CLASS_ROOT = 0, HK_MEMORY_CLASS_BASE = 1, HK_MEMORY_CLASS_COLLIDE = 2, HK_MEMORY_CLASS_CONSTRAINT_SOLVER = 3, HK_MEMORY_CLASS_DYNAMICS = 4, HK_MEMORY_CLASS_EXPORT = 5, HK_MEMORY_CLASS_SERIALIZE = 6, HK_MEMORY_CLASS_GEOMETRY = 7, HK_MEMORY_CLASS_DISPLAY = 8, HK_MEMORY_CLASS_MATH = 9, HK_MEMORY_CLASS_SCENE_DATA = 10, HK_MEMORY_CLASS_VEHICLE = 11, HK_MEMORY_CLASS_DESTRUCTION = 12, HK_MEMORY_CLASS_UTILITIES = 13, HK_MEMORY_CLASS_ANIMATION = 14, HK_MEMORY_CLASS_BEHAVIOR = 15, HK_MEMORY_CLASS_CLOTH = 16, HK_MEMORY_CLASS_TOOLS = 17, HK_MEMORY_CLASS_DEMO_FRAMEWORK = 18, HK_MEMORY_CLASS_DEMO = 19, HK_MEMORY_CLASS_USER = 20, HK_MEMORY_CLASS_BASE_CLASS = 21, HK_MEMORY_CLASS_STRING = 22, HK_MEMORY_CLASS_ARRAY = 23, HK_MEMORY_CLASS_SINGLETON = 24, HK_MEMORY_CLASS_SCRATCHPAD = 25, HK_MEMORY_CLASS_STREAM = 26, HK_MEMORY_CLASS_MONITOR = 27, HK_MEMORY_CLASS_MAP = 28, HK_MEMORY_CLASS_TREE = 29, HK_MEMORY_CLASS_HKCLASS = 30, HK_MEMORY_CLASS_AGENT = 31, HK_MEMORY_CLASS_ALGORITHM = 32, HK_MEMORY_CLASS_BROAD_PHASE = 33, HK_MEMORY_CLASS_CONTACT = 34, HK_MEMORY_CLASS_DISPATCH = 35, HK_MEMORY_CLASS_MANIFOLD = 36, HK_MEMORY_CLASS_SHAPE = 37, HK_MEMORY_CLASS_COLLIDABLE = 38, HK_MEMORY_CLASS_CDINFO = 39, HK_MEMORY_CLASS_MOPP = 40, HK_MEMORY_CLASS_ACTION = 41, HK_MEMORY_CLASS_DYNCOLLIDE = 42, HK_MEMORY_CLASS_DEACTIVATOR = 43, HK_MEMORY_CLASS_CONSTRAINT = 44, HK_MEMORY_CLASS_ENTITY = 45, HK_MEMORY_CLASS_MOTION = 46, HK_MEMORY_CLASS_WORLD = 47, HK_MEMORY_CLASS_RIGID_BODY = 48, HK_MEMORY_CLASS_PHANTOM = 49, HK_MEMORY_CLASS_SIMISLAND = 50, HK_MEMORY_CLASS_CAMERA = 51, HK_MEMORY_CLASS_CHARACTER = 52, HK_MEMORY_CLASS_VDB = 53, HK_MEMORY_CLASS_INERTIA = 54, HK_MEMORY_CLASS_ANIM_UNCOMPRESSED = 55, HK_MEMORY_CLASS_ANIM_COMPRESSED = 56, HK_MEMORY_CLASS_ANIM_DATA = 57, HK_MEMORY_CLASS_ANIM_MOTION = 58, HK_MEMORY_CLASS_ANIM_RIG = 59, HK_MEMORY_CLASS_ANIM_CONTROL = 60, HK_MEMORY_CLASS_ANIM_RUNTIME = 61, HK_MEMORY_CLASS_ANIM_CACHE = 62, HK_MEMORY_CLASS_BEHAVIOR_RUNTIME = 63, HK_MEMORY_CLASS_BEHAVIOR_DEMOS = 64, HK_MEMORY_CLASS_CLOTH_RUNTIME = 65, HK_MEMORY_CLASS_CLOTH_DATA = 66, HK_MEMORY_CLASS_USER_1 = 67, HK_MEMORY_CLASS_USER_2 = 68, HK_MEMORY_CLASS_USER_3 = 69, HK_MEMORY_CLASS_USER_4 = 70, HK_MEMORY_CLASS_PRE_ALLOCATED = 71, HK_MEMORY_CLASS_MAX = 72 };
 enum HK_MOPP_SPLIT_DIRECTIONS { HK_MOPP_SPLIT_DIRECTIONS_unk };
 namespace IO {
+
+#ifdef HK_BODIES
+enum PadTiltIndex { PAD_TILT_MAIN = 0, PAD_TILT_EXTENDED = 1, MAX_PAD_TILT = 2 };
+#else
 enum PadTiltIndex { PadTiltIndex_unk };
+#endif
+
 }
 namespace IO {
 enum enMediaTarget { MEDIA_TGT_CDROM = 0, MEDIA_TGT_DVDROM = 1, MEDIA_TGT_HDLOCAL = 2, MEDIA_TGT_UNCFILE = 3, MEDIA_TGT_HDREMOTE = 4, MEDIA_TGT_NETBYTESTREAM = 5, MEDIA_TGT_HIDE = 6, MEDIA_NOMORE = 7 };
@@ -196,7 +206,7 @@ enum UnloadSceneEnum { UNLOADSCENE_NONE = 0, UNLOADSCENE_SCENESWITCH = 1, UNLOAD
 enum VITVMode { VI_TVMODE_NTSC_INT = 0, VI_TVMODE_NTSC_DS = 1, VI_TVMODE_NTSC_PROG = 2, VI_TVMODE_PAL_INT = 4, VI_TVMODE_PAL_DS = 5, VI_TVMODE_EURGB60_INT = 20, VI_TVMODE_EURGB60_DS = 21, VI_TVMODE_EURGB60_PROG = 22, VI_TVMODE_MPAL_INT = 8, VI_TVMODE_MPAL_DS = 9, VI_TVMODE_MPAL_PROG = 10, VI_TVMODE_DEBUG_INT = 12, VI_TVMODE_DEBUG_PAL_INT = 16, VI_TVMODE_DEBUG_PAL_DS = 17 };
 enum VIXFBMode { VI_XFBMODE_SF = 0, VI_XFBMODE_DF = 1 };
 enum ValueType { VT_Undefined = 0, VT_Null = 1, VT_Boolean = 2, VT_Number = 3, VT_String = 4, VT_StringW = 5, VT_ConvertBit = 16, VT_ConvertBoolean = 18, VT_ConvertNumber = 19, VT_ConvertString = 20, VT_ConvertStringW = 21 };
-enum WiiDVDError { WiiDVD_Ready = 0, WiiDVD_NoDisk = 1, WiiDVD_WrongDisk = 2, WiiDVD_RetryError = 3, WiiDVD_Busy = 4 };
+namespace OSWii { enum WiiDVDError { WiiDVD_Ready = 0, WiiDVD_NoDisk = 1, WiiDVD_WrongDisk = 2, WiiDVD_RetryError = 3, WiiDVD_Busy = 4 }; }
 enum WiiHIO2Tool { WII_NONE = 0, WII_TTY = 1, WII_SCREENSHOT = 2, WII_HVDB = 3 };
 enum WiimoteDataMode { WII_DM_BUTTON = 0, WII_DM_BUTTON_ACC = 1, WII_DM_BUTTON_ACC_IR = 2, WII_DM_BUTTON_ACC_IR_FULL = 3, WII_DM_MAX = 4 };
 namespace World {
@@ -245,7 +255,7 @@ enum _GXTevSwapSel { GX_TEV_SWAP0 = 0, GX_TEV_SWAP1 = 1, GX_TEV_SWAP2 = 2, GX_TE
 enum _GXTevColorChan { GX_CH_RED = 0, GX_CH_GREEN = 1, GX_CH_BLUE = 2, GX_CH_ALPHA = 3 };
 enum _GXCompare { GX_NEVER = 0, GX_LESS = 1, GX_EQUAL = 2, GX_LEQUAL = 3, GX_GREATER = 4, GX_NEQUAL = 5, GX_GEQUAL = 6, GX_ALWAYS = 7 };
 enum _GXAlphaOp { GX_AOP_AND = 0, GX_AOP_OR = 1, GX_AOP_XOR = 2, GX_AOP_XNOR = 3 };
-enum _GXFogType { GX_FOG_NONE = 0 };
+enum _GXFogType { GX_FOG_NONE = 0, GX_FOG_LIN = 2, GX_FOG_EXP = 4, GX_FOG_EXP2 = 5, GX_FOG_REVEXP = 6, GX_FOG_REVEXP2 = 7, GX_FOG_ORTHO_LIN = 10 };
 enum _GXClipMode { GX_CLIP_ENABLE = 0, GX_CLIP_DISABLE = 1 };
 enum _GXTexWrapMode { GX_CLAMP = 0, GX_REPEAT = 1, GX_MIRROR = 2 };
 enum _GXTexFilter { GX_NEAR = 0, GX_LINEAR = 1, GX_NEAR_MIP_NEAR = 2, GX_LIN_MIP_NEAR = 3, GX_NEAR_MIP_LIN = 4, GX_LIN_MIP_LIN = 5 };
@@ -277,13 +287,13 @@ union PPCWGPipe {
 };
 #define GXWGFifo (*(volatile PPCWGPipe *)0xCC008000)
 inline void GXEnd() {}
-inline void GXPosition2f32(float x, float y) { GXWGFifo.f32 = x; GXWGFifo.f32 = y; }
-inline void GXPosition3f32(float x, float y, float z) { GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; }
+inline void GXPosition2f32(const float x, const float y) { GXWGFifo.f32 = x; GXWGFifo.f32 = y; }
+inline void GXPosition3f32(const float x, const float y, const float z) { GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; }
 inline void GXPosition2s16(short x, short y) { GXWGFifo.s16 = x; GXWGFifo.s16 = y; }
 inline void GXPosition3s16(short x, short y, short z) { GXWGFifo.s16 = x; GXWGFifo.s16 = y; GXWGFifo.s16 = z; }
 inline void GXColor4u8(unsigned char r, unsigned char g, unsigned char b, unsigned char a) { GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a; }
 inline void GXColor1u32(unsigned long clr) { GXWGFifo.u32 = clr; }
-inline void GXTexCoord2f32(float s, float t) { GXWGFifo.f32 = s; GXWGFifo.f32 = t; }
+inline void GXTexCoord2f32(const float s, const float t) { GXWGFifo.f32 = s; GXWGFifo.f32 = t; }
 inline void GXTexCoord2s16(short s, short t) { GXWGFifo.s16 = s; GXWGFifo.s16 = t; }
 inline void GXTexCoord2u16(unsigned short s, unsigned short t) { GXWGFifo.u16 = s; GXWGFifo.u16 = t; }
 inline void GXSetTexCoordGen(int dst_coord, int func, int src_param, unsigned long mtx) { GXSetTexCoordGen2(dst_coord, func, src_param, mtx, GX_FALSE, GX_PTIDENTITY); }
@@ -419,7 +429,7 @@ enum DeactivatorType { DEACTIVATOR_INVALID = 0, DEACTIVATOR_NEVER = 1, DEACTIVAT
 enum hkpShapeType { HK_SHAPE_INVALID = 0, HK_SHAPE_CONVEX = 1, HK_FIRST_SHAPE_TYPE = 1, HK_SHAPE_SPHERE = 2, HK_SHAPE_CYLINDER = 3, HK_SHAPE_TRIANGLE = 4, HK_SHAPE_BOX = 5, HK_SHAPE_CAPSULE = 6, HK_SHAPE_CONVEX_VERTICES = 7, HK_SHAPE_COLLECTION = 8, HK_SHAPE_BV_TREE = 9, HK_SHAPE_LIST = 10, HK_SHAPE_MOPP = 11, HK_SHAPE_CONVEX_TRANSLATE = 12, HK_SHAPE_CONVEX_TRANSFORM = 13, HK_SHAPE_SAMPLED_HEIGHT_FIELD = 14, HK_SHAPE_EXTENDED_MESH = 15, HK_SHAPE_USER_SPU_COLLECTION_0 = 16, HK_SHAPE_MAX_ID_SPU = 16, HK_SHAPE_PACKED_CONVEX_VERTICES = 17, HK_SHAPE_MOPP_EMBEDDED = 18, HK_SHAPE_CONVEX_PIECE = 19, HK_SHAPE_MULTI_SPHERE = 20, HK_SHAPE_CONVEX_LIST = 21, HK_SHAPE_TRIANGLE_COLLECTION = 22, HK_SHAPE_MULTI_RAY = 23, HK_SHAPE_HEIGHT_FIELD = 24, HK_SHAPE_SPHERE_REP = 25, HK_SHAPE_BV = 26, HK_SHAPE_PLANE = 27, HK_SHAPE_TRANSFORM = 28, HK_SHAPE_PHANTOM_CALLBACK = 29, HK_SHAPE_USER0 = 30, HK_SHAPE_USER1 = 31, HK_SHAPE_USER2 = 32, HK_SHAPE_MAX_ID = 33, HK_SHAPE_ALL = -1 };
 enum hkpUpdateCollectionFilterMode { HK_UPDATE_COLLECTION_FILTER_IGNORE_SHAPE_COLLECTIONS = 0, HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS = 1 };
 enum hkpUpdateCollisionFilterOnEntityMode { HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK = 0, HK_UPDATE_FILTER_ON_ENTITY_DISABLE_ENTITY_ENTITY_COLLISIONS_ONLY = 1 };
-enum hkpUpdateCollisionFilterOnWorldMode { hkpUpdateCollisionFilterOnWorldMode_unk };
+enum hkpUpdateCollisionFilterOnWorldMode { HK_UPDATE_FILTER_ON_WORLD_FULL_CHECK = 0, HK_UPDATE_FILTER_ON_WORLD_DISABLE_ENTITY_ENTITY_COLLISIONS_ONLY = 1 };
 namespace hkpWorldOperationUtil {
 #ifdef HK_BODIES
 enum FireCallbacks { DO_FIRE_CALLBACKS, DO_NOT_FIRE_CALLBACKS };
@@ -573,9 +583,6 @@ struct SceneModule;
 }
 namespace  {
 struct StaticReceiverRayCaster;
-}
-namespace  {
-struct TaskFileRead;
 }
 namespace  {
 struct TaskingModule;
@@ -780,7 +787,6 @@ struct DebugAllocationHeader;
 struct DependencyEntry;
 struct DeptLookup;
 struct DeviceSortValue;
-struct DirLight__v2;
 struct Directory;
 struct DisconnectInfo;
 struct DoFEffectSettings;
@@ -2216,8 +2222,10 @@ struct MediaCmdWrite;
 struct MediaConfig;
 struct MediaData;
 struct MediaSysHalt;
+namespace Domains {
 struct MemAllocTable;
 struct MemCallbackList;
+}
 namespace Memory {
 struct AbstractAllocator;
 }
@@ -3106,10 +3114,6 @@ struct TOCEntry;
 struct TableEntry;
 struct TagLookup;
 struct Task;
-struct TaskFileClose;
-struct TaskFileOpen;
-struct TaskFileSeek;
-struct TaskFileWrite;
 struct Technique__v2;
 struct Teeter_Type;
 namespace  {
@@ -3226,7 +3230,7 @@ struct VectorOneXType;
 struct VelocityPointStruct;
 struct VelocityStruct;
 struct VelocityTriggerStruct;
-struct VertexPos;
+namespace Sext { struct VertexPos; }
 struct VertexStream;
 struct VibrationStruct;
 namespace Video {
@@ -5099,7 +5103,7 @@ struct GRect;
 namespace unk {
 struct GRefCountBase;
 }
-namespace unk {
+namespace UI {
 struct Glyph;
 }
 namespace unk {
@@ -5993,7 +5997,13 @@ template<class T0> struct GPtr;
 template<class T0> struct GRefCountBase;
 template<class T0> struct Pointer32 { // size 0x4
     unsigned int _p;
+#ifdef HK_BODIES
+    void Fix(long offset) { _p += offset; }
+    T0 Get(long offset) const { return (T0)(_p + offset); }
+    long GetOffset() const { return _p; }
+#else
     void Fix(long offset);
+#endif
     T0 Get() const { return (T0)_p; }
     void Set(T0 ptr) { _p = (unsigned int)ptr; }
 };
@@ -6059,6 +6069,21 @@ template<class T, unsigned int N> struct hkInplaceArray : public hkArray<T> {
     static void *operator new(unsigned long, void *p) { return p; }
     void optimizeCapacity(int numFreeElemsLeft, int shrinkExact);
 };
+//@R hkArray getCapacity int
+//@R hkArray getSize int
+//@R hkArray begin T *
+//@R hkArray end T *
+//@R hkArray __vc T &
+//@R hkArray back T &
+//@R hkArray clear void
+//@R hkArray popBack void
+//@R hkArray setSize void
+//@R hkArray setSizeUnchecked void
+//@R hkArray pushBackUnchecked void
+//@R hkArray expandByUnchecked T *
+//@R hkArray removeAt void
+//@R hkInplaceArray __ct void
+//@R hkInplaceArray __dt void
 #ifdef HK_BODIES
 template <class T0, class T1> struct hkEnum {
     T1 m_storage;
@@ -6546,6 +6571,8 @@ extern "C" int MEMCheckExpHeap(void *, int);
 #else
 #define NGASSERT(cond) ((void)0)
 #endif
+// condition of the functions of scene nodes that may be called by the render thread or, as long as the node is not attached, by the update thread (text unknown, 49 characters)
+#define NODE_THREAD_OK ((Attached() && Graphics::IsRenderThread()) || (!Attached() && Graphics::IsUpdateThread()))
 extern "C" void OSInitMutex(int);
 extern "C" void OSLockMutex(int); // OSMutex *
 extern "C" void OSUnlockMutex(int); // OSMutex *
@@ -6746,6 +6773,10 @@ template<class Compare> void QuickSort(void *pool, int count, int stride, const 
     }
 }
 }
+extern "C" void qsort(void *, unsigned long, unsigned long, int (*)(const void *, const void *));
+namespace Util {
+inline void QuickSortFP(void *base, unsigned long num, unsigned long size, int (*compare)(const void *, const void *)) { qsort(base, num, size, compare); }
+}
 #endif
 namespace Util {
 // ring of nodes, closed by the tail node of the list
@@ -6755,11 +6786,16 @@ struct NodeListBase { // size 0x8
         NodeHeader *next;
     };
     NodeHeader tail;
-    NodeListBase() { tail.next = &tail; tail.prev = &tail; }
+    NodeListBase() { tail.prev = tail.next = &tail; }
     void Clear();
     void PushBack(NodeHeader *node);
     static void Unlink(NodeHeader *node);
     bool Empty() const { return tail.next == &tail; }
+    void Erase(NodeHeader *node) {
+        NGASSERT(!Empty());
+        NGASSERT(node->next != &tail);
+        Unlink(node);
+    }
 };
 template <class T> struct NodeList : public NodeListBase { // size 0x8
     struct ConstIterator { // size 0x4
@@ -6831,7 +6867,7 @@ template <class T> struct PoolList : public PoolListBase { // size 0x1C
         bool operator==(const ConstIterator &it) const { return node == it.node; }
         bool operator!=(const ConstIterator &it) const { return node != it.node; }
         ConstIterator &operator++() { NGASSERT(node != tail); node = node->next; return *this; }
-        ConstIterator &operator--() { NGASSERT(node != tail); node = node->prev; return *this; }
+        ConstIterator &operator--() { NGASSERT(node->prev != tail); node = node->prev; return *this; }
         ConstIterator operator++(int) { ConstIterator t(*this); ++*this; return t; }
     };
     struct Iterator : public ConstIterator { // size 0x4
@@ -6847,29 +6883,42 @@ template <class T> struct PoolList : public PoolListBase { // size 0x1C
     PoolList() {}
     Iterator Begin() { NGASSERT(poolSize != 0); return Iterator(tail.next, &tail); }
     Iterator End() { NGASSERT(poolSize != 0); return Iterator(&tail, &tail); }
-    T &Front() { NGASSERT((size > 0) && (tail.next != 0)); return static_cast<NodeType *>(tail.next)->value; }
-    T &Back() { NGASSERT((size > 0) && (tail.prev != 0)); return static_cast<NodeType *>(tail.prev)->value; }
+    T &Front() { NGASSERT(size > 0 && tail.next != &tail); return static_cast<NodeType *>(tail.next)->value; }
+    T &Back() { NGASSERT(size > 0 && tail.prev != &tail); return static_cast<NodeType *>(tail.prev)->value; }
     void PushBack() {
         PoolListBase::PushBack();
         T *mem = &Back();
         new (mem) T;
     }
     void PushBack(const T &x) { PushBack(); Back() = x; }
-    Iterator Erase(Iterator it) { NGASSERT(it.node != 0); return Iterator(PoolListBase::Erase(it.node), &tail); }
-    Iterator Erase(Iterator first, Iterator last) { NGASSERT(first.node != 0); NGASSERT(last.node != 0); PoolListBase::Erase(first.node, last.node); return last; }
+    bool InPool(Iterator it) const {
+        const NodeHeader *n = it.node;
+        const NodeType *pool = static_cast<NodeType *>(poolHead);
+        return n >= pool && n < pool + poolSize;
+    }
+    Iterator GetIterator(T &x) {
+        Iterator it((NodeHeader *)((char *)&x - sizeof(NodeHeader)), &tail);
+        NGASSERT(InPool(it));
+        return it;
+    }
+    Iterator Erase(Iterator it) { NGASSERT(InPool(it)); return Iterator(PoolListBase::Erase(it.node), &tail); }
+    Iterator Erase(Iterator first, Iterator last) {
+        NGASSERT(InPool(first) || (first == last));
+        NGASSERT(InPool(last) || last == End());
+        PoolListBase::Erase(first.node, last.node);
+        return last;
+    }
     NodeType *GetPool() const { return static_cast<NodeType *>(poolHead); }
-    void SetPool(NodeType *pool, int n) {
-        NGASSERT(poolSize == 0);
-        NGASSERT(poolHead == 0);
-        PoolListBase::SetPool(pool, n);
-        if (n) {
-            NodeType *last = pool + n - 1;
-            while (pool != last) {
-                pool->next = pool + 1;
-                ++pool;
-            }
-            last->next = 0;
+    void SetPool(NodeType *pool, int size) {
+        PoolListBase::SetPool(pool, size);
+        if (size == 0) {
+            NGASSERT(poolHead == 0);
+            return;
         }
+        NGASSERT(poolHead != 0);
+        NodeType *n = pool, *endn = pool + size - 1;
+        for (; n != endn; n++) n->next = n + 1;
+        endn->next = 0;
     }
 };
 // array with a memory block of fixed size
@@ -6926,12 +6975,13 @@ template <class T> struct PoolArray { // size 0xC
     void PopBack() { NGASSERT(size > 0); --size; }
 #ifdef DEBUG
     Iterator CreateIterator(T *p) const { return Iterator(p, this); }
-#else
-    Iterator CreateIterator(T *p) const { return p; }
-#endif
     Iterator Begin() { NGASSERT((size == 0) || (pool != 0)); return CreateIterator(pool); }
-    ConstIterator Begin() const { return ((PoolArray *)this)->Begin(); }
     Iterator End() { NGASSERT((size == 0) || (pool != 0)); return CreateIterator(pool + size); }
+#else
+    Iterator Begin() { NGASSERT((size == 0) || (pool != 0)); return pool; }
+    Iterator End() { NGASSERT((size == 0) || (pool != 0)); return pool + size; }
+#endif
+    ConstIterator Begin() const { return ((PoolArray *)this)->Begin(); }
     ConstIterator End() const { return ((PoolArray *)this)->End(); }
 };
 #ifdef HK_BODIES
@@ -6950,17 +7000,17 @@ template <class T> struct CircularQueue { // size 0x10
     int MaxSize() const { return mask + 1; }
     T *GetPool() const { return pool; }
     bool Empty() const { return size == 0; }
-    void SetPool(T *p, int n) { NGASSERT(n >= 2); NGASSERT((n & (n - 1)) == 0); start = 0; size = 0; mask = n - 1; pool = p; }
-    T &At(int i) { NGASSERT((i >= 0) && (i < size)); return pool[(start + i) & mask]; }
+    void SetPool(T *p, int n) { NGASSERT(n >= 2); NGASSERT((n & (n - 1)) == 0); start = size = 0; mask = n - 1; pool = p; }
+    T &At(int index) { NGASSERT((index >= 0) && (index < Size()) && (pool != 0)); return pool[(start + index) & mask]; }
     T &operator[](int i) { return At(i); }
-    T &Front() { NGASSERT((size > 0) && (pool != 0)); return pool[start]; }
-    T &Back() { NGASSERT((size > 0) && (pool != 0)); return pool[(start + size - 1) & mask]; }
-    void PushBack() { NGASSERT((size <= mask) && (pool != 0)); ++size; }
+    T &Front() { NGASSERT(!Empty() && (pool != 0)); return pool[start]; }
+    T &Back() { NGASSERT(!Empty() && (pool != 0)); return pool[(start + size - 1) & mask]; }
+    void PushBack() { NGASSERT((Size() != MaxSize()) && (pool != 0)); ++size; new (&Back()) T; }
     void PushBack(const T &x) { PushBack(); Back() = x; }
-    void PushFront() { NGASSERT((size <= mask) && (pool != 0)); ++size; start = (start - 1) & mask; }
+    void PushFront() { NGASSERT((Size() != MaxSize()) && (pool != 0)); ++size; start = (start - 1) & mask; new (&Front()) T; }
     void PushFront(const T &x) { PushFront(); Front() = x; }
-    void PopFront() { NGASSERT(size > 0); --size; start = (start + 1) & mask; }
-    void PopBack() { NGASSERT(size > 0); --size; }
+    void PopFront() { NGASSERT(!Empty()); --size; start = (start + 1) & mask; }
+    void PopBack() { NGASSERT(!Empty()); --size; }
 };
 #endif
 // the memory block lies on the stack of the thread
@@ -6982,7 +7032,7 @@ template <class T> struct BlockAllocatorArray { // size 0x20
         T *ptr;
         Block *block;
         const BlockAllocatorArray *owner;
-        ConstIterator() {}
+        ConstIterator() : ptr(0), owner(0) {}
         ConstIterator(T *p, const BlockAllocatorArray *a) : ptr(p), owner(a) {
             for (block = a->blockPool; block; block = block->next) {
                 if (block->IsOwner(p, a->blockSize)) return;
@@ -6993,14 +7043,14 @@ template <class T> struct BlockAllocatorArray { // size 0x20
         const T *operator->() const { return &**this; }
         bool operator==(const ConstIterator &it) const { return ptr == it.ptr; }
         bool operator!=(const ConstIterator &it) const { return ptr != it.ptr; }
-        ConstIterator &operator+=(int n) { owner->BlockPtrForward(&block, &ptr, block, ptr, n); return *this; }
+        ConstIterator &operator+=(int n) { if (n >= 0) owner->BlockPtrForward(&block, &ptr, block, ptr, n); else owner->BlockPtrBack(&block, &ptr, block, ptr, -n); return *this; }
         ConstIterator &operator++() { *this += 1; return *this; }
     };
     struct Iterator : public ConstIterator { // size 0xC
         Iterator() {}
         Iterator(T *p, const BlockAllocatorArray *a) : ConstIterator(p, a) {}
         T &operator*() const { return *ConstIterator::ptr; }
-        T *operator->() const { return &**this; }
+        T *operator->() const { return (T *)ConstIterator::operator->(); }
         Iterator &operator++() { return (Iterator &)ConstIterator::operator++(); }
     };
     virtual ~BlockAllocatorArray();
@@ -7011,12 +7061,18 @@ template <class T> struct BlockAllocatorArray { // size 0x20
     int blockCount;
     Memory::GlobalHeapEnum heap;
     eMemMgrTag memTag;
+#ifdef HK_BODIES
+    BlockAllocatorArray() {}
+    BlockAllocatorArray(Memory::GlobalHeapEnum heap, eMemMgrTag tag, int n);
+    void Clear();
+    void ClearBlocks();
+#endif
     int Size() const { return size; }
     int Capacity() const { return blockCount * blockSize; }
     bool Empty() const { return size == 0; }
-    T &Back() { NGASSERT((size > 0) && (backBlock != 0)); int idx = (size - 1) % blockSize; return backBlock->pool[idx]; }
-    Iterator Begin() { NGASSERT((size == 0) || (blockPool != 0)); return Iterator(blockPool->pool, this); }
-    Iterator End() { NGASSERT((size == 0) || (blockPool != 0)); return Iterator(&backBlock->pool[(size - 1) % blockSize + 1], this); }
+    T &Back() { NGASSERT(!Empty() && (backBlock != 0)); int idx = (size - 1) % blockSize; return backBlock->pool[idx]; }
+    Iterator Begin() { NGASSERT(Empty() || (blockPool != 0)); return Iterator(blockPool->pool, this); }
+    Iterator End() { NGASSERT(Empty() || (blockPool != 0)); return Iterator(&backBlock->pool[(size - 1) % blockSize + 1], this); }
     void PushBlock();
     void PushBack();
     void PushBack(const T &x);
@@ -7044,6 +7100,24 @@ template <class T> struct BlockAllocatorArray { // size 0x20
             *outPtr = (*outBlock)->pool + n;
         }
     }
+    void BlockPtrBack(Block **outBlock, T **outPtr, Block *block, T *ptr, int n) const {
+        NGASSERT(n >= 0);
+        NGASSERT(block != 0);
+        NGASSERT(block->IsOwner(ptr, blockSize));
+        int left = ptr - block->pool;
+        if (left >= n || !block->prev) {
+            *outPtr = ptr - n;
+            *outBlock = block;
+        } else {
+            *outBlock = block->prev;
+            n -= left;
+            while (n > blockSize && (*outBlock)->prev) {
+                *outBlock = (*outBlock)->prev;
+                n -= blockSize;
+            }
+            *outPtr = (*outBlock)->pool + blockSize - n;
+        }
+    }
 };
 // blocks of a fixed size in one buffer; the free ones form a chain
 struct PoolAllocatorBase { // size 0x14
@@ -7068,12 +7142,12 @@ struct PoolAllocatorBase { // size 0x14
         NGASSERT(buffer != 0);
         NGASSERT(size > 0);
         NGASSERT(Owns(p));
-        NodeType *node = static_cast<NodeType *>(p);
-        node->next = top;
-        top = node;
+        NodeType *oldTop = top;
+        top = static_cast<NodeType *>(p);
+        top->next = oldTop;
         --size;
     }
-    bool Owns(void *p) { NGASSERT(buffer != 0); return p >= buffer && p < buffer + blockSize * maxBlocks; }
+    bool Owns(void *p) { NGASSERT(buffer != 0); return p > buffer && p < buffer + blockSize * maxBlocks; }
     bool Empty() const { return size == 0; }
     bool Full() const { return size == maxBlocks; }
     int MaxSize() const { return maxBlocks; }
@@ -7139,7 +7213,7 @@ struct System { // size 0x1
         CoreJobQueue *queue;
         int frequency;
         int iter;
-        unsigned int jobNumber;
+        volatile unsigned int jobNumber;
         unsigned int completeNumber;
         CoreJobPendingRef *pendingJobs;
         int pendingJobsSize;
@@ -7160,8 +7234,14 @@ struct System { // size 0x1
         void Exit() { NGASSERT(created); OSUnlockMutex((int)&mutex); }
     };
     struct JobProcessor { // size 0x4
+#ifdef HK_BODIES
+        virtual ~JobProcessor();
+        virtual void Start() = 0;
+        virtual void Stop() = 0;
+#else
         virtual ~JobProcessor() DTOR;
         virtual void Start();
+#endif
     };
     struct Module { // size 0x98
 #ifdef HK_BODIES
@@ -7310,6 +7390,10 @@ struct System { // size 0x1
             System::Thread thread;
             virtual ~Slot() DTOR;
             virtual void Run();
+#ifdef HK_BODIES
+            void Start() { thread.Start(this); }
+            void SignalStop() {}
+#endif
         };
         Util::PoolArray<System::CoreJobProcessor::Slot> slots;
         System::CriticalSection jobAccessCS;
@@ -7322,6 +7406,9 @@ struct System { // size 0x1
         virtual ~CoreJobProcessor();
         virtual void Start();
         virtual void Stop();
+#ifdef HK_BODIES
+        void SignalAddJob() { addJobEvent.Signal(); }
+#endif
         bool ProcessNextJob(int);
         System::CoreQueueRef *NextQueue(int);
         void SignalExeComplete(int, System::CoreQueueRef *, System::CoreJob *, unsigned int);
@@ -7412,9 +7499,15 @@ struct DataType { // size 0x10
     float w;
 };
 
+#ifdef HK_BODIES
+namespace Math { struct Vector4OneXType; struct Vector4OneYType; struct VectorOneXType; struct VectorOneYType; struct VectorOneZType; }
+#endif
 namespace Math {
 struct Vector4 { // size 0x10
-    DataType data;
+#ifdef HK_BODIES
+    typedef ::DataType DataType;
+#endif
+    ::DataType data;
     Vector4();
     Vector4(float, float, float, float);
     explicit Vector4(float f) { Assign(f); }
@@ -7443,14 +7536,20 @@ struct Vector4 { // size 0x10
     void SetScalarY(const float &f) { data.y = f; }
     void SetScalarZ(const float &f) { data.z = f; }
     void SetScalarW(const float &f) { data.w = f; }
-    float operator[](int i) const { return (&data.x)[i]; }
+    float operator[](int i) const { const float *f = (const float *)this; return f[i]; }
     float Dot(const Math::Vector4 &v) const;
     Math::Vector4 &Normalize();
+    Math::Vector4 &Normalize3();
     static const Math::Vector4 &Zero();
     static const Math::Vector4 &OneX();
     static const Math::Vector4 &OneY();
     static const Math::Vector4 &OneZ();
     Math::Vector4 &operator=(const Vector4POD &v);
+#ifdef HK_BODIES
+    Math::Vector4 &Cross(const Math::Vector4 &a, const Math::Vector4 &b);
+    Math::Vector4 &Cross(const Math::Vector4 &a, const Math::Vector4OneXType &b);
+    Math::Vector4 &Cross(const Math::Vector4 &a, const Math::Vector4OneYType &b);
+#endif
 };
 }
 
@@ -7462,6 +7561,10 @@ struct Vector : public Math::Vector4 { // size 0x10
     Math::Vector *Normalize();
     Vector(float, float, float);
     void Assign(float, float, float);
+#ifdef HK_BODIES
+    explicit Vector(float value) { Assign(value); }
+    void Assign(float value) { data.x = data.y = data.z = value; }
+#endif
     float &x();
     float &y();
     float &z();
@@ -7470,9 +7573,17 @@ struct Vector : public Math::Vector4 { // size 0x10
     float z() const;
     float Length() const;
     static const Math::Vector &Zero();
+#ifdef HK_BODIES
+    static const Math::VectorOneYType &OneY();
+#else
     static const Math::Vector &OneY();
+#endif
     static const Math::Vector &Up();
-    VectorOneXType *Left();
+#ifdef HK_BODIES
+    static const Math::VectorOneXType &Left();
+#else
+    ::VectorOneXType *Left();
+#endif
     float operator[](int) const;
     // inline members, names from the debug build's map file
     Vector(const Math::Vector3 &v);
@@ -7480,15 +7591,34 @@ struct Vector : public Math::Vector4 { // size 0x10
     float GetScalarX() const { return Vector4::GetScalarX(); }
     float GetScalarY() const { return Vector4::GetScalarY(); }
     float GetScalarZ() const { return Vector4::GetScalarZ(); }
+#ifdef HK_BODIES
+    float Dot(const Math::Vector &v) const;
+    Math::Vector &Cross(const Math::Vector &a, const Math::Vector &b);
+    Math::Vector &Cross(const Math::Vector &a, const Math::VectorOneXType &b);
+    Math::Vector &Cross(const Math::Vector &a, const Math::VectorOneYType &b);
+    Math::Vector &Cross(const Math::Vector &a, const Math::VectorOneZType &b);
+    static const Math::VectorOneXType &OneX();
+    static const Math::VectorOneZType &OneZ();
+    float LengthSqr() const;
+    float DistanceTo(const Math::Vector &v) const;
+    float DistanceToSqr(const Math::Vector &v) const;
+#endif
 };
+#ifdef HK_BODIES
+struct VectorOneXType : public Vector {};
+struct VectorOneYType : public Vector {};
+struct VectorOneZType : public Vector {};
+#endif
 }
 
 namespace  {
 struct BoundingBox { // size 0x20
     Math::Vector lower;
     Math::Vector upper;
-    Math::Vector Point(int) const;
+    BoundingBox();
     BoundingBox(const Math::Vector *, int);
+    void Merge(const Math::Vector *);
+    Math::Vector Point(int) const;
 };
 }
 
@@ -7496,6 +7626,8 @@ namespace  {
 struct BoundingSphere { // size 0x14
     Math::Vector centerVec;
     float radius;
+    BoundingSphere(const BoundingSphere &);
+    BoundingSphere(const BoundingBox *);
 };
 }
 
@@ -7622,6 +7754,8 @@ struct Node { // size 0xC
     bool Attached() const;
     void Detach();
     void ApplyAttachTemporary(void (*detachCB)(Graphics::Node *));
+    void ApplyAttach();
+    void ApplyDetach();
     void AttachTemporary(void (*detachCallback)(Graphics::Node *));
 #ifdef HK_BODIES
     void SceneDetach() { attached = false; detachPending = false; RenderDetach(); }
@@ -7643,14 +7777,20 @@ struct RenderMode : public Graphics::Node { // size 0x1C
     SpaceLayer GetSpaceLayer() const { return spaceLayer; }
     int GetSortOrder() const { return sortOrder; }
     const StateDelta *GetRenderStates() const { return renderStates; }
+#ifdef HK_BODIES
+    void ApplyRenderStates() const;
+    void RestoreRenderStates() const;
+#endif
     int GetRenderStateCount() const { return renderStateCount; }
     void Create(SpaceLayer layer, int order, const StateDelta *states, int stateCount)
     {
+        NGASSERT(!attached);
         spaceLayer = layer;
         sortOrder = order;
         renderStates = (StateDelta *)states;
         renderStateCount = stateCount;
     }
+    void Destroy() { NGASSERT(!attached); }
 };
 }
 
@@ -7659,7 +7799,7 @@ struct FontModule : public System::Module { // size 0xBC
     unsigned short paramColorMul;
     unsigned short paramSampDiffuse;
     Graphics::RenderMode renderMode;
-    unk::EntityHandle *immediatePrototypeHandle;
+    World::EntityHandle<World::ImmediatePrototypeEntity> *immediatePrototypeHandle;
     virtual ~FontModule() DTOR;
     virtual void Startup(int);
     virtual void Shutdown(int);
@@ -7667,7 +7807,11 @@ struct FontModule : public System::Module { // size 0xBC
     virtual void StepEnd(int);
     virtual void FinalStepEnd(int);
     virtual void FirstUpdate(int);
-    unk::EntityHandle *GetImmediatePrototypeHandle();
+    World::EntityHandle<World::ImmediatePrototypeEntity> *GetImmediatePrototypeHandle();
+    void CreateEffect() {}
+    void DestroyEffect() { renderMode.Destroy(); }
+    void AttachEffect() {}
+    void DetachEffect() {}
 };
 }
 
@@ -7677,6 +7821,7 @@ struct Frustum { // size 0xF8
     int nVertexLUT[6];
     Math::Vector pntList[8];
     Frustum(const Graphics::ViewMatrix &);
+    bool TestSphere(const BoundingSphere *) const;
     int TestBox(const BoundingBox *) const;
     bool TestSweptSphere(const BoundingSphere *, const Math::Vector *) const;
 };
@@ -7767,8 +7912,13 @@ struct CollKDTree { // size 0x10
         unsigned int rightInfo;
         float leftValue;
         float rightValue;
+#ifdef HK_BODIES
+        static unsigned int IsLeaf(unsigned int info) { return info & 1; }
+        unsigned int GetAxis() { return leftInfo & 0xC; } // byte offset of the coordinate
+#else
         static unsigned int IsLeaf(unsigned int);
         unsigned int GetAxis();
+#endif
     };
     struct LineGradient { // size 0x18
         float dydx;
@@ -7791,13 +7941,30 @@ struct CollKDTree { // size 0x10
     Math::CollKDTree::Branch *branchList;
     unsigned int triangleCount;
     Math::CollKDTree::Triangle *triangleList;
+#ifdef HK_BODIES
+    Triangle *GetTrianglePtr(unsigned int info) const { return (Triangle *)((char *)triangleList + (info >> 4)); }
+    Branch *GetBranchPtr(unsigned int info) const { return (Branch *)((char *)branchList + (info >> 4)); }
+    static float GETCOORD(const Math::Vector &v, unsigned int axis) { return *(const float *)((const char *)&v + axis); }
+#else
     int GetTrianglePtr(unsigned int) const;
     Math::CollKDTree::Branch *GetBranchPtr(unsigned int) const;
     static float GETCOORD(const Math::Vector &, unsigned int);
+#endif
     void FixHeader();
     void FixVerts(const Math::Vector3 *);
     void UnfixVerts(const Math::Vector3 *);
 };
+#ifdef HK_BODIES
+// calls the collector for every triangle in the leaves that touch the box
+template <class CB, class D>
+const CollKDTree *CollKDTree_CollideBox(const CollKDTree &tree, const Vector &lower, const Vector &upper, CB &cb, D *data);
+// .. that are touched by a line
+template <class CB, class D>
+const CollKDTree *CollKDTree_CollideLine(const CollKDTree &tree, const Vector &start, const Vector &end, const CollKDTree::LineGradient &grad, CB &cb, D *data);
+// .. that are touched by a capsule (radius: start.w)
+template <class CB, class D>
+const CollKDTree *CollKDTree_CollideCapsule(const CollKDTree &tree, const Vector4 &start, const Vector &end, const CollKDTree::LineGradient &grad, CB &cb, D *data);
+#endif
 }
 
 namespace  {
@@ -7810,18 +7977,11 @@ struct StaticReceiverRayCaster { // size 0x68
     unsigned int hitFlags;
     float minPolyDist;
     bool LeafCapsule(Math::CollKDTree::Triangle *, Graphics::Renderable3D *);
-    StaticReceiverRayCaster();
+    bool LeafWorldTri(float &minDist, const Math::Vector &v0, const Math::Vector &v1, const Math::Vector &v2);
+    StaticReceiverRayCaster() {}
 };
 }
 
-namespace  {
-struct TaskFileRead { // size 0xC
-    int cntRemain;
-    int numToReadTotal;
-    char *tgtBuffer;
-    bool UpdateSlice(IO::MediaLFSJob *);
-};
-}
 
 namespace  {
 struct TaskingModule : public System::Module { // size 0x98
@@ -9116,6 +9276,10 @@ struct AabbPhantomCollector : public hkpAabbPhantom { // size 0xE0
 struct AccelData { // size 0x14
     Math::Vector acc;
     float accSpeed;
+#ifdef HK_BODIES
+    AccelData() {}
+    AccelData(Math::Vector acceleration, float speed) { acc = acceleration; accSpeed = speed; }
+#endif
 };
 
 #ifdef HK_BODIES
@@ -9355,6 +9519,48 @@ struct AnimViewerStates { // size 0x828
     void CreateAnimTable(xAnimTable *);
 };
 
+#ifdef HK_BODIES
+namespace Animate {
+struct Interpolator { // size 0x4
+    float time;
+    void SetTime(float t) { time = t; }
+    float GetTime() const { return time; }
+};
+struct Stream { // size 0x20
+    typedef Interpolator *(*CreateInterpolatorFunc)(const Stream *, void *, int);
+    typedef void (*EvaluateWriteFunc)(const Stream *, void *, int, void *, Interpolator *);
+    typedef void (*EvaluateBlendFunc)(const Stream *, void *, int, void *, Interpolator *, float, float);
+    unsigned int type;
+    CreateInterpolatorFunc fpCreateInterpolator;
+    EvaluateWriteFunc fpEvaluateWrite;
+    EvaluateBlendFunc fpEvaluateBlend;
+    void *evaluateContext;
+    int evaluateContextSize;
+    float maxTime;
+    int interpolatorSize;
+    Stream(unsigned int streamType, CreateInterpolatorFunc createInterpolator, EvaluateWriteFunc evaluateWrite, EvaluateBlendFunc evaluateBlend, void *context, int contextSize)
+        : type(streamType), fpCreateInterpolator(createInterpolator), fpEvaluateWrite(evaluateWrite), fpEvaluateBlend(evaluateBlend), evaluateContext(context), evaluateContextSize(contextSize) {
+#ifdef DEBUG
+        interpolatorSize = 0;
+#endif
+    }
+    int GetInterpolatorSize() const { return interpolatorSize; }
+};
+struct ComboStream : public Stream { // size 0x24
+    World::ComboAnimBlobAssetV2 *v2data;
+    ComboStream() : Stream(0x86580000, CreateInterpolatorStatic, 0, 0, 0, 0) {
+#ifdef DEBUG
+        v2data = 0;
+#endif
+    }
+    void Create(const World::ComboAnimBlobAssetV2 *asset);
+    Interpolator *CreateInterpolator(void *mem, int size) const;
+    static Interpolator *CreateInterpolatorStatic(const Stream *stream, void *mem, int size);
+    void RefreshInterpolator(Interpolator *interpolator) const {}
+    World::ComboAnimBlobAssetV2 *GetV2Data() const { return v2data; }
+};
+}
+#else
 namespace unk {
 struct Stream { // size 0x20
     unsigned int type;
@@ -9384,6 +9590,7 @@ struct Interpolator { // size 0x4
     float GetTime() const;
 };
 }
+#endif
 
 struct Animated_Type { // size 0x8
     Sext::uid AnimationSetID;
@@ -9908,26 +10115,83 @@ inline unsigned int GetB(unsigned int color) { return (color >> 8) & 0xFF; }
 inline unsigned int GetA(unsigned int color) { return color & 0xFF; }
 }
 
+#ifdef HK_BODIES
+namespace World {
+struct ActionAsset;
+struct FilterAsset;
+}
+#endif
+
 struct EventTranslatorAsset { // size 0x18
+#ifdef HK_BODIES
+    struct Impulse {
+        unsigned long long id;
+        void Fix(long offset) {}
+    };
+    struct Notice { // size 0xC
+        unsigned int impulse;
+        Pointer32<World::FilterAsset *> filter;
+        unsigned int action;
+        void Fix(long offset) { filter.Fix(offset); }
+    };
+    struct ActionRef { // size 0x10
+        unsigned int target;
+        Pointer32<World::ActionAsset *> action;
+        unsigned int unused[2];
+        void Fix(long offset) { action.Fix(offset); }
+    };
+#endif
     unsigned short impulseCount;
     unsigned short noticeCount;
     unsigned short actionCount;
     unsigned short targetCount;
+#ifdef HK_BODIES
+    Pointer32<Impulse *> impulses;
+    Pointer32<Notice *> notices;
+    Pointer32<ActionRef *> actions;
+#else
     Pointer32<unsigned long long *> impulses;
     Pointer32<unsigned long long *> notices;
     Pointer32<unsigned long long *> actions;
+#endif
     Pointer32<unsigned long long *> targets;
+#ifdef HK_BODIES
+    void Fix(long offset)
+    {
+        impulses.Fix(offset);
+        for (int i = 0, end = impulseCount; i < end; i++)
+            impulses.Get()[i].Fix(offset);
+        notices.Fix(offset);
+        for (int i = 0, end = noticeCount; i < end; i++)
+            notices.Get()[i].Fix(offset);
+        actions.Fix(offset);
+        for (int i = 0, end = actionCount; i < end; i++)
+            actions.Get()[i].Fix(offset);
+        targets.Fix(offset);
+    }
+#endif
 };
 
 namespace World {
 struct ModelInstanceAsset { // size 0x40 (PackCustomizerInfo from the names of the functions)
+#ifdef HK_BODIES
+    struct PackCustomizerInfo { // size 0x10
+        unsigned long long paramKey;
+        unsigned long long customizerID;
+    };
+#else
     struct PackCustomizerInfo;
+#endif
     unsigned long long modelPrototypeID;
     unsigned long long lightKitID;
     unsigned int instanceParamCount;
     unsigned int renderCustomizerCount;
     Pointer32<unsigned long long *> instanceParams;
+#ifdef HK_BODIES
+    Pointer32<PackCustomizerInfo *> renderCustomizers;
+#else
     Pointer32<unsigned long long *> renderCustomizers;
+#endif
     unsigned int shadowFlags;
     unsigned int shadowColorOverride;
     float shadowMaxDepthOverride;
@@ -9936,6 +10200,9 @@ struct ModelInstanceAsset { // size 0x40 (PackCustomizerInfo from the names of t
     unsigned int shadowMaxBlurOverride;
     unsigned int alignmentPadding;
     void *modelSwapInfo;
+#ifdef HK_BODIES
+    void Fix(long offset) { instanceParams.Fix(offset); renderCustomizers.Fix(offset); }
+#endif
 } __attribute__((aligned(16)));
 }
 
@@ -9950,6 +10217,14 @@ struct Basic3D { // size 0xA0
     World::ModelInstanceAsset model;
     unsigned int hackVisible;
     PhysicsBody body;
+#ifdef HK_BODIES
+    void Fix(long offset)
+    {
+        translator.Fix(offset);
+        model.instanceParams.Fix(offset);
+        model.renderCustomizers.Fix(offset);
+    }
+#endif
 };
 
 namespace World {
@@ -9987,7 +10262,12 @@ struct Entity { // size 0x10
     virtual void UpdateRender();
     void *hackOwner;
     World::EntityHandleBase *handle;
+#ifdef HK_BODIES
+    World::EntityHandleBase *GetHandle() const { return handle; }
+    unsigned int GetTypeID() const { return typeID; }
+#else
     unk::EntityHandle *GetHandle() const;
+#endif
     Entity() {}
     Entity(World::EntityHandleBase *h) {
         handle = h;
@@ -10011,6 +10291,7 @@ struct BlobEntity : public World::Entity { // size 0x10
     virtual ~BlobEntity() DTOR;
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
 #ifdef HK_BODIES
+    virtual bool ReplaceAssetCompleted() = 0;
     BlobEntity(World::EntityHandleBase *handle) : World::Entity(handle) {}
     BlobEntity() {}
 #endif
@@ -10021,7 +10302,13 @@ namespace World {
 struct RawBlobEntity : public World::BlobEntity { // size 0x20
     struct Owner;
     struct Owner { // size 0xC
+#ifdef HK_BODIES
+        Owner() {}
+#endif
         virtual ~Owner() DTOR;
+#ifdef HK_BODIES
+        virtual void ReplaceAsset(const World::Asset *oldAsset, const World::Asset *newAsset) = 0;
+#endif
         World::RawBlobEntity::Owner *prev;
         World::RawBlobEntity::Owner *next;
     };
@@ -10034,9 +10321,40 @@ struct RawBlobEntity : public World::BlobEntity { // size 0x20
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
     void Destroy();
+#ifdef HK_BODIES
+    RawBlobEntity(World::EntityHandleBase *handle) : World::BlobEntity(handle), owners(0) { typeID = 0x41080000; }
+    static World::RawBlobEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void DeferDestroy();
+    void SetDeferDestroy(bool defer) { deferDestroy = defer; }
+    const void *GetData() const { NGASSERT(!deferDestroy); return asset; }
+    int GetDataSize() const { NGASSERT(!deferDestroy); return assetSize; }
+    void AddOwner(Owner *owner)
+    {
+        NGASSERT(!deferDestroy);
+        NGASSERT(owner != 0);
+        if (owners == 0) {
+            owner->next = owner->prev = 0;
+        } else {
+            owner->next = owners;
+            owner->prev = 0;
+            owners->prev = owner;
+        }
+        owners = owner;
+    }
+    void RemoveOwner(Owner *owner)
+    {
+        NGASSERT(!deferDestroy);
+        NGASSERT(owner != 0);
+        NGASSERT(owners != 0);
+        if (owners == owner) owners = owner->next;
+        if (owner->prev) owner->prev->next = owner->next;
+        if (owner->next) owner->next->prev = owner->prev;
+    }
+#endif
 };
 }
 
+#ifndef HK_BODIES
 namespace unk {
 struct BlobOwner : public World::RawBlobEntity::Owner { // size 0x10
     unk::EntityHandle *res;
@@ -10047,6 +10365,7 @@ struct BlobRef { // size 0x14
     unk::EntityHandle *blob;
     unk::BlobOwner owner;
 };
+#endif
 
 struct Block { // size 0x10
     void **pool;
@@ -10442,6 +10761,7 @@ struct Key { // size 0x38
     float dofFarFalloff;
 };
 
+#ifndef HK_BODIES
 struct CameraFlyAsset { // size 0x48
     float fps;
     unsigned int numFrames;
@@ -10449,6 +10769,7 @@ struct CameraFlyAsset { // size 0x48
     Pointer32<unsigned long long *> breakKeys;
     Key keys[1];
 };
+#endif
 
 struct CameraTweak_asset : public xDynAsset { // size 0x38
     int priority;
@@ -10509,6 +10830,71 @@ struct Chunk { // size 0xC
     HK_MEMORY_CLASS memClass;
 };
 
+#ifdef HK_BODIES
+namespace World {
+struct ComboAnimBlobAssetV2;
+struct ModelInstanceAsset;
+struct CameraFlyAsset { // size 0x48
+    struct Key { // size 0x38
+        float quat[4];
+        float xform[3];
+        float yfov;
+        unsigned char dofEnabled;
+        float dofBlurAmt;
+        float dofNearPt;
+        float dofNearFalloff;
+        float dofFarPt;
+        float dofFarFalloff;
+    };
+    float fps;
+    unsigned int numFrames;
+    unsigned int numBreaks;
+    Pointer32<unsigned int *> breakKeys;
+    Key keys[1];
+    void Fix(long offset) { breakKeys.Fix(offset); }
+};
+struct CinematicAsset { // size 0x18
+    struct ModelTableEntry { // size 0x8
+        unsigned int modelSize;
+        Pointer32<World::ModelInstanceAsset *> model;
+    };
+    struct CinematicAnim { // size 0xC
+        unsigned int modelIndex;
+        unsigned int animSize;
+        Pointer32<World::ComboAnimBlobAssetV2 *> anim;
+    };
+    struct CinematicChunkHeader { // size 0x1C
+        unsigned int numAnims;
+        unsigned int cameraSize;
+        Pointer32<World::CameraFlyAsset *> cameraAnim;
+        float chunkTime;
+        CinematicAnim anims[1];
+        void Fix(long offset)
+        {
+            cameraAnim.Fix(offset);
+            for (unsigned int i = 0; i < numAnims; i++)
+                anims[i].anim.Fix(offset);
+        }
+    };
+    struct ChunkTOCEntry { // size 0x8
+        unsigned int offset;
+        unsigned int size;
+    };
+    unsigned int numModels;
+    unsigned int numChunks;
+    Pointer32<unsigned char *> dataBlock;
+    Pointer32<ChunkTOCEntry *> chunkTOC;
+    ModelTableEntry modelTable[1];
+    void Fix(long offset)
+    {
+        dataBlock.Fix(offset);
+        chunkTOC.Fix(offset);
+        for (unsigned int i = 0; i < numModels; i++)
+            modelTable[i].model.Fix(offset);
+    }
+};
+}
+#else
 struct CinematicAnim { // size 0xC
     unsigned int modelIndex;
     unsigned int animSize;
@@ -10535,6 +10921,7 @@ struct CinematicChunkHeader { // size 0x1C
     float chunkTime;
     CinematicAnim anims[1];
 };
+#endif
 
 struct CircleVolume { // size 0x10
     float xRadius;
@@ -10562,11 +10949,21 @@ struct ClearToOpaque { // size 0x8
 
 struct CmdQueue { // size 0x4
     System::CommChannel *commChan;
+#ifdef HK_BODIES
+    void Init(int size);
+    void Done();
+    IO::MediaCmd *CmdAcquire(enMediaCmdType type, IO::MediaObject *owner);
+    void CmdCommit(IO::MediaCmd *cmd);
+    IO::MediaCmd *CmdReceive(bool block);
+    void CmdAcknowledge(IO::MediaCmd *cmd);
+#endif
 };
 
 struct CollectedTriangle { // size 0x50
     int index;
+#ifndef HK_BODIES
     char pad_4[12];
+#endif
     hkVector4 verts[3];
     float dist;
 } __attribute__((aligned(16)));
@@ -10592,6 +10989,9 @@ struct CollisionMeshBlobAsset : public World::Asset { // size 0x28
     float aabbExtents[3];
     int numSurfIDs;
     Pointer32<unsigned long long *> surfaceIdList;
+#ifdef HK_BODIES
+    void Fix(long offset) { surfaceIdList.Fix(offset); }
+#endif
 };
 
 struct ColonyItemRecord { // size 0x8
@@ -10604,13 +11004,123 @@ struct Command__v4 { // size 0x4
 };
 
 namespace Util {
+#ifdef HK_BODIES
+// doubly linked list with a node in front and one behind (they share the member 'tail')
+template <class T> struct DLNode { // size 0x8
+    T *next;
+    T *prev;
+    T *Next() { return next; }
+};
+template <class T> struct DLList { // size 0xC
+    T *head;
+    T *tail;
+    T *tailPrev;
+#ifdef DEBUG
+    int count;
+#define DLLIST_COUNT(x) x
+#else
+#define DLLIST_COUNT(x)
+#endif
+    T *Head() { return head; }
+    bool IsEmpty() { return Head()->next == 0; }
+    void NewList();
+    void AddHead(T *node);
+    void AddTail(T *node);
+    void Insert(T *node, T *pred);
+    void Remove(T *node);
+    T *RemHead();
+    T *Tail();
+    int GetCount();
+    void InsertSorted(T *node, int (*funComp)(T *, T *));
+};
+template <class T> void DLList<T>::NewList() {
+    head = (T *)&tail;
+    tail = 0;
+    tailPrev = (T *)&head;
+    DLLIST_COUNT(count = 0;)
+}
+template <class T> void DLList<T>::AddHead(T *node) {
+    Insert(node, 0);
+}
+template <class T> void DLList<T>::AddTail(T *node) {
+    Insert(node, tailPrev);
+}
+template <class T> void DLList<T>::Insert(T *node, T *pred) {
+    if (!pred)
+        pred = (T *)&head;
+    node->next = pred->next;
+    node->prev = pred;
+    pred->next->prev = node;
+    pred->next = node;
+    DLLIST_COUNT(count++;)
+}
+template <class T> void DLList<T>::Remove(T *node) {
+    node->next->prev = node->prev;
+    node->prev->next = node->next;
+    DLLIST_COUNT(count--;)
+}
+template <class T> T *DLList<T>::RemHead() {
+    T *node = head;
+    if (!node->Next())
+        return 0;
+    Remove(node);
+    return node;
+}
+template <class T> T *DLList<T>::Tail() {
+    return tailPrev;
+}
+template <class T> int DLList<T>::GetCount() {
+#ifdef DEBUG
+    return count;
+#else
+    return 0;
+#endif
+}
+template <class T> void DLList<T>::InsertSorted(T *node, int (*funComp)(T *, T *)) {
+    if (IsEmpty()) {
+        AddHead(node);
+        return;
+    }
+    T *lastNode = Tail();
+    int result = funComp(node, lastNode);
+    if (result > 0) {
+        AddTail(node);
+        return;
+    }
+    T *prevNode = 0;
+    T *testNode;
+    for (testNode = Head(); testNode->Next(); testNode = testNode->Next()) {
+        int res = funComp(node, testNode);
+        if (res < 0) {
+            Insert(node, prevNode);
+            return;
+        }
+        prevNode = testNode;
+    }
+}
+#else
 template<> struct DLList<Domains::AllocEntry> { // size 0xC
     Domains::AllocEntry *head;
     Domains::AllocEntry *tail;
     Domains::AllocEntry *tailPrev;
     void InsertSorted(Domains::AllocEntry *, int (*)(Domains::AllocEntry *, Domains::AllocEntry *));
 };
+#endif
 }
+#ifdef HK_BODIES
+struct INIEntry;
+struct INISection;
+namespace Configs {
+struct INIFile;
+typedef ::INIEntry INIEntry;
+typedef ::INISection INISection;
+}
+#define DLNODE(T) Util::DLNode<T>
+#define DLLIST(T) Util::DLList<T>
+#else
+#define DLNODE(T) DLNode
+#define DLLIST(T) Util::DLList<Domains::AllocEntry>
+#endif
 
 struct HINGEConfig { // size 0x8
     Domains::MemHandle *cfgMemHandle;
@@ -10618,8 +11128,14 @@ struct HINGEConfig { // size 0x8
 };
 
 struct ConfigManager { // size 0x14
-    Util::DLList<Domains::AllocEntry> iniFileList;
+    DLLIST(Configs::INIFile) iniFileList;
     HINGEConfig hingeConfig;
+#ifdef HK_BODIES
+    ConfigManager() { iniFileList.NewList(); }
+    void Done() {}
+    void AddINIFile(const char *name, Domains::MemHandle *handle, int size);
+    Configs::INIFile *FindINI(const char *name);
+#endif
 };
 
 struct DLNode { // size 0x8
@@ -10628,10 +11144,17 @@ struct DLNode { // size 0x8
 };
 
 namespace Configs {
-struct INIFile : public DLNode { // size 0x54
+struct INIFile : public DLNODE(Configs::INIFile) { // size 0x54
     char iniName[64];
-    Util::DLList<Domains::AllocEntry> sectionList;
+    DLLIST(INISection) sectionList;
     void ProcessLine(Configs::ParseState *, char *);
+#ifdef HK_BODIES
+    INIFile() { sectionList.NewList(); }
+    void Assign(const char *name, Domains::MemHandle *handle, int size);
+    void Parse(char *mem, int size);
+    INISection *AddSection(const char *name);
+    INISection *FindSection(const char *name);
+#endif
 };
 }
 
@@ -10665,6 +11188,12 @@ struct ParseState { // size 0x10
     char *currLineEnd;
     char *lastByteEOF;
     char *GetNextLine();
+#ifdef HK_BODIES
+    ParseState() { lastByteEOF = 0; currLineEnd = 0; currLineBeg = 0; }
+    void InitLineScan(char *mem, int size);
+    void BruteTerminate(char *mem, int size);
+    char *GetCurrLine(char **line);
+#endif
 };
 }
 
@@ -10782,6 +11311,7 @@ struct JobQueue { // size 0x1
 struct CoreJobQueue : public JobQueue { // size 0x14
     System::CoreJobProcessor *owner;
 #ifdef HK_BODIES
+    System::CoreJob *Pop() { System::CoreJob *job = queue.Front(); queue.PopFront(); return job; }
     Util::CircularQueue<System::CoreJob *> queue;
 #else
     CircularQueue queue;
@@ -10798,7 +11328,18 @@ struct FrustumPlanes { // size 0x70
     Math::Vector4 campos;
     Math::Vector4 planes[6];
     void Init(const Graphics::ViewMatrix &, const Math::Matrix43 &);
+    void GetCorners(Math::Vector *corners) const;
     static void InitLodData(Math::Vector4 &lodData, float offDist, float fadeDist, float vertLodDist);
+#ifdef HK_BODIES
+    // the sphere (center, radius) is outside of the view
+    int Cull(const Math::Vector4 &sphere) const;
+    // also culls by distance; fade out at the end of the visible range, detail level
+    int CullLOD(const Math::Vector4 &sphere, const Math::Vector4 &lodData, float &fade, int &vertLOD) const;
+    // only the fade value of CullLOD
+    void CalcFade(const Math::Vector4 &sphere, const Math::Vector4 &lodData, float &fade) const;
+    // the box (center, half size) is outside of the view
+    bool CullAABB(const Math::Vector &center, const Math::Vector &half) const;
+#endif
 };
 }
 
@@ -10839,6 +11380,9 @@ struct DTRMovieSettings : public CustomizerUVBase { // size 0x20
     Sext::uid TargetTexture;
     bool Alpha;
     bool Preload;
+#ifdef HK_BODIES
+    void Fix(long offset) { MovieName.Fix(offset); }
+#endif
 };
 
 struct DVDCommandBlock { // size 0x30
@@ -10875,17 +11419,6 @@ struct DVDFileInfo { // size 0x3C
     void (*callback)(long, DVDFileInfo *);
 };
 
-namespace  {
-struct FileHandleData : public DVDFileInfo { // size 0x48, zSound.cpp (names of the last two members: my own)
-    int curPos;
-    int lastResult;
-    bool done;
-    bool failed;
-    FileHandleData() : curPos(0), lastResult(0), done(false), failed(false) {}
-    int WaitForCallback();
-    static void DvdCallback(long, DVDFileInfo *);
-};
-}
 
 struct DamageInfo { // size 0xC
     unsigned int ShotsPerSalvo;
@@ -10999,10 +11532,23 @@ struct DeviceSortValue { // size 0xC
     int order;
 };
 
-struct DirLight__v2 { // size 0x20
+namespace Graphics {
+struct DirLight { // size 0x20
+#ifdef HK_BODIES
+    struct Reference { // size 0x8
+        void *light;
+        float colorScale;
+    };
+#endif
     Math::Vector dir;
     Math::Vector4 color;
+#ifdef HK_BODIES
+    void SetDirection(const Math::Vector &newDir) { dir = newDir; }
+    const Math::Vector &GetDirection() const { return dir; }
+    void SetColor(const Math::Vector4 &newColor) { color = newColor; }
+#endif
 };
+}
 
 struct MAPHeader { // size 0x20
     int numEntry;
@@ -11014,19 +11560,37 @@ struct MAPHeader { // size 0x20
 
 struct MAPEntry { // size 0x18
     unsigned long long domainUID;
-    Pointer32<unsigned long long *> domainPath;
-    Pointer32<unsigned long long *> packFileName;
+    Pointer32<char *> domainPath;
+    Pointer32<char *> packFileName;
     char reserved[8];
+#ifdef HK_BODIES
+    void Fix(long offset) { domainPath.Fix(offset); packFileName.Fix(offset); }
+#endif
 };
 
 struct Directory { // size 0x38
     MAPHeader header;
     MAPEntry firstEntry;
+#ifdef HK_BODIES
+    void Fixup(long offset);
+    const MAPEntry *FindEntry(const char *name) const;
+#endif
 };
 
+#ifdef HK_BODIES
+namespace Loader {
+struct DisconnectInfo { // size 0x4
+    enum enStage { STAGE_BLANK, STAGE_PF_CLOSE, STAGE_PF_CLOSE_WAIT, STAGE_DONE };
+    enStage stage;
+    void Start(Loader::LoadStream *ls);
+    void Update(Loader::LoadStream *ls);
+};
+}
+#else
 struct DisconnectInfo { // size 0x4
     enStage__v6 stage;
 };
+#endif
 
 struct DoFEffectSettings { // size 0x18
     bool enabled;
@@ -11054,18 +11618,6 @@ struct MemCB_ParcelTOC : public Domains::MemCallbacks { // size 0x4
 }}
 
 namespace Domains {
-struct ActCheckpoint { // layout not in debug info
-    virtual void Init(Domains::DomainPriv *);
-    virtual void Done();
-    virtual void Prepare(Domains::DomainPriv *);
-    virtual void Finish(Domains::DomainPriv *);
-    virtual void Execute(Domains::DomainPriv *);
-    virtual void Abort(Domains::DomainPriv *);
-    virtual bool IsDone();
-};
-}
-
-namespace Domains {
 struct Activity { // size 0x8
     bool justBorn;
     virtual void Init(Domains::DomainPriv *);
@@ -11079,8 +11631,21 @@ struct Activity { // size 0x8
 }
 
 namespace Domains {
+struct ActCheckpoint : public Domains::Activity { // size 0xC
+    enum enCheckPoint { CHECKPOINT_LOADED, CHECKPOINT_READY, CHECKPOINT_UNLOADED };
+    enCheckPoint checkPoint;
+    void Configure(enCheckPoint point) { checkPoint = point; }
+    virtual void Init(Domains::DomainPriv *);
+    virtual void Done();
+    virtual void Execute(Domains::DomainPriv *);
+    virtual bool IsDone();
+};
+}
+
+namespace Domains {
 struct ActLoadParcel : public Domains::Activity { // size 0x24
-    enStage__v4 stage;
+    enum enStage { CONNECTING, DOM_DATA_LOAD, DOM_DATA_LOAD_WAIT, DOM_DATA_PARSE, DISCONNECTING, COMPLETE };
+    enStage stage;
     Domains::MemHandle *memDomData;
     unsigned short parcelLangID;
     int parcelUserKey;
@@ -11094,6 +11659,19 @@ struct ActLoadParcel : public Domains::Activity { // size 0x24
     virtual void Execute(Domains::DomainPriv *);
     virtual bool IsDone();
     virtual Domains::BlobCustomAlloc *CreateCustomAlloc();
+#ifdef HK_BODIES
+    void Configure(unsigned short langID) { Configure(langID, 0); }
+    void Configure(unsigned short langID, int userKey) {
+        parcelLangID = langID;
+        parcelUserKey = userKey;
+    }
+    void ParseAndSlice(Domains::DomainPriv *);
+    int GetTOCCount(const Domains::ParcelSliceMeta *);
+    void MakePackTOCArray(int);
+    void KillPackTOCArray();
+    void InsertPackTOC(Domains::MemHandle *);
+    Domains::ParcelTOCRef *GetNthPackTOC(int);
+#endif
     void SliceAndDice(Domains::DomainPriv *, Domains::MemHandle **, const Domains::ParcelSliceMeta *);
     void SliceDATABlock(Domains::DomainPriv *, Domains::ParcelTOCRef *, Domains::MemHandle **, long);
 };
@@ -11114,7 +11692,8 @@ struct ActLoadTextureParcel : public Domains::ActLoadParcel { // size 0x24
 
 namespace Domains {
 struct ActRegisterEnts : public Domains::Activity { // size 0x18
-    enStage__v7 stage;
+    enum enStage { START, WORKING, PROCESSING, FINISH };
+    enStage stage;
     Util::BlockAllocatorArray<Domains::MyUIDs>::Iterator it_buid;
     virtual void Init(Domains::DomainPriv *);
     virtual void Done();
@@ -11126,7 +11705,8 @@ struct ActRegisterEnts : public Domains::Activity { // size 0x18
 
 namespace Domains {
 struct ActUnloadAll : public Domains::Activity { // size 0x18
-    enStage__v5 stage;
+    enum enStage { START, DEACTIVATING, DEACTIVATE_FINISHING, RELEASING_MEMORY, COMPLETE };
+    enStage stage;
     Util::BlockAllocatorArray<Domains::MyUIDs>::Iterator it_buid;
     virtual void Init(Domains::DomainPriv *);
     virtual void Done();
@@ -11136,7 +11716,7 @@ struct ActUnloadAll : public Domains::Activity { // size 0x18
 }
 
 namespace Domains {
-struct AllocEntry : public DLNode { // size 0x18
+struct AllocEntry : public DLNODE(Domains::AllocEntry) { // size 0x18
     signed char status;
     signed char isPrimary;
     signed char volIndex;
@@ -11156,18 +11736,43 @@ struct BlobAddArg { // size 0x20
     unsigned short blobFlags;
     unsigned short langID;
     Domains::BlobCustomAlloc *customAlloc;
+#ifdef HK_BODIES
+    BlobAddArg(unsigned long long uid, int typeID, int size, Domains::MemHandle *handle, unsigned short flags, unsigned short lang, Domains::BlobCustomAlloc *alloc) {
+        blobUID = uid;
+        wmlTypeID = typeID;
+        blobSize = size;
+        blobHandle = handle;
+        blobFlags = flags;
+        langID = lang;
+        customAlloc = alloc;
+    }
+#endif
 };
 }
 
 namespace Domains {
 struct BlobCustomAlloc { // size 0x4
+#ifdef HK_BODIES
+    virtual void Allocate(void *source, int size) = 0;
+    virtual void Release() = 0;
+    virtual char *Data() const = 0;
+#else
     virtual void Allocate(void *, int);
     virtual void Release();
+#endif
 };
 }
 
 namespace Domains {
 struct BlobGlob { // size 0x1
+#ifdef HK_BODIES
+    void Init();
+    void Done();
+    void RemoveBlobloid(unsigned long long blobUID, unsigned int refMask);
+    Overseer::Goodie *FindGoodie(unsigned long long blobUID, bool sort);
+    Overseer::Goodie *AcquireGoodie();
+    void ReleaseGoodie(Overseer::Goodie *goodie);
+#endif
     bool InsertBlobloid(Domains::BlobAddArg *, unsigned int, Domains::DomainPriv *);
     void RemoveBlobloid(Overseer::Goodie *, unsigned int);
 };
@@ -11179,6 +11784,26 @@ struct BlobMemCB : public Domains::MemCallbacks { // size 0x4
     virtual void Relocating(Domains::MemHandle *);
 };
 }
+#ifdef HK_BODIES
+#ifdef HK_BODIES
+namespace Configs {
+// reads single values of an .ini file
+struct INIAccess { // size 0x8
+    Configs::INIFile *iniFile;
+    INISection *currSection;
+    bool FindINI(const char *name);
+    bool GotoSection(const char *name);
+    INIEntry *FindEntry(const char *key);
+    const char *GetValue(INIEntry *entry);
+    int GetValueInt(INIEntry *entry);
+    const char *GetValue(const char *key, const char *defValue);
+    int GetValueInt(const char *key, int defValue);
+};
+}
+#endif
+namespace Configs { void Startup(); void Shutdown(); void HandoffINIFile(const char *name, Domains::MemHandle *handle, int size); Domains::MemCallbacks *GetMemCallbacks_INIData(); }
+namespace Domains { Domains::MemCallbacks *GetBlobMemCallbacks(); Domains::Domain *LoadDomain(const char *domainName, Domains::ProgressCB *progressCB, unsigned short langID); void UnloadDomain(const char *domainName); void ActivateDomain(const char *domainName, Domains::ProgressCB *progressCB); void HARDWIRE_CleanupDomainName(char *cleanName, const char *domainName); }
+#endif
 
 namespace Domains {
 struct Blobloid { // size 0x20
@@ -11195,6 +11820,17 @@ struct Blobloid { // size 0x20
     unsigned short memOwnerRefMask;
 #ifdef HK_BODIES
     unsigned long long BlobUID() const { return blobUID; }
+    int BlobWMLType() const { return wmlTypeID; }
+    int BlobSize() const { return blobSize; }
+    unsigned short BlobFlags() const { return blobFlags; }
+    bool IsCustomAlloc() const { return (blobFlags & 2) != 0; }
+    char *BlobData() const;
+    void InitFromAddArg(Domains::BlobAddArg *arg);
+    void Done();
+    void CustomAllocate(Domains::BlobCustomAlloc *alloc);
+    void AddDomainRef(unsigned int refMask);
+    void RemDomainRef(unsigned int refMask);
+    bool DoOverWrite(const Domains::BlobAddArg &arg);
 #endif
     bool OnlyDomainRef(unsigned int) const;
     // inline members, names from the debug build's map file
@@ -11205,6 +11841,9 @@ struct Blobloid { // size 0x20
 namespace Domains {
 struct BlobloidModule : public System::Module { // size 0x9C
     Domains::BlobGlob *blobGlob;
+#ifdef HK_BODIES
+    Domains::BlobGlob *GetBlobGlob() { return blobGlob; }
+#endif
     virtual ~BlobloidModule() DTOR;
     virtual RelativePriority *GetPriority(int &) const;
     virtual void Startup(int);
@@ -11215,9 +11854,28 @@ struct BlobloidModule : public System::Module { // size 0x9C
 
 namespace Domains {
 struct Domain { // size 0xC
+#ifdef HK_BODIES
+    enum enStatus { INITING, INITED, STARTING, LOADING, LOADED, ACTIVATING, ACTIVE, UNLOADING, OBSOLETE };
+#endif
     Domains::DomainPriv *domainPriv;
     enStatus domStatus;
     Domains::ProgressCB *progressMon;
+#ifdef HK_BODIES
+    Domain();
+    ~Domain();
+    void Init(const char *name, unsigned int refMask, Domains::ProgressCB *progressCB);
+    void Done();
+    const char *Name();
+    unsigned int RefMask();
+    void StartLoading(unsigned short langID, Domains::ProgressCB *progressCB);
+    void StartUnloading();
+    void Engage(Domains::ProgressCB *progressCB);
+    void Update();
+    enStatus GetStatus() { return domStatus; }
+    void WeAreNow(enStatus status) { domStatus = status; }
+    Domains::ProgressCB *GetProgCB() { return progressMon; }
+    bool IsUnloading() { return domStatus == UNLOADING; }
+#endif
     int GetAssetCount();
     unsigned long long GetAssetIDFromList(int);
 };
@@ -11235,6 +11893,19 @@ namespace Domains {
 struct DomainMgr { // size 0x20
     Util::PoolList<Domains::Domain *> domainList;
     unsigned int refMaskUsed;
+#ifdef HK_BODIES
+    void Init();
+    void Done();
+    Util::PoolList<Domains::Domain *>::Iterator DestroyDomain(Util::PoolList<Domains::Domain *>::Iterator it);
+    Domains::Domain *FindDomain(const char *domainName);
+    Domains::Domain *DomainRequest(const char *domainName, Domains::ProgressCB *progressCB, unsigned short langID);
+    void DomainDiscard(const char *domainName);
+    void DomainDiscard(Domains::Domain *domain);
+    void ActivateDomain(const char *domainName, Domains::ProgressCB *progressCB);
+    void GetContainingDomainNames(unsigned int refMask, char *names);
+    bool IsDomainUnloading();
+    void Update();
+#endif
     Domains::Domain *CreateDomain(const char *);
 };
 }
@@ -11248,6 +11919,9 @@ struct DomainModule : public System::Module { // size 0xA0
     virtual void Startup(int);
     virtual void Shutdown(int);
     virtual void Update(int);
+#ifdef HK_BODIES
+    Domains::DomainMgr *GetDomainMgr() { return domainMgr; }
+#endif
 };
 }
 
@@ -11261,6 +11935,28 @@ struct DomainPriv { // size 0xD0
     int UidProcessIdx;
     unsigned int refMask;
     unsigned short currLangID;
+#ifdef HK_BODIES
+    DomainPriv();
+    ~DomainPriv();
+    const char *Name() { return domainName; }
+    unsigned int RefMask() { return refMask; }
+    void SetDomainLangID(unsigned short langID) { currLangID = langID; }
+    void Init(const char *name, unsigned int mask, Domains::Domain *parent);
+    void Done();
+    void StartUnload();
+    void Energize();
+    void HandOffToWorld();
+    void Activate();
+    void Update();
+    void DestroyActivity(Domains::Activity *);
+    void QueueActivity(Domains::Activity *);
+    void MakeActivityQue();
+    void KillActivityQue();
+    void ProcActivityQue();
+    void MakeUIDArray();
+    void KillUIDArray();
+    void AddUIDItem(unsigned long long);
+#endif
     void StartLoad(unsigned short);
     void AbortActivity(Domains::Activity *);
     Domains::Activity *CreateActivity(Domains::enActType);
@@ -11279,20 +11975,46 @@ struct MemOwner { // size 0x4
 
 namespace Domains {
 struct MemHandleList { // size 0x8
+#ifdef HK_BODIES
+    struct BlockOfHandles { // size 0x18
+        Util::PoolAllocator<Domains::MemHandle> handleList;
+        BlockOfHandles *next;
+        BlockOfHandles() { next = 0; }
+    };
+#endif
     BlockOfHandles *blockHead;
     int numHandlesPerBlock;
+#ifdef HK_BODIES
+    MemHandleList() { blockHead = 0; numHandlesPerBlock = 0; }
+    void SetHandlesPerBlock(int num) { numHandlesPerBlock = num; }
+    void FreeUserHandle(Domains::MemHandle *memHandle);
+    BlockOfHandles *CreateHandleListBlock();
+    void FreeHandleListBlock(BlockOfHandles *block);
+#endif
     void FreeEmptyHandleListBlocks();
     Domains::MemHandle *GrabUserHandle();
 };
 }
 
+namespace Domains {
 struct MemAllocTable { // size 0x2C
     Domains::AllocEntry *entryTable;
     int numEntries;
     Util::DLList<Domains::AllocEntry> unusedList;
     Util::DLList<Domains::AllocEntry> freeList;
     Util::DLList<Domains::AllocEntry> allocList;
+#ifdef HK_BODIES
+    void Init(char *table, int maxEntries);
+    void Done();
+    void RawWipeTable();
+    Domains::AllocEntry *NextUnused();
+    void AddToUnusedList(Domains::AllocEntry *entry);
+    void AddToFreeList(Domains::AllocEntry *entry);
+    void AddToAllocList(Domains::AllocEntry *entry);
+#endif
 };
+}
+typedef Domains::MemAllocTable MemAllocTable;
 
 namespace Domains {
 struct MemCompactor { // size 0x14
@@ -11301,6 +12023,13 @@ struct MemCompactor { // size 0x14
     int workingDataOfSomeSortProbably;
     int someKindOfStopMovingThresholdCriteria;
     bool needMerge;
+#ifdef HK_BODIES
+    void Init(Domains::MemVolume *volume);
+    void Done();
+    void Update();
+    bool DetectNeedMerge();
+    void NeedMerge() { needMerge = true; }
+#endif
     void MergeFreeBlocks();
 };
 }
@@ -11326,12 +12055,31 @@ struct MemVolume { // size 0x64
     void Release(Domains::MemHandle *);
     void *BorrowMemory(int);
     void RestoreMemory();
+#ifdef HK_BODIES
+    MemVolume();
+    void Done(char **memPool);
+    void SetOwner(Domains::DynaMem::MemOwner *owner);
+    void Update();
+    Domains::MemHandle *GrabUserHandle();
+    void FreeUserHandle(Domains::MemHandle *memHandle);
+#endif
 };
 }
 
 namespace Domains {
 struct DynaMemMgr { // size 0x12C
     Domains::MemVolume memVolume[3];
+#ifdef HK_BODIES
+    DynaMemMgr();
+    ~DynaMemMgr();
+    void Init();
+    void Done();
+    void SetupVolumes();
+    void DestroyVolumes();
+    void Update();
+    void UpdateVolumes();
+    void InitMetrics();
+#endif
     Domains::MemVolume *GetVolume(Domains::enVolIdx);
 };
 }
@@ -11355,6 +12103,26 @@ struct MemCB_BorrowedMemory : public Domains::MemCallbacks { // size 0x4
     virtual void Relocating(Domains::MemHandle *);
 };
 }
+#ifdef HK_BODIES
+namespace Domains {
+void InitNullHandle();
+int DLList_Sort_MemAddr(Domains::AllocEntry *a, Domains::AllocEntry *b);
+struct MemBoss {
+    static Domains::enVolIdx GetVolumeIndex(Domains::AllocEntry *entry);
+    static Domains::enVolIdx GetVolumeIndex(Domains::MemHandle *memHandle);
+};
+namespace DynaMem {
+extern bool g_useMalloc;
+Domains::MemHandle *NullMemHandle();
+Domains::MemHandle *Acquire(int amount, int align, Domains::MemCallbacks *memCB, Domains::enVolIdx volIndex);
+#ifdef HK_BODIES
+void MemVolumeOwnerRegister(Domains::DynaMem::MemOwner *owner, Domains::enVolIdx volIndex);
+#endif
+Domains::MemHandle *Slice(Domains::MemHandle **origAlloc, int amount, Domains::MemCallbacks *memCB, int align);
+void Release(Domains::MemHandle *memHandle);
+}
+}
+#endif
 
 namespace Domains {
 struct MemCB_ParcelLoadAndParse : public Domains::MemCallbacks { // size 0x4
@@ -11367,6 +12135,10 @@ namespace Domains {
 struct MemFastAlloc : public Domains::BlobCustomAlloc { // size 0xC
     char *data;
     int size;
+#ifdef HK_BODIES
+    MemFastAlloc();
+    static Domains::BlobCustomAlloc *CreateBlobCustomAlloc();
+#endif
     virtual void Allocate(void *, int);
     virtual void Release();
     virtual char *Data() const;
@@ -11380,8 +12152,17 @@ struct MemHandle { // size 0x8
     unsigned short mustAlign;
     Domains::AllocEntry *entry;
     char *Data() const;
+#ifdef HK_BODIES
+    void UnlockData() { lockFlags &= ~1; }
+    void ConfirmReloc() { lockFlags |= 4; }
+    unsigned char LockFlags() { return lockFlags; }
+#endif
 };
 }
+#ifdef HK_BODIES
+inline Domains::enVolIdx Domains::MemBoss::GetVolumeIndex(Domains::AllocEntry *entry) { return (Domains::enVolIdx)entry->volIndex; }
+inline Domains::enVolIdx Domains::MemBoss::GetVolumeIndex(Domains::MemHandle *memHandle) { return GetVolumeIndex(memHandle->entry); }
+#endif
 
 namespace Domains {
 struct MemOwnerUnclaimed : public Domains::DynaMem::MemOwner { // size 0x4
@@ -11451,13 +12232,83 @@ struct EGGItemFuncs { // size 0x10
     void (*fun_done)(EGGItem *);
 };
 
+#ifdef HK_BODIES
+namespace World {
+struct MaterialParamFormat;
+struct MaterialParamFormatTableAsset { // size 0x8
+    Pointer32<MaterialParamFormat *> entries;
+    unsigned char count;
+    unsigned char pad;
+    unsigned short dataSize;
+    void Fix(long offset);
+};
+}
+#else
 struct MaterialParamFormatTableAsset { // size 0x8
     Pointer32<unsigned long long *> entries;
     unsigned char count;
     unsigned char pad;
     unsigned short dataSize;
 };
+#endif
 
+#ifdef HK_BODIES
+namespace World {
+struct EffectAsset { // size 0x24
+    struct Shader { // size 0x20
+        unsigned long long shaderID;
+        unsigned long long renderModeID;
+        Pointer32<unsigned char *> paramIndices[3];
+        unsigned char paramCount[3];
+        unsigned char pad;
+        void Fix(long offset) { for (int i = 0; i < 3; i++) paramIndices[i].Fix(offset); }
+    };
+    struct Pass { // size 0x2
+        unsigned short shaderIndex;
+        void Fix(long offset) {}
+    };
+    struct Feature { // size 0x8
+        unsigned short passIndex;
+        unsigned char passCount;
+        unsigned char pad;
+        unsigned int featureFlags;
+        void Fix(long offset) {}
+    };
+    struct LOD { // size 0x4
+        unsigned short featureIndex;
+        unsigned short featureCount;
+        void Fix(long offset) {}
+    };
+    struct RenderStageEntry { // size 0x1
+        unsigned char lodIndex;
+        void Fix(long offset) {}
+    };
+    struct Technique { // size 0xC
+        Pointer32<char *> name;
+        RenderStageEntry stages[4];
+        unsigned char lodMax;
+        unsigned char renderStageFlags;
+        unsigned char pad[2];
+        void Fix(long offset) { name.Fix(offset); for (int i = 0; i < 4; i++) stages[i].Fix(offset); }
+    };
+    struct FixCallback { // size 0x4
+        long offset;
+        FixCallback(long offset) : offset(offset) {}
+        template <class T> void VisitStruct(T &object) const { object.Fix(offset); }
+    };
+    MaterialParamFormatTableAsset paramFormats[3];
+    unsigned char techCount;
+    unsigned char lodCount;
+    unsigned short featureCount;
+    unsigned short passCount;
+    unsigned short shaderCount;
+    unsigned short effectFlags;
+    void GetAppendix(Technique *&techs, LOD *&lods, Feature *&features, Pass *&passes, Shader *&shaders) const;
+    template <class Callback> void ForEachArray(const Callback &callback) const;
+    void Fix(long offset);
+};
+}
+#else
 struct EffectAsset { // size 0x24
     MaterialParamFormatTableAsset paramFormats[3];
     unsigned char techCount;
@@ -11467,16 +12318,23 @@ struct EffectAsset { // size 0x24
     unsigned short shaderCount;
     unsigned short effectFlags;
 };
+#endif
 
 struct Entry { // size 0x4
     unsigned char count;
     unsigned char offset;
     unsigned char hasDepthFirst;
     unsigned char requireDepthFirst;
+#ifdef HK_BODIES
+    Entry &operator=(const Entry &other) { count = other.count; offset = other.offset; hasDepthFirst = other.hasDepthFirst; requireDepthFirst = other.requireDepthFirst; return *this; }
+#endif
 };
 
 struct EffectLodFeatureLookup { // size 0x80
     Entry data[2][8][2];
+#ifdef HK_BODIES
+    Entry *GetEntry(int lodIndex, int featureSet, int isAlpha) { return &data[lodIndex][featureSet][isAlpha]; }
+#endif
 };
 
 struct EffectPreprocessLookup { // size 0x8
@@ -11522,6 +12380,11 @@ struct VoidList : public Util::NodeListBase { // size 0x8
     };
     Iterator Begin() { return Iterator(tail.next, &tail); }
     Iterator End() { return Iterator(&tail, &tail); }
+#ifdef HK_BODIES
+    Iterator GetIterator(NodeType *node) { return Iterator(node, &tail); }
+    void PushBack(NodeType *node) { NodeListBase::PushBack(node); }
+    void Erase(Iterator it) { NodeListBase::Erase(it.GetNode()); }
+#endif
 };
 
 namespace Graphics {
@@ -11556,6 +12419,16 @@ inline void ProfileEndEvent() {}
 namespace Graphics { bool IsUpdateThread(); bool IsRenderThread(); }
 namespace Graphics {
 struct Space : public Graphics::Node { // size 0x20
+#ifdef HK_BODIES
+    Space() {}
+    Space(unsigned int newType) : Node(newType) {}
+    void Create(Graphics::Scene *newScene) { NGASSERT(newScene); scene = newScene; }
+    void Destroy() { NGASSERT(!target); }
+#endif
+#ifdef HK_BODIES
+    void SetRenderTarget(Graphics::RenderTarget *newTarget);
+    VoidList::NodeType *GetListNode() { return &listNode; }
+#endif
     struct RenderAttrib;
     struct RenderEntry;
     struct RenderAttrib { // size 0x1
@@ -11574,7 +12447,7 @@ struct Space : public Graphics::Node { // size 0x20
     int spaceFilter;
     Graphics::Scene *scene;
     Graphics::RenderTarget *target;
-    NodeType__v7 listNode;
+    VoidList::NodeType listNode;
 #ifdef HK_BODIES
     Graphics::RenderTarget *GetRenderTarget() const { NGASSERT(Graphics::IsRenderThread() || !Attached()); return target; }
 #endif
@@ -14712,11 +15585,27 @@ struct FXTypeFXScript { // size 0x28
 };
 
 namespace World {
+#ifdef HK_BODIES
+struct MaterialParam;
+#endif
 struct ImmediateInstanceAsset { // size 0x10
+#ifdef HK_BODIES
+    struct RenderableSettings { // size 0x8
+        unsigned char rendParamCount;
+        unsigned char pad[3];
+        Pointer32<World::MaterialParam *> rendParams;
+        void Fix(long offset);
+    };
+#endif
     unsigned long long immediatePrototypeID;
     unsigned short rendCount;
     unsigned short pad;
+#ifdef HK_BODIES
+    Pointer32<RenderableSettings *> rendSettings;
+    void Fix(long offset);
+#else
     Pointer32<unsigned long long *> rendSettings;
+#endif
 } __attribute__((aligned(16)));
 }
 
@@ -14758,10 +15647,19 @@ struct Feature__v2 { // size 0xC
     unsigned int featureFlags;
 };
 
+#ifdef HK_BODIES
+struct FileData { // size 0x8
+    int size;
+    int offset;
+    FileData() { BasicInit(); }
+    void BasicInit() { size = -1; offset = -1; }
+};
+#else
 struct FileData { // size 0x8
     int size;
     int offset;
 };
+#endif
 
 struct FileHandleData__v4 : public DVDFileInfo { // size 0x48
     int curPos;
@@ -23027,6 +23925,42 @@ struct GZLibFile { // layout not in debug info
     GZLibFile(GFile *);
 };
 
+#ifdef HK_BODIES
+namespace World {
+struct MaterialParam;
+struct StateOp;
+struct ShaderAsset { // size 0x18
+    unsigned long long vertexCodeID;
+    unsigned long long pixelCodeID;
+    unsigned long long vertexDeclID;
+    void Fix(long offset) {}
+};
+struct StateOpTableAsset { // size 0x8
+    struct FixCB { // size 0x4
+        long offset;
+        FixCB(long offset) : offset(offset) {}
+        template <class Op> void operator()(Op *op) const { op->Fix(offset); }
+    };
+    Pointer32<StateOp *> states;
+    int stateSize;
+    void Fix(long offset);
+};
+// calls the callback with the operation as an object of its own class
+template <class Callback> void CallVirtual(StateOp *op, const Callback &callback);
+struct GenericShaderAsset : public ShaderAsset { // size 0x48
+    StateOpTableAsset shaderOps;
+    StateOpTableAsset materialOps;
+    StateOpTableAsset geomOps;
+    StateOpTableAsset rendOps;
+    MaterialParamFormatTableAsset shaderParamFormats;
+    int featureFlags;
+    unsigned int flags;
+    MaterialParam *GetShaderParams();
+    const MaterialParam *GetShaderParams() const;
+    void Fix(long offset);
+};
+}
+#else
 struct ShaderAsset { // size 0x18
     unsigned long long vertexCodeID;
     unsigned long long pixelCodeID;
@@ -23048,6 +23982,7 @@ struct GenericShaderAsset : public ShaderAsset { // size 0x48
     int featureFlags;
     unsigned int flags;
 };
+#endif
 
 struct GlobalFX { // size 0x40
     Sext::uid HDRImmediateModel;
@@ -23177,6 +24112,13 @@ struct Shader : public Graphics::Node { // size 0x18
     int featureFlags;
     int vertexStreamCount;
     int vertexChannelCount;
+#ifdef HK_BODIES
+    Shader() {}
+    int GetFeatureFlags() const { return featureFlags; }
+    int GetVertexStreamCount() const { return vertexStreamCount; }
+    int GetVertexChannelCount() const { return vertexChannelCount; }
+    Shader(unsigned int type) : Graphics::Node(type) {}
+#endif
     virtual ~Shader() DTOR;
     virtual int GetGeometrySize(int &);
     virtual Graphics::Shader::GeometryContext *CreateGeometryContext(const unsigned char *, void *, int);
@@ -23189,17 +24131,27 @@ struct Shader : public Graphics::Node { // size 0x18
 
 namespace Graphics {
 struct Effect : public Graphics::Node { // size 0x64
-    enum ExposureEnum { ExposureEnum_unk };
+    enum ExposureEnum { ExposureMaterial = 0, ExposureGeometry = 1, ExposureRenderable = 2 };
     struct ParamData;
     struct ParamFormatTable;
     struct ShaderRef;
     struct Technique;
     struct ParamData { // size 0x1
-        template <class T> const T &Get(unsigned short offset) const { return *(const T *)((const char *)this + offset); }
         static int GetHeaderSize() { return 0; }
         static int GetTotalSize(int dataSize) { return GetHeaderSize() + dataSize; }
+#ifdef HK_BODIES
+        const void *GetData() const { return (const char *)this + GetHeaderSize(); }
+        void *GetData() { return (char *)this + GetHeaderSize(); }
+        const void *GetPointer(unsigned short handle) const { NGASSERT(handle != 0xFFFF); return (const char *)this + handle; }
+        void *GetPointer(unsigned short handle) { NGASSERT(handle != 0xFFFF); return (char *)this + handle; }
+        template <class T> const T &Get(unsigned short handle) const { return *(const T *)GetPointer(handle); }
+        template <class T> T &Get(unsigned short handle) { return *(T *)GetPointer(handle); }
+        template <class T> const T *GetArray(unsigned short handle) const { return (const T *)GetPointer(handle); }
+#else
+        template <class T> const T &Get(unsigned short offset) const { return *(const T *)((const char *)this + offset); }
         template <class T> T &Get(unsigned short offset) { return *(T *)((char *)this + offset); }
         template <class T> const T *GetArray(unsigned short offset) const { return (const T *)((const char *)this + offset); }
+#endif
     };
     struct ParamFormatTable { // size 0xC
         ParamFormat *formats;
@@ -23216,8 +24168,33 @@ struct Effect : public Graphics::Node { // size 0x64
         unsigned int shaderRefKey;
 #ifdef HK_BODIES
         static void ApplySpecialRef(Graphics::Viewport *viewport, Graphics::RenderTarget *target, unsigned int specialRef);
+        bool MaterialCounts() { return paramCount[ExposureMaterial] || paramCount[ExposureGeometry]; }
 #endif
     };
+#ifdef HK_BODIES
+    typedef ::ParamFormat ParamFormat;
+    struct Pass { // size 0x4
+        Graphics::Effect::ShaderRef *shaderRef;
+    };
+    struct Feature { // size 0xC
+        Pass *passes;
+        int passCount;
+        unsigned int featureFlags;
+    };
+    struct LOD { // size 0x8
+        Feature *features;
+        int featureCount;
+    };
+    struct RenderStageEntry { // size 0x4
+        LOD *lods;
+    };
+    struct Technique { // size 0x1C
+        char *name;
+        int lodMax;
+        int renderStageFlags;
+        RenderStageEntry stages[4];
+    };
+#else
     struct Technique { // size 0xC
         Pointer32<unsigned long long *> name;
         RenderStageEntry__v2 stages[4];
@@ -23225,21 +24202,32 @@ struct Effect : public Graphics::Node { // size 0x64
         unsigned char renderStageFlags;
         unsigned char pad[2];
     };
-    NodeType__v7 listNode;
+#endif
+    VoidList::NodeType listNode;
     EffectLodFeatureLookup *depotLodFeat;
     int depotPreprocessCount;
     EffectPreprocessLookup *depotPreprocess;
     Graphics::Effect::ShaderRef *shaderList;
     int shaderListSize;
     Graphics::Effect::ParamFormatTable params[3];
+#ifdef HK_BODIES
+    Technique *techs;
+#else
     Technique__v2 *techs;
+#endif
     int techCount;
     signed char standardTechIndices[5];
     unsigned char standardTechShaders[5];
     unsigned short effectFlags;
     unsigned short colorMulHandle;
     unsigned short outlineColorHandle;
+#ifdef HK_BODIES
+    enum StandardTechniqueEnum { TechniqueWireframe, TechniqueShadowCast, TechniqueShadowReceive, TechniqueDecalReceive, TechniqueWii, NUM_STANDARD_TECHNIQUES };
+    static const char *standardTechniqueNames[NUM_STANDARD_TECHNIQUES];
+    static const char *GetStandardTechniqueName(StandardTechniqueEnum technique) { NGASSERT((technique >= 0) && (technique < NUM_STANDARD_TECHNIQUES)); return standardTechniqueNames[technique]; }
+#else
     static char *standardTechniqueNames[5];
+#endif
     virtual ~Effect() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -23248,6 +24236,65 @@ struct Effect : public Graphics::Node { // size 0x64
     Graphics::Effect::ParamFormatTable *GetParamFormatTable(Graphics::Effect::ExposureEnum) const;
     Graphics::Effect::ParamData *CreateParamData(Graphics::Effect::ExposureEnum, void *, int) const;
     unsigned short FindParam(Graphics::Effect::ExposureEnum, int) const;
+#ifdef HK_BODIES
+    Effect() : Graphics::Node(0x84210000) {
+        listNode.prev = listNode.next = 0;
+        for (int i = 0; i < 5; i++) {
+            standardTechIndices[i] = -1;
+            standardTechShaders[i] = 0xFF;
+        }
+        colorMulHandle = 0xFFFF;
+        outlineColorHandle = 0xFFFF;
+    }
+    int GetShaderListSize() const { return shaderListSize; }
+    unsigned short GetColorMultiplierParam() const { return colorMulHandle; }
+    unsigned short GetOutlineColorParam() const { return outlineColorHandle; }
+    unsigned char GetStandardTechniqueHandle(StandardTechniqueEnum technique) const { NGASSERT((technique >= 0) && (technique < NUM_STANDARD_TECHNIQUES)); return standardTechShaders[technique]; }
+    void Destroy() {}
+    static Graphics::Effect *GetEffect(VoidList::NodeType *node) { NGASSERT(node); return (Graphics::Effect *)((char *)node - 12); }
+    VoidList::NodeType *GetListNode() { return &listNode; }
+    bool IsDepthPassRequired() { return effectFlags & 1; }
+    int GetTechniqueCount() const { return techCount; }
+    const Technique *GetTechnique(int techIndex) const { NGASSERT((techIndex >= 0) && (techIndex < techCount)); return &techs[techIndex]; }
+    int GetMaxLOD(int techIndex) const { NGASSERT((techIndex >= 0) && (techIndex < techCount)); return techs[techIndex].lodMax; }
+    bool IsStageSupported(const Technique *technique, Graphics::Shader::RenderStage stageID) const {
+        NGASSERT((stageID >= 0) && (stageID < Graphics::Shader::MAX_RENDER_STAGE));
+        return technique->renderStageFlags & (1 << stageID);
+    }
+    const RenderStageEntry *GetStage(const Technique *technique, Graphics::Shader::RenderStage stageID) const {
+        NGASSERT((stageID >= 0) && (stageID < Graphics::Shader::MAX_RENDER_STAGE));
+        NGASSERT(IsStageSupported(technique, stageID));
+        return &technique->stages[stageID];
+    }
+    const LOD *GetLOD(const RenderStageEntry *stage, int lodIndex) const { NGASSERT(stage != 0); return &stage->lods[lodIndex]; }
+    // the first feature that has all wanted flags; flags that no feature has are ignored
+    const Feature *FindFeature(const LOD *lod, int featureSet) const {
+        int supported = 0;
+        for (const Feature *feature = lod->features, *end = feature + lod->featureCount; feature != end; ++feature)
+            supported |= feature->featureFlags;
+        featureSet &= supported;
+        for (const Feature *feature = lod->features, *end = feature + lod->featureCount; feature != end; ++feature)
+            if ((int)(featureSet & feature->featureFlags) == featureSet) return feature;
+        return 0;
+    }
+    const Feature *GetFeature(const LOD *lod, int featureSet) const {
+        const Feature *feature = FindFeature(lod, featureSet);
+        if (!feature) { NGASSERT(false); }
+        return feature;
+    }
+    unsigned char GetShader(const Feature *feature, int passIndex) const {
+        NGASSERT(feature);
+        NGASSERT((passIndex >= 0) && (passIndex < feature->passCount));
+        return feature->passes[passIndex].shaderRef - shaderList;
+    }
+    Graphics::Effect::ShaderRef *GetShaderRef(unsigned char handle) const { NGASSERT((handle >= 0) && (handle < shaderListSize)); return &shaderList[handle]; }
+    int GetParamCount(Graphics::Effect::ExposureEnum exposure, int handle) const { NGASSERT((handle >= 0) && (handle < shaderListSize)); return shaderList[handle].paramCount[exposure]; }
+    const unsigned short *GetParamOffsets(Graphics::Effect::ExposureEnum exposure, int handle) const { NGASSERT((handle >= 0) && (handle < shaderListSize)); return shaderList[handle].paramOffsets[exposure]; }
+    Graphics::RenderMode *GetRenderMode(unsigned char handle) const { NGASSERT((handle >= 0) && (handle < shaderListSize)); return shaderList[handle].renderMode; }
+#endif
+#ifdef HK_BODIES
+    int GetStreamMapBufferSize() const { int size = 0; for (int i = 0; i < shaderListSize; i++) size += shaderList[i].shader->GetVertexStreamCount(); return size; }
+#endif
     int GetGeometryContextListSize(int &) const;
     Graphics::Shader::GeometryContext **CreateGeometryContextList(void *, int, const unsigned char *) const;
     void Create(Graphics::Effect::ShaderRef *, int, const Graphics::Effect::ParamFormatTable *, Graphics::Effect::Technique *, int, unsigned short);
@@ -23259,13 +24306,29 @@ struct Effect : public Graphics::Node { // size 0x64
 #else
     Graphics::Shader *GetShaderObject(unsigned char) const;
 #endif
+#ifdef HK_BODIES
+    const Feature *GetFeature(int techIndex, Graphics::Shader::RenderStage stageID, int lodIndex, int featureSet) const
+    {
+        const LOD &lod = techs[techIndex].stages[stageID].lods[lodIndex];
+        for (const Feature *feature = lod.features; feature != lod.features + lod.featureCount; ++feature)
+            if ((int)(featureSet & feature->featureFlags) == featureSet) return feature;
+        NGASSERT(false);
+        return 0;
+    }
+    unsigned char GetShader(int techIndex, Graphics::Shader::RenderStage stageID, int lodIndex, int featureSet, int passIndex) const { return GetShader(GetFeature(techIndex, stageID, lodIndex, featureSet), passIndex); }
+#else
     unsigned char GetShader(int, Graphics::Shader::RenderStage, int, int, int) const;
+#endif
 };
 }
 
 namespace Graphics {
 struct Builder : public Graphics::Node { // size 0x10
     Graphics::Effect::ParamData *rendParamData;
+#ifdef HK_BODIES
+    Builder() {}
+    Builder(unsigned int type) : Graphics::Node(type) {}
+#endif
     virtual ~Builder() DTOR;
     virtual Graphics::Material *GetMaterial() const;
     virtual void AsyncBuild(Graphics::Renderable *, Graphics::Geometry *) const;
@@ -23282,6 +24345,7 @@ struct Builder : public Graphics::Node { // size 0x10
     virtual int GetCreateRenderableSize(int &) const;
     virtual Graphics::Renderable *CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const;
     virtual Graphics::Renderable *CreateRenderable(Memory::StackAllocator &, Graphics::Geometry *, const Graphics::Effect::ParamData *) const;
+    virtual void DestroyRenderable(Graphics::Renderable *) const;
     static void HackFlushPending();
 };
 }
@@ -23291,11 +24355,23 @@ namespace Channel {
 struct Command { // size 0x8
     int size;
     void (*cb)(Graphics::Channel::Command *);
+#ifdef HK_BODIES
+#ifdef DEBUG
+    const char *name;
+    Command(int size, void (*cb)(Command *), const char *name) : size(size), cb(cb), name(name) {}
+#else
+    Command(int size, void (*cb)(Command *)) : size(size), cb(cb) {}
+#endif
+    ~Command() { DebugDestroy(); }
+    void Process() { cb(this); }
+    void DebugDestroy() {}
+#endif
 };
 }}
 
 namespace Graphics {
 namespace Channel {
+#ifndef HK_BODIES
 template<> struct AutoMemberCommandObject2<World::GlobalFXEntity, World::ImmediatePrototypeEntity *, World::ImmediatePrototypeEntity *> : public Graphics::Channel::Command { // size 0x20
     World::GlobalFXEntity *inst;
     World::ImmediatePrototypeEntity *a1;
@@ -23303,6 +24379,20 @@ template<> struct AutoMemberCommandObject2<World::GlobalFXEntity, World::Immedia
     char FuncPtr[12];
     static void Callback(Graphics::Channel::Command *);
 };
+#else
+template <class T, class A1, class A2> struct AutoMemberCommandObject2 : public Graphics::Channel::Command {
+    T *inst;
+    A1 a1;
+    A2 a2;
+    void (T::*fn)(A1, A2);
+#ifdef DEBUG
+    AutoMemberCommandObject2(T *inst, A1 a1, A2 a2, void (T::*fn)(A1, A2)) : Command(sizeof(*this), Callback, 0), inst(inst), a1(a1), a2(a2), fn(fn) {}
+#else
+    AutoMemberCommandObject2(T *inst, A1 a1, A2 a2, void (T::*fn)(A1, A2)) : Command(sizeof(*this), Callback), inst(inst), a1(a1), a2(a2), fn(fn) {}
+#endif
+    static void Callback(Graphics::Channel::Command *command) { AutoMemberCommandObject2 *object = (AutoMemberCommandObject2 *)command; (object->inst->*object->fn)(object->a1, object->a2); }
+};
+#endif
 }}
 
 namespace Graphics {
@@ -23313,7 +24403,11 @@ struct RenderTarget : public Graphics::Node { // size 0x14
     virtual void Refresh();
     virtual void Start();
     virtual void SetViewport(Graphics::Viewport *);
+    virtual void Finish();
     void TweakDepthRange(Graphics::Viewport *, float, float);
+#ifdef HK_BODIES
+    RenderTarget(unsigned int type) : Graphics::Node(type) {}
+#endif
     int GetWidth() const;
     int GetHeight() const;
 };
@@ -23323,6 +24417,10 @@ namespace Graphics {
 struct DepthTextureRenderTarget : public Graphics::RenderTarget { // size 0x1C
     _GXTexObj *textureHandle;
     Graphics::Texture *texture;
+#ifdef HK_BODIES
+    DepthTextureRenderTarget() : Graphics::RenderTarget(0x84232000) {}
+    _GXTexObj *GetTextureHandle() const { return textureHandle; }
+#endif
     virtual ~DepthTextureRenderTarget();
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -23333,11 +24431,6 @@ struct DepthTextureRenderTarget : public Graphics::RenderTarget { // size 0x1C
 }
 
 namespace Graphics {
-struct DirLight { // size 0x18
-    FloatColorRGB color;
-    Rotation3 orientation;
-    Math::Vector *GetDirection() const;
-};
 }
 
 namespace Math {
@@ -23380,7 +24473,7 @@ struct Matrix33 { // size 0x30
     static const Math::Matrix33 &Identity();
     void MakeZero();
     void MakeIdentity();
-    void SetInternal(int row, int col, float f) { v[col].SetScalar(row, f); }
+    void SetInternal(int row, int col, float f) { const float &s = f; v[col].SetScalar(row, s); }
     void Set(int row, int col, float f) { SetInternal(row, col, f); }
     void SetCol(int i, const Math::Vector &vec);
     void SetRow(int i, const Math::Vector &vec);
@@ -23396,6 +24489,17 @@ struct Matrix33 { // size 0x30
     Math::Vector GetRow1() const;
     Math::Vector GetRow2() const;
     Math::Vector GetForward() const;
+#ifdef HK_BODIES
+    static int RowsOrdered(int row0, int row1)
+    {
+        int diff = row1 - row0;
+        return (diff + (diff >> 2)) & 1;
+    }
+    static int GetRemainingRow(int row0, int row1) { return row0 ^ row1 ^ 3; }
+    float GetOrthogonalError() const;
+    float GetNormalError() const;
+    bool CheckHint(Math::HintOrthogonalEnum) const;
+#endif
 };
 }
 
@@ -23411,7 +24515,11 @@ struct Matrix43 : public Math::Matrix33 { // size 0x30
     void MakeEuler(const Math::Vector &);
     Matrix43(float, float, float, float, float, float, float, float, float, float, float, float);
     Matrix43(const Math::Matrix43POD &m) { *this = m; }
+#ifdef HK_BODIES
+    static const Matrix43IdentityType &Identity();
+#else
     static Matrix43IdentityType *Identity();
+#endif
     void MakeIdentity();
     void MakeScale(const Math::Vector &);
     void SetRow3(const Math::Vector &);
@@ -23454,7 +24562,7 @@ struct ViewMatrix { // size 0x40
     ViewMatrix(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33) { Assign(m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33); }
     float Get(int row, int col) const { return ((const float *)this)[col * 4 + row]; }
     ViewMatrix(const Graphics::ViewMatrix &m) : mat(m.mat), col3(m.col3) {}
-    Graphics::ViewMatrix &operator=(const Graphics::ViewMatrix &m) { mat = m.mat; col3 = m.col3; return *this; }
+    Graphics::ViewMatrix &operator=(const Graphics::ViewMatrix &m) { for (int i = 0; i < 4; i++) ((Math::Vector4 *)this)[i] = ((const Math::Vector4 *)&m)[i]; return *this; }
     void Assign(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33);
 };
 }
@@ -23464,12 +24572,19 @@ struct SamplerContext { // size 0x8
     unsigned int wad;
     struct { union {     float f;     unsigned int i; }; } mipmaplodbias;
     // inline members, names from the debug build's map file
-    void SetAddressU(Graphics::SamplerStateAddress address) { wad = address | (wad & ~7); }
-    void SetAddressV(Graphics::SamplerStateAddress address) { wad = (wad & ~(7 << 3)) | (address << 3); }
-    void SetAddressW(Graphics::SamplerStateAddress address) { wad = (wad & ~(7 << 6)) | (address << 6); }
+    void SetAddressU(Graphics::SamplerStateAddress address) { NGASSERT((address >= 0) && (address < 8)); wad = address | (wad & ~7); }
+    void SetAddressV(Graphics::SamplerStateAddress address) { NGASSERT((address >= 0) && (address < 8)); wad = (wad & ~(7 << 3)) | (address << 3); }
+    void SetAddressW(Graphics::SamplerStateAddress address) { NGASSERT((address >= 0) && (address < 8)); wad = (wad & ~(7 << 6)) | (address << 6); }
+#ifdef HK_BODIES
+    SamplerContext();
+    void SetWad(unsigned int newWad) { wad = newWad; }
+    void SetMipmapLODBias(float bias) { mipmaplodbias.f = bias; }
+    void Assign(Graphics::SamplerStateAddress addressU, Graphics::SamplerStateAddress addressV, Graphics::SamplerStateAddress addressW, int srgb, Graphics::SamplerStateFilter minFilter, Graphics::SamplerStateFilter magFilter, Graphics::SamplerStateFilter mipFilter, float lodBias, int maxMipLevel, int maxAnisotropy, int borderColor);
+#else
     SamplerContext();
     void SetWad(unsigned int);
     void SetMipmapLODBias(float);
+#endif
     SamplerContext(Graphics::SamplerStateAddress, Graphics::SamplerStateAddress, Graphics::SamplerStateAddress, int, Graphics::SamplerStateFilter, Graphics::SamplerStateFilter, Graphics::SamplerStateFilter, float, int, int, int);
 };
 }
@@ -23485,10 +24600,22 @@ struct Sampler { // size 0xC
 }
 
 namespace Graphics {
-struct DirSmapLight : public DirLight__v2 { // size 0xAC
+struct DirSmapLight : public Graphics::DirLight { // size 0xAC
+#ifdef HK_BODIES
+    struct Reference { // size 0x8
+        void *light;
+        float colorScale;
+    };
+#endif
     Graphics::ViewMatrix worldToTexMat;
     Graphics::ViewMatrix worldToDepthMat;
     Graphics::Sampler smapSampler;
+#ifdef HK_BODIES
+    const Graphics::Sampler &GetSmapSampler() const { return smapSampler; }
+    void SetSmapSampler(const Graphics::Sampler &sampler) { smapSampler = sampler; }
+    void SetWorldToDepthMat(const Graphics::ViewMatrix &m) { worldToDepthMat = m; }
+    void SetWorldToTexMat(const Graphics::ViewMatrix &m) { worldToTexMat = m; }
+#endif
     DirSmapLight();
 };
 }
@@ -23497,6 +24624,12 @@ struct IndexBufferHandle { // size 0x8
     unsigned char *displayList;
     unsigned int headerAndSize;
     unsigned int GetSize() const { return headerAndSize >> 12; }
+#ifdef HK_BODIES
+    IndexBufferHandle &operator=(long value) { displayList = (unsigned char *)value; headerAndSize = 0; return *this; }
+    bool operator==(long value) const { return displayList == (unsigned char *)value; }
+    bool operator!=(long value) const { return displayList != (unsigned char *)value; }
+    void SetSizes(unsigned int header, unsigned int size) { NGASSERT(header < 4096); NGASSERT(size < 1048576); headerAndSize = (size << 12) | header; }
+#endif
 };
 
 struct IndexBuffer { // size 0xC
@@ -23510,6 +24643,21 @@ struct FixedIndexBuffer { // size 0x14
     IndexBuffer bufferObj;
     unsigned short *buffer;
     void Destroy();
+#ifdef HK_BODIES
+    FixedIndexBuffer() {}
+    void Create() { NGASSERT(!ownBufferSize); buffer = 0; bufferObj.handle = 0L; }
+    bool Bound() const { return bufferObj.handle != 0L; }
+    const IndexBuffer &GetBufferObject() const { NGASSERT(ownBufferSize >= 0); NGASSERT(Bound()); NGASSERT(!buffer || 1); return bufferObj; }
+    // uses a list that somebody else owns
+    void BindBuffer(unsigned short *list, int size) {
+        NGASSERT(ownBufferSize == 0); NGASSERT(!Bound()); NGASSERT(buffer == 0); NGASSERT(list != 0);
+        bufferObj.handle.displayList = (unsigned char *)list;
+        bufferObj.handle.SetSizes(0, size);
+        buffer = (unsigned short *)bufferObj.handle.displayList;
+        ownBufferSize = 0;
+    }
+    void UnbindBuffer();
+#endif
     const unsigned short *GetReadBuffer() const { return buffer; }
 };
 }
@@ -23527,6 +24675,20 @@ struct FixedVertexBuffer { // size 0x10
     Graphics::VertexBuffer bufferObj;
     void *buffer;
     void Destroy();
+#ifdef HK_BODIES
+    FixedVertexBuffer() {}
+    void Create() { NGASSERT(!ownBufferSize); buffer = 0; bufferObj.handle = 0; }
+    bool Bound() const { return buffer != 0; }
+    const Graphics::VertexBuffer &GetBufferObject() const { NGASSERT(ownBufferSize >= 0); NGASSERT(Bound()); NGASSERT(!buffer || 1); return bufferObj; }
+    // uses a list that somebody else owns
+    void BindBuffer(void *list, int size) {
+        NGASSERT(ownBufferSize == 0); NGASSERT(!Bound()); NGASSERT(buffer == 0); NGASSERT(size > 0); NGASSERT(list != 0);
+        bufferObj.handle = (unsigned int *)list;
+        ownBufferSize = 0;
+        buffer = list;
+    }
+    void UnbindBuffer();
+#endif
     const void *GetReadBuffer() const { return buffer; }
 };
 }
@@ -23553,12 +24715,27 @@ struct StateOpTable { // size 0x8
         static const float EMS_def[2];
         void ApplyShader(unsigned int);
         void Configure();
+#ifdef HK_BODIES
+        void Init();
+        void UpdateDiffuse(const Graphics::Texture *texture);
+        void UpdateEnv(const Graphics::Texture *texture);
+        void AddKitLookupPass(_GXTexCoordID texCoord);
+        void AddSphereMapPass(_GXTevStageID stage, _GXTexCoordID texCoord);
+        void AddPerspAlphaPass(_GXTevStageID stage, _GXTexCoordID texCoord);
+#endif
     };
     void *states;
     int stateSize;
     static Graphics::StateOpTable::WiiPipeState wiiPipeState;
     void MutableInit();
     static void ApplyMaterialOverrides(const World::Wii_MaterialSettings &, const void *, const unsigned short *, int);
+#ifdef HK_BODIES
+    void Create(void *newStates, int newSize) { NGASSERT(newSize >= 0); states = newStates; stateSize = newSize; }
+    bool WiiGoodShader() { return (((unsigned int *)states)[1] & 0x80000000) ? true : false; }
+    Wii_GeometryStateOp *GetWiiGeomStateOp() const { NGASSERT(states != 0); return (Wii_GeometryStateOp *)states; }
+    void ApplyShader(const void *params, const unsigned short *paramOffsets, int paramCount);
+    void ApplyMaterial(const void *params, const unsigned short *paramOffsets, int paramCount, const Graphics::Viewport *viewp);
+#endif
     void ApplyGeometry(const void *, const unsigned short *, int, const Graphics::Geometry *);
     void ApplyRenderable(const void *, const unsigned short *, int, const Graphics::Renderable *, const Graphics::Viewport *, const Graphics::StateOpTable &);
 };
@@ -23576,6 +24753,11 @@ struct GenericShader : public Graphics::Shader { // size 0x70
     void *shaderParams;
     Graphics::RenderMode defaultRenderMode;
     unsigned int flags;
+#ifdef HK_BODIES
+    GenericShader() : Graphics::Shader(0x84240200) {}
+    unsigned long long GetID() { return id; }
+    Wii_GeometryStateOp *GetWiiGeomStateOp() const { return geomOps.GetWiiGeomStateOp(); }
+#endif
     virtual ~GenericShader() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -23624,6 +24806,12 @@ struct Geometry : public Graphics::Node { // size 0xB8
     virtual ~Geometry() DTOR;
     virtual bool IsDynamic() const;
 #ifdef HK_BODIES
+    Graphics::VertexBuffer *GetVertexBuffers() const { return vertexBuffers; }
+    const Graphics::Effect::ParamData *GetParamData() const { return paramData; }
+    const IndexBuffer &GetIndexBuffer(int lod) const { return indexLods[lod].indexBuffer; }
+    int GetIndexLodCount() const { return indexLodCount; }
+    int GetVertexBufferCount() const { return vertexBufferCount; }
+    void SetBroadBound(const Math::Vector3 &lower, const Math::Vector3 &upper, const Math::Vector4 &sphere);
     Graphics::Effect *GetEffect() const { return effect; }
 #else
     Graphics::Effect *GetEffect() const;
@@ -23634,13 +24822,62 @@ struct Geometry : public Graphics::Node { // size 0xB8
     Geometry() {}
     Geometry(unsigned int nodeType) : Node(nodeType) { hackBuilt = false; }
     int GetVertexCount() const { return vertexCount; }
+    float GetOffDist() const { return offDist; }
+#ifdef HK_BODIES
+    void ComputeBroadBound(Graphics::BroadBound &result, const Math::Matrix43 &matrix) const;
+#endif
+    unsigned int GetSectorLight() const { return sectorLight; }
+    float GetVertLodDist() const { return vertLodDist; }
     int GetIndexCount(int lod) const { return indexLods[lod].indexCount; }
+    int GetTriangleCount(int lod) const { return indexLods[lod].triCount; }
+    int GetPerfVertCount(int lod) { return indexLods[lod].indexCount; }
     int GetPrimitiveCount(int lod) const { return indexLods[lod].primCount; }
     Graphics::PrimitiveType GetPrimitiveType() const { return primType; }
 #ifdef HK_BODIES
     void HackBuild() { if (builder && !hackBuilt) { builder->Build(this); hackBuilt = true; hackCompleteBuilt = false; } }
     void HackCompleteBuild() { if (builder && !hackCompleteBuilt) { NGASSERT(hackBuilt); builder->HackCompleteBuild(this); hackCompleteBuilt = true; } }
     void HackUnbuild() { if (builder && hackBuilt) { NGASSERT(hackCompleteBuilt); builder->Unbuild(this); hackBuilt = false; hackCompleteBuilt = false; } }
+    void Create(Graphics::Builder *newBuilder, const Graphics::Effect *newEffect, const Graphics::Material *newMaterial, Graphics::Effect::ParamData *data,
+        Graphics::Shader::GeometryContext **contextList, Graphics::PrimitiveType prim, int vertices, int prims, int tris, int indices,
+        Graphics::VertexBuffer *buffers, int bufferCount, unsigned int light = 0xFFFFFFFF)
+    {
+        NGASSERT(newEffect);
+        builder = newBuilder;
+        effect = (Graphics::Effect *)newEffect;
+        material = (Graphics::Material *)newMaterial;
+        paramData = data;
+        shaderContextList = contextList;
+        primType = prim;
+        vertexCount = vertices;
+        vertexBuffers = buffers;
+        vertexBufferCount = bufferCount;
+        degenerateBound = true;
+        offDist = 0.0f;
+        vertLodDist = 1e19f;
+        sectorLight = light;
+        wiiDirect = false;
+        wiiGeomStateOp = effect->GetWiiGeomStateOp();
+        indexLodCount = 1;
+        indexLods[0].primCount = prims;
+        indexLods[0].triCount = tris;
+        indexLods[0].indexCount = indices;
+        indexLods[0].lodVertCount = vertices;
+    }
+    void SetVertexBuffer(int index, const Graphics::VertexBuffer &buffer) { NGASSERT((index >= 0) && (index < vertexBufferCount)); vertexBuffers[index] = buffer; }
+    void SetIndexBuffer(int lod, const IndexBuffer &buffer) { indexLods[lod].indexBuffer = buffer; }
+    void SetVertexCount(int count) { vertexCount = count; indexLods[0].lodVertCount = 0; }
+    void SetIndexLodCount(int count) { indexLodCount = count; }
+    void SetIndexCount(int lod, int count) { indexLods[lod].indexCount = count; }
+    void SetPrimitiveCount(int lod, int count) { indexLods[lod].primCount = count; }
+    void SetTriangleCount(int lod, int count) { indexLods[lod].triCount = count; }
+    void SetLodVertCount(int lod, int count) { indexLods[lod].lodVertCount = count; }
+    void SetDegenerateBroadBound()
+    {
+        bbound.lower = Math::Vector(1e38f);
+        bbound.upper = Math::Vector(-1e38f);
+        boundSphere.Assign(0.0f, 0.0f, 0.0f, 1e38f);
+        degenerateBound = true;
+    }
 #endif
     void Destroy() {}
     void ComputeBoundSphere(Math::Vector4 &sphere, const Math::Matrix43 &mat, float scale) const;
@@ -23668,6 +24905,8 @@ struct LightKitManager { // size 0xC
     LightKitManager() { head = 0; tail = 0; count = 0; }
     static void Setup();
     static Graphics::LightKitManager *Instance() { return g_instance; }
+    int GetLightKitCount() { return count; }
+    Graphics::LightKitData *GetLightKitList() { return head; }
 #endif
     void RefreshLightKitList();
     void AddLightKit(Graphics::LightKitData *);
@@ -23699,6 +24938,7 @@ struct LightPointSpot : public Graphics::Node { // size 0x58
     void AmendRadius(float radius);
     const Math::Vector &GetDirection() const;
     const Math::Vector &GetColor() const;
+    unsigned short GetViewportVisibleMask() const;
 };
 }
 
@@ -23709,6 +24949,9 @@ struct LightSectorData : public Graphics::Node { // size 0x1C
     unsigned char *sceneIndex;
     Math::Vector4 *pointBound;
     Math::Vector4 *spotBound;
+#ifdef HK_BODIES
+    LightSectorData() : Graphics::Node(0x84298000) {}
+#endif
     virtual ~LightSectorData() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -23724,6 +24967,7 @@ struct LightSectorManager { // size 0x44
     Graphics::LightSectorData *dataList[16];
 #ifdef HK_BODIES
     enum { MAX_DATA = 16 };
+    void ClearAllIndices() { for (int i = 0; i < dataCount; i++) dataList[i]->ClearIndices(); }
     void AddData(Graphics::LightSectorData *data);
     void RemoveData(Graphics::LightSectorData *data);
 #endif
@@ -23748,7 +24992,7 @@ struct LineTransientGeometry : public Graphics::Geometry { // size 0xD4
 
 namespace Graphics {
 struct Material : public Graphics::Node { // size 0x2C
-    NodeType__v7 listNode;
+    VoidList::NodeType listNode;
     MaterialLookup *matLookup;
     unsigned char skipDepthFirst;
     unsigned char pad;
@@ -23757,10 +25001,33 @@ struct Material : public Graphics::Node { // size 0x2C
     Graphics::RenderMode *renderMode;
     Graphics::Effect::ParamData *paramData;
     float depthBias;
+#ifdef HK_BODIES
+    Material() : Graphics::Node(0x84218000) { listNode.prev = listNode.next = 0; matLookup = 0; skipDepthFirst = 0; }
+    void Create(const Graphics::Effect *newEffect, const Graphics::RenderMode *mode, float bias, Graphics::Effect::ParamData *data, unsigned short flags) {
+        NGASSERT(newEffect);
+        effect = (Graphics::Effect *)newEffect;
+        renderMode = (Graphics::RenderMode *)mode;
+        paramData = data;
+        depthBias = bias;
+        materialFlags = flags;
+        listNode.prev = listNode.next = 0;
+        matLookup = 0;
+        skipDepthFirst = 0;
+    }
+    void Destroy() { NGASSERT(!attached); }
+    Graphics::Effect::ParamData *GetParamData() const { return paramData; }
+    float GetDepthBias() const { return depthBias; }
+    static Graphics::Material *GetMaterial(VoidList::NodeType *node) { NGASSERT(node); return (Graphics::Material *)((char *)node - 12); }
+    VoidList::NodeType *GetListNode() { return &listNode; }
+#endif
     virtual ~Material() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
+#ifdef HK_BODIES
+    Graphics::Effect *GetEffect() const { return effect; }
+#else
     Graphics::Effect *GetEffect() const;
+#endif
     const Graphics::RenderMode *GetRenderMode() const { return renderMode; }
     unsigned short GetMaterialFlags() const;
 };
@@ -23782,8 +25049,32 @@ struct MaterialDepot { // size 0x40034
     static Graphics::MaterialDepot *g_instance;
     MaterialDepot();
 #ifdef HK_BODIES
+    enum { NUM_CHECKPOINTS = 7 };
+    static void DefaultSortFunction(PreprocessEntry *entries, int count);
     static void SetInstance(Graphics::MaterialDepot *instance) { g_instance = instance; }
     static Graphics::MaterialDepot *Instance() { return g_instance; }
+    void AddMaterial(Graphics::Material *material) {
+        if (material->listNode.prev == 0) {
+            materials.PushBack(material->GetListNode());
+            dirty = true;
+        }
+    }
+    void RemoveMaterial(Graphics::Material *material) {
+        NGASSERT(material->listNode.prev!=0);
+        materials.Erase(materials.GetIterator(material->GetListNode()));
+        dirty = true;
+    }
+    void AddEffect(Graphics::Effect *effect) {
+        if (effect->listNode.prev == 0) {
+            effects.PushBack(effect->GetListNode());
+            dirty = true;
+        }
+    }
+    void RemoveEffect(Graphics::Effect *effect) {
+        NGASSERT(effect->listNode.prev!=0);
+        effects.Erase(effects.GetIterator(effect->GetListNode()));
+        dirty = true;
+    }
 #endif
     void Refresh(Util::PoolArray<Graphics::Scene *> &);
     void AddSpecialRefs(Util::PoolArray<Graphics::Space::RenderEntry> &);
@@ -23801,6 +25092,9 @@ struct MaterialDepotSpace : public Graphics::Space { // size 0x20
 
 namespace Graphics {
 struct MaterialSpace : public Graphics::Space { // size 0x20
+#ifdef HK_BODIES
+    MaterialSpace() : Space(0x84251000) {}
+#endif
     virtual ~MaterialSpace() DTOR;
     virtual void GetBatches(Graphics::Viewport *, Util::PoolArray<Graphics::Space::RenderEntry> &, Util::PoolArray<Graphics::Renderable *> &, Graphics::RenderableSceneRef *, int, unsigned short, unsigned int);
     void Create(Graphics::Scene *);
@@ -23833,6 +25127,9 @@ struct Model { // size 0x58
     void CommitWorldTransformDetached();
     void InvalidateUpdateFrame();
     void AttachTemporaryRenderables(void (*)(Graphics::Node *));
+    void DetachRenderables();
+    void DetachGeometries();
+    Graphics::ModelPrototype *GetModelPrototype() const { return modelProto; }
     void AttachRenderables();
     int GetChildTransformCount() const;
     void SetChildTransform(int, const Math::Matrix43 &);
@@ -23849,7 +25146,7 @@ struct Model { // size 0x58
     void SetRootTransform(const Math::Matrix43 &m);
     void Show(Graphics::Scene *scene, int i);
     void Hide(Graphics::Scene *scene, int i);
-    const Math::Matrix43 &GetRootTransform() const { return rootTransform; }
+    const Math::Matrix43 &GetRootTransform() const { NGASSERT(modelProto != 0); NGASSERT(geoms != 0); return rootTransform; }
 };
 }
 
@@ -23869,8 +25166,13 @@ struct ModelPrototype { // size 0x3C
     unsigned short *childTransformParents;
     unsigned short *renderableTransformMap;
     unsigned int instanceParamCount;
+#ifdef HK_BODIES
+    const unsigned long long *instanceParamKey;
+    const World::ModelInstanceParamData *instanceParamData;
+#else
     unsigned long long *instanceParamKey;
     World::ModelInstanceParamData *instanceParamData;
+#endif
     World::ModelPartDefinition *modelPartDefinitions;
     unsigned short geomCount;
     unsigned short renderableCount;
@@ -23880,13 +25182,47 @@ struct ModelPrototype { // size 0x3C
     Graphics::Skeleton *skeleton;
     int createSize;
     int createAlign;
+#ifndef HK_BODIES
     int GetRenderableCount() const;
+#else
+    int GetRenderableCount() const { return renderableCount; }
+    ModelPrototype() {
+#ifdef DEBUG
+        skeleton = 0;
+#endif
+    }
+    Graphics::Builder *GetRenderableBuilder(int i) const { return ((ModelPrototype *)this)->GetRenderableBuilder(i); }
+    Graphics::Builder *GetRenderableBuilder(int i) { NGASSERT(i < renderableCount); NGASSERT(i >= 0); return builders[renderableGeomMap[i]]; }
+    int GetCreateModelSize(int &align) const { align = createAlign; return createSize; }
+    Graphics::Builder **GetBuilders() const { return builders; }
+    Math::Matrix43 *GetChildTransforms() const { return childTransforms; }
+    int GetRefRenderableCount() const { return refRenderableCount; }
+    unsigned short GetModelPartCount() const { return modelPartCount; }
+    const World::ModelPartDefinition *GetModelPartDefinitions() const { return modelPartDefinitions; }
+    const unsigned short *GetRenderableGeometryMap() const { return renderableGeomMap; }
+#endif
     Graphics::Builder *GetBuilder(int);
+#ifndef HK_BODIES
     int GetGeometryCount() const;
+#else
+    int GetGeometryCount() const { return geomCount; }
+#endif
+#ifdef HK_BODIES
+    int GetChildTransformCount() const { return childTransformCount; }
+#else
     int GetChildTransformCount() const;
+#endif
     Math::Matrix43 *GetChildTransforms();
+#ifdef HK_BODIES
+    unsigned short *GetChildTransformParents() const { return childTransformParents; }
+#else
     unsigned short *GetChildTransformParents() const;
+#endif
+#ifdef HK_BODIES
+    unsigned short *GetRenderableTransformMap() const { return renderableTransformMap; }
+#else
     unsigned short *GetRenderableTransformMap() const;
+#endif
     void Create(Graphics::Builder *const *, const unsigned short *, Math::Matrix43 *, const unsigned short *, const unsigned short *, int, int, int, int, int, const unsigned long long *, const World::ModelInstanceParamData *, const World::ModelPartDefinition *, unsigned short, Graphics::Skeleton *);
     void InitCreateModelSize();
     void CreateModel(Graphics::Model *, void *, int, const Math::Matrix43 &, bool, Math::Matrix43 *) const;
@@ -23925,6 +25261,9 @@ struct ShaderVec4 { // size 0x10
     float y;
     float z;
     float w;
+#ifdef HK_BODIES
+    void Assign(float nx, float ny, float nz, float nw) { x = nx; y = ny; z = nz; w = nw; }
+#endif
 };
 
 struct sViewport { // size 0x14
@@ -23946,7 +25285,11 @@ struct Texture : public Graphics::Node { // size 0x24
     virtual ~Texture() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
+#ifdef HK_BODIES
+    Texture() : Graphics::Node(0x84258000) { tileX = 0; tileY = 0; tileZ = 0; }
+#else
     Texture();
+#endif
     static void SetImageFromFile(const char *);
     void SetImageFromFileInMemory(const void *, int);
     void AmendImageFromFileInMemory(const void *, int);
@@ -23956,7 +25299,13 @@ struct Texture : public Graphics::Node { // size 0x24
     int GetWidth() const { return width; }
     int GetHeight() const { return height; }
     _GXTexObj *GetHandle() const { return tex; }
+#ifdef HK_BODIES
+    _GXTexObj *&GetHandleRef() { return tex; }
+#endif
     int GetNumTextures() const { return numTextures; }
+#ifdef HK_BODIES
+    const WiiTextureFileHeader *GetTextureHeader() const { return header; }
+#endif
 };
 }
 
@@ -23988,6 +25337,15 @@ struct TextureRenderTarget : public Graphics::RenderTarget { // size 0xCC
     Graphics::Texture *GetTexture();
     TextureRenderTarget();
     void StartTextureRenderTarget(bool, bool);
+#ifdef HK_BODIES
+    void Create(int newWidth, int newHeight, TEXTURE_FORMAT newFormat, bool newDepth, bool newMsaa, int newNumTextures);
+    void Destroy();
+    void DestroyTexture();
+    _GXTexObj *GetTextureHandle() const { return texture.GetHandle(); }
+    _GXTexObj *GetTextureHandle2() const { return texture2.GetHandle(); }
+    _GXTexObj *GetTextureHandle3() const { return texture3.GetHandle(); }
+    _GXTexObj *GetTextureHandle4() const { return texture4.GetHandle(); }
+#endif
     void CreateTexture(Graphics::TextureRenderTarget::TEXTURE_FORMAT, bool, bool);
 };
 }
@@ -24006,6 +25364,18 @@ struct PostProcess : public Graphics::Node { // size 0x6FC
     virtual void RenderAttach();
     virtual void RenderDetach();
     void Init(int, int, World::GlobalFXEntity *);
+#ifdef HK_BODIES
+    enum { MAX_VIEWPORTS = 4 };
+    int ViewportCount() const { return viewportCount; }
+    void ClearViewportCount() { viewportCount = 0; }
+    void AddViewport(Graphics::Viewport *viewport, float x1, float y1, float x2, float y2)
+    {
+        if (viewportCount >= MAX_VIEWPORTS) viewportCount = MAX_VIEWPORTS - 1;
+        viewports[viewportCount].viewport = viewport;
+        viewports[viewportCount].rect.Assign(x1, y1, x2, y2);
+        viewportCount++;
+    }
+#endif
 };
 }
 
@@ -24021,6 +25391,11 @@ struct PrimitiveModule : public System::Module { // size 0x98
 
 namespace Graphics {
 struct ProjectShadowSpace : public Graphics::Space { // size 0x24
+#ifdef HK_BODIES
+    ProjectShadowSpace() : Space(0x84254000) {}
+    void Create(Graphics::Scene *newScene, Graphics::ProjectShadowView *newParent);
+    void Destroy();
+#endif
     Graphics::ProjectShadowView *parent;
     virtual ~ProjectShadowSpace() DTOR;
     virtual void GetBatches(Graphics::Viewport *, Util::PoolArray<Graphics::Space::RenderEntry> &, Util::PoolArray<Graphics::Renderable *> &, Graphics::RenderableSceneRef *, int, unsigned short, unsigned int);
@@ -24040,6 +25415,10 @@ namespace Math {
 struct Vector2 { // size 0x8
     DataType__v3 data;
     void Assign(float, float);
+#ifdef HK_BODIES
+    void Assign(float value) { data.x = data.y = value; }
+    float SafeNormalize(const Vector2 &safe, float eps);
+#endif
     Vector2();
     float &x();
     float &y();
@@ -24052,6 +25431,9 @@ struct Vector2 { // size 0x8
 
 namespace Graphics {
 struct Viewport : public Graphics::Node { // size 0x224
+#ifdef HK_BODIES
+    VoidList::NodeType *GetListNode() { return &listNode; }
+#endif
     enum AspectMode { ASPECT_NONE = 0, ASPECT_WIDTH = 1, ASPECT_HEIGHT = 2 };
     enum ProjectionMode { PROJ_EXPLICIT = 0, PROJ_PERSP = 1, PROJ_ORTHO = 2, MAX_PROJ = 3 };
     enum ViewportIndex { VIEWPORT_3D = 0, VIEWPORT_UI = 1, VIEWPORT_SHADOWMAP = 2, VIEWPORT_COLLISION = 3, VIEWPORT_PROJECTSHADOW = 4 };
@@ -24092,7 +25474,7 @@ struct Viewport : public Graphics::Node { // size 0x224
         float blurMaskScale;
         MoBlurSettings();
     };
-    NodeType__v7 listNode;
+    VoidList::NodeType listNode;
     unsigned short visibleMask;
     Graphics::Viewport::AspectMode aspectMode;
     bool isLodEnabled;
@@ -24161,6 +25543,9 @@ struct Viewport : public Graphics::Node { // size 0x224
     void SetOrthoProjection(float, float, float, float);
     void SetCameraMatrix(const Math::Matrix43 &);
     const Math::Matrix43 &GetInverseCameraMat() const { return invCameraMat; }
+    _GXLightObj *GetLightArray() const { return lights; }
+    void EnableFog() const;
+    void DisableFog() const;
     const Graphics::ViewMatrix &GetProjectionMatrix() const { return viewMat[1]; }
     bool ComputeScissorAABB(int *, const Graphics::BroadBound &, const Math::Vector *) const;
     void Refresh(Graphics::RenderTarget *);
@@ -24192,15 +25577,32 @@ struct Viewport : public Graphics::Node { // size 0x224
     void Start(Graphics::RenderTarget *);
     void Finish();
     static void ConvertFovyAspectToWidthHeight(float &, float &, float, float);
+#ifdef HK_BODIES
+    static void MakePerspMatrix(Graphics::ViewMatrix &m, float width, float height, float znear, float zfar);
+    static void MakeOrthoMatrix(Graphics::ViewMatrix &m, float width, float height, float znear, float zfar);
+#endif
     // inline members, names from the debug build's map file
     static Viewport *GetViewport(VoidList::NodeType *node) { return (Viewport *)((char *)node - 12); }
     Graphics::Viewport::ViewportIndex GetViewportIndex() const { return viewportIndex; }
     const Math::Matrix43 &GetCameraMatrix() const { return cameraMat; }
+#ifdef HK_BODIES
+    Graphics::FrustumPlanes &GetFrustumPlanes() { return frust; }
+    bool GetLodEnabled() const { NGASSERT(Graphics::IsRenderThread() || !Attached()); return isLodEnabled; }
+#endif
 };
 }
 
 namespace Graphics {
 struct View : public Graphics::Node { // size 0x28
+#ifdef HK_BODIES
+    View() {}
+    View(unsigned int newType) : Node(newType), ready(false) {}
+    void RemoveSpace(Graphics::Space *space);
+    void RemoveViewport(Graphics::Viewport *viewport);
+#endif
+#ifdef HK_BODIES
+    void SetReady(bool newReady);
+#endif
     int hackRenderOrder;
     VoidList spaces;
     VoidList viewports;
@@ -24212,6 +25614,8 @@ struct View : public Graphics::Node { // size 0x28
     virtual void Finish();
     void AddViewport(Graphics::Viewport *viewport);
 #ifdef HK_BODIES
+    void Create() { spaces.Clear(); viewports.Clear(); }
+    void AddSpace(Graphics::Space *space);
     bool GetReady() const { NGASSERT(Graphics::IsRenderThread() || !Attached()); return ready; }
     VoidList &GetSpaces() { NGASSERT(Graphics::IsRenderThread() || !Attached()); return spaces; }
     VoidList &GetViewports() { NGASSERT(Graphics::IsRenderThread() || !Attached()); return viewports; }
@@ -24230,6 +25634,12 @@ struct ShadowSimpleCollisionQueue { // size 0xC
 
 namespace Graphics {
 struct SimpleShadow { // size 0x33C
+#ifdef HK_BODIES
+    void Create();
+    void ResetRenderQueue() { nextDrawIdx = 0; }
+    void AddToRenderQueue(Graphics::ShadowSimpleCache *cache, bool);
+    void FlushQueue(Graphics::Scene *scene, unsigned int visibleMask);
+#endif
     ShadowSimpleCollisionQueue sCollQueue[2];
     Graphics::ShadowSimpleCache *sDrawQueue[200];
     int nextDrawIdx;
@@ -24269,6 +25679,10 @@ struct Renderable3DLink { // size 0xC
     Graphics::Renderable3DLink *rendNext;
     void Init();
     void Clear();
+#ifdef HK_BODIES
+    void RendInit() { rend = 0; rendPrev = this; rendNext = this; }
+    Graphics::Renderable3D *GetLink() const { return rend; }
+#endif
     void SetLink(Graphics::Renderable3D *);
     void RendUnlinkAll();
 };
@@ -24280,6 +25694,7 @@ struct ProjectShadowView : public Graphics::View { // size 0x20F94
     struct CacheSort;
     struct ShadowCache;
     struct ShadowPoly;
+    enum { NUM_SHADOW_CACHES = 12, MAX_RECEIVERS = 32, MAX_CASTER_VIEWPORTS = 4, MAX_SHADOW_POLYS = 256 };
     struct Bucket { // size 0x108
         unsigned int fbMask;
         unsigned int cacheIndex;
@@ -24303,6 +25718,10 @@ struct ProjectShadowView : public Graphics::View { // size 0x20F94
     };
     struct CacheSort { // size 0x4
         Graphics::ProjectShadowView::ShadowCache *cache;
+#ifdef HK_BODIES
+        // the higher priority comes first
+        int operator<(const CacheSort &other) const { unsigned short priority = cache->dirtyPriority, otherPriority = other.cache->dirtyPriority; return priority > otherPriority; }
+#endif
     };
     struct ShadowPoly { // size 0x24
         Math::Vector3 v0;
@@ -24332,7 +25751,9 @@ struct ProjectShadowView : public Graphics::View { // size 0x20F94
         unsigned short entLast;
         Graphics::Renderable3D *receiver[32];
         float receiverDepth[32];
+        bool LeafBox(Math::CollKDTree::Triangle *, Graphics::Renderable3D *);
         bool LeafCapsule(Math::CollKDTree::Triangle *, Graphics::Renderable3D *);
+        bool LeafWorldTri(float &curPolyDepth, const Math::Vector &v0, const Math::Vector &v1, const Math::Vector &v2);
     };
     Graphics::ProjectShadowView::Bucket *bucketList;
     unsigned int bucketCount;
@@ -24350,10 +25771,16 @@ struct ProjectShadowView : public Graphics::View { // size 0x20F94
     static Graphics::ProjectShadowView *g_current;
 #ifdef HK_BODIES
     static Graphics::ProjectShadowView *GetCurrent() { return g_current; }
+    // the simple shadows of single objects
+    void FillCacheSimple(Graphics::Renderable3D *rend);
+    void FlushQueueSimple();
 #endif
     static World::ImmediatePrototypeEntity *shadowPostProcessImm;
     static unsigned int tileCount;
     static World::ImmediatePrototypeEntity *shadowReceiveImm;
+#ifdef HK_BODIES
+    static void SetShadowImmediate(World::ImmediatePrototypeEntity *receiveImm, World::ImmediatePrototypeEntity *postProcessImm) { NGASSERT(IsRenderThread()); shadowReceiveImm = receiveImm; shadowPostProcessImm = postProcessImm; }
+#endif
     virtual ~ProjectShadowView();
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -24417,7 +25844,26 @@ struct Renderable : public Graphics::Node { // size 0x30
     void SetColorMulAlpha(float);
     void SetInstRenderMode(Graphics::RenderMode *);
     Graphics::Geometry *GetGeometry();
-    const Graphics::Geometry *GetGeometry() const { return geom; }
+    const Graphics::Geometry *GetGeometry() const { NGASSERT(type != 0); return geom; }
+#ifdef HK_BODIES
+    Graphics::RenderMode *GetInstRenderMode() const { return instRenderMode; }
+    void Create(Graphics::Geometry *geometry, Graphics::Effect::ParamData *params)
+    {
+        NGASSERT(geom && params);
+        geom = geometry;
+        paramData = params;
+        activeTechIndex = 0;
+        viewportVisibleMask = 1;
+        scene = 0;
+        sceneRef = 0;
+        instRenderMode = 0;
+        hackAlphaFade = 1.0f;
+        hackVertLOD = 0;
+        const Graphics::Effect *effect = geom->GetEffect();
+        colorMulHandle = effect->GetColorMultiplierParam();
+        outlineColorHandle = effect->GetOutlineColorParam();
+    }
+#endif
     void SetViewAttribSpaceFilter(int, int);
     Graphics::Effect::ParamData *GetParamData();
     void SetParamData(Graphics::Effect::ParamData *);
@@ -24435,7 +25881,11 @@ struct Renderable : public Graphics::Node { // size 0x30
     Renderable(unsigned int nodeType) : Node(nodeType) {}
     unsigned short GetColorMultiplierParam() const { return colorMulHandle; }
 #ifdef HK_BODIES
+    Graphics::Scene *GetScene() const { return scene; }
+    const Math::Vector4 *GetBoundSphere() const;
+    void Destroy() { NGASSERT(!attached); }
     unsigned short GetViewportVisibleMask() const { return viewportVisibleMask; }
+    int GetActiveTechnique() const { NGASSERT(geom!=0); NGASSERT(Graphics::IsRenderThread() || !Attached()); return activeTechIndex; }
     float GetColorMultiplierW() const { NGASSERT(colorMulHandle < 0xFFFF || !0); return colorMulHandle == 0xFFFF ? 1.0f : paramData->Get<Math::Vector4>(colorMulHandle).w(); }
 #endif
 };
@@ -24452,6 +25902,18 @@ struct LightingState { // size 0x20
     unsigned short pad2;
     unsigned char *lightSectorIndices;
     unsigned int lightSector;
+#ifdef HK_BODIES
+    void Create(unsigned char *newSectorIndices, unsigned int newSector)
+    {
+        lightSector = newSector;
+        pointSpotCount = 0;
+        lightMask = 0;
+        includeAmbient = false;
+        kit[0] = kit[1] = 0;
+        kitScale.val[0] = kitScale.val[1] = 0;
+        lightSectorIndices = newSectorIndices;
+    }
+#endif
 };
 
 namespace Graphics {
@@ -24502,9 +25964,16 @@ struct Renderable3D : public Graphics::Renderable { // size 0xF0
     void SetLightIncludeAmbient(bool);
     void SetProjectShadowCachePtr(unsigned int *);
     void SetSimpleShadowCachePtr(Graphics::ShadowSimpleCache *ptr) { simpleShadowCachePtr = ptr; }
+#ifdef HK_BODIES
+    Graphics::ShadowSimpleCache *GetSimpleShadowCachePtr() const { return simpleShadowCachePtr; }
+#endif
     void SetLOD(float, float);
     void Create(Graphics::Geometry *, Graphics::Effect::ParamData *, unsigned char *);
+#ifdef HK_BODIES
+    const Graphics::BroadBound &GetWorldBound() const { return worldBound; }
+#else
     Graphics::BroadBound *GetWorldBound() const;
+#endif
     const Math::Matrix43 &GetWorldMatrix() const
     {
         ((void)0); // two asserts
@@ -24513,11 +25982,12 @@ struct Renderable3D : public Graphics::Renderable { // size 0xF0
     }
     void SetPostColorMultiplier(const Math::Vector4 &);
     void ComputeObjectMatrix(Math::Matrix43 &, const Graphics::Viewport &) const;
-    static void ComputeObjectMatrix(Math::Matrix43 &mat, const Math::Matrix43 &worldMat, float znear, float perspScale, float orthoScale, const Math::Matrix43 &cameraMat, const Math::Vector &scaleLockPos, int flags);
+    static void ComputeObjectMatrix(Math::Matrix43 &mat, const Math::Matrix43 &cameraMat, float znear, float perspScale, float orthoScale, const Math::Matrix43 &worldMat, const Math::Vector &scaleLockPos, int flags);
     void ComputeBroadBound(Math::Vector &, Math::Vector &) const;
     void RefreshLightState(const Math::Vector4 &, const Graphics::Viewport &);
     LightingState *GetLightState() const;
 #ifdef HK_BODIES
+    void SetProjectShadowReceive(void *receive) { projectShadowReceive = receive; }
     void ClearLightKit() { lightState.kit[0] = 0; }
     const Math::Vector4 &GetLodData() const { return lodData; }
 #endif
@@ -24561,6 +26031,17 @@ struct RenderableSceneRef { // size 0x30
     RenderableSceneRef() : rend(0) {}
     RenderableSceneRef(Graphics::Renderable *renderable) : flags(0), rend(renderable) { boundSphere.Assign(0.0f, 0.0f, 0.0f, 1e38f); }
     void UpdateTechnique() { lodFeat = rend->GetGeometry()->GetEffect()->depotLodFeat + rend->activeTechIndex; }
+    enum { DYNAMIC_MASK = 0x18000000, DYNAMIC_BUILT = 0x10000000 };
+    // a dynamic object that nobody has listed in this frame
+    bool CheckDynamic(unsigned int &refFlags)
+    {
+        if ((refFlags & DYNAMIC_MASK) == FLAG_DYNAMIC)
+        {
+            refFlags |= DYNAMIC_BUILT;
+            return true;
+        }
+        return false;
+    }
 #endif
     // inline members, names from the debug build's map file
     void UpdateViewAttrib(const Graphics::Space::RenderAttrib &attrib) {
@@ -24628,6 +26109,10 @@ struct ScreenRenderTarget : public Graphics::RenderTarget { // size 0x214
     void Destroy();
     void ApplyWiiHDR();
     static void DelayedFlip();
+#ifdef HK_BODIES
+    static unsigned char *GetHDRShadowSharedBuffer() { return HDRShadowSharedBuffer; }
+#endif
+    void RenderPostEffects();
 };
 }
 
@@ -24644,6 +26129,9 @@ namespace Graphics {
 struct ShaderRefEntry { // size 0x8
     Graphics::Effect *effect;
     unsigned int shaderRefKey;
+#ifdef HK_BODIES
+    int operator<(const ShaderRefEntry &other) const;
+#endif
 };
 }
 
@@ -24780,6 +26268,10 @@ struct Skeleton : public Graphics::Node { // size 0x3C
     bool userScale;
     Math::Matrix43 *hackEvalResults;
     virtual ~Skeleton() DTOR;
+#ifdef HK_BODIES
+    Skeleton() : Graphics::Node(0x84270000) {}
+    int GetEvaluatorCount() const { return evalCount; }
+#endif
     void Create(const Graphics::Skeleton::EvaluatorInfo *, int, const Graphics::Skeleton::EvaluatorCallback *, const Graphics::Skeleton::GroupNode *, int, const Graphics::Skeleton::SkinCluster *, int, int, const signed char *);
     void Evaluate(Math::Matrix43 *, Math::Matrix43 *, Math::Matrix33 *, const Animate::ComboStream *, float, bool, const bool *) const;
     void Evaluate(Graphics::Model *, const Animate::ComboStream *, float) const;
@@ -24802,6 +26294,9 @@ struct ViewAttrib { // size 0x4
     unsigned char stage;
     unsigned char spaceFilter;
     unsigned char pad;
+#ifdef HK_BODIES
+    void Fix(long offset) {}
+#endif
 };
 
 namespace World {
@@ -24811,6 +26306,9 @@ struct GeometryAsset { // size 0x60
     struct BoundAABB { // size 0x18
         Math::Vector3 lower;
         Math::Vector3 upper;
+#ifdef HK_BODIES
+        void Fix(long offset) {}
+#endif
     };
     struct IndexLOD { // size 0x18
         unsigned long long indexBufferID;
@@ -24822,7 +26320,23 @@ struct GeometryAsset { // size 0x60
         unsigned char skinSectStart;
         unsigned char skinSectCount;
         unsigned short pad;
+#ifdef HK_BODIES
+        void Fix(long offset) {}
+#endif
     };
+#ifdef HK_BODIES
+    struct VertexStream { // size 0x10
+        unsigned long long vertexBufferID;
+        unsigned char stride;
+        unsigned char pad[7];
+        void Fix(long offset) {}
+    };
+    struct BatchInfo { // size 0x10
+        unsigned char data[16];
+        void Fix(long offset) {}
+    };
+    void Fix(long offset);
+#endif
     Math::Vector4 boundSphere;
     World::GeometryAsset::BoundAABB boundAABB;
     unsigned long long materialID;
@@ -24833,16 +26347,35 @@ struct GeometryAsset { // size 0x60
     unsigned char rendParamCount;
     unsigned char streamCount;
     unsigned short streamMapBufferCount;
+#ifdef HK_BODIES
+    Pointer32<World::MaterialParam *> geomParams;
+    Pointer32<World::MaterialParam *> rendParams;
+    Pointer32<VertexStream *> streams;
+    Pointer32<unsigned char *> streamMapBuffer;
+#else
     Pointer32<unsigned long long *> geomParams;
     Pointer32<unsigned long long *> rendParams;
     Pointer32<unsigned long long *> streams;
     Pointer32<unsigned long long *> streamMapBuffer;
+#endif
     unsigned int sectorLight;
+#ifdef HK_BODIES
+    Pointer32<Math::CollKDTree *> collKDTree;
+#else
     Pointer32<unsigned long long *> collKDTree;
+#endif
     unsigned short lodCount;
     unsigned short batchCount;
+#ifdef HK_BODIES
+    Pointer32<IndexLOD *> lods;
+#else
     Pointer32<unsigned long long *> lods;
+#endif
+#ifdef HK_BODIES
+    Pointer32<BatchInfo *> batches;
+#else
     Pointer32<unsigned long long *> batches;
+#endif
 };
 }
 
@@ -24875,6 +26408,12 @@ struct SkinBuilder : public Graphics::Builder { // size 0xE4
     Graphics::SkinSection *sections;
     short sectionCount;
     signed char dynConfig;
+#ifdef HK_BODIES
+    SkinBuilder() : Graphics::Builder(0x84209000) {}
+    void AmendStaticBuffers(unsigned short **indexLists, void **vertexLists);
+    Graphics::FixedVertexBuffer *GetStaticVertexBuffers() const { return staticVertexBuffers; }
+    int GetStaticVertexBufferCount() const { return staticVertexBufferCount; }
+#endif
     virtual ~SkinBuilder() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -24970,6 +26509,13 @@ struct SkinSection { // size 0x4
 
 namespace Graphics {
 struct StaticGeometry : public Graphics::Geometry { // size 0xB8
+#ifdef HK_BODIES
+    StaticGeometry() : Graphics::Geometry(0x84220800) {}
+    void Create(Graphics::StaticBuilder *newBuilder, const Graphics::Effect *effect, const Graphics::Material *material, Graphics::Effect::ParamData *paramData, Graphics::Shader::GeometryContext **contextList,
+        Graphics::PrimitiveType primType, Graphics::VertexBuffer *vertexBuffers, int vertexBufferCount, const World::GeometryAsset::BoundAABB &aabb, const Math::Vector4 &sphere,
+        float newOffDist, float newVertLodDist, unsigned int sectorLight);
+    void Destroy() { NGASSERT(type != 0); Graphics::Geometry::Destroy(); }
+#endif
     virtual ~StaticGeometry() DTOR;
     virtual bool IsDynamic() const;
 };
@@ -24983,6 +26529,10 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
         int *vertexBufferSizes;
         unsigned short **indexLists;
         int *indexBufferSizes;
+#ifdef HK_BODIES
+        BufferInfo(void **vertexLists, int *vertexBufferSizes, unsigned short **indexLists, int *indexBufferSizes)
+            : vertexLists(vertexLists), vertexBufferSizes(vertexBufferSizes), indexLists(indexLists), indexBufferSizes(indexBufferSizes) {}
+#endif
     };
     Graphics::StaticGeometry geom;
     Graphics::Space::RenderAttrib viewAttrib;
@@ -24990,6 +26540,18 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
     Graphics::FixedVertexBuffer *fixedVertexBuffers;
     unsigned char *lightSectorIndices;
     Math::CollKDTree colltree;
+#ifdef HK_BODIES
+    StaticBuilder() : Graphics::Builder(0x84208800) {}
+    void AmendBuffers(const Graphics::StaticBuilder::BufferInfo &info);
+    void UnbindBuffers()
+    {
+        NGASSERT(!geom.Attached());
+        int indexBufferCount = geom.GetIndexLodCount();
+        for (int i = 0; i < indexBufferCount; i++) indexBuffers[i].UnbindBuffer();
+        int vertexBufferCount = geom.GetVertexBufferCount();
+        for (int i = 0; i < vertexBufferCount; i++) fixedVertexBuffers[i].UnbindBuffer();
+    }
+#endif
     virtual ~StaticBuilder() DTOR;
     virtual void RenderAttach();
     virtual void RenderDetach();
@@ -25009,7 +26571,11 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
     virtual Graphics::Renderable *CreateRenderable(Memory::StackAllocator &, Graphics::Geometry *, const Graphics::Effect::ParamData *) const;
     virtual void DestroyRenderable(Graphics::Renderable *) const;
     void SetLightSectorIndices(unsigned char *);
+#ifdef HK_BODIES
+    Math::CollKDTree *GetCollTree() { return &colltree; }
+#else
     Math::CollKDTree *GetCollTree();
+#endif
     Graphics::StaticGeometry *GetGeometry() { return &geom; }
     Graphics::FixedIndexBuffer *GetFixedIndexBuffers() { return indexBuffers; }
     Graphics::FixedVertexBuffer *GetFixedVertexBuffers() const { return fixedVertexBuffers; }
@@ -25018,6 +26584,18 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
     void SetBuffers(const Graphics::StaticBuilder::BufferInfo &);
 };
 }
+
+#ifdef HK_BODIES
+inline void Graphics::StaticGeometry::Create(Graphics::StaticBuilder *newBuilder, const Graphics::Effect *effect, const Graphics::Material *material, Graphics::Effect::ParamData *paramData, Graphics::Shader::GeometryContext **contextList,
+    Graphics::PrimitiveType primType, Graphics::VertexBuffer *vertexBuffers, int vertexBufferCount, const World::GeometryAsset::BoundAABB &aabb, const Math::Vector4 &sphere,
+    float newOffDist, float newVertLodDist, unsigned int sectorLight)
+{
+    Graphics::Geometry::Create(newBuilder, effect, material, paramData, contextList, primType, 0, 0, 0, 0, vertexBuffers, vertexBufferCount, sectorLight);
+    SetBroadBound(aabb.lower, aabb.upper, sphere);
+    offDist = newOffDist;
+    vertLodDist = newVertLodDist;
+}
+#endif
 
 namespace Graphics {
 struct StaticHolder { // size 0x120
@@ -25061,6 +26639,10 @@ struct WiiLightKitTexLookup { // size 0x120
 };
 }
 
+template <class T, class A> inline T ALIGN_ADDR(T addr, A align);
+#ifdef HK_BODIES
+extern "C" void DCZeroRange(void *, unsigned long);
+#endif
 namespace Graphics {
 template<> struct BuildBuffer<2, 1> { // size 0x3C
     unsigned char *vertexMems[2];
@@ -25069,10 +26651,39 @@ template<> struct BuildBuffer<2, 1> { // size 0x3C
     int indexMaxCount;
     int initFlags;
     struct { int active; int buf; unsigned char *vertexMem; unsigned short *indexMem; int vertexSize; int indexCount; int vertexSizeUpload; int indexCountUpload; } current;
-    void Activate();
 #ifdef HK_BODIES
+    void Activate() { current.active = 1; }
     void Upload() { NGASSERT(current.active); current.active = 0; current.vertexSizeUpload = current.vertexSize; current.indexCountUpload = current.indexCount; }
+    // room for vertices, NULL when the buffer of the frame is full
+    void *Alloc(Graphics::VertexBuffer &vertexBuffer, int size)
+    {
+        NGASSERT(current.active);
+        NGASSERT(size >= 0);
+        size = ALIGN_ADDR(size, 32);
+        if (current.vertexSize + size + 32 >= vertexMaxSize) { NGASSERT(0); return 0; }
+        vertexBuffer.handle = (unsigned int *)(current.vertexMem + current.vertexSize);
+        vertexBuffer.offset = current.vertexSize;
+        current.vertexSize += size + 32;
+        return current.vertexMem + vertexBuffer.offset;
+    }
+    // room for a display list: its header, then count entries of stride bytes
+    unsigned short *Alloc(IndexBuffer &indexBuffer, int count, int stride, Graphics::PrimitiveType primType)
+    {
+        NGASSERT(current.active);
+        NGASSERT(count >= 0);
+        int size = ALIGN_ADDR(count * stride + 4, 32);
+        int indexCount = ALIGN_ADDR(size >> 1, 16);
+        if (current.indexCount + indexCount >= indexMaxCount) { NGASSERT(0); return 0; }
+        indexBuffer.handle.displayList = (unsigned char *)(current.indexMem + current.indexCount);
+        indexBuffer.handle.SetSizes(4, size);
+        indexBuffer.firstIndex = 0;
+        current.indexCount += indexCount;
+        DCZeroRange(indexBuffer.handle.displayList + (size - 32), 32);
+        *(unsigned int *)indexBuffer.handle.displayList = count | (primType << 16);
+        return (unsigned short *)(indexBuffer.handle.displayList + 4);
+    }
 #else
+    void Activate();
     void Upload();
 #endif
 };
@@ -25168,6 +26779,10 @@ struct HomeMenuModule : public System::Module { // size 0x98
     virtual ~HomeMenuModule() DTOR;
     virtual void Update(int);
     void SetDisabledIconCB(void (*)(void));
+#ifdef HK_BODIES
+    HomeMenuModule();
+    bool IsAllowed() const { return isAllowed; }
+#endif
 };
 }
 
@@ -25175,16 +26790,24 @@ struct IDBasePair { // size 0x4
     xBase *base;
 };
 
-struct INIEntry : public DLNode { // size 0x14
+struct INIEntry : public DLNODE(INIEntry) { // size 0x14
     unsigned int keyHash;
     char *keyString;
     char *valueString;
+#ifdef HK_BODIES
+    INIEntry() : keyHash(0), keyString(0), valueString(0) {}
+#endif
 };
 
-struct INISection : public DLNode { // size 0x1C
+struct INISection : public DLNODE(INISection) { // size 0x1C
     unsigned int nameHash;
     char *name;
-    Util::DLList<Domains::AllocEntry> entryList;
+    DLLIST(INIEntry) entryList;
+#ifdef HK_BODIES
+    INISection() { entryList.NewList(); }
+    INIEntry *FindEntry(const char *key);
+    void AddKeyValuePair(const char *key, const char *value);
+#endif
 };
 
 namespace IO {
@@ -25198,6 +26821,16 @@ struct PadDevice { // size 0x18
     bool connected;
     int priority;
     IO::PadDevice *registryNext;
+#ifdef HK_BODIES
+    PadDevice() {}
+    const char *Name() const { return name; }
+    int Priority() const { return priority; }
+    bool Connected() const { return connected; }
+    bool Locked() const { return owner != 0; }
+    void Setup(const char *deviceName, int devicePriority);
+    void Lock(IO::Pad *pad);
+    void Unlock();
+#endif
 };
 }
 
@@ -25211,7 +26844,17 @@ struct ConsolePadDevice : public IO::PadDevice { // size 0x44
     virtual void Poll(IO::PadInput &);
     virtual void StartRumble(int, float);
     virtual void StopRumble(int);
+#ifdef HK_BODIES
+    ConsolePadDevice() {}
+    void Setup(int padIndex);
+    int GetPort() const { return port; }
+    static void CreatePads();
+    static void DestroyPads();
+    static void StepBegin();
+    static void StepEnd();
+#else
     void CreatePads();
+#endif
     static void StopAllRumble();
 };
 }
@@ -25229,7 +26872,11 @@ struct ConsolePadDeviceModule : public System::Module { // size 0x98
 
 namespace IO {
 struct File { // size 0x4
+#ifdef HK_BODIES
+    enum SeekOrigin { SeekCurrent = 0, SeekEnd = 1, SeekBegin = 2 };
+#else
     enum SeekOrigin { SeekOrigin_unk };
+#endif
     IO::FileDevice *stream;
     static IO::FileError okay;
     bool Open(const char *, int, IO::FileError &);
@@ -25276,7 +26923,12 @@ inline int File::Read(void *buffer, int size, IO::FileError &error)
 namespace IO {
 struct FileDeviceFactory { // size 0x10
     virtual ~FileDeviceFactory() DTOR;
+#ifdef HK_BODIES
+    virtual bool Compatible(const char *, int) = 0;
+    virtual IO::FileDevice *OpenDevice(const char *, int, IO::FileError &) = 0;
+#else
     virtual bool Compatible(const char *, int);
+#endif
     char *name;
     int priority;
     IO::FileDeviceFactory *registryNext;
@@ -25284,6 +26936,12 @@ struct FileDeviceFactory { // size 0x10
     static Util::PoolArray<IO::FileDeviceFactory *> factories;
     static void CommitRegistry();
     void Register();
+#ifdef HK_BODIES
+    static void CreateRegistry();
+    static void DestroyRegistry();
+    static IO::FileDevice *OpenAny(const char *fname, int mode, IO::FileError &err);
+    int Priority() const { return priority; }
+#endif
 };
 }
 
@@ -25302,7 +26960,24 @@ struct FileModule : public System::Module { // size 0x98
 
 namespace IO {
 struct LFDevice : public IO::FileDevice { // size 0xC
+#ifdef HK_BODIES
+    struct FileHandleData : public DVDFileInfo { // size 0x48
+        int curPos;
+        int lastResult;
+        bool done;
+        bool abandoned;
+        FileHandleData() { curPos = 0; lastResult = 0; done = false; abandoned = false; }
+        int WaitForCallback();
+        static void DvdCallback(long result, DVDFileInfo *fileInfo) {
+            FileHandleData *fhd = (FileHandleData *)fileInfo;
+            fhd->lastResult = result;
+            fhd->done = true;
+        }
+    };
+    FileHandleData *handle;
+#else
     unk::FileHandleData *handle;
+#endif
     IO::LFDeviceFactory *owner;
     virtual ~LFDevice() DTOR;
     virtual bool Close(IO::FileError &);
@@ -25313,9 +26988,16 @@ struct LFDevice : public IO::FileDevice { // size 0xC
     virtual long long ReadAlign(IO::FileError &);
     virtual int Read(void *, int, IO::FileError &);
     virtual int Write(const void *, int, IO::FileError &);
+#ifdef HK_BODIES
+    LFDevice(IO::LFDeviceFactory *factory) : handle(0), owner(factory) {}
+    bool IsOpen() const;
+    static FileHandleData *OpenHandle(const char *, int, IO::FileError &);
+    static bool CloseHandle(FileHandleData *fileHandle, IO::FileError &err);
+#else
     static unk::FileHandleData *OpenHandle(const char *, int, IO::FileError &);
     // inline members, names from the debug build's map file
     struct FileHandleData { static void DvdCallback(long, DVDFileInfo *); };
+#endif
 };
 }
 
@@ -25324,6 +27006,9 @@ struct LFDeviceFactory : public IO::FileDeviceFactory { // size 0x10
     virtual ~LFDeviceFactory() DTOR;
     virtual bool Compatible(const char *, int);
     virtual IO::FileDevice *OpenDevice(const char *, int, IO::FileError &);
+#ifdef HK_BODIES
+    void FreeDevice(IO::LFDevice *device);
+#endif
 };
 }
 
@@ -25336,27 +27021,33 @@ struct LFDeviceModule : public System::Module { // size 0xA8
 };
 }
 
-namespace IO {
-struct LFSJobBucket { // size 0x3C
-    Util::PoolList<IO::MediaLFSJob> jobList;
-    Util::PoolList<IO::MediaLFSJob *> jobQueue;
-    int bucketFlags;
-    void QueueReady();
-};
-}
 
 struct MediaCmdHeader { // size 0x8
     enMediaCmdType cmdType;
     IO::MediaObject *owner;
+#ifdef HK_BODIES
+    void SetCmdType(enMediaCmdType type) { cmdType = type; }
+    void SetCmdOwner(IO::MediaObject *mediaObject) { owner = mediaObject; }
+    bool IsSysMsg();
+#endif
 };
 
 struct MediaSysHalt { // size 0x4
     enHaltType haltType;
+#ifdef HK_BODIES
+    void DoItNicely() { haltType = HALT_GRACEFUL; }
+#endif
 };
 
 namespace IO {
 struct MediaError { // size 0x4
-    enErrorCode errCode;
+    volatile enErrorCode errCode; // set by the thread of the device
+#ifdef HK_BODIES
+    MediaError() {}
+    void Clear() { errCode = ERR_NONE; }
+    enErrorCode GetError() { return errCode; }
+    void SetError(enErrorCode code) { errCode = code; }
+#endif
     void SetMsg(const char *, ...);
 };
 }
@@ -25370,13 +27061,34 @@ struct MediaObject { // size 0x50
     enum enPriority { PRIORITY_NORMAL = 0, PRIORITY_STREAM = 1, PRIORITY_NOMORE = 2 };
     IO::MediaError error;
     MediaData *mediaData;
-    enOpStatus opStatus;
+    volatile enOpStatus opStatus; // set by the thread of the device
+#ifdef HK_BODIES
+    struct Notify { // size 0x4
+        MediaObject *mo;
+        Notify(MediaObject *mediaObject) : mo(mediaObject) {}
+        void FlagOpBusy() { mo->SetStatus(STATUS_BUSY); }
+        void FlagOpSuccess() { mo->SetStatus(STATUS_READY); TellWaiter(); }
+        void FlagOpError() { mo->SetStatus(STATUS_ERROR); TellWaiter(); }
+        void FlagOpAbort() { mo->SetStatus(STATUS_READY); TellWaiter(); }
+        void TellWaiter() { if (mo->haveWaitState) mo->waitState.Signal(); }
+    };
+#endif
     Notify notice;
     SyncEvent waitState;
     System::CriticalSection critStatus;
     bool haveWaitState;
     MediaObject();
     ~MediaObject();
+#ifdef HK_BODIES
+    enOpStatus GetStatus() {
+        critStatus.Enter();
+        enOpStatus status = opStatus;
+        critStatus.Exit();
+        return status;
+    }
+    void SetStatus(enOpStatus status) { critStatus.Enter(); opStatus = status; critStatus.Exit(); }
+    Notify *GetNoticeCB() { return &notice; }
+#endif
 };
 }
 
@@ -25386,21 +27098,40 @@ struct MediaCmdOpen { // size 0x108
     int openFlags;
     IO::MediaObject::enPriority priority;
     void FullyQualify(char *, int, const char *);
+#ifdef HK_BODIES
+    void Set(const char *fname, int flags, IO::MediaObject::enPriority filePriority);
+#endif
 };
 }
 
 struct MediaCmdClose { // size 0x1
+#ifdef HK_BODIES
+    void Set() {}
+#endif
 };
 
 struct MediaCmdRead { // size 0x8
     char *tgtBuffer;
     int numBytesToRead;
+#ifdef HK_BODIES
+    void Set(char *buffer, int numBytes);
+#endif
 };
 
 struct MediaCmdWrite { // size 0x8
     char *srcBuffer;
     int numBytesToWrite;
+#ifdef HK_BODIES
+    void Set(const char *buffer, int numBytes);
+#endif
 };
+
+#ifdef HK_BODIES
+namespace IO {
+// text of the last error of the disc drive (only in the debug build)
+inline const char *GetLastFileError(char *buffer = 0, int size = 0) { return ""; }
+}
+#endif
 
 namespace IO {
 struct MediaFile : public IO::MediaObject { // size 0x64
@@ -25409,6 +27140,11 @@ struct MediaFile : public IO::MediaObject { // size 0x64
     IO::OGCallbacks *ogCallbacks;
     MediaCallback *callbacks;
     IO::MediaHandler *handler;
+#ifdef HK_BODIES
+    MediaFile() { Reset(); }
+    bool WriteAsync(const char *, int);
+    bool AbortAsync();
+#endif
     void Reset();
     bool OpenAsync(const char *, int, IO::enMediaTarget, IO::MediaObject::enPriority);
     bool CloseAsync();
@@ -25422,9 +27158,15 @@ struct MediaFile : public IO::MediaObject { // size 0x64
 struct MediaCmdSeek { // size 0x8
     IO::MediaFile::enSeekOrigin seekType;
     int offset;
+#ifdef HK_BODIES
+    void Set(IO::MediaFile::enSeekOrigin seekTo, int seekOffset);
+#endif
 };
 
 struct MediaCmdAbort { // size 0x1
+#ifdef HK_BODIES
+    void Set() {}
+#endif
 };
 
 namespace IO {
@@ -25450,9 +27192,24 @@ struct MediaHandler { // size 0x4C
     virtual char *GetName() const { return ""; }
     virtual int GetInstSize() const;
     virtual ~MediaHandler() DTOR;
+#ifdef HK_BODIES
+    virtual System::Thread::Runnable *CreateRunner() = 0;
+    virtual void MediaGuide(IO::MediaMemGuide *) = 0;
+    virtual int GetCmdQueueSize() { return 1024; }
+    MediaHandler() {}
+    CmdQueue *GetCmdQueue() { return cmdQueue; }
+    void Init();
+    void Done();
+    void ThreadCreate();
+    void ThreadDestroy();
+    void ThreadSendHalt();
+    void CmdQueueCreate();
+    void CmdQueueDestroy();
+#else
     virtual System::Thread::Runnable *CreateRunner();
     virtual void MediaGuide(IO::MediaMemGuide *);
     virtual int GetCmdQueueSize();
+#endif
 };
 }
 
@@ -25463,57 +27220,20 @@ struct MediaHandlerLFS : public IO::MediaHandler { // size 0x4C
     virtual ~MediaHandlerLFS() DTOR;
     virtual System::Thread::Runnable *CreateRunner();
     virtual void MediaGuide(IO::MediaMemGuide *);
+#ifdef HK_BODIES
+    MediaHandlerLFS() {}
+#endif
 };
 }
 
 struct MediaData { // size 0x1
 };
 
-struct TaskFileOpen { // size 0x104
-    char filename[256];
-    int modeFlags;
-};
 
-struct TaskFileClose { // size 0x1
-};
 
-struct TaskFileWrite { // size 0xC
-    int cntRemain;
-    int numToWriteTotal;
-    char *srcBuffer;
-};
 
-struct TaskFileSeek { // size 0x8
-    IO::MediaFile::enSeekOrigin seekFrom;
-    int byteOffset;
-};
 
-namespace IO {
-struct MediaLFSTask { // size 0x110
-    enTaskStatus status;
-    enTaskType taskType;
-    union {
-        TaskFileOpen openData;
-        TaskFileClose closeData;
-        TaskFileRead readData;
-        TaskFileWrite writeData;
-        TaskFileSeek seekData;
-    };
-    IO::MediaLFSJob *ownJob;
-    bool ExecuteStep(IO::MediaLFSJob *);
-};
-}
 
-namespace IO {
-struct MediaLFSJob : public MediaData { // size 0x120
-    IO::MediaObject *mediaObject;
-    IO::LFSJobBucket *ownerBucket;
-    FileHandleData__v4 *fileHandle;
-    bool markedForDestroy;
-    IO::MediaLFSTask task;
-    void InputCommand(IO::MediaCmd *);
-};
-}
 
 namespace IO {
 struct MediaModule : public System::Module { // size 0x9C
@@ -25522,6 +27242,9 @@ struct MediaModule : public System::Module { // size 0x9C
     virtual RelativePriority *GetPriority(int &) const;
     virtual void Startup(int);
     virtual void Shutdown(int);
+#ifdef HK_BODIES
+    static void RegisterHandler(IO::enMediaTarget target, IO::MediaHandler *handler);
+#endif
 };
 }
 
@@ -25542,20 +27265,18 @@ struct MediaMogul { // size 0x10
     static IO::OGCallbacks *ogCallbacks;
     static void SetDirtyDiscCallBack(IO::OGCallbacks *);
     static IO::OGCallbacks *GetDirtyDiscCallBack();
+#ifdef HK_BODIES
+    MediaMogul() {}
+    void Init();
+    void Done();
+    void InitHandlers();
+    void InitMediaConfig();
+    void AddHandler(IO::enMediaTarget target, IO::MediaHandler *handler);
+    IO::MediaHandler *FindHandler(IO::enMediaTarget target);
+#endif
 };
 }
 
-namespace IO {
-struct MediaThreadLFS : public System::Thread::Runnable { // size 0x84
-    IO::MediaHandlerLFS *handler;
-    bool haltCmdReceived;
-    IO::LFSJobBucket bucketNormal;
-    IO::LFSJobBucket bucketStream;
-    virtual ~MediaThreadLFS() DTOR;
-    virtual void Run();
-    bool ParseCmd(IO::MediaCmd *);
-};
-}
 
 namespace IO {
 struct NetworkModule : public System::Module { // size 0x98
@@ -25567,7 +27288,11 @@ struct NetworkModule : public System::Module { // size 0x98
 
 namespace IO {
 struct OGCallbacks { // size 0x4
+#ifdef HK_BODIES
+    virtual void DirtyDisc() = 0;
+#else
     void *__vptr;
+#endif
 };
 }
 
@@ -25577,6 +27302,9 @@ struct PadStick { // size 0x1C
     float mag;
     float normMag;
     float ang;
+#ifdef HK_BODIES
+    PadStick() {}
+#endif
 };
 
 struct PadTilt { // size 0x24
@@ -25584,6 +27312,10 @@ struct PadTilt { // size 0x24
     float speed;
     Math::Vector3 swing;
     int swingStability;
+#ifdef HK_BODIES
+    PadTilt() {}
+    void Reset();
+#endif
 };
 
 struct PadIRData { // size 0x14
@@ -25592,6 +27324,9 @@ struct PadIRData { // size 0x14
     float angleToGround;
     float distanceFromBar;
     zPlayerInputNS::IRStatus status;
+#ifdef HK_BODIES
+    void Reset() { x = y = angleToGround = distanceFromBar = 0.0f; status = zPlayerInputNS::IR_VALID; }
+#endif
 };
 
 namespace IO {
@@ -25604,7 +27339,11 @@ struct PadInput { // size 0x1510
     float pressure[18];
     PadTilt tilt[2];
     PadIRData irPointer;
+#ifdef HK_BODIES
+    Util::CircularQueue<AccelData> wiimoteDataQueue[2];
+#else
     CircularQueue wiimoteDataQueue[2];
+#endif
     AccelData wiimoteDataQueueMain[128];
     AccelData wiimoteDataQueueExt[128];
     bool created;
@@ -25616,6 +27355,12 @@ struct PadInput { // size 0x1510
     int Released(int buttons) const { return buttons & changed & ~flags; }
     int Connected() const { return flags & 0x40000; }
     int Removed() const { return changed & 0x40000 & ~flags; }
+#ifdef HK_BODIES
+    PadInput() { Create(); }
+    ~PadInput() { if (created) Destroy(); }
+    void Reset();
+    void UpdateWiimoteDataQueue(bool extended);
+#endif
 };
 }
 
@@ -25641,6 +27386,19 @@ struct Pad { // size 0x151C
     bool Attached() const { return device != 0; }
     void StartRumble(int port, float intensity) { if (Attached()) device->StartRumble(port, intensity); }
     void StopRumble(int port) { if (Attached()) device->StopRumble(port); }
+#ifdef HK_BODIES
+    Pad() : isActive(false) { istate.Reset(); }
+    void Poll();
+    void Create(IO::PadDevice *padDevice);
+    void Destroy();
+    static IO::Pad *Attach(IO::PadDevice *padDevice);
+    static void Detach(IO::Pad *pad);
+    static void RegisterDevice(IO::PadDevice *padDevice);
+    static void Startup();
+    static void StepBegin();
+    static void CreateDeviceRegistry();
+    static void DestroyDeviceRegistry();
+#endif
 };
 }
 
@@ -25661,9 +27419,28 @@ struct WiiExtensionStatus { // size 0xC
     unsigned int extensionStatus;
     int dataMode;
     bool dirty;
+#ifdef HK_BODIES
+    WiiExtensionStatus() { Reset(); }
+    void Reset() { extensionStatus = 255; dataMode = 0; dirty = true; }
+#else
     WiiExtensionStatus();
+#endif
 };
 }}
+#ifdef HK_BODIES
+namespace IO {
+struct PadInput;
+namespace PadNative {
+int GetMaxPads();
+void Create();
+void Destroy();
+void PollBegin();
+void PollEnd();
+bool Poll(IO::PadInput &istate, int chan);
+void StartRumble(int chan, float intensity);
+void StopRumble(int chan);
+}}
+#endif
 
 struct NANDFileInfo { // size 0x8C
     long fileDescriptor;
@@ -25680,7 +27457,7 @@ struct SystemCacheWii { // size 0x94
     void *cachedMemory;
     int cachedSize;
     NANDFileInfo fileInfo;
-    IO::SystemCacheWii *GetSystemCache();
+    static IO::SystemCacheWii *GetSystemCache();
     bool CacheMemory(void *, int);
     void RestoreMemory();
 };
@@ -25693,6 +27470,9 @@ struct ImageState { // size 0x8
 
 struct ImmediatePrototypeAsset { // size 0x2
     unsigned short geomCount;
+#ifdef HK_BODIES
+    void GetAppendix(const unsigned long long *&geomIDs) const { geomIDs = (const unsigned long long *)ALIGN_ADDR(this + 1, 8); }
+#endif
 };
 
 namespace World {
@@ -25818,6 +27598,37 @@ struct LOD__v2 { // size 0x4
     unsigned short featureCount;
 };
 
+#ifdef HK_BODIES
+namespace HEStructs {
+using ::enParcelType;
+}
+struct TableEntry;
+struct MetaRecord;
+namespace HEStructs {
+typedef ::TableEntry TableEntry;
+typedef ::MetaRecord MetaRecord;
+}
+namespace Loader {
+struct SectionKey { // size 0x18
+    int sectionTypeID;
+    const char *sectionName;
+    unsigned short packLangID;
+    int userKey;
+    enParcelType parcelType;
+    const char *fromDomainName;
+    SectionKey() { SetValues(0, 0, 0, PARCEL_TYPE_UNDEFINED, 0, 0); }
+    void SetValues(int typeID, const char *name, unsigned short langID, enParcelType type, const char *domainName, int key) {
+        sectionTypeID = typeID;
+        sectionName = name;
+        packLangID = langID;
+        userKey = key;
+        parcelType = type;
+        fromDomainName = domainName;
+    }
+    bool HaveValues() { return sectionTypeID && sectionName; }
+};
+}
+#else
 namespace Loader {
 struct SectionKey { // size 0x18
     int sectionTypeID;
@@ -25828,12 +27639,29 @@ struct SectionKey { // size 0x18
     char *fromDomainName;
 };
 }
+#endif
 
 namespace Loader {
 struct LoadErrorCB { // size 0x4
     enum enError { LOADERROR_NONE = 0, LOADERROR_UNKNOWN = 1, LOADERROR_FILE_NOT_FOUND = 2, LOADERROR_READING_FILE = 3, LOADERROR_CLOSING_FILE = 4, LOADERROR_READING_HEADER = 5, LOADERROR_NO_MASTER_TABLE = 6, LOADERROR_READING_MASTER_TABLE = 7, LOADERROR_NO_MASTER_ENTRY = 8, LOADERROR_NO_SECTION_TABLE = 9, LOADERROR_READING_SECTION_TABLE = 10, LOADERROR_NO_SECTION_ENTRY = 11 };
     virtual void HandleError(enError error);
 };
+#ifdef HK_BODIES
+struct SectionKey;
+struct QueryResults;
+struct ConnectInfo;
+struct QueryAnswerCB : public LoadErrorCB { // size 0x4
+    virtual void QueryDone(SectionKey *key, QueryResults *qr) = 0;
+};
+struct OurQueryCB : public QueryAnswerCB { // size 0x10
+    Loader::LoadStream *loadStream;
+    Loader::ConnectInfo *connectInfo;
+    enError errorStatus;
+    virtual void HandleError(enError error);
+    virtual void QueryDone(SectionKey *key, QueryResults *qr);
+    Domains::MemHandle *MakeMetaDataCopy(QueryResults *qr);
+};
+#else
 struct OurQueryCB { // size 0x10
     int vtbl;
     char *load;
@@ -25841,8 +27669,22 @@ struct OurQueryCB { // size 0x10
     int error;
     void HandleError(Loader::LoadErrorCB::enError);
 };
+#endif
 }
 
+#ifdef HK_BODIES
+namespace Loader {
+struct ConnectInfo { // size 0x30
+    enum enStage { STAGE_BLANK, STAGE_QUERY_FOR_PACKFILE, STAGE_QUERY_FOR_PACKFILE_WAIT, STAGE_PF_FILEOPEN, STAGE_PF_FILEOPEN_WAIT, STAGE_PF_FILESEEK, STAGE_PF_FILESEEK_WAIT, STAGE_ERROR, STAGE_DONE };
+    enStage stage;
+    Loader::SectionKey sectionKey;
+    Loader::OurQueryCB ourQuery;
+    IO::MediaObject::enPriority readPriority;
+    void Start(Loader::LoadStream *ls, int typeID, const char *name, int userKey, unsigned short langID, enParcelType type, const char *domainName, bool stream);
+    void Update(Loader::LoadStream *ls);
+};
+}
+#else
 namespace Loader {
 struct ConnectInfo { // size 0x30
     enStage stage;
@@ -25852,8 +27694,20 @@ struct ConnectInfo { // size 0x30
     void Update(Loader::LoadStream *);
 };
 }
+#endif
 
 namespace Loader {
+#ifdef HK_BODIES
+struct TransferInfo { // size 0x10
+    enum enStage { STAGE_BLANK, STAGE_SEEK, STAGE_SEEK_WAIT, STAGE_TRANSFER, STAGE_TRANSFER_WAIT, STAGE_DONE };
+    enStage stage;
+    char *destBuffer;
+    int startSector;
+    int numSectors;
+    void Start(Loader::LoadStream *ls, char *dest, int sectorCount, int sectorStart);
+    void Update(Loader::LoadStream *ls);
+};
+#else
 struct TransferInfo { // size 0x10
     enStage__v3 stage;
     char *destBuffer;
@@ -25861,8 +27715,30 @@ struct TransferInfo { // size 0x10
     int numSectors;
     void Update(Loader::LoadStream *);
 };
+#endif
 }
 
+#ifdef HK_BODIES
+namespace Loader {
+struct LSWorker { // size 0x50
+    enum enStatus { STATUS_ERROR, STATUS_READY, STATUS_WORKING };
+    enum enWorkState { WORK_STATE_UNSPECIFIED, WORK_STATE_CONNECT, WORK_STATE_TRANSFER, WORK_STATE_DISCONNECT };
+    enStatus status;
+    enWorkState workState;
+    bool isError;
+    Loader::ConnectInfo connectInfo;
+    Loader::TransferInfo transferInfo;
+    DisconnectInfo disconnectInfo;
+    void Init();
+    void Done();
+    void Update(Loader::LoadStream *ls);
+    enStatus GetStatus() { return status; }
+    enWorkState GetWorkState() { return workState; }
+    void SetWorkState(enWorkState state) { workState = state; }
+    bool IsError() { return isError; }
+};
+}
+#else
 struct LSWorker { // size 0x50
     enStatus__v4 status;
     enWorkState workState;
@@ -25871,6 +27747,7 @@ struct LSWorker { // size 0x50
     Loader::TransferInfo transferInfo;
     DisconnectInfo disconnectInfo;
 };
+#endif
 
 struct LanguageTableEntry { // size 0x14
     char *primaryLanguage;
@@ -25968,6 +27845,10 @@ namespace Loader {
 struct DrudgeLoadErrorCB : public LoadErrorCB { // size 0x8
     enError lastError;
     virtual void HandleError(enError error);
+#ifdef HK_BODIES
+    DrudgeLoadErrorCB() { lastError = LOADERROR_NONE; }
+    bool NoErrors() { return lastError == LOADERROR_NONE; }
+#endif
 };
 }
 
@@ -25978,10 +27859,31 @@ struct DrudgeBase { // size 0x10
     virtual void Begin(Loader::BootStrapper *, IO::MediaFile *);
     virtual void Finish(Loader::BootStrapper *, IO::MediaFile *);
     virtual bool Update(Loader::BootStrapper *, IO::MediaFile *);
+#ifdef HK_BODIES
+    DrudgeBase() { justBorn = true; }
+#endif
 };
 }
 
 namespace Loader {
+#ifdef HK_BODIES
+struct WholeFile { // size 0x11C
+    enum enLoadStage { STANDBY, OPEN, OPEN_WAIT, READ, READ_WAIT, CLOSE, CLOSE_WAIT, ENDED, ENDED_WAIT };
+    enLoadStage loadStage;
+    IO::MediaFile *loadFile;
+    int fileSize;
+    Loader::LoadErrorCB *errorCB;
+    char fileName[256];
+    Domains::MemHandle *memHandle;
+    Domains::enVolIdx useMemVolume;
+    Domains::MemCallbacks *useMemCB;
+    void Init(Domains::enVolIdx volIndex, IO::MediaFile *file, Domains::MemCallbacks *memCB, Loader::LoadErrorCB *errCB);
+    void Done();
+    Domains::MemHandle *GetLoaded(int *size);
+    void Begin(const char *name);
+    bool Update();
+};
+#else
 struct WholeFile { // size 0x11C
     enLoadStage__v3 loadStage;
     IO::MediaFile *loadFile;
@@ -25993,6 +27895,7 @@ struct WholeFile { // size 0x11C
     Domains::MemCallbacks *useMemCB;
     bool Update();
 };
+#endif
 }
 
 namespace Loader {
@@ -26001,6 +27904,9 @@ struct DrudgeBootINI : public Loader::DrudgeBase { // size 0x12C
     virtual void Begin(Loader::BootStrapper *, IO::MediaFile *);
     virtual void Finish(Loader::BootStrapper *, IO::MediaFile *);
     virtual bool Update(Loader::BootStrapper *, IO::MediaFile *);
+#ifdef HK_BODIES
+    DrudgeBootINI() {}
+#endif
 };
 }
 
@@ -26010,6 +27916,9 @@ struct DrudgeDomDir : public Loader::DrudgeBase { // size 0x12C
     virtual void Begin(Loader::BootStrapper *, IO::MediaFile *);
     virtual void Finish(Loader::BootStrapper *, IO::MediaFile *);
     virtual bool Update(Loader::BootStrapper *, IO::MediaFile *);
+#ifdef HK_BODIES
+    DrudgeDomDir() {}
+#endif
 };
 }
 
@@ -26021,6 +27930,22 @@ struct BootStrapper { // size 0x2E0
     Loader::DrudgeDomDir drudgeDomDir;
     bool workFileInUse;
     IO::MediaFile workFile;
+#ifdef HK_BODIES
+    BootStrapper() {}
+    void Init();
+    void Done() {}
+    IO::MediaFile *LockWorkFile();
+    void UnlockWorkFile();
+    void StoreBootINIMem(Domains::MemHandle *handle, int size);
+    void BootStrap();
+    void BootStrapBegin();
+    void BootStrapFinish();
+    bool BootStrapUpdate();
+    void MakeDrudgeQue();
+    void KillDrudgeQue();
+    void QueueDrudge(Loader::DrudgeBase *drudge);
+    void ProcDrudgeQue();
+#endif
 };
 }
 
@@ -26035,6 +27960,10 @@ namespace Loader {
 struct DomainDirMgr { // size 0x4
     Domains::MemHandle *domainDirMem;
     char *PackFilePath(const char *) const;
+#ifdef HK_BODIES
+    void SetDomainDirect(Domains::MemHandle *handle, int size) { domainDirMem = handle; }
+    Directory *GetDirectory() const { return (Directory *)domainDirMem->Data(); }
+#endif
 };
 }
 
@@ -26046,6 +27975,26 @@ struct PFInfo { // size 0x10C
 };
 
 namespace Loader {
+#ifdef HK_BODIES
+struct ExtractMastST { // size 0x128
+    enum enLoadStage { STANDBY, OPEN, OPEN_WAIT, READ_FILEINFO, READ_FILEINFO_WAIT, MAKE_ROOM_FOR_TABLE, MAKE_ROOM_FOR_TABLE_WAIT, SEEK_MST, SEEK_MST_WAIT, READ_MST, READ_MST_WAIT, CLOSE, CLOSE_WAIT, ENDED, ENDED_WAIT };
+    enLoadStage loadStage;
+    IO::MediaFile *loadFile;
+    Loader::LoadErrorCB *errorCB;
+    PFInfo pfInfo;
+    Domains::enVolIdx useMemVolume;
+    Domains::MemCallbacks *useMemCB;
+    Domains::MemHandle *finfHandle;
+    Domains::MemHandle *memHandle;
+    void Init(Domains::enVolIdx volIndex, IO::MediaFile *file, Domains::MemCallbacks *memCB, Loader::LoadErrorCB *errCB);
+    void Done();
+    Domains::MemHandle *GetTableMem();
+    PFInfo *GetPFInfo() { return &pfInfo; }
+    void Begin(const char *name);
+    bool Update();
+    void ExamineFINF(Domains::MemHandle *mem, PFInfo *info);
+};
+#else
 struct ExtractMastST { // size 0x128
     enLoadStage loadStage;
     IO::MediaFile *loadFile;
@@ -26057,9 +28006,30 @@ struct ExtractMastST { // size 0x128
     Domains::MemHandle *memHandle;
     bool Update();
 };
+#endif
 }
 
 namespace Loader {
+#ifdef HK_BODIES
+struct ExtractNormST { // size 0x12C
+    enum enLoadStage { STANDBY, OPEN, OPEN_WAIT, MAKE_ROOM_FOR_TABLE, MAKE_ROOM_FOR_TABLE_WAIT, SEEK_TABLE, SEEK_TABLE_WAIT, READ_TABLE, READ_TABLE_WAIT, CLOSE, CLOSE_WAIT, ENDED, ENDED_WAIT };
+    enLoadStage loadStage;
+    IO::MediaFile *loadFile;
+    Loader::LoadErrorCB *errorCB;
+    int tableSize;
+    int tableOffset;
+    PFInfo pfInfo;
+    Domains::enVolIdx useMemVolume;
+    Domains::MemCallbacks *useMemCB;
+    Domains::MemHandle *memHandle;
+    void Init(Domains::enVolIdx volIndex, IO::MediaFile *file, Domains::MemCallbacks *memCB, Loader::LoadErrorCB *errCB);
+    void Done();
+    Domains::MemHandle *GetTableMem();
+    PFInfo *GetPFInfo() { return &pfInfo; }
+    void Begin(const char *name, int offset, int size, int sectorSize);
+    bool Update();
+};
+#else
 struct ExtractNormST { // size 0x12C
     enLoadStage__v2 loadStage;
     IO::MediaFile *loadFile;
@@ -26072,11 +28042,19 @@ struct ExtractNormST { // size 0x12C
     Domains::MemHandle *memHandle;
     bool Update();
 };
+#endif
 }
 
 namespace Loader {
 struct LSPoolModule : public System::Module { // size 0xB4
     Util::PoolList<Loader::LoadStream> streamList;
+#ifdef HK_BODIES
+    void MakePool();
+    void KillPool();
+    void UpdateStreams();
+    Loader::LoadStream *GrabLoadStream();
+    void FreeLoadStream(Loader::LoadStream *ls);
+#endif
     virtual ~LSPoolModule() DTOR;
     virtual RelativePriority *GetPriority(int &) const;
     virtual void Startup(int);
@@ -26099,6 +28077,28 @@ struct LoadMemOwner : public Domains::DynaMem::MemOwner { // size 0x4
 };
 }
 
+#ifdef HK_BODIES
+struct TableEntry { // size 0x40
+    int sectionType;
+    unsigned short packLangID;
+    unsigned char parcelType;
+    char pad;
+    int userKey;
+    unsigned int nameHash;
+    Pointer32<char *> namePtr;
+    unsigned int fromNameHash;
+    Pointer32<char *> fromNamePtr;
+    int startSector;
+    int sizeOnDisk;
+    int sizeInMem;
+    int memoryAlignment;
+    int attributeFlags;
+    Pointer32<char *> externName;
+    int metaBlockCount;
+    Pointer32<MetaRecord *> metaRecord;
+    char reserved[4];
+};
+#else
 struct TableEntry { // size 0x40
     int sectionType;
     unsigned short packLangID;
@@ -26119,7 +28119,40 @@ struct TableEntry { // size 0x40
     Pointer32<unsigned long long *> metaRecord;
     char reserved[4];
 };
+#endif
 
+#ifdef HK_BODIES
+namespace Loader {
+struct LoadStream { // size 0x204
+    enum enStatus { STATUS_ERROR, STATUS_READY, STATUS_WORKING };
+    IO::MediaFile mediaFile;
+    LSWorker worker;
+    int baseOffset;
+    int sectorSize;
+    TableEntry myTableEntry;
+    IO::enMediaTarget myMediaTarget;
+    char myPackfileName[256];
+    Domains::MemHandle *myMetaDataMem;
+    void Init();
+    void Done();
+    void VerifyOkToFree();
+    void Connect(int typeID, const char *name, int userKey, unsigned short langID, enParcelType type, const char *domainName, bool stream);
+    void Disconnect();
+    void ReadSectors(char *dest, int sectorCount, int sectorStart);
+    void Update();
+    enStatus IsConnected();
+    enStatus IsDisconnected();
+    enStatus ReadIsDone();
+    const MetaRecord *GetMetaRecords(int *count);
+    int GetSectionSize() { return myTableEntry.sizeOnDisk; }
+    int CurrSectorSize() { return sectorSize; }
+    const TableEntry *GetEntryInfo() { return &myTableEntry; }
+    IO::MediaFile *GetMediaFile() { return &mediaFile; }
+};
+LoadStream *GrabLoadStream();
+void FreeLoadStream(LoadStream *ls);
+}
+#else
 namespace Loader {
 struct LoadStream { // size 0x204
     IO::MediaFile mediaFile;
@@ -26132,8 +28165,33 @@ struct LoadStream { // size 0x204
     Domains::MemHandle *myMetaDataMem;
 };
 }
+#endif
 
 namespace Loader {
+#ifdef HK_BODIES
+struct MSTLoadItem { // size 0x348
+    enum enStatus { BEGIN, UPDATE, FINISH, DONE };
+    enStatus status;
+    bool loadingMaster;
+    Loader::LoadErrorCB *errorCB;
+    Loader::TableTrack *parentTrack;
+    char tableName[256];
+    char packfileName[256];
+    int tableOffset;
+    int tableSize;
+    int pfSectorSize;
+    union {
+        Loader::ExtractMastST extractMast;
+        Loader::ExtractNormST extractNorm;
+    };
+    enStatus Status() { return status; }
+    void Prepare(const char *name, Loader::LoadErrorCB *errCB);
+    void Prepare(Loader::TableTrack *track, TableEntry *entry, Loader::LoadErrorCB *errCB);
+    void Begin(IO::MediaFile *file);
+    void Process();
+    void Finish();
+};
+#else
 struct MSTLoadItem { // size 0x348
     enStatus__v3 status;
     bool loadingMaster;
@@ -26150,14 +28208,32 @@ struct MSTLoadItem { // size 0x348
     };
     void Finish();
 };
+#endif
 }
 
 namespace Loader {
+#ifdef HK_BODIES
+struct TableManager { // size 0x20
+    Util::PoolList<Loader::TableTrack> tableList;
+    int spaceNeeded;
+    void Init();
+    void Done();
+    void Update();
+    void MakePools();
+    void KillPools();
+    Util::PoolList<Loader::TableTrack> &GetTableList() { return tableList; }
+    void AddSectionTable(const char *tableName, Domains::MemHandle *mem, int sectorSize, Loader::TableTrack *parent);
+    void DiscardSectionTable(const char *tableName);
+    Util::PoolList<Loader::TableTrack>::Iterator DiscardSectionTableTree(Util::PoolList<Loader::TableTrack>::Iterator discardTable);
+    void DiscardAllTables(bool force);
+};
+#else
 struct TableManager { // size 0x20
     Util::PoolList<Loader::TableTrack> tableList;
     int spaceNeeded;
     void DiscardSectionTable(const char *);
 };
+#endif
 }
 
 namespace Loader {
@@ -26168,6 +28244,19 @@ struct MSTQueryModule : public System::Module { // size 0x15C
     Util::PoolList<Loader::MSTLoadItem> loadQueue;
     bool workFileInUse;
     IO::MediaFile workFile;
+#ifdef HK_BODIES
+    Loader::DomainDirMgr *GetDomainDirMgr() { return &domainDirMgr; }
+    Loader::TableManager *GetTableManager() { return &tableManager; }
+    Util::PoolList<Loader::MSTLoadItem> &GetLoadQueue() { return loadQueue; }
+    void MakePools();
+    void KillPools();
+    IO::MediaFile *LockWorkFile();
+    void UnlockWorkFile();
+    void SubmitQuery(Loader::QueryAnswerCB *answerCB, Loader::SectionKey *key);
+    void UpdateQueries();
+    bool QueueMSTLoad(const char *tableName, Loader::LoadErrorCB *errorCB);
+    void UpdateLoadQueue();
+#endif
     virtual ~MSTQueryModule() DTOR;
     virtual RelativePriority *GetPriority(int &) const;
     virtual void Startup(int);
@@ -26191,11 +28280,29 @@ struct MemCB_SectTable : public Domains::MemCallbacks { // size 0x4
 };
 }
 
+#ifndef HK_BODIES
 namespace Loader {
 struct QueryAnswerCB { char data[4]; };
 }
+#endif
 
 namespace Loader {
+#ifdef HK_BODIES
+struct QueryResults { // size 0x14
+    const TableEntry *tableEntry;
+    Loader::TableTrack *tableContext;
+    IO::enMediaTarget onMediaTarget;
+    const char *packfileName;
+    int sectorSize;
+    void Clear() {
+        tableEntry = 0;
+        tableContext = 0;
+        onMediaTarget = IO::MEDIA_NOMORE;
+        packfileName = 0;
+        sectorSize = -1;
+    }
+};
+#else
 struct QueryResults { // size 0x14
     TableEntry *tableEntry;
     Loader::TableTrack *tableContext;
@@ -26203,9 +28310,32 @@ struct QueryResults { // size 0x14
     char *packfileName;
     int sectorSize;
 };
+#endif
 }
 
 namespace Loader {
+#ifdef HK_BODIES
+struct QueryData { // size 0x20
+    enum enStatus { STATUS_READY, STATUS_LOADING_MST, STATUS_LOADING_DST, STATUS_DONE };
+    Loader::QueryAnswerCB *userAnswerCB;
+    Loader::SectionKey *userSectionKey;
+    Loader::QueryResults queryResults;
+    enStatus status;
+    enStatus Status() { return status; }
+    void Prepare(Loader::QueryAnswerCB *answerCB, Loader::SectionKey *key);
+    void Finish();
+    void Process();
+    void ExamineTable(Loader::TableTrack *track, Loader::SectionKey *key);
+    void TellUserFailure(Loader::LoadErrorCB::enError error);
+    void TellUserSuccess(Loader::TableTrack *track, TableEntry *entry);
+    Loader::TableTrack *ScanLoadedForMST(const char *path);
+    Loader::TableTrack *ScanLoadedForDST(const char *path);
+    bool ScanQueuedForMST(const char *path);
+    bool ScanQueuedForDST(const char *path);
+    bool RequestMST(const char *path, Loader::LoadErrorCB *errorCB);
+    bool RequestDST(Loader::TableTrack *masterTable, const char *path, Loader::LoadErrorCB *errorCB);
+};
+#else
 struct QueryData { // size 0x20
     Loader::QueryAnswerCB *userAnswerCB;
     Loader::SectionKey *userSectionKey;
@@ -26216,15 +28346,63 @@ struct QueryData { // size 0x20
     void ExamineTable(Loader::TableTrack *, Loader::SectionKey *);
     Loader::TableTrack *ScanLoadedForMST(const char *);
 };
+#endif
 }
 
 namespace Loader {
+#ifdef HK_BODIES
+struct SectionTable { // layout not in debug info
+    unsigned int magic;
+    int numEntries;
+    unsigned int nameHash;
+    Pointer32<char *> namePtr;
+    unsigned int parentNameHash;
+    Pointer32<char *> parentNamePtr;
+    int reserved[2];
+    TableEntry entries[1];
+    void ConvertOffsets(char *base) { FixUpPointers((long)base); }
+    void FixUpPointers(long offset);
+};
+#else
 struct SectionTable { // layout not in debug info
     void FixUpPointers(long);
 };
+#endif
 }
 
 namespace Loader {
+#ifdef HK_BODIES
+struct TableTrack { // size 0x118
+    enum enTableType { TYPE_MASTER, TYPE_DOMAIN };
+    enTableType tableType;
+    Loader::TableTrack *parentTable;
+    bool loadLocked;
+    int sectorSize;
+    char tableName[256];
+    unsigned int tableNameHash;
+    Domains::MemHandle *tableMem;
+    enTableType TableType() { return tableType; }
+    Loader::TableTrack *GetParentTable() { return parentTable; }
+    int SectorSizeOfFile() { return sectorSize; }
+    const char *GetTableName() { return tableName; }
+    unsigned int GetTableNameHash() { return tableNameHash; }
+    void Init(bool master, Loader::TableTrack *parent, const char *name, Domains::MemHandle *mem, int size);
+    Loader::SectionTable *GetSectionTable();
+};
+#ifdef HK_BODIES
+Loader::DomainDirMgr *DomainDirectoryManager();
+Loader::TableManager *GetTableManager();
+Domains::MemCallbacks *GetMemCallbacks_SectionTable();
+void NeedRoomForTable(int size);
+bool RoomReadyYet(int size);
+namespace TableManagerNS { unsigned int NameHash(const char *name); }
+bool LoadMasterSectionTable(const char *tableName, LoadErrorCB *errorCB);
+bool LoadDomainSectionTable(TableTrack *masterTable, const char *tableName, LoadErrorCB *errorCB);
+void FindSection(QueryAnswerCB *answerCB, SectionKey *key);
+void AddMasterSectionTable(const char *tableName, Domains::MemHandle *mem, int sectorSize);
+void AddDomainSectionTable(TableTrack *parent, const char *tableName, Domains::MemHandle *mem, int sectorSize);
+#endif
+#else
 struct TableTrack { // size 0x118
     enTableType tableType;
     Loader::TableTrack *parentTable;
@@ -26234,6 +28412,7 @@ struct TableTrack { // size 0x118
     unsigned int tableNameHash;
     Domains::MemHandle *tableMem;
 };
+#endif
 }
 
 struct LookoutInfo { // size 0xC
@@ -26308,6 +28487,9 @@ struct MapFuncEntry { // size 0x10
     char *name;
 };
 
+#ifdef HK_BODIES
+namespace World {
+#endif
 struct MaterialAsset { // size 0x18
     unsigned long long effectID;
     unsigned long long renderModeID;
@@ -26315,7 +28497,15 @@ struct MaterialAsset { // size 0x18
     unsigned char materialParamCount;
     unsigned char pad;
     unsigned short materialFlags;
+#ifdef HK_BODIES
+    World::MaterialParam *GetMaterialParams() { return (World::MaterialParam *)(this + 1); }
+    const World::MaterialParam *GetMaterialParams() const { return ((MaterialAsset *)this)->GetMaterialParams(); }
+    void Fix(long offset);
+#endif
 };
+#ifdef HK_BODIES
+}
+#endif
 
 struct PassInfo { // size 0x8
     unsigned short bucket;
@@ -26332,6 +28522,20 @@ struct MaterialLookup { // size 0xC
     PassInfo passes[1];
 };
 
+#ifdef HK_BODIES
+namespace World {
+struct MaterialParamFormat { // size 0xC
+    Pointer32<char *> id;
+    unsigned char type;
+    unsigned char rows;
+    unsigned char cols;
+    unsigned char count;
+    unsigned short size;
+    unsigned short offset;
+    void Fix(long offset) { id.Fix(offset); }
+};
+}
+#else
 struct MaterialParamFormat { // size 0xC
     Pointer32<unsigned long long *> id;
     unsigned char type;
@@ -26341,6 +28545,7 @@ struct MaterialParamFormat { // size 0xC
     unsigned short size;
     unsigned short offset;
 };
+#endif
 
 namespace Math {
 struct Quaternion { // size 0x10
@@ -26363,6 +28568,9 @@ struct Quaternion { // size 0x10
     Math::Vector4 &GetVector() { return v; }
     void Normalize() { v.Normalize(); }
     static const Math::Quaternion &Identity();
+#ifdef HK_BODIES
+    void Assign(float x, float y, float z, float w) { v.Assign(x, y, z, w); }
+#endif
 };
 }
 
@@ -26403,17 +28611,35 @@ struct MediaConfig { // size 0xC
         char rootpath[256];
     };
     Util::PoolArray<Entry> configArray;
+#ifdef HK_BODIES
+    MediaConfig() {}
+    void Init();
+    void CreateDatabase();
+    void LoadConfig();
+#endif
 };
 
+namespace Domains {
 struct MemCallbackList { // size 0x44
     Domains::MemCallbacks *memCBList[16];
     int numCallbacks;
+#ifdef HK_BODIES
+    int AddCallback(Domains::MemCallbacks *memCB);
+    Domains::MemCallbacks *GetCallback(int index);
+#endif
 };
+}
+typedef Domains::MemCallbackList MemCallbackList;
 
 namespace Memory {
 struct AbstractAllocator { // size 0x8
     void *(*allocCB)(Memory::AbstractAllocator *, unsigned long, eMemMgrTag);
     void (*freeCB)(Memory::AbstractAllocator *, void *, unsigned long);
+#ifdef HK_BODIES
+    AbstractAllocator(void *(*alloc)(Memory::AbstractAllocator *, unsigned long, eMemMgrTag), void (*free)(Memory::AbstractAllocator *, void *, unsigned long)) : allocCB(alloc), freeCB(free) {}
+    void *Alloc(unsigned long size, eMemMgrTag memTag) { return allocCB(this, size, memTag); }
+    void Free(void *mem, unsigned long size) { freeCB(this, mem, size); }
+#endif
 };
 }
 
@@ -26510,6 +28736,7 @@ struct PoolManager { // size 0x34
 };
 }
 
+template <class T> inline bool ISPOWER2(T value) { return (value & (value - 1)) == 0; }
 namespace Memory {
 struct StaticStackAllocator { // size 0xC
     unsigned char *mark;
@@ -26521,6 +28748,7 @@ struct StaticStackAllocator { // size 0xC
     void *GetMark() const { return mark; }
     void SetMark(void *newMark) { NGASSERT(buffer <= newMark); NGASSERT(newMark <= bufferEnd); mark = (unsigned char *)newMark; }
     int Space() const { return bufferEnd - mark; }
+    int Size() const { return mark - buffer; }
 #endif
     void Create(void *mem, int size) {
         NGASSERT((mem != 0) && (size > 0));
@@ -26532,12 +28760,13 @@ struct StaticStackAllocator { // size 0xC
     void *Push(unsigned long);
     void Pop(unsigned long);
     unsigned long PushAlign(unsigned long align) {
-        unsigned long old = (unsigned long)mark;
+        NGASSERT(ISPOWER2(align));
         unsigned long mask = align - 1;
-        NGASSERT(!(align & mask));
-        mark = (unsigned char *)((old + mask) & ~mask);
+        unsigned long aligned = ((unsigned long)mark + mask) & ~mask;
+        unsigned long pad = aligned - (unsigned long)mark;
+        mark = (unsigned char *)aligned;
         NGASSERT(mark <= bufferEnd);
-        return (unsigned long)mark - old;
+        return pad;
     }
 };
 }
@@ -26596,7 +28825,26 @@ struct MetaParcelSlicesEntry { // size 0x10
 struct MetaRecord { // size 0x8
     char metaType[4];
     int metaSize;
+#ifdef HK_BODIES
+    bool CompareType(const char *type) const {
+        for (int i = 0; i < 4; i++) {
+            if (metaType[i] != type[i]) return false;
+        }
+        return true;
+    }
+#endif
 };
+
+#ifdef HK_BODIES
+namespace Domains {
+struct ParcelSliceMeta { // meta block that lists the slices of a parcel
+    MetaRecord record;
+    int numSlices;
+    int reserved;
+    MetaParcelSlicesEntry entries[1];
+};
+}
+#endif
 
 struct Minigame { // size 0x18
     Sext::uid minigamePortal;
@@ -26620,10 +28868,17 @@ struct MissionCompleteInfo { // size 0x10
 namespace World {
 struct Article { // size 0x4
     virtual ~Article() DTOR;
+#ifdef HK_BODIES
+    Article() {}
+#endif
     virtual void Destroy();
 };
 }
 
+#ifdef HK_BODIES
+template <class T, class U> inline T OFFSET_ADDR(T ptr, U offset) { return (T)((char *)ptr + offset); }
+template <class T, class U> inline bool ALIGNED(T value, U align) { return ((U)value & (align - 1)) == 0; }
+#endif
 namespace World {
 struct ShaderEntity : public World::Entity { // size 0x1C
     struct ParamCargo;
@@ -26632,6 +28887,18 @@ struct ShaderEntity : public World::Entity { // size 0x1C
         World::TextureResourceEntity **textureEnts;
         void Activate(Overseer::Goodie *, const World::MaterialParam *, int);
         void LoadParam(void *, int *, const World::MaterialParam &, int, int);
+#ifdef HK_BODIES
+        struct CreateInfo { // size 0x8
+            int bufferSize;
+            int textureCount;
+        };
+        static void GetCreateInfo(CreateInfo &info, const World::MaterialParam *params, int paramCount);
+        void Create(void *mem, const CreateInfo &info, const World::MaterialParam *params, int paramCount);
+        void Destroy() {}
+        void Deactivate();
+        template <class Format> void LoadParams(void *paramData, const World::MaterialParam *params, int paramCount, const Format *formats);
+        template <class Format> void LoadParamData(Graphics::Effect::ParamData *paramData, const World::MaterialParam *params, int paramCount, const Format *formats) { LoadParams(OFFSET_ADDR((void *)paramData, Graphics::Effect::ParamData::GetHeaderSize()), params, paramCount, formats); }
+#endif
     };
     EntityHandle__v14 *vertexCode;
     EntityHandle__v14 *pixelCode;
@@ -26641,6 +28908,11 @@ struct ShaderEntity : public World::Entity { // size 0x1C
     virtual Graphics::Shader *GetShader();
     virtual void Detach();
     static void HackSetupLightParams(Graphics::Effect::ParamData *, const Graphics::Effect *, Graphics::Effect::ExposureEnum);
+#ifdef HK_BODIES
+    ShaderEntity(World::EntityHandleBase *handle) : World::Entity(handle) {}
+    void DeferDestroy();
+    virtual void Destroy();
+#endif
 };
 }
 
@@ -26670,6 +28942,10 @@ struct ModelInstanceArticle : public World::Article { // size 0x90
     int renderCustomizerCount;
     void *memoryPtr;
     virtual ~ModelInstanceArticle() DTOR;
+#ifdef HK_BODIES
+    ModelInstanceArticle() {}
+#endif
+    bool Valid() const { return protoEnt != 0; }
     virtual void Destroy();
     virtual unsigned int GetTypeID() const;
     virtual void DestroyTemporary();
@@ -27121,6 +29397,14 @@ struct Coordinator { // size 0x20
     unsigned short langID;
     void Update();
     Overseer::LoadSet *GetNewLoadSet();
+#ifdef HK_BODIES
+    Coordinator() {}
+    void Init();
+    void Done();
+    void MakeLoadSetPool();
+    void KillLoadSetPool();
+    void AddLoadSet(const char *domainPath);
+#endif
 };
 }
 
@@ -27134,6 +29418,10 @@ struct CoordinatorModule : public System::Module { // size 0xA0
     virtual void Shutdown(int);
     virtual void FirstUpdate(int);
     virtual void Update(int);
+#ifdef HK_BODIES
+    Overseer::Coordinator *GetCoordinator() { return coordinator; }
+    void INIFirstDomain();
+#endif
 };
 }
 
@@ -27144,6 +29432,10 @@ struct DomLoadProgress : public Domains::ProgressCB { // size 0x8
     virtual void AlsoLoadDomain(unsigned long long, const char *);
     virtual void DomainLoaded(unsigned long long, Domains::Domain *);
     virtual void DomainReady(unsigned long long, Domains::Domain *);
+#ifdef HK_BODIES
+    DomLoadProgress() {}
+    void SetOwner(Overseer::LoadSet *owner) { loadSet = owner; }
+#endif
 };
 }
 
@@ -27165,6 +29457,8 @@ struct EntityHandleBase { // size 0x14
     void SetUpdateFlags(int flags) { updateFlags = flags; }
     unsigned int GetEntityTypeID() const;
 #ifdef HK_BODIES
+    EntityHandleBase() {}
+    EntityHandleBase(Overseer::Goodie *g) : goodie(g), updateFlags(0) {}
     int GetUpdateFlags() const { return updateFlags; }
     unsigned long long GetAssetID() const;
     World::Entity *GetEntity() const { return ((EntityHandleBase *)this)->GetEntity(); }
@@ -27175,10 +29469,26 @@ struct EntityHandleBase { // size 0x14
 #endif
 };
 // a handle of an entity of the type T0
+#ifdef HK_BODIES
+inline bool UID_IsSubID(unsigned long long uid) { if (uid >= 0x80000 && uid <= 0xFFFFFFFF) return true; return false; }
+}
+namespace Util {
+template <class T> bool IsType(unsigned int type);
+template <class T> bool VerifyType(const T *p) { NGASSERT(p); return IsType<T>(p->GetTypeID()); }
+template <class T, class F> T ForceCast(F *p) { NGASSERT(p); T ret = (T)p; NGASSERT(VerifyType(ret)); return ret; }
+}
+namespace World {
+template<class T0> struct EntityHandle : public World::EntityHandleBase { // size 0x14
+    EntityHandle(Overseer::Goodie *goodie) : World::EntityHandleBase(goodie) {}
+    T0 *operator*() { return Util::ForceCast<T0 *>(GetEntity()); }
+    T0 *operator->() { return **this; }
+};
+#else
 template<class T0> struct EntityHandle : public World::EntityHandleBase { // size 0x14
     T0 *operator*() { return (T0 *)entity; }
     T0 *operator->() { return (T0 *)entity; }
 };
+#endif
 }
 
 namespace Overseer {
@@ -27186,6 +29496,14 @@ struct Goodie { // size 0x38
     Domains::Blobloid blobloid;
     World::Schema *schema;
     World::EntityHandleBase entityHandle;
+#ifdef HK_BODIES
+    Goodie() : entityHandle(this) {}
+    void InitForBlobloid(Domains::BlobAddArg *arg);
+    void CleanUp();
+    void InitialFixup(World::Asset *asset, int size);
+    void AddEntityToWorld();
+    void RemoveEntityFromWorld();
+#endif
     unsigned long long GetAssetID() const;
     World::Asset *GetAsset() const;
     int GetAssetSize() const;
@@ -27194,7 +29512,16 @@ struct Goodie { // size 0x38
     void DeactivateEntity(World::EntityHandleBase *, World::Entity *) const;
     World::EntityStub *CreateStub(World::EntityHandleBase *, World::Entity *) const;
     void DestroyStub(World::EntityHandleBase *, World::EntityStub *) const;
+#ifdef HK_BODIES
+    template<class T0> World::EntityHandle<T0> *Find(unsigned long long id) const {
+        NGASSERT(!World::UID_IsSubID(id));
+        World::EntityHandle<T0> *handle = (World::EntityHandle<T0> *)FindInternal(id);
+        NGASSERT((handle == 0) || (Util::IsType<T0>(handle->GetEntityTypeID())));
+        return handle;
+    }
+#else
     template<class T0> unk::EntityHandle *Find(unsigned long long) const;
+#endif
 };
 }
 
@@ -27214,11 +29541,19 @@ struct LoadSet { // size 0x228
     Domains::Domain *GetDomain(int);
     // inline members, names from the debug build's map file
     enLSetStat Status();
+#ifdef HK_BODIES
+    LoadSet() { Reset(); }
+    void Reset();
+    void Init(const char *path, unsigned short lang);
+#endif
 };
 }
 
 namespace Overseer {
 struct ScadMgr { // size 0x2C
+#ifdef HK_BODIES
+    enum { MAX_GOODIES = 12288 };
+#endif
     struct GoodieSortedEntry;
     struct GoodieSortedEntry { // size 0x8
         union {
@@ -27226,9 +29561,17 @@ struct ScadMgr { // size 0x2C
             GoodiePad gp;
         };
 #ifdef HK_BODIES
-        GoodieSortedEntry() { gp.pad = 0; gp.goodie = 0; }
+        GoodieSortedEntry() { key = 0; }
         GoodieSortedEntry(Overseer::Goodie *goodie) { SetGoodie(goodie); }
-        void SetGoodie(Overseer::Goodie *goodie) { gp.pad = 0; gp.goodie = goodie; }
+        // the entry holds the goodie itself or, after the goodie is gone, its name
+        void SetGoodie(Overseer::Goodie *goodie) {
+            if (goodie) {
+                gp.pad = 0;
+                gp.goodie = goodie;
+            } else if (gp.goodie) {
+                if (!gp.pad) { key = gp.goodie->GetAssetID(); NGASSERT(gp.pad); }
+            } else { NGASSERT(0); }
+        }
         Overseer::Goodie *GetGoodie() { return gp.pad ? 0 : gp.goodie; }
         unsigned long long GetAssetID() { if (gp.pad) return key; return gp.goodie->GetAssetID(); }
 #endif
@@ -27236,6 +29579,16 @@ struct ScadMgr { // size 0x2C
     Util::PoolList<Overseer::Goodie> goodieList;
     bool dirtySort;
     Util::PoolArray<Overseer::ScadMgr::GoodieSortedEntry> goodieSortedArray;
+#ifdef HK_BODIES
+    void Init();
+    void Done();
+    void MakeGoodiePool();
+    void KillGoodiePool();
+    Overseer::Goodie *InsertGoodie();
+    void RemoveGoodie(Overseer::Goodie *goodie);
+    void RemoveGoodie(Util::PoolList<Overseer::Goodie>::Iterator &it);
+    void BuildSortedList();
+#endif
     Overseer::Goodie *FindGoodie(unsigned long long, bool);
     World::EntityHandleBase *FindEntity(unsigned long long);
     World::Entity *FindEntityByType(int, unsigned int);
@@ -27243,9 +29596,37 @@ struct ScadMgr { // size 0x2C
 };
 }
 
+#ifdef HK_BODIES
+namespace Overseer {
+namespace GoodieHelper
+{
+struct GoodieComparator_Find
+{
+    int operator()(const unsigned long long &key, ScadMgr::GoodieSortedEntry &entry) const
+    {
+        unsigned long long id = entry.GetAssetID();
+        return (key > id) - (key < id);
+    }
+};
+
+struct GoodieComparator_Sort
+{
+    int operator()(ScadMgr::GoodieSortedEntry &a, ScadMgr::GoodieSortedEntry &b) const
+    {
+        unsigned long long keyA = a.GetAssetID(), keyB = b.GetAssetID();
+        return (keyA > keyB) - (keyA < keyB);
+    }
+};
+}
+}
+#endif
+
 namespace Overseer {
 struct ScadMgrModule : public System::Module { // size 0x9C
     Overseer::ScadMgr *scadMgr;
+#ifdef HK_BODIES
+    Overseer::ScadMgr *GetScadMgr() { return scadMgr; }
+#endif
     virtual ~ScadMgrModule() DTOR;
     virtual void Startup(int);
     virtual void Shutdown(int);
@@ -27731,11 +30112,13 @@ struct RawBlobAsset : public World::Asset { // size 0x1
     unsigned char data[1];
 };
 
+#ifndef HK_BODIES
 struct RefColl { // size 0x38
     Math::Matrix43 mat;
     World::CollisionMeshBlobEntity *pCollMeshBlobEnt;
     int collFilter;
 };
+#endif
 
 struct RelativePriority { // size 0xC
     PriorityOrder order;
@@ -27748,12 +30131,31 @@ struct RenderCustomizerInfo { // size 0x8
     World::RenderCustomizerBaseEntity *renderCustomizerEntity;
 };
 
+#ifdef HK_BODIES
+namespace World {
+struct RenderModeAsset { // size 0x4
+    struct RenderState { // size 0x8, as Graphics::RenderState::StateDelta
+        unsigned short id;
+        unsigned short priority;
+        unsigned int value;
+        void Fix(long offset) {}
+    };
+    signed char spaceLayer;
+    signed char sortOrder;
+    unsigned char renderStateCount;
+    unsigned char pad[1];
+    void GetAppendix(RenderState *&renderStates) const;
+    void Fix(long offset);
+};
+}
+#else
 struct RenderModeAsset { // size 0x4
     signed char spaceLayer;
     signed char sortOrder;
     unsigned char renderStateCount;
     unsigned char pad[1];
 };
+#endif
 
 struct RenderStageEntry { // size 0x4
     LOD *lods;
@@ -27808,11 +30210,74 @@ struct SFXVolumeStruct { // size 0xC
     unsigned int max;
 };
 
+#ifdef HK_BODIES
+namespace World {
+struct SamplerParamData { // size 0x10
+    unsigned long long textureID;
+    unsigned int wad;
+    float mipmaplodbias;
+    void Fix(long offset) {}
+};
+struct LightDirParamData { void Fix(long offset) {} };
+struct LightDirSmapParamData { void Fix(long offset) {} };
+// a parameter of a material: the asset holds a table of them, the values stand behind the table
+struct MaterialParam { // size 0x8
+    enum ParamType { PARAM_FLOAT, PARAM_INT, PARAM_BOOL, PARAM_SAMPLER, PARAM_LIGHTDIR, PARAM_LIGHTDIRSMAP };
+    struct FixCallback {
+        template <class T> void VisitAtomic(long offset, T &data) const {}
+        template <class T> void VisitStruct(long offset, T &data) const { data.Fix(offset); }
+    };
+    unsigned char type;
+    unsigned char pad;
+    unsigned short count;
+    union {
+        Pointer32<void *> data;
+        Pointer32<float *> floats;
+        Pointer32<int *> ints;
+        Pointer32<bool *> bools;
+        Pointer32<SamplerParamData *> samplers;
+        Pointer32<LightDirParamData *> lightDirs;
+        Pointer32<LightDirSmapParamData *> lightDirSmaps;
+    };
+    template <class Callback> void ForEachArray(long offset, const Callback &callback) const {
+        switch (type) {
+        case PARAM_FLOAT: { for (float *it = floats.Get(offset), *end = it + count; it != end; ++it) callback.VisitAtomic(offset, *it); break; }
+        case PARAM_INT: { for (int *it = ints.Get(offset), *end = it + count; it != end; ++it) callback.VisitAtomic(offset, *it); break; }
+        case PARAM_BOOL: { for (int *it = ints.Get(offset), *end = it + count; it != end; ++it) callback.VisitAtomic(offset, *it); break; }
+        case PARAM_SAMPLER: { for (SamplerParamData *it = samplers.Get(offset), *end = it + count; it != end; ++it) callback.VisitStruct(offset, *it); break; }
+        case PARAM_LIGHTDIR: { callback.VisitStruct(offset, *lightDirs.Get(offset)); break; }
+        case PARAM_LIGHTDIRSMAP: { callback.VisitStruct(offset, *lightDirSmaps.Get(offset)); break; }
+        default: NGASSERT(false);
+        }
+    }
+    void Fix(long offset) { data.Fix(offset); ForEachArray(offset, FixCallback()); }
+};
+template <class Format> void ShaderEntity::ParamCargo::LoadParams(void *paramData, const MaterialParam *params, int paramCount, const Format *formats) {
+    int textureIndex = 0;
+    for (int i = 0; i < paramCount; i++)
+        LoadParam(paramData, &textureIndex, params[i], formats[i].offset, formats[i].size);
+    NGASSERT(textureIndex == textureCount);
+}
+inline void ImmediateInstanceAsset::RenderableSettings::Fix(long offset)
+{
+    rendParams.Fix(offset);
+    for (MaterialParam *it = rendParams.Get(), *end = it + rendParamCount; it != end; ++it)
+        it->Fix(offset);
+}
+inline void ImmediateInstanceAsset::Fix(long offset)
+{
+    rendSettings.Fix(offset);
+    for (RenderableSettings *it = rendSettings.Get(), *end = it + rendCount; it != end; ++it)
+        it->Fix(offset);
+}
+}
+#else
 struct SamplerParamData { // size 0x10
     unsigned long long textureID;
     unsigned int wad;
     float mipmaplodbias;
 };
+#endif
 
 struct SaveDataHeader { // size 0xC
     unsigned int version;
@@ -28007,6 +30472,11 @@ struct Coordinator { // size 0x190
     static Scaleform::Coordinator *GetCoord();
 #else
     static int GetCoord();
+#endif
+#ifdef HK_BODIES
+    Graphics::ScaleformInternalEntity *GetSFGraphics() { return sfIntEnt; }
+    void EnableExtendedMemAllocator() { mBlockAllocator.EnableStaticMemAllocator(); }
+    void DisableExtendedMemAllocator() { mBlockAllocator.DisableStaticMemAllocator(); }
 #endif
     void LoadMovie(World::ScaleformBlobEntity *, const void *, int);
     void LoadTextures();
@@ -28254,6 +30724,9 @@ struct SFUpdateModule : public System::Module, public Scaleform::ScaleformListen
     bool stopped;
     char levelName[5];
     static bool isFirstScene;
+#ifdef HK_BODIES
+    static void setIsFirstScene(bool first) { isFirstScene = first; }
+#endif
     virtual ~SFUpdateModule() DTOR;
     virtual void Startup(int);
     virtual void Shutdown(int);
@@ -31489,7 +33962,6 @@ struct SimpleShapePhantomCollector : public hkpSimpleShapePhantom { // size 0x17
     static void operator delete(void *p);
 } __attribute__((aligned(16)));
 
-template <class T, class A> inline T ALIGN_ADDR(T addr, A align);
 struct SingleBufferAllocator { // size 0xC
     unsigned char *buffer;
     int bufferSize;
@@ -31513,6 +33985,7 @@ struct SingleBufferAllocator { // size 0xC
     }
 };
 
+#ifndef HK_BODIES
 struct SkeletonBlobAsset { // size 0x8
     unsigned char evalCount;
     unsigned char groupCount;
@@ -31521,22 +33994,118 @@ struct SkeletonBlobAsset { // size 0x8
     unsigned short skinJointTotal;
     unsigned short totalTransformCount;
 };
+#else
+namespace World {
+struct SkeletonBlobAsset { // size 0x8
+    struct EvaluatorInfo { // size 0x4
+        unsigned char transformCount;
+        unsigned char tranChannel;
+        unsigned char quatChannel;
+        unsigned char scaleChannel;
+        void Fix(long offset) {}
+    };
+    struct GroupNode { // size 0x4
+        unsigned short evalIndex;
+        short parent;
+        void Fix(long offset) {}
+    };
+    struct EvaluatorSkinSection { // size 0x4
+        unsigned short start;
+        unsigned char size;
+        unsigned char pad;
+        void Fix(long offset) {}
+    };
+    struct SkinCluster { // size 0x1C
+        Pointer32<unsigned char *> parentIndices;
+        Pointer32<EvaluatorSkinSection *> sections;
+        Pointer32<Math::Matrix43 *> invBindMat;
+        Pointer32<Math::Matrix33 *> descaleInvBindMat;
+        Pointer32<unsigned char *> geomIndices;
+        int geomCount;
+        unsigned char sectionCount;
+        unsigned char jointCount;
+        unsigned short jointStart;
+        void Fix(long offset)
+        {
+            parentIndices.Fix(offset);
+            sections.Fix(offset);
+            EvaluatorSkinSection *section = sections.Get(), *end = section + sectionCount;
+            for (; section != end; section++)
+                section->Fix(offset);
+            invBindMat.Fix(offset);
+            descaleInvBindMat.Fix(offset);
+            geomIndices.Fix(offset);
+        }
+    };
+    unsigned char evalCount;
+    unsigned char groupCount;
+    unsigned char skinCount;
+    unsigned char pad;
+    unsigned short skinJointTotal;
+    unsigned short totalTransformCount;
+    void GetAppendix(EvaluatorInfo *&evals, GroupNode *&groups, SkinCluster *&skins, signed char *&transformToGroupMap) const
+    {
+        evals = (EvaluatorInfo *)(this + 1);
+        groups = (GroupNode *)(evals + evalCount);
+        skins = (SkinCluster *)(groups + groupCount);
+        transformToGroupMap = (signed char *)(skins + skinCount);
+    }
+    void Fix(long offset)
+    {
+        EvaluatorInfo *evals;
+        GroupNode *groups;
+        SkinCluster *skins;
+        signed char *transformToGroupMap;
+        GetAppendix(evals, groups, skins, transformToGroupMap);
+        for (int i = 0; i < evalCount; i++)
+            evals[i].Fix(offset);
+        for (int i = 0; i < groupCount; i++)
+            groups[i].Fix(offset);
+        for (int i = 0; i < skinCount; i++)
+            skins[i].Fix(offset);
+    }
+};
+}
+#endif
 
+#ifdef HK_BODIES
+namespace World {
+#endif
 struct SkinGeometryAsset : public World::GeometryAsset { // size 0x80
+#ifdef HK_BODIES
+    struct InfluenceSection { // size 0x4
+        unsigned short size;
+        unsigned char influenceCount;
+        unsigned char userdata;
+        void Fix(long offset) {}
+    };
+    void Fix(long offset);
+#endif
     unsigned char skinFlags;
     unsigned char jointCount;
     unsigned char influenceSectionCount;
     unsigned char staticStreamCount;
+#ifdef HK_BODIES
+    Pointer32<InfluenceSection *> influenceSections;
+    Pointer32<unsigned char *> staticStreamMap;
+    Pointer32<unsigned char *> skinBufferMap;
+    Pointer32<unsigned char *> animBoundBoneIndexData;
+    Pointer32<Math::Vector4 *> animBoundSphereData;
+#else
     Pointer32<unsigned long long *> influenceSections;
     Pointer32<unsigned long long *> staticStreamMap;
     Pointer32<unsigned long long *> skinBufferMap;
     Pointer32<unsigned long long *> animBoundBoneIndexData;
     Pointer32<unsigned long long *> animBoundSphereData;
+#endif
     signed char dynStreamMap[4];
     signed char dynConfig;
     unsigned char animBoundDataCount;
     unsigned short pad;
 };
+#ifdef HK_BODIES
+}
+#endif
 
 struct SkinIdentityPosNormTan { // layout not in debug info
     void Transform(Graphics::SkinOutputPosNormTan *, const void *, const Graphics::SkinSection *, int);
@@ -31635,8 +34204,58 @@ struct StateDelta { // size 0x8
     unsigned short id;
     unsigned short priority;
     struct { union {     unsigned int i;     float f; }; } value;
+#ifdef HK_BODIES
+    StateDelta &operator=(const StateDelta &other) { id = other.id; priority = other.priority; value = other.value; return *this; }
+#endif
 };
 namespace Graphics { namespace RenderState { typedef ::StateDelta StateDelta; } }
+#ifdef HK_BODIES
+// the order in which shaders with equal states lie side by side
+inline int Graphics::ShaderRefEntry::operator<(const ShaderRefEntry &other) const {
+    const Graphics::Effect::ShaderRef *refA = effect->GetShaderRef(shaderRefKey);
+    const Graphics::Effect::ShaderRef *refB = other.effect->GetShaderRef(other.shaderRefKey);
+    const Graphics::Shader *shaderA = refA->shader;
+    const Graphics::Shader *shaderB = refB->shader;
+    if (shaderA->type < shaderB->type) return 1;
+    else if (shaderA->type > shaderB->type) return 0;
+    if (shaderA->type == 0x84240200) {
+        if (((Graphics::GenericShader *)shaderA)->GetID() < ((Graphics::GenericShader *)shaderB)->GetID()) return 1;
+        else if (((Graphics::GenericShader *)shaderA)->GetID() > ((Graphics::GenericShader *)shaderB)->GetID()) return 0;
+        if (shaderRefKey < other.shaderRefKey) return 1;
+        else if (shaderRefKey > other.shaderRefKey) return 0;
+        for (int i = 0; i < 3; i++) {
+            if (refA->paramCount[i] < refB->paramCount[i]) return 1;
+            else if (refA->paramCount[i] > refB->paramCount[i]) return 0;
+            int count = refA->paramCount[i];
+            for (int j = 0; j < count; j++) {
+                if (refA->paramIndices[i][j] < refB->paramIndices[i][j]) return 1;
+                else if (refA->paramIndices[i][j] > refB->paramIndices[i][j]) return 0;
+                if (refA->paramOffsets[i][j] < refB->paramOffsets[i][j]) return 1;
+                else if (refA->paramOffsets[i][j] > refB->paramOffsets[i][j]) return 0;
+            }
+        }
+        const Graphics::RenderMode *modeA = effect->GetRenderMode(shaderRefKey), *modeB = other.effect->GetRenderMode(other.shaderRefKey);
+        if (modeA == modeB) return 0;
+        if (modeA->GetRenderStateCount() < modeB->GetRenderStateCount()) return 1;
+        else if (modeA->GetRenderStateCount() > modeB->GetRenderStateCount()) return 0;
+        const StateDelta *statesA = modeA->GetRenderStates(), *statesB = modeB->GetRenderStates();
+        for (int i = 0; i < modeA->GetRenderStateCount(); i++) { // (the states are not advanced: error of the original)
+            if (statesA->id < statesB->id) return 1;
+            else if (statesA->id > statesB->id) return 0;
+            if (statesA->priority < statesB->priority) return 1;
+            else if (statesA->priority > statesB->priority) return 0;
+            if (statesA->value.i < statesB->value.i) return 1;
+            else if (statesA->value.i > statesB->value.i) return 0;
+        }
+        return 0;
+    }
+    if (shaderA < shaderB) return 1;
+    else if (shaderA > shaderB) return 0;
+    if (effect < other.effect) return 1;
+    else if (effect > other.effect) return 0;
+    return shaderRefKey < other.shaderRefKey;
+}
+#endif
 
 struct StateHandler { // size 0x4
     int compoundFlag;
@@ -31675,8 +34294,14 @@ struct xBound { // size 0x2C
     xMat4x3 *mat;
 };
 
+#ifdef HK_BODIES
+namespace World {
+#endif
 struct StaticGeometryAsset : public World::GeometryAsset { // size 0x60
 };
+#ifdef HK_BODIES
+}
+#endif
 
 struct StickSourceVectorTemplate { // size 0x8
     float x;
@@ -31689,6 +34314,10 @@ struct StringsBlobAsset : public World::Asset { // size 0x1
 
 struct Supervisor { // size 0x1
     bool testDataLoaded;
+#ifdef HK_BODIES
+    void Init();
+    void Done() {}
+#endif
 };
 
 struct xEnt : public xBase { // size 0xB8
@@ -31762,6 +34391,16 @@ struct TOCEntry { // size 0x20
     int blobFlags;
 };
 
+#ifdef HK_BODIES
+namespace Domains {
+struct ParcelTOCRef { // table of contents of a parcel
+    int numEntries;
+    int reserved[7];
+    TOCEntry entries[1];
+};
+}
+#endif
+
 struct TagLookup { // size 0xC
     eMemMgrTag tagID;
     DeptTag deptID;
@@ -31801,16 +34440,32 @@ struct TextBackground { // layout not in debug info
 struct TextState { // layout not in debug info
 };
 
+#ifdef HK_BODIES
+struct TextureFrameRow { // size 0x8
+    unsigned int TextureIndex;
+    float DisplayFrames;
+};
+struct __TextureFrameTable__ { // size 0x8
+    unsigned int count;
+    Pointer32<TextureFrameRow *> data;
+    const TextureFrameRow &operator[](unsigned int i) const { NGASSERT(i < count); return data.Get()[i]; }
+    void Fix(long offset) { data.Fix(offset); }
+};
+#else
 struct __TextureFrameTable__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
 };
+#endif
 
 struct TextureAnimationSettings : public CustomizerUVBase { // size 0x14
     unsigned int TextureRows;
     unsigned int TextureColumns;
     float TextureAnimationRateMultiplier;
     __TextureFrameTable__ TextureFrameTable;
+#ifdef HK_BODIES
+    void Fix(long offset) { TextureFrameTable.Fix(offset); }
+#endif
 };
 
 struct TextureResourceAssetBase { // size 0x10
@@ -31958,6 +34613,9 @@ struct hkpShapeRayCastOutput : public hkpShapeRayCastCollectorOutput { // size 0
 struct hkpWorldRayCastOutput : public hkpShapeRayCastOutput { // size 0x50
     hkpWorldRayCastOutput() { m_rootCollidable = 0; }
     void reset() { m_rootCollidable = 0; hkpShapeRayCastOutput::reset(); }
+#ifdef HK_BODIES
+    hkBool hasHit() const { return m_rootCollidable != 0; }
+#endif
     hkpCollidable *m_rootCollidable;
 };
 
@@ -31999,6 +34657,9 @@ struct TrianglePointCollector : public hkpAllCdPointCollector { // size 0x1B0
 struct Trigger { // size 0x50
     Math::Matrix43POD transform __attribute__((aligned(16)));
     EventTranslatorAsset translator;
+#ifdef HK_BODIES
+    void Fix(long offset) { translator.Fix(offset); }
+#endif
 } __attribute__((aligned(16)));
 
 struct TriggerIdentifyingPointCollector : public hkpAllCdPointCollector { // size 0x1C0
@@ -32166,35 +34827,96 @@ struct Rect { // size 0x10
 };
 }}
 
+#ifdef HK_BODIES
+namespace Basic {
+struct Rect { // size 0x10
+    float x;
+    float y;
+    float w;
+    float h;
+};
+}
+#else
+namespace Basic {
+typedef nw4hbm::ut::Rect Rect;
+}
+#endif
+
 namespace UI {
 struct Font : public World::Entity { // size 0x24
-    struct Batch;
+#ifdef HK_BODIES
+    struct Line { // size 0x20
+        const char *first;
+        const char *last;
+        float x;
+        float y;
+        float xScale;
+        float yScale;
+        float xSpace;
+        float slant;
+    };
+#else
+    typedef GFxTextLineBuffer::Line Line;
+#endif
     struct Batch { // size 0x34
-        nw4hbm::ut::Rect clipRect;
+        Basic::Rect clipRect;
         Basic::ColorF color;
         unsigned char brightness;
         unsigned char pad[3];
         float z;
         int charTotal;
-        GFxTextLineBuffer::Line *lines;
+        Line *lines;
         int linesSize;
     };
+#ifdef HK_BODIES
+    World::EntityHandle<UI::FontAssetBlobEntity> *assetHandle;
+    World::EntityHandle<World::TextureResourceEntity> *textureHandle;
+#else
     unk::EntityHandle *assetHandle;
     unk::EntityHandle *textureHandle;
+#endif
     float padTop;
     float padBottom;
     float yAdvance;
+#ifdef HK_BODIES
+    Font(World::EntityHandleBase *handle) : World::Entity(handle) { typeID = 0x49000000; }
+    virtual void Draw(Graphics::Scene *scene, const Batch &batch) = 0;
+    static unsigned int GetCharAndAdvance(const char *&string);
+    static unsigned short GetGlyphIndex(unsigned int code, const unsigned short *glyphMap, int glyphMapSize);
+    int CountVisible(const char *first, const char *last) const;
+    virtual ~Font();
+#else
     virtual ~Font() DTOR;
+#endif
     // inline members, names from the debug build's map file
     float GetGlyphHeight() const;
     unsigned short GetGlyphIndex(unsigned int code) const;
-    const unk::Glyph &GetGlyph(unsigned int index) const;
+    const UI::Glyph &GetGlyph(unsigned int index) const;
 };
 }
 
 namespace UI {
+struct FontBlobAsset : public World::Asset { // size 0x10
+    unsigned short glyphMapSize;
+    unsigned short glyphSize;
+    unsigned long glyphOffset;
+    unsigned short fontHeight;
+    unsigned short maxAscent;
+    unsigned long pad;
+};
+struct FontAsset : public World::Asset { // size 0x10
+    unsigned long long fontAssetID;
+    unsigned long long textureID;
+};
 struct FontAssetBlobEntity : public World::BlobEntity { // size 0x2C
-    unk::Glyph *glyph;
+#ifdef HK_BODIES
+    FontAssetBlobEntity(World::EntityHandleBase *handle) : World::BlobEntity(handle) { typeID = 0x41380000; }
+    static FontAssetBlobEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void ResetMembers(const World::Asset *baseAsset);
+    bool IsVisible(unsigned int code) const;
+    int CountVisible(const char *first, const char *last) const;
+#endif
+    UI::Glyph *glyph;
     UI::GlyphUV *glyphUV;
     unsigned int glyphSize;
     unsigned short *glyphMap;
@@ -32205,14 +34927,14 @@ struct FontAssetBlobEntity : public World::BlobEntity { // size 0x2C
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
-    unk::Glyph *GetGlyphArray() const;
+    UI::Glyph *GetGlyphArray() const;
     UI::GlyphUV *GetGlyphUVArray() const;
     unsigned short *GetGlyphMap() const;
     unsigned int GetGlyphSize() const;
     int GetGlyphMapSize() const;
     float GetGlyphHeight() const;
     unsigned short GetGlyphIndex(unsigned int code) const;
-    const unk::Glyph &GetGlyph(unsigned int index) const;
+    const UI::Glyph &GetGlyph(unsigned int index) const;
 };
 }
 
@@ -32225,6 +34947,9 @@ struct Schema { // size 0x18
     virtual void Fix(World::Asset *, long, int);
     virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
+#ifdef HK_BODIES
+    virtual World::Entity *ActivateEntity(World::EntityHandleBase *handle, const World::Asset *asset, unsigned long long id, int size) = 0;
+#endif
     unsigned int typeID;
     int typeIndex;
     unsigned int typeWML;
@@ -32234,6 +34959,8 @@ struct Schema { // size 0x18
     unsigned int GetTypeID() const;
 #ifdef HK_BODIES
     void SetTypeIndex(int index) { typeIndex = index; }
+    int GetTypeIndex() const { return typeIndex; }
+    unsigned int GetTypeWML() const { return typeWML; }
 #endif
 };
 }
@@ -32256,6 +34983,12 @@ struct FontSchema : public World::Schema { // size 0x18
 };
 }
 
+#ifdef HK_BODIES
+namespace UI {
+inline int Font::CountVisible(const char *first, const char *last) const { return (**assetHandle)->CountVisible(first, last); }
+}
+#endif
+
 namespace UI {
 struct GlyphUV { // size 0x10
     float u0;
@@ -32273,8 +35006,8 @@ struct RenderTextArgs { // size 0x64
     UI::Font *font;
     TextState *state;
     TextBackground *background;
-    nw4hbm::ut::Rect boundRect;
-    nw4hbm::ut::Rect clipRect;
+    Basic::Rect boundRect;
+    Basic::Rect clipRect;
     float xScale;
     float yScale;
     float xSpace;
@@ -32289,6 +35022,10 @@ struct RenderTextArgs { // size 0x64
 
 namespace UI {
 struct TextureFont : public UI::Font { // size 0x24
+#ifdef HK_BODIES
+    TextureFont(World::EntityHandleBase *handle) : UI::Font(handle) {}
+    static TextureFont *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+#endif
     virtual ~TextureFont();
     virtual void Deactivate();
     virtual void Draw(Graphics::Scene *, const UI::Font::Batch &);
@@ -32424,11 +35161,14 @@ struct VecSingleKey { // size 0x8
 struct VectorOneXType : public Math::Vector { // size 0x10
 };
 
+namespace Sext {
 struct VertexPos : public ImmediateVertexBase { // size 0xC
+    static const unsigned int VertexDeclHash = 0x04C43FD6; // see DecalVertex
     float x;
     float y;
     float z;
 };
+}
 
 struct VertexStream { // size 0x10
     unsigned long long vertexBufferID;
@@ -32439,6 +35179,9 @@ struct VertexStream { // size 0x10
 namespace Video {
 struct ICinematicElement { // size 0x4
     virtual ~ICinematicElement() DTOR;
+#ifdef HK_BODIES
+    virtual void CinematicUpdate(float dt) = 0;
+#endif
 };
 }
 
@@ -32499,6 +35242,10 @@ struct StateOp { // size 0x4
     unsigned char type;
     unsigned char pad;
     unsigned short size;
+#ifdef HK_BODIES
+    StateOp *GetNext() { return (StateOp *)((char *)this + size); }
+    void Fix(long offset) {}
+#endif
 };
 }
 
@@ -32541,6 +35288,10 @@ namespace World {
 struct AnimBlobEntity : public World::BlobEntity { // size 0x10
     virtual ~AnimBlobEntity() DTOR;
     virtual bool ReplaceAssetCompleted();
+#ifdef HK_BODIES
+    AnimBlobEntity(World::EntityHandleBase *handle) : World::BlobEntity(handle) {}
+    virtual const Animate::Stream *GetStream() const = 0;
+#endif
 };
 }
 
@@ -32628,6 +35379,9 @@ struct BSPEntity : public World::xOGEntityWithModel { // size 0xBC
 namespace World {
 struct SpatialEntity : public World::Entity { // size 0x10
     virtual ~SpatialEntity() DTOR;
+#ifdef HK_BODIES
+    SpatialEntity(World::EntityHandleBase *handle) : Entity(handle) {}
+#endif
 };
 }
 
@@ -32648,6 +35402,15 @@ struct Basic3DEntity : public World::SpatialEntity { // size 0xF4
     virtual void UpdateRender();
     static World::Basic3DEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     void Destroy();
+#ifdef HK_BODIES
+    struct Stub;
+    Basic3DEntity(World::EntityHandleBase *handle) : SpatialEntity(handle)
+    {
+        typeID = 0x40980000;
+        handle->SetUpdateFlags(3);
+    }
+    void DeferDestroy();
+#endif
 };
 }
 
@@ -32741,9 +35504,17 @@ struct CameraFlyBlobEntity : public World::BlobEntity, public Video::ICinematicE
         float dofNearFalloff;
         float dofFarPt;
         float dofFarFalloff;
+#ifdef HK_BODIES
+        UpdateStruct() {}
+#else
         UpdateStruct();
+#endif
     };
+#ifdef HK_BODIES
+    World::CameraFlyAsset *asset;
+#else
     CameraFlyAsset *asset;
+#endif
     int assetSize;
     World::IHackCameraFlyCallbackSink *cbSink;
     float time;
@@ -32753,10 +35524,15 @@ struct CameraFlyBlobEntity : public World::BlobEntity, public Video::ICinematicE
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
+#ifndef HK_BODIES
     virtual void __vf8();
     virtual void __vf9();
     virtual void __vf10();
     virtual void __vf11();
+#else
+    CameraFlyBlobEntity(World::EntityHandleBase *handle) : World::BlobEntity(handle), cbSink(0), playing(false) { typeID = 0x41300000; }
+    static World::CameraFlyBlobEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+#endif
     virtual void CinematicUpdate(float);
     bool Evaluate(float, World::CameraFlyBlobEntity::UpdateStruct &);
     bool Evaluate(float, Math::Matrix43 &, World::CameraFlyBlobEntity::UpdateStruct &);
@@ -32816,11 +35592,30 @@ struct EntityHandle : public World::EntityHandleBase { // size 0x14
 
 namespace World {
 struct CinematicBlobEntity : public World::BlobEntity, public Video::ICinematicElement { // size 0x6C
+#ifdef HK_BODIES
+    struct ModelInstanceTableEntry { // size 0x9C
+        World::ModelInstanceArticle modelInstance;
+        unsigned char *modelMem;
+        int modelMemSize;
+        bool inLastUpdate;
+        bool inCurrentUpdate;
+        ModelInstanceTableEntry() : modelMem(0), modelMemSize(0), inLastUpdate(false), inCurrentUpdate(false) {}
+    };
+    struct AnimTableEntry { // size 0xC
+        World::EntityHandle<World::ComboAnimBlobEntity> *animHandle;
+        World::ComboAnimBlobEntity *animEntity;
+        Animate::Interpolator *interpolator;
+    };
+#endif
     World::IHackCinematicCallbackSink *cbSink;
     Graphics::Scene *scene;
     ModelInstanceTableEntry *instanceTable;
     AnimTableEntry *animTable;
+#ifdef HK_BODIES
+    World::EntityHandle<World::CameraFlyBlobEntity> camHandle;
+#else
     unk::EntityHandle camHandle;
+#endif
     World::CameraFlyBlobEntity *camera;
     unsigned char *animMem;
     unsigned int animMemSize;
@@ -32828,9 +35623,15 @@ struct CinematicBlobEntity : public World::BlobEntity, public Video::ICinematicE
     unsigned int interpMemSize;
     float timeMultiplier;
     float currentCinematicTime;
+#ifdef HK_BODIES
+    const World::CinematicAsset *asset;
+    int assetSize;
+    World::CinematicAsset::CinematicChunkHeader *activeChunk;
+#else
     CinematicAsset *asset;
     int assetSize;
     CinematicChunkHeader *activeChunk;
+#endif
     unsigned int nextChunkIndex;
     CinematicState state;
     float time;
@@ -32838,10 +35639,14 @@ struct CinematicBlobEntity : public World::BlobEntity, public Video::ICinematicE
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
+#ifndef HK_BODIES
     virtual void __vf8();
     virtual void __vf9();
     virtual void __vf10();
     virtual void __vf11();
+#else
+    void DeferDestroy();
+#endif
     virtual void CinematicUpdate(float);
     static World::CinematicBlobEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     CinematicBlobEntity(World::EntityHandleBase *);
@@ -32906,6 +35711,10 @@ struct CollisionMeshBlobEntity : public World::BlobEntity { // size 0x44
     int numSurfaces;
     Overseer::Goodie **surfaceTable;
     World::RawBlobEntity::Owner *owners;
+#ifdef HK_BODIES
+    CollisionMeshBlobEntity(World::EntityHandleBase *handle) : World::BlobEntity(handle), pBodyShape(0), owners(0) { typeID = 0x41180000; }
+    void DeferDestroy();
+#endif
     virtual ~CollisionMeshBlobEntity() DTOR;
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
@@ -32929,7 +35738,98 @@ struct CollisionMeshBlobSchema : public World::Schema { // size 0x18
 }
 
 namespace World {
+#ifdef HK_BODIES
+void RefQuat3_Decompress(float *out, const short *in);
+void RefQuat3_DecompressStride4(float *out, const short *in);
+void RefQuat_Lerp(float *o, const float *a, const float *b, float t, bool doNlerp);
+#endif
 struct ComboAnimBlobAssetV2 { // size 0x24
+#ifdef HK_BODIES
+    struct VecRawKey { // size 0x10
+        float vec[3];
+        unsigned int time;
+        void RefLerp(float *out, float frameF)
+        {
+            float t = (frameF - (float)time) / ((float)this[1].time - (float)time);
+            float it = 1.0f - t;
+            out[0] = vec[0] * it + this[1].vec[0] * t;
+            out[1] = vec[1] * it + this[1].vec[1] * t;
+            out[2] = vec[2] * it + this[1].vec[2] * t;
+        }
+    };
+    struct VecSingleKey { // size 0x8
+        short vec[3];
+        unsigned short time;
+        void RefLerp(float *out, float frameF)
+        {
+            float t = (frameF - (float)time) / ((float)this[1].time - (float)time);
+            float it = 1.0f - t;
+            t *= 1.0f / 16384.0f;
+            it *= 1.0f / 16384.0f;
+            out[0] = (float)vec[0] * it + (float)this[1].vec[0] * t;
+            out[1] = (float)vec[1] * it + (float)this[1].vec[1] * t;
+            out[2] = (float)vec[2] * it + (float)this[1].vec[2] * t;
+        }
+    };
+    struct VecInterleaveKey { // size 0x1A
+        short vec[4][3];
+        unsigned short time;
+        void RefLerp(float **out, float frameF)
+        {
+            float t = (frameF - (float)time) / ((float)this[1].time - (float)time);
+            float it = 1.0f - t;
+            t *= 1.0f / 16384.0f;
+            it *= 1.0f / 16384.0f;
+            out[0][0] = (float)vec[0][0] * it + (float)this[1].vec[0][0] * t;
+            out[0][1] = (float)vec[0][1] * it + (float)this[1].vec[0][1] * t;
+            out[0][2] = (float)vec[0][2] * it + (float)this[1].vec[0][2] * t;
+            out[1][0] = (float)vec[1][0] * it + (float)this[1].vec[1][0] * t;
+            out[1][1] = (float)vec[1][1] * it + (float)this[1].vec[1][1] * t;
+            out[1][2] = (float)vec[1][2] * it + (float)this[1].vec[1][2] * t;
+            out[2][0] = (float)vec[2][0] * it + (float)this[1].vec[2][0] * t;
+            out[2][1] = (float)vec[2][1] * it + (float)this[1].vec[2][1] * t;
+            out[2][2] = (float)vec[2][2] * it + (float)this[1].vec[2][2] * t;
+            out[3][0] = (float)vec[3][0] * it + (float)this[1].vec[3][0] * t;
+            out[3][1] = (float)vec[3][1] * it + (float)this[1].vec[3][1] * t;
+            out[3][2] = (float)vec[3][2] * it + (float)this[1].vec[3][2] * t;
+        }
+    };
+    struct QuatSingleKey { // size 0x8
+        short quat[3];
+        unsigned short time;
+        void RefLerp(float *out, float frameF, bool doNlerp)
+        {
+            float t = (frameF - (float)time) / ((float)this[1].time - (float)time);
+            float a[4], b[4];
+            RefQuat3_Decompress(a, quat);
+            RefQuat3_Decompress(b, this[1].quat);
+            RefQuat_Lerp(out, a, b, t, doNlerp);
+        }
+    };
+    struct QuatInterleaveKey { // size 0x1A
+        short quatX[4];
+        short quatY[4];
+        short quatZ[4];
+        unsigned short time;
+        void RefLerp(float **out, float frameF, bool doNlerp)
+        {
+            float t = (frameF - (float)time) / ((float)this[1].time - (float)time);
+            float a[4], b[4];
+            RefQuat3_DecompressStride4(a, &quatX[0]);
+            RefQuat3_DecompressStride4(b, &this[1].quatX[0]);
+            RefQuat_Lerp(out[0], a, b, t, doNlerp);
+            RefQuat3_DecompressStride4(a, &quatX[1]);
+            RefQuat3_DecompressStride4(b, &this[1].quatX[1]);
+            RefQuat_Lerp(out[1], a, b, t, doNlerp);
+            RefQuat3_DecompressStride4(a, &quatX[2]);
+            RefQuat3_DecompressStride4(b, &this[1].quatX[2]);
+            RefQuat_Lerp(out[2], a, b, t, doNlerp);
+            RefQuat3_DecompressStride4(a, &quatX[3]);
+            RefQuat3_DecompressStride4(b, &this[1].quatX[3]);
+            RefQuat_Lerp(out[3], a, b, t, doNlerp);
+        }
+    };
+#endif
     struct SegmentHeader;
     struct SegmentHeader { // size 0x20
         unsigned short frameUnique;
@@ -32949,6 +35849,30 @@ struct ComboAnimBlobAssetV2 { // size 0x24
         unsigned short tranSingle;
         unsigned short tranRaw;
         void RefEval(unsigned int, float, float *, float *, float *, unsigned short, int, int);
+#ifdef HK_BODIES
+        unsigned short *GetOffsets(short *&rotConstQuats, float *&scaleConstVecs, float *&tranConstVecs, unsigned short *&frameTimes, unsigned short *&tableOfContents, unsigned char *&outIndicesU8, unsigned short *&outIndicesU16, unsigned short flags)
+        {
+            rotConstQuats = (short *)(((unsigned long)(this + 1) + 15) & ~15);
+            scaleConstVecs = (float *)(rotConstQuats + rotConst * 3);
+            scaleConstVecs = (float *)(((unsigned long)scaleConstVecs + 15) & ~15);
+            tranConstVecs = scaleConstVecs + scaleConst * 3;
+            tranConstVecs = (float *)(((unsigned long)tranConstVecs + 15) & ~15);
+            frameTimes = (unsigned short *)(tranConstVecs + tranConst * 3);
+            tableOfContents = frameTimes + frameUnique;
+            unsigned short *keyData = tableOfContents + (frameUnique - 1) * numStreams;
+            if (flags & 4)
+            {
+                outIndicesU16 = keyData;
+                outIndicesU8 = 0;
+            }
+            else
+            {
+                outIndicesU8 = (unsigned char *)keyData;
+                outIndicesU16 = 0;
+            }
+            return keyData;
+        }
+#endif
     };
     float duration;
     float timeToFrames;
@@ -32963,6 +35887,9 @@ struct ComboAnimBlobAssetV2 { // size 0x24
     unsigned short numUserSegments;
     SegmentTable segments[1];
     unsigned char RefEvalVisibility(float, unsigned int) const;
+#ifdef HK_BODIES
+    void GetOffsets(const unsigned int *&visIDs, const unsigned int *&visData) const;
+#endif
     void RefEvalJoints(float, float *, float *, float *, int, int) const;
 };
 }
@@ -32976,7 +35903,13 @@ struct ComboAnimBlobEntity : public World::AnimBlobEntity { // size 0x3C
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
+#ifdef HK_BODIES
+    ComboAnimBlobEntity(World::EntityHandleBase *handle) : World::AnimBlobEntity(handle) { typeID = 0x41240000; }
+    static World::ComboAnimBlobEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    virtual const Animate::Stream *GetStream() const { return &comboStream; }
+#else
     virtual unk::Stream *GetStream() const;
+#endif
 };
 }
 
@@ -32991,7 +35924,20 @@ struct ComboAnimBlobSchema : public World::AnimBlobSchema { // size 0x18
 }
 
 namespace World {
+#ifdef HK_BODIES
+template <class T> struct RenderCustomizerSchema : public World::Schema { // size 0x18
+    virtual ~RenderCustomizerSchema() DTOR;
+    virtual World::EntityStub *CreateStub(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    virtual void DestroyStub(World::EntityHandleBase *handle, World::EntityStub *stub);
+    virtual World::Entity *ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size) { return T::Create(handle, baseAsset, id, size); }
+};
+#endif
 struct RenderCustomizerBaseEntity : public World::Entity { // size 0x10
+#ifdef HK_BODIES
+    RenderCustomizerBaseEntity(World::EntityHandleBase *handle) : World::Entity(handle) {}
+    template <class T> static T *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id);
+    template <class T> void Deactivate();
+#endif
     virtual ~RenderCustomizerBaseEntity() DTOR;
     virtual void *CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &);
     virtual unsigned int GetInstanceDataSize();
@@ -33009,16 +35955,23 @@ struct DTRFrontBufferEntity : public World::RenderCustomizerBaseEntity { // size
     virtual void Apply(World::RenderCustomizerData *);
     virtual void DestroyInstanceData();
     void Destroy();
+#ifdef HK_BODIES
+    DTRFrontBufferEntity(World::EntityHandleBase *handle);
+    static World::DTRFrontBufferEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void DeferDestroy();
+#endif
 };
 }
 
 namespace World {
+#ifndef HK_BODIES
 template<> struct RenderCustomizerSchema<World::DTRFrontBufferEntity> : public World::Schema { // size 0x18
     virtual ~RenderCustomizerSchema() DTOR;
     virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
     virtual World::Entity *ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
 };
+#endif
 }
 
 namespace World {
@@ -33039,16 +35992,23 @@ struct DTRMovieEntity : public World::RenderCustomizerBaseEntity { // size 0x1C
     virtual void Apply(World::RenderCustomizerData *);
     virtual void DestroyInstanceData();
     void Destroy();
+#ifdef HK_BODIES
+    DTRMovieEntity(World::EntityHandleBase *handle);
+    static World::DTRMovieEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void DeferDestroy();
+#endif
 };
 }
 
 namespace World {
+#ifndef HK_BODIES
 template<> struct RenderCustomizerSchema<World::DTRMovieEntity> : public World::Schema { // size 0x18
     virtual ~RenderCustomizerSchema() DTOR;
     virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
     virtual World::Entity *ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
 };
+#endif
 }
 
 namespace World {
@@ -33065,6 +36025,11 @@ struct EffectEntity : public World::Entity { // size 0x78
     virtual ~EffectEntity() DTOR;
     virtual void Deactivate();
     static World::EffectEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
+#ifdef HK_BODIES
+    EffectEntity(World::EntityHandleBase *handle);
+    void DeferDestroy();
+    Graphics::Effect *GetEffect() const { return (Graphics::Effect *)&effect; }
+#endif
     void Destroy();
 };
 }
@@ -33085,6 +36050,11 @@ struct EntityStub { // size 0x4
     EntityStub() {}
     EntityStub(unsigned int index) { typeIndex = index; }
 };
+#ifdef HK_BODIES
+struct Basic3DEntity::Stub : public World::EntityStub { // size 0x4
+    Stub(const World::Asset *asset, unsigned long long id, int size, int typeIndex) : EntityStub(typeIndex) {}
+};
+#endif
 }
 
 namespace World {
@@ -33128,6 +36098,9 @@ struct GenericShaderEntity : public World::ShaderEntity { // size 0x98
     virtual Graphics::Shader *GetShader();
     virtual void Detach();
     virtual void Destroy();
+#ifdef HK_BODIES
+    GenericShaderEntity(World::EntityHandleBase *handle);
+#endif
     static World::GenericShaderEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
 };
 }
@@ -33147,10 +36120,24 @@ struct GeometryEntity : public World::Entity { // size 0x10
     struct BlobOwner;
     struct BuilderData;
     struct BuilderInfo;
+#ifdef HK_BODIES
+    struct BlobOwner : public World::RawBlobEntity::Owner { // size 0x10
+        World::EntityHandleBase *res;
+        BlobOwner() {}
+        virtual ~BlobOwner() DTOR;
+        virtual void ReplaceAsset(const World::Asset *oldAsset, const World::Asset *newAsset);
+    };
+    struct BlobRef { // size 0x14
+        World::EntityHandle<World::RawBlobEntity> *blob;
+        World::GeometryEntity::BlobOwner owner;
+        BlobRef() {}
+    };
+#else
     struct BlobOwner { // layout not in debug info
         virtual ~BlobOwner() DTOR;
         virtual void ReplaceAsset(const World::Asset *, const World::Asset *);
     };
+#endif
     struct BuilderData { // size 0x24
         int streamCount;
         int indexLODCount;
@@ -33167,10 +36154,22 @@ struct GeometryEntity : public World::Entity { // size 0x10
         Graphics::Effect::ParamData *geomParamData;
         Graphics::Effect::ParamData *rendParamData;
         Graphics::PrimitiveType primType;
+#ifdef HK_BODIES
+        World::ShaderEntity::ParamCargo::CreateInfo geomParamCreateInfo;
+        World::ShaderEntity::ParamCargo::CreateInfo rendParamCreateInfo;
+#else
         CreateInfo__v2 geomParamCreateInfo;
         CreateInfo__v2 rendParamCreateInfo;
+#endif
     };
+#ifdef HK_BODIES
+    GeometryEntity(World::EntityHandleBase *handle) : World::Entity(handle) {}
+    static void DestroyBuilderData(World::GeometryEntity::BuilderData &data, World::EntityHandleBase *handle);
+#endif
     virtual ~GeometryEntity() DTOR;
+#ifdef HK_BODIES
+    virtual Graphics::Builder *GetBuilder() = 0;
+#endif
     static void ReserveBuilderData(World::GeometryEntity::BuilderInfo &, const World::GeometryAsset &, World::EntityHandleBase *);
     static void CreateBuilderData(Memory::StackAllocator &, World::GeometryEntity::BuilderData &, World::GeometryEntity::BuilderInfo &, const World::GeometryAsset &, World::EntityHandleBase *);
     static void DeactivateBuilderData(World::GeometryEntity::BuilderData &, World::EntityHandleBase *);
@@ -33192,7 +36191,11 @@ struct GlobalFXEntity : public World::Entity { // size 0x30
     World::ImmediatePrototypeEntity *ShadowReceiveImmProtEnt;
     World::ImmediatePrototypeEntity *DecalImmProtEnt;
     World::ImmediatePrototypeEntity *DoF_HDR_BlurImmProtEnt;
+#ifdef HK_BODIES
+    const GlobalFX *mAsset;
+#else
     GlobalFX *mAsset;
+#endif
     virtual ~GlobalFXEntity() DTOR;
     virtual void Deactivate();
     void SetShadowImmediate(World::ImmediatePrototypeEntity *, World::ImmediatePrototypeEntity *);
@@ -33213,12 +36216,18 @@ struct GlobalFXSchema : public World::Schema { // size 0x18
 namespace World {
 struct IHackCameraFlyCallbackSink { // size 0x4
     virtual ~IHackCameraFlyCallbackSink() DTOR;
+#ifdef HK_BODIES
+    virtual void Stopped() = 0;
+#endif
 };
 }
 
 namespace World {
 struct IHackCinematicCallbackSink { // size 0x4
     virtual ~IHackCinematicCallbackSink() DTOR;
+#ifdef HK_BODIES
+    virtual void Stopped(bool finished) = 0;
+#endif
 };
 }
 
@@ -33249,6 +36258,27 @@ struct ImmediateGeometry : public Graphics::Geometry { // size 0xE0
 }
 
 namespace World {
+#ifdef HK_BODIES
+struct ImmediateGeometryAsset { // size 0x20
+    unsigned long long materialID;
+    unsigned char geomParamCount;
+    unsigned char rendParamCount;
+    unsigned short streamMapBufferCount;
+    unsigned int vertexDeclHash;
+    unsigned int pad2;
+    Pointer32<World::MaterialParam *> geomParams;
+    Pointer32<World::MaterialParam *> rendParams;
+    Pointer32<unsigned char *> streamMapBuffer;
+    void Fix(long offset)
+    {
+        geomParams.Fix(offset);
+        for (World::MaterialParam *it = geomParams.Get(), *end = it + geomParamCount; it != end; ++it) it->Fix(offset);
+        rendParams.Fix(offset);
+        for (World::MaterialParam *it = rendParams.Get(), *end = it + rendParamCount; it != end; ++it) it->Fix(offset);
+        streamMapBuffer.Fix(offset);
+    }
+};
+#else
 struct ImmediateGeometryAsset { // size 0x20
     unsigned long long materialID;
     unsigned char geomParamCount;
@@ -33260,8 +36290,10 @@ struct ImmediateGeometryAsset { // size 0x20
     Pointer32<unsigned long long *> rendParams;
     Pointer32<unsigned long long *> streamMapBuffer;
 };
+#endif
 }
 
+#ifndef HK_BODIES
 namespace unk {
 struct BuilderInfo { // size 0x24
     int size;
@@ -33283,12 +36315,41 @@ struct BuilderData { // size 0x1C
     Graphics::Shader::GeometryContext **shaderContextList;
 };
 }
+#endif
 
 namespace World {
 struct ImmediateGeometryEntity : public World::Entity { // size 0x58
+#ifdef HK_BODIES
+    struct BuilderInfo { // size 0x24
+        int size;
+        World::MaterialEntity *materialEnt;
+        Graphics::Effect::ParamData *geomParamData;
+        Graphics::Effect::ParamData *rendParamData;
+        unsigned char *streamMapBuffer;
+        World::ShaderEntity::ParamCargo::CreateInfo geomParamCreateInfo;
+        World::ShaderEntity::ParamCargo::CreateInfo rendParamCreateInfo;
+    };
+    struct BuilderData { // size 0x1C
+        World::MaterialEntity *materialEnt;
+        unsigned char *streamMapBuffer;
+        World::ShaderEntity::ParamCargo geomParamCargo;
+        World::ShaderEntity::ParamCargo rendParamCargo;
+        Graphics::Shader::GeometryContext **shaderContextList;
+    };
+    int memSize;
+    BuilderInfo builderInfo;
+    BuilderData builderData;
+    ImmediateGeometryEntity(World::EntityHandleBase *handle);
+    void DeferDestroy();
+    static void ReserveBuilderData(World::ImmediateGeometryEntity::BuilderInfo &, const World::ImmediateGeometryAsset &, World::EntityHandleBase *);
+    static void CreateBuilderData(Memory::StackAllocator &, World::ImmediateGeometryEntity::BuilderData &, World::ImmediateGeometryEntity::BuilderInfo &, const World::ImmediateGeometryAsset &, World::EntityHandleBase *);
+    static void DeactivateBuilderData(World::ImmediateGeometryEntity::BuilderData &data, World::EntityHandleBase *handle);
+    static void DestroyBuilderData(World::ImmediateGeometryEntity::BuilderData &data, World::EntityHandleBase *handle);
+#else
     int memSize;
     unk::BuilderInfo builderInfo;
     unk::BuilderData builderData;
+#endif
     unsigned int vertexDeclHash;
     virtual ~ImmediateGeometryEntity() DTOR;
     virtual void Deactivate();
@@ -33316,6 +36377,15 @@ struct ImmediateGeometrySchema : public World::Schema { // size 0x18
 
 namespace World {
 struct ImmediateInstanceArticle : public World::Article { // size 0x1C
+#ifdef HK_BODIES
+    struct CreateInfo { // size 0x14
+        int memSize;
+        int memAlign;
+        World::ImmediatePrototypeEntity *protoEnt;
+        int allParamCargoBufferSize;
+        int allParamDataBufferSize;
+    };
+#endif
     int rendCount;
     int memSize;
     World::ImmediatePrototypeEntity *protoEnt;
@@ -33328,6 +36398,13 @@ struct ImmediateInstanceArticle : public World::Article { // size 0x1C
     static World::ImmediateInstanceArticle *BufferCreate(Overseer::Goodie *, const World::ImmediateInstanceAsset &);
     static void BufferDestroy(World::ImmediateInstanceArticle *);
     void ApplyToRenderable(Graphics::Renderable *, int);
+#ifdef HK_BODIES
+    ImmediateInstanceArticle() {}
+    bool Valid() const { return protoEnt != 0; }
+    static void GetCreateInfo(CreateInfo &info, World::ShaderEntity::ParamCargo::CreateInfo *paramCreateInfos, Overseer::Goodie *goodie, const World::ImmediateInstanceAsset &asset);
+    void Create(void *mem, const CreateInfo &info, const World::ShaderEntity::ParamCargo::CreateInfo *paramCreateInfos, Overseer::Goodie *goodie, const World::ImmediateInstanceAsset &asset);
+    void Deactivate();
+#endif
 };
 }
 
@@ -33347,8 +36424,15 @@ struct ImmediatePrototypeEntity : public World::Entity { // size 0x18
     virtual ~ImmediatePrototypeEntity() DTOR;
     virtual void Deactivate();
     World::ImmediateGeometryEntity *GetImmediateGeometry(int);
+#ifdef HK_BODIES
+    int GetGeomCount() { return geomCount; }
+#endif
     static World::ImmediatePrototypeEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     void Destroy();
+#ifdef HK_BODIES
+    ImmediatePrototypeEntity(World::EntityHandleBase *handle) : Entity(handle) { typeID = 0x48800000; }
+    void DeferDestroy();
+#endif
 };
 }
 
@@ -33364,8 +36448,12 @@ struct ImmediatePrototypeSchema : public World::Schema { // size 0x18
 
 namespace World {
 struct LightKitAsset { // size 0x84
+    struct DirLight { // size 0x18
+        FloatColorRGB color;
+        Rotation3 orientation;
+    };
     FloatColorRGB ambientColor;
-    Graphics::DirLight dir[5];
+    DirLight dir[5];
 };
 }
 
@@ -33389,6 +36477,10 @@ struct LightKitSceneEntity : public World::Entity { // size 0x50
     static World::LightKitSceneEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     LightKitSceneEntity(World::EntityHandleBase *);
     void ActivateOneKit(Overseer::Goodie *, int, unsigned long long);
+#ifdef HK_BODIES
+    enum { NumKits = 5 };
+    void DeactivateOneKit(int kit);
+#endif
     void SetNewLightkit(unsigned long long, bool, bool, bool, bool);
     void Reset();
 };
@@ -33424,6 +36516,10 @@ struct MaterialEntity : public World::Entity { // size 0x50
     virtual ~MaterialEntity() DTOR;
     virtual void Deactivate();
     static World::MaterialEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
+#ifdef HK_BODIES
+    MaterialEntity(World::EntityHandleBase *handle);
+    void DeferDestroy();
+#endif
     void Destroy();
     Graphics::Material *GetMaterial() const { return (Graphics::Material *)&material; }
 };
@@ -33499,6 +36595,13 @@ struct ModelPrototypeAsset { // size 0x38
 
 namespace World {
 struct ModelPrototypeEntity : public World::Entity { // size 0x80
+#ifdef HK_BODIES
+    struct RefColl { // size 0x38
+        Math::Matrix43 mat;
+        World::CollisionMeshBlobEntity *pCollMeshBlobEnt;
+        int collFilter;
+    };
+#endif
     int memSize;
     int refModelActivated;
     Graphics::ModelPrototype modelProto;
@@ -33607,6 +36710,11 @@ struct RenderModeEntity : public World::Entity { // size 0x30
     virtual ~RenderModeEntity() DTOR;
     virtual void Deactivate();
     static World::RenderModeEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
+#ifdef HK_BODIES
+    RenderModeEntity(World::EntityHandleBase *handle);
+    void DeferDestroy();
+    Graphics::RenderMode *GetRenderMode() const { return (Graphics::RenderMode *)&renderMode; }
+#endif
     void Destroy();
 };
 }
@@ -33623,7 +36731,11 @@ struct RenderModeSchema : public World::Schema { // size 0x18
 
 namespace World {
 struct ScaleformBlobEntity : public World::BlobEntity { // size 0x1C
+#ifdef HK_BODIES
+    const ScaleformBlobAsset *asset;
+#else
     ScaleformBlobAsset *asset;
+#endif
     int assetSize;
     bool deferDestroy : 1;
     unsigned int pad : 31;
@@ -33631,6 +36743,11 @@ struct ScaleformBlobEntity : public World::BlobEntity { // size 0x1C
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
+#ifdef HK_BODIES
+    ScaleformBlobEntity(World::EntityHandleBase *handle, const ScaleformBlobAsset *asset, int size);
+    static World::ScaleformBlobEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void DeferDestroy();
+#endif
     void Destroy();
     void Play(World::ScaleformOGAsset *, const char *, unsigned int, Graphics::Rect2D, bool, bool, bool);
     void Stop(World::ScaleformOGAsset *);
@@ -33729,7 +36846,13 @@ struct SkeletonBlobEntity : public World::BlobEntity { // size 0x4C
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
+#ifndef HK_BODIES
     Graphics::Skeleton *GetSkeleton();
+#else
+    Graphics::Skeleton *GetSkeleton() { return &skel; }
+    SkeletonBlobEntity(World::EntityHandleBase *handle) : World::BlobEntity(handle) { typeID = 0x41280000; }
+    void DeferDestroy();
+#endif
     static World::SkeletonBlobEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     void Destroy();
 };
@@ -33750,6 +36873,10 @@ struct SkinGeometryEntity : public World::GeometryEntity { // size 0x11C
     int memSize;
     World::GeometryEntity::BuilderData builderData;
     Graphics::SkinBuilder builder;
+#ifdef HK_BODIES
+    SkinGeometryEntity(World::EntityHandleBase *handle);
+    void DeferDestroy();
+#endif
     virtual ~SkinGeometryEntity() DTOR;
     virtual void Deactivate();
     virtual Graphics::Builder *GetBuilder();
@@ -33805,6 +36932,10 @@ struct StaticGeometryEntity : public World::GeometryEntity { // size 0x120
     int memSize;
     World::GeometryEntity::BuilderData builderData;
     Graphics::StaticBuilder builder;
+#ifdef HK_BODIES
+    StaticGeometryEntity(World::EntityHandleBase *handle);
+    void DeferDestroy();
+#endif
     virtual ~StaticGeometryEntity() DTOR;
     virtual void Deactivate();
     virtual Graphics::Builder *GetBuilder();
@@ -33854,6 +36985,9 @@ struct StringsAssetSchema : public World::Schema { // size 0x18
 
 namespace World {
 struct TextureAnimationInstanceData : public World::RenderCustomizerData { // size 0x20
+#ifdef HK_BODIES
+    TextureAnimationInstanceData() : rows(0) {}
+#endif
     float *rows;
     Math::Vector2 translation;
     unsigned int currentTextureFrameTableIndex;
@@ -33867,6 +37001,21 @@ struct TextureAnimationInstanceData : public World::RenderCustomizerData { // si
 }
 
 namespace World {
+#ifdef HK_BODIES
+struct TextureAnimationSettingsEntity : public World::RenderCustomizerBaseEntity { // size 0x14
+    TextureAnimationSettings *mAsset;
+    virtual ~TextureAnimationSettingsEntity() DTOR;
+    virtual void *CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &);
+    virtual void Deactivate();
+    virtual unsigned int GetInstanceDataSize();
+    virtual void Apply(World::RenderCustomizerData *);
+    virtual void DestroyInstanceData();
+    void Destroy();
+    TextureAnimationSettingsEntity(World::EntityHandleBase *handle);
+    static World::TextureAnimationSettingsEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void DeferDestroy();
+};
+#else
 struct TextureAnimationSettingsEntity : public EntityD1 { // layout not in debug info
     virtual ~TextureAnimationSettingsEntity() DTOR;
     virtual void Deactivate();
@@ -33880,15 +37029,18 @@ struct TextureAnimationSettingsEntity : public EntityD1 { // layout not in debug
     virtual void DestroyInstanceData();
     void Destroy();
 };
+#endif
 }
 
 namespace World {
+#ifndef HK_BODIES
 template<> struct RenderCustomizerSchema<World::TextureAnimationSettingsEntity> : public World::Schema { // size 0x18
     virtual ~RenderCustomizerSchema() DTOR;
     virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
     virtual World::Entity *ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
 };
+#endif
 }
 
 namespace World {
@@ -33902,23 +37054,57 @@ namespace World {
 struct TextureResourceEntity : public World::Entity { // size 0x28
     struct BlobOwner;
     struct TextureContainer;
+#ifdef HK_BODIES
+    struct BlobOwner : public World::RawBlobEntity::Owner { // size 0x10
+        World::EntityHandleBase *res;
+        BlobOwner() {}
+        virtual ~BlobOwner() DTOR;
+        virtual void ReplaceAsset(const World::Asset *oldAsset, const World::Asset *newAsset);
+    };
+#else
     struct BlobOwner { // layout not in debug info
         virtual ~BlobOwner() DTOR;
         virtual void ReplaceAsset(const World::Asset *, const World::Asset *);
     };
+#endif
     struct TextureContainer : public Domains::BlobCustomAlloc { // size 0x28
         Graphics::Texture texture;
         virtual void Allocate(void *, int);
         virtual void Release();
         virtual char *Data() const;
         void Destroy();
+#ifdef HK_BODIES
+        TextureContainer() {}
+        void CreateTexture(void *image, int size)
+        {
+            NGASSERT(!texture.tex);
+            texture.Create(0);
+            texture.updateThread = true;
+            texture.Attach();
+            texture.AmendImageFromFileInMemory(image, size);
+        }
+        void DeferDestroy();
+        Graphics::Texture *GetTexture() { return &texture; }
+#endif
     };
     World::TextureResourceEntity::TextureContainer *texMem;
+#ifdef HK_BODIES
+    World::EntityHandle<World::RawBlobEntity> *imageBlob;
+    BlobOwner imageOwner;
+#else
     unk::EntityHandle *imageBlob;
     unk::BlobOwner imageOwner;
+#endif
     virtual ~TextureResourceEntity() DTOR;
     virtual void Deactivate();
+#ifdef HK_BODIES
+    Graphics::Texture *GetTexture() { return texMem->GetTexture(); }
+    TextureResourceEntity(World::EntityHandleBase *handle);
+    void CreateTextureMemory();
+    void DeferDestroy();
+#else
     Graphics::Texture *GetTexture();
+#endif
     static World::TextureResourceEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     void Destroy();
 };
@@ -33948,6 +37134,13 @@ struct TriggerEntity : public World::SpatialEntity { // size 0x5C
     virtual bool PollActivate();
     virtual void UpdateRender();
     static World::TriggerEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
+#ifdef HK_BODIES
+    TriggerEntity(World::EntityHandleBase *handle) : SpatialEntity(handle)
+    {
+        typeID = 0x40A00000;
+        handle->SetUpdateFlags(2);
+    }
+#endif
 };
 }
 
@@ -33980,22 +37173,32 @@ struct UVMovementInstanceData : public World::RenderCustomizerData { // size 0x6
 namespace World {
 struct UVMovementSettingsEntity : public World::RenderCustomizerBaseEntity { // size 0x14
     UVMovementSettings *mAsset;
+#ifdef HK_BODIES
+    virtual void *CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &);
+#endif
     virtual ~UVMovementSettingsEntity() DTOR;
     virtual void Deactivate();
     virtual unsigned int GetInstanceDataSize();
     virtual void Apply(World::RenderCustomizerData *);
     virtual void DestroyInstanceData();
     void Destroy();
+#ifdef HK_BODIES
+    UVMovementSettingsEntity(World::EntityHandleBase *handle);
+    static World::UVMovementSettingsEntity *Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size);
+    void DeferDestroy();
+#endif
 };
 }
 
 namespace World {
+#ifndef HK_BODIES
 template<> struct RenderCustomizerSchema<World::UVMovementSettingsEntity> : public World::Schema { // size 0x18
     virtual ~RenderCustomizerSchema() DTOR;
     virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
     virtual World::Entity *ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
 };
+#endif
 }
 
 namespace World {
@@ -36686,6 +39889,7 @@ struct xOGEntitySoundBankWrap : public World::xOGEntity { // size 0x18
 };
 }
 
+#ifndef HK_BODIES
 namespace World {
 template<> struct EntityHandle<World::CollisionMeshBlobEntity> { // layout not in debug info
     World::CollisionMeshBlobEntity *operator*();
@@ -36721,6 +39925,7 @@ template<> struct EntityHandle<World::TextureResourceEntity> { // layout not in 
     World::TextureResourceEntity *operator->();
 };
 }
+#endif
 
 namespace World {
 template<> struct NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292> : public World::xOGEntityWithModel { // size 0xC0
@@ -37712,6 +40917,9 @@ struct hkPackfileData : public hkResource { // size 0x4C
     void addExport(const char *, void *);
     void addImport(const char *, void **);
     int hasEverTrackedObjects() const;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    void disableDestructors() { m_trackedObjects.clear(); }
+#endif
 #ifdef HK_LIB_BODIES
     HK_DECLARE_CLASS_ALLOCATOR
 #else
@@ -37745,7 +40953,11 @@ struct hkBinaryPackfileReader : public hkPackfileReader { // size 0x88
     virtual const char *getContentsClassName() const;
     virtual hkPackfileData *getLoadedObjects() const;
     virtual hkObjectUpdateTracker &getUpdateTracker() const;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    virtual hkPackfileData *getPackfileData() const;
+#else
     virtual int getPackfileData() const;
+#endif
     virtual int loadEntireFileInplace(void *, int);
     virtual int getSectionIndex(const char *) const;
     virtual int getSectionDataByIndex(int, int) const;
@@ -38509,6 +41721,9 @@ struct hkMemory { // size 0xA18
     int m_numValidBigBlocks;
     BigBlockData m_bigBlockDataArray[128];
     hkMemory();
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    void removeReference() { if (--m_referenceCount == 0) delete this; }
+#endif
     void replaceInstance(hkMemory *);
     hkMemory &getInstance();
 #ifdef HK_LIB_BODIES
@@ -38912,6 +42127,9 @@ struct hkPoolMemory : public hkMemory { // layout from the reflection data and t
     virtual void unlockBlock(void *);
     virtual hkResult walkMemory(void (*)(void *, unsigned long, hkBool, int, void *), void *);
 #endif // HK_BODIES
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    static void *operator new(unsigned long size);
+#endif
     hkPoolMemory();
     int _calculatePageSizeInUse();
     int _setMemoryHardLimit(unsigned long);
@@ -38922,6 +42140,9 @@ struct hkPoolMemoryHI : public hkPoolMemory { // layout from the reflection data
     // members
     // functions
     virtual ~hkPoolMemoryHI() DTOR;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    hkPoolMemoryHI();
+#endif
     virtual void allocateChunkBatch(void **, int, int);
     virtual void deallocateChunkBatch(void **, int, int);
     virtual void *allocateChunk(int, HK_MEMORY_CLASS);
@@ -39102,7 +42323,7 @@ struct hkStepInfo { // size 0x10
     hkPadSpu<float> m_deltaTime;
     hkPadSpu<float> m_invDeltaTime;
     hkStepInfo();
-};
+} __attribute__((aligned(16)));
 
 struct hkStopwatch { // size 0x30
     unsigned long long m_ticks_at_start;
@@ -39214,6 +42435,9 @@ struct hkThreadMemory { // size 0x320
     char m_small_size_to_row_lut[513];
     int m_large_size_to_row_lut[8];
     hkThreadMemory(hkMemory *, int);
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    static void *operator new(unsigned long size);
+#endif
 #ifdef HK_BODIES
     void clearRow(int row);
 #else
@@ -39739,6 +42963,7 @@ struct hkpConvexShape : public hkpSphereRepShape { // size 0x14
 #endif // HK_BODIES
 };
 
+extern float hkConvexShapeDefaultRadius;
 struct hkpBoxShape : public hkpConvexShape { // size 0x30
     char pad_14[12];
     hkVector4 m_halfExtents;
@@ -39752,7 +42977,7 @@ struct hkpBoxShape : public hkpConvexShape { // size 0x30
     virtual void getSupportingVertexImpl(const hkVector4 &, hkpCdVertex &) const;
     virtual void convertVertexIdsToVerticesImpl(const unsigned short *, int, hkpCdVertex *) const;
     virtual void getCentreImpl(hkVector4 &) const;
-    hkpBoxShape(const hkVector4 &, float);
+    hkpBoxShape(const hkVector4 &, float = hkConvexShapeDefaultRadius);
     int setHalfExtents(const hkVector4 &);
     const hkVector4 &getHalfExtents() const;
 #ifdef HK_BODIES
@@ -39994,7 +43219,12 @@ struct hkpWorldCinfo : public hkReferencedObject { // size 0xD0
     hkVector4 m_gravity;
     int m_broadPhaseQuerySize;
     float m_contactRestingVelocity;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    enum SimulationType { SIMULATION_TYPE_INVALID = 0, SIMULATION_TYPE_DISCRETE = 1, SIMULATION_TYPE_CONTINUOUS = 2, SIMULATION_TYPE_MULTITHREADED = 3 };
+    hkEnum<BroadPhaseBorderBehaviour, signed char> m_broadPhaseBorderBehaviour;
+#else
     hkEnum__v18 m_broadPhaseBorderBehaviour;
+#endif
     hkAabb m_broadPhaseWorldAabb;
     float m_collisionTolerance;
     hkpCollisionFilter *m_collisionFilter;
@@ -40028,7 +43258,11 @@ struct hkpWorldCinfo : public hkReferencedObject { // size 0xD0
     hkBool m_processToisMultithreaded;
     int m_maxEntriesPerToiCollideTask;
     hkBool m_enableDeactivation;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    hkEnum<SimulationType, signed char> m_simulationType;
+#else
     hkEnum__v19 m_simulationType;
+#endif
     hkBool m_enableSimulationIslands;
     unsigned int m_minDesiredIslandSize;
     hkBool m_processActionsInSingleThread;
@@ -41154,6 +44388,7 @@ struct hkpCollisionFilter : public hkReferencedObject, public hkpCollidableColli
 #ifdef HK_LIB_BODIES
     HK_DECLARE_CLASS_ALLOCATOR
 #else
+    static void *operator new(unsigned long nbytes) { hkReferencedObject *b = (hkReferencedObject *)hkThreadMemory::getInstance().allocateChunk((int)nbytes, HK_MEMORY_CLASS_CDINFO); b->m_memSizeAndFlags = (unsigned short)nbytes; return b; }
 #endif // HK_BODIES
 };
 #else
@@ -41879,7 +45114,7 @@ struct hkpCylinderShape : public hkpConvexShape { // layout from the reflection 
     virtual void weldContactPointImpl(unsigned short *, unsigned char &, hkVector4 &, const hkTransform *, const hkpConvexShape *, const hkTransform *, hkVector4 &) const;
 #endif // HK_BODIES
     virtual void getCentreImpl(hkVector4 &) const;
-    hkpCylinderShape(const hkVector4 &, const hkVector4 &, float, float);
+    hkpCylinderShape(const hkVector4 &, const hkVector4 &, float, float = hkConvexShapeDefaultRadius);
     int setCylinderRadius(float);
     void presetPerpendicularVector();
     hkpCylinderShape(hkFinishLoadedObjectFlag);
@@ -45259,8 +48494,15 @@ struct hkpWorld : public hkReferencedObject { // size 0x310
     virtual ~hkpWorld();
     virtual void calcStatistics(hkStatisticsCollector *) const;
     hkpProcessCollisionInput *getCollisionInput();
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    const hkVector4 &getGravity() const { return m_gravity; }
+#else
     hkVector4 *getGravity() const;
+#endif
     hkpWorld(hkFinishLoadedObjectFlag);
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    static void *operator new(unsigned long nbytes) { hkReferencedObject *b = (hkReferencedObject *)hkThreadMemory::getInstance().allocateChunk((int)nbytes, HK_MEMORY_CLASS_WORLD); b->m_memSizeAndFlags = (unsigned short)nbytes; return b; }
+#endif
     const hkArray<hkpSimulationIsland *> &getActiveSimulationIslands() const;
     void removePhantom(hkpPhantom *);
     hkBool removeEntity(hkpEntity *);
@@ -45290,7 +48532,7 @@ struct hkpWorld : public hkReferencedObject { // size 0x310
     void stepDeltaTime(float);
     void checkDeterminism();
     void getCinfo(hkpWorldCinfo &) const;
-    hkpWorld(const hkpWorldCinfo &, unsigned int);
+    hkpWorld(const hkpWorldCinfo &, unsigned int = 50500);
     void setCollisionFilter(hkpCollisionFilter *, hkBool, hkpUpdateCollisionFilterOnWorldMode, hkpUpdateCollectionFilterMode);
     void castRay(const hkpWorldRayCastInput &, hkpRayHitCollector &) const;
     void castRay(const hkpWorldRayCastInput &, hkpWorldRayCastOutput &) const;
@@ -45299,7 +48541,12 @@ struct hkpWorld : public hkReferencedObject { // size 0x310
     int getMemUsageForIntegration();
     void lockIslandForConstraintUpdate(hkpSimulationIsland *);
     void unlockIslandForConstraintUpdate(hkpSimulationIsland *);
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    hkpSimulationIsland *getFixedIsland() const { return m_fixedIsland; }
+    hkpCollisionDispatcher *getCollisionDispatcher() const { return m_collisionDispatcher; }
+#else
     hkpSimulationIsland *getFixedIsland() const;
+#endif
     // inline members, names from the debug build's map file
     hkpBroadPhase *getBroadPhase();
     const hkpCollisionFilter *getCollisionFilter() const;
@@ -46888,7 +50135,7 @@ struct FileHandleData : public DVDFileInfo { // size 0x48
 };
 }
 
-namespace unk {
+namespace UI {
 struct Glyph { // size 0xC
     short offset;
     short width;
@@ -50549,7 +53796,9 @@ struct zCameraFly : public xBase, public World::IHackCameraFlyCallbackSink { // 
     bool skippable;
     int viewportIndex;
     virtual ~zCameraFly() DTOR;
+#ifndef HK_BODIES
     virtual void __vf5();
+#endif
     virtual void Init(Sext::Flythrough *);
     virtual void Reset();
     virtual void Setup();
@@ -50681,7 +53930,9 @@ struct zCinematic : public xBase, public World::IHackCinematicCallbackSink { // 
     zPIDController soundGameTimeSyncPID;
     float gameTimeMultiplier;
     virtual ~zCinematic() DTOR;
+#ifndef HK_BODIES
     virtual void __vf5();
+#endif
     virtual void Init(Sext::zCinematicAsset *);
     virtual void Play(xBase *);
     virtual void Pause();
@@ -60925,7 +64176,11 @@ namespace Memory { void *AllocGlobalHeap(unsigned long, Memory::GlobalHeapEnum, 
 namespace GMemory { void *Alloc(unsigned long); }
 namespace GMemory { void SetAllocator(GAllocator *pallocator); }
 namespace GMemory { void Free(void *); }
+#ifdef HK_BODIES
+namespace Math { extern const Matrix43IdentityType _matIdentity; }
+#else
 namespace Math { extern const Math::Matrix43 _matIdentity; }
+#endif
 extern xFFX *pool;
 extern xMat4x3 g_I3;
 namespace { extern xMemWatermark memWatermark; }
@@ -61039,7 +64294,7 @@ enum ThreadStackEnum { ThreadStack = 0 };
 enum EntityPoolEnum { EntityPool = 0 };
 enum UpdateFrameEnum { UpdateFrame = 0 };
 }
-// __nw__FUlPv
+//@ __nw__FUlPv
 inline void *operator new(unsigned long, void *p) { return p; }
 extern "C" long long OSGetTime();
 #ifdef HK_BODIES
@@ -61049,8 +64304,10 @@ inline System::Time System::GetBaseTime() { return Time(OSGetTime()); }
 inline void *operator new(unsigned long size, Memory::GlobalHeapEnum heap, eMemMgrTag tag) { return Memory::AllocGlobalHeap(size, heap, tag, false); }
 template <class T, class H> inline T *NewArray(H &heap, eMemMgrTag tag, unsigned long n);
 template <class T> inline void Util::BlockAllocatorArray<T>::PushBlock() {
+    NGASSERT(blockSize);
     if (blockPool) {
-        backBlock->next = new (heap, memTag) Block;
+        Block *newBlock = new (heap, memTag) Block;
+        backBlock->next = newBlock;
         backBlock->next->prev = backBlock;
         backBlock = backBlock->next;
         backBlock->pool = (T *)NewArray<unsigned char>(heap, memTag, blockSize * sizeof(T));
@@ -61126,6 +64383,10 @@ template <class T> inline void _DestructArray(ConstructTrivial, T *mem, unsigned
 template <class T> struct ConstructTraits { typedef ConstructComplexEnum Type; };
 template <> struct ConstructTraits<unsigned char> { typedef ConstructTrivial Type; };
 template <> struct ConstructTraits<unsigned short> { typedef ConstructTrivial Type; };
+#ifdef HK_BODIES
+template <> struct ConstructTraits<int> { typedef ConstructTrivial Type; };
+template <> struct ConstructTraits<void *> { typedef ConstructTrivial Type; };
+#endif
 }
 template <class H, class T> struct DeleteHelperClass {
     static inline void Delete(const H &heap, T *obj) {
@@ -61169,20 +64430,20 @@ template <class T, class E> inline void _ConstructArray(E, T *mem, unsigned long
 }
 template <class T, class H> inline T *NewArray(H &heap, eMemMgrTag tag, unsigned long n) {
     T *mem = (T *)operator new(n * sizeof(T), heap, tag);
-    NGASSERT(mem != 0 || n == 0);
+    NGASSERT(ALIGNED(mem, (unsigned long)__alignof__(T)));
     Memory::_ConstructArray(typename Memory::ConstructTraits<T>::Type(), mem, n);
     return mem;
 }
 template <class T, class H> inline T *NewArray(const H &heap, eMemMgrTag tag, unsigned long n) {
     T *mem = (T *)operator new(n * sizeof(T), heap, tag);
-    NGASSERT(mem != 0 || n == 0);
+    NGASSERT(ALIGNED(mem, (unsigned long)__alignof__(T)));
     Memory::_ConstructArray(typename Memory::ConstructTraits<T>::Type(), mem, n);
     return mem;
 }
 template <class T, class H> inline T *NewArray(const H &heap, eMemMgrTag tag, unsigned long n, unsigned long align) {
     if (align < __alignof__(T)) align = __alignof__(T);
     T *mem = (T *)operator new(n * sizeof(T), heap, align, tag);
-    NGASSERT(mem != 0 || n == 0);
+    NGASSERT(ALIGNED(mem, (unsigned long)__alignof__(T)));
     Memory::_ConstructArray(typename Memory::ConstructTraits<T>::Type(), mem, n);
     return mem;
 }
@@ -61194,6 +64455,7 @@ template <class T> inline void Util::BlockAllocatorArray<T>::PopBlock() {
     blockCount--;
 }
 template <class T> inline T &Util::BlockAllocatorArray<T>::At(int i) {
+    NGASSERT((i >= 0) && (i < size) && (blockPool != 0));
     int n = i / blockSize;
     int k = i % blockSize;
     Block *block = blockPool;
@@ -61211,15 +64473,34 @@ template <class T> inline void Util::BlockAllocatorArray<T>::Resize(int n) {
 template <class T> inline void Util::BlockAllocatorArray<T>::DeleteBlocks() {
     while (blockPool) {
         Block *block = blockPool;
-        blockPool = block->next;
-        operator delete[](block->pool, heap);
-        operator delete(block, heap);
+        blockPool = blockPool->next;
+        DeleteArray(heap, (unsigned char *)block->pool, blockSize * sizeof(T));
+        Delete(heap, block);
     }
     blockPool = 0;
     backBlock = 0;
     blockCount = 0;
 }
 template <class T> inline Util::BlockAllocatorArray<T>::~BlockAllocatorArray() { DeleteBlocks(); }
+#ifdef HK_BODIES
+template <class T> inline Util::BlockAllocatorArray<T>::BlockAllocatorArray(Memory::GlobalHeapEnum h, eMemMgrTag tag, int n) : size(0), blockPool(0), backBlock(0), blockCount(0), heap(h), memTag(tag) { SetBlockSize(n); }
+template <class T> inline void Util::BlockAllocatorArray<T>::ClearBlocks() {
+    Block *block = blockPool->next;
+    while (block) {
+        Block *oldBlock = block;
+        block = block->next;
+        DeleteArray(heap, (unsigned char *)oldBlock->pool, blockSize * sizeof(T));
+        Delete(heap, oldBlock);
+    }
+    blockPool->next = 0;
+    backBlock = blockPool;
+    blockCount = 1;
+}
+template <class T> inline void Util::BlockAllocatorArray<T>::Clear() {
+    ClearBlocks();
+    size = 0;
+}
+#endif
 template <class T> inline T *zFactory::Create(eFactoryMemType memType) {
     void *mem = AllocMem(sizeof(T), memType);
     if (!mem) return 0;
@@ -61237,12 +64518,24 @@ template <int A0, class T1, class T2> inline T2 *zCreator<A0, T1, T2>::CreateV(z
     return t;
 }
 template <class T> inline void Util::BlockAllocatorArray<T>::SetBlockSize(int n) {
+    NGASSERT(Empty());
     DeleteBlocks();
     blockSize = n;
     PushBlock();
 }
 template <class T> inline Util::StackPoolArray<T>::StackPoolArray(int n) : PoolArray<T>(NewArray<T>(Memory::ThreadStack, (eMemMgrTag)0, n), n) {}
 #ifdef HK_BODIES
+#ifdef HK_BODIES
+template <class T> inline World::EntityStub *World::RenderCustomizerSchema<T>::CreateStub(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size) { return new (Memory::EntityPool, eMemMgrTag_Graphics) World::EntityStub(typeIndex); }
+template <class T> inline void World::RenderCustomizerSchema<T>::DestroyStub(World::EntityHandleBase *handle, World::EntityStub *stub) { Delete(Memory::EntityPool, stub); }
+template <class T> inline T *World::RenderCustomizerBaseEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id) {
+    int memSize = sizeof(T);
+    void *mem = NewArray<unsigned char>(Memory::EntityPool, eMemMgrTag_Graphics, memSize);
+    Memory::StackAllocator allocator(mem, memSize);
+    return new (allocator, eMemMgrTag_Graphics) T(handle);
+}
+template <class T> inline void World::RenderCustomizerBaseEntity::Deactivate() { DeleteArray(Memory::EntityPool, (unsigned char *)this, sizeof(T)); }
+#endif
 template <class T> inline Util::StackPoolAllocator<T>::StackPoolAllocator(int n) : PoolAllocator<T>(NewArray<T>(Memory::ThreadStack, (eMemMgrTag)0, n), n) {}
 template <class T> inline Util::StackPoolAllocator<T>::~StackPoolAllocator() { DeleteArray(Memory::ThreadStack, this->GetPool(), this->MaxSize()); }
 #endif
@@ -61250,64 +64543,99 @@ template <class T> inline Util::StackPoolArray<T>::~StackPoolArray() { DeleteArr
 // ---- commands to the renderer. The debug build can put them into a buffer, this build calls the function at once
 namespace Graphics {
 namespace Channel {
-template <class T> inline void AutoMemberCommand0(T *inst, void (T::*fn)()) { (inst->*fn)(); }
+#ifdef DEBUG
+extern bool sendEnabled, dispatching;
+inline void DirectDispatchBegin() { NGASSERT(!dispatching); dispatching = true; }
+inline void DirectDispatchEnd() { NGASSERT(dispatching); dispatching = false; }
+#else
+inline void DirectDispatchBegin() { NGASSERT(!dispatching); }
+inline void DirectDispatchEnd() { NGASSERT(dispatching); }
+#endif
+template <class T> inline void AutoMemberCommand0(T *inst, void (T::*fn)()) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(); DirectDispatchEnd(); }
 template <class T> inline void AutoMemberCommand(T *inst, void (T::*fn)()) { AutoMemberCommand0<T>(inst, fn); }
-template <class T, class A1> inline void AutoMemberCommand1(T *inst, A1 a1, void (T::*fn)(A1)) { (inst->*fn)(a1); }
+template <class T, class A1> inline void AutoMemberCommand1(T *inst, A1 a1, void (T::*fn)(A1)) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(a1); DirectDispatchEnd(); }
 template <class T, class A1> inline void AutoMemberCommand(T *inst, A1 a1, void (T::*fn)(A1)) { AutoMemberCommand1<T, A1>(inst, a1, fn); }
-template <class T, class A1, class A2> inline void AutoMemberCommand2(T *inst, A1 a1, A2 a2, void (T::*fn)(A1, A2)) { (inst->*fn)(a1, a2); }
+template <class T, class A1, class A2> inline void AutoMemberCommand2(T *inst, A1 a1, A2 a2, void (T::*fn)(A1, A2)) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(a1, a2); DirectDispatchEnd(); }
 template <class T, class A1, class A2> inline void AutoMemberCommand(T *inst, A1 a1, A2 a2, void (T::*fn)(A1, A2)) { AutoMemberCommand2<T, A1, A2>(inst, a1, a2, fn); }
-template <class T, class A1, class A2, class A3> inline void AutoMemberCommand3(T *inst, A1 a1, A2 a2, A3 a3, void (T::*fn)(A1, A2, A3)) { (inst->*fn)(a1, a2, a3); }
+template <class T, class A1, class A2, class A3> inline void AutoMemberCommand3(T *inst, A1 a1, A2 a2, A3 a3, void (T::*fn)(A1, A2, A3)) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(a1, a2, a3); DirectDispatchEnd(); }
 template <class T, class A1, class A2, class A3> inline void AutoMemberCommand(T *inst, A1 a1, A2 a2, A3 a3, void (T::*fn)(A1, A2, A3)) { AutoMemberCommand3<T, A1, A2, A3>(inst, a1, a2, a3, fn); }
-template <class T, class A1, class A2, class A3, class A4> inline void AutoMemberCommand4(T *inst, A1 a1, A2 a2, A3 a3, A4 a4, void (T::*fn)(A1, A2, A3, A4)) { (inst->*fn)(a1, a2, a3, a4); }
+template <class T, class A1, class A2, class A3, class A4> inline void AutoMemberCommand4(T *inst, A1 a1, A2 a2, A3 a3, A4 a4, void (T::*fn)(A1, A2, A3, A4)) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(a1, a2, a3, a4); DirectDispatchEnd(); }
 template <class T, class A1, class A2, class A3, class A4> inline void AutoMemberCommand(T *inst, A1 a1, A2 a2, A3 a3, A4 a4, void (T::*fn)(A1, A2, A3, A4)) { AutoMemberCommand4<T, A1, A2, A3, A4>(inst, a1, a2, a3, a4, fn); }
+#ifdef HK_BODIES
+template <class T> inline void Send(T *command) { NGASSERT(command != 0); DirectDispatchBegin(); command->Process(); command->~T(); DirectDispatchEnd(); }
+#endif
 }
 namespace Limbo {
-template <class T> inline void AutoMemberCommand0(T *inst, void (T::*fn)()) { (inst->*fn)(); }
+#ifdef DEBUG
+extern bool sendEnabled, dispatching;
+inline void DirectDispatchBegin() { NGASSERT(sendEnabled); NGASSERT(!dispatching); dispatching = true; }
+inline void DirectDispatchEnd() { NGASSERT(sendEnabled); NGASSERT(dispatching); dispatching = false; }
+#else
+inline void DirectDispatchBegin() { NGASSERT(sendEnabled); NGASSERT(!dispatching); }
+inline void DirectDispatchEnd() { NGASSERT(sendEnabled); NGASSERT(dispatching); }
+#endif
+template <class T> inline void AutoMemberCommand0(T *inst, void (T::*fn)()) { NGASSERT(inst != 0); DirectDispatchBegin(); (inst->*fn)(); DirectDispatchEnd(); }
 template <class T> inline void AutoMemberCommand(T *inst, void (T::*fn)()) { AutoMemberCommand0<T>(inst, fn); }
-template <class T, class A1> inline void AutoMemberCommand1(T *inst, A1 a1, void (T::*fn)(A1)) { (inst->*fn)(a1); }
+template <class T, class A1> inline void AutoMemberCommand1(T *inst, A1 a1, void (T::*fn)(A1)) { NGASSERT(inst != 0); DirectDispatchBegin(); (inst->*fn)(a1); DirectDispatchEnd(); }
 template <class T, class A1> inline void AutoMemberCommand(T *inst, A1 a1, void (T::*fn)(A1)) { AutoMemberCommand1<T, A1>(inst, a1, fn); }
 }
+#ifdef HK_BODIES
+}
+#ifdef DEBUG
+namespace Graphics { namespace Channel { extern int bufferSize; } }
+#endif
+inline void *operator new(unsigned long size, Graphics::ChannelBufferEnum) { NGASSERT(size <= Graphics::Channel::bufferSize); NGASSERT(Graphics::Channel::buffer != 0); return Graphics::Channel::buffer; }
+namespace Graphics {
+#endif
 namespace PostRenderChannel {
-template <class T> inline void AutoMemberCommand0(T *inst, void (T::*fn)()) { (inst->*fn)(); }
+#ifdef DEBUG
+extern bool sendEnabled, dispatching;
+inline void DirectDispatchBegin() { NGASSERT(sendEnabled); NGASSERT(!dispatching); dispatching = true; }
+inline void DirectDispatchEnd() { NGASSERT(sendEnabled); NGASSERT(dispatching); dispatching = false; }
+#else
+inline void DirectDispatchBegin() { NGASSERT(sendEnabled); NGASSERT(!dispatching); }
+inline void DirectDispatchEnd() { NGASSERT(sendEnabled); NGASSERT(dispatching); }
+#endif
+template <class T> inline void AutoMemberCommand0(T *inst, void (T::*fn)()) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(); DirectDispatchEnd(); }
 template <class T> inline void AutoMemberCommand(T *inst, void (T::*fn)()) { AutoMemberCommand0<T>(inst, fn); }
-template <class T, class A1> inline void AutoMemberCommand1(T *inst, A1 a1, void (T::*fn)(A1)) { (inst->*fn)(a1); }
+template <class T, class A1> inline void AutoMemberCommand1(T *inst, A1 a1, void (T::*fn)(A1)) { NGASSERT(inst != 0); NGASSERT(IsUpdateThread()); DirectDispatchBegin(); (inst->*fn)(a1); DirectDispatchEnd(); }
 template <class T, class A1> inline void AutoMemberCommand(T *inst, A1 a1, void (T::*fn)(A1)) { AutoMemberCommand1<T, A1>(inst, a1, fn); }
 }
-inline void Renderable::AmendColorMultiplier(Math::Vector4 color) { Channel::AutoMemberCommand<Renderable, Math::Vector4>(this, color, &Renderable::SetColorMultiplier); }
-inline void Renderable::AmendColorMulAlpha(float alpha) { Channel::AutoMemberCommand<Renderable, float>(this, alpha, &Renderable::SetColorMulAlpha); }
+inline void Renderable::AmendColorMultiplier(Math::Vector4 color) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable, Math::Vector4>(this, color, &Renderable::SetColorMultiplier); }
+inline void Renderable::AmendColorMulAlpha(float alpha) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable, float>(this, alpha, &Renderable::SetColorMulAlpha); }
 inline void Renderable::AmendOutlineAlpha(float alpha) { if (outlineColorHandle != 0xFFFF) { Math::Vector4 &outline = paramData->Get<Math::Vector4>(outlineColorHandle); outline.w() = alpha; Channel::AutoMemberCommand<Renderable, unsigned short, const Math::Vector4 &>(this, outlineColorHandle, outline, &Renderable::SetEffectParam<Math::Vector4>); } }
-inline void Renderable::AmendViewportVisibleMask(Viewport::VisibilityMask mask) { Channel::AutoMemberCommand<Renderable, Viewport::VisibilityMask>(this, mask, &Renderable::SetViewportVisibleMask); }
-inline void Renderable3D::AmendTransform(Renderable3DTransform *t, bool unused) { Channel::AutoMemberCommand<Renderable3D, Renderable3DTransform *>(this, t, &Renderable3D::SetTransformInternal); }
-inline void Renderable3D::AmendLightKit(const LightKitData *kit, unsigned char scale) { Channel::AutoMemberCommand<Renderable3D, const LightKitData *, unsigned char>(this, kit, scale, &Renderable3D::SetLightKit); }
-inline void Renderable3D::AmendShadowMaxBlur(unsigned int blur) { Channel::AutoMemberCommand<Renderable3D, unsigned int>(this, blur, &Renderable3D::SetShadowMaxBlur); }
-inline void Renderable3D::AmendShadowMinBlur(unsigned int blur) { Channel::AutoMemberCommand<Renderable3D, unsigned int>(this, blur, &Renderable3D::SetShadowMinBlur); }
-inline void Renderable3D::AmendShadowCastStartDepth(float depth) { Channel::AutoMemberCommand<Renderable3D, float>(this, depth, &Renderable3D::SetShadowCastStartDepth); }
-inline void Renderable3D::AmendShadowCastDepth(float depth) { Channel::AutoMemberCommand<Renderable3D, float>(this, depth, &Renderable3D::SetShadowCastDepth); }
-inline void Renderable3D::AmendShadowColor(const Math::Vector4 &color) { Channel::AutoMemberCommand<Renderable3D, const Math::Vector4 &>(this, color, &Renderable3D::SetShadowColor); }
-inline void Renderable3D::AmendProjectShadowFlag(unsigned int flags) { Channel::AutoMemberCommand<Renderable3D, unsigned int>(this, flags, &Renderable3D::SetProjectShadowFlag); }
-inline void Renderable3D::AmendSetProjectShadowCast(void *cast) { Channel::AutoMemberCommand<Renderable3D, void *>(this, cast, &Renderable3D::SetProjectShadowCast); }
-inline void Renderable3D::AmendLOD(float a, float b) { Channel::AutoMemberCommand<Renderable3D, float, float>(this, a, b, &Renderable3D::SetLOD); }
+inline void Renderable::AmendViewportVisibleMask(Viewport::VisibilityMask mask) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable, Viewport::VisibilityMask>(this, mask, &Renderable::SetViewportVisibleMask); }
+inline void Renderable3D::AmendTransform(Renderable3DTransform *transform, bool refreshScale) { if (refreshScale) transform->RefreshScale(); NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, Renderable3DTransform *>(this, transform, &Renderable3D::SetTransformInternal); }
+inline void Renderable3D::AmendLightKit(const LightKitData *kit, unsigned char scale) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, const LightKitData *, unsigned char>(this, kit, scale, &Renderable3D::SetLightKit); }
+inline void Renderable3D::AmendShadowMaxBlur(unsigned int blur) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, unsigned int>(this, blur, &Renderable3D::SetShadowMaxBlur); }
+inline void Renderable3D::AmendShadowMinBlur(unsigned int blur) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, unsigned int>(this, blur, &Renderable3D::SetShadowMinBlur); }
+inline void Renderable3D::AmendShadowCastStartDepth(float depth) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, float>(this, depth, &Renderable3D::SetShadowCastStartDepth); }
+inline void Renderable3D::AmendShadowCastDepth(float depth) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, float>(this, depth, &Renderable3D::SetShadowCastDepth); }
+inline void Renderable3D::AmendShadowColor(const Math::Vector4 &color) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, const Math::Vector4 &>(this, color, &Renderable3D::SetShadowColor); }
+inline void Renderable3D::AmendProjectShadowFlag(unsigned int flags) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, unsigned int>(this, flags, &Renderable3D::SetProjectShadowFlag); }
+inline void Renderable3D::AmendSetProjectShadowCast(void *cast) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, void *>(this, cast, &Renderable3D::SetProjectShadowCast); }
+inline void Renderable3D::AmendLOD(float a, float b) { NGASSERT(type != 0); Channel::AutoMemberCommand<Renderable3D, float, float>(this, a, b, &Renderable3D::SetLOD); }
 inline unsigned int Renderable3D::GetProjectShadowFlag() const { return projectShadowFlags; }
-inline void LightPointSpot::AmendViewportVisibleMask(unsigned short mask) { Channel::AutoMemberCommand<LightPointSpot, unsigned short>(this, mask, &LightPointSpot::SetViewportVisibleMask); }
-inline void LightPointSpot::AmendColor(const Math::Vector &color) { Channel::AutoMemberCommand<LightPointSpot, const Math::Vector &>(this, color, &LightPointSpot::SetColor); }
-inline void LightPointSpot::AmendLightMask(unsigned short mask) { Channel::AutoMemberCommand<LightPointSpot, unsigned short>(this, mask, &LightPointSpot::SetLightMask); }
-inline void LightPointSpot::AmendPosition(const Math::Vector &pos) { Channel::AutoMemberCommand<LightPointSpot, const Math::Vector &>(this, pos, &LightPointSpot::SetPosition); }
-inline void LightPointSpot::AmendRadius(float radius) { Channel::AutoMemberCommand<LightPointSpot, float>(this, radius, &LightPointSpot::SetRadius); }
-inline void Scene::AmendAddRenderable(Renderable *r) { Channel::AutoMemberCommand<Scene, Renderable *>(this, r, &Scene::AddRenderable); }
-inline void Scene::AmendRemoveRenderable(Renderable *r) { Channel::AutoMemberCommand<Scene, Renderable *>(this, r, &Scene::RemoveRenderable); }
-inline void Scene::AmendAddLightPointSpot(LightPointSpot *l) { Channel::AutoMemberCommand<Scene, LightPointSpot *>(this, l, &Scene::AddLightPointSpot); }
-inline void Scene::AmendRemoveLightPointSpot(LightPointSpot *l) { Channel::AutoMemberCommand<Scene, LightPointSpot *>(this, l, &Scene::RemoveLightPointSpot); }
-inline void Scene::AmendAddView(View *v) { Channel::AutoMemberCommand<Scene, View *>(this, v, &Scene::AddView); }
-inline void Scene::AmendApplyLightKitScene(const World::LightKitSceneEntity *e) { Channel::AutoMemberCommand<Scene, const World::LightKitSceneEntity *>(this, e, &Scene::ApplyLightKitScene); }
-inline void Scene::AmendUnapplyLightKitScene() { Channel::AutoMemberCommand<Scene>(this, &Scene::UnapplyLightKitScene); }
+inline void LightPointSpot::AmendViewportVisibleMask(unsigned short mask) { NGASSERT(type != 0); Channel::AutoMemberCommand<LightPointSpot, unsigned short>(this, mask, &LightPointSpot::SetViewportVisibleMask); }
+inline void LightPointSpot::AmendColor(const Math::Vector &color) { NGASSERT(type != 0); Channel::AutoMemberCommand<LightPointSpot, const Math::Vector &>(this, color, &LightPointSpot::SetColor); }
+inline void LightPointSpot::AmendLightMask(unsigned short mask) { NGASSERT(type != 0); Channel::AutoMemberCommand<LightPointSpot, unsigned short>(this, mask, &LightPointSpot::SetLightMask); }
+inline void LightPointSpot::AmendPosition(const Math::Vector &pos) { NGASSERT(type != 0); Channel::AutoMemberCommand<LightPointSpot, const Math::Vector &>(this, pos, &LightPointSpot::SetPosition); }
+inline void LightPointSpot::AmendRadius(float radius) { NGASSERT(type != 0); Channel::AutoMemberCommand<LightPointSpot, float>(this, radius, &LightPointSpot::SetRadius); }
+inline void Scene::AmendAddRenderable(Renderable *r) { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene, Renderable *>(this, r, &Scene::AddRenderable); }
+inline void Scene::AmendRemoveRenderable(Renderable *r) { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene, Renderable *>(this, r, &Scene::RemoveRenderable); }
+inline void Scene::AmendAddLightPointSpot(LightPointSpot *l) { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene, LightPointSpot *>(this, l, &Scene::AddLightPointSpot); }
+inline void Scene::AmendRemoveLightPointSpot(LightPointSpot *l) { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene, LightPointSpot *>(this, l, &Scene::RemoveLightPointSpot); }
+inline void Scene::AmendAddView(View *v) { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene, View *>(this, v, &Scene::AddView); }
+inline void Scene::AmendApplyLightKitScene(const World::LightKitSceneEntity *e) { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene, const World::LightKitSceneEntity *>(this, e, &Scene::ApplyLightKitScene); }
+inline void Scene::AmendUnapplyLightKitScene() { NGASSERT(type != 0); Channel::AutoMemberCommand<Scene>(this, &Scene::UnapplyLightKitScene); }
 }
 // ---- entities that show a model. Names and nesting come from the debug build's map file
 inline Overseer::Goodie *World::EntityHandleBase::GetGoodie() const { return goodie; }
 #ifdef HK_BODIES
 inline unsigned long long World::EntityHandleBase::GetAssetID() const { NGASSERT(goodie); return goodie->GetAssetID(); }
 #endif
-inline Graphics::Model &World::ModelInstanceArticle::GetModel() { return model; }
-template <class T, class A> inline T ALIGN_ADDR(T addr, A align) { return (T)(((unsigned long)addr + align - 1) & ~(align - 1)); }
+inline Graphics::Model &World::ModelInstanceArticle::GetModel() { NGASSERT(Valid()); return model; }
+template <class T, class A> inline T ALIGN_ADDR(T addr, A align) { return (T)(((unsigned long)addr + align - 1) & ~((long)align - 1)); }
 template <class T> inline T *World::xOGEntityWithModel::CreateFromModelInstance(World::EntityHandleBase *handle, const World::ModelInstanceAsset &asset, eShadow shadow, float lodScale) {
     Overseer::Goodie *goodie = handle->GetGoodie();
     World::ModelInstanceArticle::CreateInfo info;
@@ -61366,11 +64694,11 @@ inline double fabs(double x) { return __fabs(x); }
 inline float fabsf(float x) { return (float)fabs((double)x); }
 }
 namespace std {
-// abs__3stdFf
+//@ abs__3stdFf
 inline float abs(float x) { return fabsf(x); }
 }
 namespace Math {
-// rsqrt__4MathFf
+//@ rsqrt__4MathFf
 inline float rsqrt(float x) {
     register float x_ = x;
     register float half = 0.5f, three = 3.0f, y, t, u;
@@ -61384,20 +64712,20 @@ inline float rsqrt(float x) {
     }
     return y;
 }
-// sqrt__4MathFf
+//@ sqrt__4MathFf
 inline float sqrt(float x) { return x * rsqrt(x); }
-// sqrtf__4MathFf
+//@ sqrtf__4MathFf
 inline float sqrtf(float x) { return sqrt(x); }
 }
-// xsqrt__Ff
+//@ xsqrt__Ff
 inline float xsqrt(float x) { return Math::sqrtf(x); }
-// xinvsqrt__Ff
+//@ xinvsqrt__Ff
 inline float xinvsqrt(float x) { return 1.0f / xsqrt(x); }
 #ifdef HK_BODIES
 extern "C" double exp(double);
-// expf__Ff
+//@ expf__Ff
 extern "C" inline float expf(float x) { return (float)exp(x); }
-// -
+//@ -
 namespace Math {
 inline float exp(float x) { return expf(x); }
 inline float DampSpringCoeff(float coeff, float dt) { return expf(-coeff * dt); }
@@ -61413,219 +64741,219 @@ template <class T, class V> inline void SpringBlend(T &pos, V &vel, const T &cur
 }
 #endif
 // ---- xVec3
-// assign__5xVec3Ffff
+//@ assign__5xVec3Ffff
 inline xVec3&xVec3::assign(float x, float y, float z) { this->x = x; this->y = y; this->z = z; return *this; }
-// assign__5xVec3Ff
+//@ assign__5xVec3Ff
 inline xVec3&xVec3::assign(float v) { return assign(v, v, v); }
-// __as__5xVec3Ff
+//@ __as__5xVec3Ff
 inline xVec3&xVec3::operator=(float f) { x = y = z = f; return *this; }
-// dot__5xVec3CFRC5xVec3
+//@ dot__5xVec3CFRC5xVec3
 inline float xVec3::dot(const xVec3 &c) const { return x * c.x + y * c.y + z * c.z; }
-// length2__5xVec3CFv
+//@ length2__5xVec3CFv
 inline float xVec3::length2() const { return x * x + y * y + z * z; }
-// length__5xVec3CFv
+//@ length__5xVec3CFv
 inline float xVec3::length() const { return xsqrt(length2()); }
-// Scale__5xVec3Ff
+//@ Scale__5xVec3Ff
 inline void xVec3::Scale(float scalar) { x *= scalar; y *= scalar; z *= scalar; }
-// __amu__5xVec3Ff
+//@ __amu__5xVec3Ff
 inline xVec3&xVec3::operator*=(float f) { x *= f; y *= f; z *= f; return *this; }
-// __adv__5xVec3Ff
+//@ __adv__5xVec3Ff
 inline xVec3&xVec3::operator/=(float f) { float i = 1.0f / f; x *= i; y *= i; z *= i; return *this; }
-// Scale__5xVec3FRC5xVec3f
+//@ Scale__5xVec3FRC5xVec3f
 inline void xVec3::Scale(const xVec3 &a, float scalar) { x = a.x * scalar; y = a.y * scalar; z = a.z * scalar; }
-// Add__5xVec3FRC5xVec3RC5xVec3
+//@ Add__5xVec3FRC5xVec3RC5xVec3
 inline void xVec3::Add(const xVec3 &a, const xVec3 &b) { x = a.x + b.x; y = a.y + b.y; z = a.z + b.z; }
-// Add__5xVec3FRC5xVec3
+//@ Add__5xVec3FRC5xVec3
 inline void xVec3::Add(const xVec3 &a) { x += a.x; y += a.y; z += a.z; }
-// __apl__5xVec3FRC5xVec3
+//@ __apl__5xVec3FRC5xVec3
 inline xVec3&xVec3::operator+=(const xVec3 &v) { x += v.x; y += v.y; z += v.z; return *this; }
-// Sub__5xVec3FRC5xVec3RC5xVec3
+//@ Sub__5xVec3FRC5xVec3RC5xVec3
 inline void xVec3::Sub(const xVec3 &a, const xVec3 &b) { x = a.x - b.x; y = a.y - b.y; z = a.z - b.z; }
-// Sub__5xVec3FRC5xVec3
+//@ Sub__5xVec3FRC5xVec3
 inline void xVec3::Sub(const xVec3 &a) { x -= a.x; y -= a.y; z -= a.z; }
-// __ami__5xVec3FRC5xVec3
+//@ __ami__5xVec3FRC5xVec3
 inline xVec3&xVec3::operator-=(const xVec3 &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
-// AddScale__5xVec3FRC5xVec3RC5xVec3f
+//@ AddScale__5xVec3FRC5xVec3RC5xVec3f
 inline void xVec3::AddScale(const xVec3 &p, const xVec3 &d, float s) { x = p.x + d.x * s; y = p.y + d.y * s; z = p.z + d.z * s; }
-// AddScale__5xVec3FRC5xVec3f
+//@ AddScale__5xVec3FRC5xVec3f
 inline void xVec3::AddScale(const xVec3 &d, float s) { x += d.x * s; y += d.y * s; z += d.z * s; }
-// Lerp__5xVec3FRC5xVec3RC5xVec3f
+//@ Lerp__5xVec3FRC5xVec3RC5xVec3f
 inline void xVec3::Lerp(const xVec3 &start, const xVec3 &end, float percent) { x = percent * (end.x - start.x) + start.x; y = percent * (end.y - start.y) + start.y; z = percent * (end.z - start.z) + start.z; }
-// negate__5xVec3Fv
+//@ negate__5xVec3Fv
 inline xVec3&xVec3::negate() { x = -x; y = -y; z = -z; return *this; }
-// Negate__5xVec3Fv
+//@ Negate__5xVec3Fv
 inline void xVec3::Negate() { x = -x; y = -y; z = -z; }
-// Negate__5xVec3FRC5xVec3
+//@ Negate__5xVec3FRC5xVec3
 inline void xVec3::Negate(const xVec3 &a) { x = -a.x; y = -a.y; z = -a.z; }
-// ScaleComponents__5xVec3FRC5xVec3RC5xVec3
+//@ ScaleComponents__5xVec3FRC5xVec3RC5xVec3
 inline void xVec3::ScaleComponents(const xVec3 &a, const xVec3 &b) { x = a.x * b.x; y = a.y * b.y; z = a.z * b.z; }
-// ScaleComponents__5xVec3FRC5xVec3
+//@ ScaleComponents__5xVec3FRC5xVec3
 inline void xVec3::ScaleComponents(const xVec3 &scale) { x *= scale.x; y *= scale.y; z *= scale.z; }
-// ScaleDiff__5xVec3FRC5xVec3RC5xVec3f
+//@ ScaleDiff__5xVec3FRC5xVec3RC5xVec3f
 inline void xVec3::ScaleDiff(const xVec3 &a, const xVec3 &b, float scale) { x = scale * (a.x - b.x); y = scale * (a.y - b.y); z = scale * (a.z - b.z); }
-// dotXZ__5xVec3CFRC5xVec3
+//@ dotXZ__5xVec3CFRC5xVec3
 inline float xVec3::dotXZ(const xVec3 &v) const { return x * v.x + z * v.z; }
-// length2XZ__5xVec3CFv
+//@ length2XZ__5xVec3CFv
 inline float xVec3::length2XZ() const { return x * x + z * z; }
-// lengthXZ__5xVec3CFv
+//@ lengthXZ__5xVec3CFv
 inline float xVec3::lengthXZ() const { return xsqrt(length2XZ()); }
-// Distance2__5xVec3CFRC5xVec3
+//@ Distance2__5xVec3CFRC5xVec3
 inline float xVec3::Distance2(const xVec3 &other) const { xVec3 diff; diff.Sub(other, *this); return diff.length2(); }
-// Distance__5xVec3CFRC5xVec3
+//@ Distance__5xVec3CFRC5xVec3
 inline float xVec3::Distance(const xVec3 &other) const { xVec3 diff; diff.Sub(other, *this); return diff.length(); }
-// normalize__5xVec3Fv
+//@ normalize__5xVec3Fv
 inline float xVec3::normalize() { float len2 = length2(); float len = xsqrt(len2); *this *= 1.0f / len; return len; }
 inline float xVec3::normalizeFast() { float invLen = xinvsqrt(length2()); Scale(invLen); return 1.0f / invLen; }
-// safe_normalize__5xVec3FRC5xVec3
+//@ safe_normalize__5xVec3FRC5xVec3
 inline float xVec3::safe_normalize(const xVec3 &safety) { float len = length(); if (len < 1e-5f) *this = safety; else *this *= 1.0f / len; return len; }
-// up_normalize__5xVec3Fv
+//@ up_normalize__5xVec3Fv
 inline float xVec3::up_normalize() { return safe_normalize(m_UnitAxisY); }
 float v3dot(xVec3 *a, xVec3 *b); float v3len2(xVec3 *a); float v3length(xVec3 *a); void v3add(xVec3 *o, xVec3 *a, xVec3 *b); void v3sub(xVec3 *o, xVec3 *a, xVec3 *b); void v3smul(xVec3 *o, xVec3 *a, float f); void v3smulby(xVec3 *o, float f); void v3addto(xVec3 *o, xVec3 *a); void v3subfrom(xVec3 *o, xVec3 *a);
-// xVec3Init__FP5xVec3fff
+//@ xVec3Init__FP5xVec3fff
 inline void xVec3Init(xVec3 *v, float x, float y, float z) { v->assign(x, y, z); }
-// xVec3Copy__FP5xVec3PC5xVec3
+//@ xVec3Copy__FP5xVec3PC5xVec3
 inline void xVec3Copy(xVec3 *v, const xVec3 *a) { xVec3Init(v, a->x, a->y, a->z); }
-// xVec3Add__FP5xVec3PC5xVec3PC5xVec3
+//@ xVec3Add__FP5xVec3PC5xVec3PC5xVec3
 inline void xVec3Add(xVec3 *o, const xVec3 *a, const xVec3 *b) { v3add(o, (xVec3 *)a, (xVec3 *)b); }
-// xVec3Sub__FP5xVec3PC5xVec3PC5xVec3
+//@ xVec3Sub__FP5xVec3PC5xVec3PC5xVec3
 inline void xVec3Sub(xVec3 *o, const xVec3 *a, const xVec3 *b) { v3sub(o, (xVec3 *)a, (xVec3 *)b); }
-// xVec3SMul__FP5xVec3PC5xVec3f
+//@ xVec3SMul__FP5xVec3PC5xVec3f
 inline void xVec3SMul(xVec3 *o, const xVec3 *v, float s) { v3smul(o, (xVec3 *)v, s); }
-// xVec3SMulBy__FP5xVec3f
+//@ xVec3SMulBy__FP5xVec3f
 inline void xVec3SMulBy(xVec3 *v, float s) { v3smulby(v, s); }
-// xVec3SMulBy__FR5xVec3f
+//@ xVec3SMulBy__FR5xVec3f
 inline void xVec3SMulBy(xVec3 &v, float f) { v.x *= f; v.y *= f; v.z *= f; }
-// xVec3ScaleC__FR5xVec3f
+//@ xVec3ScaleC__FR5xVec3f
 inline void xVec3ScaleC(xVec3 &o, float scale) { o.x *= scale; o.y *= scale; o.z *= scale; }
-// xVec3AddTo__FP5xVec3PC5xVec3
+//@ xVec3AddTo__FP5xVec3PC5xVec3
 inline void xVec3AddTo(xVec3 *a, const xVec3 *b) { v3addto(a, (xVec3 *)b); }
 inline void xVec3SubFrom(xVec3 *a, const xVec3 *b) { v3subfrom(a, (xVec3 *)b); }
-// xVec3AddTo__FR5xVec3RC5xVec3
+//@ xVec3AddTo__FR5xVec3RC5xVec3
 inline void xVec3AddTo(xVec3 &a, const xVec3 &b) { a.x += b.x; a.y += b.y; a.z += b.z; }
-// xVec3Add__FR5xVec3RC5xVec3
+//@ xVec3Add__FR5xVec3RC5xVec3
 inline void xVec3Add(xVec3 &o, const xVec3 &a) { o.x += a.x; o.y += a.y; o.z += a.z; }
-// xVec3Sub__FR5xVec3RC5xVec3RC5xVec3
+//@ xVec3Sub__FR5xVec3RC5xVec3RC5xVec3
 inline void xVec3Sub(xVec3 &v, const xVec3 &a, const xVec3 &b) { v.x = a.x - b.x; v.y = a.y - b.y; v.z = a.z - b.z; }
-// xVec3AddScaled__FP5xVec3PC5xVec3f
+//@ xVec3AddScaled__FP5xVec3PC5xVec3f
 inline void v3maddto(xVec3 *o, xVec3 *a, float f);
 inline void xVec3AddScaled(xVec3 *a, const xVec3 *b, float scale) { v3maddto(a, (xVec3 *)b, scale); }
-// xVec3AddScaled__FR5xVec3RC5xVec3f
+//@ xVec3AddScaled__FR5xVec3RC5xVec3f
 inline void xVec3AddScaled(xVec3 &v, const xVec3 &a, float f) { v.x += a.x * f; v.y += a.y * f; v.z += a.z * f; }
-// xVec3AddScaled__FR5xVec3RC5xVec3RC5xVec3f
+//@ xVec3AddScaled__FR5xVec3RC5xVec3RC5xVec3f
 inline void xVec3AddScaled(xVec3 &o, const xVec3 &a, const xVec3 &b, float scale) { o.x = a.x + b.x * scale; o.y = a.y + b.y * scale; o.z = a.z + b.z * scale; }
-// xVec3Dot__FPC5xVec3PC5xVec3
+//@ xVec3Dot__FPC5xVec3PC5xVec3
 inline float xVec3Dot(const xVec3 *a, const xVec3 *b) { return v3dot((xVec3 *)a, (xVec3 *)b); }
-// xVec3Length2__FPC5xVec3
+//@ xVec3Length2__FPC5xVec3
 inline float xVec3Length2(const xVec3 *v) { return v3len2((xVec3 *)v); }
-// xVec3Length__FPC5xVec3
+//@ xVec3Length__FPC5xVec3
 inline float xVec3Length(const xVec3 *v) { return v3length((xVec3 *)v); }
-// ConstructxVec3__Ffff
+//@ ConstructxVec3__Ffff
 inline xVec3 ConstructxVec3(float x, float y, float z) { xVec3 v; xVec3Init(&v, x, y, z); return v; }
-// __pl__FRC5xVec3RC5xVec3
+//@ __pl__FRC5xVec3RC5xVec3
 inline xVec3 operator+(const xVec3 &a, const xVec3 &b) { return ConstructxVec3(a.x + b.x, a.y + b.y, a.z + b.z); }
-// __mi__FRC5xVec3RC5xVec3
+//@ __mi__FRC5xVec3RC5xVec3
 inline xVec3 operator-(const xVec3 &a, const xVec3 &b) { return ConstructxVec3(a.x - b.x, a.y - b.y, a.z - b.z); }
-// __ml__FRC5xVec3f
+//@ __ml__FRC5xVec3f
 inline xVec3 operator*(const xVec3 &a, float f) { return ConstructxVec3(a.x * f, a.y * f, a.z * f); }
-// AddCombine__5xVec3FRC5xVec3RC5xVec3fRC5xVec3f
+//@ AddCombine__5xVec3FRC5xVec3RC5xVec3fRC5xVec3f
 inline void xVec3::AddCombine(const xVec3 &v, const xVec3 &a, float scale0, const xVec3 &b, float scale1) { x = v.x + a.x * scale0 + b.x * scale1; y = v.y + a.y * scale0 + b.y * scale1; z = v.z + a.z * scale0 + b.z * scale1; }
-// DistanceXZ__5xVec3CFRC5xVec3
+//@ DistanceXZ__5xVec3CFRC5xVec3
 inline float xVec3::DistanceXZ(const xVec3 &v) const { xVec3 d; d.assign(v.x - x, 0.0f, v.z - z); return xsqrt(d.x * d.x + d.z * d.z); }
-// Distance2XZ__5xVec3CFRC5xVec3
+//@ Distance2XZ__5xVec3CFRC5xVec3
 inline float xVec3::Distance2XZ(const xVec3 &v) const { xVec3 d; d.assign(v.x - x, 0.0f, v.z - z); return d.x * d.x + d.z * d.z; }
-// NormalizeSafe__5xVec3Fv
+//@ NormalizeSafe__5xVec3Fv
 inline float xVec3::NormalizeSafe() { float len_squ = length2(); if (len_squ < 9.9999994e-11f) return 0.0f; len_squ = xsqrt(len_squ); Scale(1.0f / len_squ); return len_squ; }
 // ---- the older C style helpers
-// v3dot__FP5xVec3P5xVec3
+//@ v3dot__FP5xVec3P5xVec3
 inline float v3dot(xVec3 *a, xVec3 *b) { return a->x * b->x + a->y * b->y + a->z * b->z; }
-// v3dotxz__FP5xVec3P5xVec3
+//@ v3dotxz__FP5xVec3P5xVec3
 inline float v3dotxz(xVec3 *a, xVec3 *b) { return a->x * b->x + a->z * b->z; }
-// v3len2__FP5xVec3
+//@ v3len2__FP5xVec3
 inline float v3len2(xVec3 *a) { return a->x * a->x + a->y * a->y + a->z * a->z; }
-// v3length__FP5xVec3
+//@ v3length__FP5xVec3
 inline float v3length(xVec3 *a) { return xsqrt(a->x * a->x + a->y * a->y + a->z * a->z); }
-// v3lengthxz__FP5xVec3
+//@ v3lengthxz__FP5xVec3
 inline float v3lengthxz(xVec3 *a) { return xsqrt(a->x * a->x + a->z * a->z); }
-// v3dist__FRfP5xVec3P5xVec3
+//@ v3dist__FRfP5xVec3P5xVec3
 inline void v3dist(float &d, xVec3 *a, xVec3 *b) { float dx = b->x - a->x; float dy = b->y - a->y; float dz = b->z - a->z; d = xsqrt(dx * dx + dy * dy + dz * dz); }
-// v3dist2__FRfP5xVec3P5xVec3
+//@ v3dist2__FRfP5xVec3P5xVec3
 inline void v3dist2(float &d, xVec3 *a, xVec3 *b) { float dx = b->x - a->x; float dy = b->y - a->y; float dz = b->z - a->z; d = dx * dx + dy * dy + dz * dz; }
-// v3dist2xz__FRfP5xVec3P5xVec3
+//@ v3dist2xz__FRfP5xVec3P5xVec3
 inline void v3dist2xz(float &d, xVec3 *a, xVec3 *b) { float dx = b->x - a->x; float dz = b->z - a->z; d = dx * dx + dz * dz; }
-// v3lerp__FP5xVec3P5xVec3P5xVec3f
+//@ v3lerp__FP5xVec3P5xVec3P5xVec3f
 inline void v3lerp(xVec3 *o, xVec3 *a, xVec3 *b, float t) { o->x = a->x * (1.0f - t) + b->x * t, o->y = a->y * (1.0f - t) + b->y * t, o->z = a->z * (1.0f - t) + b->z * t; }
-// v3add__FP5xVec3P5xVec3P5xVec3
+//@ v3add__FP5xVec3P5xVec3P5xVec3
 inline void v3add(xVec3 *o, xVec3 *a, xVec3 *b) { o->x = a->x + b->x, o->y = a->y + b->y, o->z = a->z + b->z; }
-// v3sub__FP5xVec3P5xVec3P5xVec3
+//@ v3sub__FP5xVec3P5xVec3P5xVec3
 inline void v3sub(xVec3 *o, xVec3 *a, xVec3 *b) { o->x = a->x - b->x, o->y = a->y - b->y, o->z = a->z - b->z; }
-// v3scale__FP5xVec3P5xVec3P5xVec3
+//@ v3scale__FP5xVec3P5xVec3P5xVec3
 inline void v3scale(xVec3 *o, xVec3 *a, xVec3 *b) { o->x = a->x * b->x, o->y = a->y * b->y, o->z = a->z * b->z; }
-// xVec3ScaleC__FP5xVec3PC5xVec3fff
+//@ xVec3ScaleC__FP5xVec3PC5xVec3fff
 inline void xVec3ScaleC(xVec3 *o, const xVec3 *v, float x, float y, float z) { xVec3 scale; xVec3Init(&scale, x, y, z); v3scale(o, (xVec3 *)v, &scale); }
-// v3addto__FP5xVec3P5xVec3
+//@ v3addto__FP5xVec3P5xVec3
 inline void v3addto(xVec3 *o, xVec3 *a) { o->x += a->x, o->y += a->y, o->z += a->z; }
-// v3subfrom__FP5xVec3P5xVec3
+//@ v3subfrom__FP5xVec3P5xVec3
 inline void v3subfrom(xVec3 *o, xVec3 *a) { o->x -= a->x, o->y -= a->y, o->z -= a->z; }
-// v3smul__FP5xVec3P5xVec3f
+//@ v3smul__FP5xVec3P5xVec3f
 inline void v3smul(xVec3 *o, xVec3 *a, float f) { o->x = a->x * f, o->y = a->y * f, o->z = a->z * f; }
-// v3smulby__FP5xVec3f
+//@ v3smulby__FP5xVec3f
 inline void v3smulby(xVec3 *o, float f) { o->x *= f, o->y *= f, o->z *= f; }
-// v3maddto__FP5xVec3P5xVec3f
+//@ v3maddto__FP5xVec3P5xVec3f
 inline void v3maddto(xVec3 *o, xVec3 *a, float f) { o->x += a->x * f, o->y += a->y * f, o->z += a->z * f; }
-// v3normalize__FRfP5xVec3P5xVec3
+//@ v3normalize__FRfP5xVec3P5xVec3
 inline void v3normalize(float &len, xVec3 *o, xVec3 *v) {
     float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
     if (fabsf(len2 - 1.0f) <= 1e-5f) { o->x = v->x; o->y = v->y; o->z = v->z; len = 1.0f; }
     else if (fabsf(len2) <= 1e-5f) { o->x = 0.0f; o->y = 1.0f; o->z = 0.0f; len = 0.0f; }
     else { len = xsqrt(len2); float len_inv = 1.0f / len; o->x = v->x * len_inv; o->y = v->y * len_inv; o->z = v->z * len_inv; }
 }
-// xVec3Normalize__FP5xVec3PC5xVec3
+//@ xVec3Normalize__FP5xVec3PC5xVec3
 inline float xVec3Normalize(xVec3 *o, const xVec3 *v) { float len; v3normalize(len, o, (xVec3 *)v); return len; }
-// xVec3Dist__FPC5xVec3PC5xVec3
+//@ xVec3Dist__FPC5xVec3PC5xVec3
 inline float xVec3Dist(const xVec3 *a, const xVec3 *b) { float d; v3dist(d, (xVec3 *)a, (xVec3 *)b); return d; }
-// xVec3Dist2__FPC5xVec3PC5xVec3
+//@ xVec3Dist2__FPC5xVec3PC5xVec3
 inline float xVec3Dist2(const xVec3 *a, const xVec3 *b) { float d; v3dist2(d, (xVec3 *)a, (xVec3 *)b); return d; }
-// xVec3Lerp__FP5xVec3PC5xVec3PC5xVec3f
+//@ xVec3Lerp__FP5xVec3PC5xVec3PC5xVec3f
 inline void xVec3Lerp(xVec3 *v, const xVec3 *a, const xVec3 *b, float t) { v3lerp(v, (xVec3 *)a, (xVec3 *)b, t); }
-// cross__5xVec3FRC5xVec3RC5xVec3
+//@ cross__5xVec3FRC5xVec3RC5xVec3
 inline xVec3 &xVec3::cross(const xVec3 &c0, const xVec3 &c1) { x = c0.y * c1.z - c1.y * c0.z; y = c0.z * c1.x - c1.z * c0.x; z = c0.x * c1.y - c1.x * c0.y; return *this; }
-// xVec3Cross__FR5xVec3RC5xVec3RC5xVec3
+//@ xVec3Cross__FR5xVec3RC5xVec3RC5xVec3
 inline void v3cross(xVec3 *o, xVec3 *a, xVec3 *b) { o->x = a->y * b->z - b->y * a->z, o->y = a->z * b->x - b->z * a->x, o->z = a->x * b->y - b->x * a->y; }
 inline void xVec3Cross(xVec3 *o, const xVec3 *a, const xVec3 *b) { v3cross(o, (xVec3 *)a, (xVec3 *)b); }
 inline void xVec3Cross(xVec3 &o, const xVec3 &a, const xVec3 &b) { v3cross(&o, (xVec3 *)&a, (xVec3 *)&b); }
 // ---- matrices
-// xMat3x3LMulVec__FP5xVec3PC7xMat3x3PC5xVec3
+//@ xMat3x3LMulVec__FP5xVec3PC7xMat3x3PC5xVec3
 inline void xMat3x3LMulVec(xVec3 *o, const xMat3x3 *m, const xVec3 *v) { float x = xVec3Dot(&m->right, v); float y = xVec3Dot(&m->up, v); float z = xVec3Dot(&m->at, v); xVec3Init(o, x, y, z); }
-// xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3
+//@ xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3
 inline void xMat3x3RMulVec(xVec3 *o, const xMat3x3 *m, const xVec3 *v) { float x = m->right.x * v->x + m->up.x * v->y + m->at.x * v->z; float y = m->right.y * v->x + m->up.y * v->y + m->at.y * v->z; float z = m->right.z * v->x + m->up.z * v->y + m->at.z * v->z; o->assign(x, y, z); }
-// xMat3x3Identity__FP7xMat3x3
+//@ xMat3x3Identity__FP7xMat3x3
 inline void xMat3x3Identity(xMat3x3 *m) { *m = g_I3; }
-// xMat3x3Normalize__FP7xMat3x3PC7xMat3x3
+//@ xMat3x3Normalize__FP7xMat3x3PC7xMat3x3
 inline void xMat3x3Normalize(xMat3x3 *o, const xMat3x3 *m) { xVec3Normalize(&o->right, &m->right); xVec3Normalize(&o->up, &m->up); xVec3Normalize(&o->at, &m->at); }
-// xMat4x3Init__FP7xMat4x3PC5xVec3PC5xVec3PC5xVec3PC5xVec3
+//@ xMat4x3Init__FP7xMat4x3PC5xVec3PC5xVec3PC5xVec3PC5xVec3
 inline void xMat4x3Init(xMat4x3 *m, const xVec3 *_right, const xVec3 *_up, const xVec3 *_at, const xVec3 *_pos) { xMat3x3Init(m, _right, _up, _at); xVec3Copy(&m->pos, _pos); }
-// xMat4x3ToWorld__FP5xVec3PC7xMat4x3PC5xVec3
+//@ xMat4x3ToWorld__FP5xVec3PC7xMat4x3PC5xVec3
 inline void xMat4x3ToWorld(xVec3 *o, const xMat4x3 *m, const xVec3 *v) { xMat3x3RMulVec(o, m, v); v3add(o, o, (xVec3 *)&m->pos); }
-// xMat3x3Tolocal__FP5xVec3PC7xMat3x3PC5xVec3
+//@ xMat3x3Tolocal__FP5xVec3PC7xMat3x3PC5xVec3
 inline void xMat3x3Tolocal(xVec3 *o, const xMat3x3 *m, const xVec3 *v) { float sx2 = xVec3Dot(&m->right, &m->right); float sy2 = xVec3Dot(&m->up, &m->up); float sz2 = xVec3Dot(&m->at, &m->at); xMat3x3LMulVec(o, m, v); o->x /= sx2; o->y /= sy2; o->z /= sz2; }
-// xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3
+//@ xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3
 inline void xMat4x3ToLocal(xVec3 *o, const xMat4x3 *m, const xVec3 *v) { v3sub(o, (xVec3 *)v, (xVec3 *)&m->pos); xMat3x3Tolocal(o, m, o); }
-// xMat4x3Copy__FP7xMat4x3PC7xMat4x3
+//@ xMat4x3Copy__FP7xMat4x3PC7xMat4x3
 inline void xMat4x3Copy(xMat4x3 *o, const xMat4x3 *m) { *o = *m; }
-// xMat3x3Rot__FP7xMat3x3PC5xVec3f
+//@ xMat3x3Rot__FP7xMat3x3PC5xVec3f
 inline void xMat3x3Rot(xMat3x3 *m, const xVec3 *a, float t) { xMat3x3RotC(m, a->x, a->y, a->z, t); }
 // ---- angles
-// xcos__Ff
+//@ xcos__Ff
 inline float xcos(float x) { return cosf(x); }
-// xsin__Ff
+//@ xsin__Ff
 inline float xsin(float x) { return sinf(x); }
-// xtan__Ff
+//@ xtan__Ff
 inline float xtan(float x) { return tanf(x); }
-// xmax__Fff
+//@ xmax__Fff
 inline float xmax(float a, float b) { return a > b ? a : b; }
-// xmin__Fff
+//@ xmin__Fff
 inline float xmin(float a, float b) { return (a) < (b) ? (a) : (b); }
-// Init__14zNPCActionAnimFPCcff
+//@ Init__14zNPCActionAnimFPCcff
 inline void zNPCActionAnim::Init(const char *name, float blend, float start) {
     animationName = (char *)name;
     animStateID = xStrHash(name);
@@ -61636,9 +64964,11 @@ inline void zNPCActionAnim::Init(const char *name, float blend, float start) {
 // ---- physical memory
 extern "C" { unsigned long MEMGetSizeForMBlockExpHeap(const void *); void MEMFreeToExpHeap(void *, void *); void *MEMFindContainHeap(const void *); }
 namespace Memory {
-// FreePhysicalMemory1__6MemoryFPv
+//@ FreePhysicalMemory1__6MemoryFPv
 inline void FreePhysicalMemory1(void *mem) {
+#ifdef DEBUG // the release build has nothing here, not even ((void)0)
     NGASSERT(MEMCheckExpHeap(physicalMEM1Handle, MEM_HEAP_ERROR_PRINT));
+#endif
     if (MEMFindContainHeap(mem) == physicalMEM2Handle) {
         wiiMem1OverflowUsed -= MEMGetSizeForMBlockExpHeap(mem);
         MEMFreeToExpHeap(physicalMEM2Handle, mem);
@@ -61647,9 +64977,11 @@ inline void FreePhysicalMemory1(void *mem) {
         MEMFreeToExpHeap(physicalMEM1Handle, mem);
     }
 }
-// FreePhysicalMemory2__6MemoryFPv
+//@ FreePhysicalMemory2__6MemoryFPv
 inline void FreePhysicalMemory2(void *mem) {
+#ifdef DEBUG // the release build has nothing here, not even ((void)0)
     NGASSERT(MEMCheckExpHeap(physicalMEM2Handle, MEM_HEAP_ERROR_PRINT));
+#endif
     if (MEMFindContainHeap(mem) == physicalMEM1Handle) {
         wiiMem2OverflowUsed -= MEMGetSizeForMBlockExpHeap(mem);
         MEMFreeToExpHeap(physicalMEM1Handle, mem);
@@ -61660,12 +64992,29 @@ inline void FreePhysicalMemory2(void *mem) {
 }
 }
 // ---- Graphics
-// Destroy__Q28Graphics17FixedVertexBufferFv
+#ifdef HK_BODIES
+inline void Graphics::Geometry::SetBroadBound(const Math::Vector3 &lower, const Math::Vector3 &upper, const Math::Vector4 &sphere) {
+    bbound.lower.Assign(lower.x(), lower.y(), lower.z());
+    bbound.upper.Assign(upper.x(), upper.y(), upper.z());
+    boundSphere = sphere;
+    degenerateBound = false;
+}
+inline void Graphics::FixedVertexBuffer::UnbindBuffer() {
+    if (ownBufferSize > 0) Memory::FreePhysicalMemory2(buffer);
+    buffer = 0;
+}
+inline void Graphics::FixedIndexBuffer::UnbindBuffer() {
+    if (ownBufferSize > 0) Memory::FreePhysicalMemory2(bufferObj.handle.displayList);
+    bufferObj.handle = 0L;
+    buffer = 0;
+}
+#endif
+//@ Destroy__Q28Graphics17FixedVertexBufferFv
 inline void Graphics::FixedVertexBuffer::Destroy() {
     if (ownBufferSize > 0) Memory::FreePhysicalMemory2(buffer);
     buffer = 0;
 }
-// Destroy__Q28Graphics16FixedIndexBufferFv
+//@ Destroy__Q28Graphics16FixedIndexBufferFv
 inline void Graphics::FixedIndexBuffer::Destroy() {
     if (ownBufferSize > 0) Memory::FreePhysicalMemory2(bufferObj.handle.displayList);
     bufferObj.handle.displayList = 0;
@@ -61674,86 +65023,86 @@ inline void Graphics::FixedIndexBuffer::Destroy() {
 }
 // ---- Scaleform: reference counting
 namespace GMemory { void Free(void *); void *Alloc(unsigned long); }
-// __nw__17GRefCountBaseImplFUl
+//@ __nw__17GRefCountBaseImplFUl static
 inline void *GRefCountBaseImpl::operator new(unsigned long size) {
     GRefCountBaseImpl *p = (GRefCountBaseImpl *)GMemory::Alloc(size);
     if (p) InitNewRefCountMem(p);
     return p;
 }
-// __dl__17GRefCountBaseImplFPv
+//@ __dl__17GRefCountBaseImplFPv static
 inline void GRefCountBaseImpl::operator delete(void *p) { GMemory::Free(p); }
-// Release__17GRefCountBaseImplFUi
+//@ Release__17GRefCountBaseImplFUi
 inline void GRefCountBaseImpl::Release(unsigned int flags) { pRefCountImpl->pRelease(this, flags); }
-// AddRef__17GRefCountBaseImplFv
+//@ AddRef__17GRefCountBaseImplFv
 inline void GRefCountBaseImpl::AddRef() { pRefCountImpl->pAddRef(this); }
-// __dt__30GPtr<Q29Scaleform10FileOpener>Fv
+//@ __dt__30GPtr<Q29Scaleform10FileOpener>Fv
 #ifndef HK_BODIES
 inline GPtr<Scaleform::FileOpener>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__40GPtr<Q29Scaleform20CustomCommandHandler>Fv
+//@ __dt__40GPtr<Q29Scaleform20CustomCommandHandler>Fv
 #ifndef HK_BODIES
 inline GPtr<Scaleform::CustomCommandHandler>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__36GPtr<Q29Scaleform16CustomTranslator>Fv
+//@ __dt__36GPtr<Q29Scaleform16CustomTranslator>Fv
 #ifndef HK_BODIES
 inline GPtr<Scaleform::CustomTranslator>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__18GPtr<10GFxFontMap>Fv
+//@ __dt__18GPtr<10GFxFontMap>Fv
 #ifndef HK_BODIES
 inline GPtr<GFxFontMap>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__20GPtr<12GRendererWii>Fv
+//@ __dt__20GPtr<12GRendererWii>Fv
 #ifndef HK_BODIES
 inline GPtr<GRendererWii>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__23GPtr<15GFxRenderConfig>Fv
+//@ __dt__23GPtr<15GFxRenderConfig>Fv
 #ifndef HK_BODIES
 inline GPtr<GFxRenderConfig>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__38GPtr<Q29Scaleform18CustomImageCreator>Fv
+//@ __dt__38GPtr<Q29Scaleform18CustomImageCreator>Fv
 #ifndef HK_BODIES
 inline GPtr<Scaleform::CustomImageCreator>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__20GPtr<12GFxMovieView>Fv
+//@ __dt__20GPtr<12GFxMovieView>Fv
 #ifndef HK_BODIES
 inline GPtr<GFxMovieView>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
-// __dt__18GPtr<10GFxFontLib>Fv
+//@ __dt__18GPtr<10GFxFontLib>Fv
 #ifndef HK_BODIES
 inline GPtr<GFxFontLib>::~GPtr() { if (pObject) pObject->Release(0); }
 #endif
 // ---- default constructors without code
 #ifndef HK_BODIES
-// __ct__9hkVector4Fv
+//@ __ct__9hkVector4Fv
 inline hkVector4::hkVector4() {}
 #endif
-// __ct__12xSweptSphereFv
+//@ __ct__12xSweptSphereFv
 inline xSweptSphere::xSweptSphere() { xEntFilterFlags = 0; }
-// __ct__Q218zPlayerConstrainer9OOBExtentFv
+//@ __ct__Q218zPlayerConstrainer9OOBExtentFv
 inline zPlayerConstrainer::OOBExtent::OOBExtent() { flags = 0; nearFarDist = 0.0f; sideDist = 0.0f; magDepen = 0.0f; leftXMargin = 1e+38f; rightXMargin = 1e+38f; }
-// __ct__Q24Math8Matrix43Fv
+//@ __ct__Q24Math8Matrix43Fv
 inline Math::Matrix43::Matrix43() {}
 #ifndef HK_BODIES
-// __ct__11hkTransformFv
+//@ __ct__11hkTransformFv
 inline hkTransform::hkTransform() {}
 #endif
-// __ct__Q38Graphics8Viewport14MoBlurSettingsFv
+//@ __ct__Q38Graphics8Viewport14MoBlurSettingsFv
 inline Graphics::Viewport::MoBlurSettings::MoBlurSettings() {}
 #ifndef HK_BODIES
-// __ct__10hkRotationFv
+//@ __ct__10hkRotationFv
 inline hkRotation::hkRotation() {}
 #endif
-// __ct__Q24Math7Vector4Fv
+//@ __ct__Q24Math7Vector4Fv
 inline Math::Vector4::Vector4() {}
-// __ct__Q28Graphics10BroadBoundFv
+//@ __ct__Q28Graphics10BroadBoundFv
 inline Graphics::BroadBound::BroadBound() {}
-// __ct__Q24Math6VectorFv
+//@ __ct__Q24Math6VectorFv
 inline Math::Vector::Vector() {}
-// __ct__Q24Math10QuaternionFv
+//@ __ct__Q24Math10QuaternionFv
 inline Math::Quaternion::Quaternion() {}
-// __ct__Q28Graphics7SamplerFv
+//@ __ct__Q28Graphics7SamplerFv
 inline Graphics::Sampler::Sampler() {}
-// __ct__6hkAabbFv
+//@ __ct__6hkAabbFv
 inline hkAabb::hkAabb() {}
 #if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
 inline hkBool hkAabb::contains(const hkAabb &other) const { hkVector4Comparison mincomp = m_min.compareLessThanEqual4(other.m_min); hkVector4Comparison maxcomp = other.m_max.compareLessThanEqual4(m_max); hkVector4Comparison both; both.setAnd(mincomp, maxcomp); return both.allAreSet(hkVector4Comparison::MASK_XYZ); }
@@ -61763,30 +65112,50 @@ bool HavokObjectLinearCastCollide(const hkpCollidable *, const hkVector4 &, cons
 inline hkTransform::hkTransform(const hkRotation &r, const hkVector4 &t) : m_rotation(r), m_translation(t) {}
 inline zProjectileDynamicParameterData::zProjectileDynamicParameterData() { memset(this, 0, sizeof(*this)); }
 inline hkAabb::hkAabb(const hkVector4 &min, const hkVector4 &max) : m_min(min), m_max(max) {}
-// __ct__Q28Graphics14SamplerContextFv
+//@ __ct__Q28Graphics14SamplerContextFv
 inline Graphics::SamplerContext::SamplerContext() {}
-// __ct__Q35World19CameraFlyBlobEntity12UpdateStructFv
+//@ __ct__Q35World19CameraFlyBlobEntity12UpdateStructFv
+#ifndef HK_BODIES
 inline World::CameraFlyBlobEntity::UpdateStruct::UpdateStruct() {}
-// __ct__Q28Graphics10ViewMatrixFv
+#endif
+//@ __ct__Q28Graphics10ViewMatrixFv
 inline Graphics::ViewMatrix::ViewMatrix() {}
-// __ct__Q24Math7Vector2Fv
+//@ __ct__Q24Math7Vector2Fv
 inline Math::Vector2::Vector2() {}
 inline float &Math::Vector2::x() { return data.x; }
 inline float &Math::Vector2::y() { return data.y; }
-// __ct__Q24Math7Vector3Fv
+#ifdef HK_BODIES
+extern "C" float fmodf(float, float);
+namespace Math {
+inline void Add(Vector2 &o, const Vector2 &a, const Vector2 &b) { o.data.x = a.data.x + b.data.x; o.data.y = a.data.y + b.data.y; }
+inline void Sub(Vector2 &o, const Vector2 &a, const Vector2 &b) { o.data.x = a.data.x - b.data.x; o.data.y = a.data.y - b.data.y; }
+inline void Mul(Vector2 &o, const Vector2 &a, float b) { o.data.x = a.data.x * b; o.data.y = a.data.y * b; }
+inline float fmod(float x, float y) { return fmodf(x, y); }
+}
+inline Math::Vector2::Vector2(float x, float y) { Assign(x, y); }
+inline Math::Vector2 &operator+=(Math::Vector2 &a, const Math::Vector2 &b) { Math::Add(a, a, b); return a; }
+inline Math::Vector2 operator+(const Math::Vector2 &a, const Math::Vector2 &b) { Math::Vector2 r; Math::Add(r, a, b); return r; }
+inline Math::Vector2 operator-(const Math::Vector2 &a, const Math::Vector2 &b) { Math::Vector2 r; Math::Sub(r, a, b); return r; }
+inline Math::Vector2 operator*(const Math::Vector2 &a, float b) { Math::Vector2 r; Math::Mul(r, a, b); return r; }
+#endif
+//@ __ct__Q24Math7Vector3Fv
 inline Math::Vector3::Vector3() {}
-// __ct__Q28Graphics12DirSmapLightFv
+//@ __ct__Q28Graphics12DirSmapLightFv
 inline Graphics::DirSmapLight::DirSmapLight() {}
-// __ct__Q38Graphics8Viewport13LightPointSoAFv
+//@ __ct__Q38Graphics8Viewport13LightPointSoAFv
 inline Graphics::Viewport::LightPointSoA::LightPointSoA() {}
-// __ct__Q38Graphics8Viewport12LightSpotSoAFv
+//@ __ct__Q38Graphics8Viewport12LightSpotSoAFv
 inline Graphics::Viewport::LightSpotSoA::LightSpotSoA() {}
-// __ct__10hkStepInfoFv
+//@ __ct__10hkStepInfoFv
 inline hkStepInfo::hkStepInfo() {}
 template <class T> inline T range_limit(T value, T low, T high) { return value <= low ? low : value >= high ? high : value; }
 // ---- root transform of a model
 namespace Math {
 template <class T> inline T abs(T x) { return std::abs(x); }
+#ifdef HK_BODIES
+template <> inline Vector4 abs<Vector4>(Vector4 v) { return Vector4(abs(v.x()), abs(v.y()), abs(v.z()), abs(v.w())); }
+template <> inline Vector abs<Vector>(Vector v) { return abs(static_cast<Vector4 &>(v)); }
+#endif
 inline bool feq(float a, float b, float eps) { return abs<float>(a - b) <= eps; }
 inline bool Equal4(const Vector4 &a, const Vector4 &b, float eps) {
     return feq(a.data.x, b.data.x, eps) && feq(a.data.y, b.data.y, eps) && feq(a.data.z, b.data.z, eps) && feq(a.data.w, b.data.w, eps);
@@ -61811,27 +65180,26 @@ inline bool Matrix43::IsIdentity() const {
 }
 namespace Graphics {
 inline Renderable3DTransform *ModelXformBuffer::GetData() const { return data; }
-inline void Model::SetRootTransform(const Math::Matrix43 &m) { rootTransform = m; }
+inline void Model::SetRootTransform(const Math::Matrix43 &m) { NGASSERT(modelProto != 0); NGASSERT(geoms != 0); rootTransform = m; }
 inline void Model::CommitWorldTransformAttached() {
-    if (!rootTransform.IsEqual(xforms->GetData()->worldMat, 1e-5f) || childTransformDirty) {
-        childTransformDirty = false;
-        Renderable3DTransform *xform = xforms->data;
-        CalcWorldChildTransforms(xform);
-        bool notIdentity = !rootTransform.IsIdentity();
-        for (int i = 0, n = renderableCount; i != n; i++) {
-            int j = renderableTransformMap[i];
-            Renderable3DTransform *t;
-            if (j | notIdentity) t = &xform[j];
-            else t = &Renderable3DTransform::g_identity;
-            renderables[i]->AmendTransform(t, false);
-        }
+    NGASSERT(xforms != 0);
+    if (rootTransform.IsEqual(xforms->GetData()->worldMat, 1e-5f) && !childTransformDirty)
+        return;
+    childTransformDirty = false;
+    Renderable3DTransform *xformData = xforms->data;
+    CalcWorldChildTransforms(xformData);
+    int notIdentity = !rootTransform.IsIdentity();
+    for (int i = 0, end = renderableCount; i != end; i++) {
+        int transformIndex = renderableTransformMap[i];
+        Renderable3DTransform *transform = (transformIndex | notIdentity) ? &xformData[transformIndex] : &Renderable3DTransform::g_identity;
+        renderables[i]->AmendTransform(transform, false);
     }
 }
 }
 inline void World::ModelInstanceArticle::SetTransform(const Math::Matrix43 &m) {
-    Graphics::Model *model = &GetModel();
-    model->SetRootTransform(m);
-    model->CommitWorldTransformAttached();
+    NGASSERT(Valid());
+    model.SetRootTransform(m);
+    model.CommitWorldTransformAttached();
 }
 inline void xOGRenderHelper::HelperInfo::SetPos(World::ModelInstanceArticle *mia, const Math::Matrix43 &m) { mia->SetTransform(m); }
 inline void xMat3x3MulScaleC(xMat3x3 *o, const xMat3x3 *m, float x, float y, float z) {
@@ -61856,11 +65224,15 @@ inline float Math::Vector4::w() const { return data.w; }
 inline Math::Vector::Vector(const Math::Vector3 &v) { *(Math::Vector3 *)this = v; }
 inline Math::Vector::Vector(const Math::Vector4 &v) { *(Math::Vector4 *)this = v; }
 inline Math::Vector3::Vector3(const Math::Vector &v) { *this = *(const Math::Vector3 *)&v; }
+#ifdef HK_BODIES
+namespace Math { inline void Lerp(Vector3 &o, const Vector3 &a, const Vector3 &b, float t) { float s = 1.0f - t; o.data.x = a.data.x * s + b.data.x * t; o.data.y = a.data.y * s + b.data.y * t; o.data.z = a.data.z * s + b.data.z * t; } }
+#endif
 inline float Math::Vector3::x() const { return data.x; }
 inline float Math::Vector3::y() const { return data.y; }
 inline float Math::Vector3::z() const { return data.z; }
-inline const Math::Vector &Graphics::LightPointSpot::GetDirection() const { return (const Math::Vector &)data.spotDirection; }
-inline const Math::Vector &Graphics::LightPointSpot::GetColor() const { return (const Math::Vector &)data.color; }
+inline const Math::Vector &Graphics::LightPointSpot::GetDirection() const { NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK); return (const Math::Vector &)data.spotDirection; }
+inline unsigned short Graphics::LightPointSpot::GetViewportVisibleMask() const { NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK); return flags.viewportVisibleMask; }
+inline const Math::Vector &Graphics::LightPointSpot::GetColor() const { NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK); return (const Math::Vector &)data.color; }
 inline float &Math::Vector3::x() { return data.x; }
 inline float &Math::Vector3::y() { return data.y; }
 inline float &Math::Vector3::z() { return data.z; }
@@ -61873,11 +65245,11 @@ inline zCombatDamageInfo::zCombatDamageInfo(xBase *from, float damage, zHitSourc
 }
 // ---- Havok: memory and arrays
 extern hkThreadMemory *hkThreadMemory__s_threadMemoryInstance;
-// getInstancePtr__14hkThreadMemoryFv
+//@ getInstancePtr__14hkThreadMemoryFv static
 inline hkThreadMemory *hkThreadMemory::getInstancePtr() { return hkThreadMemory__s_threadMemoryInstance; }
-// getInstance__14hkThreadMemoryFv
+//@ getInstance__14hkThreadMemoryFv static
 inline hkThreadMemory &hkThreadMemory::getInstance() { return *getInstancePtr(); }
-// constSizeToRow__14hkThreadMemoryFi
+//@ constSizeToRow__14hkThreadMemoryFi static
 inline int hkThreadMemory::constSizeToRow(int size) {
     if (size <= 8) return 1;
     else if (size <= 16) return 2;
@@ -61901,69 +65273,98 @@ inline int hkThreadMemory::constSizeToRow(int size) {
         return -1;
     }
 }
-// deallocateChunkConstSize__14hkThreadMemoryFPvi15HK_MEMORY_CLASS
+//@ deallocateChunkConstSize__14hkThreadMemoryFPvi15HK_MEMORY_CLASS
 inline void hkThreadMemory::deallocateChunkConstSize(void *p, int nbytes, HK_MEMORY_CLASS cl) {
     int row = constSizeToRow(nbytes);
     FreeList &list = m_free_list[row];
     if (list.m_numElem >= m_maxNumElemsOnFreeList) onRowFull(row, p);
     else list.put(p);
 }
-// allocateChunkConstSize__14hkThreadMemoryFi15HK_MEMORY_CLASS
+//@ allocateChunkConstSize__14hkThreadMemoryFi15HK_MEMORY_CLASS
 inline void *hkThreadMemory::allocateChunkConstSize(int nbytes, HK_MEMORY_CLASS cl) {
     int row = constSizeToRow(nbytes);
     void *p = m_free_list[row].get();
     if (p) return p;
     return (void *)onRowEmpty(row);
 }
+//@T hkArray __ct Fv
 template<class T> inline hkArray<T>::hkArray() : m_data(0), m_size(0), m_capacityAndFlags(0x80000000) {}
+//@T hkArray __ct Fi
 template<class T> inline hkArray<T>::hkArray(int n) : m_data((T *)hkThreadMemory::getInstance().allocateChunk(n * sizeof(T), HK_MEMORY_CLASS_ARRAY)), m_size(n), m_capacityAndFlags(n) {}
+//@T hkArray __ct FP
 template<class T> inline hkArray<T>::hkArray(T *ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | 0x80000000) {}
+//@T hkArray __dl
 template<class T> inline void hkArray<T>::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkArray<T>), HK_MEMORY_CLASS_ARRAY); }
+//@T hkArray releaseMemory
 template<class T> inline void hkArray<T>::releaseMemory() { if ((m_capacityAndFlags & 0x80000000) == 0) hkThreadMemory::getInstance().deallocateChunk(m_data, getCapacity() * sizeof(T), HK_MEMORY_CLASS_ARRAY); }
+//@T hkArray __dt
 template<class T> inline hkArray<T>::~hkArray() { releaseMemory(); }
+//@T hkArray clearAndDeallocate
 template<class T> inline void hkArray<T>::clearAndDeallocate() { releaseMemory(); m_data = 0; m_size = 0; m_capacityAndFlags = 0x80000000; }
+//@T hkArray reserve
 template<class T> inline void hkArray<T>::reserve(int n) { int capacity = getCapacity(); if (capacity < n) { int cap2 = 2 * capacity; int cap = n < cap2 ? cap2 : n; hkArrayUtil::_reserve(this, cap, sizeof(T)); } }
+//@T hkArray pushBack
 #ifdef HK_LIB_BODIES
 // see walle/havok_inline.h
 #else
 template<class T> inline void hkArray<T>::pushBack(const T &t) { if (m_size == getCapacity()) hkArrayUtil::_reserveMore(this, sizeof(T)); m_data[m_size++] = t; }
 #endif // HK_BODIES
+//@T hkArray expandOne
 #ifdef HK_LIB_BODIES
 // see walle/havok_inline.h
 #else
 template<class T> inline T &hkArray<T>::expandOne() { if (m_size == getCapacity()) hkArrayUtil::_reserveMore(this, sizeof(T)); return m_data[m_size++]; }
 #endif // HK_BODIES
+//@T hkArray expandBy
 #ifdef HK_LIB_BODIES
 // see walle/havok_inline.h
 #else
 template<class T> inline T *hkArray<T>::expandBy(int n) { reserve(m_size + n); return expandByUnchecked(n); }
 #endif // HK_BODIES
+//@T hkArray setSize FiRC
 #ifdef HK_LIB_BODIES
 // see walle/havok_inline.h
 #else
 template<class T> inline void hkArray<T>::setSize(int n, const T &fill) { reserve(n); for (int i = m_size; i < n; i++) m_data[i] = fill; m_size = n; }
 #endif // HK_BODIES
+//@T hkArray removeAtAndCopy
 template<class T> inline void hkArray<T>::removeAtAndCopy(int i) { m_size--; for (int j = i; j < m_size; j++) m_data[j] = m_data[j + 1]; }
+//@T hkArray indexOf
 template<class T> inline int hkArray<T>::indexOf(const T &t) const { for (int i = 0; i < m_size; i++) if (m_data[i] == t) return i; return -1; }
+//@T hkInplaceArray __dl
 template<class T, unsigned int N> inline void hkInplaceArray<T, N>::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkInplaceArray<T, N>), HK_MEMORY_CLASS_ARRAY); }
+//@T hkArray isEmpty
 template<class T> inline hkBool hkArray<T>::isEmpty() const { return m_size == 0; }
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+template<class T> inline void hkArray<T>::copy(T *dst, const T *src, int n) { for (int i = 0; i < n; i++) dst[i] = src[i]; }
+template<class T> inline hkArray<T> &hkArray<T>::operator=(const hkArray<T> &a) {
+    if (getCapacity() < a.m_size) {
+        releaseMemory();
+        m_data = (T *)hkThreadMemory::getInstance().allocateChunk(a.getSize() * sizeof(T), HK_MEMORY_CLASS_ARRAY);
+        m_capacityAndFlags = a.m_size | (m_capacityAndFlags & 0x40000000);
+    }
+    m_size = a.m_size;
+    copy(m_data, a.m_data, m_size);
+    return *this;
+}
+#endif
 #ifdef HK_BODIES
 template <class TYPE> inline void hkPointerMapBase<TYPE>::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkPointerMapBase<TYPE>), HK_MEMORY_CLASS_ARRAY); }
 template <class K, class V> inline void hkPointerMap<K, V>::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkPointerMap<K, V>), HK_MEMORY_CLASS_ARRAY); }
 #endif // game and library
-// __dl__10hkGeometryFPv
+//@ __dl__10hkGeometryFPv static
 inline void hkGeometry::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkGeometry), HK_MEMORY_CLASS_BASE); }
-// __dl__19hkpCdPointCollectorFPv
+//@ __dl__19hkpCdPointCollectorFPv static
 inline void hkpCdPointCollector::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkpCdPointCollector), HK_MEMORY_CLASS_BASE); }
-// __dl__22hkpAllCdPointCollectorFPv
+//@ __dl__22hkpAllCdPointCollectorFPv static
 inline void hkpAllCdPointCollector::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkpAllCdPointCollector), HK_MEMORY_CLASS_BASE); }
-// __dl__22hkpCdBodyPairCollectorFPv
+//@ __dl__22hkpCdBodyPairCollectorFPv static
 inline void hkpCdBodyPairCollector::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkpCdBodyPairCollector), HK_MEMORY_CLASS_BASE); }
-// __dl__25hkpAllCdBodyPairCollectorFPv
+//@ __dl__25hkpAllCdBodyPairCollectorFPv static
 inline void hkpAllCdBodyPairCollector::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkpAllCdBodyPairCollector), HK_MEMORY_CLASS_BASE); }
-// __dl__26hkpClosestCdPointCollectorFPv
+//@ __dl__26hkpClosestCdPointCollectorFPv static
 inline void hkpClosestCdPointCollector::operator delete(void *p) { if (p) hkThreadMemory::getInstance().deallocateChunkConstSize(p, sizeof(hkpClosestCdPointCollector), HK_MEMORY_CLASS_BASE); }
-// __dl__9hkOstreamFPv
+//@ __dl__9hkOstreamFPv static
 #ifndef HK_LIB_BODIES
 inline void hkOstream::operator delete(void *p) { hkThreadMemory::getInstance().deallocateChunk(p, ((hkReferencedObject *)p)->m_memSizeAndFlags, HK_MEMORY_CLASS_BASE_CLASS); }
 #endif // game code
@@ -62018,7 +65419,7 @@ struct zNew_; inline void *operator new(unsigned long, zNew_ *p) { return p; }
 template <class T> inline T *zNPCAlloc() { void *mem = zNPCManager::factory.AllocMem(sizeof(T), (eFactoryMemType)1); if (!mem) return 0; return new ((zNew_ *)mem) T; }
 template <class T> inline T *zNPCCreate() { T *t = zNPCAlloc<T>(); t->Initialize(); return t; }
 // ---- inline members of the NPC code: names and sizes come from the debug build's map file, bodies from their expansions
-// FindLeanAmt__14zNPCActionAnimFf
+//@ FindLeanAmt__14zNPCActionAnimFf
 inline float zNPCActionAnim::FindLeanAmt(float turnRate) {
     float range = leanMaxAngle - leanMinAngle;
     if (range < 0.00001f) range = 0.00001f;
@@ -62029,14 +65430,14 @@ inline float zNPCActionAnim::FindLeanAmt(float turnRate) {
     float lean = (turnRate + leanMinAngle) / range;
     return -1.0f > xmin(lean, 0.0f) ? -1.0f : xmin(lean, 0.0f);
 }
-// UpdateLean__14zNPCActionAnimFP10zNPCEntityff
+//@ UpdateLean__14zNPCActionAnimFP10zNPCEntityff
 inline void zNPCActionAnim::UpdateLean(zNPCEntity *ent, float turnRate, float) {
     if (enabled && usingLean) {
         float lean = FindLeanAmt(turnRate);
         if (ent->model && ent->model->Anim && ent->model->Anim->Single) ent->model->Anim->Single->BilinearLerp[0] = 1.0f + lean;
     }
 }
-// Update__14zNPCStateTimerFf
+//@ Update__14zNPCStateTimerFf
 inline int zNPCStateTimer::Update(float dt) {
     if (curTime < 0.0f) return 0;
     curTime -= dt;
@@ -62046,7 +65447,7 @@ inline int zNPCStateTimer::Update(float dt) {
     }
     return 1;
 }
-// IsAnimationStopped__10zNPCEntityFUi
+//@ IsAnimationStopped__10zNPCEntityFUi
 inline bool zNPCEntity::IsAnimationStopped(unsigned int stateID) {
     if (!model || !model->Anim || !model->Anim->Single || !model->Anim->Single->State || !model->Anim->Single->State->Data) return false;
     xAnimState *astate = model->Anim->Single->State;
@@ -62054,7 +65455,7 @@ inline bool zNPCEntity::IsAnimationStopped(unsigned int stateID) {
     if (astate->Flags & 0x70) return false;
     return model->Anim->Single->Time >= astate->Data->Duration && model->Anim->Single->CurrentSpeed == 0.0f;
 }
-// SetControl__12zNPCSteeringFP19zNPCSteeringControl
+//@ SetControl__12zNPCSteeringFP19zNPCSteeringControl
 inline void zNPCSteering::SetControl(zNPCSteeringControl *control) {
     zNPCSteeringControl *next = control;
     if (next && next == curControl) return;
@@ -62070,7 +65471,7 @@ inline void zNPCSteering::SetControl(zNPCSteeringControl *control) {
     curControl->Enter(prev);
 }
 // ---- node lists with a fixed pool
-// -
+//@ -
 #ifdef HK_BODIES
 inline GPtr<GFxFontCacheManager> GFxSharedState::GetFontCacheManager() const { return *(GFxFontCacheManager *)GetStateAddRef(GFxState::State_FontCacheManager); }
 inline GPtr<GFxFontLib> GFxSharedState::GetFontLib() const { return *(GFxFontLib *)GetStateAddRef(GFxState::State_FontLib); }
@@ -62083,7 +65484,7 @@ inline void GFxSharedState::SetFontMap(GFxFontMap *p) { SetState(GFxState::State
 inline void GFxSharedState::SetImageCreator(GFxImageCreator *p) { SetState(GFxState::State_ImageCreator, p); }
 inline void GFxSharedState::SetRenderConfig(GFxRenderConfig *p) { SetState(GFxState::State_RenderConfig, p); }
 inline void GFxSharedState::SetTranslator(GFxTranslator *p) { SetState(GFxState::State_Translator, p); }
-// GetMovieByAsset__Q29Scaleform11CoordinatorFPQ25World16ScaleformOGAsset
+//@ GetMovieByAsset__Q29Scaleform11CoordinatorFPQ25World16ScaleformOGAsset
 inline Scaleform::ViewNode *Scaleform::Coordinator::GetMovieByAsset(World::ScaleformOGAsset *asset)
 {
     if (firstMovie)
@@ -62099,7 +65500,7 @@ inline Scaleform::ViewNode *Scaleform::Coordinator::GetMovieByAsset(World::Scale
     }
     return node;
 }
-// -
+//@ -
 #else
 inline Scaleform::ViewNode *Scaleform::Coordinator::GetMovieByAsset(World::ScaleformOGAsset *asset) {
     if (firstMovie) return 0;
@@ -62160,7 +65561,7 @@ inline void unk::PoolList::PushBack(Scaleform::SFEventNode *node) {
     *(Scaleform::SFEventNode **)&((unk::NodeType *)tail.prev)->value = node;
 }
 // ---- players
-// ShootLaser__10zEvePlayerFv
+//@ ShootLaser__10zEvePlayerFv
 inline void zEvePlayer::ShootLaser() {
     laserDrawnTimer = stdTweaks.LASER_DRAWN_TIME;
     rapidFireTimer = stdTweaks.RAPID_FIRE_DELAY;
@@ -62172,13 +65573,29 @@ inline void zEvePlayer::ShootLaser() {
     laser[i].Shoot(0);
 }
 // ---- save games
-// Write__7xSerialFs
+//@ Write__7xSerialFs
 inline int xSerial::Write(short data) { return Write((char *)&data, 2, 1); }
 void xBaseSave(xBase *ent, xSerial *s);
 // ---- destructors with a body of their own
 extern void (*hkSystemFree)(void *);
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+extern void *(*hkSystemMalloc)(int, int);
+inline void *hkPoolMemory::operator new(unsigned long size) { return hkSystemMalloc(size, 16); }
+inline void *hkThreadMemory::operator new(unsigned long size) { return hkSystemMalloc(size, 16); }
+template <class T> inline T *hkAllocate(int num, HK_MEMORY_CLASS cl) { return static_cast<T *>(hkThreadMemory::getInstance().allocate(num * sizeof(T), cl)); }
+template <class T> inline void hkDeallocate(T *p) { hkThreadMemory::getInstance().deallocate(p); }
+#endif
 inline HavokPrimObj::~HavokPrimObj() { Delete(); }
+#ifdef HK_BODIES
+namespace Memory {
+inline void *GetThreadStackMark() { return GetThreadStackAllocator()->GetMark(); }
+inline void SetThreadStackMark(void *mem) { NGASSERT(mem <= GetThreadStackMark()); GetThreadStackAllocator()->SetMark(mem); }
+}
+inline Memory::ThreadStackMarkSentry::ThreadStackMarkSentry() : wm(Memory::GetThreadStackMark()) {}
+inline Memory::ThreadStackMarkSentry::~ThreadStackMarkSentry() { Memory::SetThreadStackMark(wm); }
+#else
 inline Memory::ThreadStackMarkSentry::~ThreadStackMarkSentry() { Memory::GetThreadStackAllocator()->mark = (unsigned char *)wm; }
+#endif
 inline zCamPoolBase::~zCamPoolBase() {
     for (int i = 0; i < 8; i++) {
         if (gCamPools[i] == this) gCamPools[i] = 0;
@@ -62201,8 +65618,102 @@ inline void __EventLinksArray__::Fix(long offset) {
     Sext::LinkAssetBaseNew *end = (Sext::LinkAssetBaseNew *)data.Get() + count;
     for (Sext::LinkAssetBaseNew *it = (Sext::LinkAssetBaseNew *)data.Get(); it != end; ++it) it->Fix(offset);
 }
+#ifdef HK_BODIES
+inline void World::MaterialParamFormatTableAsset::Fix(long offset) {
+    entries.Fix(offset);
+    for (MaterialParamFormat *it = entries.Get(), *end = it + count; it != end; ++it) it->Fix(offset);
+}
+inline void World::EffectAsset::GetAppendix(Technique *&techs, LOD *&lods, Feature *&features, Pass *&passes, Shader *&shaders) const {
+    shaders = ALIGN_ADDR((Shader *)(this + 1), 8UL);
+    techs = (Technique *)(shaders + shaderCount);
+    features = (Feature *)(techs + techCount);
+    lods = (LOD *)(features + featureCount);
+    passes = (Pass *)(lods + lodCount);
+}
+template <class Callback> inline void World::EffectAsset::ForEachArray(const Callback &callback) const {
+    Technique *techs;
+    LOD *lods;
+    Feature *features;
+    Pass *passes;
+    Shader *shaders;
+    GetAppendix(techs, lods, features, passes, shaders);
+    for (int i = 0, count = techCount; i < count; i++) callback.VisitStruct(techs[i]);
+    for (int i = 0, count = lodCount; i < count; i++) callback.VisitStruct(lods[i]);
+    for (int i = 0, count = featureCount; i < count; i++) callback.VisitStruct(features[i]);
+    for (int i = 0, count = passCount; i < count; i++) callback.VisitStruct(passes[i]);
+    for (int i = 0, count = shaderCount; i < count; i++) callback.VisitStruct(shaders[i]);
+}
+inline void World::EffectAsset::Fix(long offset) {
+    ForEachArray(FixCallback(offset));
+    for (int i = 0; i < 3; i++) paramFormats[i].Fix(offset);
+}
+inline void World::GeometryAsset::Fix(long offset) {
+    boundAABB.Fix(offset);
+    viewAttrib.Fix(offset);
+    geomParams.Fix(offset);
+    for (MaterialParam *it = geomParams.Get(), *end = it + geomParamCount; it != end; ++it) it->Fix(offset);
+    rendParams.Fix(offset);
+    for (MaterialParam *it = rendParams.Get(), *end = it + rendParamCount; it != end; ++it) it->Fix(offset);
+    streams.Fix(offset);
+    for (VertexStream *it = streams.Get(), *end = it + streamCount; it != end; ++it) it->Fix(offset);
+    streamMapBuffer.Fix(offset);
+    if (collKDTree.Get()) collKDTree.Fix(offset);
+    lods.Fix(offset);
+    for (IndexLOD *it = lods.Get(), *end = it + lodCount; it != end; ++it) it->Fix(offset);
+    if (batches.Get()) batches.Fix(offset);
+    for (BatchInfo *it = batches.Get(), *end = it + batchCount; it != end; ++it) it->Fix(offset);
+}
+inline void World::SkinGeometryAsset::Fix(long offset) {
+    GeometryAsset::Fix(offset);
+    influenceSections.Fix(offset);
+    for (InfluenceSection *it = influenceSections.Get(), *end = it + influenceSectionCount; it != end; ++it) it->Fix(offset);
+    animBoundSphereData.Fix(offset);
+    animBoundBoneIndexData.Fix(offset);
+    staticStreamMap.Fix(offset);
+    skinBufferMap.Fix(offset);
+}
+inline void World::RenderModeAsset::GetAppendix(RenderState *&renderStates) const {
+    renderStates = ALIGN_ADDR((RenderState *)(this + 1), 4UL);
+}
+inline void World::RenderModeAsset::Fix(long offset) {
+    RenderState *renderStates;
+    GetAppendix(renderStates);
+    for (int i = 0; i < renderStateCount; i++) renderStates[i].Fix(offset);
+}
+inline World::MaterialParam *World::GenericShaderAsset::GetShaderParams() { return (MaterialParam *)(this + 1); }
+inline const World::MaterialParam *World::GenericShaderAsset::GetShaderParams() const { return ((GenericShaderAsset *)this)->GetShaderParams(); }
+inline void World::StateOpTableAsset::Fix(long offset) {
+    NGASSERT(offset != 0);
+    states.Fix(offset);
+    StateOp *it = states.Get();
+    StateOp *end = (StateOp *)((char *)it + stateSize);
+    while (it != end) {
+        StateOp *op = it;
+        it = it->GetNext();
+        CallVirtual(op, FixCB(offset));
+    }
+}
+inline void World::GenericShaderAsset::Fix(long offset) {
+    MaterialParam *params = GetShaderParams();
+    ShaderAsset::Fix(offset);
+    for (MaterialParam *it = params, *end = it + shaderParamFormats.count; it != end; ++it) it->Fix(offset);
+    shaderOps.Fix(offset);
+    materialOps.Fix(offset);
+    geomOps.Fix(offset);
+    rendOps.Fix(offset);
+    shaderParamFormats.Fix(offset);
+}
+#endif
 // ---- small functions that were inline in the original headers (they are weak symbols in the retail build)
-// Activate__Q25World16EntityHandleBaseFRCQ24Util8Referrer
+//@ BlobData__Q27Domains8BlobloidCFv
+#ifdef HK_BODIES
+inline char *Domains::Blobloid::BlobData() const {
+    if (IsCustomAlloc())
+        return customAlloc->Data();
+    return memHandle->Data();
+}
+#endif
+//@ Activate__Q25World16EntityHandleBaseFRCQ24Util8Referrer
 inline void World::EntityHandleBase::Activate(const Util::Referrer &referrer) {
     if (rc.GetCount() == 0) {
         World::EntityStub *deadStub = stub;
@@ -62213,7 +65724,7 @@ inline void World::EntityHandleBase::Activate(const Util::Referrer &referrer) {
     }
     rc.Increment(referrer);
 }
-// Deactivate__Q25World16EntityHandleBaseFRCQ24Util8Referrer
+//@ Deactivate__Q25World16EntityHandleBaseFRCQ24Util8Referrer
 inline void World::EntityHandleBase::Deactivate(const Util::Referrer &referrer) {
     rc.Decrement(referrer);
     if (rc.GetCount() == 0) {
@@ -62224,48 +65735,44 @@ inline void World::EntityHandleBase::Deactivate(const Util::Referrer &referrer) 
         goodie->DeactivateEntity(this, deadEntity);
     }
 }
-// Active__Q25World16EntityHandleBaseCFv
+//@ Active__Q25World16EntityHandleBaseCFv
 inline bool World::EntityHandleBase::Active() const {
     return rc.GetCount() > 0;
 }
-// ApplyExternalVelocity__12zNPCSteeringFPC5xVec3
+//@ ApplyExternalVelocity__12zNPCSteeringFPC5xVec3
 inline void zNPCSteering::ApplyExternalVelocity(const xVec3 *vel) { externalVelocityAccum += *vel; }
-// Assign__Q24Math6VectorFPCf
+//@ Assign__Q24Math6VectorFPCf
 inline void Math::Vector::Assign(const float *p) { Assign(p[0], p[1], p[2]); }
-// Assign__Q24Math6VectorFfff
+//@ Assign__Q24Math6VectorFfff
 inline void Math::Vector::Assign(float x, float y, float z)
 {
     this->x() = x;
     this->y() = y;
     this->z() = z;
 }
-// Assign__Q24Math7Vector2Fff
+//@ Assign__Q24Math7Vector2Fff
 inline void Math::Vector2::Assign(float a0, float a1) {
     this->data.x = a0;
     this->data.y = a1;
 }
-// Assign__Q24Math7Vector4Fffff
+//@ Assign__Q24Math7Vector4Fffff
 inline void Math::Vector4::Assign(float a0, float a1, float a2, float a3) {
     this->data.x = a0;
     this->data.y = a1;
     this->data.z = a2;
     this->data.w = a3;
 }
-// Assign__Q28Graphics7SamplerFPQ28Graphics7TextureRCQ28Graphics14SamplerContext
-inline void Graphics::Sampler::Assign(Graphics::Texture *a0, const Graphics::SamplerContext &a1) {
-    unsigned int t1 = a1.wad;
-    this->context = a1;
-    this->texture = a0;
-    if (!a0) {
-        return;
+//@ Assign__Q28Graphics7SamplerFPQ28Graphics7TextureRCQ28Graphics14SamplerContext
+inline void Graphics::Sampler::Assign(Graphics::Texture *newTexture, const Graphics::SamplerContext &newContext) {
+    context = newContext;
+    texture = newTexture;
+    if (newTexture) {
+        context.SetAddressU((Graphics::SamplerStateAddress)newTexture->tileX);
+        context.SetAddressV((Graphics::SamplerStateAddress)newTexture->tileY);
+        context.SetAddressW((Graphics::SamplerStateAddress)newTexture->tileZ);
     }
-    unsigned int t2 = a0->tileX | (t1 & 0xfffffff8);
-    this->context.wad = t2;
-    unsigned int t3 = (t2 & -57) | (a0->tileY << 3);
-    this->context.wad = t3;
-    this->context.wad = (t3 & -449) | (a0->tileZ << 6);
 }
-// AttachRenderables__Q28Graphics5ModelFv
+//@ AttachRenderables__Q28Graphics5ModelFv
 inline void Graphics::Model::AttachRenderables() {
     int i;
     unsigned short t1;
@@ -62280,35 +65787,36 @@ inline void Graphics::Model::AttachRenderables() {
         i++;
     }
 }
-// Attach__Q28Graphics4NodeFv
+//@ Attach__Q28Graphics4NodeFv
+inline void Graphics::Node::ApplyAttach() { attached = true; RenderAttach(); }
 inline void Graphics::Node::Attach() {
-    this->updateThread = true;
-    this->attached = true;
-    this->RenderAttach();
+    NGASSERT(!Attached()); NGASSERT(IsUpdateThread());
+    updateThread = true;
+    Channel::DirectDispatchBegin();
+    ApplyAttach();
+    Channel::DirectDispatchEnd();
 }
-// CanShoot__7zNPCEveFv
+//@ CanShoot__7zNPCEveFv
 inline bool zNPCEve::CanShoot() {
     return this->laserRapidFireTimer >= -1e-05f && this->laserRapidFireTimer <= 1e-05f;
 }
-// ClearImpartedForce__7zPlayerFv
+//@ ClearImpartedForce__7zPlayerFv
 inline void zPlayer::ClearImpartedForce() {
     this->impartedForce = xVec3::m_Null;
 }
-// Clear__Q28Graphics16Renderable3DLinkFv
+//@ Clear__Q28Graphics16Renderable3DLinkFv
 inline void Graphics::Renderable3DLink::Clear() {
-    if (!this->rend) {
-        return;
+    if (rend) {
+        rend = 0;
+        rendPrev->rendNext = rendNext;
+        rendNext->rendPrev = rendPrev;
     }
-    Graphics::Renderable3DLink *t1 = this->rendPrev;
-    this->rend = 0;
-    t1->rendNext = this->rendNext;
-    this->rendNext->rendPrev = this->rendPrev;
 }
-// Clear_floor_collision__7zPlayerFv
+//@ Clear_floor_collision__7zPlayerFv
 inline void zPlayer::Clear_floor_collision() {
     this->zPlayerFlags = this->zPlayerFlags & -3;
 }
-// Create__Q28Graphics15LightSectorDataFUiUiPUcPQ24Math7Vector4PQ24Math7Vector4
+//@ Create__Q28Graphics15LightSectorDataFUiUiPUcPQ24Math7Vector4PQ24Math7Vector4
 inline void Graphics::LightSectorData::Create(unsigned int a0, unsigned int a1, unsigned char *a2, Math::Vector4 *a3, Math::Vector4 *a4) {
     this->pointCount = a0;
     this->spotCount = a1;
@@ -62317,30 +65825,27 @@ inline void Graphics::LightSectorData::Create(unsigned int a0, unsigned int a1, 
     this->spotBound = a4;
     this->ClearIndices();
 }
-// Detach__Q28Graphics4NodeFv
+//@ Detach__Q28Graphics4NodeFv
+inline void Graphics::Node::ApplyDetach() { attached = false; detachPending = false; RenderDetach(); }
 inline void Graphics::Node::Detach() {
-    this->attached = false;
-    this->detachPending = false;
-    this->RenderDetach();
+    NGASSERT(Attached()); NGASSERT(IsUpdateThread());
+    PostRenderChannel::DirectDispatchBegin();
+    ApplyDetach();
+    PostRenderChannel::DirectDispatchEnd();
 }
-// DoneMsg__15zNPCStateResultFv
+//@ DoneMsg__15zNPCStateResultFv
 inline eStateResultMsg zNPCStateResult::DoneMsg() {
     return (eStateResultMsg)(unsigned short)this->data;
 }
-// DvdCallback__Q32IO8LFDevice14FileHandleDataFlP11DVDFileInfo
-inline void IO::LFDevice::FileHandleData::DvdCallback(long a0, DVDFileInfo *a1) {
-    ((unk::FileHandleData *)a1)->lastResult = a0;
-    ((unk::FileHandleData *)a1)->done = true;
-}
-// Empty__Q24Util12PoolListBaseCFv
+//@ Empty__Q24Util12PoolListBaseCFv
 inline bool Util::PoolListBase::Empty() const {
     return this->size == 0;
 }
-// Empty__Q28Graphics15LightSectorDataFv
+//@ Empty__Q28Graphics15LightSectorDataFv
 inline bool Graphics::LightSectorData::Empty() {
     return (this->pointCount | this->spotCount) == 0;
 }
-// FindParam__Q28Graphics6EffectCFQ38Graphics6Effect12ExposureEnumi
+//@ FindParam__Q28Graphics6EffectCFQ38Graphics6Effect12ExposureEnumi
 inline unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum a0, int a1) const {
     ParamFormat *formats = this->params[a0].formats;
     if (a1 >= 0 && this->params[a0].count > a1) {
@@ -62348,7 +65853,7 @@ inline unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum
     }
     return 65535;
 }
-// Fix__Q24Sext10AnimViewerFl
+//@ Fix__Q24Sext10AnimViewerFl
 inline void Sext::AnimViewer::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x98))->Fix(addrOffset);
     ((Pointer32<unsigned long long *> *)((char *)this + 0x9c))->Fix(addrOffset);
@@ -62375,7 +65880,7 @@ inline void Sext::AnimViewer::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext10AxiomHumanFl
+//@ Fix__Q24Sext10AxiomHumanFl
 inline void Sext::AxiomHuman::Fix(long addrOffset) {
     this->EntAsset.ModelInstance.instanceParams.Fix(addrOffset);
     this->EntAsset.ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -62402,7 +65907,7 @@ inline void Sext::AxiomHuman::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext10LightAssetFl
+//@ Fix__Q24Sext10LightAssetFl
 inline void Sext::LightAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -62419,7 +65924,7 @@ inline void Sext::LightAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext10Pole_SwingFl
+//@ Fix__Q24Sext10Pole_SwingFl
 inline void Sext::Pole_Swing::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62442,7 +65947,7 @@ inline void Sext::Pole_Swing::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext10ScreenFadeFl
+//@ Fix__Q24Sext10ScreenFadeFl
 inline void Sext::ScreenFade::Fix(long addrOffset) {
     int t4;
     int t2;
@@ -62465,7 +65970,7 @@ inline void Sext::ScreenFade::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext10SoundNamedFl
+//@ Fix__Q24Sext10SoundNamedFl
 inline void Sext::SoundNamed::Fix(long a0) {
     this->Name._p += a0;
     this->BankSource.sourceString._p += a0;
@@ -62473,7 +65978,7 @@ inline void Sext::SoundNamed::Fix(long a0) {
         (&this->BankSource)->indices._p += a0;
     }
 }
-// Fix__Q24Sext10binary_poiFl
+//@ Fix__Q24Sext10binary_poiFl
 inline void Sext::binary_poi::Fix(long addrOffset) {
     unsigned int v1;
     int t2;
@@ -62496,7 +66001,7 @@ inline void Sext::binary_poi::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext10zCondAssetFl
+//@ Fix__Q24Sext10zCondAssetFl
 inline void Sext::zCondAsset::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62519,7 +66024,7 @@ inline void Sext::zCondAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext10zGustAssetFl
+//@ Fix__Q24Sext10zGustAssetFl
 inline void Sext::zGustAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -62535,7 +66040,7 @@ inline void Sext::zGustAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext10zTaskAssetFl
+//@ Fix__Q24Sext10zTaskAssetFl
 inline void Sext::zTaskAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -62551,11 +66056,11 @@ inline void Sext::zTaskAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext11AnimPackageFl
+//@ Fix__Q24Sext11AnimPackageFl
 inline void Sext::AnimPackage::Fix(long a0) {
     *(int *)((char *)this + 0x10) = *(int *)((char *)this + 0x10) + a0;
 }
-// Fix__Q24Sext11CurveCameraFl
+//@ Fix__Q24Sext11CurveCameraFl
 inline void Sext::CurveCamera::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -62590,7 +66095,7 @@ inline void Sext::CurveCamera::Fix(long addrOffset) {
         this->NumCurvesData.FourCurve.BeadValues.data._p = this->NumCurvesData.FourCurve.BeadValues.data._p + addrOffset;
     }
 }
-// Fix__Q24Sext11Pour_WidgetFl
+//@ Fix__Q24Sext11Pour_WidgetFl
 inline void Sext::Pour_Widget::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62613,7 +66118,7 @@ inline void Sext::Pour_Widget::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext11SpringboardFl
+//@ Fix__Q24Sext11SpringboardFl
 inline void Sext::Springboard::Fix(long addrOffset) {
     unsigned int v1;
     unsigned int t2;
@@ -62636,7 +66141,7 @@ inline void Sext::Springboard::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext11SwitchLeverFl
+//@ Fix__Q24Sext11SwitchLeverFl
 inline void Sext::SwitchLever::Fix(long addrOffset) {
     int t1;
     unsigned int v1;
@@ -62653,7 +66158,7 @@ inline void Sext::SwitchLever::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext11xGroupAssetFl
+//@ Fix__Q24Sext11xGroupAssetFl
 inline void Sext::xGroupAsset::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62676,7 +66181,7 @@ inline void Sext::xGroupAsset::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext11xTimerAssetFl
+//@ Fix__Q24Sext11xTimerAssetFl
 inline void Sext::xTimerAsset::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62699,7 +66204,7 @@ inline void Sext::xTimerAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext12Camera_TweakFl
+//@ Fix__Q24Sext12Camera_TweakFl
 inline void Sext::Camera_Tweak::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62722,7 +66227,7 @@ inline void Sext::Camera_Tweak::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext12ConversationFl
+//@ Fix__Q24Sext12ConversationFl
 inline void Sext::Conversation::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x24))->Fix(addrOffset);
     if (((Pointer32<unsigned long long *> *)((char *)this + 0x28))->Get()) {
@@ -62730,7 +66235,7 @@ inline void Sext::Conversation::Fix(long addrOffset) {
     }
     ((__EventLinksArray__ *)((char *)this + 0x2c))->Fix(addrOffset);
 }
-// Fix__Q24Sext12DecalEmitterFl
+//@ Fix__Q24Sext12DecalEmitterFl
 inline void Sext::DecalEmitter::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -62753,7 +66258,7 @@ inline void Sext::DecalEmitter::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext12FMVReferenceFl
+//@ Fix__Q24Sext12FMVReferenceFl
 inline void Sext::FMVReference::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62776,11 +66281,11 @@ inline void Sext::FMVReference::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext12InvokeASFuncFl
+//@ Fix__Q24Sext12InvokeASFuncFl
 inline void Sext::InvokeASFunc::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext12ParticleSinkFl
+//@ Fix__Q24Sext12ParticleSinkFl
 inline void Sext::ParticleSink::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -62803,7 +66308,7 @@ inline void Sext::ParticleSink::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext12RaftingBeadsFl
+//@ Fix__Q24Sext12RaftingBeadsFl
 inline void Sext::RaftingBeads::Fix(long a0) {
     if (!*(int *)((char *)this + 0x28)) {
         *(int *)((char *)this + 0xc) = *(int *)((char *)this + 0xc) + a0;
@@ -62819,7 +66324,7 @@ inline void Sext::RaftingBeads::Fix(long a0) {
     }
     *(int *)((char *)this + 0x24) = *(int *)((char *)this + 0x24) + a0;
 }
-// Fix__Q24Sext12xPortalAssetFl
+//@ Fix__Q24Sext12xPortalAssetFl
 inline void Sext::xPortalAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -62836,7 +66341,7 @@ inline void Sext::xPortalAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext12zBeaconAssetFl
+//@ Fix__Q24Sext12zBeaconAssetFl
 inline void Sext::zBeaconAsset::Fix(long addrOffset) {
     int t5;
     int t2;
@@ -62877,7 +66382,7 @@ inline void Sext::zBeaconAsset::Fix(long addrOffset) {
         *(int *)((char *)this + 0x5c) = t8 + addrOffset;
     }
 }
-// Fix__Q24Sext13CarryableTypeFl
+//@ Fix__Q24Sext13CarryableTypeFl
 inline void Sext::CarryableType::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -62900,7 +66405,7 @@ inline void Sext::CarryableType::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext13FXScriptAssetFl
+//@ Fix__Q24Sext13FXScriptAssetFl
 inline void Sext::FXScriptAsset::Fix(long a0) {
     this->fxScriptList.data.Fix(a0);
     char *e_v1 = (char *)this->fxScriptList.data.Get() + this->fxScriptList.count * 40;
@@ -62911,7 +66416,7 @@ inline void Sext::FXScriptAsset::Fix(long a0) {
         }
     }
 }
-// Fix__Q24Sext13GradientCurveFl
+//@ Fix__Q24Sext13GradientCurveFl
 inline void Sext::GradientCurve::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -62927,7 +66432,7 @@ inline void Sext::GradientCurve::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext13NPCGroupAssetFl
+//@ Fix__Q24Sext13NPCGroupAssetFl
 inline void Sext::NPCGroupAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -62943,14 +66448,14 @@ inline void Sext::NPCGroupAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext13OneLinerAssetFl
+//@ Fix__Q24Sext13OneLinerAssetFl
 inline void Sext::OneLinerAsset::Fix(long a0) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x2c))->Fix(a0);
     if (((Pointer32<unsigned long long *> *)((char *)this + 0x30))->Get()) {
         ((Pointer32<unsigned long long *> *)((char *)this + 0x30))->Fix(a0);
     }
 }
-// Fix__Q24Sext13PlayerAnimSeqFl
+//@ Fix__Q24Sext13PlayerAnimSeqFl
 inline void Sext::PlayerAnimSeq::Fix(long a0) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x8))->Fix(a0);
     char *e_v1 = (char *)((Pointer32<unsigned long long *> *)((char *)this + 0x8))->Get() + *(int *)((char *)this + 0x4) * 48;
@@ -62961,7 +66466,7 @@ inline void Sext::PlayerAnimSeq::Fix(long a0) {
         }
     }
 }
-// Fix__Q24Sext13RibbonEmitterFl
+//@ Fix__Q24Sext13RibbonEmitterFl
 inline void Sext::RibbonEmitter::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -62984,11 +66489,11 @@ inline void Sext::RibbonEmitter::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext13SetASVariableFl
+//@ Fix__Q24Sext13SetASVariableFl
 inline void Sext::SetASVariable::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext13TriggerOGBaseFl
+//@ Fix__Q24Sext13TriggerOGBaseFl
 inline void Sext::TriggerOGBase::Fix(long addrOffset) {
     this->ModelInstance.instanceParams.Fix(addrOffset);
     this->ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -63006,7 +66511,7 @@ inline void Sext::TriggerOGBase::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext13UI_ControllerFl
+//@ Fix__Q24Sext13UI_ControllerFl
 inline void Sext::UI_Controller::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63029,7 +66534,7 @@ inline void Sext::UI_Controller::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext13xCounterAssetFl
+//@ Fix__Q24Sext13xCounterAssetFl
 inline void Sext::xCounterAsset::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63052,7 +66557,7 @@ inline void Sext::xCounterAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext13zMG2PCamAssetFl
+//@ Fix__Q24Sext13zMG2PCamAssetFl
 inline void Sext::zMG2PCamAsset::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63075,7 +66580,7 @@ inline void Sext::zMG2PCamAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext13zMissionAssetFl
+//@ Fix__Q24Sext13zMissionAssetFl
 inline void Sext::zMissionAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -63092,7 +66597,7 @@ inline void Sext::zMissionAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext13zTriggerAssetFl
+//@ Fix__Q24Sext13zTriggerAssetFl
 inline void Sext::zTriggerAsset::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x78))->Fix(addrOffset);
     ((Pointer32<unsigned long long *> *)((char *)this + 0x7c))->Fix(addrOffset);
@@ -63119,7 +66624,7 @@ inline void Sext::zTriggerAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext14CarlLedgeHoistFl
+//@ Fix__Q24Sext14CarlLedgeHoistFl
 inline void Sext::CarlLedgeHoist::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63142,7 +66647,7 @@ inline void Sext::CarlLedgeHoist::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext14Climbable_RopeFl
+//@ Fix__Q24Sext14Climbable_RopeFl
 inline void Sext::Climbable_Rope::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63165,7 +66670,7 @@ inline void Sext::Climbable_Rope::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext14JSP_Extra_DataFl
+//@ Fix__Q24Sext14JSP_Extra_DataFl
 inline void Sext::JSP_Extra_Data::Fix(long addrOffset) {
     int t1;
     unsigned int v1;
@@ -63182,7 +66687,7 @@ inline void Sext::JSP_Extra_Data::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext14NPCGroupCircleFl
+//@ Fix__Q24Sext14NPCGroupCircleFl
 inline void Sext::NPCGroupCircle::Fix(long addrOffset) {
     int n2;
     n2 = *(int *)((char *)this + 0x24) + addrOffset;
@@ -63201,7 +66706,7 @@ inline void Sext::NPCGroupCircle::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext14TrapProjectileFl
+//@ Fix__Q24Sext14TrapProjectileFl
 inline void Sext::TrapProjectile::Fix(long addrOffset) {
     this->EntAsset.ModelInstance.instanceParams.Fix(addrOffset);
     this->EntAsset.ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -63228,7 +66733,7 @@ inline void Sext::TrapProjectile::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext14UI_User_StringFl
+//@ Fix__Q24Sext14UI_User_StringFl
 inline void Sext::UI_User_String::Fix(long addrOffset) {
     int t4;
     unsigned int v1;
@@ -63251,7 +66756,7 @@ inline void Sext::UI_User_String::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext14zEventSpyAssetFl
+//@ Fix__Q24Sext14zEventSpyAssetFl
 inline void Sext::zEventSpyAsset::Fix(long addrOffset) {
     this->from.data._p += addrOffset;
     this->to.data._p += addrOffset;
@@ -63264,7 +66769,7 @@ inline void Sext::zEventSpyAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)v1, (void *)*(int *)((char *)v1 + 0x4));
     }
 }
-// Fix__Q24Sext14zPOWGroupAssetFl
+//@ Fix__Q24Sext14zPOWGroupAssetFl
 inline void Sext::zPOWGroupAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63288,7 +66793,7 @@ inline void Sext::zPOWGroupAsset::Fix(long addrOffset) {
     }
     this->triggers.data._p += addrOffset;
 }
-// Fix__Q24Sext14zSaveLoadAssetFl
+//@ Fix__Q24Sext14zSaveLoadAssetFl
 inline void Sext::zSaveLoadAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63311,7 +66816,7 @@ inline void Sext::zSaveLoadAsset::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext15ExplosiveObjectFl
+//@ Fix__Q24Sext15ExplosiveObjectFl
 inline void Sext::ExplosiveObject::Fix(long addrOffset) {
     this->ModelInstance.instanceParams.Fix(addrOffset);
     this->ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -63338,11 +66843,11 @@ inline void Sext::ExplosiveObject::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext15PlaySoundByNameFl
+//@ Fix__Q24Sext15PlaySoundByNameFl
 inline void Sext::PlaySoundByName::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext15ProjectileAssetFl
+//@ Fix__Q24Sext15ProjectileAssetFl
 inline void Sext::ProjectileAsset::Fix(long a0) {
     this->ModelInstance.instanceParams.Fix(a0);
     this->ModelInstance.renderCustomizers.Fix(a0);
@@ -63359,7 +66864,7 @@ inline void Sext::ProjectileAsset::Fix(long a0) {
         this->SoundsPhysics.SoundRoll.indices.Fix(a0);
     }
 }
-// Fix__Q24Sext15Pushable_ObjectFl
+//@ Fix__Q24Sext15Pushable_ObjectFl
 inline void Sext::Pushable_Object::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -63376,7 +66881,7 @@ inline void Sext::Pushable_Object::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext15RubbleGeneratorFl
+//@ Fix__Q24Sext15RubbleGeneratorFl
 inline void Sext::RubbleGenerator::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x3c))->Fix(addrOffset);
     char *e_v1 = (char *)((Pointer32<unsigned long long *> *)((char *)this + 0x3c))->Get() + *(int *)((char *)this + 0x38) * 64;
@@ -63394,11 +66899,11 @@ inline void Sext::RubbleGenerator::Fix(long addrOffset) {
     }
     ((__EventLinksArray__ *)((char *)this + 0x80))->Fix(addrOffset);
 }
-// Fix__Q24Sext15StopSoundByNameFl
+//@ Fix__Q24Sext15StopSoundByNameFl
 inline void Sext::StopSoundByName::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext15StringReferenceFl
+//@ Fix__Q24Sext15StringReferenceFl
 inline void Sext::StringReference::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63421,7 +66926,7 @@ inline void Sext::StringReference::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext15SurfaceGamePlayFl
+//@ Fix__Q24Sext15SurfaceGamePlayFl
 inline void Sext::SurfaceGamePlay::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63444,7 +66949,7 @@ inline void Sext::SurfaceGamePlay::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext15transition_timeFl
+//@ Fix__Q24Sext15transition_timeFl
 inline void Sext::transition_time::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63467,7 +66972,7 @@ inline void Sext::transition_time::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext15xEntPlayerAssetFl
+//@ Fix__Q24Sext15xEntPlayerAssetFl
 inline void Sext::xEntPlayerAsset::Fix(long addrOffset) {
     this->ModelInstance.instanceParams.Fix(addrOffset);
     this->ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -63485,7 +66990,7 @@ inline void Sext::xEntPlayerAsset::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext15xMovePointAssetFl
+//@ Fix__Q24Sext15xMovePointAssetFl
 inline void Sext::xMovePointAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -63501,7 +67006,7 @@ inline void Sext::xMovePointAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext15xSimpleObjAssetFl
+//@ Fix__Q24Sext15xSimpleObjAssetFl
 inline void Sext::xSimpleObjAsset::Fix(long addrOffset) {
     this->ModelInstance.instanceParams.Fix(addrOffset);
     this->ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -63519,7 +67024,7 @@ inline void Sext::xSimpleObjAsset::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext15zDirectionAssetFl
+//@ Fix__Q24Sext15zDirectionAssetFl
 inline void Sext::zDirectionAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63542,7 +67047,7 @@ inline void Sext::zDirectionAsset::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext15zPOWObjectAssetFl
+//@ Fix__Q24Sext15zPOWObjectAssetFl
 inline void Sext::zPOWObjectAsset::Fix(long addrOffset) {
     this->PhysicsData.SoundsPhysics.SoundHit.sourceString.Fix(addrOffset);
     if (this->PhysicsData.SoundsPhysics.SoundHit.indices.Get()) {
@@ -63558,7 +67063,7 @@ inline void Sext::zPOWObjectAsset::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext15zScaleformAssetFl
+//@ Fix__Q24Sext15zScaleformAssetFl
 inline void Sext::zScaleformAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int t2;
@@ -63581,7 +67086,7 @@ inline void Sext::zScaleformAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext16Analog_DirectionFl
+//@ Fix__Q24Sext16Analog_DirectionFl
 inline void Sext::Analog_Direction::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63604,7 +67109,7 @@ inline void Sext::Analog_Direction::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext16BoulderGeneratorFl
+//@ Fix__Q24Sext16BoulderGeneratorFl
 inline void Sext::BoulderGenerator::Fix(long addrOffset) {
     unsigned int v1;
     int t2;
@@ -63627,7 +67132,7 @@ inline void Sext::BoulderGenerator::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext16Carryable_ObjectFl
+//@ Fix__Q24Sext16Carryable_ObjectFl
 inline void Sext::Carryable_Object::Fix(long addrOffset) {
     this->EntAsset.ModelInstance.instanceParams.Fix(addrOffset);
     this->EntAsset.ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -63645,7 +67150,7 @@ inline void Sext::Carryable_Object::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext16ShrapnelAssetDefFl
+//@ Fix__Q24Sext16ShrapnelAssetDefFl
 inline void Sext::ShrapnelAssetDef::Fix(long a0) {
     this->fragList.data.Fix(a0);
     char *e_v1 = (char *)this->fragList.data.Get() + this->fragList.count * 280;
@@ -63668,11 +67173,11 @@ inline void Sext::ShrapnelAssetDef::Fix(long a0) {
         }
     }
 }
-// Fix__Q24Sext16TextboxSetStringFl
+//@ Fix__Q24Sext16TextboxSetStringFl
 inline void Sext::TextboxSetString::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext16object_generatorFl
+//@ Fix__Q24Sext16object_generatorFl
 inline void Sext::object_generator::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63699,7 +67204,7 @@ inline void Sext::object_generator::Fix(long addrOffset) {
     t6 = this->modelInstance.renderCustomizers._p;
     this->modelInstance.renderCustomizers._p = t6 + addrOffset;
 }
-// Fix__Q24Sext16zBugSpawnerAssetFl
+//@ Fix__Q24Sext16zBugSpawnerAssetFl
 inline void Sext::zBugSpawnerAsset::Fix(long addrOffset) {
     int t1;
     unsigned int v1;
@@ -63717,7 +67222,7 @@ inline void Sext::zBugSpawnerAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext16zCheckpointAssetFl
+//@ Fix__Q24Sext16zCheckpointAssetFl
 inline void Sext::zCheckpointAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -63733,7 +67238,7 @@ inline void Sext::zCheckpointAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext16zDispatcherAssetFl
+//@ Fix__Q24Sext16zDispatcherAssetFl
 inline void Sext::zDispatcherAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -63756,7 +67261,7 @@ inline void Sext::zDispatcherAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17Analog_DeflectionFl
+//@ Fix__Q24Sext17Analog_DeflectionFl
 inline void Sext::Analog_Deflection::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63779,7 +67284,7 @@ inline void Sext::Analog_Deflection::Fix(long addrOffset) {
         v1 = v1 + 40;
     }
 }
-// Fix__Q24Sext17DestructibleAssetFl
+//@ Fix__Q24Sext17DestructibleAssetFl
 inline void Sext::DestructibleAsset::Fix(long a0) {
     this->States.data.Fix(a0);
     char *e_v1 = (char *)this->States.data.Get() + this->States.count * 80;
@@ -63802,13 +67307,13 @@ inline void Sext::DestructibleAsset::Fix(long a0) {
         this->SoundIdle.indices.Fix(a0);
     }
 }
-// Fix__Q24Sext17EventArrayElementFl
+//@ Fix__Q24Sext17EventArrayElementFl
 inline void Sext::EventArrayElement::Fix(long addrOffset) {
     int t1 = *(int *)((char *)this + 0x4) + addrOffset;
     *(int *)((char *)this + 0x4) = t1;
     Sext::FixWmlType(addrOffset, *(int *)this, (void *)t1);
 }
-// Fix__Q24Sext17Lens_Flare_ParamsFl
+//@ Fix__Q24Sext17Lens_Flare_ParamsFl
 inline void Sext::Lens_Flare_Params::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63831,7 +67336,7 @@ inline void Sext::Lens_Flare_Params::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17Lens_Flare_SourceFl
+//@ Fix__Q24Sext17Lens_Flare_SourceFl
 inline void Sext::Lens_Flare_Source::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63854,7 +67359,7 @@ inline void Sext::Lens_Flare_Source::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17NPCGroupCentipedeFl
+//@ Fix__Q24Sext17NPCGroupCentipedeFl
 inline void Sext::NPCGroupCentipede::Fix(long addrOffset) {
     this->NPCs.data._p = (this->NPCs.data._p + addrOffset);
     unsigned int t2 = this->EventLinksNew.EventLinksArray.data._p + addrOffset;
@@ -63871,7 +67376,7 @@ inline void Sext::NPCGroupCentipede::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17PhysicsDataStructFl
+//@ Fix__Q24Sext17PhysicsDataStructFl
 inline void Sext::PhysicsDataStruct::Fix(long a0) {
     this->SoundsPhysics.SoundHit.sourceString.Fix(a0);
     if (this->SoundsPhysics.SoundHit.indices.Get()) {
@@ -63886,12 +67391,12 @@ inline void Sext::PhysicsDataStruct::Fix(long a0) {
         this->SoundsPhysics.SoundRoll.indices.Fix(a0);
     }
 }
-// Fix__Q24Sext17UIDModelReferenceFl
+//@ Fix__Q24Sext17UIDModelReferenceFl
 inline void Sext::UIDModelReference::Fix(long a0) {
     this->mia.instanceParams._p = this->mia.instanceParams._p + a0;
     this->mia.renderCustomizers._p = this->mia.renderCustomizers._p + a0;
 }
-// Fix__Q24Sext17Use_Property_BombFl
+//@ Fix__Q24Sext17Use_Property_BombFl
 inline void Sext::Use_Property_Bomb::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63914,7 +67419,7 @@ inline void Sext::Use_Property_Bomb::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17Use_Property_HideFl
+//@ Fix__Q24Sext17Use_Property_HideFl
 inline void Sext::Use_Property_Hide::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63937,7 +67442,7 @@ inline void Sext::Use_Property_Hide::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17Use_Property_RollFl
+//@ Fix__Q24Sext17Use_Property_RollFl
 inline void Sext::Use_Property_Roll::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -63960,7 +67465,7 @@ inline void Sext::Use_Property_Roll::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext17zSoundsNamedAssetFl
+//@ Fix__Q24Sext17zSoundsNamedAssetFl
 inline void Sext::zSoundsNamedAsset::Fix(long addrOffset) {
     this->Sounds.data.Fix(addrOffset);
     char *e_v1 = (char *)this->Sounds.data.Get() + this->Sounds.count * 16;
@@ -63973,7 +67478,7 @@ inline void Sext::zSoundsNamedAsset::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext17zTunnelCurveAssetFl
+//@ Fix__Q24Sext17zTunnelCurveAssetFl
 inline void Sext::zTunnelCurveAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -63989,7 +67494,7 @@ inline void Sext::zTunnelCurveAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext18Function_GeneratorFl
+//@ Fix__Q24Sext18Function_GeneratorFl
 inline void Sext::Function_Generator::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64012,7 +67517,7 @@ inline void Sext::Function_Generator::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18Lens_Flare_ElementFl
+//@ Fix__Q24Sext18Lens_Flare_ElementFl
 inline void Sext::Lens_Flare_Element::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64035,7 +67540,7 @@ inline void Sext::Lens_Flare_Element::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18NPCPerceptionAssetFl
+//@ Fix__Q24Sext18NPCPerceptionAssetFl
 inline void Sext::NPCPerceptionAsset::Fix(long a0) {
     unsigned int t2 = this->PerceptionTypes.data._p + a0;
     this->PerceptionTypes.data._p = t2;
@@ -64046,7 +67551,7 @@ inline void Sext::NPCPerceptionAsset::Fix(long a0) {
         v1 = v1 + 16;
     }
 }
-// Fix__Q24Sext18Rumble_Box_EmitterFl
+//@ Fix__Q24Sext18Rumble_Box_EmitterFl
 inline void Sext::Rumble_Box_Emitter::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64069,7 +67574,7 @@ inline void Sext::Rumble_Box_Emitter::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18RuntimeEntityAssetFl
+//@ Fix__Q24Sext18RuntimeEntityAssetFl
 inline void Sext::RuntimeEntityAsset::Fix(long a0) {
     this->ModelInstance.instanceParams.Fix(a0);
     this->ModelInstance.renderCustomizers.Fix(a0);
@@ -64086,7 +67591,7 @@ inline void Sext::RuntimeEntityAsset::Fix(long a0) {
         this->SoundsPhysics.SoundRoll.indices.Fix(a0);
     }
 }
-// Fix__Q24Sext18RussellDanglePointFl
+//@ Fix__Q24Sext18RussellDanglePointFl
 inline void Sext::RussellDanglePoint::Fix(long addrOffset) {
     int t2;
     int t4;
@@ -64109,7 +67614,7 @@ inline void Sext::RussellDanglePoint::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18TriggerEntityAssetFl
+//@ Fix__Q24Sext18TriggerEntityAssetFl
 inline void Sext::TriggerEntityAsset::Fix(long addrOffset) {
     this->ModelInstance.instanceParams.Fix(addrOffset);
     this->ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -64137,7 +67642,7 @@ inline void Sext::TriggerEntityAsset::Fix(long addrOffset) {
     }
     this->Entities.data.Fix(addrOffset);
 }
-// Fix__Q24Sext18Use_Property_GlideFl
+//@ Fix__Q24Sext18Use_Property_GlideFl
 inline void Sext::Use_Property_Glide::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64160,7 +67665,7 @@ inline void Sext::Use_Property_Glide::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18Use_Property_RepelFl
+//@ Fix__Q24Sext18Use_Property_RepelFl
 inline void Sext::Use_Property_Repel::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64183,7 +67688,7 @@ inline void Sext::Use_Property_Repel::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18Use_Property_SwipeFl
+//@ Fix__Q24Sext18Use_Property_SwipeFl
 inline void Sext::Use_Property_Swipe::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64206,7 +67711,7 @@ inline void Sext::Use_Property_Swipe::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18camera_param_assetFl
+//@ Fix__Q24Sext18camera_param_assetFl
 inline void Sext::camera_param_asset::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64229,7 +67734,7 @@ inline void Sext::camera_param_asset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext18zScenePackageAssetFl
+//@ Fix__Q24Sext18zScenePackageAssetFl
 inline void Sext::zScenePackageAsset::Fix(long addrOffset) {
     int t1;
     unsigned int v1;
@@ -64245,7 +67750,7 @@ inline void Sext::zScenePackageAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext19ExplosivePropertiesFl
+//@ Fix__Q24Sext19ExplosivePropertiesFl
 inline void Sext::ExplosiveProperties::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64268,7 +67773,7 @@ inline void Sext::ExplosiveProperties::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext19Light_Effect_StrobeFl
+//@ Fix__Q24Sext19Light_Effect_StrobeFl
 inline void Sext::Light_Effect_Strobe::Fix(long addrOffset) {
     unsigned int v1;
     int t2;
@@ -64291,7 +67796,7 @@ inline void Sext::Light_Effect_Strobe::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext19SoundSourcesPhysicsFl
+//@ Fix__Q24Sext19SoundSourcesPhysicsFl
 inline void Sext::SoundSourcesPhysics::Fix(long a0) {
     this->SoundHit.sourceString.Fix(a0);
     if (this->SoundHit.indices.Get()) {
@@ -64306,7 +67811,7 @@ inline void Sext::SoundSourcesPhysics::Fix(long a0) {
         this->SoundRoll.indices.Fix(a0);
     }
 }
-// Fix__Q24Sext19TriggerPhantomAssetFl
+//@ Fix__Q24Sext19TriggerPhantomAssetFl
 inline void Sext::TriggerPhantomAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64333,7 +67838,7 @@ inline void Sext::TriggerPhantomAsset::Fix(long addrOffset) {
     t6 = this->EntitiesExclude.data._p;
     this->EntitiesExclude.data._p = t6 + addrOffset;
 }
-// Fix__Q24Sext19zMissionBeaconAssetFl
+//@ Fix__Q24Sext19zMissionBeaconAssetFl
 inline void Sext::zMissionBeaconAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -64350,7 +67855,7 @@ inline void Sext::zMissionBeaconAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext20Button_Masher_WidgetFl
+//@ Fix__Q24Sext20Button_Masher_WidgetFl
 inline void Sext::Button_Masher_Widget::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64373,7 +67878,7 @@ inline void Sext::Button_Masher_Widget::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext20Cooking_Station_NodeFl
+//@ Fix__Q24Sext20Cooking_Station_NodeFl
 inline void Sext::Cooking_Station_Node::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64396,7 +67901,7 @@ inline void Sext::Cooking_Station_Node::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext20FXScriptSpawnPtAssetFl
+//@ Fix__Q24Sext20FXScriptSpawnPtAssetFl
 inline void Sext::FXScriptSpawnPtAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64419,7 +67924,7 @@ inline void Sext::FXScriptSpawnPtAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext20Generic_Use_PropertyFl
+//@ Fix__Q24Sext20Generic_Use_PropertyFl
 inline void Sext::Generic_Use_Property::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64442,7 +67947,7 @@ inline void Sext::Generic_Use_Property::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext20Light_Effect_FlickerFl
+//@ Fix__Q24Sext20Light_Effect_FlickerFl
 inline void Sext::Light_Effect_Flicker::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64465,7 +67970,7 @@ inline void Sext::Light_Effect_Flicker::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext20Use_Property_AttractFl
+//@ Fix__Q24Sext20Use_Property_AttractFl
 inline void Sext::Use_Property_Attract::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64488,7 +67993,7 @@ inline void Sext::Use_Property_Attract::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext20zTortureChamberAssetFl
+//@ Fix__Q24Sext20zTortureChamberAssetFl
 inline void Sext::zTortureChamberAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -64504,7 +68009,7 @@ inline void Sext::zTortureChamberAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext21NPCGroupSpaceInvadersFl
+//@ Fix__Q24Sext21NPCGroupSpaceInvadersFl
 inline void Sext::NPCGroupSpaceInvaders::Fix(long addrOffset) {
     int n2 = *(int *)((char *)this + 0x24) + addrOffset;
     *(int *)((char *)this + 0x24) = n2;
@@ -64522,19 +68027,19 @@ inline void Sext::NPCGroupSpaceInvaders::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext21zPolygonalVolumeAssetFl
+//@ Fix__Q24Sext21zPolygonalVolumeAssetFl
 inline void Sext::zPolygonalVolumeAsset::Fix(long a0) {
     this->Bounds.Points.data._p = this->Bounds.Points.data._p + a0;
 }
-// Fix__Q24Sext23EventActionInvokeASFuncFl
+//@ Fix__Q24Sext23EventActionInvokeASFuncFl
 inline void Sext::EventActionInvokeASFunc::Fix(long a0) {
     this->param0._p = this->param0._p + a0;
 }
-// Fix__Q24Sext23InvokeMultiplayerASFuncFl
+//@ Fix__Q24Sext23InvokeMultiplayerASFuncFl
 inline void Sext::InvokeMultiplayerASFunc::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext23zBreakawayPlatformAssetFl
+//@ Fix__Q24Sext23zBreakawayPlatformAssetFl
 inline void Sext::zBreakawayPlatformAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64561,7 +68066,7 @@ inline void Sext::zBreakawayPlatformAsset::Fix(long addrOffset) {
     t6 = this->ModelInstance.renderCustomizers._p;
     this->ModelInstance.renderCustomizers._p = t6 + addrOffset;
 }
-// Fix__Q24Sext23zContextObjectPipeAssetFl
+//@ Fix__Q24Sext23zContextObjectPipeAssetFl
 inline void Sext::zContextObjectPipeAsset::Fix(long addrOffset) {
     unsigned int v1;
     unsigned int t3;
@@ -64581,7 +68086,7 @@ inline void Sext::zContextObjectPipeAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext24Rumble_Spherical_EmitterFl
+//@ Fix__Q24Sext24Rumble_Spherical_EmitterFl
 inline void Sext::Rumble_Spherical_Emitter::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64604,12 +68109,12 @@ inline void Sext::Rumble_Spherical_Emitter::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext25RenderedPhysicsModelAssetFl
+//@ Fix__Q24Sext25RenderedPhysicsModelAssetFl
 inline void Sext::RenderedPhysicsModelAsset::Fix(long a0) {
     *(int *)((char *)this + 0x38) = *(int *)((char *)this + 0x38) + a0;
     *(int *)((char *)this + 0x3c) = *(int *)((char *)this + 0x3c) + a0;
 }
-// Fix__Q24Sext25zFloatingCollectibleAssetFl
+//@ Fix__Q24Sext25zFloatingCollectibleAssetFl
 inline void Sext::zFloatingCollectibleAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64636,7 +68141,7 @@ inline void Sext::zFloatingCollectibleAsset::Fix(long addrOffset) {
     t6 = this->ModelInstance.renderCustomizers._p;
     this->ModelInstance.renderCustomizers._p = t6 + addrOffset;
 }
-// Fix__Q24Sext25zUIFlashOnScreenTextAssetFl
+//@ Fix__Q24Sext25zUIFlashOnScreenTextAssetFl
 inline void Sext::zUIFlashOnScreenTextAsset::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -64652,11 +68157,11 @@ inline void Sext::zUIFlashOnScreenTextAsset::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext27EventActionTextboxSetStringFl
+//@ Fix__Q24Sext27EventActionTextboxSetStringFl
 inline void Sext::EventActionTextboxSetString::Fix(long a0) {
     *(int *)this = *(int *)this + a0;
 }
-// Fix__Q24Sext28zContextObjectPointJumpAssetFl
+//@ Fix__Q24Sext28zContextObjectPointJumpAssetFl
 inline void Sext::zContextObjectPointJumpAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64679,11 +68184,11 @@ inline void Sext::zContextObjectPointJumpAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext34EventActionInvokeMultiplayerASFuncFl
+//@ Fix__Q24Sext34EventActionInvokeMultiplayerASFuncFl
 inline void Sext::EventActionInvokeMultiplayerASFunc::Fix(long a0) {
     this->param0._p = this->param0._p + a0;
 }
-// Fix__Q24Sext34Player_Location_Platform_ConnectorFl
+//@ Fix__Q24Sext34Player_Location_Platform_ConnectorFl
 inline void Sext::Player_Location_Platform_Connector::Fix(long addrOffset) {
     unsigned int t2;
     long v1;
@@ -64706,7 +68211,7 @@ inline void Sext::Player_Location_Platform_Connector::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext3BSPFl
+//@ Fix__Q24Sext3BSPFl
 inline void Sext::BSP::Fix(long addrOffset) {
     this->ModelInstance.instanceParams.Fix(addrOffset);
     this->ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -64724,7 +68229,7 @@ inline void Sext::BSP::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext3EveFl
+//@ Fix__Q24Sext3EveFl
 inline void Sext::Eve::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x98))->Fix(addrOffset);
     ((Pointer32<unsigned long long *> *)((char *)this + 0x9c))->Fix(addrOffset);
@@ -64751,7 +68256,7 @@ inline void Sext::Eve::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext4BeamFl
+//@ Fix__Q24Sext4BeamFl
 inline void Sext::Beam::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64774,23 +68279,23 @@ inline void Sext::Beam::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext5CurveFl
+//@ Fix__Q24Sext5CurveFl
 inline void Sext::Curve::Fix(long a0) {
     this->Knots.data._p = this->Knots.data._p + a0;
     this->ControlPoints.data._p = this->ControlPoints.data._p + a0;
 }
-// Fix__Q24Sext5DecalFl
+//@ Fix__Q24Sext5DecalFl
 inline void Sext::Decal::Fix(long a0) {
     *(int *)((char *)this + 0x40) = *(int *)((char *)this + 0x40) + a0;
 }
-// Fix__Q24Sext5LedgeFl
+//@ Fix__Q24Sext5LedgeFl
 inline void Sext::Ledge::Fix(long a0) {
     if (*(unsigned char *)((char *)this + 0x10)) {
         return;
     }
     *(int *)((char *)this + 0x1c) = *(int *)((char *)this + 0x1c) + a0;
 }
-// Fix__Q24Sext5SceneFl
+//@ Fix__Q24Sext5SceneFl
 inline void Sext::Scene::Fix(long addrOffset) {
     int t1;
     unsigned int v1;
@@ -64807,7 +68312,7 @@ inline void Sext::Scene::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext6LaunchFl
+//@ Fix__Q24Sext6LaunchFl
 inline void Sext::Launch::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64830,7 +68335,7 @@ inline void Sext::Launch::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext6MowbotFl
+//@ Fix__Q24Sext6MowbotFl
 inline void Sext::Mowbot::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x98))->Fix(addrOffset);
     ((Pointer32<unsigned long long *> *)((char *)this + 0x9c))->Fix(addrOffset);
@@ -64857,7 +68362,7 @@ inline void Sext::Mowbot::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext6OptionFl
+//@ Fix__Q24Sext6OptionFl
 inline void Sext::Option::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -64880,7 +68385,7 @@ inline void Sext::Option::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext6PuppetFl
+//@ Fix__Q24Sext6PuppetFl
 inline void Sext::Puppet::Fix(long addrOffset) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x98))->Fix(addrOffset);
     ((Pointer32<unsigned long long *> *)((char *)this + 0x9c))->Fix(addrOffset);
@@ -64907,11 +68412,11 @@ inline void Sext::Puppet::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext6RibbonFl
+//@ Fix__Q24Sext6RibbonFl
 inline void Sext::Ribbon::Fix(long a0) {
     *(int *)((char *)this + 0x5c) = *(int *)((char *)this + 0x5c) + a0;
 }
-// Fix__Q24Sext6RumbleFl
+//@ Fix__Q24Sext6RumbleFl
 inline void Sext::Rumble::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int t1;
@@ -64934,7 +68439,7 @@ inline void Sext::Rumble::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext6ScriptFl
+//@ Fix__Q24Sext6ScriptFl
 inline void Sext::Script::Fix(long addrOffset) {
     unsigned int t3;
     unsigned int t7;
@@ -64974,7 +68479,7 @@ inline void Sext::Script::Fix(long addrOffset) {
     }
     this->EventLinks._p = this->EventLinks._p + addrOffset;
 }
-// Fix__Q24Sext6UI_BoxFl
+//@ Fix__Q24Sext6UI_BoxFl
 inline void Sext::UI_Box::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -64997,7 +68502,7 @@ inline void Sext::UI_Box::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext7ChargerFl
+//@ Fix__Q24Sext7ChargerFl
 inline void Sext::Charger::Fix(long addrOffset) {
     this->EntAsset.ModelInstance.instanceParams.Fix(addrOffset);
     this->EntAsset.ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -65024,13 +68529,13 @@ inline void Sext::Charger::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext7LocatorFl
+//@ Fix__Q24Sext7LocatorFl
 inline void Sext::Locator::Fix(long a0) {
     this->name._p = this->name._p + a0;
     this->startTime.data._p = this->startTime.data._p + a0;
     this->stopTime.data._p = this->stopTime.data._p + a0;
 }
-// Fix__Q24Sext7PointerFl
+//@ Fix__Q24Sext7PointerFl
 inline void Sext::Pointer::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65053,7 +68558,7 @@ inline void Sext::Pointer::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext7StewardFl
+//@ Fix__Q24Sext7StewardFl
 inline void Sext::Steward::Fix(long addrOffset) {
     this->EntAsset.ModelInstance.instanceParams.Fix(addrOffset);
     this->EntAsset.ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -65080,7 +68585,7 @@ inline void Sext::Steward::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext7UI_TextFl
+//@ Fix__Q24Sext7UI_TextFl
 inline void Sext::UI_Text::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -65103,7 +68608,7 @@ inline void Sext::UI_Text::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext8AnimListFl
+//@ Fix__Q24Sext8AnimListFl
 inline void Sext::AnimList::Fix(long a0) {
     this->EntryList.data.Fix(a0);
     char *e_v1 = (char *)this->EntryList.data.Get() + this->EntryList.count * 32;
@@ -65114,7 +68619,7 @@ inline void Sext::AnimList::Fix(long a0) {
         }
     }
 }
-// Fix__Q24Sext8CatapultFl
+//@ Fix__Q24Sext8CatapultFl
 inline void Sext::Catapult::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -65137,7 +68642,7 @@ inline void Sext::Catapult::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext8MGD_LinkFl
+//@ Fix__Q24Sext8MGD_LinkFl
 inline void Sext::MGD_Link::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65160,7 +68665,7 @@ inline void Sext::MGD_Link::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext8NPCAssetFl
+//@ Fix__Q24Sext8NPCAssetFl
 inline void Sext::NPCAsset::Fix(long addrOffset) {
     this->EntAsset.ModelInstance.instanceParams.Fix(addrOffset);
     this->EntAsset.ModelInstance.renderCustomizers.Fix(addrOffset);
@@ -65178,7 +68683,7 @@ inline void Sext::NPCAsset::Fix(long addrOffset) {
     }
     this->EventLinksNew.EventLinksArray.Fix(addrOffset);
 }
-// Fix__Q24Sext8PushPullFl
+//@ Fix__Q24Sext8PushPullFl
 inline void Sext::PushPull::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65201,7 +68706,7 @@ inline void Sext::PushPull::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext8TwiddlerFl
+//@ Fix__Q24Sext8TwiddlerFl
 inline void Sext::Twiddler::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65224,7 +68729,7 @@ inline void Sext::Twiddler::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext8UI_GroupFl
+//@ Fix__Q24Sext8UI_GroupFl
 inline void Sext::UI_Group::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -65242,7 +68747,7 @@ inline void Sext::UI_Group::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext8UI_ModelFl
+//@ Fix__Q24Sext8UI_ModelFl
 inline void Sext::UI_Model::Fix(long addrOffset) {
     unsigned int t1;
     unsigned int v1;
@@ -65259,7 +68764,7 @@ inline void Sext::UI_Model::Fix(long addrOffset) {
         Sext::FixWmlType(addrOffset, *(int *)((char *)v1 + 0x8), (void *)*(int *)((char *)v1 + 0xc));
     }
 }
-// Fix__Q24Sext8text_boxFl
+//@ Fix__Q24Sext8text_boxFl
 inline void Sext::text_box::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65282,7 +68787,7 @@ inline void Sext::text_box::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext9LedgeGrabFl
+//@ Fix__Q24Sext9LedgeGrabFl
 inline void Sext::LedgeGrab::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65305,11 +68810,11 @@ inline void Sext::LedgeGrab::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext9LensFlareFl
+//@ Fix__Q24Sext9LensFlareFl
 inline void Sext::LensFlare::Fix(long a0) {
     this->spots.data._p = this->spots.data._p + a0;
 }
-// Fix__Q24Sext9ReferenceFl
+//@ Fix__Q24Sext9ReferenceFl
 inline void Sext::Reference::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65332,7 +68837,7 @@ inline void Sext::Reference::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext9TightropeFl
+//@ Fix__Q24Sext9TightropeFl
 inline void Sext::Tightrope::Fix(long addrOffset) {
     int t2;
     unsigned int v1;
@@ -65355,7 +68860,7 @@ inline void Sext::Tightrope::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext9UI_MotionFl
+//@ Fix__Q24Sext9UI_MotionFl
 inline void Sext::UI_Motion::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -65378,7 +68883,7 @@ inline void Sext::UI_Motion::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext9xCamAssetFl
+//@ Fix__Q24Sext9xCamAssetFl
 inline void Sext::xCamAsset::Fix(long addrOffset) {
     int t1;
     int t2;
@@ -65401,7 +68906,7 @@ inline void Sext::xCamAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// Fix__Q24Sext9xEntAssetFl
+//@ Fix__Q24Sext9xEntAssetFl
 inline void Sext::xEntAsset::Fix(long a0) {
     ((Pointer32<unsigned long long *> *)((char *)this + 0x78))->Fix(a0);
     ((Pointer32<unsigned long long *> *)((char *)this + 0x7c))->Fix(a0);
@@ -65418,7 +68923,7 @@ inline void Sext::xEntAsset::Fix(long a0) {
         ((Pointer32<unsigned long long *> *)((char *)this + 0xd8))->Fix(a0);
     }
 }
-// Fix__Q24Sext9xEnvAssetFl
+//@ Fix__Q24Sext9xEnvAssetFl
 inline void Sext::xEnvAsset::Fix(long addrOffset) {
     unsigned int t2;
     unsigned int v1;
@@ -65441,204 +68946,203 @@ inline void Sext::xEnvAsset::Fix(long addrOffset) {
         v1 += 40;
     }
 }
-// GETCOORD__Q24Math10CollKDTreeFRCQ24Math6VectorUi
-inline float Math::CollKDTree::GETCOORD(const Math::Vector &a0, unsigned int a1) {
-    return *(float *)((char *)&a0 + a1);
-}
-// GetAxis__Q34Math10CollKDTree6BranchFv
-inline unsigned int Math::CollKDTree::Branch::GetAxis() {
-    return this->leftInfo & 12;
-}
-// GetBoundRadiusXZ__10zNPCEntityCFv
+//@ GetBoundRadiusXZ__10zNPCEntityCFv
 inline float zNPCEntity::GetBoundRadiusXZ() const { return npcBound.GetBoundRadiusXZ(); }
-// GetBranchPtr__Q24Math10CollKDTreeCFUi
-inline Math::CollKDTree::Branch *Math::CollKDTree::GetBranchPtr(unsigned int a0) const {
-    return (Math::CollKDTree::Branch *)((char *)this->branchList + (a0 >> 4));
-}
-// GetDirtyDiscCallBack__Q22IO10MediaMogulFv
-inline IO::OGCallbacks *IO::MediaMogul::GetDirtyDiscCallBack() {
-    return IO::MediaMogul::ogCallbacks;
-}
-// GetDistance2__10zNPCEntityFPC5xVec3
+//@ GetDistance2__10zNPCEntityFPC5xVec3
 inline float zNPCEntity::GetDistance2(const xVec3 *a0) {
     return a0->Distance2(this->frame->mat.pos);
 }
-// GetMaterial__Q25World23ImmediateGeometryEntityCFv
+//@ GetMaterial__Q25World23ImmediateGeometryEntityCFv
 inline Graphics::Material *World::ImmediateGeometryEntity::GetMaterial() const {
     return &this->builderData.materialEnt->material;
 }
-// GetNPCCombat__9zNPCStateFv
+//@ GetNPCCombat__9zNPCStateFv
 inline zNPCCombat *zNPCState::GetNPCCombat() {
     return this->npcBase->npcCombat;
 }
-// GetNPCEntity__9zNPCStateFv
+//@ GetNPCEntity__9zNPCStateFv
 inline zNPCEntity *zNPCState::GetNPCEntity() {
     return this->npcBase->npcEntity;
 }
-// GetNPCPerception__9zNPCStateFv
+//@ GetNPCPerception__9zNPCStateFv
 inline zNPCPerception *zNPCState::GetNPCPerception() {
     return this->npcBase->npcPerception;
 }
-// -
-// GetOldPosition__10zNPCEntityCFv
+//@ -
+//@ GetOldPosition__10zNPCEntityCFv
 inline xVec3 *zNPCEntity::GetOldPosition() const {
     return &this->frame->oldmat.pos;
 }
-// GetParamDataSize__Q28Graphics6EffectCFQ38Graphics6Effect12ExposureEnum
+//@ GetParamDataSize__Q28Graphics6EffectCFQ38Graphics6Effect12ExposureEnum
 inline int Graphics::Effect::GetParamDataSize(Graphics::Effect::ExposureEnum a0) const {
     return (this->params[a0].dataSize + 15) & 0xfffffff0;
 }
-// GetParamFormatTable__Q28Graphics6EffectCFQ38Graphics6Effect12ExposureEnum
+//@ GetParamFormatTable__Q28Graphics6EffectCFQ38Graphics6Effect12ExposureEnum
 inline Graphics::Effect::ParamFormatTable *Graphics::Effect::GetParamFormatTable(Graphics::Effect::ExposureEnum a0) const {
     return (Graphics::Effect::ParamFormatTable *)(((char *)this + a0 * 12) + 40);
 }
-// GetPosition__10zNPCEntityCFv
+//@ GetPosition__10zNPCEntityCFv
 inline xVec3 *zNPCEntity::GetPosition() const {
     return &this->frame->mat.pos;
 }
-// GetRecipScale__Q28Graphics12Renderable3DCFv
+//@ GetRecipScale__Q28Graphics12Renderable3DCFv
 inline Math::Vector *Graphics::Renderable3D::GetRecipScale() const {
     return (Math::Vector *)&this->xform->recipScale;
 }
-// GetSeconds__Q26System4TimeCFv
+//@ GetSeconds__Q26System4TimeCFv
 inline float System::Time::GetSeconds() const {
     return (float)(System::TimePrivate::secondsPerTick * (double)this->ticks);
 }
 inline float System::Time::GetMilliseconds() const {
     return (float)(System::TimePrivate::millisecondsPerTick * (double)this->ticks);
 }
-// GetSkeleton__Q25World20ModelInstanceArticleCFv
+//@ GetSkeleton__Q25World20ModelInstanceArticleCFv
 inline Graphics::Skeleton *World::ModelInstanceArticle::GetSkeleton() const {
+    NGASSERT(Valid()); NGASSERT(protoEnt->skelBlob != 0);
     return &this->protoEnt->skelBlob->skel;
 }
-// GetTexture__Q25World21TextureResourceEntityFv
+//@ GetTexture__Q25World21TextureResourceEntityFv
+#ifndef HK_BODIES
 inline Graphics::Texture *World::TextureResourceEntity::GetTexture() {
     return &this->texMem->texture;
 }
-// GetTriangle__8zWallNetCFi
+#endif
+//@ GetTriangle__8zWallNetCFi
 inline zWallNetTriangle *zWallNet::GetTriangle(int a0) const {
     return &this->wallNetAsset->triangles[a0];
 }
-// GetTypeEnum__8zNPCBaseFv
+//@ GetTypeEnum__8zNPCBaseFv
 inline eNPCType zNPCBase::GetTypeEnum() {
     return this->type->npcTypeEnum;
 }
-// GetVelocity__10zNPCEntityCFv
+//@ GetVelocity__10zNPCEntityCFv
 inline xVec3 *zNPCEntity::GetVelocity() const {
     return &this->frame->vel;
 }
-// Get__Q212TriangleInfo15FixedPoint_2_14Fv
+//@ Get__Q212TriangleInfo15FixedPoint_2_14Fv
 inline float TriangleInfo::FixedPoint_2_14::Get() {
     return 6.103702e-05f * (float)this->data;
 }
-// Get_context_state__7zPlayerCFv
+//@ Get_context_state__7zPlayerCFv
 inline bool zPlayer::Get_context_state() const {
     return (this->zPlayerFlags & (1 << 25)) != 0;
 }
-// Get_defeated__7zPlayerCFv
+//@ Get_defeated__7zPlayerCFv
 inline bool zPlayer::Get_defeated() const {
     return (this->zPlayerFlags & (1 << 15)) != 0;
 }
-// Get_floor_collision__7zPlayerCFv
+//@ Get_floor_collision__7zPlayerCFv
 inline bool zPlayer::Get_floor_collision() const {
     return (this->zPlayerFlags & (1 << 1)) ? true : false;
 }
-// HaveSkeleton__Q25World20ModelInstanceArticleCFv
+//@ HaveSkeleton__Q25World20ModelInstanceArticleCFv
 inline bool World::ModelInstanceArticle::HaveSkeleton() const {
+    NGASSERT(Valid());
     return protoEnt->skelBlob != 0;
 }
-// GetRenderableCount__Q28Graphics5ModelCFv
+//@ GetRenderableCount__Q28Graphics5ModelCFv
 inline int Graphics::Model::GetRenderableCount() const { return renderableCount; }
-// Hide__Q28Graphics5ModelFPQ28Graphics5Scenei
+//@ Hide__Q28Graphics5ModelFPQ28Graphics5Scenei
 inline void Graphics::Model::Hide(Graphics::Scene *scene, int i) {
+    NGASSERT(modelProto != 0); NGASSERT(geoms != 0);
+    NGASSERT(scene != 0); NGASSERT((i >= 0) && (i < renderableCount)); NGASSERT(renderables[i]->GetShowScene() == scene || !renderables[i]->GetShowScene());
     if (renderables[i]->GetShowScene()) {
         renderables[i]->ResetShowScene();
         scene->AmendRemoveRenderable(renderables[i]);
     }
 }
-// Show__Q28Graphics5ModelFPQ28Graphics5Scenei
+//@ Show__Q28Graphics5ModelFPQ28Graphics5Scenei
 inline void Graphics::Model::Show(Graphics::Scene *scene, int i) {
+    NGASSERT(modelProto != 0); NGASSERT(geoms != 0);
+    NGASSERT(scene != 0); NGASSERT((i >= 0) && (i < renderableCount)); NGASSERT(!renderables[i]->GetShowScene() || renderables[i]->GetShowScene() == scene);
     if (renderables[i]->GetShowScene() != scene) {
         renderables[i]->SetShowScene(scene);
         scene->AmendAddRenderable(renderables[i]);
     }
 }
-// Show__Q28Graphics5ModelFPQ28Graphics5Scene
+//@ Show__Q28Graphics5ModelFPQ28Graphics5Scene
 inline void Graphics::Model::Show(Graphics::Scene *scene) {
+    NGASSERT(modelProto != 0); NGASSERT(geoms != 0);
     for (int i = 0; i < GetRenderableCount(); i++) {
         Show(scene, i);
     }
 }
-// Identity__Q24Math8Matrix43Fv
+//@ Identity__Q24Math8Matrix43Fv
+#ifdef HK_BODIES
+inline const Matrix43IdentityType &Math::Matrix43::Identity() { return _matIdentity; }
+#else
 inline Matrix43IdentityType *Math::Matrix43::Identity() {
     return (Matrix43IdentityType *)&Math::_matIdentity;
 }
-// InvalidateUpdateFrame__Q28Graphics5ModelFv
+#endif
+//@ InvalidateUpdateFrame__Q28Graphics5ModelFv
 inline void Graphics::Model::InvalidateUpdateFrame() {
     this->xforms->updateFrame = Globals::updateFrameNumber - 2;
 }
-// IsActive__16zNGLoadingScreenCFv
+//@ IsActive__16zNGLoadingScreenCFv
 inline bool zNGLoadingScreen::IsActive() const {
     return this->mAsset != 0;
 }
-// IsLeaf__Q34Math10CollKDTree6BranchFUi
-inline unsigned int Math::CollKDTree::Branch::IsLeaf(unsigned int a0) {
-    return a0 & 1;
-}
-// IsEvePlayer__7zPlayerFv
+//@ IsEvePlayer__7zPlayerFv
 inline bool zPlayer::IsEvePlayer() {
     return this->eName == PLAYER_EVE;
 }
-// IsWallePlayer__7zPlayerFv
+//@ IsWallePlayer__7zPlayerFv
 inline bool zPlayer::IsWallePlayer() {
     return this->eName == 0;
 }
-// Left__Q24Math6VectorFv
-inline VectorOneXType *Math::Vector::Left() {
-    return (VectorOneXType *)&Math::vec4OneX;
+//@ Left__Q24Math6VectorFv
+#ifdef HK_BODIES
+inline const Math::VectorOneXType &Math::Vector::Left() { return OneX(); }
+#else
+inline ::VectorOneXType *Math::Vector::Left() {
+    return (::VectorOneXType *)&Math::vec4OneX;
 }
-// Length__Q24Math7Vector2CFv
+#endif
+//@ Length__Q24Math7Vector2CFv
 inline float Math::Vector2::Length() const {
     float t1 = this->data.x * this->data.x + this->data.y * this->data.y;
     return Math::sqrtf(t1);
 }
-// MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector
+//@ MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector
 inline void Math::Matrix43::MakeEuler(const Math::Vector &euler)
 {
     MakeEulerInternal(euler);
     SetPos(Math::Vector::Zero());
 }
-// NPCEntity__19zNPCSteeringControlFv
+//@ NPCEntity__19zNPCSteeringControlFv
 inline zNPCEntity *zNPCSteeringControl::NPCEntity() { return npcBase->GetEntity(); }
-// NonVirtualDestroy__Q25World18xOGEntityWithModelFv
+//@ NonVirtualDestroy__Q25World18xOGEntityWithModelFv
 inline void World::xOGEntityWithModel::NonVirtualDestroy() {
     this->Destroy();
 }
-// OneW__Q24Math7Vector4Fv
+//@ OneW__Q24Math7Vector4Fv
 inline Math::Vector4 *Math::Vector4::OneW() {
     return (Math::Vector4 *)&Math::vec4OneW;
 }
-// OnlyDomainRef__Q27Domains8BlobloidCFUi
+//@ OnlyDomainRef__Q27Domains8BlobloidCFUi
 inline bool Domains::Blobloid::OnlyDomainRef(unsigned int a0) const {
     return a0 == this->domRefMaskList;
 }
-// Render__3zUICFv
+//@ Render__3zUICFv
 inline void zUI::Render() const {
     this->DoRender();
 }
-// SetBase__20zTriggerEntityStatusFP5xBase
+//@ SetBase__20zTriggerEntityStatusFP5xBase
 inline void zTriggerEntityStatus::SetBase(xBase *a0) {
     this->basePtr = a0;
     this->isInside = false;
     this->crossedTrigger = false;
 }
-// SetChildTransform__Q28Graphics5ModelFiRCQ24Math8Matrix43
-inline void Graphics::Model::SetChildTransform(int a0, const Math::Matrix43 &a1) {
-    this->childTransforms[a0] = a1;
-    this->childTransformDirty = true;
+//@ SetChildTransform__Q28Graphics5ModelFiRCQ24Math8Matrix43
+inline void Graphics::Model::SetChildTransform(int index, const Math::Matrix43 &mat) {
+    NGASSERT(modelProto != 0); NGASSERT(geoms != 0); NGASSERT(childTransforms != 0); NGASSERT(index < modelProto->GetChildTransformCount());
+    childTransforms[index] = mat;
+    childTransformDirty = true;
 }
-// SetColorMulAlpha__Q28Graphics10RenderableFf
+//@ SetColorMulAlpha__Q28Graphics10RenderableFf
 inline void Graphics::Renderable::SetColorMulAlpha(float a0) {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     *(float *)((char *)&this->paramData[this->colorMulHandle] + 0xc) = a0;
     Graphics::RenderableSceneRef *t1 = this->sceneRef;
     if (!t1) {
@@ -65652,20 +69156,17 @@ inline void Graphics::Renderable::SetColorMulAlpha(float a0) {
         return;
     }
 }
-// SetDepthRange__Q28Graphics8ViewportFff
+//@ SetDepthRange__Q28Graphics8ViewportFff
 inline void Graphics::Viewport::SetDepthRange(float a0, float a1) {
+    NGASSERT(NODE_THREAD_OK);
     this->zmin = a0;
     this->zmax = a1;
 }
-// SetDestinationEnt__14zNPCSeekActionFPC4xEnt
+//@ SetDestinationEnt__14zNPCSeekActionFPC4xEnt
 inline void zNPCSeekAction::SetDestinationEnt(const xEnt *a0) {
     this->moveToControl.destination.pDest = &a0->frame->mat.pos;
 }
-// SetDirtyDiscCallBack__Q22IO10MediaMogulFPQ22IO11OGCallbacks
-inline void IO::MediaMogul::SetDirtyDiscCallBack(IO::OGCallbacks *a0) {
-    IO::MediaMogul::ogCallbacks = a0;
-}
-// SetFOVY__Q28Graphics8ViewportFf
+//@ SetFOVY__Q28Graphics8ViewportFf
 inline void Graphics::Viewport::SetFOVY(float fovy) {
     float t3;
     float t2;
@@ -65676,14 +69177,14 @@ inline void Graphics::Viewport::SetFOVY(float fovy) {
     this->height = t4;
     this->width = t4 * t2;
 }
-// SetFogColor__Q28Graphics8ViewportFfff
+//@ SetFogColor__Q28Graphics8ViewportFfff
 inline void Graphics::Viewport::SetFogColor(float a0, float a1, float a2) {
     this->fogColor.data.x = a0;
     this->fogColor.data.y = a1;
     this->fogColor.data.z = a2;
     this->fogColor.data.w = 0.0f;
 }
-// SetFogStartEnd__Q28Graphics8ViewportFff
+//@ SetFogStartEnd__Q28Graphics8ViewportFff
 inline void Graphics::Viewport::SetFogStartEnd(float start, float end) {
     fogStart = start;
     fogEnd = end;
@@ -65695,20 +69196,21 @@ inline void Graphics::Viewport::SetFogStartEnd(float start, float end) {
         fogLerpParam.x() = -end * fogLerpParam.y();
     }
 }
-// SetGoal__12xSpringyVec3FRC5xVec3
+//@ SetGoal__12xSpringyVec3FRC5xVec3
 inline void xSpringyVec3::SetGoal(const xVec3 &a0) {
     this->mGoal.x = a0.x;
     this->mGoal.y = a0.y;
     this->mGoal.z = a0.z;
 }
-// SetLightKit__Q28Graphics12Renderable3DFPCQ28Graphics12LightKitDataUc
+//@ SetLightKit__Q28Graphics12Renderable3DFPCQ28Graphics12LightKitDataUc
 inline void Graphics::Renderable3D::SetLightKit(const Graphics::LightKitData *a0, unsigned char a1) {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     this->lightState.kit[0] = (Graphics::LightKitData *)a0;
     this->lightState.kit[1] = 0;
     this->lightState.kitScale.val[0] = a1;
     this->lightState.kitScale.val[1] = 0;
 }
-// SetLink__Q28Graphics16Renderable3DLinkFPQ28Graphics12Renderable3D
+//@ SetLink__Q28Graphics16Renderable3DLinkFPQ28Graphics12Renderable3D
 inline void Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *a0) {
     if (this->rend) {
         Graphics::Renderable3DLink *t1 = this->rendPrev;
@@ -65725,7 +69227,7 @@ inline void Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *a0) {
     a0->links.rendPrev->rendNext = this;
     a0->links.rendPrev = this;
 }
-// SetMoBlurSettings__Q28Graphics8ViewportFRCQ38Graphics8Viewport14MoBlurSettings
+//@ SetMoBlurSettings__Q28Graphics8ViewportFRCQ38Graphics8Viewport14MoBlurSettings
 inline void Graphics::Viewport::SetMoBlurSettings(const Graphics::Viewport::MoBlurSettings &a0) {
     this->moBlurSettings.enabled = a0.enabled;
     this->moBlurSettings.blurAmt = a0.blurAmt;
@@ -65733,49 +69235,53 @@ inline void Graphics::Viewport::SetMoBlurSettings(const Graphics::Viewport::MoBl
     this->moBlurSettings.blurCenter = a0.blurCenter;
     this->moBlurSettings.blurMaskScale = a0.blurMaskScale;
 }
-// SetNoCollision__14zWallNetCollisFv
+//@ SetNoCollision__14zWallNetCollisFv
 inline void zWallNetCollis::SetNoCollision() {
     *(unsigned char *)((char *)this + 0xb0) = (*(unsigned char *)((char *)this + 0xb0) | 16) & -9;
 }
-// SetOrthoProjection__Q28Graphics8ViewportFffff
+//@ SetOrthoProjection__Q28Graphics8ViewportFffff
 inline void Graphics::Viewport::SetOrthoProjection(float a0, float a1, float a2, float a3) {
+    NGASSERT(NODE_THREAD_OK);
     this->projMode = (Graphics::Viewport::ProjectionMode)2;
     this->width = a0;
     this->height = a1;
     this->znear = a2;
     this->zfar = a3;
 }
-// SetProjectionMode__Q28Graphics8ViewportFQ38Graphics8Viewport14ProjectionMode
-inline void Graphics::Viewport::SetProjectionMode(Graphics::Viewport::ProjectionMode mode) { projMode = mode; }
-// SetPerspProjectionZ__Q28Graphics8ViewportFffff
+//@ SetProjectionMode__Q28Graphics8ViewportFQ38Graphics8Viewport14ProjectionMode
+inline void Graphics::Viewport::SetProjectionMode(Graphics::Viewport::ProjectionMode mode) { NGASSERT(NODE_THREAD_OK); projMode = mode; }
+//@ SetPerspProjectionZ__Q28Graphics8ViewportFffff
 inline void Graphics::Viewport::SetPerspProjectionZ(float fovy, float aspect, float znear, float zfar) {
+    NGASSERT(NODE_THREAD_OK);
     float w, h;
     ConvertFovyAspectToWidthHeight(w, h, fovy, aspect);
     SetProjectionMode((Graphics::Viewport::ProjectionMode)1);
     SetProjectionZ(w, h, znear, zfar);
 }
-// SetPos__Q24Math8Matrix43FRCQ24Math6Vector
+//@ SetPos__Q24Math8Matrix43FRCQ24Math6Vector
 inline void Math::Matrix43::SetPos(const Math::Vector &pos) { SetRow3(pos); }
-// SetPos__Q24Math8Matrix43Ffff
+//@ SetPos__Q24Math8Matrix43Ffff
 inline void Math::Matrix43::SetPos(float x, float y, float z) { SetRow3(x, y, z); }
-// SetProjectShadowFlag__Q28Graphics12Renderable3DFUi
+//@ SetProjectShadowFlag__Q28Graphics12Renderable3DFUi
 inline void Graphics::Renderable3D::SetProjectShadowFlag(unsigned int a0) {
     this->projectShadowFlags = this->projectShadowFlags | a0;
 }
-// SetProjectionZ__Q28Graphics8ViewportFffff
+//@ SetProjectionZ__Q28Graphics8ViewportFffff
 inline void Graphics::Viewport::SetProjectionZ(float a0, float a1, float a2, float a3) {
+    NGASSERT(NODE_THREAD_OK); NGASSERT(projMode != 0);
     this->width = a0;
     this->height = a1;
     this->znear = a2;
     this->zfar = a3;
 }
-// SetProjection__Q28Graphics8ViewportFff
+//@ SetProjection__Q28Graphics8ViewportFff
 inline void Graphics::Viewport::SetProjection(float a0, float a1) {
     this->width = a0;
     this->height = a1;
 }
-// SetRadius__Q28Graphics14LightPointSpotFf
+//@ SetRadius__Q28Graphics14LightPointSpotFf
 inline void Graphics::LightPointSpot::SetRadius(float a0) {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     if (a0 < 0.0001f) {
         this->data.posInvRadius.data.w = 0.0f;
         this->boundData.data.x = 0.0f;
@@ -65786,21 +69292,22 @@ inline void Graphics::LightPointSpot::SetRadius(float a0) {
         return;
     }
 }
-// SetRelativeCorner__Q28Graphics8ViewportFffff
+//@ SetRelativeCorner__Q28Graphics8ViewportFffff
 inline void Graphics::Viewport::SetRelativeCorner(float a0, float a1, float a2, float a3) {
+    NGASSERT(NODE_THREAD_OK);
     this->relativeCorner[0][0] = a0;
     this->relativeCorner[0][1] = a1;
     this->relativeCorner[1][0] = a2;
     this->relativeCorner[1][1] = a3;
 }
-// SetRow3__Q24Math8Matrix43FRCQ24Math6Vector
+//@ SetRow3__Q24Math8Matrix43FRCQ24Math6Vector
 inline void Math::Matrix43::SetRow3(const Math::Vector &vec) { SetRow(3, vec); }
-// SetTargetFilterList__6zLaserFPP12hkBaseObjecti
+//@ SetTargetFilterList__6zLaserFPP12hkBaseObjecti
 inline void zLaser::SetTargetFilterList(hkBaseObject **a0, int a1) {
     this->targetFilterList = a0;
     this->targetFilterListSize = a1;
 }
-// SetTexture__Q28Graphics7SamplerFPQ28Graphics7Texture
+//@ SetTexture__Q28Graphics7SamplerFPQ28Graphics7Texture
 inline void Graphics::Sampler::SetTexture(Graphics::Texture *tex)
 {
     texture = tex;
@@ -65811,14 +69318,14 @@ inline void Graphics::Sampler::SetTexture(Graphics::Texture *tex)
         context.SetAddressW((SamplerStateAddress)tex->tileZ);
     }
 }
-// SetVelocity__10zNPCEntityFRC5xVec3
+//@ SetVelocity__10zNPCEntityFRC5xVec3
 inline void zNPCEntity::SetVelocity(const xVec3 &a0) {
     xEntFrame *t1 = this->frame;
     t1->vel.x = a0.x;
     t1->vel.y = a0.y;
     t1->vel.z = a0.z;
 }
-// SetViewAttribSpaceFilter__Q28Graphics10RenderableFii
+//@ SetViewAttribSpaceFilter__Q28Graphics10RenderableFii
 inline void Graphics::Renderable::SetViewAttribSpaceFilter(int a0, int a1) {
     Graphics::RenderableSceneRef *t1 = this->sceneRef;
     const int t3 = ~a1;
@@ -65830,29 +69337,33 @@ inline void Graphics::Renderable::SetViewAttribSpaceFilter(int a0, int a1) {
     }
     t1->flags = t1->flags & 0xfff8ffff & 0xfff8ffff | ((*(unsigned char *)((char *)this + 0x2c) & 0xfffffff8 | this->viewAttrib.spaceFilter & 0x7) & 0x7) << 16;
 }
-// SetViewAttrib__Q28Graphics10RenderableFRCQ38Graphics5Space12RenderAttrib
+//@ SetViewAttrib__Q28Graphics10RenderableFRCQ38Graphics5Space12RenderAttrib
+#ifdef HK_BODIES
+inline const Math::Vector4 *Graphics::Renderable::GetBoundSphere() const { return sceneRef ? &sceneRef->boundSphere : 0; }
+#endif
 inline void Graphics::Renderable::SetViewAttrib(const Graphics::Space::RenderAttrib &attrib) {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     viewAttrib = attrib;
     if (sceneRef) sceneRef->UpdateViewAttrib(viewAttrib);
 }
-// SetViewportVisibleMask__Q28Graphics10RenderableFQ38Graphics8Viewport14VisibilityMask
+//@ SetViewportVisibleMask__Q28Graphics10RenderableFQ38Graphics8Viewport14VisibilityMask
 inline void Graphics::Renderable::SetViewportVisibleMask(Graphics::Viewport::VisibilityMask visibleMask) {
     viewportVisibleMask = visibleMask;
     if (sceneRef) sceneRef->UpdateViewportVisibleMask(visibleMask);
 }
-// SetZPlanes__Q28Graphics8ViewportFff
+//@ SetZPlanes__Q28Graphics8ViewportFff
 inline void Graphics::Viewport::SetZPlanes(float a0, float a1) {
     this->znear = a0;
     this->zfar = a1;
 }
-// Set__22zNPCSteeringVecLimiterFfff
+//@ Set__22zNPCSteeringVecLimiterFfff
 inline void zNPCSteeringVecLimiter::Set(float a0, float a1, float a2) {
     this->limitV.x = a0;
     this->limitV.y = a1;
     this->limitV.z = a2;
     this->isSphere = 0;
 }
-// Set_context_state__7zPlayerFb
+//@ Set_context_state__7zPlayerFb
 inline void zPlayer::Set_context_state(bool a0) {
     if (a0) {
         this->zPlayerFlags = this->zPlayerFlags | 0x2000000;
@@ -65862,34 +69373,35 @@ inline void zPlayer::Set_context_state(bool a0) {
         return;
     }
 }
-// Set_floor_collision__7zPlayerFv
+//@ Set_floor_collision__7zPlayerFv
 inline void zPlayer::Set_floor_collision() {
     this->zPlayerFlags = this->zPlayerFlags | 2;
 }
-// Hide__Q28Graphics5ModelFPQ28Graphics5Scene
+//@ Hide__Q28Graphics5ModelFPQ28Graphics5Scene
 inline void Graphics::Model::Hide(Graphics::Scene *scene) {
+    NGASSERT(modelProto != 0); NGASSERT(geoms != 0);
     for (int i = 0; i < GetRenderableCount(); i++) {
         Hide(scene, i);
     }
 }
-// StaticHandleEvent__9zCatapultFP5xBaseP5xBaseUiPQ24Sext8EventAny
+//@ StaticHandleEvent__9zCatapultFP5xBaseP5xBaseUiPQ24Sext8EventAny
 inline void zCatapult::StaticHandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     ((zCatapult *)a1)->HandleEvent(a1, a2, a3);
 }
-// Update__3zUIFf
+//@ Update__3zUIFf
 inline void zUI::Update(float a0) {
     this->DoUpdate(a0);
 }
-// Valid__22ImmediateRenderUIImageFv
+//@ Valid__22ImmediateRenderUIImageFv
 inline bool ImmediateRenderUIImage::Valid() {
     return immContext.Valid();
 }
-// Zero__Q24Math6VectorFv
+//@ Zero__Q24Math6VectorFv
 inline const Math::Vector &Math::Vector::Zero() {
     return (const Math::Vector &)Vector4::Zero();
 }
 #ifndef HK_BODIES
-// __as__6hkBoolFb
+//@ __as__6hkBoolFb
 inline hkBool *hkBool::operator=(bool a0) {
     this->m_bool = a0;
     return this;
@@ -65897,7 +69409,7 @@ inline hkBool *hkBool::operator=(bool a0) {
 #endif
 #ifndef HK_BODIES
 #ifndef HK_BODIES
-// __as__9hkVector4FRC9hkVector4
+//@ __as__9hkVector4FRC9hkVector4
 inline void hkVector4::operator=(const hkVector4 &a0) {
     this->m_quad.m_a = a0.m_quad.m_a;
     this->m_quad.m_b = a0.m_quad.m_b;
@@ -65905,19 +69417,19 @@ inline void hkVector4::operator=(const hkVector4 &a0) {
 #endif
 #endif
 #ifndef HK_BODIES
-// __cl__9hkVector4CFi
+//@ __cl__9hkVector4CFi
 inline float *hkVector4::operator()(int a0) const {
     return (float *)((char *)this + a0 * 4);
 }
 #endif
 #ifndef HK_BODIES
-// __cl__9hkVector4Fi
+//@ __cl__9hkVector4Fi
 inline float *hkVector4::operator()(int a0) {
     return (float *)((char *)this + a0 * 4);
 }
 #endif
-// __eq__15zNPCStateResultCFRC15zNPCStateResult
-// __eq__5xVec3CFRC5xVec3
+//@ __eq__15zNPCStateResultCFRC15zNPCStateResult
+//@ __eq__5xVec3CFRC5xVec3
 inline bool xVec3::operator==(const xVec3 &a0) const {
     bool v1 = false;
     if (this->x == a0.x && this->y == a0.y && this->z == a0.z) {
@@ -65925,22 +69437,22 @@ inline bool xVec3::operator==(const xVec3 &a0) const {
     }
     return v1;
 }
-// __vc__Q24Math6VectorCFi
+//@ __vc__Q24Math6VectorCFi
 inline float Math::Vector::operator[](int a0) const {
     return *(float *)((char *)this + a0 * 4);
 }
-// __vc__Q24Math6VectorFi
+//@ __vc__Q24Math6VectorFi
 inline float &Math::Vector::operator[](int a0) {
     return *(float *)((char *)this + a0 * 4);
 }
-// __vc__Q24Math7Vector4Fi
-inline float &Math::Vector4::operator[](int i) { return (&data.x)[i]; }
-// __vc__Q34Sext13LoadingScreen12__elements__FUi
+//@ __vc__Q24Math7Vector4Fi
+inline float &Math::Vector4::operator[](int i) { float *f = (float *)this; return f[i]; }
+//@ __vc__Q34Sext13LoadingScreen12__elements__FUi
 inline Sext::LoadingScreenElement *Sext::LoadingScreen::__elements__::operator[](unsigned int a0) {
     return (Sext::LoadingScreenElement *)(this->data._p + (a0 << 5));
 }
 #ifndef HK_BODIES
-// add4__9hkVector4FRC9hkVector4
+//@ add4__9hkVector4FRC9hkVector4
 inline void hkVector4::add4(const hkVector4 &a0) {
     __vec2x32float__ t1 = a0.m_quad.m_a;
     __vec2x32float__ t2 = this->m_quad.m_a;
@@ -65950,7 +69462,7 @@ inline void hkVector4::add4(const hkVector4 &a0) {
     this->m_quad.m_b = t4 + t3;
 }
 #endif
-// anEndCheck__17zCommonPlayerDashFP15xAnimTransitionP11xAnimSinglePv
+//@ anEndCheck__17zCommonPlayerDashFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zCommonPlayerDash::anEndCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     unsigned int ret = 0;
     if (*(float *)((char *)a1->State->CallbackData + 0xc) <= 0.0f) {
@@ -65958,23 +69470,23 @@ inline unsigned int zCommonPlayerDash::anEndCheck(xAnimTransition *a0, xAnimSing
     }
     return ret;
 }
-// anExtraIdleCB__16zWallePlayerIdleFP15xAnimTransitionP11xAnimSinglePv
+//@ anExtraIdleCB__16zWallePlayerIdleFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zWallePlayerIdle::anExtraIdleCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     void *t1 = a1->State->CallbackData;
     return ((zWallePlayerIdle *)t1)->ExtraIdleCB(a0, a1);
 }
-// anFailCheck__12zSpringboardFP15xAnimTransitionP11xAnimSinglePv
+//@ anFailCheck__12zSpringboardFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zSpringboard::anFailCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     return *(int *)((char *)a2 + 0xbc) == 4;
 }
-// anLandCheck__19zPlayerActionLaunchFP15xAnimTransitionP11xAnimSinglePv
+//@ anLandCheck__19zPlayerActionLaunchFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zPlayerActionLaunch::anLandCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     if (*(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x10f0) == 0) {
         return 0;
     }
     return *(int *)((char *)*(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x10f0) + 0xbc) == 8;
 }
-// anLaunchEarlyCheck__17zPlayerTrampolineFP15xAnimTransitionP11xAnimSinglePv
+//@ anLaunchEarlyCheck__17zPlayerTrampolineFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zPlayerTrampoline::anLaunchEarlyCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     void *t1 = a1->State->CallbackData;
     int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x6bc);
@@ -65992,16 +69504,16 @@ inline unsigned int zPlayerTrampoline::anLaunchEarlyCheck(xAnimTransition *a0, x
     }
     return 0;
 }
-// anLiftCubeCB__24zWallePlayerCompactTrashFP15xAnimTransitionP11xAnimSinglePv
+//@ anLiftCubeCB__24zWallePlayerCompactTrashFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zWallePlayerCompactTrash::anLiftCubeCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     void *t1 = a1->State->CallbackData;
     return ((zWallePlayerCompactTrash *)t1)->LiftCubeCB(a0, a1);
 }
-// anSpringboardBeforeEnter__17zPlayerTrampolineFP9xAnimPlayP10xAnimStatePv
+//@ anSpringboardBeforeEnter__17zPlayerTrampolineFP9xAnimPlayP10xAnimStatePv
 inline void zPlayerTrampoline::anSpringboardBeforeEnter(xAnimPlay *a0, xAnimState *a1, void *a2) {
     xAnimSetMultifileFromCode(a0, a1, (unsigned int)*(float *)((char *)*(int *)((char *)*(int *)((char *)a1->CallbackData + 0x4) + 0x1110) + 0xc0));
 }
-// anSpringboardBeforeEnter__18zPlayerChargeboardFP9xAnimPlayP10xAnimStatePv
+//@ anSpringboardBeforeEnter__18zPlayerChargeboardFP9xAnimPlayP10xAnimStatePv
 inline void zPlayerChargeboard::anSpringboardBeforeEnter(xAnimPlay *a0, xAnimState *a1, void *a2) {
     int v1 = 0;
     if (*(float *)((char *)*(int *)((char *)a1->CallbackData + 0x10) + 0xc0) > 80.0f && *(float *)((char *)*(int *)((char *)a1->CallbackData + 0x10) + 0xc0) < 100.0f) {
@@ -66013,22 +69525,22 @@ inline void zPlayerChargeboard::anSpringboardBeforeEnter(xAnimPlay *a0, xAnimSta
     }
     xAnimSetMultifileFromCode(a0, a1, v2);
 }
-// anWalkCheck__20zPlayerActionBeamRunFP15xAnimTransitionP11xAnimSinglePv
+//@ anWalkCheck__20zPlayerActionBeamRunFP15xAnimTransitionP11xAnimSinglePv
 inline unsigned int zPlayerActionBeamRun::anWalkCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     return *(float *)((char *)a1->State->CallbackData + 0x1c) > 0.0f;
 }
 #ifndef HK_BODIES
-// calcFilterInfo__14hkpGroupFilterFiiii
+//@ calcFilterInfo__14hkpGroupFilterFiiii
 inline unsigned int hkpGroupFilter::calcFilterInfo(int a0, int a1, int a2, int a3) {
     return (a0 | (a1 << 16)) | ((a2 << 5) | (a3 << 10));
 }
 #endif
-// castRay__13zCamRayHelperFRC5xVec3RC5xVec3RQ213zCamRayHelper7rayInfo
+//@ castRay__13zCamRayHelperFRC5xVec3RC5xVec3RQ213zCamRayHelper7rayInfo
 inline void zCamRayHelper::castRay(const xVec3 &a0, const xVec3 &a1, zCamRayHelper::rayInfo &result) {
     result.endpoint = a1;
     result.hit = zCamDriver::CastCameraRay(&a0, &result.endpoint, result.hitDist, 0.0f);
 }
-// clear__12zCamVelocityFv
+//@ clear__12zCamVelocityFv
 inline void zCamVelocity::clear() {
     this->theta = 0.0f;
     this->phi = 0.0f;
@@ -66036,67 +69548,67 @@ inline void zCamVelocity::clear() {
     this->auto_phi = 0.0f;
 }
 #ifndef HK_BODIES
-// getColumn__11hkTransformCFi
+//@ getColumn__11hkTransformCFi
 inline hkVector4 *hkTransform::getColumn(int a0) const {
     return (hkVector4 *)((char *)this + a0 * 16);
 }
 #endif
 #ifndef HK_BODIES
-// getColumn__11hkTransformFi
+//@ getColumn__11hkTransformFi
 inline hkVector4 *hkTransform::getColumn(int a0) {
     return (hkVector4 *)((char *)this + a0 * 16);
 }
 #endif
 #ifndef HK_BODIES
-// getContactPoint__23hkpProcessCollisionDataFi
+//@ getContactPoint__23hkpProcessCollisionDataFi
 inline hkpProcessCdPoint *hkpProcessCollisionData::getContactPoint(int a0) {
     return (hkpProcessCdPoint *)(((char *)this + a0 * 48) + 16);
 }
 #endif
 #ifndef HK_BODIES
-// getDistance__14hkContactPointCFv
+//@ getDistance__14hkContactPointCFv
 inline float hkContactPoint::getDistance() const {
     return *(float *)((char *)this + 0x1c);
 }
 #endif
 #ifndef HK_BODIES
-// getEntityIndex__22hkpContactProcessEventCFPC9hkpEntity
+//@ getEntityIndex__22hkpContactProcessEventCFPC9hkpEntity
 inline int hkpContactProcessEvent::getEntityIndex(const hkpEntity *a0) const {
     return (unsigned int)(((int)a0 - *(int *)((char *)this->m_internalContactMgr + 0x58)) | (*(int *)((char *)this->m_internalContactMgr + 0x58) - (int)a0)) >> 31;
 }
 #endif
 #ifndef HK_BODIES
-// getInt__16hkpPropertyValueCFv
+//@ getInt__16hkpPropertyValueCFv
 inline int hkpPropertyValue::getInt() const {
     return *(int *)((char *)this + 0x4);
 }
 #endif
 #ifndef HK_BODIES
-// getNumContactPoints__23hkpProcessCollisionDataCFv
+//@ getNumContactPoints__23hkpProcessCollisionDataCFv
 inline int hkpProcessCollisionData::getNumContactPoints() const {
     return ((int)this->m_firstFreeContactPoint.m_storage - (int)this->m_contactPoints) / 48;
 }
 #endif
 #ifndef HK_BODIES
-// getNumExtendedUserDatas__22hkpContactProcessEventCFPC9hkpEntity
+//@ getNumExtendedUserDatas__22hkpContactProcessEventCFPC9hkpEntity
 inline int hkpContactProcessEvent::getNumExtendedUserDatas(const hkpEntity *a0) const {
     return *(unsigned char *)((char *)(*(int *)((char *)this->m_internalContactMgr + 0x3c) + ((unsigned int)(((int)a0 - *(int *)((char *)this->m_internalContactMgr + 0x58)) | (*(int *)((char *)this->m_internalContactMgr + 0x58) - (int)a0)) >> 31)) + 0x8);
 }
 #endif
 #ifndef HK_BODIES
-// getOwner__13hkpCollidableCFv
+//@ getOwner__13hkpCollidableCFv
 inline void *hkpCollidable::getOwner() const {
     return (void *)((char *)this + this->m_ownerOffset);
 }
 #endif
 #ifndef HK_BODIES
-// getSimdAt__9hkVector4CFi
+//@ getSimdAt__9hkVector4CFi
 inline float hkVector4::getSimdAt(int a0) const {
     return *(float *)((char *)this + a0 * 4);
 }
 #endif
 #ifndef HK_BODIES
-// hasProperty__14hkpWorldObjectCFUi
+//@ hasProperty__14hkpWorldObjectCFUi
 inline hkBool hkpWorldObject::hasProperty(unsigned int a0) const {
     int i;
     for (i = 0; i < this->m_properties.m_size; i++) {
@@ -66108,7 +69620,7 @@ inline hkBool hkpWorldObject::hasProperty(unsigned int a0) const {
 }
 #endif
 #ifndef HK_BODIES
-// hkGetPhantom__FPC13hkpCollidable
+//@ hkGetPhantom__FPC13hkpCollidable
 inline hkpPhantom *hkGetPhantom(const hkpCollidable *a0) {
     if (a0->m_broadPhaseHandle.m_type == 2) {
         return (hkpPhantom *)((char *)a0 + a0->m_ownerOffset);
@@ -66116,7 +69628,7 @@ inline hkpPhantom *hkGetPhantom(const hkpCollidable *a0) {
         return 0;
     }
 }
-// hkGetRigidBody__FPC13hkpCollidable
+//@ hkGetRigidBody__FPC13hkpCollidable
 inline hkpRigidBody *hkGetRigidBody(const hkpCollidable *a0) {
     if (a0->m_broadPhaseHandle.m_type == 1) {
         return (hkpRigidBody *)((char *)a0 + a0->m_ownerOffset);
@@ -66124,7 +69636,7 @@ inline hkpRigidBody *hkGetRigidBody(const hkpCollidable *a0) {
         return 0;
     }
 }
-// hkGetWorldObject__FPC13hkpCollidable
+//@ hkGetWorldObject__FPC13hkpCollidable
 inline hkpWorldObject *hkGetWorldObject(const hkpCollidable *a0) {
     return (hkpWorldObject *)((char *)a0 + a0->m_ownerOffset);
 }
@@ -66133,9 +69645,9 @@ inline hkpPhantom *hkGetPhantom(const hkpCollidable *collidable);
 inline hkpRigidBody *hkGetRigidBody(const hkpCollidable *collidable);
 inline hkpWorldObject *hkGetWorldObject(const hkpCollidable *collidable);
 #endif
-// -
+//@ -
 #ifndef HK_BODIES
-// setCols__9hkMatrix3FRC9hkVector4RC9hkVector4RC9hkVector4
+//@ setCols__9hkMatrix3FRC9hkVector4RC9hkVector4RC9hkVector4
 inline void hkMatrix3::setCols(const hkVector4 &a0, const hkVector4 &a1, const hkVector4 &a2) {
     this->m_col0.m_quad.m_a = a0.m_quad.m_a;
     this->m_col0.m_quad.m_b = a0.m_quad.m_b;
@@ -66146,20 +69658,20 @@ inline void hkMatrix3::setCols(const hkVector4 &a0, const hkVector4 &a1, const h
 }
 #endif
 #ifndef HK_BODIES
-// setRotation__11hkTransformFRC12hkQuaternion
+//@ setRotation__11hkTransformFRC12hkQuaternion
 inline void hkTransform::setRotation(const hkQuaternion &a0) {
     ((hkRotation *)this)->set(a0);
 }
 #endif
 #ifndef HK_BODIES
-// setTranslation__11hkTransformFRC9hkVector4
+//@ setTranslation__11hkTransformFRC9hkVector4
 inline void hkTransform::setTranslation(const hkVector4 &a0) {
     this->m_translation.m_quad.m_a = a0.m_quad.m_a;
     this->m_translation.m_quad.m_b = a0.m_quad.m_b;
 }
 #endif
 #ifndef HK_BODIES
-// sub4__9hkVector4FRC9hkVector4
+//@ sub4__9hkVector4FRC9hkVector4
 inline void hkVector4::sub4(const hkVector4 &a0) {
     __vec2x32float__ t1 = a0.m_quad.m_a;
     const __vec2x32float__ t2 = this->m_quad.m_a;
@@ -66169,60 +69681,60 @@ inline void hkVector4::sub4(const hkVector4 &a0) {
     this->m_quad.m_b = t4 - t3;
 }
 #endif
-// xBaseDisableUpdateCullBSP__FP5xBase
+//@ xBaseDisableUpdateCullBSP__FP5xBase
 inline void xBaseDisableUpdateCullBSP(xBase *a0) {
     a0->baseFlags = a0->baseFlags | 512;
 }
-// xBaseEnableUpdateCullBSP__FP5xBase
+//@ xBaseEnableUpdateCullBSP__FP5xBase
 inline void xBaseEnableUpdateCullBSP(xBase *a0) {
     a0->baseFlags = a0->baseFlags & 65023;
 }
-// xBaseIsEnabled__FPC5xBase
+//@ xBaseIsEnabled__FPC5xBase
 inline bool xBaseIsEnabled(const xBase *xb) { return (xb->baseFlags & 0x1) != 0; }
-// xBaseIsEntity__FPC5xBase
+//@ xBaseIsEntity__FPC5xBase
 inline bool xBaseIsEntity(const xBase *xb) { return xb->baseFlags & 0x20; }
-// xEntGetCenter__FPC4xEnt
+//@ xEntGetCenter__FPC4xEnt
 inline xVec3 *xEntGetCenter(const xEnt *a0) {
     return (xVec3 *)&a0->bound.sph;
 }
-// xModelGetFrame__FP14xModelInstance
+//@ xModelGetFrame__FP14xModelInstance
 inline xMat4x3 *xModelGetFrame(xModelInstance *modelInst) { return &modelInst->Mat; }
-// xEntGetFrame__FPC4xEnt
+//@ xEntGetFrame__FPC4xEnt
 inline xMat4x3 *xEntGetFrame(const xEnt *ent) {
     ((void)0);
     ((void)0);
     return xModelGetFrame(ent->model);
 }
-// xEntGetPos__FPC4xEnt
+//@ xEntGetPos__FPC4xEnt
 inline xVec3 *xEntGetPos(const xEnt *ent) {
     ((void)0);
     ((void)0);
     return &xModelGetFrame(ent->model)->pos;
 }
-// xEntGetFacingDirection__FPC4xEnt
+//@ xEntGetFacingDirection__FPC4xEnt
 inline xVec3 *xEntGetFacingDirection(const xEnt *ent) {
     ((void)0);
     ((void)0);
     return &xModelGetFrame(ent->model)->at;
 }
-// xEntIsEnabled__FPC4xEnt
+//@ xEntIsEnabled__FPC4xEnt
 inline bool xEntIsEnabled(const xEnt *ent) { return xBaseIsEnabled(ent); }
-// xEntIsVisible__FPC4xEnt
+//@ xEntIsVisible__FPC4xEnt
 inline unsigned int xEntIsVisible(const xEnt *ent) {
     unsigned int isVisible = (ent->flags & 5) == 1;
     return isVisible;
 }
-// xEntVisibilityCullOff__FP4xEnt
+//@ xEntVisibilityCullOff__FP4xEnt
 inline void xEntVisibilityCullOff(xEnt *ent) { ent->flags &= (unsigned char)~4; if (ent->visUpdate) { ent->visUpdate(ent); } }
-// xEntVisibilityCullOn__FP4xEnt
+//@ xEntVisibilityCullOn__FP4xEnt
 inline void xEntVisibilityCullOn(xEnt *ent) { ent->flags |= 4; if (ent->visUpdate) { ent->visUpdate(ent); } }
-// xMat3x3Copy__FP7xMat3x3PC7xMat3x3
+//@ xMat3x3Copy__FP7xMat3x3PC7xMat3x3
 inline void xMat3x3Copy(xMat3x3 *a0, const xMat3x3 *a1) {
     *a0 = *a1;
 }
-// xMat3x3LookVec5__FR7xMat3x3RC5xVec3RC5xVec3
+//@ xMat3x3LookVec5__FR7xMat3x3RC5xVec3RC5xVec3
 inline float xMat3x3LookVec5(xMat3x3 &mat, const xVec3 &at, const xVec3 &hint_up) { return xMat3x3LookVec5(mat, at.x, at.y, at.z, hint_up); }
-// xMat4x3FromNGMatrix__FP7xMat4x3PCQ24Math8Matrix43
+//@ xMat4x3FromNGMatrix__FP7xMat4x3PCQ24Math8Matrix43
 inline void xMat4x3FromNGMatrix(xMat4x3 *dst, const Math::Matrix43 *src)
 {
     const Math::Vector4 &x = src->GetCol0(), &y = src->GetCol1(), &z = src->GetCol2();
@@ -66261,6 +69773,10 @@ inline float Math::Vector4::GetScalar(int i) const { return (*this)[i]; }
 namespace Math {
 template <class T> inline T max(T a, T b) { return a > b ? a : b; }
 template <class T> inline T min(T a, T b) { return a < b ? a : b; }
+template <class T> inline T clamp(T lo, T v, T hi)
+{
+    return v <= lo ? lo : (v >= hi ? hi : v);
+}
 inline void Add(Vector4 &r, const Vector4 &a, const Vector4 &b) { r.data.x = a.data.x + b.data.x; r.data.y = a.data.y + b.data.y; r.data.z = a.data.z + b.data.z; r.data.w = a.data.w + b.data.w; }
 inline void Add(Vector &r, const Vector &a, const Vector &b) { Add((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b); }
 inline void Mul(Vector4 &r, const Vector4 &a, const Vector4 &b) { r.data.x = a.data.x * b.data.x; r.data.y = a.data.y * b.data.y; r.data.z = a.data.z * b.data.z; r.data.w = a.data.w * b.data.w; }
@@ -66311,9 +69827,40 @@ inline void Negate(Vector4 &r, const Vector4 &v) { r.data.x = -v.data.x; r.data.
 inline void Normalize4(Vector4 &r, const Vector4 &v) { Mul(r, v, rsqrt(LengthSqr4(v))); }
 inline void Normalize3(Vector4 &r, const Vector4 &v) { Mul(r, v, rsqrt(LengthSqr3(v))); }
 inline void Normalize3(Vector &r, const Vector &v) { Normalize3((Vector4 &)r, (const Vector4 &)v); }
+#ifdef HK_BODIES
+inline float Dot3(const Vector3 &a, const Vector3 &b) { return a.data.x * b.data.x + a.data.y * b.data.y + a.data.z * b.data.z; }
+inline float LengthSqr3(const Vector3 &v) { return Dot3(v, v); }
+inline float Length3(const Vector3 &v) { return sqrt(LengthSqr3(v)); }
+inline void Mul(Vector3 &r, const Vector3 &v, float f) { r.data.x = v.data.x * f; r.data.y = v.data.y * f; r.data.z = v.data.z * f; }
+inline void Normalize3(Vector3 &r, const Vector3 &v) { Mul(r, v, rsqrt(LengthSqr3(v))); }
+} inline Math::Vector3 &operator*=(Math::Vector3 &v, float f) { Math::Mul(v, v, f); return v; } namespace Math {
+inline float Dot2(const Vector2 &a, const Vector2 &b) { return a.data.x * b.data.x + a.data.y * b.data.y; }
+inline float Dot(const Vector2 &a, const Vector2 &b) { return Dot2(a, b); }
+inline float LengthSqr2(const Vector2 &v) { return Dot(v, v); }
+inline float Length2(const Vector2 &v) { return sqrt(LengthSqr2(v)); }
+inline float SafeNormalize2(Vector2 &r, const Vector2 &v, const Vector2 &safe, float eps)
+{
+    NGASSERT(eps >= 0.0f);
+    float len = Length2(v);
+    if (len <= eps)
+        r = safe;
+    else
+    {
+        float invLen = 1.0f / len;
+        Mul(r, v, invLen);
+    }
+    return len;
+}
+inline float Vector3::Length() const { return Length3(*this); }
+inline void Vector3::Normalize() { Normalize3(*this, *this); }
+inline float Vector2::SafeNormalize(const Vector2 &safe, float eps) { return SafeNormalize2(*this, *this, safe, eps); }
+#endif
 inline void Mul(Matrix43 &r, const Matrix43 &a, const Matrix43 &b) { PSMTXConcat((void *)&b, (void *)&a, &r); }
 inline float Vector4::Dot(const Vector4 &v) const { return Dot4(*this, v); }
 inline Vector4 &Vector4::Normalize() { Normalize4(*this, *this); return *this; }
+#ifdef HK_BODIES
+inline Vector4 &Vector4::Normalize3() { Math::Normalize3(*this, *this); return *this; }
+#endif
 inline Vector4 &Vector4::operator=(const Vector4POD &v) { Assign(v.data[0], v.data[1], v.data[2], v.data[3]); return *this; }
 inline Matrix43 &Matrix43::operator=(const Matrix43POD &m)
 {
@@ -66332,9 +69879,12 @@ inline void Matrix33::SetRowInternal(int i, const Vector &vec)
 }
 inline void Matrix33::SetRowInternal(int i, float x, float y, float z)
 {
-    v[0].SetScalar(i, x);
-    v[1].SetScalar(i, y);
-    v[2].SetScalar(i, z);
+    const float &sx = x;
+    v[0].SetScalar(i, sx);
+    const float &sy = y;
+    v[1].SetScalar(i, sy);
+    const float &sz = z;
+    v[2].SetScalar(i, sz);
 }
 inline void Matrix33::MakeEulerInternal(const Vector &euler) { MakeEulerInternal(euler.x(), euler.y(), euler.z()); }
 inline void Matrix43::MakeEuler(float x, float y, float z)
@@ -66350,12 +69900,19 @@ inline void Mul(Matrix43 &r, const Matrix43 &m, MatrixOpEulerEnum, const Vector 
     Mul(r, m, rot);
 }
 }
-// Length__Q24Math6VectorCFv
+//@ Length__Q24Math6VectorCFv
 inline float Math::Vector::Length() const { return Math::Length(*this); }
 inline Math::Vector4 operator*(float f, const Math::Vector4 &v) { Math::Vector4 r; Math::Mul(r, v, f); return r; }
 inline Math::Vector4 operator*(const Math::Vector4 &v, float f) { Math::Vector4 r; Math::Mul(r, v, f); return r; }
 inline Math::Vector operator+(const Math::Vector &a, const Math::Vector &b) { Math::Vector r; Math::Add(r, a, b); return r; }
 inline Math::Vector operator*(const Math::Vector &a, const Math::Vector &b) { Math::Vector r; Math::Mul(r, a, b); return r; }
+inline Math::Vector operator*(const Math::Vector &v, float f) { Math::Vector r; Math::Mul(r, v, f); return r; }
+#ifdef HK_BODIES
+namespace Math { inline float recip(float f); }
+inline Math::Vector operator/(const Math::Vector &v, float f) { Math::Vector r; Math::Mul(r, v, Math::recip(f)); return r; }
+inline float Math::Vector::Dot(const Math::Vector &v) const { return Dot3(*this, v); }
+#endif
+inline Math::Vector operator*(float f, const Math::Vector &v) { Math::Vector r; Math::Mul(r, v, f); return r; }
 inline Math::Vector operator-(const Math::Vector &a, const Math::Vector &b) { Math::Vector r; Math::Sub(r, a, b); return r; }
 namespace Math { inline void Sub(Vector &r, const Vector &a, const Vector &b) { Sub((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b); } }
 inline Math::Vector &operator-=(Math::Vector &a, const Math::Vector &b) { Math::Sub(a, a, b); return a; }
@@ -66374,6 +69931,16 @@ inline void Lerp(Vector4 &r, const Vector4 &a, const Vector4 &b, float t)
     r.data.w = a.data.w * s + b.data.w * t;
 }
 inline void Lerp(Vector &r, const Vector &a, const Vector &b, float t) { Lerp((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b, t); }
+#ifdef HK_BODIES
+inline void Min(Vector4 &r, const Vector4 &a, const Vector4 &b) { r.x() = min(a.x(), b.x()); r.y() = min(a.y(), b.y()); r.z() = min(a.z(), b.z()); r.w() = min(a.w(), b.w()); }
+inline void Min(Vector &r, const Vector &a, const Vector &b) { Min((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b); }
+template <> inline Vector4 min<Vector4>(Vector4 a, Vector4 b) { return Vector4(min(a.x(), b.x()), min(a.y(), b.y()), min(a.z(), b.z()), min(a.w(), b.w())); }
+template <> inline Vector min<Vector>(Vector a, Vector b) { return min(static_cast<Vector4 &>(a), static_cast<Vector4 &>(b)); }
+template <> inline Vector4 max<Vector4>(Vector4 a, Vector4 b) { return Vector4(max(a.x(), b.x()), max(a.y(), b.y()), max(a.z(), b.z()), max(a.w(), b.w())); }
+template <> inline Vector max<Vector>(Vector a, Vector b) { return max(static_cast<Vector4 &>(a), static_cast<Vector4 &>(b)); }
+inline void Max(Vector4 &r, const Vector4 &a, const Vector4 &b) { r.x() = max(a.x(), b.x()); r.y() = max(a.y(), b.y()); r.z() = max(a.z(), b.z()); r.w() = max(a.w(), b.w()); }
+inline void Max(Vector &r, const Vector &a, const Vector &b) { Max((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b); }
+#endif
 inline float Dot(const Quaternion &a, const Quaternion &b) { return Dot4(a.GetVector(), b.GetVector()); }
 inline float acos(float f) { return acosf(f); }
 }
@@ -66387,9 +69954,8 @@ inline Matrix33 &Matrix33::operator=(const Matrix33 &m)
 }
 inline Matrix43 &Matrix43::operator=(const Matrix43 &m)
 {
-    v[0] = m.v[0];
-    v[1] = m.v[1];
-    v[2] = m.v[2];
+    for (int i = 0; i < 3; i++)
+        GetV(i) = m.GetV(i);
     return *this;
 }
 inline void Matrix33::Assign(float m00, float m01, float m02, float m10, float m11, float m12, float m20, float m21, float m22)
@@ -66411,7 +69977,7 @@ inline const Matrix33 &Matrix33::Zero() { return _matZero; }
 inline const Matrix33 &Matrix33::Identity() { return _matIdentity; }
 inline void Matrix33::MakeZero() { *this = Zero(); TrashEndRow(); }
 inline void Matrix33::MakeIdentity() { *this = Identity(); TrashEndRow(); }
-inline void Matrix43::MakeIdentity() { *this = *Identity(); }
+inline void Matrix43::MakeIdentity() { *this = Identity(); }
 inline void Matrix33::MakeScaleInternal(float x, float y, float z)
 {
     MakeZero();
@@ -66424,7 +69990,7 @@ inline void Matrix33::SetCol0(const Vector &vec) { SetCol(0, vec); }
 inline void Matrix33::SetCol1(const Vector &vec) { SetCol(1, vec); }
 inline void Matrix33::SetCol2(const Vector &vec) { SetCol(2, vec); }
 inline void Matrix43::SetCol(int i, const Vector4 &vec) { GetV(i) = vec; }
-inline void Matrix43::MakeTranslate(const Vector &pos) { MakeIdentity(); SetPos(pos); }
+inline void Matrix43::MakeTranslate(const Vector &pos) { Matrix33::MakeIdentity(); SetPos(pos); }
 inline void Matrix43::MakeScale(float x, float y, float z)
 {
     v[0] = x * Vector4::OneX();
@@ -66438,7 +70004,7 @@ inline void Matrix43::MakeScale(float scale)
     v[1] = scale * Vector4::OneY();
     v[2] = scale * Vector4::OneZ();
 }
-inline void Matrix43::MakeTranslate(float x, float y, float z) { MakeIdentity(); SetPos(x, y, z); }
+inline void Matrix43::MakeTranslate(float x, float y, float z) { Matrix33::MakeIdentity(); SetPos(x, y, z); }
 inline void Negate(Vector &r, const Vector &v) { Negate((Vector4 &)r, (const Vector4 &)v); }
 }
 inline Math::Vector operator-(const Math::Vector &v) { Math::Vector r; Math::Negate(r, v); return r; }
@@ -66506,7 +70072,7 @@ namespace Math {
 inline void Matrix33::MakeQuaternionInternal(const Quaternion &q) { RefMakeQuaternion(*this, q); }
 inline void Matrix33::MakeQuaternion(const Quaternion &q) { MakeQuaternionInternal(q); TrashEndRow(); }
 inline void Matrix43::MakeQuaternion(const Quaternion &q) { MakeQuaternionInternal(q); SetPos(Vector::Zero()); }
-inline const Vector &Vector::OneY() { return (const Vector &)vec4OneY; }
+inline const VectorOneYType &Vector::OneY() { return (const VectorOneYType &)Vector4::OneY(); }
 inline const Vector &Vector::Up() { return OneY(); }
 inline void Matrix43::MakeLook(int axis0, const Vector &v0, int axis1, const Vector &v1) { MakeLookInternal(axis0, v0, axis1, v1); SetPos(Vector::Zero()); }
 inline void Matrix43::MakeLookForward(const Vector &forward, int axis, const Vector &up) { MakeLook(2, forward, axis, up); }
@@ -66606,11 +70172,82 @@ inline Math::Vector4 &operator*=(Math::Vector4 &v, float f) { Math::Mul(v, v, f)
 namespace Math {
 inline float recip(float f)
 {
+    NGASSERT(f != 0.0f);
     ((void)0); // assert: not 0
     return 1.0f / f;
 }
 }
 inline Math::Vector4 &operator/=(Math::Vector4 &v, float f) { Math::Mul(v, v, Math::recip(f)); return v; }
+#ifdef HK_BODIES
+extern "C" int __float_nan;
+namespace Math {
+struct Vector4OneXType : public Vector4 {};
+struct Vector4OneYType : public Vector4 {};
+inline const VectorOneXType &Vector::OneX() { return (const VectorOneXType &)Vector4::OneX(); }
+inline const VectorOneZType &Vector::OneZ() { return (const VectorOneZType &)Vector4::OneZ(); }
+inline float Dot3(const Vector &a, const Vector &b) { return Dot3((const Vector4 &)a, (const Vector4 &)b); }
+inline float Dot(const Vector &a, const Vector &b) { ((void)0); return Dot3(a, b); }
+inline float LengthSqr3(const Vector &v) { return LengthSqr3((const Vector4 &)v); }
+inline float Vector::LengthSqr() const { return LengthSqr3(*this); }
+inline float Vector::DistanceTo(const Vector &v) const { return Math::Length(v - *this); }
+inline float Vector::DistanceToSqr(const Vector &v) const { return (v - *this).LengthSqr(); }
+inline void Matrix33::SetRow(int i, const Vector &vec) { SetRowInternal(i, vec); TrashEndRow(); }
+inline void Mul(Vector &r, const Vector &v, float f) { Mul((Vector4 &)r, (const Vector4 &)v, f); }
+inline void Cross(Vector4 &r, const Vector4 &a, const Vector4 &b)
+{
+    r.data.x = a.data.y * b.data.z - b.data.y * a.data.z;
+    r.data.y = a.data.z * b.data.x - b.data.z * a.data.x;
+    r.data.z = a.data.x * b.data.y - b.data.x * a.data.y;
+}
+inline void Cross(Vector4 &r, const Vector4 &a, const Vector4OneXType &)
+{
+    r.data.x = 0.0f;
+    r.data.y = a.data.z;
+    r.data.z = -a.data.y;
+}
+inline void Cross(Vector4 &r, const Vector4 &a, const Vector4OneYType &)
+{
+    r.data.x = -a.data.z;
+    r.data.y = 0.0f;
+    r.data.z = a.data.x;
+}
+inline void Cross(Vector &r, const Vector &a, const Vector &b) { Cross((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b); }
+void MulStream(Vector *v, const Matrix33 &m, int count);
+void MulStream(Vector *v, const Matrix43 &m, int count);
+inline Vector4 &Vector4::Cross(const Vector4 &a, const Vector4 &b) { Math::Cross(*this, a, b); return *this; }
+inline Vector4 &Vector4::Cross(const Vector4 &a, const Vector4OneXType &b) { Math::Cross(*this, a, b); return *this; }
+inline Vector4 &Vector4::Cross(const Vector4 &a, const Vector4OneYType &b) { Math::Cross(*this, a, b); return *this; }
+inline Vector &Vector::Cross(const Vector &a, const Vector &b) { return (Vector &)Vector4::Cross((const Vector4 &)a, (const Vector4 &)b); }
+inline Vector &Vector::Cross(const Vector &a, const VectorOneXType &b) { return (Vector &)Vector4::Cross((const Vector4 &)a, (const Vector4OneXType &)b); }
+inline Vector &Vector::Cross(const Vector &a, const VectorOneYType &b) { return (Vector &)Vector4::Cross((const Vector4 &)a, (const Vector4OneYType &)b); }
+// (the original calls the function of the Y axis here)
+inline Vector &Vector::Cross(const Vector &a, const VectorOneZType &b) { return (Vector &)Vector4::Cross((const Vector4 &)a, (const Vector4OneYType &)b); }
+inline Vector4 sqrt(const Vector4 &v) { return Vector4(sqrt(v.data.x), sqrt(v.data.y), sqrt(v.data.z), sqrt(v.data.w)); }
+inline Vector sqrt(const Vector &v) { return Vector(sqrt((const Vector4 &)v)); }
+inline Vector4 rsqrt3(const Vector4 &v) { return Vector4(rsqrt(v.x()), rsqrt(v.y()), rsqrt(v.z()), *(float *)&__float_nan); }
+inline Vector rsqrt(const Vector &v) { return Vector(rsqrt3(v)); }
+inline Vector4 recip3(const Vector4 &v) { return Vector4(recip(v.data.x), recip(v.data.y), recip(v.data.z), v.data.w); }
+inline Vector recip(const Vector &v) { return Vector(recip3(v)); }
+inline float asin(float f) { return asinf(f); }
+inline float tan(float f) { return tanf(f); }
+inline void SinCos(float &s, float &c, float a)
+{
+    s = sinf(a);
+    c = cosf(a);
+}
+inline void SinCos2(float &s0, float &c0, float &s1, float &c1, float a0, float a1)
+{
+    SinCos(s0, c0, a0);
+    SinCos(s1, c1, a1);
+}
+inline void SinCos3(float &s0, float &c0, float &s1, float &c1, float &s2, float &c2, float a0, float a1, float a2)
+{
+    SinCos2(s0, c0, s1, c1, a0, a1);
+    SinCos(s2, c2, a2);
+}
+}
+inline Math::Vector &operator*=(Math::Vector &v, float f) { Math::Mul(v, v, f); return v; }
+#endif
 namespace Math {
 inline void Mul(Vector4 &o, const Matrix43 &m, const Vector4 &v) { RefMul(o, m, v); }
 inline void Mul(Matrix43 &o, const Matrix43 &a, const Matrix33 &b) { RefMul(o, a, b); }
@@ -66671,7 +70308,7 @@ inline void MulProjectStream(Vector *v, const Graphics::ViewMatrix &m, int count
 }
 }
 // a matrix of a renderable that turns, moves or keeps its size with the camera
-inline void Graphics::Renderable3D::ComputeObjectMatrix(Math::Matrix43 &mat, const Math::Matrix43 &worldMat, float znear, float perspScale, float orthoScale, const Math::Matrix43 &cameraMat, const Math::Vector &scaleLockPos, int flags)
+inline void Graphics::Renderable3D::ComputeObjectMatrix(Math::Matrix43 &mat, const Math::Matrix43 &cameraMat, float znear, float perspScale, float orthoScale, const Math::Matrix43 &worldMat, const Math::Vector &scaleLockPos, int flags)
 {
     if (flags & 1)
         mat = cameraMat;
@@ -66710,25 +70347,25 @@ inline void RefMul(Math::Vector4 &o, const Math::Matrix43 &m, const Math::Vector
 namespace Math {
 inline void Mul(Vector4 &o, const Matrix43 &m, const Vector &v) { RefMul(o, m, v); }
 }
-// xMat4x3ToNGMatrix__FPQ24Math8Matrix43PC7xMat4x3
+//@ xMat4x3ToNGMatrix__FPQ24Math8Matrix43PC7xMat4x3
 inline void xMat4x3ToNGMatrix(Math::Matrix43 *dst, const xMat4x3 *src) {
     dst->Assign(src->right.x, src->right.y, src->right.z, src->up.x, src->up.y, src->up.z, src->at.x, src->at.y, src->at.z, src->pos.x, src->pos.y, src->pos.z);
 }
-// xModelAnimCollDirty__FRC14xModelInstance
+//@ xModelAnimCollDirty__FRC14xModelInstance
 inline bool xModelAnimCollDirty(const xModelInstance &a0) {
     return (a0.Flags & 6144) == 2048;
 }
-// xModelInstanceAlloc__FPvUsUcPUc
+//@ xModelInstanceAlloc__FPvUsUcPUc
 inline xModelInstance *xModelInstanceAlloc(void *a0, unsigned short a1, unsigned char a2, unsigned char *a3) {
     return xModelInstanceAllocReuse(a0, a1, a2, a3, 0);
 }
-// __vc__19__EventLinksArray__FUi
+//@ __vc__19__EventLinksArray__FUi
 inline Sext::LinkAssetBaseNew &__EventLinksArray__::operator[](unsigned int i) { return ((Sext::LinkAssetBaseNew *)data._p)[i]; }
-// xVec3Equals__FPC5xVec3PC5xVec3
+//@ xVec3Equals__FPC5xVec3PC5xVec3
 inline unsigned int xVec3Equals(const xVec3 *a, const xVec3 *b) { return fabsf(a->x - b->x) <= 0.0f && fabsf(a->y - b->y) <= 0.0f && fabsf(a->z - b->z) <= 0.0f; }
-// xQuatEquals__FPC5xQuatPC5xQuat
+//@ xQuatEquals__FPC5xQuatPC5xQuat
 inline unsigned int xQuatEquals(const xQuat *a, const xQuat *b) { return a->s == b->s && xVec3Equals(&a->v, &b->v); }
-// xVec3NormalizeSafe__FR5xVec3
+//@ xVec3NormalizeSafe__FR5xVec3
 inline float xVec3NormalizeSafe(xVec3 &v) {
     float len_squ = v.length2();
     if (len_squ < 9.9999994e-11f)
@@ -66737,7 +70374,7 @@ inline float xVec3NormalizeSafe(xVec3 &v) {
     xVec3ScaleC(v, 1.0f / len_squ);
     return len_squ;
 }
-// xacos__Ff
+//@ xacos__Ff
 inline float xacos(float x) {
     if (x > 1.0f) {
         x = 1.0f;
@@ -66747,7 +70384,7 @@ inline float xacos(float x) {
     }
     return acosf(x);
 }
-// xasin__Ff
+//@ xasin__Ff
 inline float xasin(float x) {
     if (x > 1.0f) {
         x = 1.0f;
@@ -66757,9 +70394,9 @@ inline float xasin(float x) {
     }
     return asinf(x);
 }
-// xatan2__Fff
+//@ xatan2__Fff
 inline float xatan2(float y, float x) { return xAngleClampFast(atan2f(y, x)); }
-// xmax3fast__FRffff
+//@ xmax3fast__FRffff
 inline void xmax3fast(float &a0, float a1, float a2, float a3) {
     float v1;
     if (a2 > a3) {
@@ -66781,7 +70418,7 @@ inline void xmax3fast(float &a0, float a1, float a2, float a3) {
     }
     a0 = v3;
 }
-// xminfast__FRfff
+//@ xminfast__FRfff
 inline void xminfast(float &a0, float a1, float a2) {
     float v1;
     if (a1 < a2) {
@@ -66791,30 +70428,30 @@ inline void xminfast(float &a0, float a1, float a2) {
     }
     a0 = v1;
 }
-// xrand_RandomBipolarUnitFloat__Fv
+//@ xrand_RandomBipolarUnitFloat__Fv
 inline float xrand_RandomBipolarUnitFloat() {
     return 2.0f * xrand_GenRandFloat() - 1.0f;
 }
-// xrand_RandomChoice__FUi
+//@ xrand_RandomChoice__FUi
 inline unsigned int xrand_RandomChoice(unsigned int nChoice) {
     return nChoice * (unsigned short)xrand_GenRandInt32() >> 16;
 }
-// clear__9bit_arrayFv
+//@ clear__9bit_arrayFv
 inline void bit_array::clear() { memset(bytes, 0, sizeof(bytes)); }
-// zEntEvent__FP5xBaseP5xBaseUi
+//@ zEntEvent__FP5xBaseP5xBaseUi
 inline void zEntEvent(xBase *a0, xBase *a1, unsigned int a2) {
     zEntEvent(a0, 0, a1, a2, 0, (ForceEvent)1);
 }
-// zEntEvent__FP5xBaseP5xBaseUiPQ24Sext8EventAny
+//@ zEntEvent__FP5xBaseP5xBaseUiPQ24Sext8EventAny
 inline void zEntEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     zEntEvent(a0, 0, a1, a2, a3, (ForceEvent)1);
 }
-// zEntEvent__FP5xBaseUi
+//@ zEntEvent__FP5xBaseUi
 inline void zEntEvent(xBase *to, unsigned int toEvent, Sext::EventAny *toParam) { zEntEvent(0, 0, to, toEvent, toParam, (ForceEvent)1); }
 inline void zEntEvent(xBase *a0, unsigned int a1) {
     zEntEvent(0, 0, a0, a1, 0, (ForceEvent)1);
 }
-// zViewportHackGetCamera0__Fv
+//@ zViewportHackGetCamera0__Fv
 inline zCam *zViewportHackGetCamera0() {
     return zViewportGetCamera(0);
 }

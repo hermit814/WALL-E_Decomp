@@ -1,5 +1,5 @@
-// Header of the hand-written game files (src/RT, src/NG/Source/Engine). They are not part of the build yet, see
-// "Hand-written game files" in README.md. The files under src/generated still use include/walle/types.h.
+// Header of the hand-written game files (src/RT, src/NG/Source/Engine), see "Hand-written game files" in
+// README.md. The files under src/generated use include/walle/types.h.
 // Havok vector math for the Wii (paired singles): the inline functions of hkVector4.h, hkMatrix3.h, hkRotation.h, hkTransform.h ...
 extern "C" extern unsigned int hkInfinity;
 #define HK_REAL_INFINITY (*reinterpret_cast<const float *>(&hkInfinity))
@@ -164,10 +164,10 @@ inline void hkVector4::setMax4(const hkVector4 &x, const hkVector4 &y) {
 // setAbs4__9hkVector4FRC9hkVector4
 inline void hkVector4::setAbs4(const hkVector4 &x) {
     register __vec2x32float__ a = x.m_quad.m_a, b = x.m_quad.m_b;
-    asm { ps_abs a, a; ps_abs b, b }
-    hkQuadReal &q = m_quad;
-    q.m_a = a;
-    q.m_b = b;
+    asm { ps_abs a, a }
+    m_quad.m_a = a;
+    asm { ps_abs b, b }
+    m_quad.m_b = b;
 }
 // setNeg3__9hkVector4FRC9hkVector4
 inline void hkVector4::setNeg3(const hkVector4 &x) {
@@ -270,18 +270,21 @@ inline void hkVector4::setCross(const hkVector4 &x, const hkVector4 &y) {
 }
 // setInterpolate4__9hkVector4FRC9hkVector4RC9hkVector4RCf
 inline void hkVector4::setInterpolate4(const hkVector4 &p, const hkVector4 &q, const float &x) {
-    register __vec2x32float__ r0, k;
+    register __vec2x32float__ k, a;
     register float s;
-    register __vec2x32float__ r1, a, d, b, c;
+    register __vec2x32float__ r1, d, b, c;
     k = x;
-    s = 1.0f - x;
     a = p.m_quad.m_a;
-    c = q.m_quad.m_a;
+    s = 1.0f - x;
     b = p.m_quad.m_b;
+    asm { ps_muls0 a, a, s }
+    c = q.m_quad.m_a;
+    asm { ps_muls0 r1, b, s }
     d = q.m_quad.m_b;
-    asm { ps_muls0 r0, a, s; ps_muls0 r1, b, s; ps_madd r0, k, c, r0; ps_madd r1, k, d, r1 }
-    m_quad.m_a = r0;
-    m_quad.m_b = r1;
+    asm { ps_madd c, k, c, a }
+    m_quad.m_a = c;
+    asm { ps_madd c, k, d, r1 }
+    m_quad.m_b = c;
 }
 // getTranslation__11hkTransformFv
 inline hkVector4 &hkTransform::getTranslation() { return m_translation; }

@@ -1,5 +1,8 @@
 // Light.cpp: written by hand, 14 of 14 functions match the original (REV0).
 
+Graphics::LightKitManager *Graphics::LightKitManager::g_instance;
+
+
 // 0x80250FC4, size 0x238, line 11
 void Graphics::LightKitData::Create(const World::LightKitAsset &asset)
 {

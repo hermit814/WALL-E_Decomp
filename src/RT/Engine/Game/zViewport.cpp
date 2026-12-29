@@ -38,7 +38,7 @@ void zViewportInit(Graphics::ScreenView &screenView)
 
     Math::Vector eyePos(-4.0f, 0.0f, -4.0f), targetPos = Math::Vector::Zero();
     Math::Vector lookDir = targetPos - eyePos;
-    const Math::Vector &pos = eyePos;
+    const Math::Vector &pos = eyePos; // (not in the debug information; the original reads the position through a pointer too)
     lookDir.Normalize();
     Math::Matrix43 cameraMat;
     cameraMat.MakeLookForward(lookDir);

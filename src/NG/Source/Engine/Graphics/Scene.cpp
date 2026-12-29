@@ -1,9 +1,6 @@
-// Scene.cpp: written by hand, 17 of 26 functions match the original (REV0).
-// Only the machine-written version matches (src/generated/NG/Source/Engine/Graphics/Scene.cpp):
-//   Graphics::Scene::AttachAll, Graphics::Scene::StepBegin, Graphics::Scene::Update, Graphics::Scene::StepEnd,
-//   Graphics::Scene::RenderFrameBegin, Graphics::Scene::RenderFrameEnd
+// Scene.cpp: written by hand, 24 of 26 functions match the original (REV0).
 // Not matching yet:
-//   Graphics::Scene::Create, Graphics::Scene::AddRenderable, Graphics::Scene::RemoveRenderable
+//   Graphics::Scene::Create, Graphics::Scene::AddRenderable
 
 extern int gperf_shadows;
 
@@ -150,14 +147,14 @@ void Graphics::Scene::Destroy()
 
 }
 
-// 0x80266188, size 0x80, line 226 (does not match yet)
+// 0x80266188, size 0x80, line 226
 void Graphics::Scene::AttachAll()
 {
     SceneGraph::AddUpdateScene(this);
     Attach();
 
 
-    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    for (VoidList::ConstIterator it = components.Begin(), end = components.End(); it != end; ++it)
     {
         Component *component = Component::GetComponent(it.GetNode());
         component->Attach();
@@ -178,62 +175,62 @@ void Graphics::Scene::RenderDetach()
     SceneGraph::RemoveRenderScene(this);
 }
 
-// 0x80266210, size 0x58, line 260 (does not match yet)
+// 0x80266210, size 0x58, line 260
 void Graphics::Scene::StepBegin()
 {
 
 
-    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    for (VoidList::ConstIterator it = components.Begin(), end = components.End(); it != end; ++it)
     {
         Component *component = Component::GetComponent(it.GetNode());
         component->StepBegin();
     }
 }
 
-// 0x80266268, size 0x58, line 270 (does not match yet)
+// 0x80266268, size 0x58, line 270
 void Graphics::Scene::Update()
 {
 
 
-    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    for (VoidList::ConstIterator it = components.Begin(), end = components.End(); it != end; ++it)
     {
         Component *component = Component::GetComponent(it.GetNode());
         component->Update();
     }
 }
 
-// 0x802662C0, size 0x58, line 280 (does not match yet)
+// 0x802662C0, size 0x58, line 280
 void Graphics::Scene::StepEnd()
 {
 
 
 
 
-    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    for (VoidList::ConstIterator it = components.Begin(), end = components.End(); it != end; ++it)
     {
         Component *component = Component::GetComponent(it.GetNode());
         component->StepEnd();
     }
 }
 
-// 0x80266318, size 0x58, line 292 (does not match yet)
+// 0x80266318, size 0x58, line 292
 void Graphics::Scene::RenderFrameBegin()
 {
 
 
-    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    for (VoidList::ConstIterator it = components.Begin(), end = components.End(); it != end; ++it)
     {
         Component *component = Component::GetComponent(it.GetNode());
         component->RenderFrameBegin();
     }
 }
 
-// 0x80266370, size 0x58, line 302 (does not match yet)
+// 0x80266370, size 0x58, line 302
 void Graphics::Scene::RenderFrameEnd()
 {
 
 
-    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    for (VoidList::ConstIterator it = components.Begin(), end = components.End(); it != end; ++it)
     {
         Component *component = Component::GetComponent(it.GetNode());
         component->RenderFrameEnd();
@@ -453,7 +450,7 @@ void Graphics::Scene::AddRenderable(Graphics::Renderable *renderable)
     }
 }
 
-// 0x80266AE0, size 0x1F8, line 526 (does not match yet)
+// 0x80266AE0, size 0x1F8, line 526
 void Graphics::Scene::RemoveRenderable(Graphics::Renderable *renderable)
 {
     NGASSERT(IsRenderThread());

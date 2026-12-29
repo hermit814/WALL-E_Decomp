@@ -1713,6 +1713,8 @@ void Coordinator::SwitchMovies()
 // inlined everywhere, size 0x54
 void Coordinator::ResetViewIter(eSFBufferType bufferType)
 {
+    if (firstMovie)
+        return;
     viewIterRend = pMovieViews.Begin();
 }
 

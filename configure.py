@@ -193,7 +193,12 @@ if args.map:
     config.ldflags.append("-listclosure")
 
 # Use for any additional files that should cause a re-configure when modified
-config.reconfig_deps = [Path("config/objects.json"), Path("config/matching.json"), Path("config/ldscript.tpl")]
+config.reconfig_deps = [
+    Path("config/objects.json"),
+    Path("config/matching.json"),
+    Path("config/handwritten/files.json"),
+    Path("config/ldscript.tpl"),
+]
 
 # Optional numeric ID for decomp.me preset
 # Can be overridden in libraries or objects
@@ -350,6 +355,19 @@ config.precompiled_headers = [
         "cflags": ["-lang=c++", *cflags_game],
     },
 ]
+
+# The hand-written game files. Each is compiled on its own and merged into the object of its unit, see
+# tools/handwritten.py
+HANDWRITTEN = Path("config/handwritten")
+config.handwritten = {
+    "units": json.loads((HANDWRITTEN / "files.json").read_text()),
+    "mw_version": "Wii/0x4201_127_game",
+    "inputs": [
+        HANDWRITTEN / "context.tar.xz",
+        Path("include/engine/types.h"),
+        Path("include/engine/havok_math.h"),
+    ],
+}
 
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked

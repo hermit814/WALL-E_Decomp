@@ -1,235 +1,257 @@
+// Effect.cpp: written by hand, 12 of 12 functions match the original (REV0).
+
+namespace
+{
+EffectModule effectmod;
+}
+static System::ModuleRegistrator effectModReg(&effectmod, "Graphics::EffectModule");
+namespace Graphics
+{
+System::Module *effectModule = &effectmod;
+}
+
+namespace
+{
+// directions and colors of the lights for the static shadow maps
+Graphics::DirSmapLight hackDirSMapLight[2];
+}
+
 
 // 0x802503F4, size 0x40, line 63
-namespace {
-RelativePriority *EffectModule::GetPriority(int &a0) const {
-    static RelativePriority priority[1] = { { (PriorityOrder)1, Graphics::renderModule, 1 } };
-    a0 = 1;
-    return priority;
-}
+RelativePriority *EffectModule::GetPriority(int &count) const
+{
+    static RelativePriority priority = { PRIORITY_AFTER, Graphics::renderModule, 1 };
+
+
+
+    count = 1;
+
+    return &priority;
 }
 
-#ifdef NON_MATCHING
-// 0x80250434, size 0x1E0, line 72. Compiles, but does not match the original code.
-namespace {
-void EffectModule::Startup(int a0) {
-    float dir[2][3] = { { -0.5f, -0.2f, 1.0f }, { 0.0f, 0.0001f, 1.0f } };
-    Math::Vector4 color_[2];
-    color_[0].data.x = 1.0f;
-    color_[0].data.y = 1.0f;
-    color_[0].data.z = 1.0f;
-    color_[0].data.w = 1.0f;
-    *(float *)((char *)color_ + 0x10) = 1.0f;
-    *(float *)((char *)color_ + 0x14) = 1.0f;
-    *(float *)((char *)color_ + 0x18) = 1.0f;
-    *(float *)((char *)color_ + 0x1c) = 1.0f;
-    int lightIndex = 0;
-    do {
+// 0x80250434, size 0x1E0, line 72
+void EffectModule::Startup(int)
+{
+
+
+    float dir[2][3] = {
+        { -0.5f, -0.2f, 1.0f },
+        { 0.0f, 0.0001f, 1.0f }
+    };
+
+    Math::Vector4 color[2] = {
+        Math::Vector4(1.0f, 1.0f, 1.0f, 1.0f),
+        Math::Vector4(1.0f, 1.0f, 1.0f, 1.0f)
+    };
+
+
+
+
+    for (int lightIndex = 0; lightIndex < 2; lightIndex++)
+    {
         Math::Vector vdir;
-        vdir.data.z = *(float *)&dir[lightIndex];
-        vdir.data.x = *(float *)((char *)&dir[lightIndex] + 0x4);
-        vdir.data.y = *(float *)((char *)&dir[lightIndex] + 0x8);
-        float v1 = xrsqrt(*(float *)&dir[lightIndex] * *(float *)&dir[lightIndex] + (*(float *)((char *)&dir[lightIndex] + 0x4) * *(float *)((char *)&dir[lightIndex] + 0x4) + *(float *)((char *)&dir[lightIndex] + 0x8) * *(float *)((char *)&dir[lightIndex] + 0x8)));
-        vdir.data.x *= v1;
-        vdir.data.y *= v1;
-        vdir.data.z *= v1;
-        vdir.data.w *= v1;
-        lightIndex++;
-        hackDirSMapLight[lightIndex].dir = vdir;
-        hackDirSMapLight[lightIndex].color = color_[lightIndex];
-    } while (lightIndex < 2);
-}
-}
-#endif
+        vdir.z() = dir[lightIndex][0];
+        vdir.x() = dir[lightIndex][1];
+        vdir.y() = dir[lightIndex][2];
+        vdir.Normalize();
+        hackDirSMapLight[lightIndex].SetDirection(vdir);
+        hackDirSMapLight[lightIndex].SetColor(color[lightIndex]);
+    }
 
-char zz_bss_521;
-char zz_bss_522;
-char zz_bss_523;
-int gperf_pause;
-int gperf_shadowScissor;
-int gperf_postprocess;
-Graphics::RenderModule rendermod;
-char zz_bss_5c8[8];
-namespace  { bool inRenderPhase; }
-char zz_bss_5d1;
-char zz_bss_5d2;
-char zz_bss_5d3;
-char zz_bss_5d4[12];
-namespace Graphics { System::CriticalSection renderThreadCriticalSection; }
-Graphics::LightKitManager *Graphics::LightKitManager::g_instance;
-namespace Graphics { Graphics::LightSectorManager g_lightSectorManager; }
-namespace Graphics { namespace Limbo { unsigned char *buffer; } }
-namespace Graphics { namespace Limbo { namespace Batcher { unk::Batcher *head; } } }
-namespace Graphics { namespace Limbo { namespace Batcher { int size; } } }
-namespace Graphics { namespace Limbo { namespace Batcher { bool commit; } } }
-char zz_bss_64d;
-char zz_bss_64e;
-char zz_bss_64f;
-Graphics::MaterialDepot *Graphics::MaterialDepot::g_instance;
-char zz_bss_654[4];
-namespace Graphics { CircularQueue movieQueue; }
-namespace Graphics { Graphics::MovieData movieArray[8]; }
-namespace Graphics { Graphics::PostProcess g_PostProcess; }
-Graphics::PrimitiveModule primmod;
-char zz_bss_1028[8];
-Graphics::ProjectShadowView *Graphics::ProjectShadowView::g_current;
-World::ImmediatePrototypeEntity *Graphics::ProjectShadowView::shadowReceiveImm;
-World::ImmediatePrototypeEntity *Graphics::ProjectShadowView::shadowPostProcessImm;
-unsigned int Graphics::ProjectShadowView::tileCount;
-Graphics::Renderable3DTransform Graphics::Renderable3DTransform::g_identity;
-Graphics::RenderStateModule rsmod;
-char zz_bss_1118[8];
-namespace Graphics { namespace RenderState { StateNode stateNodes[92]; } }
-namespace Graphics { namespace RenderState { StateDelta stateDeltas[92]; } }
-namespace Graphics { namespace RenderState { unsigned int stateDefaults[92]; } }
-namespace Graphics { namespace RenderState { int stateDeltaSize; } }
-char zz_bss_1854[4];
-namespace Graphics { namespace RenderState { StateDelta stateStack[372]; } }
-namespace Graphics { namespace RenderState { int stateStackSize; } }
-namespace  { int dirtyCompoundFlags; }
+}
 
 // 0x80250748, size 0x4, line 102
-namespace {
-void EffectModule::FirstUpdate(int a0) {
-}
+void EffectModule::FirstUpdate(int)
+{
 }
 
 // 0x8025074C, size 0x4, line 106
-namespace {
-void EffectModule::RenderStartup(int a0) {
-}
+void EffectModule::RenderStartup(int)
+{
 }
 
+#define ALIGN_SIZE(size, align) (((size) + (align) - 1) & ~((align) - 1))
+
+const char *Graphics::Effect::standardTechniqueNames[NUM_STANDARD_TECHNIQUES] = { "wireframe", "shadow_cast", "shadow_receive", "decal_receive", "wii" };
+
+namespace Graphics
+{
+
+
 // 0x80250750, size 0xA0, line 123
-int Graphics::Effect::GetGeometryContextListSize(int &align) const {
+int Effect::GetGeometryContextListSize(int &align) const
+{
     int maxAlign = 4;
-    int size = this->shaderListSize << 2;
-    int i = 0;
-    int geomAlign;
-    for (; i < this->shaderListSize; i++) {
-        Graphics::Shader *t1 = this->shaderList[i].shader;
-        int t2 = ((VObj_0_3_10AE *)t1)->f3(&geomAlign);
-        size = t2 + ((size + geomAlign - 1) & ~(geomAlign - 1));
-        if (maxAlign < geomAlign) {
-            maxAlign = geomAlign;
-        }
+    int size = shaderListSize * sizeof(Shader::GeometryContext *);
+    for (int i = 0; i < shaderListSize; i++)
+    {
+        int geomAlign;
+        int geomSize = shaderList[i].shader->GetGeometrySize(geomAlign);
+        size = ALIGN_SIZE(size, geomAlign) + geomSize;
+
+        if (maxAlign < geomAlign) maxAlign = geomAlign;
     }
     align = maxAlign;
+
     return size;
 }
 
 // 0x802507F0, size 0xE4, line 139
-// TODO: Graphics::Shader::GeometryContext ** Graphics::Effect::CreateGeometryContextList(void *, int, const unsigned char *) const
-//   locals: Memory::StackAllocator allocator; unsigned char *streamMap; int i; int geomSize; int geomAlign
+Shader::GeometryContext **Effect::CreateGeometryContextList(void *mem, int memSize, const unsigned char *streams) const
 
-#ifdef NON_MATCHING
-// 0x802508D4, size 0x15C, line 164. Compiles, but does not match the original code.
-void Graphics::Effect::Create(Graphics::Effect::ShaderRef *a0, int a1, const Graphics::Effect::ParamFormatTable *a2, Graphics::Effect::Technique *a3, int a4, unsigned short a5) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    int v4;
-    int t6;
-    int v2;
-    int t2;
-    int v7;
-    ParamFormat *t1;
-    ParamFormat *v1;
-    ParamFormat *v3;
-    ParamFormat *t5;
-    ParamFormat *v6;
-    char *t3;
-    unsigned short v5;
-    char *t4;
-    unsigned short v8;
-    char *t7;
-    this->shaderListSize = a1;
-    this->shaderList = a0;
-    this->techs = (Technique__v2 *)a3;
-    this->techCount = a4;
-    this->effectFlags = a5;
-    memcpy(this->params, a2, 36);
-    this->listNode.next = 0;
-    this->listNode.prev = 0;
-    this->ResolveStandardTechniques();
-    t1 = this->params[2].formats;
-    t2 = this->params[2].count;
-    v1 = t1;
-    v2 = 0;
-    while (v2 < t2) {
-        t3 = v1->name;
-        if (strcmp(t3, "postColorMultiplier")) {
-        } else {
-            break;
-        }
-        v1 = (ParamFormat *)((char *)v1 + 0xc);
-        v2++;
+{
+
+
+
+
+    Memory::StackAllocator allocator(mem, memSize);
+
+    Shader::GeometryContext **list = NewArray<Shader::GeometryContext *>(allocator, eMemMgrTag_Graphics, shaderListSize);
+    const unsigned char *streamMap = streams;
+    for (int i = 0; i < shaderListSize; i++)
+    {
+        int geomAlign;
+        int geomSize = shaderList[i].shader->GetGeometrySize(geomAlign);
+        allocator.PushAlign(geomAlign);
+        void *geomMem = allocator.Push(geomSize);
+        list[i] = shaderList[i].shader->CreateGeometryContext(streamMap, geomMem, geomSize);
+
+        streamMap += shaderList[i].shader->GetVertexStreamCount();
     }
-    v3 = t1;
-    v4 = 0;
-    while (v4 < t2) {
-        t4 = v3->name;
-        if (!strcmp(t4, "colorMultiplier")) {
-            v5 = t1[v4].offset;
-            goto lab10_2;
-        }
-        v3 = (ParamFormat *)((char *)v3 + 0xc);
-        v4++;
-    }
-    v5 = 65535;
-    lab10_2:;
-    t5 = this->params[2].formats;
-    this->colorMulHandle = v5;
-    t6 = this->params[2].count;
-    v6 = t5;
-    v7 = 0;
-    while (v7 < t6) {
-        t7 = v6->name;
-        if (!strcmp(t7, "outlineColor")) {
-            v8 = t5[v7].offset;
-            goto lab16_3;
-        }
-        v6 = (ParamFormat *)((char *)v6 + 0xc);
-        v7++;
-    }
-    v8 = 65535;
-    lab16_3:;
-    this->outlineColorHandle = v8;
+
+    return list;
 }
-#endif
+
+// 0x802508D4, size 0x15C, line 164
+void Effect::Create(ShaderRef *shaderRefs, int shaderRefCount, const ParamFormatTable *paramFormats, Technique *techniques, int techniqueCount, unsigned short flags)
+
+{
+    shaderList = shaderRefs;
+    shaderListSize = shaderRefCount;
+    techs = techniques;
+    techCount = techniqueCount;
+    effectFlags = flags;
+    memcpy(params, paramFormats, sizeof(params));
+
+
+    listNode.prev = listNode.next = NULL;
+
+    ResolveStandardTechniques();
+
+
+    FindParam(ExposureRenderable, "postColorMultiplier");
+    colorMulHandle = FindParam(ExposureRenderable, "colorMultiplier");
+    outlineColorHandle = FindParam(ExposureRenderable, "outlineColor");
+
+
+
+
+
+
+
+
+
+
+
+}
 
 // 0x80250AA8, size 0x1D8, line 585
-// TODO: void Graphics::Effect::ResolveStandardTechniques()
-//   locals: int techIdx; int stageMax; Graphics::Shader::RenderStage *stageTable; int stageTblIdx; Technique__v2 *tech; in
-//           t stageIdx; Graphics::Shader::RenderStage stageCur; RenderStageEntry *rsEntry; int lodIdx; LOD *lod; int featI
-//           dx; unsigned char testShaderHandle; Feature__v2 *feat
+void Effect::ResolveStandardTechniques()
+{
+    for (int techIdx = 0; techIdx < NUM_STANDARD_TECHNIQUES; techIdx++)    {
+        standardTechIndices[techIdx] = FindTechnique(GetStandardTechniqueName((StandardTechniqueEnum)techIdx));
 
-// 0x80250CF0, size 0x14, line 650
-Graphics::DirSmapLight *Graphics::HackGetDirSMapLight(Graphics::eLightIndex a0) {
-    return &hackDirSMapLight[a0];
+        // the shader that all passes of the technique share, 0xFF if there are several
+
+        standardTechShaders[techIdx] = 0xFF;
+        if (standardTechIndices[techIdx] == -1)
+            continue;
+
+
+        {
+        // first the depth and the color pass, then all
+        static const Shader::RenderStage stageTableA[] = {
+            Shader::RENDER_STAGE_DEPTH_FIRST, Shader::RENDER_STAGE_COLOR
+        };
+        static const Shader::RenderStage stageTableB[] = {
+            Shader::RENDER_STAGE_DEPTH_FIRST,
+            Shader::RENDER_STAGE_SHADOW_MAP,
+            Shader::RENDER_STAGE_STENCIL_SHADOW,
+            Shader::RENDER_STAGE_COLOR
+        };
+
+
+        const Shader::RenderStage *stageTable = stageTableA;
+        int stageMax = 2;
+
+        for (int stageTblIdx = 0; stageTblIdx < 2; stageTblIdx++)    {
+            const Technique *tech = &techs[standardTechIndices[techIdx]];
+            for (int stageIdx = 0; stageIdx < stageMax; stageIdx++)    {
+                Shader::RenderStage stageCur = stageTable[stageIdx];
+                if (IsStageSupported(tech, stageCur))    {
+                    const RenderStageEntry *rsEntry = &tech->stages[stageCur];
+                    for (int lodIdx = 0; lodIdx <= tech->lodMax; lodIdx++)    {
+                        const LOD *lod = &rsEntry->lods[lodIdx];
+                        if (lod->featureCount > 1)    goto notUnique;
+
+                        for (int featIdx = 0; featIdx < lod->featureCount; featIdx++)    {
+                            const Feature *feat = &lod->features[featIdx];
+                            if (feat->passCount > 1)    goto notUnique;
+
+                            unsigned char testShaderHandle = feat->passes[0].shaderRef - shaderList;
+                            if (standardTechShaders[techIdx] != 0xFF && standardTechShaders[techIdx] != testShaderHandle)
+                                goto notUnique;
+
+                            standardTechShaders[techIdx] = testShaderHandle;
+                        }
+                    }
+                }
+            }
+            if (standardTechShaders[techIdx] != 0xFF)    break;
+
+            stageTable = stageTableB;
+            stageMax = 4;
+        }
+        }
+        continue;
+
+notUnique:
+        standardTechShaders[techIdx] = 0xFF;
+    }
+}
 }
 
+// 0x80250CF0, size 0x14, line 650
+Graphics::DirSmapLight *Graphics::HackGetDirSMapLight(eLightIndex lightIndex)
+{
+
+    return &hackDirSMapLight[lightIndex];
+}
+
+namespace Graphics
+{
+
+
 // 0x80250D04, size 0x4C, line 656
-void Graphics::Effect::RenderAttach() {
-int d__ __attribute__((aligned(16))); (void)d__;
-    Graphics::MaterialDepot *t1 = Graphics::MaterialDepot::g_instance;
-    if (!this->listNode.prev) {
-        NodeType__v7 *t2 = &this->listNode;
-        VoidList *t3 = &t1->effects;
-        t1->effects.PushBack((Util::NodeListBase::NodeHeader *)t2);
-        t1->dirty = true;
-    }
+void Effect::RenderAttach()
+{
+    MaterialDepot::Instance()->AddEffect(this);
 }
 
 // 0x80250D50, size 0x3C, line 661
-void Graphics::Effect::RenderDetach() {
-    Graphics::MaterialDepot &depot = *Graphics::MaterialDepot::g_instance;
-    Util::NodeListBase::Unlink((Util::NodeListBase::NodeHeader *)((char *)this + 0xc));
-    *((bool *)&depot + 0x14) = true;
+void Effect::RenderDetach()
+{
+    MaterialDepot::Instance()->RemoveEffect(this);
 }
 
 // 0x80250D8C, size 0x2C, line 701
-Wii_GeometryStateOp *Graphics::Effect::GetWiiGeomStateOp() const {
-    if ((this->shaderList->shader->type & 0xfffffe00) == 0x84240200) {
-        return (Wii_GeometryStateOp *)*(int *)((char *)this->shaderList->shader + 0x28);
-    } else {
-        return 0;
-    }
+Wii_GeometryStateOp *Effect::GetWiiGeomStateOp() const
+{
+    Shader *shader = shaderList->shader;
+
+    if (Util::IsType<GenericShader>(shader->type))
+        return ((GenericShader *)shader)->GetWiiGeomStateOp();
+
+    return NULL;
+}
 }

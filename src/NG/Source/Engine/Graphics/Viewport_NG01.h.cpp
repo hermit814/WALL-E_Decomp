@@ -1,4 +1,4 @@
-// Viewport_NG01.h.cpp: written by hand, 7 of 33 functions match the original (REV0).
+// Viewport_NG01.h.cpp: written by hand, 8 of 33 functions match the original (REV0).
 // Only the machine-written version matches (src/generated/NG/Source/Engine/Graphics/Viewport_NG01.h.cpp):
 //   Graphics::ViewMatrix::__ct, Graphics::Viewport::GetRendering, Graphics::Viewport::GetVisibleMask,
 //   Graphics::Viewport::SetFogStartEnd, Graphics::Viewport::SetFogColor, Graphics::Viewport::SetPerspProjectionZ,
@@ -10,8 +10,6 @@
 //   Graphics::Viewport::SetAspectMode, Graphics::Viewport::SetLodEnabled,
 //   Graphics::Viewport::SetHackTransparentDepthWrite, Graphics::Viewport::SetZPlanes,
 //   Graphics::Viewport::SetRelativeCorner, Graphics::Viewport::SetMoBlurSettings
-// Not matching yet:
-//   Math::Mul
 
 // functions of Viewport.h that lie in NG WAD01
 

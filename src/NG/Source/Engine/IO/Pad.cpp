@@ -1,217 +1,353 @@
+// Pad.cpp: written by hand, 13 of 13 functions match the original (REV0).
+
+// NG/Source/Engine/WAD/WAD01: Pad.cpp - the pads and the devices that they get their input from
+#define MAX_PADS 4
+#define MAX_PAD_DATA 128
+namespace IO
+{
+namespace
+{
+Pad **g_ppAllPads;
+int g_NumOfDevicesAllocated;
+}
+void AttachAllPads();
+}
+
+
 // 0x80280678, size 0x28, line 32
-int IO::PadNS::DeviceSortCompare(const void *a0, const void *a1) {
-    if (((DeviceSortValue *)a0)->priority != ((DeviceSortValue *)a1)->priority) {
-        return ((DeviceSortValue *)a0)->priority - ((DeviceSortValue *)a1)->priority;
-    } else {
-        return ((DeviceSortValue *)a0)->order - ((DeviceSortValue *)a1)->order;
-    }
+int IO::PadNS::DeviceSortCompare(const void *elem1, const void *elem2)
+{
+    const DeviceSortValue *v1 = (const DeviceSortValue *)elem1;
+    const DeviceSortValue *v2 = (const DeviceSortValue *)elem2;
+
+    if (v1->priority != v2->priority)
+        return v1->priority - v2->priority;
+    return v1->order - v2->order;
 }
 
 // 0x802806A0, size 0x4E4, line 51
-// TODO: void IO::PadModule::Startup(int)
+void IO::PadModule::Startup(int stage)
+{
+    switch (stage)
+    {
+    case 0:
+        Pad::Startup();
+        Pad::CreateDeviceRegistry();
+        break;
+    case 1:
+        Pad::CommitDeviceRegistry();
+        AttachAllPads();
+        break;
+    }
+
+
+
+}
 
 // 0x80280B84, size 0x24, line 69
-void IO::PadModule::Shutdown(int pass) {
-    DeleteArray((Memory::GlobalHeapEnum)0, IO::Pad::devices.pool, IO::Pad::devices.poolSize);
+void IO::PadModule::Shutdown(int stage)
+{
+    Pad::DestroyDeviceRegistry();
 }
 
 // 0x80280BA8, size 0x64, line 74
-void IO::PadModule::StepBegin(int a0) {
-    unk::NodeHeader *v1;
-    unk::NodeHeader *t1 = &IO::Pad::attachedList.tail;
-    for (v1 = IO::Pad::attachedList.tail.next; v1 != t1; v1 = v1->next) {
-        ((VObj_0_1_6D01 *)*(int *)((char *)v1 + 0x1520))->f1((void *)((char *)v1 + 0x10));
-    }
+void IO::PadModule::StepBegin(int stage)
+{
+    Pad::StepBegin();
 }
 
 // 0x80280C0C, size 0xB0, line 79
-// TODO: void IO::PadModule::Update(int)
-//   locals: int i
+void IO::PadModule::Update(int stage)
+{
 
-// 0x80280CBC, size 0xB8, line 99
-// TODO: void IO::PadModule::FinalStepEnd(int)
-//   locals: int i
-
-#ifdef NON_MATCHING
-// 0x80280D74, size 0x12C, line 156. Compiles, but does not match the original code.
-IO::PadDevice *IO::Pad::FindAvailableDevice(const char *name, bool connected) {
-    int i = 0;
-    int endi = IO::Pad::devices.size;
-    IO::PadDevice *device;
-    for (; i < endi; i++) {
-        device = (IO::PadDevice *)IO::Pad::devices.pool[i];
-        if (!device->owner) {
-            if (connected) {
-                IO::PadInput istate;
-                istate.wiimoteDataQueue[0].size = 0;
-                istate.wiimoteDataQueue[0].start = 0;
-                istate.wiimoteDataQueue[0].mask = 127;
-                istate.wiimoteDataQueue[0].pool = istate.wiimoteDataQueueMain;
-                istate.wiimoteDataQueue[1].size = 0;
-                istate.wiimoteDataQueue[1].start = 0;
-                istate.wiimoteDataQueue[1].mask = 127;
-                istate.wiimoteDataQueue[1].pool = istate.wiimoteDataQueueExt;
-                istate.created = true;
-                istate.padLayout = (PadLayout)4;
-                istate.padSubLayout = (PadSubLayout)0;
-                device->Poll(istate);
-                if (!device->connected) {
-                    if (istate.created) {
-                        istate.created = false;
-                    }
-                } else {
-                    if (istate.created) {
-                        istate.created = false;
-                    }
-                    if (!name || !stricmp(name, device->name)) {
-                        return device;
-                    }
-                }
-            } else if (!name || !stricmp(name, device->name)) {
-                return device;
+    for (int i = 0; i < g_NumOfDevicesAllocated; ++i)
+    {
+        if (!g_ppAllPads[i])
+        {
+            g_ppAllPads[i] = Pad::TryConnectingToPort(i);
+        }
+        else
+        {
+            if (!g_ppAllPads[i]->device->Connected())
+            {
+                Pad::Detach(g_ppAllPads[i]);
+                g_ppAllPads[i] = NULL;
             }
         }
     }
-    return 0;
 }
-#endif
+
+// 0x80280CBC, size 0xB8, line 99
+void IO::PadModule::FinalStepEnd(int stage)
+{
+    if (g_ppAllPads)
+    {
+        for (int i = 0; i < g_NumOfDevicesAllocated; ++i)
+        {
+            if (g_ppAllPads[i])
+            {
+                Pad::Detach(g_ppAllPads[i]);
+            }
+        }
+        DeleteArray(Memory::GlobalHeap, g_ppAllPads, g_NumOfDevicesAllocated);
+        g_ppAllPads = NULL;
+    }
+
+
+
+}
+
+Util::PoolList<IO::Pad> IO::Pad::attachedList;
+IO::PadDevice *IO::Pad::headDevice;
+Util::PoolArray<IO::PadDevice *> IO::Pad::devices;
+
+// inlined everywhere
+void IO::PadDevice::Setup(const char *deviceName, int devicePriority)
+{
+    name = (char *)deviceName;
+    priority = devicePriority;
+    connected = false;
+    owner = NULL;
+}
+
+// inlined everywhere
+void IO::PadDevice::Lock(Pad *pad)
+{
+    owner = pad;
+}
+
+// inlined everywhere
+void IO::PadDevice::Unlock()
+{
+    owner = NULL;
+}
+
+// inlined everywhere
+void IO::Pad::Poll()
+{
+    NGASSERT(device);
+    device->Poll(istate);
+}
+
+// inlined everywhere
+void IO::Pad::RegisterDevice(PadDevice *padDevice)
+{
+    padDevice->registryNext = headDevice;
+    headDevice = padDevice;
+}
+
+
+// 0x80280D74, size 0x12C, line 156
+IO::PadDevice *IO::Pad::FindAvailableDevice(const char *name, bool connected)
+{
+    for (int i = 0, endi = (int)devices.Size(); i < endi; ++i)
+    {
+        PadDevice *device = devices[i];
+        if (!device->Locked())
+        {
+            if (connected)
+            {
+                PadInput istate;
+                device->Poll(istate);
+                if (!device->Connected())
+                    continue;
+            }
+            if (name == NULL || stricmp(name, device->Name()) == 0)
+            {
+                return device; }
+        } }
+    return NULL;
+}
+
+// inlined everywhere
+IO::Pad *IO::Pad::Attach(PadDevice *padDevice)
+{
+    attachedList.PushBack();
+    attachedList.Back().Create(padDevice);
+    return &attachedList.Back();
+}
+
+// inlined everywhere
+void IO::Pad::Detach(Pad *pad)
+{
+    pad->Destroy();
+    attachedList.Erase(attachedList.GetIterator(*pad));
+}
+
+// inlined everywhere
+void IO::Pad::Create(PadDevice *padDevice)
+{
+    device = padDevice;
+    padDevice->Lock(this);
+    padDevice->Poll(istate);
+}
+
+// inlined everywhere
+void IO::Pad::Destroy()
+{
+    if (device)
+    {
+        device->Unlock();
+        device = NULL;
+    }
+}
+
+// inlined everywhere
+void IO::Pad::Startup()
+{
+    attachedList.SetPool(NewArray<Util::PoolList<Pad>::NodeType>(Memory::GlobalHeap, eMemMgrTag_IO, MAX_PADS), MAX_PADS);
+}
+
+// inlined everywhere
+void IO::Pad::StepBegin()
+{
+    Util::PoolList<Pad>::Iterator it = attachedList.Begin();
+    Util::PoolList<Pad>::Iterator end = attachedList.End();
+    for (; it != end; ++it)
+        (*it).Poll();
+}
+
+// inlined everywhere
+void IO::Pad::CreateDeviceRegistry()
+{
+    headDevice = NULL;
+}
+
 
 // 0x80280EA0, size 0x26C, line 229
-// TODO: void IO::Pad::CommitDeviceRegistry()
-//   locals: IO::PadDevice *n; int deviceCount; unk::StackPoolArray sortArray; int i
+void IO::Pad::CommitDeviceRegistry()
+{
+    PadDevice *n;
+
+
+    int deviceCount = 0;
+    for (n = headDevice; n; n = n->registryNext)
+        deviceCount++;
+
+    devices.SetPool(NULL, 0);
+    if (deviceCount <= 0)
+        return;
+
+
+    Util::StackPoolArray<DeviceSortValue> sortArray(deviceCount);
+    sortArray.Resize(deviceCount);
+    n = headDevice;
+    for (int i = deviceCount - 1; n; --i, n = n->registryNext)
+    {
+        sortArray[i].device = n;
+        sortArray[i].priority = n->Priority();
+        sortArray[i].order = i;
+    }
+    Util::QuickSortFP(&sortArray[0], deviceCount, sizeof(DeviceSortValue), PadNS::DeviceSortCompare);
+
+
+    devices.SetPool(NewArray<PadDevice *>(Memory::GlobalHeap, eMemMgrTag_IO, deviceCount), deviceCount);
+    devices.Resize(deviceCount);
+
+    for (int i = 0; i < deviceCount; ++i)
+    {
+        devices[i] = sortArray[i].device;
+    }
+
+    g_NumOfDevicesAllocated = deviceCount;
+
+}
+
+// inlined everywhere
+void IO::Pad::DestroyDeviceRegistry()
+{
+    DeleteArray(Memory::GlobalHeap, devices.GetPool(), devices.GetPoolSize());
+}
+
+// inlined everywhere
+void IO::PadInput::UpdateWiimoteDataQueue(bool extended)
+{
+    int size = wiimoteDataQueue[0].Size();
+    if (size == MAX_PAD_DATA)
+        wiimoteDataQueue[0].PopBack();
+    wiimoteDataQueue[0].PushFront(AccelData(tilt[0].acc, tilt[0].speed));
+    if (extended)
+    {
+        int size = wiimoteDataQueue[1].Size();
+        if (size == MAX_PAD_DATA)
+            wiimoteDataQueue[1].PopBack();
+        wiimoteDataQueue[1].PushFront(AccelData(tilt[1].acc, tilt[1].speed));
+    }
+}
+
 
 // 0x8028110C, size 0x48, line 297
-void IO::PadInput::Create() {
-    this->wiimoteDataQueue[0].size = 0;
-    this->wiimoteDataQueue[0].start = 0;
-    this->wiimoteDataQueue[0].mask = 127;
-    this->wiimoteDataQueue[0].pool = this->wiimoteDataQueueMain;
-    this->wiimoteDataQueue[1].size = 0;
-    this->wiimoteDataQueue[1].start = 0;
-    this->wiimoteDataQueue[1].mask = 127;
-    this->wiimoteDataQueue[1].pool = this->wiimoteDataQueueExt;
-    this->created = true;
-    this->padLayout = (PadLayout)4;
-    this->padSubLayout = (PadSubLayout)0;
+void IO::PadInput::Create()
+{
+
+    wiimoteDataQueue[0].SetPool(wiimoteDataQueueMain, MAX_PAD_DATA);
+    wiimoteDataQueue[1].SetPool(wiimoteDataQueueExt, MAX_PAD_DATA);
+    created = true;
+
+
+
+    padLayout = PL_WII;
+
+
+
+
+
+
+
+    padSubLayout = PSL_NONE;
 }
 
 // 0x80281154, size 0xC, line 317
-void IO::PadInput::Destroy() {
-    this->created = false;
+void IO::PadInput::Destroy()
+{
+    created = false;
 }
 
-#ifdef NON_MATCHING
-// 0x80281160, size 0x2D0, line 323. Compiles, but does not match the original code.
-IO::Pad *IO::Pad::TryConnectingToPort(unsigned int a0) {
-    if ((int)a0 < IO::Pad::devices.size) {
-        IO::PadDevice *device = (IO::PadDevice *)IO::Pad::devices.pool[a0];
-        IO::PadInput istate;
-        istate.wiimoteDataQueue[0].size = 0;
-        istate.wiimoteDataQueue[0].start = 0;
-        istate.wiimoteDataQueue[0].mask = 127;
-        istate.wiimoteDataQueue[0].pool = istate.wiimoteDataQueueMain;
-        istate.wiimoteDataQueue[1].size = 0;
-        istate.wiimoteDataQueue[1].start = 0;
-        istate.wiimoteDataQueue[1].mask = 127;
-        istate.wiimoteDataQueue[1].pool = istate.wiimoteDataQueueExt;
-        istate.created = true;
-        istate.padLayout = (PadLayout)4;
-        istate.padSubLayout = (PadSubLayout)0;
-        ((VObj_0_1_91CC *)device)->f1(&istate);
-        if (!device->connected) {
-            if (istate.created) {
-                istate.created = false;
-            }
-            return 0;
-        }
-        IO::Pad::attachedList.PushBack();
-        void *t1 = ((char *)IO::Pad::attachedList.tail.prev + 0x8);
-        if (t1) {
-            *(unsigned char *)((char *)IO::Pad::attachedList.tail.prev + 0x8) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x100) = 0;
-            void *t2 = ((char *)IO::Pad::attachedList.tail.prev + 0x11c);
-            void *t3 = ((char *)IO::Pad::attachedList.tail.prev + 0xb1c);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xfc) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x104) = 127;
-            *(void **)((char *)IO::Pad::attachedList.tail.prev + 0x108) = t2;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x110) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x10c) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x114) = 127;
-            *(void **)((char *)IO::Pad::attachedList.tail.prev + 0x118) = t3;
-            *(unsigned char *)((char *)IO::Pad::attachedList.tail.prev + 0x151c) = 1;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x10) = 4;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x14) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x18) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x1c) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x20) = *(int *)&Math::vec2Zero;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x24) = *(int *)((char *)&Math::vec2Zero + 0x4);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x28) = *(int *)&Math::vec2OneX;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x2c) = *(int *)((char *)&Math::vec2OneX + 0x4);
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0x30) = 0.0f;
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0x38) = 0.0f;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x3c) = *(int *)&Math::vec2Zero;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x40) = *(int *)((char *)&Math::vec2Zero + 0x4);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x44) = *(int *)&Math::vec2OneX;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0x48) = *(int *)((char *)&Math::vec2OneX + 0x4);
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0x4c) = 0.0f;
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0x54))->assign(0.0f);
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0x60))->assign(0.0f);
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0x6c))->assign(0.0f);
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0x78))->assign(0.0f);
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0x84))->assign(0.0f);
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0x90))->assign(0.0f);
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0x9c) = 0.0f;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xa0) = *(int *)&Math::vec4Zero;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xa4) = *(int *)((char *)&Math::vec4Zero + 0x4);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xa8) = *(int *)((char *)&Math::vec4Zero + 0x8);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xac) = *(int *)((char *)&Math::vec4Zero + 0xc);
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0xb0) = 0.0f;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xb4) = *(int *)&Math::vec3Zero;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xb8) = *(int *)((char *)&Math::vec3Zero + 0x4);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xbc) = *(int *)((char *)&Math::vec3Zero + 0x8);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xc0) = 0;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xc4) = *(int *)&Math::vec4Zero;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xc8) = *(int *)((char *)&Math::vec4Zero + 0x4);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xcc) = *(int *)((char *)&Math::vec4Zero + 0x8);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xd0) = *(int *)((char *)&Math::vec4Zero + 0xc);
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0xd4) = 0.0f;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xd8) = *(int *)&Math::vec3Zero;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xdc) = *(int *)((char *)&Math::vec3Zero + 0x4);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xe0) = *(int *)((char *)&Math::vec3Zero + 0x8);
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xe4) = 0;
-            ((xVec3 *)((char *)IO::Pad::attachedList.tail.prev + 0xec))->operator=(0.0f);
-            *(float *)((char *)IO::Pad::attachedList.tail.prev + 0xe8) = 0.0f;
-            *(int *)((char *)IO::Pad::attachedList.tail.prev + 0xf8) = 0;
-        }
-        *(IO::PadDevice **)((char *)IO::Pad::attachedList.tail.prev + 0x1520) = device;
-        void *t4 = ((char *)IO::Pad::attachedList.tail.prev + 0x8);
-        void *t5 = ((char *)IO::Pad::attachedList.tail.prev + 0x10);
-        device->owner = (IO::Pad *)t4;
-        ((VObj_0_1_6D01 *)device)->f1(t5);
-        void *t6 = ((char *)IO::Pad::attachedList.tail.prev + 0x8);
-        if (istate.created) {
-            istate.created = false;
-        }
-        return (IO::Pad *)t6;
+// 0x80281160, size 0x2D0, line 323
+IO::Pad *IO::Pad::TryConnectingToPort(unsigned int port)
+{
+    if ((int)port < devices.Size())
+    {
+        PadDevice *device = devices[port];
+        PadInput istate;
+        device->Poll(istate);
+        if (!device->Connected())
+            return NULL;
+
+        return Attach(device);
     }
-    return 0;
+    return NULL;
 }
-#endif
+
+// inlined everywhere
+void IO::AttachAllPads()
+{
+    g_ppAllPads = NewArray<Pad *>(Memory::GlobalHeap, eMemMgrTag_IO, g_NumOfDevicesAllocated);
+    PadDevice *device;
+    for (int i = 0; i < g_NumOfDevicesAllocated; ++i)
+    {
+        device = Pad::FindAvailableDevice(NULL, true);
+        g_ppAllPads[i] = NULL;
+        if (device)
+            g_ppAllPads[i] = Pad::Attach(device);
+    }
+}
+
 
 // 0x80281430, size 0x2C, line 362
-IO::Pad *IO::GetPadFromPort(unsigned int a0) {
-    if ((int)a0 < IO::g_NumOfDevicesAllocated) {
-        return IO::g_ppAllPads[a0];
-    }
-    return 0;
+IO::Pad *IO::GetPadFromPort(unsigned int port)
+{
+
+    return (int)port < g_NumOfDevicesAllocated ? g_ppAllPads[port] : NULL;
+
 }
 
 // 0x8028145C, size 0x3C, line 369
-IO::Pad *IO::GetAttachedPadFromPort(unsigned int a0) {
-    if ((int)a0 < IO::g_NumOfDevicesAllocated && IO::g_ppAllPads[a0]) {
-        if (IO::g_ppAllPads[a0]->device) {
-            return IO::g_ppAllPads[a0];
-        }
-    }
-    return 0;
+IO::Pad *IO::GetAttachedPadFromPort(unsigned int port)
+{
+    if ((int)port < g_NumOfDevicesAllocated
+        && g_ppAllPads[port] && g_ppAllPads[port]->Attached())
+        return g_ppAllPads[port];
+
+    return NULL;
 }

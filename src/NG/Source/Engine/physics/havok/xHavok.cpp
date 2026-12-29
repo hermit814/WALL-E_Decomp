@@ -1,931 +1,1081 @@
+// xHavok.cpp: written by hand, 62 of 62 functions match the original (REV0).
+
+#define HAVOK_CHUNK_TAG 'HAVK'
+
+float gMoppBuildingTime;
+float gShapeShrinkingTime;
+float gWorldResettingTime;
+
+static void *moppHavokBuffer;
+static bool moppHavokBufferReady;
+
+
 // 0x802C3CB4, size 0x4, line 238
-void hkPoolMemoryHI::allocateChunkBatch(void **blocksOut, int nblocks, int blockSize) {
-    hkPoolMemory::allocateChunkBatch(blocksOut, nblocks, blockSize);
-}
+void hkPoolMemoryHI::allocateChunkBatch(void **blocks, int nblocks, int nbytes)
+ {
+hkPoolMemory::allocateChunkBatch(blocks, nblocks, nbytes); }
 
 // 0x802C3CB0, size 0x4, line 241
-void hkPoolMemoryHI::deallocateChunkBatch(void **blocks, int nblocks, int blockSize) {
-    hkPoolMemory::deallocateChunkBatch(blocks, nblocks, blockSize);
-}
+void hkPoolMemoryHI::deallocateChunkBatch(void **blocks, int nblocks, int nbytes)
+ {
+hkPoolMemory::deallocateChunkBatch(blocks, nblocks, nbytes); }
 
 // 0x802C3C70, size 0x40, line 244
-void *hkPoolMemoryHI::allocateChunk(int nbytes, HK_MEMORY_CLASS cl) {
-    if (cl == (HK_MEMORY_CLASS)40 && moppHavokBufferReady && nbytes == 0x100010) {
+void *hkPoolMemoryHI::allocateChunk(int nbytes, HK_MEMORY_CLASS cl)
+{
+    if (cl == HK_MEMORY_CLASS_MOPP && moppHavokBufferReady && nbytes == 1024 * 1024 + 16)
+    {
         moppHavokBufferReady = false;
         return moppHavokBuffer;
     }
+
     return hkPoolMemory::allocateChunk(nbytes, cl);
 }
 
 // 0x802C3C48, size 0x28, line 254
-void hkPoolMemoryHI::deallocateChunk(void *p, int nbytes, HK_MEMORY_CLASS cl) {
-    if (p == moppHavokBuffer) {
+void hkPoolMemoryHI::deallocateChunk(void *p, int nbytes, HK_MEMORY_CLASS cl)
+{
+    if (p == moppHavokBuffer)
+    {
+
         moppHavokBufferReady = true;
-    } else {
-        hkPoolMemory::deallocateChunk(p, nbytes, cl);
+        return;
     }
+    NGASSERT(p);
+    hkPoolMemory::deallocateChunk(p, nbytes, cl);
 }
 
 // 0x802C3C44, size 0x4, line 265
-int hkPoolMemoryHI::getAllocatedSize(int nbytes) {
-    return hkPoolMemory::getAllocatedSize(nbytes);
-}
+int hkPoolMemoryHI::getAllocatedSize(int nbytes)
+ {
+return hkPoolMemory::getAllocatedSize(nbytes); }
 
 // 0x802C3C40, size 0x4, line 268
-void hkPoolMemoryHI::preAllocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) {
-    hkPoolMemory::preAllocateRuntimeBlock(nbytes, cl);
-}
+void hkPoolMemoryHI::preAllocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl)
+ {
+hkPoolMemory::preAllocateRuntimeBlock(nbytes, cl); }
 
 // 0x802C3C3C, size 0x4, line 271
-void *hkPoolMemoryHI::allocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) {
-    return hkPoolMemory::allocateRuntimeBlock(nbytes, cl);
-}
+void *hkPoolMemoryHI::allocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl)
+ {
+return hkPoolMemory::allocateRuntimeBlock(nbytes, cl); }
 
 // 0x802C3C38, size 0x4, line 274
-void hkPoolMemoryHI::deallocateRuntimeBlock(void *p, int nbytes, HK_MEMORY_CLASS cl) {
-    hkPoolMemory::deallocateRuntimeBlock(p, nbytes, cl);
-}
+void hkPoolMemoryHI::deallocateRuntimeBlock(void *p, int nbytes, HK_MEMORY_CLASS cl)
+ {
+hkPoolMemory::deallocateRuntimeBlock(p, nbytes, cl); }
 
 // 0x802C3C34, size 0x4, line 277
-void hkPoolMemoryHI::provideRuntimeBlock(void *mem, int nbytes, HK_MEMORY_CLASS cl) {
-    hkPoolMemory::provideRuntimeBlock(mem, nbytes, cl);
-}
+void hkPoolMemoryHI::provideRuntimeBlock(void *p, int nbytes, HK_MEMORY_CLASS cl)
+ {
+hkPoolMemory::provideRuntimeBlock(p, nbytes, cl); }
 
 // 0x802C3C30, size 0x4, line 280
-void hkPoolMemoryHI::freeRuntimeBlocks() {
-    hkPoolMemory::freeRuntimeBlocks();
-}
+void hkPoolMemoryHI::freeRuntimeBlocks()
+ {
+hkPoolMemory::freeRuntimeBlocks(); }
+
+hkVector4 gHavokCamFrom;
+hkVector4 gHavokCamTo;
+hkVector4 gHavokCamUp;
+float gHavokCamFOV;
+float gHavokCamZNear = 0.1f;
+float gHavokCamZFar = 1000.0f;
+
+static hkThreadMemory *gpThreadMemory;
+static char *gStackBuffer;
+static bool _gRenderingInited;
+static HavokPrimObj gCollSphere;
+static hkpWorld *ghkSimWorld;
+static System::CriticalSection gSimWorldCS;
+float gHavokWorldSize = 3200.0f;
+static int added;
+
 
 // 0x80292204, size 0xC, line 339
-hkpWorld *xHavok_GetWorld() {
+hkpWorld *xHavok_GetWorld()
+{
+
     return ghkSimWorld;
 }
 
 // 0x802930A4, size 0x4, line 365
-// SimWorldSentry::SimWorldSentry(): defined inline in a header, emitted at the end of WAD02.cpp
+SimWorldSentry::SimWorldSentry()
+{
+
+}
 
 // 0x80292210, size 0x14, line 383
-void *_HavokAlloc(int a0, int a1) {
-    return Memory::AllocGlobalHeap(a0, (Memory::GlobalHeapEnum)0, a1, (eMemMgrTag)27, false);
+void *_HavokAlloc(int size, int align)
+{
+    return Memory::AllocGlobalHeap(size, Memory::GlobalHeapMain, align, eMemMgrTag_Havok);
 }
 
 // 0x80292224, size 0x2D4, line 389
-void _HavokFree(void *p) {
-    if (p) {
-        Memory::FreeGlobalHeap(p, (Memory::GlobalHeapEnum)0);
-    }
+void _HavokFree(void *p)
+{
+    if (p)
+        Memory::FreeGlobalHeap(p, Memory::GlobalHeapMain);
 }
 
 // 0x802924F8, size 0x4, line 396
-void errorReport(const char *a0, void *a1) {
+void errorReport(const char *message, void *errorReportObject)
+{
+
+    DBprintf("%s\n", message);
+
 }
 
-#ifdef NON_MATCHING
-// 0x802924FC, size 0x26C, line 492. Compiles, but does not match the original code.
-void HavokPrimObj::Create(hkpShapeType type) {
-    hkVector4 tmp5;
-    hkVector4 tmp4;
-    hkVector4 tmp3;
-    hkVector4 tmp2;
-    hkVector4 tmp1;
+// 0x802924FC, size 0x26C, line 492
+void HavokPrimObj::Create(hkpShapeType type)
+{
+
     hkpRigidBodyCinfo info;
-    __ct__17hkpRigidBodyCinfoFv(&info);
-    switch (type) {
-    case (hkpShapeType)2: {
-        hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-        int t2 = t1->allocateChunk(32, (HK_MEMORY_CLASS)39);
-        *(unsigned short *)((char *)t2 + 0x4) = 32;
-        void *v6;
-        if (t2) {
-            void *t3 = __ct__14hkpSphereShapeFf((void *)t2, 1.0f);
-            v6 = t3;
-        } else {
-            v6 = (void *)t2;
-        }
-        info.m_shape = (hkpShape *)v6;
+    switch (type)
+    {
+    case HK_SHAPE_SPHERE:
+        info.m_shape = new hkpSphereShape(1.0f);
+        break;
+    case HK_SHAPE_CYLINDER:
+        info.m_shape = new hkpCylinderShape(hkVector4(0.0f, 1.0f, 0.0f), hkVector4(0.0f, -1.0f, 0.0f), 1.0f);
+        break;
+    case HK_SHAPE_CAPSULE:
+        info.m_shape = new hkpCapsuleShape(hkVector4(0.0f, 1.0f, 0.0f), hkVector4(0.0f, -1.0f, 0.0f), 1.0f);
+        break;
+    case HK_SHAPE_BOX:
+        info.m_shape = new hkpBoxShape(hkVector4(1.0f, 1.0f, 1.0f));
+        break;
+    default:
+        DBprintf("HavokPrimObj::Create: unsupported shape type %d\n", type);
+        NGASSERT(!"unsupported shape type");
         break;
     }
-    case (hkpShapeType)3: {
-        hkThreadMemory *t4 = hkThreadMemory__s_threadMemoryInstance;
-        int t5 = t4->allocateChunk(96, (HK_MEMORY_CLASS)39);
-        *(unsigned short *)((char *)t5 + 0x4) = 96;
-        void *v7;
-        if (t5) {
-            tmp4.m_quad.m_a = ps_merge00(0.0f, 1.0f);
-            tmp4.m_quad.m_b = ps_merge00(0.0f, 0.0f);
-            tmp5.m_quad.m_a = ps_merge00(0.0f, -1.0f);
-            tmp5.m_quad.m_b = ps_merge00(0.0f, 0.0f);
-            int t6 = *(int *)&hkConvexShapeDefaultRadius;
-            void *t7 = __ct__16hkpCylinderShapeFRC9hkVector4RC9hkVector4ff((void *)t5, &tmp4, &tmp5, 1.0f, t6);
-            v7 = t7;
-        } else {
-            v7 = (void *)t5;
-        }
-        info.m_shape = (hkpShape *)v7;
-        break;
-    }
-    case (hkpShapeType)6: {
-        hkThreadMemory *t8 = hkThreadMemory__s_threadMemoryInstance;
-        int t9 = t8->allocateChunk(64, (HK_MEMORY_CLASS)39);
-        *(unsigned short *)((char *)t9 + 0x4) = 64;
-        void *v8;
-        if (t9) {
-            tmp2.m_quad.m_a = ps_merge00(0.0f, 1.0f);
-            tmp2.m_quad.m_b = ps_merge00(0.0f, 0.0f);
-            tmp3.m_quad.m_a = ps_merge00(0.0f, -1.0f);
-            tmp3.m_quad.m_b = ps_merge00(0.0f, 0.0f);
-            void *t10 = __ct__15hkpCapsuleShapeFRC9hkVector4RC9hkVector4f((void *)t9, &tmp2, &tmp3, 1.0f);
-            v8 = t10;
-        } else {
-            v8 = (void *)t9;
-        }
-        info.m_shape = (hkpShape *)v8;
-        break;
-    }
-    case (hkpShapeType)5: {
-        hkThreadMemory *t11 = hkThreadMemory__s_threadMemoryInstance;
-        int t12 = t11->allocateChunk(48, (HK_MEMORY_CLASS)39);
-        *(unsigned short *)((char *)t12 + 0x4) = 48;
-        void *v9;
-        if (t12) {
-            tmp1.m_quad.m_a = ps_merge00(1.0f, 1.0f);
-            tmp1.m_quad.m_b = ps_merge00(1.0f, 0.0f);
-            int t13 = *(int *)&hkConvexShapeDefaultRadius;
-            void *t14 = __ct__11hkpBoxShapeFRC9hkVector4f((void *)t12, &tmp1, t13);
-            v9 = t14;
-        } else {
-            v9 = (void *)t12;
-        }
-        info.m_shape = (hkpShape *)v9;
-        break;
-    }
-    }
-    if (info.m_shape) {
-        hkThreadMemory *t15 = hkThreadMemory__s_threadMemoryInstance;
-        int t16 = t15->allocateChunk(512, (HK_MEMORY_CLASS)45);
-        *(unsigned short *)((char *)t16 + 0x4) = 512;
-        void *v10;
-        if (t16) {
-            void *t17 = __ct__12hkpRigidBodyFRC17hkpRigidBodyCinfo((void *)t16, &info);
-            v10 = t17;
-        } else {
-            v10 = (void *)t16;
-        }
-        this->pRigidBody = (hkpRigidBody *)v10;
-        hkpShape *t18 = info.m_shape;
-        if (t18->m_memSizeAndFlags) {
-            t18->m_referenceCount--;
-            if (!t18->m_referenceCount && t18) {
-                ((VObj_0_0_E8EA *)t18)->f0(1);
-            }
-        }
+    if (info.m_shape)
+    {
+        pRigidBody = new hkpRigidBody(info);
+        info.m_shape->removeReference();
     }
 }
-#endif
 
 // 0x80292E24, size 0x44, line 549
-void HavokPrimObj::Delete() {
-    if (this->pRigidBody) {
-        this->pRigidBody->removeReference();
-    }
-    this->pRigidBody = 0;
+void HavokPrimObj::Delete()
+{
+    if (pRigidBody)
+        pRigidBody->removeReference();
+    pRigidBody = NULL;
 }
 
 // 0x80292E68, size 0x50, line 589
-void HavokPrimObj::SetBox(const hkVector4 &position, const hkVector4 &halfExtents) {
-    ((hkpBoxShape *)pRigidBody->m_collidable.m_shape)->setHalfExtents(halfExtents);
-    pRigidBody->setPosition(position);
+void HavokPrimObj::SetBox(const hkVector4 &pos, const hkVector4 &halfExtents)
+{
+
+    hkpBoxShape *shape = (hkpBoxShape *)pRigidBody->getCollidable()->getShape();
+    shape->setHalfExtents(halfExtents);
+    pRigidBody->setPosition(pos);
 }
 
+// inlined everywhere
+static bool _InSimWorld(const hkpRigidBody *pRigidBody)
+{
+    return pRigidBody && pRigidBody->getWorld() == ghkSimWorld;
+}
+
+// inlined everywhere
+static bool _InSimWorldPhantom(const hkpShapePhantom *pPhantomObject)
+{
+    return pPhantomObject && pPhantomObject->getWorld() == ghkSimWorld;
+}
+
+// inlined everywhere
+static bool _InSimWorldPhantomObject(const hkpPhantom *pPhantomObject)
+{
+    return pPhantomObject && pPhantomObject->getWorld() == ghkSimWorld;
+}
+
+
 // 0x80292EB8, size 0x10, line 616
-bool _InSimWorldCharacterProxy(const hkpCharacterProxy *a0) {
-    return a0 != 0;
+static bool _InSimWorldCharacterProxy(const hkpCharacterProxy *pCharacterProxy)
+{
+
+    return pCharacterProxy != NULL;
 }
 
 // 0x80292EC8, size 0x1DC, line 621
-hkpGroupFilter *_GetCollFilter() {
-    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-    int t2 = t1->allocateChunk(256, (HK_MEMORY_CLASS)39);
-    *(unsigned short *)((char *)t2 + 0x4) = 256;
-    int v1 = t2;
-    if (t2) {
-        v1 = (int)__ct__14hkpGroupFilterFv((void *)t2);
-    }
-    ((hkpGroupFilter *)v1)->disableCollisionsUsingBitfield(-2, -2);
-    ((hkpGroupFilter *)v1)->disableCollisionsUsingBitfield(0x80000000, -2);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(2, 0x113ff0);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(4, 0x103ff0);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(8, 0x117ef0);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(16, 0x117efe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(32, 0x103efe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(64, 0x10befe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(128, 0x109efe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(256, 32774);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(512, 0x107efe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(1024, 0x10fefe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(2048, 44798);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(4096, 34558);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(8192, 0x10ee7e);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(16384, 0x102618);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(32768, 0x103dd0);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(0x10000, 10);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(0x20000, 0x10defe);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(0x40000, 36606);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(0x80000, 9982);
-    ((hkpGroupFilter *)v1)->enableCollisionsUsingBitfield(0x100000, 0x10f6fe);
-    return (hkpGroupFilter *)v1;
+hkpGroupFilter *_GetCollFilter()
+{
+    hkpGroupFilter *filter = new hkpGroupFilter();
+
+
+
+    filter->disableCollisionsUsingBitfield(0xFFFFFFFE, 0xFFFFFFFE);
+    filter->disableCollisionsUsingBitfield(0x80000000, 0xFFFFFFFE);
+
+
+    filter->enableCollisionsUsingBitfield(1 << 1, 0x113FF0);
+    filter->enableCollisionsUsingBitfield(1 << 2, 0x103FF0);
+    filter->enableCollisionsUsingBitfield(1 << 3, 0x117EF0);
+    filter->enableCollisionsUsingBitfield(1 << 4, 0x117EFE);
+    filter->enableCollisionsUsingBitfield(1 << 5, 0x103EFE);
+    filter->enableCollisionsUsingBitfield(1 << 6, 0x10BEFE);
+    filter->enableCollisionsUsingBitfield(1 << 7, 0x109EFE);
+    filter->enableCollisionsUsingBitfield(1 << 8, 0x8006);
+    filter->enableCollisionsUsingBitfield(1 << 9, 0x107EFE);
+    filter->enableCollisionsUsingBitfield(1 << 10, 0x10FEFE);
+    filter->enableCollisionsUsingBitfield(1 << 11, 0xAEFE);
+    filter->enableCollisionsUsingBitfield(1 << 12, 0x86FE);
+    filter->enableCollisionsUsingBitfield(1 << 13, 0x10EE7E);
+    filter->enableCollisionsUsingBitfield(1 << 14, 0x102618);
+    filter->enableCollisionsUsingBitfield(1 << 15, 0x103DD0);
+    filter->enableCollisionsUsingBitfield(1 << 16, 0xA);
+    filter->enableCollisionsUsingBitfield(1 << 17, 0x10DEFE);
+    filter->enableCollisionsUsingBitfield(1 << 18, 0x8EFE);
+    filter->enableCollisionsUsingBitfield(1 << 19, 0x26FE);
+    filter->enableCollisionsUsingBitfield(1 << 20, 0x10F6FE);
+
+
+    return filter;
 }
 
-#ifdef NON_MATCHING
-// 0x802930A8, size 0x150, line 847. Compiles, but does not match the original code.
-void _UpdateCharacterProxyMotion(hkpCharacterProxy *pCharacterProxy, const hkVector4 &vel, float dTime, hkpAllCdPointCollector *castCollector, hkpAllCdPointCollector *startPointCollector) {
-    if (_InSimWorldCharacterProxy(pCharacterProxy) && dTime > 0.0f) {
+// inlined everywhere
+static void _MakeSimWorld()
+{
+    hkpWorldCinfo info;
+    info.m_simulationType = hkpWorldCinfo::SIMULATION_TYPE_CONTINUOUS;
+    info.m_enableDeactivation = true;
+    info.m_broadPhaseBorderBehaviour = hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY;
+    info.setBroadPhaseWorldSize(3200.0f);
+    info.m_gravity.set(0.0f, -9.8f, 0.0f);
+    info.m_minDesiredIslandSize = 0;
+
+    ghkSimWorld = new hkpWorld(info);
+    hkpAgentRegisterUtil::registerAllAgents(ghkSimWorld->getCollisionDispatcher());
+
+    hkpGroupFilter *filter = _GetCollFilter();
+    ghkSimWorld->setCollisionFilter(filter, true, HK_UPDATE_FILTER_ON_WORLD_FULL_CHECK, HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
+    filter->removeReference();
+}
+
+// inlined everywhere
+static void _DeleteSimWorld()
+{
+}
+
+// inlined everywhere
+static void _InitSimWorld()
+{
+    _MakeSimWorld();
+}
+
+// inlined everywhere
+static void _CleanUpSimWorld()
+{
+    _DeleteSimWorld();
+}
+
+// inlined everywhere
+static void _AddToSimWorld(hkpRigidBody *pRigidBody, hkpEntityActivation activation)
+{
+    if (!_InSimWorld(pRigidBody))
+    {
+        ghkSimWorld->addEntity(pRigidBody, activation);
+        pRigidBody->removeReference();
+        ++added;
+    }
+}
+
+// inlined everywhere
+static void _RemoveFromSimWorld(hkpRigidBody *pRigidBody)
+{
+    if (_InSimWorld(pRigidBody))
+    {
+        pRigidBody->activate();
+        ghkSimWorld->removeEntity(pRigidBody);
+        --added;
+    }
+}
+
+// inlined everywhere
+static void _AddToSimWorldPhantom(hkpShapePhantom *pPhantomObject)
+{
+    if (!_InSimWorldPhantom(pPhantomObject))
+    {
+        ghkSimWorld->addPhantom(pPhantomObject);
+        pPhantomObject->removeReference();
+    }
+}
+
+// inlined everywhere
+static void _RemoveFromSimWorldPhantom(hkpShapePhantom *pPhantomObject)
+{
+    if (_InSimWorldPhantom(pPhantomObject))
+        ghkSimWorld->removePhantom(pPhantomObject);
+}
+
+// inlined everywhere
+static void _AddToSimWorldPhantomObject(hkpPhantom *pPhantomObject)
+{
+    if (!_InSimWorldPhantomObject(pPhantomObject))
+    {
         SimWorldSentry sentry;
-        __ct__14SimWorldSentryFv(&sentry);
-        pCharacterProxy->setLinearVelocity(vel);
-        hkStepInfo si;
-        __ct__10hkStepInfoFv(&si);
-        si.m_deltaTime.operator=(dTime);
-        si.m_invDeltaTime.operator=(1.0f / dTime);
-        if (castCollector && startPointCollector) {
-            pCharacterProxy->integrateWithCollectors(si, *ghkSimWorld->getGravity(), *castCollector, *startPointCollector);
-            return;
-        }
-        TriggerIdentifyingPointCollector defaultCastCollector;
-        __ct__32TriggerIdentifyingPointCollectorFv(&defaultCastCollector);
-        TriggerIdentifyingPointCollector defaultStartPointCollector;
-        __ct__32TriggerIdentifyingPointCollectorFv(&defaultStartPointCollector);
-        pCharacterProxy->integrateWithCollectors(si, *ghkSimWorld->getGravity(), defaultCastCollector, defaultStartPointCollector);
-        __dt__32TriggerIdentifyingPointCollectorFv(&defaultStartPointCollector, -1);
-        __dt__32TriggerIdentifyingPointCollectorFv(&defaultCastCollector, -1);
+        ghkSimWorld->addPhantom(pPhantomObject);
+        pPhantomObject->removeReference();
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8029320C, size 0xC8, line 972. Compiles, but does not match the original code.
-bool xHavok_GetRigidBodyDynamicData(const hkpRigidBody *a0, hkTransform *a1, hkVector4 *a2, hkVector4 *a3) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
+// inlined everywhere
+static void _RemoveFromSimWorldPhantomObject(hkpPhantom *pPhantomObject)
+{
+    if (_InSimWorldPhantomObject(pPhantomObject))
+    {
+        SimWorldSentry sentry;
+        ghkSimWorld->removePhantom(pPhantomObject);
     }
-    if (v1) {
-        if (a1) {
-            a1->m_rotation.setCols(a0->m_motion.m_motionState.m_transform.m_rotation.m_col0, a0->m_motion.m_motionState.m_transform.m_rotation.m_col1, a0->m_motion.m_motionState.m_transform.m_rotation.m_col2);
-            a1->setTranslation(a0->m_motion.m_motionState.m_transform.m_translation);
+}
+
+// inlined everywhere
+static void _AddToSimWorldConstraint(hkpConstraintInstance *pInstance)
+{
+    if (pInstance)
+    {
+        SimWorldSentry sentry;
+        ghkSimWorld->addConstraint(pInstance);
+        pInstance->removeReference();
+    }
+}
+
+// inlined everywhere
+static void _RemoveFromSimWorldConstraint(hkpConstraintInstance *pInstance)
+{
+    if (pInstance)
+    {
+        SimWorldSentry sentry;
+        ghkSimWorld->removeConstraint(pInstance);
+    }
+}
+
+// inlined everywhere
+static void _UpdateRigidBodyMotion(hkpRigidBody *pRigidBody, const hkVector4 &pos, const hkQuaternion &rot, float dTime)
+{
+    if (_InSimWorld(pRigidBody) && dTime >= 0.0f)
+    {
+        SimWorldSentry sentry;
+        if (dTime == 0.0f)
+        {
+            pRigidBody->getMotion()->setAngularVelocity(hkVector4::getZero());
+            pRigidBody->getMotion()->setLinearVelocity(hkVector4::getZero());
         }
-        if (a2) {
-            a2->operator=(a0->m_motion.m_linearVelocity);
+        else
+        {
+            hkpKeyFrameUtility::applyHardKeyFrame(pos, rot, 1.0f / dTime, pRigidBody);
         }
-        if (a3) {
-            a3->operator=(a0->m_motion.m_angularVelocity);
+    }
+}
+
+
+// 0x802930A8, size 0x150, line 847
+static void _UpdateCharacterProxyMotion(hkpCharacterProxy *pCharacterProxy, const hkVector4 &vel, float dTime, hkpAllCdPointCollector *castCollector, hkpAllCdPointCollector *startPointCollector)
+{
+
+    if (_InSimWorldCharacterProxy(pCharacterProxy) && dTime > 0.0f)
+    {
+        SimWorldSentry sentry;
+
+
+        pCharacterProxy->setLinearVelocity(vel);
+
+        hkStepInfo si;
+        si.m_deltaTime = dTime;
+        si.m_invDeltaTime = 1.0f / dTime;
+
+        if (castCollector && startPointCollector)
+        {
+
+            pCharacterProxy->integrateWithCollectors(si, ghkSimWorld->getGravity(), *castCollector, *startPointCollector);
         }
+        else
+        {
+
+
+
+            TriggerIdentifyingPointCollector defaultCastCollector;
+            TriggerIdentifyingPointCollector defaultStartPointCollector;
+
+
+            pCharacterProxy->integrateWithCollectors(si, ghkSimWorld->getGravity(), defaultCastCollector, defaultStartPointCollector);
+
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+}
+
+// inlined everywhere
+static void _UpdateCharacterProxyMotionCheat(hkpCharacterProxy *pCharacterProxy, const hkVector4 &pos)
+{
+    if (_InSimWorldCharacterProxy(pCharacterProxy))
+    {
+        SimWorldSentry sentry;
+        pCharacterProxy->setPosition(pos);
+    }
+}
+
+// inlined everywhere
+static void _UpdateCollisionFilter(hkpRigidBody *pRigidBody, E_HAVOK_COLLIDE_FILTER_LAYER layer)
+{
+    if (_InSimWorld(pRigidBody))
+    {
+        SimWorldSentry sentry;
+        pRigidBody->getCollidableRw()->setCollisionFilterInfo(layer);
+        ghkSimWorld->updateCollisionFilterOnEntity(pRigidBody, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK, HK_UPDATE_COLLECTION_FILTER_IGNORE_SHAPE_COLLECTIONS);
+    }
+}
+
+// inlined everywhere
+static E_HAVOK_COLLIDE_FILTER_LAYER _GetCollisionFilter(hkpRigidBody *pRigidBody)
+{
+    return (E_HAVOK_COLLIDE_FILTER_LAYER)pRigidBody->getCollidable()->getCollisionFilterInfo();
+}
+
+// inlined everywhere
+static void _ApplyImpulse(hkpRigidBody *pRigidBody, const hkVector4 &impulse)
+{
+    if (_InSimWorld(pRigidBody))
+    {
+        SimWorldSentry sentry;
+        pRigidBody->applyLinearImpulse(impulse);
+    }
+}
+
+// inlined everywhere
+static void _SetVelocity(hkpRigidBody *pRigidBody, const hkVector4 &velocity)
+{
+    if (_InSimWorld(pRigidBody))
+    {
+        SimWorldSentry sentry;
+        pRigidBody->setLinearVelocity(velocity);
+    }
+}
+
+
+// 0x8029320C, size 0xC8, line 972
+bool xHavok_GetRigidBodyDynamicData(const hkpRigidBody *pRigidBody, hkTransform *pTransform, hkVector4 *pLinearVel, hkVector4 *pAngularVel)
+{
+    if (_InSimWorld(pRigidBody)) {
+        if (pTransform)
+            *pTransform = pRigidBody->getTransform();
+        if (pLinearVel)
+            *pLinearVel = pRigidBody->getLinearVelocity();
+        if (pAngularVel)
+            *pAngularVel = pRigidBody->getAngularVelocity();
         return true;
     }
     return false;
 }
-#endif
+
+// inlined everywhere
+hkPoolMemoryHI::hkPoolMemoryHI()
+{
+    if (moppHavokBuffer == NULL)
+    {
+        moppHavokBuffer = NewArray<unsigned char>(Memory::GlobalHeapSecondary, eMemMgrTag_Havok, 1024 * 1024 + 16);
+        NGASSERT(moppHavokBuffer);
+        moppHavokBufferReady = true;
+    }
+}
+
+// inlined everywhere
+static void _Init()
+{
+    hkSystemMalloc = _HavokAlloc;
+    hkSystemFree = _HavokFree;
+    hkMemory *memory = new hkPoolMemoryHI();
+    gpThreadMemory = new hkThreadMemory(memory, 16);
+    SetInHavokInit(1);
+    hkBaseSystem::init(memory, gpThreadMemory, errorReport, NULL);
+    SetInHavokInit(0);
+    memory->removeReference();
+
+    int stackSize = 1024 * 1024;
+    gStackBuffer = hkAllocate<char>(stackSize, HK_MEMORY_CLASS_BASE);
+    gpThreadMemory->setStackArea(gStackBuffer, stackSize);
+    gCollSphere.Create(HK_SHAPE_SPHERE);
+}
+
+// inlined everywhere
+static void _CleanUp()
+{
+    gCollSphere.Delete();
+    ghkSimWorld->removeReference();
+    gpThreadMemory->setStackArea(NULL, 0);
+    hkDeallocate(gStackBuffer);
+    gpThreadMemory->removeReference();
+    SetInHavokDeinit(1);
+    hkBaseSystem::quit();
+    SetInHavokDeinit(0);
+}
+
 
 // 0x802932D4, size 0x28, line 1088
-void *xHavok_GetCollMeshBlobData(void *a0) {
-    if (!a0) {
-        return a0;
+void *xHavok_GetCollMeshBlobData(void *pBaseData)
+{
+    HavokChunkHeader *pHeader = (HavokChunkHeader *)pBaseData;
+
+    if (pHeader && pHeader->tag == HAVOK_CHUNK_TAG)
+    {
+
+
+        return (char *)pBaseData + pHeader->dataSize + sizeof(HavokChunkHeader);
     }
-    if ((unsigned int)((HavokChunkHeader *)a0)->tag != 0x4841564b) {
-        return a0;
-    }
-    return (void *)(((char *)a0 + ((HavokChunkHeader *)a0)->dataSize) + 16);
+    return pBaseData;
 }
 
 // 0x802932FC, size 0x7C, line 1125
-void xHavok_GetWorldSize(hkVector4 &min, hkVector4 &max) {
+void xHavok_GetWorldSize(hkVector4 &min, hkVector4 &max)
+{
     hkpWorldCinfo info;
     ghkSimWorld->getCinfo(info);
+
     min = info.m_broadPhaseWorldAabb.m_min;
     max = info.m_broadPhaseWorldAabb.m_max;
 }
 
 // 0x80293378, size 0x30, line 1137
-void xHavok_SetWorldSize(const hkVector4 &a0, const hkVector4 &a1) {
-    ghkSimWorld->m_collisionDispatcher->m_midphaseAgent3Registered = true;
+void xHavok_SetWorldSize(const hkVector4 &min, const hkVector4 &max)
+{
+
+
+
+
+
+
+
+
+
+
+
+    ghkSimWorld->getCollisionDispatcher()->m_midphaseAgent3Registered = true;
+
+
+
+
+
+
+
+
+
+
+
     gMoppBuildingTime = 0.0f;
     gShapeShrinkingTime = 0.0f;
     gWorldResettingTime = 0.0f;
+
+
+
+
 }
 
 // 0x802933A8, size 0xD8, line 1275
-// TODO: void * xHavok_LoadBodyShape(const void *, hkpShape **, int *)
-//   locals: char *pData; HavokChunkHeader *pHeader; hkBinaryPackfileReader reader
+void *xHavok_LoadBodyShape(const void *pBaseData, hkpShape **ppBodyShape, int *pCollFilter)
+{
+    char *pData = (char *)pBaseData;
+    HavokChunkHeader *pHeader = (HavokChunkHeader *)pBaseData;
+    pData += sizeof(HavokChunkHeader);
+
+
+
+    if (pHeader->dataSize == 0)
+        return pData;
+
+    *pCollFilter = pHeader->collFilter;
+
+    if (pHeader->pBodyShape)
+        *ppBodyShape = pHeader->pBodyShape;
+    else {
+        hkBinaryPackfileReader reader;
+        reader.loadEntireFileInplace(pData, pHeader->dataSize);
+
+
+        *ppBodyShape = (hkpShape *)reader.getContents("hkpShape");
+
+        reader.getPackfileData()->disableDestructors();
+
+        pHeader->pBodyShape = *ppBodyShape;
+    }
+    pData += pHeader->dataSize;
+
+    return pData;
+}
 
 // 0x80293DC4, size 0xB90, line 1331
-// TODO: bool xHavok_TestStaticCollision(const hkpCollidable *, const hkpRigidBody *, hkArray<CollectedTriangle> &)
-//   locals: hkpShape *pShapeB; hkpCollisionDispatcher *dispatcher; hkpCollisionInput input; void (*testFunc)(hkpCdBody *, 
-//           hkpCdBody *, hkpCollisionInput *, hkpCdPointCollector *); TrianglePointCollector collector
+bool xHavok_TestStaticCollision(const hkpCollidable *pCollA, const hkpRigidBody *pBodyB, hkArray<CollectedTriangle> &collTris)
+{
+    const hkpShape *pShapeB = pBodyB->getCollidable()->getShape();
+    hkpCollisionDispatcher *dispatcher = ghkSimWorld->getCollisionDispatcher();
+    hkpCollisionInput input = *ghkSimWorld->getCollisionInput();
 
-#ifdef NON_MATCHING
-// 0x80294954, size 0x37C, line 1523. Compiles, but does not match the original code.
-bool xHavok_TestRayInSimWorld(const hkVector4 &a0, const hkVector4 &a1, hkVector4 &pos, float &toHitDistance, void **outputOwner, unsigned int a5) {
+    input.m_tolerance = 0.0f;
+
+    hkpCollisionDispatcher::GetClosestPointsFunc testFunc =
+        dispatcher->getGetClosestPointsFunc(pCollA->getShape()->getType(), pShapeB->getType());
+
+
+    TrianglePointCollector collector;
+    testFunc(*pCollA, *pBodyB->getCollidable(), input, collector);
+
+
+    collTris = collector.m_triangles;
+    return !collTris.isEmpty();
+}
+
+// inlined everywhere
+inline void ClipRayToWorldAABB(const hkVector4 &from, hkVector4 &to)
+{
+    hkpWorldCinfo info;
+    ghkSimWorld->getCinfo(info);
+
+    hkVector4 dir(to(0) - from(0), to(1) - from(1), to(2) - from(2));
+    if (to(0) > info.m_broadPhaseWorldAabb.m_min(0) && to(0) < info.m_broadPhaseWorldAabb.m_max(0) &&
+        to(1) > info.m_broadPhaseWorldAabb.m_min(1) && to(1) < info.m_broadPhaseWorldAabb.m_max(1) &&
+        to(2) > info.m_broadPhaseWorldAabb.m_min(2) && to(2) < info.m_broadPhaseWorldAabb.m_max(2))
+        return;
+
+    float tMinX, tMaxX, tMinY, tMaxY, tMinZ, tMaxZ;
+    tMinX = tMaxX = tMinY = tMaxY = tMinZ = tMaxZ = HK_REAL_MAX;
+    if (dir(0) != 0.0f)
+    {
+        tMinX = (info.m_broadPhaseWorldAabb.m_min(0) - from(0)) / dir(0);
+        tMaxX = (info.m_broadPhaseWorldAabb.m_max(0) - from(0)) / dir(0);
+    }
+    if (dir(1) != 0.0f)
+    {
+        tMinY = (info.m_broadPhaseWorldAabb.m_min(1) - from(1)) / dir(1);
+        tMaxY = (info.m_broadPhaseWorldAabb.m_max(1) - from(1)) / dir(1);
+    }
+    if (dir(2) != 0.0f)
+    {
+        tMinZ = (info.m_broadPhaseWorldAabb.m_min(2) - from(2)) / dir(2);
+        tMaxZ = (info.m_broadPhaseWorldAabb.m_max(2) - from(2)) / dir(2);
+    }
+
+    float tX = tMinX > tMaxX ? tMinX : tMaxX;
+    float tY = tMinY > tMaxY ? tMinY : tMaxY;
+    float tZ = tMinZ > tMaxZ ? tMinZ : tMaxZ;
+    float t = (tX < tY ? tX : tY) < tZ ? (tX < tY ? tX : tY) : tZ;
+
+    float scale = 0.99f * t;
+    dir.set(dir(0) * scale, dir(1) * scale, dir(2) * scale);
+    to.set(from(0) + dir(0), from(1) + dir(1), from(2) + dir(2));
+}
+
+
+// 0x80294954, size 0x37C, line 1523
+bool xHavok_TestRayInSimWorld(const hkVector4 &from, const hkVector4 &to, hkVector4 &pos, float &toHitDistance, void **outputOwner, unsigned int filter)
+{
     hkpWorldRayCastInput input;
-    input.m_enableShapeCollectionFilter.m_bool = 0;
     hkpWorldRayCastOutput output;
-    output.m_hitFraction = 1.0f;
-    output.m_extraInfo = -1;
-    output.m_shapeKeyIndex = 0;
-    output.m_shapeKeys[0] = -1;
-    output.m_rootCollidable = 0;
-    input.m_filterInfo = a5;
-    input.m_from.m_quad.m_a = a0.m_quad.m_a;
-    input.m_from.m_quad.m_b = a0.m_quad.m_b;
-    input.m_to.m_quad.m_a = a1.m_quad.m_a;
-    input.m_to.m_quad.m_b = a1.m_quad.m_b;
-    hkpWorldCinfo tmp2;
-    __ct__13hkpWorldCinfoFv(&tmp2);
-    ghkSimWorld->getCinfo(tmp2);
-    float t1 = *(float *)((char *)&input + 0x14);
-    float t2 = *(float *)((char *)&input + 0x10);
-    float t3 = *(float *)((char *)&input + 0x18);
-    float t4 = t3 - *(float *)((char *)&input + 0x8);
-    xVec3 tmp1;
-    *((__vec2x32float__ *)&tmp1) = ps_merge00(t2 - *((float *)&input), t1 - *(float *)((char *)&input + 0x4));
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t4, 0.0f);
-    if (((((!(t2 > *(float *)((char *)&tmp2 + 0x30)) || !(t2 < *(float *)((char *)&tmp2 + 0x40))) || !(t1 > *(float *)((char *)&tmp2 + 0x34))) || !(t1 < *(float *)((char *)&tmp2 + 0x44))) || !(t3 > *(float *)((char *)&tmp2 + 0x38))) || t3 >= *(float *)((char *)&tmp2 + 0x48)) {
-        float v3 = 3.4028235e+38f;
-        float v4 = v3;
-        float v5 = v3;
-        float v6 = v3;
-        float v7 = v3;
-        float v8 = v3;
-        if (0.0f != tmp1.x) {
-            v8 = (*(float *)((char *)&tmp2 + 0x30) - *((float *)&input)) / tmp1.x;
-            v7 = (*(float *)((char *)&tmp2 + 0x40) - *((float *)&input)) / tmp1.x;
-        }
-        if (0.0f != tmp1.y) {
-            v6 = (*(float *)((char *)&tmp2 + 0x34) - *(float *)((char *)&input + 0x4)) / tmp1.y;
-            v5 = (*(float *)((char *)&tmp2 + 0x44) - *(float *)((char *)&input + 0x4)) / tmp1.y;
-        }
-        if (0.0f != tmp1.z) {
-            v4 = (*(float *)((char *)&tmp2 + 0x38) - *(float *)((char *)&input + 0x8)) / tmp1.z;
-            v3 = (*(float *)((char *)&tmp2 + 0x48) - *(float *)((char *)&input + 0x8)) / tmp1.z;
-        }
-        float v9;
-        if (v8 > v7) {
-            v9 = v8;
-        } else {
-            v9 = v7;
-        }
-        float v10;
-        if (v6 > v5) {
-            v10 = v6;
-        } else {
-            v10 = v5;
-        }
-        float v11;
-        if (v4 > v3) {
-            v11 = v4;
-        } else {
-            v11 = v3;
-        }
-        float v12;
-        if (v9 < v10) {
-            v12 = v9;
-        } else {
-            v12 = v10;
-        }
-        float v13;
-        if (v12 < v11) {
-            if (v9 < v10) {
-                v13 = v9;
-            } else {
-                v13 = v10;
-            }
-        } else {
-            v13 = v11;
-        }
-        float t5 = 0.99f * v13 * tmp1.z;
-        *((__vec2x32float__ *)&tmp1) = ps_merge00(0.99f * v13 * tmp1.x, 0.99f * v13 * tmp1.y);
-        *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t5, 0.0f);
-        float t6 = *(float *)((char *)&input + 0x8) + tmp1.z;
-        input.m_to.m_quad.m_a = ps_merge00(*((float *)&input) + tmp1.x, *(float *)((char *)&input + 0x4) + tmp1.y);
-        input.m_to.m_quad.m_b = ps_merge00(t6, 0.0f);
-    }
-    ghkSimWorld->castRay(input, output);
-    if ((signed char)(output.m_rootCollidable != 0) != 0) {
-        *outputOwner = (void *)((char *)output.m_rootCollidable + output.m_rootCollidable->m_ownerOffset);
-        toHitDistance = output.m_hitFraction;
-        __vec2x32float__ t7 = ps_merge00(output.m_hitFraction, output.m_hitFraction);
-        float t8 = 1.0f - output.m_hitFraction;
-        pos.m_quad.m_a = t7 * input.m_to.m_quad.m_a + ps_muls0(input.m_from.m_quad.m_a, t8);
-        pos.m_quad.m_b = t7 * input.m_to.m_quad.m_b + ps_muls0(input.m_from.m_quad.m_b, t8);
-        return true;
-    }
-    return false;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80294CD0, size 0x2CC, line 1552. Compiles, but does not match the original code.
-bool xHavok_TestRayAndCollectInSimWorld(const hkVector4 &a0, const hkVector4 &a1, hkpAllRayHitCollector &collector) {
-    hkpWorldRayCastInput input;
-    input.m_enableShapeCollectionFilter.m_bool = 0;
-    input.m_filterInfo = 0;
-    input.m_from.operator=(a0);
-    input.m_to.operator=(a1);
-    hkpWorldCinfo tmp2;
-    __ct__13hkpWorldCinfoFv(&tmp2);
-    ghkSimWorld->getCinfo(tmp2);
-    float t1 = *(float *)((char *)&input + 0x14);
-    float t2 = *(float *)((char *)&input + 0x10);
-    float t3 = *(float *)((char *)&input + 0x18);
-    float t4 = t3 - *(float *)((char *)&input + 0x8);
-    xVec3 tmp1;
-    *((__vec2x32float__ *)&tmp1) = ps_merge00(t2 - *((float *)&input), t1 - *(float *)((char *)&input + 0x4));
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t4, 0.0f);
-    if (((((!(t2 > *(float *)((char *)&tmp2 + 0x30)) || !(t2 < *(float *)((char *)&tmp2 + 0x40))) || !(t1 > *(float *)((char *)&tmp2 + 0x34))) || !(t1 < *(float *)((char *)&tmp2 + 0x44))) || !(t3 > *(float *)((char *)&tmp2 + 0x38))) || t3 >= *(float *)((char *)&tmp2 + 0x48)) {
-        float v3 = 3.4028235e+38f;
-        float v4 = v3;
-        float v5 = v3;
-        float v6 = v3;
-        float v7 = v3;
-        float v8 = v3;
-        if (0.0f != tmp1.x) {
-            v8 = (*(float *)((char *)&tmp2 + 0x30) - *((float *)&input)) / tmp1.x;
-            v7 = (*(float *)((char *)&tmp2 + 0x40) - *((float *)&input)) / tmp1.x;
-        }
-        if (0.0f != tmp1.y) {
-            v6 = (*(float *)((char *)&tmp2 + 0x34) - *(float *)((char *)&input + 0x4)) / tmp1.y;
-            v5 = (*(float *)((char *)&tmp2 + 0x44) - *(float *)((char *)&input + 0x4)) / tmp1.y;
-        }
-        if (0.0f != tmp1.z) {
-            v4 = (*(float *)((char *)&tmp2 + 0x38) - *(float *)((char *)&input + 0x8)) / tmp1.z;
-            v3 = (*(float *)((char *)&tmp2 + 0x48) - *(float *)((char *)&input + 0x8)) / tmp1.z;
-        }
-        float v9 = xmax(v8, v7);
-        float v10 = xmax(v6, v5);
-        float v11 = xmax(v4, v3);
-        float v12 = xmin(v9, v10);
-        float v13;
-        if (v12 < v11) {
-            v13 = xmin(v9, v10);
-        } else {
-            v13 = v11;
-        }
-        float t5 = 0.99f * v13 * tmp1.z;
-        *((__vec2x32float__ *)&tmp1) = ps_merge00(0.99f * v13 * tmp1.x, 0.99f * v13 * tmp1.y);
-        *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t5, 0.0f);
-        float t6 = *(float *)((char *)&input + 0x8) + tmp1.z;
-        input.m_to.m_quad.m_a = ps_merge00(*((float *)&input) + tmp1.x, *(float *)((char *)&input + 0x4) + tmp1.y);
-        input.m_to.m_quad.m_b = ps_merge00(t6, 0.0f);
+    input.m_filterInfo = filter;
+    input.m_from = from;
+    input.m_to = to;
+
+    ClipRayToWorldAABB(input.m_from, input.m_to);
+
+    {
+        SimWorldSentry sentry;
+        ghkSimWorld->castRay(input, output);
     }
-    ghkSimWorld->castRay(input, collector);
-    if (collector.m_hits.m_size) {
+
+
+    if (output.hasHit())
+    {
+        *outputOwner = output.m_rootCollidable->getOwner();
+        toHitDistance = output.m_hitFraction;
+        pos.setInterpolate4(input.m_from, input.m_to, output.m_hitFraction);
         return true;
     }
+
     return false;
 }
-#endif
+
+// 0x80294CD0, size 0x2CC, line 1552
+bool xHavok_TestRayAndCollectInSimWorld(const hkVector4 &from, const hkVector4 &to, hkpAllRayHitCollector &collector)
+{
+
+    hkpWorldRayCastInput input;
+
+    input.m_from = from;
+    input.m_to = to;
+
+    ClipRayToWorldAABB(input.m_from, input.m_to);
+
+
+    {
+        SimWorldSentry sentry;
+
+        ghkSimWorld->castRay(input, collector);
+    }
+
+    if (collector.getHits().getSize())
+    {
+        return true;
+    }
+
+    return false;
+}
 
 // 0x80294F9C, size 0x2FC, line 1578
-// TODO: void xHavok_TestRayInSimWorld(const hkVector4 &, const hkVector4 &, hkpRayHitCollector &, unsigned int, const hkpCollisionFilter *)
-//   locals: hkpWorldRayCastInput input; hkpWorldRayCaster rayCaster
+void xHavok_TestRayInSimWorld(const hkVector4 &from, const hkVector4 &to, hkpRayHitCollector &collector, unsigned int filterInfo, const hkpCollisionFilter *filter)
+{
 
-#ifdef NON_MATCHING
-// 0x80295298, size 0x2C0, line 1598. Compiles, but does not match the original code.
-void xHavok_TestRayInSimWorldPerFace(const hkVector4 &a0, const hkVector4 &a1, hkpRayHitCollector &collector, E_HAVOK_COLLIDE_FILTER_LAYER a3) {
     hkpWorldRayCastInput input;
-    input.m_enableShapeCollectionFilter.m_bool = 0;
-    input.m_filterInfo = 0;
-    input.m_from.operator=(a0);
-    input.m_to.operator=(a1);
-    input.m_filterInfo = a3;
-    input.m_enableShapeCollectionFilter.m_bool = 1;
-    hkpWorldCinfo tmp2;
-    __ct__13hkpWorldCinfoFv(&tmp2);
-    ghkSimWorld->getCinfo(tmp2);
-    float t1 = *(float *)((char *)&input + 0x14);
-    float t2 = *(float *)((char *)&input + 0x10);
-    float t3 = *(float *)((char *)&input + 0x18);
-    float t4 = t3 - *(float *)((char *)&input + 0x8);
-    xVec3 tmp1;
-    *((__vec2x32float__ *)&tmp1) = ps_merge00(t2 - *((float *)&input), t1 - *(float *)((char *)&input + 0x4));
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t4, 0.0f);
-    if (((((!(t2 > *(float *)((char *)&tmp2 + 0x30)) || !(t2 < *(float *)((char *)&tmp2 + 0x40))) || !(t1 > *(float *)((char *)&tmp2 + 0x34))) || !(t1 < *(float *)((char *)&tmp2 + 0x44))) || !(t3 > *(float *)((char *)&tmp2 + 0x38))) || t3 >= *(float *)((char *)&tmp2 + 0x48)) {
-        float v3 = 3.4028235e+38f;
-        float v4 = v3;
-        float v5 = v3;
-        float v6 = v3;
-        float v7 = v3;
-        float v8 = v3;
-        if (0.0f != tmp1.x) {
-            v8 = (*(float *)((char *)&tmp2 + 0x30) - *((float *)&input)) / tmp1.x;
-            v7 = (*(float *)((char *)&tmp2 + 0x40) - *((float *)&input)) / tmp1.x;
-        }
-        if (0.0f != tmp1.y) {
-            v6 = (*(float *)((char *)&tmp2 + 0x34) - *(float *)((char *)&input + 0x4)) / tmp1.y;
-            v5 = (*(float *)((char *)&tmp2 + 0x44) - *(float *)((char *)&input + 0x4)) / tmp1.y;
-        }
-        if (0.0f != tmp1.z) {
-            v4 = (*(float *)((char *)&tmp2 + 0x38) - *(float *)((char *)&input + 0x8)) / tmp1.z;
-            v3 = (*(float *)((char *)&tmp2 + 0x48) - *(float *)((char *)&input + 0x8)) / tmp1.z;
-        }
-        float v9 = xmax(v8, v7);
-        float v10 = xmax(v6, v5);
-        float v11 = xmax(v4, v3);
-        float v12 = xmin(v9, v10);
-        float v13;
-        if (v12 < v11) {
-            v13 = xmin(v9, v10);
-        } else {
-            v13 = v11;
-        }
-        float t5 = 0.99f * v13 * tmp1.z;
-        *((__vec2x32float__ *)&tmp1) = ps_merge00(0.99f * v13 * tmp1.x, 0.99f * v13 * tmp1.y);
-        *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t5, 0.0f);
-        float t6 = *(float *)((char *)&input + 0x8) + tmp1.z;
-        input.m_to.m_quad.m_a = ps_merge00(*((float *)&input) + tmp1.x, *(float *)((char *)&input + 0x4) + tmp1.y);
-        input.m_to.m_quad.m_b = ps_merge00(t6, 0.0f);
-    }
+    input.m_filterInfo = filterInfo;
+    input.m_from = from;
+    input.m_to = to;
+    ClipRayToWorldAABB(input.m_from, input.m_to);
+
+    if (!filter)
+        filter = ghkSimWorld->getCollisionFilter();
+
+
+    hkpWorldRayCaster rayCaster;
+
+
+    rayCaster.castRay(*ghkSimWorld->getBroadPhase(), input, filter, NULL, collector);
+
+}
+
+// 0x80295298, size 0x2C0, line 1598
+void xHavok_TestRayInSimWorldPerFace(const hkVector4 &from, const hkVector4 &to, hkpRayHitCollector &collector, const E_HAVOK_COLLIDE_FILTER_LAYER filter)
+{
+    hkpWorldRayCastInput input;
+    input.m_from = from;
+    input.m_to = to;
+    input.m_filterInfo = filter;
+    input.m_enableShapeCollectionFilter = true;
+
+    ClipRayToWorldAABB(input.m_from, input.m_to);
+
+
     ghkSimWorld->castRay(input, collector);
 }
-#endif
 
 // 0x80295558, size 0x208, line 1612
-// TODO: void xHavok_SphereCastInSimWorldPerFace(const hkVector4 &, const hkVector4 &, float, hkpCdPointCollector &, const E_HAVOK_COLLIDE_FILTER_LAYER)
-//   locals: hkTransform hkCastPos; hkpSphereShape *sphereShape; hkpCollidable tempCollidable; hkpLinearCastInput input
+void xHavok_SphereCastInSimWorldPerFace(const hkVector4 &from, const hkVector4 &to, float radius, hkpCdPointCollector &collector, const E_HAVOK_COLLIDE_FILTER_LAYER filter)
+{
+    hkTransform hkCastPos;
+    hkCastPos.setIdentity();
+    hkCastPos.setTranslation(from);
+
+    hkpSphereShape *sphereShape = new hkpSphereShape(radius);
+    hkpCollidable tempCollidable(sphereShape, &hkCastPos, 0);
+    tempCollidable.setCollisionFilterInfo(hkpGroupFilter::calcFilterInfo(filter));
+
+    hkpLinearCastInput input;
+    input.m_to = to;
+
+
+
+
+
+    ghkSimWorld->linearCast(&tempCollidable, input, collector, NULL);
+    sphereShape->removeReference();
+}
 
 // 0x80295760, size 0x34, line 1636
-bool xHavok_IsShapeTypeConvex(hkpShapeType a0, hkpShapeType a1) {
-    int d__ __attribute__((aligned(16)));
-    (void)d__;
-    char *t1 = (char *)ghkSimWorld->m_collisionDispatcher;
-    return (true << a1 & *(int *)(t1 + a0 * 4 + 0x110)) != 0;
+bool xHavok_IsShapeTypeConvex(const hkpShapeType typeA, const hkpShapeType typeB)
+{
+    hkpCollisionDispatcher *theDispatcher = ghkSimWorld->getCollisionDispatcher();
+
+    bool isConvex = theDispatcher->hasAlternateType(typeA, typeB);
+
+    return isConvex;
 }
 
 // 0x80295794, size 0x24, line 1645
-void xHavok_LinearCast(const hkpCollidable *a0, const hkpLinearCastInput &a1, hkpCdPointCollector &a2) {
-    ghkSimWorld->linearCast(a0, a1, a2, 0);
+void xHavok_LinearCast(const hkpCollidable *collA, const hkpLinearCastInput &input, hkpCdPointCollector &collector)
+{
+
+    ghkSimWorld->linearCast(collA, input, collector, NULL);
 }
 
-// 0x802957B8, size 0x2A8, line 2225
-// TODO: void HavokModule::Startup(int)
+HavokModule havokmod;
 
-// 0x80295A60, size 0xD4, line 2235
-void HavokModule::Shutdown(int a0) {
-    void *t1 = (void *)&Loader::memCB_domDir;
-    if (a0 == 1) {
-        if (*(int *)((char *)t1 + 0x28fc)) {
-            ((hkpWorldObject *)*(int *)((char *)t1 + 0x28fc))->removeReference();
-        }
-        *(int *)((char *)t1 + 0x28fc) = 0;
-        int t2 = *(int *)((char *)t1 + 0x2900);
-        if (*(unsigned short *)((char *)t2 + 0x4)) {
-            int t3 = *(short *)((char *)t2 + 0x6) - 1;
-            *(unsigned short *)((char *)t2 + 0x6) = t3;
-            if (!(short)t3 && t2) {
-                ((VObj_0_0_E8EA *)t2)->f0(1);
-            }
-        }
-        ((VObj_0_2_C6DC *)*(int *)((char *)t1 + 0x28e4))->f2(0, 0);
-        hkThreadMemory__s_threadMemoryInstance->deallocate((void *)*(int *)((char *)t1 + 0x28e8));
-        ((hkThreadMemory *)*(int *)((char *)t1 + 0x28e4))->removeReference();
-        *(int *)((char *)t1 + 0x1014) = 1;
-        hkBaseSystem::quit();
-        *(int *)((char *)t1 + 0x1014) = 0;
+
+// 0x802957B8, size 0x2A8, line 2225
+void HavokModule::Startup(int phase)
+{
+    if (phase == 1)
+    {
+        _Init();
+        _InitSimWorld();
     }
 }
 
+// 0x80295A60, size 0xD4, line 2235
+void HavokModule::Shutdown(int phase)
+{
+    if (phase == 1)
+    {
+        _CleanUp();
+    }
+}
 
 // 0x80295B34, size 0x40, line 2244
-RelativePriority *HavokModule::GetPriority(int &a0) const {
-    static RelativePriority priority[1] = { { (PriorityOrder)1, Loader::bootStrapModule, 1 } };
-    a0 = 1;
+RelativePriority *HavokModule::GetPriority(int &count) const
+{
+    static RelativePriority priority[] = { { PRIORITY_AFTER, Loader::bootStrapModule, 1 } };
+
+
+
+
+
+    count = sizeof(priority) / sizeof(priority[0]);
+
     return priority;
 }
 
-char zz_bss_2945;
-char zz_bss_2946;
-char zz_bss_2947;
-HavokModule havokmod;
-char zz_bss_29e0[8];
 int STEP_HKWORLD;
-CHavokShapeBuilder *hkSingleton<CHavokShapeBuilder>::s_instance;
-hkSingletonInitNode hkSingletonRegisterCHavokShapeBuilder;
-namespace Scaleform { void *movieReleaseTest; }
-namespace Scaleform { void *nearestMovieReleased; }
-namespace Scaleform { Scaleform::MemCB_ScaleformAllocMemory memCB_scaleformAllocMemory; }
-Scaleform::Coordinator *Scaleform::Coordinator::coord;
-bool Scaleform::Coordinator::initialized;
-bool Scaleform::Coordinator::accessLock;
-char zz_bss_2a0e;
-char zz_bss_2a0f;
-char zz_bss_2a10[256];
-namespace Scaleform { Scaleform::SFRenderModule rendMod; }
-char zz_bss_2bc0[8];
-namespace Scaleform { Scaleform::SFUpdateModule updMod; }
-char zz_bss_2c7c[12];
-namespace  { CoreTaskingModule mod; }
+
 
 // 0x80295E80, size 0x80, line 2383
-void xHavok_AddToSimWorld(hkpRigidBody *a0, hkpEntityActivation a1) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        ghkSimWorld->addEntity(a0, a1);
-        a0->removeReference();
-        added = added + 1;
-    }
+void xHavok_AddToSimWorld(hkpRigidBody *pRigidBody, hkpEntityActivation activation)
+{
+    _AddToSimWorld(pRigidBody, activation);
 }
 
 // 0x80295F00, size 0x7C, line 2389
-void xHavok_RemoveFromSimWorld(hkpRigidBody *pRigidBody) {
-    int v1 = 0;
-    if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (v1) {
-        pRigidBody->activate();
-        ghkSimWorld->removeEntity(pRigidBody);
-        added = added - 1;
-    }
+void xHavok_RemoveFromSimWorld(hkpRigidBody *pRigidBody)
+{
+    _RemoveFromSimWorld(pRigidBody);
 }
 
 // 0x80295F7C, size 0x80, line 2395
-void xHavok_ImmediateAddToSimWorld(hkpRigidBody *a0, hkpEntityActivation a1) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        ghkSimWorld->addEntity(a0, a1);
-        a0->removeReference();
-        added = added + 1;
-    }
+void xHavok_ImmediateAddToSimWorld(hkpRigidBody *pRigidBody, hkpEntityActivation activation)
+{
+    _AddToSimWorld(pRigidBody, activation);
 }
 
 // 0x80295FFC, size 0x7C, line 2401
-void xHavok_ImmediateRemoveFromSimWorld(hkpRigidBody *pRigidBody) {
-    int v1 = 0;
-    if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (v1) {
-        pRigidBody->activate();
-        ghkSimWorld->removeEntity(pRigidBody);
-        added = added - 1;
-    }
+void xHavok_ImmediateRemoveFromSimWorld(hkpRigidBody *pRigidBody)
+{
+    _RemoveFromSimWorld(pRigidBody);
 }
 
 // 0x80296078, size 0x6C, line 2407
-void xHavok_AddToSimWorldPhantom(hkpShapePhantom *pPhantomObject) {
-    int v1 = 0;
-    if (pPhantomObject && pPhantomObject->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        ghkSimWorld->addPhantom(pPhantomObject);
-        pPhantomObject->removeReference();
-    }
+void xHavok_AddToSimWorldPhantom(hkpShapePhantom *pPhantomObject)
+{
+    _AddToSimWorldPhantom(pPhantomObject);
+
 }
 
 // 0x802960E4, size 0x40, line 2414
-void xHavok_RemoveFromSimWorldPhantom(hkpShapePhantom *a0) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return;
-    }
-    ghkSimWorld->removePhantom(a0);
+void xHavok_RemoveFromSimWorldPhantom(hkpShapePhantom *pPhantomObject)
+{
+    _RemoveFromSimWorldPhantom(pPhantomObject);
 }
 
 // 0x80296124, size 0x6C, line 2420
-void xHavok_ImmediateAddToSimWorldPhantom(hkpShapePhantom *pPhantomObject) {
-    int v1 = 0;
-    if (pPhantomObject && pPhantomObject->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        ghkSimWorld->addPhantom(pPhantomObject);
-        pPhantomObject->removeReference();
-    }
+void xHavok_ImmediateAddToSimWorldPhantom(hkpShapePhantom *pPhantomObject)
+{
+    _AddToSimWorldPhantom(pPhantomObject);
 }
 
 // 0x80296190, size 0x40, line 2426
-void xHavok_ImmediateRemoveFromSimWorldPhantom(hkpShapePhantom *a0) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return;
-    }
-    ghkSimWorld->removePhantom(a0);
+void xHavok_ImmediateRemoveFromSimWorldPhantom(hkpShapePhantom *pPhantomObject)
+{
+    _RemoveFromSimWorldPhantom(pPhantomObject);
 }
 
 // 0x802961D0, size 0x6C, line 2432
-void xHavok_ImmediateAddToSimWorldPhantomObject(hkpPhantom *pPhantomObject) {
-    int v1 = 0;
-    if (pPhantomObject && pPhantomObject->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        ghkSimWorld->addPhantom(pPhantomObject);
-        pPhantomObject->removeReference();
-    }
+void xHavok_ImmediateAddToSimWorldPhantomObject(hkpPhantom *pPhantomObject)
+{
+    _AddToSimWorldPhantomObject(pPhantomObject);
 }
 
 // 0x8029623C, size 0x40, line 2438
-void xHavok_ImmediateRemoveFromSimWorldPhantomObject(hkpPhantom *a0) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return;
-    }
-    ghkSimWorld->removePhantom(a0);
+void xHavok_ImmediateRemoveFromSimWorldPhantomObject(hkpPhantom *pPhantomObject)
+{
+    _RemoveFromSimWorldPhantomObject(pPhantomObject);
 }
 
 // 0x8029627C, size 0x80, line 2444
-void xHavok_AddToSimWorldConstraint(hkpConstraintInstance *pInstance) {
-    if (pInstance) {
-        ghkSimWorld->addConstraint(pInstance);
-        if (*(unsigned short *)((char *)pInstance + 0x4)) {
-            int t1 = *(short *)((char *)pInstance + 0x6) - 1;
-            *(unsigned short *)((char *)pInstance + 0x6) = t1;
-            if (!(short)t1 && pInstance) {
-                ((VObj_0_0_E8EA *)pInstance)->f0(1);
-            }
-        }
-    }
+void xHavok_AddToSimWorldConstraint(hkpConstraintInstance *pInstance)
+{
+    _AddToSimWorldConstraint(pInstance);
 }
 
 // 0x802962FC, size 0x1C, line 2449
-void xHavok_RemoveFromSimWorldConstraint(hkpConstraintInstance *a0) {
-    if (!a0) {
-        return;
-    }
-    ghkSimWorld->removeConstraint(a0);
+void xHavok_RemoveFromSimWorldConstraint(hkpConstraintInstance *pInstance)
+{
+    _RemoveFromSimWorldConstraint(pInstance);
 }
 
 // 0x80296318, size 0xD4, line 2458
-void xHavok_UpdateRigidBodyMotion(hkpRigidBody *pRigidBody, const hkVector4 &a1, const hkQuaternion &a2, float a3) {
-    if ((int)pRigidBody->m_motion.m_type.m_storage == 6) {
-        int v1 = 0;
-        if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
-            v1 = 1;
-        }
-        if (v1 && a3 >= 0.0f) {
-            if (0.0f == a3) {
-                ((VObj_0_17_75F4 *)&pRigidBody->m_motion)->f17(&hkQuadReal0000);
-                ((VObj_0_16_664F *)&pRigidBody->m_motion)->f16(&hkQuadReal0000);
-            } else {
-                hkpKeyFrameUtility::applyHardKeyFrame(a1, a2, 1.0f / a3, pRigidBody);
-            }
-        }
+void xHavok_UpdateRigidBodyMotion(hkpRigidBody *pRigidBody, const hkVector4 &pos, const hkQuaternion &rot, float dTime)
+{
+
+    if (pRigidBody->getMotionType() == hkpMotion::MOTION_KEYFRAMED)
+    {
+
+        _UpdateRigidBodyMotion(pRigidBody, pos, rot, dTime);
     }
 }
 
 // 0x802963EC, size 0x80, line 2468
-void xHavok_ApplyLinearImpulse(hkpRigidBody *pRigidBody, const hkVector4 &impulse) {
-    int v1 = 0;
-    if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (v1) {
-        pRigidBody->activate();
-        ((VObj_0_18_E8EA *)&pRigidBody->m_motion)->f18((int)&impulse);
-    }
+void xHavok_ApplyLinearImpulse(hkpRigidBody *pRigidBody, const hkVector4 &impulse)
+{
+    _ApplyImpulse(pRigidBody, impulse);
+
 }
 
 // 0x8029646C, size 0x80, line 2475
-void xHavok_SetVelocity(hkpRigidBody *pRigidBody, const hkVector4 &velocity) {
-    int v1 = 0;
-    if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (v1) {
-        pRigidBody->activate();
-        ((VObj_0_16_E8EA *)&pRigidBody->m_motion)->f16((int)&velocity);
-    }
+void xHavok_SetVelocity(hkpRigidBody *pRigidBody, const hkVector4 &velocity)
+{
+    _SetVelocity(pRigidBody, velocity);
+
 }
 
 // 0x802964EC, size 0x4C, line 2482
-void xHavok_SetCollisionFilterInfo(hkpRigidBody *a0, E_HAVOK_COLLIDE_FILTER_LAYER a1) {
-    int v1 = 0;
-    if (a0 && a0->m_world == ghkSimWorld) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return;
-    }
-    a0->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = a1;
-    ghkSimWorld->updateCollisionFilterOnEntity(a0, (hkpUpdateCollisionFilterOnEntityMode)0, (hkpUpdateCollectionFilterMode)0);
+void xHavok_SetCollisionFilterInfo(hkpRigidBody *pRigidBody, E_HAVOK_COLLIDE_FILTER_LAYER layer)
+{
+
+    _UpdateCollisionFilter(pRigidBody, layer);
+
 }
 
 // 0x80296538, size 0x8, line 2490
-E_HAVOK_COLLIDE_FILTER_LAYER xHavok_GetCollisionFilterInfo(hkpRigidBody *a0) {
-    return (E_HAVOK_COLLIDE_FILTER_LAYER)a0->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo;
+E_HAVOK_COLLIDE_FILTER_LAYER xHavok_GetCollisionFilterInfo(hkpRigidBody *pRigidBody)
+{
+
+    return _GetCollisionFilter(pRigidBody);
 }
 
 // 0x80296540, size 0x10, line 2497
-void xHavok_BSPVisibilityChecked() {
+void xHavok_BSPVisibilityChecked()
+{
     STEP_HKWORLD = 1;
 }
 
 // 0x80296550, size 0x70, line 2502
-void xHavok_UpdateSimWorld(float dt) {
-    if (STEP_HKWORLD) {
-        ghkSimWorld->stepDeltaTime(dt);
-        if (gMoppBuildingTime > 0.0f || gShapeShrinkingTime > 0.0f) {
+void xHavok_UpdateSimWorld(float dTime)
+{
+    if (STEP_HKWORLD)
+    {
+
+
+
+
+
+
+
+
+
+
+
+        ghkSimWorld->stepDeltaTime(dTime);
+
+
+
+
+
+
+        if (gMoppBuildingTime > 0.0f || gShapeShrinkingTime > 0.0f)
+        {
+
+
             gMoppBuildingTime = 0.0f;
             gShapeShrinkingTime = 0.0f;
         }
     }
+
+
+
+
 }
 
 // 0x802965C0, size 0x344, line 2563
-// TODO: void xHavok_DeleteAndCreate()
+void xHavok_DeleteAndCreate()
+{
+    _CleanUp();
+    _Init();
+    _InitSimWorld();
+
+    STEP_HKWORLD = 0;
+}
 
 // 0x80296904, size 0x10, line 2585
-void xHavok_SetGravity(const hkVector4 &a0) {
-    ghkSimWorld->setGravity(a0);
+void xHavok_SetGravity(const hkVector4 &gravity)
+{
+    ghkSimWorld->setGravity(gravity);
 }
 
 // 0x80296914, size 0x4, line 2601
-void xHavok_UpdateCharacterProxyMotion(hkpCharacterProxy *a0, const hkVector4 &a1, float a2, hkpAllCdPointCollector *a3, hkpAllCdPointCollector *a4) {
-    _UpdateCharacterProxyMotion(a0, a1, a2, a3, a4);
+void xHavok_UpdateCharacterProxyMotion(hkpCharacterProxy *pCharacterProxy, const hkVector4 &vel, float dTime, hkpAllCdPointCollector *castCollector, hkpAllCdPointCollector *startPointCollector)
+{
+
+    _UpdateCharacterProxyMotion(pCharacterProxy, vel, dTime, castCollector, startPointCollector);
 }
 
 // 0x80296918, size 0x10, line 2607
-void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *proxy, const hkVector4 &position) {
-    if (!proxy) {
-        return;
-    }
-    proxy->setPosition(position);
+void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *pCharacterProxy, const hkVector4 &pos)
+{
+    _UpdateCharacterProxyMotionCheat(pCharacterProxy, pos);
 }
 
-#ifdef NON_MATCHING
-// 0x80296928, size 0x140, line 2642. Compiles, but does not match the original code.
-hkBool xHavok_ForceReorientPhantom(const hkRotation &a0, hkpShapePhantom *a1) {
-    hkTransform newTransform;
-    int tmp1;
-    *((__vec2x32float__ *)&tmp1) = a1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a;
-    int tmp2;
-    *((__vec2x32float__ *)&tmp2) = a1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b;
-    int tmp3;
-    *((__vec2x32float__ *)&tmp3) = a1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a;
-    int tmp4;
-    *((__vec2x32float__ *)&tmp4) = a1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b;
-    int tmp5;
-    *((__vec2x32float__ *)&tmp5) = a1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a;
-    int tmp6;
-    *((__vec2x32float__ *)&tmp6) = a1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b;
-    int tmp7;
-    *((__vec2x32float__ *)&tmp7) = a1->m_motionState.m_transform.m_translation.m_quad.m_a;
-    int tmp8;
-    *((__vec2x32float__ *)&tmp8) = a1->m_motionState.m_transform.m_translation.m_quad.m_b;
-    newTransform.m_rotation.m_col0.m_quad.m_a = *((__vec2x32float__ *)&tmp1);
-    newTransform.m_rotation.m_col0.m_quad.m_b = *((__vec2x32float__ *)&tmp2);
-    newTransform.m_rotation.m_col1.m_quad.m_a = *((__vec2x32float__ *)&tmp3);
-    newTransform.m_rotation.m_col1.m_quad.m_b = *((__vec2x32float__ *)&tmp4);
-    newTransform.m_rotation.m_col2.m_quad.m_a = *((__vec2x32float__ *)&tmp5);
-    newTransform.m_rotation.m_col2.m_quad.m_b = *((__vec2x32float__ *)&tmp6);
-    newTransform.m_translation.m_quad.m_a = *((__vec2x32float__ *)&tmp7);
-    newTransform.m_translation.m_quad.m_b = *((__vec2x32float__ *)&tmp8);
-    newTransform.m_rotation.setCols(a0.m_col0, a0.m_col1, a0.m_col2);
-    a1->setTransform(newTransform);
-    return 1;
-}
-#endif
+// 0x80296928, size 0x140, line 2642
+hkBool xHavok_ForceReorientPhantom(const hkRotation &rotation, hkpShapePhantom *pPhantom)
+{
+    hkpWorld *m_world = pPhantom->getWorld();
 
-#ifdef NON_MATCHING
-// 0x80296A68, size 0x158, line 2671. Compiles, but does not match the original code.
-hkpRigidBody *xHavok_CreateRigidBody(const hkpShape *shape, hkEnum<hkpMotion::MotionType, signed char> MotionType, float Mass, float Friction, float Restitution, unsigned int CollisionLayer, float AngularDamping, float AllowedPenetrationDepth, hkEnum<hkpRigidBodyDeactivator::DeactivatorType, signed char> DeactivatorType, hkEnum<hkpRigidBodyCinfo::SolverDeactivation, signed char> SolverDeactivation) {
+
+    hkTransform newTransform = pPhantom->getTransform();
+    newTransform.setRotation(rotation);
+    pPhantom->setTransform(newTransform);
+
+    return true;
+}
+
+// 0x80296A68, size 0x158, line 2671
+hkpRigidBody *xHavok_CreateRigidBody(const hkpShape *shape, hkEnum<hkpMotion::MotionType, signed char> MotionType, float Mass, float Friction, float Restitution, unsigned int CollisionLayer, float AngularDamping, float AllowedPenetrationDepth, hkEnum<hkpRigidBodyDeactivator::DeactivatorType, signed char> DeactivatorType, hkEnum<hkpRigidBodyCinfo::SolverDeactivation, signed char> SolverDeactivation)
+
+
+
+
+
+{
+
+
     hkpRigidBodyCinfo info;
-    __ct__17hkpRigidBodyCinfoFv(&info);
     info.m_shape = (hkpShape *)shape;
-    info.m_motionType.m_storage = *(unsigned char *)&MotionType;
+    info.m_motionType = MotionType;
     info.m_allowedPenetrationDepth = AllowedPenetrationDepth;
-    if (AngularDamping >= 0.0f) {
+    if (AngularDamping >= 0.0f)
         info.m_angularDamping = AngularDamping;
-    }
+
     info.m_collisionFilterInfo = CollisionLayer;
     hkpInertiaTensorComputer::setShapeVolumeMassProperties(shape, Mass, info);
-    info.m_rigidBodyDeactivatorType.m_storage = *(unsigned char *)&DeactivatorType;
-    info.m_solverDeactivation.m_storage = *(unsigned char *)&SolverDeactivation;
+
+    info.m_rigidBodyDeactivatorType = DeactivatorType;
+    info.m_solverDeactivation = SolverDeactivation;
     info.m_friction = Friction;
     info.m_restitution = Restitution;
     info.m_numUserDatasInContactPointProperties = 3;
-    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-    int t2 = t1->allocateChunk(512, (HK_MEMORY_CLASS)45);
-    *(unsigned short *)((char *)t2 + 0x4) = 512;
-    if (t2) {
-        void *t3 = __ct__12hkpRigidBodyFRC17hkpRigidBodyCinfo((void *)t2, &info);
-        return (hkpRigidBody *)t3;
-    }
-    return (hkpRigidBody *)t2;
+
+
+    return new hkpRigidBody(info);
+
+
+
+
+
+
 }
-#endif

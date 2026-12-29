@@ -1,13 +1,13 @@
 # Where the names come from
 
 Every parameter and local variable of the hand-written game files (`src/RT`, `src/NG/Source/Engine`,
-`include/engine/engine.h`), 19,086 names, state of 28 December 2026:
+`include/engine/engine.h`), 23,872 names, state of 28 December 2026:
 
 | Origin | Names |
 | --- | --- |
-| Debug info of WALL-E for the same function | 9,855 |
-| The same function in one of the Evil Engine decompilations | 2,760 |
-| Chosen for this project, because no source has the name | 6,471 |
+| Debug info of WALL-E for the same function | 11,857 |
+| The same function in one of the Evil Engine decompilations | 2,751 |
+| Chosen for this project, because no source has the name | 9,264 |
 
 - The last group is listed in [names_mine.tsv](names_mine.tsv), one name per line with its file and
   function. These are the names to correct when a better source turns up. When a name changes, the

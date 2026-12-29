@@ -1,52 +1,88 @@
+// RenderModeEntity.cpp: written by hand, 7 of 7 functions match the original (REV0).
+
 // 0x8024650C, size 0x4, line 193
-void World::RenderModeSchema::Fix(World::Asset *a0, long a1, int a2) {
+void World::RenderModeSchema::Fix(World::Asset *baseAsset, long addrOffset, int size)
+{
+    ((RenderModeAsset *)baseAsset)->Fix(addrOffset);
 }
 
 // 0x80246510, size 0x4C, line 198
-World::EntityStub *World::RenderModeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)102, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
+World::EntityStub *World::RenderModeSchema::CreateStub(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+
+    return new (Memory::EntityPool, eMemMgrTag_RenderModeEnt) EntityStub(typeIndex);
 }
 
 // 0x8024655C, size 0x18, line 204
-void World::RenderModeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
+void World::RenderModeSchema::DestroyStub(World::EntityHandleBase *handle, World::EntityStub *stub)
+{
+    Delete(Memory::EntityPool, stub);
 }
 
 // 0x80246574, size 0x18, line 209
-World::Entity *World::RenderModeSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    return (World::Entity *)World::RenderModeEntity::Create(a0, a1, a2, a3);
+World::Entity *World::RenderModeSchema::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+
+    return RenderModeEntity::Create(handle, baseAsset, id, size);
 }
+World::RenderModeEntity::RenderModeEntity(World::EntityHandleBase *handle) : Entity(handle)
+{
+    typeID = 0x47800000;
+}
+
 
 // 0x8024658C, size 0x118, line 221
-// TODO: World::RenderModeEntity * World::RenderModeEntity::Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
-//   locals: RenderModeAsset *asset; int renderStateCount; int memSize; Memory::StackAllocator allocator
+World::RenderModeEntity *World::RenderModeEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
 
-char zz_data_f0c[4] = { 1 };
-char zz_data_f10[4] = { 1 };
 
-// 0x802466A4, size 0x70, line 252
-void World::RenderModeEntity::Deactivate() {
-    this->renderMode.attached = false;
-    this->renderMode.detachPending = false;
-    ((VObj_0_2_663C *)&this->renderMode)->f2();
-    void (World::RenderModeEntity::*fn1)() = &World::RenderModeEntity::Destroy;
-    (this->*fn1)();
+    const RenderModeAsset *asset = (const RenderModeAsset *)baseAsset;
+
+
+    int renderStateCount = asset->renderStateCount;
+    RenderModeAsset::RenderState *assetStates;
+    asset->GetAppendix(assetStates);
+
+
+    int memSize = sizeof(RenderModeEntity) + renderStateCount * sizeof(Graphics::RenderState::StateDelta);
+
+
+    unsigned char *mem = NewArray<unsigned char>(Memory::EntityPool, eMemMgrTag_RenderModeEnt, memSize);
+    Memory::StackAllocator allocator(mem, memSize);
+    RenderModeEntity *entity = new (allocator, eMemMgrTag_RenderModeEnt) RenderModeEntity(handle);
+    Graphics::RenderState::StateDelta *renderStates = NewArray<Graphics::RenderState::StateDelta>(allocator, eMemMgrTag_RenderModeEnt, renderStateCount);
+
+    entity->memSize = memSize;
+
+    memcpy(renderStates, assetStates, renderStateCount * sizeof(Graphics::RenderState::StateDelta));
+
+
+    entity->renderMode.Create((SpaceLayer)asset->spaceLayer, asset->sortOrder, renderStates, renderStateCount);
+    entity->renderMode.Attach();
+
+
+    return entity;
 }
 
-char zz_data_f20[60] = { 1 };
-namespace World { World::Schema *skinGeometrySchema = (World::Schema *)&SkinGeometryNS::schema; }
+// 0x802466A4, size 0x70, line 252
+void World::RenderModeEntity::Deactivate()
+{
+    DeferDestroy();
+}
+void World::RenderModeEntity::DeferDestroy()
+{
+    renderMode.Detach();
+    Graphics::Limbo::AutoMemberCommand<RenderModeEntity>(this, &RenderModeEntity::Destroy);
+}
+
 
 // 0x80246714, size 0x50, line 263
-void World::RenderModeEntity::Destroy() {
+void World::RenderModeEntity::Destroy()
+{
+    renderMode.Destroy();
+    void *mem = this;
+    int size = memSize;
+
     this->~RenderModeEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
+    DeleteArray(Memory::EntityPool, (unsigned char *)mem, size);
 }

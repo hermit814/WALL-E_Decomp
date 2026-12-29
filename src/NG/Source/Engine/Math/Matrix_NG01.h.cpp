@@ -1,6 +1,4 @@
-// Matrix_NG01.h.cpp: written by hand, 11 of 12 functions match the original (REV0).
-// Not matching yet:
-//   Math::Invert
+// Matrix_NG01.h.cpp: written by hand, 12 of 12 functions match the original (REV0).
 
 // Matrix.h : functions of the header that the game contains
 // calls that make the compiler write out the inline functions of h/types.h (only for the comparison)

@@ -1,9 +1,9 @@
-// zParticleLocator.cpp: written by hand, 32 of 43 functions match the original (REV0).
+// zParticleLocator.cpp: written by hand, 34 of 43 functions match the original (REV0).
 // Only the machine-written version matches (src/generated/RT/Engine/Game/zParticleLocator.cpp):
 //   get_offset_capsule_edge, setup_volume_curve
 // Not matching yet:
-//   get_offset_capsule, BoxShapeGetVertex, get_offset_model_vert, setup_volume_model, get_offset_box,
-//   get_offset_box_edge, zParticleLocator::activate, zParticleLocator::deactivate, zParticleLocator::make_locations
+//   get_offset_capsule, BoxShapeGetVertex, get_offset_model_vert, setup_volume_model, zParticleLocator::activate,
+//   zParticleLocator::deactivate, zParticleLocator::make_locations
 
 // 0x80209500, size 0x8, line 140
 void edge_emit_point(zParticleLocator::activity_data &activity, bool edge_only)
@@ -98,12 +98,12 @@ void edge_emit_model(zParticleLocator::activity_data &activity, bool edge_only)
         activity.edge_only = edge_only;
 }
 
-// 0x8020AC60, size 0xB8, line 618 (does not match yet)
+// 0x8020AC60, size 0xB8, line 618
 // !! not matching yet, text of rat zParticleLocator.cpp:506
 void get_offset_box_edge(xVec3 &offset, volume_data &data)
 {
-        F32 x = (1.0f / 4294967296.0f) * data.box.dim.x * xrand_RandomInt32() - data.box.halfDim.x;
-        F32 z = (1.0f / 4294967296.0f) * data.box.dim.z * xrand_RandomInt32() - data.box.halfDim.z;
+        F32 x = data.box.dim.x * PL_RAND_SCALE * xrand_RandomInt32() - data.box.halfDim.x;
+        F32 z = data.box.dim.z * PL_RAND_SCALE * xrand_RandomInt32() - data.box.halfDim.z;
 
         offset.assign(x, data.box.halfDim.y, z);
     }
@@ -453,13 +453,13 @@ static const char* xSceneID2Name(xScene* sc, U32 id)
 }
 
 
-// 0x8020AB70, size 0xF0, line 608 (does not match yet)
+// 0x8020AB70, size 0xF0, line 608
 // !! not matching yet, text of rat zParticleLocator.cpp:497
 void get_offset_box(xVec3 &offset, volume_data &data)
 {
-        F32 x = (1.0f / 4294967296.0f) * data.box.dim.x * xrand_RandomInt32() - data.box.halfDim.x;
-        F32 y = (1.0f / 4294967296.0f) * data.box.dim.y * xrand_RandomInt32() - data.box.halfDim.y;
-        F32 z = (1.0f / 4294967296.0f) * data.box.dim.z * xrand_RandomInt32() - data.box.halfDim.z;
+        F32 x = data.box.dim.x * PL_RAND_SCALE * xrand_RandomInt32() - data.box.halfDim.x;
+        F32 y = data.box.dim.y * PL_RAND_SCALE * xrand_RandomInt32() - data.box.halfDim.y;
+        F32 z = data.box.dim.z * PL_RAND_SCALE * xrand_RandomInt32() - data.box.halfDim.z;
 
         offset.assign(x, y, z);
     }

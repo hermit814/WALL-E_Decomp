@@ -1,5 +1,5 @@
-// Header of the hand-written game files (src/RT, src/NG/Source/Engine). They are not part of the build yet, see
-// "Hand-written game files" in README.md. The files under src/generated still use include/walle/types.h.
+// Header of the hand-written game files (src/RT, src/NG/Source/Engine), see "Hand-written game files" in
+// README.md. The files under src/generated use include/walle/types.h.
 #pragma once
 // Base types and macros of the engine
 typedef float F32;
@@ -383,6 +383,101 @@ enum
 #define k_ZCONDASSET_OP_LE 4
 #define k_ZCONDASSET_OP_NE 5
 #define MAX_SWARMERS 64
+
+// constants of the Nintendo SDK that the debug info of the game does not contain (names and values: Revolution SDK headers)
+#ifndef GX_ZC_LINEAR
+enum _GXPixelFmt { GX_PF_RGB8_Z24 = 0, GX_PF_RGBA6_Z24 = 1, GX_PF_RGB565_Z16 = 2, GX_PF_Z24 = 3 };
+#define GX_ZC_LINEAR 0
+#define GX_GM_1_0 0
+#endif
+#ifndef VI_NTSC
+#define VI_INTERLACE 0
+#define VI_NON_INTERLACE 1
+#define VI_PROGRESSIVE 2
+#define VI_NTSC 0
+#define VI_PAL 1
+#define VI_MPAL 2
+#define VI_EURGB60 5
+#define VIPadFrameBufferWidth(width) ((unsigned short)(((unsigned short)(width) + 15) & ~15))
+#endif
+#ifndef SC_STATUS_BUSY
+#define SC_STATUS_OK 0
+#define SC_STATUS_BUSY 1
+#define SC_PROGRESSIVE_MODE_ON 1
+#endif
+#ifndef GX_MT_XF_FLUSH
+#define GX_MT_XF_FLUSH 1
+#define GX_XF_FLUSH_SAFE 8
+#endif
+#ifndef OS_FONT_ENCODE_ANSI
+#define OS_FONT_ENCODE_ANSI 0u
+#define OS_FONT_ENCODE_SJIS 1u
+#define OS_FONT_ROM_SIZE_ANSI 0x10120
+#define OS_FONT_ROM_SIZE_SJIS 0x90EE4
+#define OS_FONT_ROM_SIZE_UTF 0xA1004
+#define OS_FONT_YAY0_SIZE_ANSI 0x3000
+#define OS_FONT_YAY0_SIZE_SJIS 0x4D000
+#endif
+
+// constants of the Havok headers
+#ifndef HK_REAL_MAX
+#define HK_REAL_MAX 3.40282346638528860e+38f
+#define HK_REAL_EPSILON 1.192092896e-07f
+#endif
+// names of the GX library
+struct _GXLightObj; typedef struct _GXLightObj GXLightObj;
+struct _GXColor; typedef struct _GXColor GXColor;
+#define GXTexCoordID _GXTexCoordID
+#define GXTexMapID _GXTexMapID
+#define GXTevStageID _GXTevStageID
+#define GXTevColorArg _GXTevColorArg
+#define GXTevAlphaArg _GXTevAlphaArg
+#define GXAttr _GXAttr
+#define GXAttrType _GXAttrType
+#define GXCompCnt _GXCompCnt
+#define GXCompType _GXCompType
+#define GXColorSrc _GXColorSrc
+#define GXLightID _GXLightID
+#ifndef GXSetTexCoordGen
+#define GXSetTexCoordGen(dst, func, src, mtx) GXSetTexCoordGen2((dst), (func), (src), (mtx), GX_FALSE, GX_PTIDENTITY)
+#endif
+#define GXFogType _GXFogType
+// texture palette files of the SDK (TPL.h)
+struct TPLHeader
+{
+    unsigned short height;
+    unsigned short width;
+    unsigned int format;
+    char *data;
+    _GXTexWrapMode wrapS;
+    _GXTexWrapMode wrapT;
+    _GXTexFilter minFilter;
+    _GXTexFilter magFilter;
+    float LODBias;
+    unsigned char edgeLODEnable;
+    unsigned char minLOD;
+    unsigned char maxLOD;
+    unsigned char unpacked;
+};
+struct TPLClutHeader
+{
+    unsigned short numEntries;
+    unsigned char unpacked;
+    unsigned char pad8;
+    int format;
+    char *data;
+};
+struct TPLDescriptor
+{
+    TPLHeader *textureHeader;
+    TPLClutHeader *CLUTHeader;
+};
+struct TPLPalette
+{
+    unsigned int versionNumber;
+    unsigned int numDescriptors;
+    TPLDescriptor *descriptorArray;
+};
 
 // Events. The number of an event is the hash value of its name: eEventReset == xStrHash("Reset").
 enum

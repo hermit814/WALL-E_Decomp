@@ -356,7 +356,7 @@ basic_rect<F32> CNGTGetBound(const xfont &font, const char *string, size_t lengt
 
         if (glyphIndex != 0xFFFF)
         {
-            const unk::Glyph &glyph = currentFont->GetGlyph(glyphIndex);
+            const UI::Glyph &glyph = currentFont->GetGlyph(glyphIndex);
 
             toReturn.w += glyph.advance + glyph.width + glyph.offset;
         }
@@ -418,7 +418,7 @@ inline basic_rect<F32> CNGTGetBound(const xfont &font, U32 c)
     U16 glyphIndex = currentFont->GetGlyphIndex(c);
     if (glyphIndex != 0xFFFF)
     {
-        const unk::Glyph &glyph = currentFont->GetGlyph(glyphIndex);
+        const UI::Glyph &glyph = currentFont->GetGlyph(glyphIndex);
         toReturn.w = glyph.advance + glyph.width + glyph.offset;
     }
     toReturn.w *= font.width / currentFont->GetGlyphHeight();

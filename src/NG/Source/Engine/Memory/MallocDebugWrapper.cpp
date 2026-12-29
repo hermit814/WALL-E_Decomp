@@ -46,15 +46,14 @@ bool MallocDebugWrapper::Resize(void *mem, int size)
 // inlined everywhere, size 0x108
 void MallocDebugWrapper::Free(void *mem)
 {
-    if (mem)
-    {
-        EnterCriticalSection();
-        int size = GetMemorySize(mem);
-        NGASSERT(size > 0);
-        if (pool == PHYS_MEM_MAIN) FreePhysicalMemory1(mem);
-        else FreePhysicalMemory2(mem);
-        LeaveCriticalSection();
-    }
+    if (!mem) return;
+
+    EnterCriticalSection();
+    int size = GetMemorySize(mem);
+    NGASSERT(size > 0);
+    if (pool == PHYS_MEM_MAIN) FreePhysicalMemory1(mem);
+    else FreePhysicalMemory2(mem);
+    LeaveCriticalSection();
 }
 
 // inlined everywhere, size 0x18

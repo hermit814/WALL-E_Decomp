@@ -1,642 +1,1083 @@
-// 0x8024F574, size 0x4, line 64
-void Domains::MemOwnerUnclaimed::MemUserAsksTheImpossible() {
+// DynaMemory.cpp: written by hand, 23 of 24 functions match the original (REV0).
+// Not matching yet:
+//   Domains::DynaMemModule::Startup
+
+#define ALIGN_SIZE(size, align) (((size) + (align) - 1) & ~((align) - 1))
+namespace Domains
+{
+static DynaMemModule dynaMemMod;
+static System::ModuleRegistrator dynaMemModReg(&dynaMemMod, "DynaMemModule");
+System::Module *dynaMemModule = &dynaMemMod;
+
+namespace DynaMem
+{
+bool g_useMalloc;
 }
+
+namespace
+{
+MemVolProps g_volumeProps[3] = {
+    { 30 * 1024 * 1024 - 48 * 1024, 12 * 1024, 4 * 1024 },
+    { 32 * 1024, 100, 32 },
+    { 64 * 1024, 100, 32 }
+};
+MemOwnerUnclaimed memOwnerUnclaimed;
+MemHandle nullHandle;
+MemCallbackList memCallbackList;
+}
+}
+
+
+// 0x8024F574, size 0x4, line 64
+void Domains::MemOwnerUnclaimed::MemUserAsksTheImpossible() {}
 
 // 0x8024F570, size 0x4, line 65
-void Domains::MemOwnerUnclaimed::MemStuffed() {
-}
+void Domains::MemOwnerUnclaimed::MemStuffed() {}
 
 // 0x8024F56C, size 0x4, line 66
-void Domains::MemOwnerUnclaimed::MemClogged() {
-}
+void Domains::MemOwnerUnclaimed::MemClogged() {}
 
 // 0x8024F568, size 0x4, line 67
-void Domains::MemOwnerUnclaimed::DefragDone() {
+void Domains::MemOwnerUnclaimed::DefragDone() {}
+
+// inlined everywhere
+void Domains::InitNullHandle()
+{
+    nullHandle.lockFlags = 0;
+    nullHandle.entry = NULL;
+    nullHandle.mustAlign = 64;
+    nullHandle.memCBidx = 0;
 }
 
-char zz_bss_4b9;
-char zz_bss_4ba;
-char zz_bss_4bb;
-char zz_bss_4bc[4];
-char zz_bss_4c0[252];
+namespace Domains
+{
+namespace
+{
+void ReportSysMemUsage();
+
+// inlined everywhere
+DynaMemModule *GetDynaMemModule()
+{
+    return &dynaMemMod;
+}
+}
+}
+
 
 // 0x802342B8, size 0x44, line 223
-RelativePriority *Domains::DynaMemModule::GetPriority(int &a0) const {
-    static RelativePriority priority[2] = { { (PriorityOrder)1, Test::testSuiteModule, 1 }, { (PriorityOrder)0, Test::testSuiteModule, 2 } };
-    a0 = 2;
+RelativePriority *Domains::DynaMemModule::GetPriority(int &count) const
+{
+    static RelativePriority priority[2] = {
+        { PRIORITY_AFTER, Test::testSuiteModule, 0 },
+        { PRIORITY_AFTER, Test::testSuiteModule, 2 }
+    };
+
+    count = 2;
     return priority;
 }
 
-#ifdef NON_MATCHING
-// 0x802342FC, size 0x170, line 234. Compiles, but does not match the original code.
-void Domains::DynaMemModule::Startup(int a0) {
-    void *t1;
-    int v4;
-    int t7;
-    void *t4;
-    void *v3;
-    void *t2;
-    void *v2;
-    int t5;
-    void *v1;
-    void *t6;
-    t1 = (void *)&Configs::configManager;
-    if (!a0) {
-        t2 = Memory::AllocGlobalHeap(300, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
-        if (t2) {
-            *(int *)((char *)t2 + 0x8) = 0;
-            *(int *)((char *)t2 + 0xc) = 0;
-            *(int *)((char *)t2 + 0x3c) = -1;
-            *(void **)((char *)t2 + 0x4) = ((char *)t1 + 0x56c);
-            *(int *)((char *)t2 + 0x60) = 0;
-            if (((char *)t2 + 0x64) < ((char *)t2 + 0x12c) && ((char *)t2 + 0x64) < ((char *)t2 + 0x12c)) {
-                v1 = ((char *)t2 + 0x64);
-                for (int i3 = 0; i3 < (((char *)t2 + 0x18f) - ((char *)t2 + 0x64)) / 100; i3++) {
-                    *(int *)((char *)v1 + 0x8) = 0;
-                    *(int *)((char *)v1 + 0xc) = 0;
-                    *(int *)((char *)v1 + 0x3c) = -1;
-                    *(void **)((char *)v1 + 0x4) = ((char *)t1 + 0x56c);
-                    *(int *)((char *)v1 + 0x60) = 0;
-                    v1 = ((char *)v1 + 0x64);
-                }
-            }
-        }
-        this->memMgr = (Domains::DynaMemMgr *)t2;
-        *(unsigned char *)((char *)t1 + 0x570) = 0;
-        t4 = (void *)Domains::g_volumeProps;
-        *(int *)((char *)t1 + 0x574) = 0;
-        *(unsigned short *)((char *)t1 + 0x572) = 64;
-        *(unsigned char *)((char *)t1 + 0x571) = 0;
-        v2 = t2;
-        v3 = t4;
-        v4 = 0;
-        do {
-            if (*(unsigned char *)((char *)t1 + 0x568) && !v4) {
-                ((Domains::MemVolume *)v2)->Init(0, 0, 0, v4);
-            } else {
-                t5 = *(int *)v3;
-                t6 = Memory::AllocPhysicalMemory(t5, 16, (Memory::PhysicalMemoryPool)1);
-                ((Domains::MemVolume *)v2)->Init((char *)t6, *(int *)v3, (Domains::MemVolProps *)v3, v4);
-            }
-            t7 = v4 + 1;
-            v2 = ((char *)v2 + 0x64);
-            v3 = ((char *)v3 + 0xc);
-            v4 = t7;
-        } while (v4 < 3);
-    }
-}
-#endif
+// 0x802342FC, size 0x170, line 234 (does not match yet)
+void Domains::DynaMemModule::Startup(int stage)
+{
+    if (stage == 0)
+    {
 
-#ifdef NON_MATCHING
-// 0x8023446C, size 0xC8, line 253. Compiles, but does not match the original code.
-static inline void Shutdown_l1(Domains::DynaMemModule *self) {
-    Domains::DynaMemMgr *t1 = self->memMgr;
-    int v1;
-    for (v1 = 0; v1 + 1 < 3; v1++) {
-        t1->memVolume[v1].mat.unusedList.head = (Domains::AllocEntry *)&t1->memVolume[v1].mat.unusedList.tail;
-        t1->memVolume[v1].mat.unusedList.tail = 0;
-        t1->memVolume[v1].mat.unusedList.tailPrev = (Domains::AllocEntry *)&t1->memVolume[v1].mat.unusedList;
-        t1->memVolume[v1].mat.allocList.head = (Domains::AllocEntry *)&t1->memVolume[v1].mat.allocList.tail;
-        t1->memVolume[v1].mat.allocList.tail = 0;
-        t1->memVolume[v1].mat.allocList.tailPrev = (Domains::AllocEntry *)&t1->memVolume[v1].mat.allocList;
-        t1->memVolume[v1].mat.freeList.head = (Domains::AllocEntry *)&t1->memVolume[v1].mat.freeList.tail;
-        t1->memVolume[v1].mat.freeList.tail = 0;
-        t1->memVolume[v1].mat.freeList.tailPrev = (Domains::AllocEntry *)&t1->memVolume[v1].mat.freeList;
-        char *t2 = t1->memVolume[v1].memPoolRaw;
-        if (!Domains::DynaMem::g_useMalloc || v1) {
-            Memory::FreePhysicalMemory(t2, 1, (Memory::PhysicalMemoryPool)0);
-        }
-    }
-}
-void Domains::DynaMemModule::Shutdown(int a0) {
-    if (a0 == 3) {
-        Shutdown_l1(this);
-        DeleteArray((Memory::GlobalHeapEnum)0, this->memMgr, 1);
-    }
-}
-#endif
 
-char zz_data_268[20] = { 1 };
-namespace Overseer { System::Module *coordinatorModule = (System::Module *)&Overseer::coordinatorMod; }
+
+        memMgr = new (Memory::GlobalHeap, eMemMgrTag_AssetManager) DynaMemMgr;
+        memMgr->Init();
+
+
+
+
+
+
+
+
+    }
+}
+
+// 0x8023446C, size 0xC8, line 253
+void Domains::DynaMemModule::Shutdown(int stage)
+{
+    if (stage == 3)
+    {
+
+
+
+        memMgr->Done();
+        Delete(Memory::GlobalHeap, memMgr);
+
+
+
+
+
+    }
+}
 
 // 0x80234534, size 0x4, line 269
-void Domains::DynaMemModule::FirstUpdate(int a0) {
+void Domains::DynaMemModule::FirstUpdate(int)
+{
+
+
+
+
+
+
+
+
+
+
+
 }
 
 // 0x80234538, size 0x60, line 286
-void Domains::DynaMemModule::Update(int a0) {
-    int v2;
-    int t2;
-    Domains::DynaMemMgr *t1;
-    Domains::DynaMemMgr *v1;
-    if (!a0) {
-        t1 = this->memMgr;
-        v1 = t1;
-        v2 = 0;
-        do {
-            if (v1->memVolume[0].compactor.needMerge) {
-                v1->memVolume[0].compactor.MergeFreeBlocks();
-            }
-            t2 = v2 + 1;
-            v1 = (Domains::DynaMemMgr *)&v1->memVolume[1];
-            v2 = t2;
-        } while (v2 < 3);
+void Domains::DynaMemModule::Update(int stage)
+{
+
+    if (stage == 0)
+    {
+
+        memMgr->Update();
+
     }
 }
+
+// inlined everywhere
+Domains::DynaMemMgr::DynaMemMgr()
+{
+}
+
+// inlined everywhere
+Domains::DynaMemMgr::~DynaMemMgr()
+{
+}
+
+// inlined everywhere
+void Domains::DynaMemMgr::Init()
+{
+    InitNullHandle();
+    SetupVolumes();
+    InitMetrics();
+}
+
+// inlined everywhere
+void Domains::DynaMemMgr::Done()
+{
+    DestroyVolumes();
+    ReportSysMemUsage();
+}
+
+namespace Domains
+{
+namespace
+{
+// inlined everywhere, debug output
+void ReportSysMemUsage()
+{
+}
+}
+}
+
+// inlined everywhere
+void Domains::DynaMemMgr::SetupVolumes()
+{
+    for (int i = 0; i < 3; i++)
+    {
+        MemVolProps *props = &g_volumeProps[i];
+        if (DynaMem::g_useMalloc && i == 0)
+            memVolume[i].Init(NULL, 0, NULL, i);
+        else
+        {
+            char *memPool = (char *)Memory::AllocPhysicalMemory(props->sizeTotal, 16, Memory::PHYS_MEM_SECONDARY);
+            memVolume[i].Init(memPool, props->sizeTotal, props, i);
+        }
+    }
+}
+
+// inlined everywhere
+void Domains::DynaMemMgr::DestroyVolumes()
+{
+    for (int i = 0; i < 3; i++)
+    {
+        char *memPool;
+        memVolume[i].Done(&memPool);
+        if (!DynaMem::g_useMalloc || i != 0)
+            Memory::FreePhysicalMemory(memPool, 1, Memory::PHYS_MEM_MAIN);
+    }
+}
+
 
 // 0x80234598, size 0xC, line 349
-Domains::MemVolume *Domains::DynaMemMgr::GetVolume(Domains::enVolIdx a0) {
-    return (Domains::MemVolume *)((char *)this + a0 * 100);
+Domains::MemVolume *Domains::DynaMemMgr::GetVolume(enVolIdx volIndex)
+{
+    NGASSERT(volIndex>=0 && volIndex<MEMVOL_IDX_NOMORE);
+
+    MemVolume *volumes = memVolume;
+    MemVolume *volume = &volumes[volIndex];
+    NGASSERT(volume);
+    return volume;
 }
+
+// inlined everywhere
+void Domains::DynaMemMgr::Update()
+{
+    UpdateVolumes();
+}
+
+// inlined everywhere, debug output
+void Domains::DynaMemMgr::InitMetrics()
+{
+}
+
+// inlined everywhere
+void Domains::DynaMemMgr::UpdateVolumes()
+{
+    for (int i = 0; i < 3; i++)
+        memVolume[i].Update();
+}
+
+// inlined everywhere
+void Domains::MemVolume::Update()
+{
+    compactor.Update();
+}
+
 
 // 0x802345A4, size 0xC, line 665
-char *Domains::MemHandle::Data() const {
-    return this->entry->baseAddr;
+char *Domains::MemHandle::Data() const
+{
+
+    return entry->baseAddr;
 }
+
+// inlined everywhere
+void Domains::MemAllocTable::Init(char *table, int maxEntries)
+{
+    entryTable = (AllocEntry *)table;
+    numEntries = maxEntries;
+    unusedList.NewList();
+    allocList.NewList();
+    freeList.NewList();
+    RawWipeTable();
+}
+
+// inlined everywhere
+void Domains::MemAllocTable::Done()
+{
+    unusedList.NewList();
+    allocList.NewList();
+    freeList.NewList();
+}
+
+// inlined everywhere
+void Domains::MemAllocTable::RawWipeTable()
+{
+    AllocEntry blank;
+    memset(&blank, 0, sizeof(AllocEntry));
+    blank.status = 0;
+
+    AllocEntry *entry = entryTable;
+    for (int i = numEntries; i > 0; i--, entry++)
+    {
+        *entry = blank;
+        unusedList.AddTail(entry);
+    }
+}
+
+// inlined everywhere
+Domains::AllocEntry *Domains::MemAllocTable::NextUnused()
+{
+    NGASSERT(!unusedList.IsEmpty());
+    AllocEntry *entry = unusedList.RemHead();
+    NGASSERT(entry != NULL);
+    return entry;
+}
+
+// inlined everywhere
+void Domains::MemAllocTable::AddToUnusedList(AllocEntry *entry)
+{
+    entry->status = 0;
+    entry->isPrimary = 0;
+    entry->volIndex = -1;
+    entry->unusedPad = 0;
+    entry->baseAddr = NULL;
+    entry->actualAmt = 0;
+    entry->memHandle = NULL;
+    unusedList.AddTail(entry);
+}
+
 
 // 0x802345B0, size 0x2C, line 754
-int Domains::DLList_Sort_MemAddr(Domains::AllocEntry *a0, Domains::AllocEntry *a1) {
-    if (a0->baseAddr < a1->baseAddr) {
+int Domains::DLList_Sort_MemAddr(AllocEntry *a, AllocEntry *b)
+{
+    if (a->baseAddr < b->baseAddr)
         return -1;
-    }
-    return (unsigned int)((int)a0->baseAddr << __cntlzw((int)a0->baseAddr ^ (int)a1->baseAddr)) >> 31;
+
+
+
+
+    return a->baseAddr > b->baseAddr;
 }
 
-// 0x802345DC, size 0x314, line 867
-// TODO: void Domains::MemVolume::Init(char *, int, Domains::MemVolProps *, int)
-//   locals: int fluff
-
-// 0x802348F0, size 0x248, line 957
-// TODO: Domains::MemHandle * Domains::MemVolume::Acquire(int, int, Domains::MemCallbacks *)
-//   locals: Domains::AllocEntry *allocEntry; Domains::AllocEntry *retEntry; Domains::MemHandle *retHandle
-
-// 0x80234B38, size 0x120, line 1075
-static inline void Release_inl1(int *t1, BlockOfHandles *t2, Domains::MemHandle *t3, Domains::MemVolume *t4) {
-    int v2;
-    BlockOfHandles *v1 = t2;
-    for (; v1; v1 = (BlockOfHandles *)*(int *)((char *)v1 + 0x14)) {
-        v2 = 0;
-        int *t5 = (int *)((char *)v1 + 0xc);
-        if ((unsigned int)t3 > *t5 && (unsigned int)t3 < *(int *)v1 * *(int *)((char *)v1 + 0x4) + *t5) {
-            v2 = 1;
-        }
-        if (v2) {
-            v2 = *(int *)((char *)v1 + 0x10);
-            *(Domains::MemHandle **)((char *)v1 + 0x10) = t3;
-            *t1 = v2;
-            t1 = (int *)((char *)v1 + 0x8);
-            (*t1)--;
-            if (*t1) {
-                break;
-            } else {
-                t4->memHandleList.FreeEmptyHandleListBlocks();
-                break;
-            }
-        }
-    }
-}
-void Domains::MemVolume::Release(Domains::MemHandle *memHandle) {
-    Domains::AllocEntry *entry = memHandle->entry;
-    entry->next->prev = entry->prev;
-    entry->prev->next = entry->next;
-    if (this->useMalloc) {
-        Memory::FreePhysicalMemory(memHandle, 1, (Memory::PhysicalMemoryPool)0);
-        return;
-    }
+// inlined everywhere
+void Domains::MemAllocTable::AddToFreeList(AllocEntry *entry)
+{
     entry->status = 1;
     entry->isPrimary = 0;
     entry->volIndex = -1;
     entry->unusedPad = 0;
-    entry->memHandle = 0;
-    this->mat.freeList.InsertSorted(entry, Domains::DLList_Sort_MemAddr);
-    this->compactor.needMerge = true;
-    Release_inl1((int *)memHandle, this->memHandleList.blockHead, memHandle, this);
+    entry->memHandle = NULL;
+    freeList.InsertSorted(entry, DLList_Sort_MemAddr);
 }
 
-#ifdef NON_MATCHING
-// 0x80234C58, size 0x26C, line 1133. Compiles, but does not match the original code.
-Domains::MemHandle *Domains::MemVolume::Partition(Domains::MemHandle **origAlloc, int amt, Domains::MemCallbacks *usrMemCB, int usrAlign) {
-    Domains::MemHandle *t1;
-    Domains::AllocEntry *v1;
-    Domains::AllocEntry *currEntry;
-    int v4;
-    MemCallbackList *v2;
-    int v3;
-    int v5;
-    int t2;
-    Domains::AllocEntry *v6;
-    Domains::MemHandle *t3;
-    BlockOfHandles *v7;
-    int v8;
-    int t4;
-    int t5;
-    if (this->useMalloc) {
-        return 0;
-    }
-    v1 = this->mat.unusedList.head;
-    if (!v1->next) {
-        v1 = 0;
-    } else {
-        v1->next->prev = v1->prev;
-        v1->prev->next = v1->next;
-    }
-    t1 = this->memHandleList.GrabUserHandle();
-    currEntry = (*origAlloc)->entry;
-    v1->status = 2;
-    v1->isPrimary = 1;
-    v1->volIndex = this->volIndex;
-    v1->unusedPad = 0;
-    v1->baseAddr = currEntry->baseAddr;
-    v1->actualAmt = amt;
-    v1->memHandle = t1;
-    t1->lockFlags = 1;
-    t1->entry = v1;
-    if (usrAlign < 0) {
-        usrAlign = (*origAlloc)->mustAlign;
-    }
-    t1->mustAlign = usrAlign;
-    if (usrMemCB) {
-        for (v2 = &Domains::memCallbackList, v3 = 0; v3 < v2->numCallbacks; v2 = (MemCallbackList *)&v2->memCBList[1], v3++) {
-            if (usrMemCB == v2->memCBList[0]) {
-                v4 = v3;
-                goto lab14_1;
-            }
-            v5 = v2->numCallbacks;
-        }
-        Domains::memCallbackList.memCBList[v2->numCallbacks] = usrMemCB;
-        t2 = Domains::memCallbackList.numCallbacks;
-        Domains::memCallbackList.numCallbacks++;
-        v4 = Domains::memCallbackList.numCallbacks - 1;
-        lab14_1:;
-    } else {
-        v4 = (*origAlloc)->memCBidx;
-    }
-    t1->memCBidx = v4;
-    currEntry->baseAddr = &currEntry->baseAddr[amt];
-    currEntry->actualAmt -= amt;
-    v1->status = 2;
-    this->mat.allocList.InsertSorted(v1, Domains::DLList_Sort_MemAddr);
-    if (!currEntry->actualAmt) {
-        currEntry->next->prev = currEntry->prev;
-        currEntry->prev->next = currEntry->next;
-        currEntry->status = 0;
-        currEntry->isPrimary = 0;
-        currEntry->volIndex = -1;
-        currEntry->unusedPad = 0;
-        currEntry->baseAddr = 0;
-        currEntry->actualAmt = 0;
-        currEntry->memHandle = 0;
-        v6 = this->mat.unusedList.tailPrev;
-        if (!v6) {
-            v6 = (Domains::AllocEntry *)&this->mat.unusedList;
-        }
-        currEntry->next = v6->next;
-        currEntry->prev = v6;
-        v6->next->prev = currEntry;
-        v6->next = currEntry;
-        t3 = *origAlloc;
-        for (v7 = this->memHandleList.blockHead; v7; v7 = (BlockOfHandles *)*(int *)((char *)v7 + 0x14)) {
-            v8 = 0;
-            if ((unsigned int)t3 > (unsigned int)*(int *)((char *)v7 + 0xc) && (unsigned int)t3 < (unsigned int)(*(int *)((char *)v7 + 0xc) + *(int *)v7 * *(int *)((char *)v7 + 0x4))) {
-                v8 = 1;
-            }
-            if (v8) {
-                t4 = *(int *)((char *)v7 + 0x10);
-                *(Domains::MemHandle **)((char *)v7 + 0x10) = t3;
-                *(int *)t3 = t4;
-                t5 = *(int *)((char *)v7 + 0x8);
-                (*(int *)((char *)v7 + 0x8))--;
-                if (!*(int *)((char *)v7 + 0x8)) {
-                    this->memHandleList.FreeEmptyHandleListBlocks();
-                    break;
-                }
-                break;
-            }
-        }
-        *origAlloc = 0;
-    }
-    return t1;
+// inlined everywhere
+void Domains::MemAllocTable::AddToAllocList(AllocEntry *entry)
+{
+    entry->status = 2;
+    allocList.InsertSorted(entry, DLList_Sort_MemAddr);
 }
-#endif
+
+// inlined everywhere
+Domains::MemVolume::MemVolume()
+{
+    currWatermark = -1;
+    memOwner = &memOwnerUnclaimed;
+    borrowedHandle = NULL;
+}
+
+
+// 0x802345DC, size 0x314, line 867
+void Domains::MemVolume::Init(char *memPool, int size, MemVolProps *props, int volIdx)
+{
+
+    volIndex = volIdx;
+
+    if (props)
+    {
+
+        useMalloc = false;
+
+
+        memPoolRaw = memPool;
+
+
+        memHandleList.SetHandlesPerBlock(props->maxHandle);
+
+
+        mat.Init(memPool, props->maxAllocs);
+
+
+
+        memMound = ALIGN_ADDR(memPool + props->maxAllocs * sizeof(AllocEntry), 64);
+        moundSize = (memPool + size) - memMound;
+
+
+        int fluff = moundSize % 64;
+
+
+        // everything behind the table is one free block
+        AllocEntry *entry = mat.NextUnused();
+
+        entry->status = 1;
+        entry->isPrimary = 1;
+        entry->volIndex = volIndex;
+        entry->unusedPad = 0;
+        entry->baseAddr = memMound;
+        entry->actualAmt = moundSize - fluff;
+
+
+
+        mat.AddToFreeList(entry);
+    }
+    else
+    {
+
+        useMalloc = true;
+
+
+        mat.Init(NULL, 0);
+
+
+        memPoolRaw = NULL;
+        memMound = NULL;
+        moundSize = 0;
+        currWatermark = -1;
+    }
+
+
+
+    compactor.Init(this);
+}
+
+// inlined everywhere
+void Domains::MemVolume::Done(char **memPool)
+{
+    mat.Done();
+    *memPool = memPoolRaw;
+    compactor.Done();
+}
+
+// inlined everywhere
+void Domains::MemVolume::SetOwner(DynaMem::MemOwner *owner)
+{
+    NGASSERT(owner==NULL || memOwner==&memOwnerUnclaimed);
+    memOwner = owner;
+}
+
+
+// 0x802348F0, size 0x248, line 957
+Domains::MemHandle *Domains::MemVolume::Acquire(int userAmount, int align, MemCallbacks *memCB)
+{
+
+
+    if (userAmount < 0 || !memCB)
+        return NULL;
+
+
+    if (align < 0) align = 64;
+
+    align = ALIGN_SIZE(align, 64);
+
+
+    if (useMalloc)
+    {
+
+        // the handle, its entry and the memory in one piece
+
+        MemHandle *retHandle = (MemHandle *)Memory::AllocPhysicalMemory(align + userAmount + sizeof(MemHandle) + sizeof(AllocEntry), 16, Memory::PHYS_MEM_SECONDARY);
+
+
+
+        AllocEntry *retEntry = (AllocEntry *)(retHandle + 1);
+
+
+        retHandle->lockFlags = 1;
+        retHandle->entry = retEntry;
+        retHandle->mustAlign = align;
+        retHandle->memCBidx = memCallbackList.AddCallback(memCB);
+
+
+        retEntry->status = 2;
+        retEntry->isPrimary = 1;
+        retEntry->volIndex = volIndex;
+        retEntry->unusedPad = 0;
+        retEntry->baseAddr = ALIGN_ADDR((char *)retHandle + sizeof(MemHandle) + sizeof(AllocEntry), align);
+        retEntry->actualAmt = userAmount;
+        retEntry->memHandle = retHandle;
+
+
+
+        mat.AddToAllocList(retEntry);
+
+
+        return retHandle;
+    }
+
+
+
+
+
+
+
+    AllocEntry *allocEntry = AllocFirstFit(userAmount, align);
+
+
+
+
+
+    if (!allocEntry) allocEntry = AllocFirstFit(userAmount, align);
+
+
+    if (!allocEntry)
+    {
+
+        return NULL;
+    }
+
+
+
+    MemHandle *memHandle = GrabUserHandle();
+
+
+
+
+
+    memHandle->lockFlags = 1;
+
+    memHandle->entry = allocEntry;
+    memHandle->mustAlign = align;
+    memHandle->memCBidx = memCallbackList.AddCallback(memCB);
+
+
+
+
+    allocEntry->status = 2;
+    allocEntry->isPrimary = 1;
+    allocEntry->volIndex = volIndex;
+    allocEntry->unusedPad = 0;
+
+
+
+
+    allocEntry->memHandle = memHandle;
+
+
+
+
+    mat.AddToAllocList(allocEntry);
+
+
+
+
+
+
+
+
+
+
+
+    return memHandle;
+}
+
+// 0x80234B38, size 0x120, line 1075
+void Domains::MemVolume::Release(MemHandle *memHandle)
+{
+
+
+    AllocEntry *entry = memHandle->entry;
+
+
+
+
+
+
+
+
+
+    mat.allocList.Remove(entry);
+    if (useMalloc)
+    {
+
+        Memory::FreePhysicalMemory(memHandle, 1, Memory::PHYS_MEM_MAIN);
+    }
+
+
+    else
+    {
+        mat.AddToFreeList(entry);
+        compactor.NeedMerge();
+
+
+
+
+
+
+
+
+
+
+
+        FreeUserHandle(memHandle);
+
+    }
+}
+
+// 0x80234C58, size 0x26C, line 1133
+Domains::MemHandle *Domains::MemVolume::Partition(MemHandle **origAlloc, int amt, MemCallbacks *usrMemCB, int usrAlign)
+{
+
+
+    if (useMalloc)
+        return NULL;
+
+
+
+
+
+
+
+
+
+    AllocEntry *newEntry = (AllocEntry *)mat.NextUnused();
+
+
+    MemHandle *newHandle = GrabUserHandle();
+
+
+    AllocEntry *currEntry = (*origAlloc)->entry;
+
+
+
+    newEntry->status = 2;
+    newEntry->isPrimary = 1;
+    newEntry->volIndex = volIndex;
+    newEntry->unusedPad = 0;
+
+    newEntry->baseAddr = currEntry->baseAddr;
+    newEntry->actualAmt = amt;
+
+    newEntry->memHandle = newHandle;
+
+
+
+
+
+    newHandle->lockFlags = 1;
+
+    newHandle->entry = newEntry;
+    newHandle->mustAlign = usrAlign < 0 ? (*origAlloc)->mustAlign : usrAlign;
+    newHandle->memCBidx = usrMemCB ? memCallbackList.AddCallback(usrMemCB) : (*origAlloc)->memCBidx;
+
+
+
+
+
+    currEntry->baseAddr += amt;
+    currEntry->actualAmt -= amt;
+
+
+
+
+
+
+
+
+
+
+
+    mat.AddToAllocList(newEntry);
+
+
+
+
+
+    if (currEntry->actualAmt == 0)
+    {
+
+        mat.allocList.Remove(currEntry);
+        mat.AddToUnusedList(currEntry);
+
+        FreeUserHandle(*origAlloc);
+
+        *origAlloc = NULL;
+    }
+
+
+
+    return newHandle;
+}
 
 // 0x8024F558, size 0x10, line 1219
-void Domains::MemCB_BorrowedMemory::Relocating(Domains::MemHandle *a0) {
-    a0->lockFlags = a0->lockFlags | 4;
+void Domains::MemCB_BorrowedMemory::Relocating(MemHandle *memHandle)
+{
+
+    memHandle->ConfirmReloc();
 }
 
 // 0x80234F04, size 0x70, line 1227
-void *Domains::MemVolume::BorrowMemory(int amt) {
-    Domains::MemHandle *t1 = this->Acquire(amt, -1, &Domains::memCB_borrowedMemory);
-    this->borrowedHandle = t1;
-    if (t1) {
-        char *t2 = t1->entry->baseAddr;
-        return t2;
-    } else {
-        ((IO::SystemCacheWii *)t1)->GetSystemCache()->CacheMemory(this->memMound, amt);
-        char *t3 = this->memMound;
-        return t3;
-    }
+void *Domains::MemVolume::BorrowMemory(int amt)
+{
+
+
+    borrowedHandle = Acquire(amt, -1, &memCB_borrowedMemory);
+
+    if (borrowedHandle)
+        return borrowedHandle->Data();
+
+
+
+
+    IO::SystemCacheWii::GetSystemCache()->CacheMemory(memMound, amt);
+    return memMound;
+
+
+
+
 }
 
 // 0x80234F74, size 0x140, line 1247
-void Domains::MemVolume::RestoreMemory() {
-    Domains::MemHandle *t1 = this->borrowedHandle;
-    if (t1) {
-        t1->lockFlags &= 254;
-        Domains::MemHandle *t2 = this->borrowedHandle;
-        Domains::AllocEntry *t3 = t2->entry;
-        t3->next->prev = t3->prev;
-        t3->prev->next = t3->next;
-        if (this->useMalloc) {
-            Memory::FreePhysicalMemory(t2, 1, (Memory::PhysicalMemoryPool)0);
-            return;
-        }
-        t3->status = 1;
-        t3->isPrimary = 0;
-        t3->volIndex = -1;
-        t3->unusedPad = 0;
-        t3->memHandle = 0;
-        this->mat.freeList.InsertSorted(t3, Domains::DLList_Sort_MemAddr);
-        this->compactor.needMerge = true;
-        BlockOfHandles *t4 = this->memHandleList.blockHead;
-        BlockOfHandles *v1;
-        int v2;
-        for (v1 = t4; v1; v1 = (BlockOfHandles *)*(int *)((char *)v1 + 0x14)) {
-            v2 = 0;
-            int t5 = *(int *)((char *)v1 + 0xc);
-            if ((unsigned int)t2 > (unsigned int)t5 && (unsigned int)t2 < (unsigned int)(t5 + *(int *)v1 * *(int *)((char *)v1 + 0x4))) {
-                v2 = 1;
-            }
-            if (v2) {
-                int t6 = *(int *)((char *)v1 + 0x10);
-                *(Domains::MemHandle **)((char *)v1 + 0x10) = t2;
-                *(int *)t2 = t6;
-                int t7 = *(int *)((char *)v1 + 0x8);
-                int *t8 = (int *)((char *)v1 + 0x8);
-                (*t8)--;
-                if (!!*t8) {
-                    return;
-                }
-                this->memHandleList.FreeEmptyHandleListBlocks();
-                return;
-            }
-        }
-    } else {
-        ((IO::SystemCacheWii *)this)->GetSystemCache()->RestoreMemory();
+void Domains::MemVolume::RestoreMemory()
+{
+
+
+    if (borrowedHandle)
+    {
+        borrowedHandle->UnlockData();
+        Release(borrowedHandle);
+    }
+
+    else
+    {
+        IO::SystemCacheWii::GetSystemCache()->RestoreMemory();
+
+
     }
 }
 
 // 0x802350B4, size 0xFC, line 1268
-Domains::MemHandle *Domains::MemHandleList::GrabUserHandle() {
-    BlockOfHandles *blockPtr = this->blockHead;
-    for (; blockPtr && *(int *)((char *)blockPtr + 0x8) == *(int *)((char *)blockPtr + 0x4); blockPtr = (BlockOfHandles *)*(int *)((char *)blockPtr + 0x14)) {
-    }
-    if (!blockPtr) {
-        void *t1 = Memory::AllocGlobalHeap(24, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
-        blockPtr = (BlockOfHandles *)t1;
-        if (t1) {
-            __ct__Q24Util17PoolAllocatorBaseFv(t1);
-            *(int *)((char *)blockPtr + 0x14) = 0;
+Domains::MemHandle *Domains::MemHandleList::GrabUserHandle()
+{
+
+
+
+    BlockOfHandles *blockPtr = blockHead;
+
+    while (blockPtr && blockPtr->handleList.Full()) blockPtr = blockPtr->next;
+
+
+    if (!blockPtr)
+    {
+        blockPtr = CreateHandleListBlock();
+
+
+        if (blockHead)
+        {
+            BlockOfHandles *lastBlock = blockHead;
+            while (lastBlock->next)
+                lastBlock = lastBlock->next;
+            lastBlock->next = blockPtr;
         }
-        int t2 = this->numHandlesPerBlock << 3;
-        void *t3 = Memory::AllocGlobalHeap(t2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)108, false);
-        ((Util::PoolAllocatorBase *)blockPtr)->SetPool(t3, 8, this->numHandlesPerBlock);
-        BlockOfHandles *lastBlock;
-        lastBlock = this->blockHead;
-        if (lastBlock) {
-            for (; *(int *)((char *)lastBlock + 0x14); lastBlock = (BlockOfHandles *)*(int *)((char *)lastBlock + 0x14)) {
-            }
-            *(BlockOfHandles **)((char *)lastBlock + 0x14) = blockPtr;
-        } else {
-            this->blockHead = blockPtr;
+        else
+        {
+            blockHead = blockPtr;
         }
     }
-    int t4 = *(int *)((char *)blockPtr + 0x10);
-    *(int *)((char *)blockPtr + 0x10) = *(int *)t4;
-    (*(int *)((char *)blockPtr + 0x8))++;
-    return (Domains::MemHandle *)t4;
+
+
+
+    return blockPtr->handleList.Alloc();
+
 }
 
-#ifdef NON_MATCHING
-// 0x802351B0, size 0xAC, line 1319. Compiles, but does not match the original code.
-void Domains::MemHandleList::FreeEmptyHandleListBlocks() {
-    BlockOfHandles *blockPtr = this->blockHead;
-    BlockOfHandles *lastPtr = 0;
-    while (blockPtr) {
-        if (!*(int *)((char *)blockPtr + 0x8)) {
+// inlined everywhere
+void Domains::MemHandleList::FreeUserHandle(MemHandle *memHandle)
+{
+    BlockOfHandles *blockPtr = blockHead;
+    while (blockPtr)
+    {
+        if (blockPtr->handleList.Owns(memHandle))
+        {
+            blockPtr->handleList.Free(memHandle);
+            if (blockPtr->handleList.Empty())
+                FreeEmptyHandleListBlocks();
+            return;
+        }
+        blockPtr = blockPtr->next;
+    }
+}
+
+
+// 0x802351B0, size 0xAC, line 1319
+void Domains::MemHandleList::FreeEmptyHandleListBlocks()
+{
+    BlockOfHandles *blockPtr = blockHead;
+    BlockOfHandles *lastPtr = NULL;
+    while (blockPtr)
+    {
+        if (blockPtr->handleList.Empty())
+        {
             BlockOfHandles *freeMe = blockPtr;
-            if (this->blockHead == blockPtr) {
-                this->blockHead = (BlockOfHandles *)*(int *)((char *)blockPtr + 0x14);
-            } else {
-                *(int *)((char *)lastPtr + 0x14) = *(int *)((char *)blockPtr + 0x14);
-            }
-            blockPtr = (BlockOfHandles *)*(int *)((char *)blockPtr + 0x14);
-            if (*(int *)((char *)freeMe + 0xc)) {
-                Memory::FreeGlobalHeap((void *)*(int *)((char *)freeMe + 0xc), cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-            }
-            DeleteArray((Memory::GlobalHeapEnum)0, freeMe, 1);
-        } else {
+
+            if (blockHead == blockPtr)
+                blockHead = blockPtr->next;
+            else
+                lastPtr->next = blockPtr->next;
+            blockPtr = blockPtr->next;
+
+            FreeHandleListBlock(freeMe);
+        }
+        else
+        {
             lastPtr = blockPtr;
-            blockPtr = (BlockOfHandles *)*(int *)((char *)blockPtr + 0x14);
+            blockPtr = blockPtr->next;
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8023525C, size 0x228, line 1396. Compiles, but does not match the original code.
-Domains::AllocEntry *Domains::MemVolume::AllocFirstFit(int a0, int a1) {
-    int realMinSize = (a0 + 63) & 0xffffffc0;
-    Domains::AllocEntry *skipEntry = 0;
-    Domains::AllocEntry *goodEntry = 0;
-    Domains::AllocEntry *scanEntry;
-    scanEntry = this->mat.freeList.head;
-    char *moveUp;
-    long dist;
-    Domains::AllocEntry *v1;
-    Domains::AllocEntry *v2;
-    int v3;
-    for (v1 = goodEntry, v2 = skipEntry; scanEntry->next; scanEntry = scanEntry->next) {
-        int t1 = scanEntry->actualAmt;
-        if (t1 >= realMinSize) {
-            char *t2 = scanEntry->baseAddr;
-            if (!((unsigned int)t2 % a1)) {
+// inlined everywhere
+Domains::MemHandleList::BlockOfHandles *Domains::MemHandleList::CreateHandleListBlock()
+{
+    BlockOfHandles *block = new (Memory::GlobalHeap, eMemMgrTag_AssetManager) BlockOfHandles;
+    block->handleList.SetPool(NewArray<MemHandle>(Memory::GlobalHeap, eMemMgrTag_AssetManager, numHandlesPerBlock), numHandlesPerBlock);
+    return block;
+}
+
+// inlined everywhere
+void Domains::MemHandleList::FreeHandleListBlock(BlockOfHandles *block)
+{
+    DeleteArray(Memory::GlobalHeap, block->handleList.GetPool(), block->handleList.MaxSize());
+    Delete(Memory::GlobalHeap, block);
+}
+
+// inlined everywhere
+Domains::MemHandle *Domains::MemVolume::GrabUserHandle()
+{
+    return memHandleList.GrabUserHandle();
+}
+
+// inlined everywhere
+void Domains::MemVolume::FreeUserHandle(MemHandle *memHandle)
+{
+    memHandleList.FreeUserHandle(memHandle);
+}
+
+
+// 0x8023525C, size 0x228, line 1396
+Domains::AllocEntry *Domains::MemVolume::AllocFirstFit(int minSize, int align)
+{
+    int realMinSize = ALIGN_SIZE(minSize, 64);
+    AllocEntry *skipEntry = NULL;
+    AllocEntry *goodEntry = NULL;
+    AllocEntry *scanEntry;
+    for (scanEntry = mat.freeList.Head(); scanEntry->Next(); scanEntry = scanEntry->Next())
+    {
+        if (scanEntry->actualAmt >= realMinSize)
+        {
+
+            if ((long)scanEntry->baseAddr % align == 0)
+            {
+
                 goodEntry = scanEntry;
-                v1 = goodEntry;
                 break;
             }
-            moveUp = &t2[a1] + -1;
-            int t3 = ~((a1 - 1) | (a1 - 1)) & (unsigned int)moveUp;
-            dist = t3 - (int)t2;
-            if (t1 - dist >= realMinSize) {
-                skipEntry = this->mat.unusedList.head;
-                Domains::AllocEntry *t4 = skipEntry->next;
-                if (!t4) {
-                    skipEntry = 0;
-                } else {
-                    t4->prev = skipEntry->prev;
-                    skipEntry->prev->next = skipEntry->next;
-                }
-                v3 = t3;
-                moveUp = (char *)0x1;
-                skipEntry->status = (signed char)moveUp;
-                skipEntry->isPrimary = (signed char)moveUp;
-                skipEntry->volIndex = this->volIndex;
+
+
+
+
+            char *moveUp = (char *)ALIGN_ADDR(scanEntry->baseAddr, align);
+            long dist = moveUp - scanEntry->baseAddr;
+            if (scanEntry->actualAmt - dist >= realMinSize)
+            {
+
+
+
+                // the part in front of the aligned address becomes a free block
+
+
+                skipEntry = mat.NextUnused();
+
+                skipEntry->status = 1;
+                skipEntry->isPrimary = 1;
+                skipEntry->volIndex = volIndex;
                 skipEntry->unusedPad = 0;
                 skipEntry->baseAddr = scanEntry->baseAddr;
                 skipEntry->actualAmt = dist;
-                skipEntry->memHandle = 0;
-                scanEntry->baseAddr = (char *)v3;
+                skipEntry->memHandle = NULL;
+
+
+
+
+                scanEntry->baseAddr = moveUp;
                 scanEntry->actualAmt -= dist;
                 goodEntry = scanEntry;
-                v1 = goodEntry;
-                v2 = skipEntry;
                 break;
             }
         }
     }
-    if (v2) {
-        v2->status = 1;
-        v2->isPrimary = 0;
-        v2->volIndex = -1;
-        v2->unusedPad = 0;
-        v2->memHandle = 0;
-        this->mat.freeList.InsertSorted(v2, Domains::DLList_Sort_MemAddr);
+
+
+
+
+
+    if (skipEntry)
+        mat.AddToFreeList(skipEntry);
+
+
+
+
+
+
+
+
+
+
+
+    if (!goodEntry)
+        return NULL;
+
+
+
+
+
+
+
+
+
+
+
+    AllocEntry *entry = mat.NextUnused();
+
+    entry->baseAddr = goodEntry->baseAddr;
+    entry->actualAmt = realMinSize;
+
+
+    if (realMinSize == goodEntry->actualAmt)
+    {
+
+        mat.freeList.Remove(goodEntry);
+        mat.AddToUnusedList(goodEntry);
     }
-    Domains::AllocEntry *v4;
-    if (!v1) {
-        v4 = 0;
-        return v4;
+    else
+    {
+        goodEntry->baseAddr += realMinSize;
+        goodEntry->actualAmt -= realMinSize;
     }
-    v4 = this->mat.unusedList.head;
-    Domains::AllocEntry *t5 = v4->next;
-    if (!t5) {
-        v4 = 0;
-    } else {
-        t5->prev = v4->prev;
-        v4->prev->next = v4->next;
-    }
-    v4->baseAddr = v1->baseAddr;
-    v4->actualAmt = realMinSize;
-    if (realMinSize == v1->actualAmt) {
-        v1->next->prev = v1->prev;
-        v1->prev->next = v1->next;
-        v1->status = 0;
-        v1->isPrimary = 0;
-        v1->volIndex = -1;
-        v1->unusedPad = 0;
-        v1->baseAddr = 0;
-        v1->actualAmt = 0;
-        v1->memHandle = 0;
-        Domains::AllocEntry *v5 = this->mat.unusedList.tailPrev;
-        if (!v5) {
-            v5 = (Domains::AllocEntry *)&this->mat.unusedList;
-        }
-        v1->next = v5->next;
-        v1->prev = v5;
-        v5->next->prev = v1;
-        v5->next = v1;
-        return v4;
-    }
-    v1->baseAddr = &v1->baseAddr[realMinSize];
-    v1->actualAmt -= realMinSize;
-    return v4;
+
+
+
+
+    return entry;
 }
-#endif
+
+// inlined everywhere
+int Domains::MemCallbackList::AddCallback(MemCallbacks *memCB)
+{
+    for (int i = 0; i < numCallbacks; i++)
+    {
+        if (memCB == memCBList[i])
+            return i;
+    }
+    memCBList[numCallbacks] = memCB;
+    numCallbacks++;
+    return numCallbacks - 1;
+}
+
+// inlined everywhere
+void Domains::MemCompactor::Init(MemVolume *volume)
+{
+    stage = INACTIVE;
+    memVolume = volume;
+    needMerge = false;
+}
+
+// inlined everywhere
+void Domains::MemCompactor::Done()
+{
+}
+
+// inlined everywhere
+void Domains::MemCompactor::Update()
+{
+    if (DetectNeedMerge())
+        MergeFreeBlocks();
+}
+
+// inlined everywhere
+bool Domains::MemCompactor::DetectNeedMerge()
+{
+    return needMerge;
+}
+
 
 // 0x80235490, size 0xC8, line 1638
-static inline void MergeFreeBlocks_l1(Domains::MemCompactor *self, Domains::AllocEntry *currEntry) {
-    Domains::MemVolume *t1 = self->memVolume;
-    currEntry->status = 0;
-    currEntry->isPrimary = 0;
-    currEntry->volIndex = -1;
-    currEntry->unusedPad = 0;
-    currEntry->baseAddr = 0;
-    currEntry->actualAmt = 0;
-    currEntry->memHandle = 0;
-    Domains::AllocEntry *v3 = t1->mat.unusedList.tailPrev;
-    if (!v3) {
-        v3 = (Domains::AllocEntry *)&t1->mat.unusedList;
-    }
-    currEntry->next = v3->next;
-    currEntry->prev = v3;
-    v3->next->prev = currEntry;
-    v3->next = currEntry;
-}
-void Domains::MemCompactor::MergeFreeBlocks() {
-    this->needMerge = false;
-    Domains::AllocEntry *scanNode = this->memVolume->mat.freeList.head;
-    while (scanNode->next) {
-        Domains::AllocEntry *currEntry = scanNode;
-        Domains::AllocEntry *v1 = scanNode->next;
-        scanNode = v1;
-        if (!v1->next) {
+void Domains::MemCompactor::MergeFreeBlocks()
+{
+    needMerge = false;
+
+
+
+
+
+
+
+
+
+
+
+    AllocEntry *scanNode = memVolume->mat.freeList.Head();
+    while (scanNode->Next())
+    {
+        AllocEntry *currEntry = scanNode;
+        scanNode = scanNode->Next();
+        NGASSERT(currEntry->baseAddr < scanNode->baseAddr);
+
+        if (!scanNode->Next())
             return;
-        }
-        if (currEntry->baseAddr + currEntry->actualAmt == v1->baseAddr) {
-            v1->baseAddr = currEntry->baseAddr;
-            v1->actualAmt += currEntry->actualAmt;
-            currEntry->next->prev = currEntry->prev;
-            currEntry->prev->next = currEntry->next;
-            Domains::MemVolume *t1 = this->memVolume;
-            currEntry->isPrimary = currEntry->status = 0;
-            currEntry->volIndex = -true;
-            currEntry->unusedPad = 0;
-            currEntry->baseAddr = 0;
-            currEntry->actualAmt = 0;
-            currEntry->memHandle = 0;
-            v1 = (&t1->mat)->unusedList.tailPrev;
-            if (!v1) {
-                v1 = (Domains::AllocEntry *)&(&t1->mat)->unusedList;
-            }
-            currEntry->next = v1->next;
-            currEntry->prev = v1;
-            v1->next = v1->next->prev = currEntry;
+
+        char *endAddr = currEntry->baseAddr + currEntry->actualAmt;
+        if (endAddr == scanNode->baseAddr)
+        {
+
+
+
+
+
+            scanNode->baseAddr = currEntry->baseAddr;
+            scanNode->actualAmt += currEntry->actualAmt;
+
+
+            memVolume->mat.freeList.Remove(currEntry);
+            memVolume->mat.AddToUnusedList(currEntry);
         }
     }
+
+
+
+
+
+
+
+
 }
 
-// 0x80235558, size 0x140, line 1765
-static inline void Release_inl1_2(unsigned int t4, Domains::MemHandle *t5, Domains::MemVolume &t6, Domains::AllocEntry *t7) {
-    t6.mat.freeList.InsertSorted(t7, Domains::DLList_Sort_MemAddr);
-    t6.compactor.needMerge = true;
-    int v2;
-    BlockOfHandles *v1 = t6.memHandleList.blockHead;
-    for (; v1; v1 = (BlockOfHandles *)*(int *)((char *)v1 + 0x14)) {
-        int *t8 = (int *)((char *)v1 + 0xc);
-        v2 = t4 > *t8 && t4 < *t8 + *(int *)v1 * *(int *)((char *)v1 + 0x4);
-        if (v2) {
-            t4 = *(int *)((char *)v1 + 0x10);
-            *(Domains::MemHandle **)((char *)v1 + 0x10) = t5;
-            *(int *)t5 = t4;
-            t8 = (int *)((char *)v1 + 0x8);
-            (*t8)--;
-            if (*t8) {
-                break;
-            } else {
-                t6.memHandleList.FreeEmptyHandleListBlocks();
-                break;
-            }
-        }
-    }
+// inlined everywhere
+Domains::MemHandle *Domains::DynaMem::NullMemHandle()
+{
+    return &nullHandle;
 }
-void Domains::DynaMem::Release(Domains::MemHandle *memHandle) {
-    if (memHandle != &Domains::nullHandle) {
-        Domains::AllocEntry *t1 = memHandle->entry;
-        int t2 = t1->volIndex;
-        Domains::DynaMemMgr *t3 = Domains::dynaMemMod.memMgr;
-        t1->next->prev = t1->prev;
-        t1->prev->next = t1->next;
-        if ((t3->memVolume + t2)->useMalloc) {
-            Memory::FreePhysicalMemory(memHandle, 1, (Memory::PhysicalMemoryPool)0);
-            return;
-        }
-        t1->status = 1;
-        t1->isPrimary = 0;
-        t1->volIndex = -1;
-        t1->unusedPad = 0;
-        t1->memHandle = 0;
-        Domains::MemVolume &t9 = t3->memVolume[t2];
-        Release_inl1_2((unsigned int)memHandle, memHandle, t9, t1);
-    }
+
+namespace Domains
+{
+namespace
+{
+MemVolume *GetMemVolume(enVolIdx volIndex);
+}
+}
+
+// inlined everywhere
+Domains::MemHandle *Domains::DynaMem::Acquire(int amount, int align, MemCallbacks *memCB, enVolIdx volIndex)
+{
+    NGASSERT(amount > 0);
+    if (amount < 1)
+        return NullMemHandle();
+    return GetMemVolume(volIndex)->Acquire(amount, align, memCB);
+}
+
+namespace Domains
+{
+namespace
+{
+// inlined everywhere
+MemVolume *GetMemVolume(enVolIdx volIndex)
+{
+    return GetDynaMemModule()->memMgr->GetVolume(volIndex);
+}
+}
+}
+
+
+// 0x80235558, size 0x140, line 1765
+void Domains::DynaMem::Release(MemHandle *memHandle)
+{
+    if (memHandle == NullMemHandle()) return;
+
+    enVolIdx volIndex = MemBoss::GetVolumeIndex(memHandle);
+    MemVolume *memVolume = GetMemVolume(volIndex);
+    memVolume->Release(memHandle);
+}
+
+// inlined everywhere
+Domains::MemHandle *Domains::DynaMem::Slice(MemHandle **origAlloc, int amount, MemCallbacks *memCB, int align)
+{
+    NGASSERT(amount > 0);
+    if (amount < 1)
+        return NullMemHandle();
+    return GetMemVolume(MemBoss::GetVolumeIndex(*origAlloc))->Partition(origAlloc, amount, memCB, align);
+}
+
+// inlined everywhere
+void Domains::DynaMem::MemVolumeOwnerRegister(MemOwner *owner, enVolIdx volIndex)
+{
+    GetMemVolume(volIndex)->SetOwner(owner);
 }

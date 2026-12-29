@@ -1,6 +1,4 @@
-// Game.cpp: written by hand, 5 of 6 functions match the original (REV0).
-// Not matching yet:
-//   System::Game::__ct
+// Game.cpp: written by hand, 6 of 6 functions match the original (REV0).
 
 System::Game *System::Game::singleton;
 bool System::gSysForceExit;
@@ -51,7 +49,7 @@ inline void System::TouchModuleRegistry()
 }
 
 
-// 0x802AE46C, size 0x3E4, line 83 (does not match yet)
+// 0x802AE46C, size 0x3E4, line 83
 System::Game::Game() : ran(false), buildNumber(0)
 {
     singleton = this;

@@ -1,6 +1,4 @@
-// PoolManager.cpp: written by hand, 1 of 2 functions match the original (REV0).
-// Not matching yet:
-//   Memory::PoolManager::__dt
+// PoolManager.cpp: written by hand, 2 of 2 functions match the original (REV0).
 
 namespace Memory
 {
@@ -11,7 +9,7 @@ PoolManager::PoolManager(MemTracker *tracker, PhysicalMemoryPool pool)
     Create(tracker, pool);
 }
 
-// 0x80290FCC, size 0x58C, line 20 (does not match yet)
+// 0x80290FCC, size 0x58C, line 20
 PoolManager::~PoolManager()
 {
     Destroy();

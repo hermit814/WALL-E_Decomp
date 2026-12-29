@@ -1,5 +1,5 @@
-// Header of the hand-written game files (src/RT, src/NG/Source/Engine). They are not part of the build yet, see
-// "Hand-written game files" in README.md. The files under src/generated still use include/walle/types.h.
+// Header of the hand-written game files (src/RT, src/NG/Source/Engine), see "Hand-written game files" in
+// README.md. The files under src/generated use include/walle/types.h.
 // xCam.h : inline functions of the header (text of the Ratatouille repository, sizes checked with the debug build)
 //= xCam::coord_to_local
 inline void xCam::coord_to_local(xVec3& c, const xVec3& loc)

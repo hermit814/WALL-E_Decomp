@@ -7,21 +7,18 @@ PoolManager globalHeapBlockAllocatorMain(&globalHeapTrackerMain, PHYS_MEM_MAIN);
 }
 
 static Memory::AllocModule memallocmod;
-static System::ModuleRegistrator memoryModReg(&memallocmod, "MEMNAME");
+static System::ModuleRegistrator memoryModReg(&memallocmod, "Memory::AllocModule");
+
+namespace Memory
+{
+System::Module *allocModule = &memallocmod;
+}
 
 namespace
 {
 Memory::ThreadLocalStorage_<ThreadLocal> threadLocal;
 unsigned char *updateFrameMem;
 unsigned char *renderFrameMem;
-}
-
-namespace Memory
-{
-MallocDebugWrapper globalMallocAllocatorMain(GlobalHeapMain, PHYS_MEM_MAIN);
-MallocDebugWrapper globalMallocAllocatorSecondary(GlobalHeapSecondary, PHYS_MEM_SECONDARY);
-SingleBufferAllocator updateFrameAllocator;
-SingleBufferAllocator renderFrameAllocator;
 }
 
 namespace
@@ -76,6 +73,16 @@ void RenderFrameFreeCB(Memory::AbstractAllocator *aa, void *mem, unsigned long s
 
 namespace Memory
 {
+MallocDebugWrapper globalMallocAllocatorMain(GlobalHeapMain, PHYS_MEM_MAIN);
+MallocDebugWrapper globalMallocAllocatorSecondary(GlobalHeapSecondary, PHYS_MEM_SECONDARY);
+
+SingleBufferAllocator updateFrameAllocator;
+SingleBufferAllocator renderFrameAllocator;
+
+AbstractAllocator aaGlobalHeap(GlobalHeapAllocCB, GlobalHeapFreeCB);
+AbstractAllocator aaThreadStack(ThreadStackAllocCB, ThreadStackFreeCB);
+AbstractAllocator aaUpdateFrame(UpdateFrameAllocCB, UpdateFrameFreeCB);
+AbstractAllocator aaRenderFrame(RenderFrameAllocCB, RenderFrameFreeCB);
 
 // inlined everywhere, size 0x48
 int GetMemorySize(void *mem)
@@ -316,10 +323,35 @@ void *ReallocGlobalHeap(void *oldMem, unsigned long newSize, GlobalHeapEnum pool
 // 0x8028F194, size 0x3BC, line 533
 void FreeGlobalHeap(void *mem, GlobalHeapEnum pool)
 {
-    if (mem)
+    if (!mem) return;
+
+
+
+
+
+
+
+
+
+
+
+    if (pool == GlobalHeapSecondary)
     {
-        if (pool == GlobalHeapSecondary) globalMallocAllocatorSecondary.Free(mem);
-        else if (!globalHeapBlockAllocatorMain.Free(mem)) globalMallocAllocatorMain.Free(mem);
+
+
+
+
+
+        globalMallocAllocatorSecondary.Free(mem);
+
+    }
+    else
+    {
+
+        bool freed = globalHeapBlockAllocatorMain.Free(mem);
+        if (!freed)
+
+            globalMallocAllocatorMain.Free(mem);
     }
 }
 
@@ -419,8 +451,26 @@ Memory::ThreadLocalStorageTable Memory::ThreadLocalStorageBase::table;
 
 int gInHavokInit;
 int gInHavokDeinit;
+int gInExit;
 int havokAllocs[2][5];
 int havokIndex;
+
+// inlined everywhere
+void SetInHavokInit(int inInit)
+{
+    gInHavokInit = inInit;
+    if (!inInit)
+    {
+        NGASSERT(havokIndex < 3);
+        havokIndex = 0;
+    }
+}
+
+// inlined everywhere
+void SetInHavokDeinit(int inDeinit)
+{
+    gInHavokDeinit = inDeinit;
+}
 
 // 0x8028FCB4, size 0x94, line 901
 void *operator new(unsigned long size)

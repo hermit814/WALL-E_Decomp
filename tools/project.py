@@ -195,6 +195,9 @@ class ProjectConfig:
         self.custom_build_steps: Optional[Dict[str, List[Dict[str, Any]]]] = (
             None  # Custom build steps, types are ["pre-compile", "post-compile", "post-link", "post-build"]
         )
+        self.handwritten: Optional[Dict[str, Any]] = (
+            None  # Hand-written files of the unity builds, see tools/handwritten.py
+        )
         self.generate_compile_commands: bool = (
             True  # Generate compile_commands.json for clangd
         )
@@ -883,11 +886,58 @@ def generate_build_ninja(
             implicit=extra_inputs,
         )
 
+    def mwcc_implicit_for(path: Path) -> List[Optional[Path]]:
+        return [compilers_implicit or path, wrapper_implicit]
+
     # Add all build steps needed before we compile (e.g. processing assets)
     pch_out_names = [
         get_pch_out_path(config, pch) for pch in config.precompiled_headers or []
     ]
     write_custom_step("pre-compile", extra_inputs=pch_out_names)
+
+    ###
+    # Hand-written files of the unity builds: compiled on their own, merged into the object of the unit
+    ###
+    handwritten_units: Dict[str, List[str]] = {}
+    handwritten_path = config.build_dir / "handwritten"
+    handwritten_header = handwritten_path / "allhkb.mch"
+    handwritten_tool = config.tools_dir / "handwritten.py"
+    if config.handwritten:
+        handwritten_units = config.handwritten["units"]
+        handwritten_mwcc = compilers / str(config.handwritten["mw_version"]) / "mwcceppc.exe"
+        handwritten_args = f"--compiler {handwritten_mwcc}"
+        if wrapper:
+            handwritten_args += f" --wrapper {wrapper}"
+        n.comment("Hand-written files of the unity builds")
+        n.rule(
+            name="handwritten_prepare",
+            command=f"$python {handwritten_tool} prepare {handwritten_path} {handwritten_args}",
+            description="PCH $out",
+        )
+        n.rule(
+            name="handwritten",
+            command=f"$python {handwritten_tool} compile $in $out --dir {handwritten_path} {handwritten_args}",
+            description="MWCC $out",
+        )
+        n.rule(
+            name="handwritten_merge",
+            command=f"$python {handwritten_tool} merge $in $out --dir {handwritten_path} --unit $unit",
+            description="MERGE $out",
+        )
+        n.build(
+            outputs=handwritten_header,
+            rule="handwritten_prepare",
+            implicit=[*config.handwritten["inputs"], handwritten_tool, *mwcc_implicit_for(handwritten_mwcc)],
+        )
+        for files in handwritten_units.values():
+            for file in files:
+                n.build(
+                    outputs=(handwritten_path / "obj" / file).with_suffix(".o"),
+                    rule="handwritten",
+                    inputs=Path("src") / file,
+                    implicit=[handwritten_header, handwritten_tool],
+                )
+        n.newline()
 
     ###
     # Source files
@@ -1047,6 +1097,11 @@ def generate_build_ninja(
             cflags_str = make_flags_str(all_cflags)
             used_compiler_versions.add(obj.options["mw_version"])
 
+            # A unity build with hand-written files: the compiler's object is merged with theirs
+            compiled_path = obj.src_obj_path
+            if obj.name in handwritten_units:
+                compiled_path = build_path / "machine" / obj.src_obj_path.relative_to(build_path / "src")
+
             # Add MWCC build rule
             lib_name = obj.options["lib"]
             build_rule = "mwcc"
@@ -1054,8 +1109,8 @@ def generate_build_ninja(
             variables = {
                 "mw_version": Path(obj.options["mw_version"]),
                 "cflags": cflags_str,
-                "basedir": os.path.dirname(obj.src_obj_path),
-                "basefile": obj.src_obj_path.with_suffix(""),
+                "basedir": os.path.dirname(compiled_path),
+                "basefile": compiled_path.with_suffix(""),
             }
 
             if obj.options["shift_jis"] and obj.options["extab_padding"] is not None:
@@ -1075,13 +1130,28 @@ def generate_build_ninja(
                 )
             n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
             n.build(
-                outputs=obj.src_obj_path,
+                outputs=compiled_path,
                 rule=build_rule,
                 inputs=src_path,
                 variables=variables,
                 implicit=build_implcit,
                 order_only="pre-compile",
             )
+            if compiled_path != obj.src_obj_path:
+                original_path = build_path / "obj" / obj.src_obj_path.relative_to(build_path / "src")
+                n.build(
+                    outputs=obj.src_obj_path,
+                    rule="handwritten_merge",
+                    inputs=[compiled_path, original_path],
+                    variables={"unit": obj.name},
+                    implicit=[
+                        handwritten_tool,
+                        *(
+                            (handwritten_path / "obj" / file).with_suffix(".o")
+                            for file in handwritten_units[obj.name]
+                        ),
+                    ],
+                )
 
             # Add ctx build rule
             if obj.ctx_path is not None:

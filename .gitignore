@@ -33,3 +33,6 @@ compile_commands.json
 # Miscellaneous
 /*.txt
 *.exe
+
+# Working data of the decompilation (made from the original game files)
+/tools/decompiler/state*.tar.xz

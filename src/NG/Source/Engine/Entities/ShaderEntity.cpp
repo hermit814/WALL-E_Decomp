@@ -1,155 +1,157 @@
+// ShaderEntity.cpp: written by hand, 4 of 4 functions match the original (REV0).
+
+void World::ShaderEntity::ParamCargo::GetCreateInfo(World::ShaderEntity::ParamCargo::CreateInfo &info, const World::MaterialParam *params, int paramCount)
+{
+    int textureCount = 0;
+    for (int i = 0; i < paramCount; i++)
+    {
+        const MaterialParam &param = params[i];
+        if (param.type == MaterialParam::PARAM_SAMPLER && param.samplers.Get()->textureID)
+            textureCount++;
+    }
+    info.textureCount = textureCount;
+    info.bufferSize = textureCount * sizeof(TextureResourceEntity *);
+}
+
+void World::ShaderEntity::ParamCargo::Create(void *mem, const World::ShaderEntity::ParamCargo::CreateInfo &info, const World::MaterialParam *params, int paramCount)
+{
+    textureCount = info.textureCount;
+    Memory::StackAllocator allocator(mem, info.bufferSize);
+    textureEnts = NewArray<TextureResourceEntity *>(allocator, eMemMgrTag_EntShaders, textureCount);
+}
+
+
 // 0x802467B8, size 0x500, line 66
-// TODO: void World::ShaderEntity::ParamCargo::Activate(Overseer::Goodie *, const World::MaterialParam *, int)
-//   locals: int i; unk::EntityHandle *textureHandle
+void World::ShaderEntity::ParamCargo::Activate(Overseer::Goodie *goodie, const World::MaterialParam *params, int paramCount)
 
-#ifdef NON_MATCHING
-// 0x80246CB8, size 0x170, line 107. Compiles, but does not match the original code.
-void World::ShaderEntity::ParamCargo::LoadParam(void *a0, int *a1, const World::MaterialParam &a2, int a3, int a4) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    Graphics::SamplerContext context;
-    if (*(unsigned char *)&a2) {
-        if ((int)*(unsigned char *)&a2 != 1) {
-            if ((int)*(unsigned char *)&a2 != 2) {
-                if ((int)*(unsigned char *)&a2 != 3) {
-                    if ((int)*(unsigned char *)&a2 != 4) {
-                        if ((int)*(unsigned char *)&a2 == 5) {
-                            memset((void *)((char *)a0 + a3), 0, 8);
-                        }
-                    } else {
-                        memset((void *)((char *)a0 + a3), 0, 8);
-                    }
-                } else {
-                    float t1 = *(float *)((char *)*(int *)((char *)&a2 + 0x4) + 0xc);
-                    context.wad = *(int *)((char *)*(int *)((char *)&a2 + 0x4) + 0x8);
-                    context.mipmaplodbias.f = t1;
-                    int v1 = 0;
-                    if (*(unsigned long long *)*(int *)((char *)&a2 + 0x4) != 0) {
-                        int t2 = *(int *)a1;
-                        int t3 = *(int *)((char *)this + 0x4);
-                        *(int *)a1 = t2 + 1;
-                        int t4 = *(int *)((char *)*(int *)((char *)t3 + t2 * 4) + 0x10) + 4;
-                        v1 = t4;
-                    }
-                    *(int *)((char *)a0 + a3 + 0x4) = context.wad;
-                    *(int *)((char *)a0 + a3 + 0x8) = context.mipmaplodbias.i;
-                    *(int *)((char *)a0 + a3) = v1;
-                    if (v1) {
-                        int t5 = (signed char)*(unsigned char *)((char *)v1 + 0x21) | (*(int *)((char *)a0 + a3 + 0x4) & 0xfffffff8);
-                        *(int *)((char *)a0 + a3 + 0x4) = t5;
-                        int t6 = (t5 & -57) | ((signed char)*(unsigned char *)((char *)v1 + 0x22) << 3);
-                        *(int *)((char *)a0 + a3 + 0x4) = t6;
-                        *(int *)((char *)a0 + a3 + 0x4) = (t6 & -449) | ((signed char)*(unsigned char *)((char *)v1 + 0x23) << 6);
-                    }
-                }
-            } else {
-                memcpy((void *)((char *)a0 + a3), (const void *)*(int *)((char *)&a2 + 0x4), *(unsigned short *)((char *)&a2 + 0x2));
-            }
-        } else {
-            memcpy((void *)((char *)a0 + a3), (const void *)*(int *)((char *)&a2 + 0x4), *(unsigned short *)((char *)&a2 + 0x2) << 2);
-        }
-    } else {
-        memcpy((void *)((char *)a0 + a3), (const void *)*(int *)((char *)&a2 + 0x4), *(unsigned short *)((char *)&a2 + 0x2) << 2);
+{
+    int textureIndex = 0;
+
+    for (int i = 0; i < paramCount; i++)
+    {
+        const MaterialParam &param = params[i];
+        if (params[i].type != MaterialParam::PARAM_SAMPLER)
+            continue;
+        const unsigned long long &textureID = param.samplers.Get()->textureID;
+
+
+        if (!textureID)
+            continue;
+
+        World::EntityHandle<TextureResourceEntity> *textureHandle;
+        if (goodie)
+            textureHandle = goodie->Find<TextureResourceEntity>(textureID);
+
+        else
+
+            textureHandle = (World::EntityHandle<TextureResourceEntity> *)Overseer::GetScadManager()->FindEntity(textureID);
+
+        NGASSERT(textureHandle); NGASSERT(textureIndex < textureCount);
+
+        textureHandle->Activate(Util::Referrer(this, "ParamCargo", false));
+        textureEnts[textureIndex] = **textureHandle;
+        textureIndex++;
+
+    }
+    NGASSERT(textureIndex == textureCount);
+}
+void World::ShaderEntity::ParamCargo::Deactivate()
+{
+    for (int i = 0; i < textureCount; i++)
+        textureEnts[i]->GetHandle()->Deactivate(Util::Referrer(this, "ParamCargo", false));
+}
+
+
+// 0x80246CB8, size 0x170, line 107
+void World::ShaderEntity::ParamCargo::LoadParam(void *paramData, int *textureIndex, const World::MaterialParam &param, int offset, int size)
+
+{
+    void *dest = OFFSET_ADDR(paramData, offset);
+    switch (param.type)
+    {
+    case MaterialParam::PARAM_FLOAT:
+        NGASSERT(ALIGNED(offset, 4)); NGASSERT(size <= param.count * 4);
+        memcpy(dest, param.floats.Get(), param.count * sizeof(float));
+        break;
+    case MaterialParam::PARAM_INT:
+        NGASSERT(ALIGNED(offset, 4)); NGASSERT(size <= param.count * 4);
+        memcpy(dest, param.ints.Get(), param.count * sizeof(int));
+        break;
+    case MaterialParam::PARAM_BOOL:
+        NGASSERT(ALIGNED(offset, 4)); NGASSERT(size <= param.count * 4);
+        memcpy(dest, param.bools.Get(), param.count * sizeof(bool));
+        break;
+
+    case MaterialParam::PARAM_SAMPLER:
+    {   NGASSERT(ALIGNED(offset, 4)); NGASSERT(size == sizeof(Graphics::Sampler));
+
+        const SamplerParamData *data = param.samplers.Get();
+        Graphics::Sampler *sampler = (Graphics::Sampler *)dest;
+        Graphics::SamplerContext context;
+        context.SetWad(data->wad);
+        context.SetMipmapLODBias(data->mipmaplodbias);
+        Graphics::Texture *texture = NULL;
+        if (data->textureID)
+            texture = textureEnts[(*textureIndex)++]->GetTexture();
+        sampler->Assign(texture, context);
+        break;
+    }
+
+    case MaterialParam::PARAM_LIGHTDIR:
+        NGASSERT(ALIGNED(offset, 4));
+        memset(dest, 0, sizeof(Graphics::DirLight::Reference));
+        break;
+
+    case MaterialParam::PARAM_LIGHTDIRSMAP:
+        NGASSERT(ALIGNED(offset, 4));
+        memset(dest, 0, sizeof(Graphics::DirSmapLight::Reference));
+        break;
+
+
+
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80246E28, size 0x1E0, line 162. Compiles, but does not match the original code.
-void World::ShaderEntity::HackSetupLightParams(Graphics::Effect::ParamData *paramData, const Graphics::Effect *a1, Graphics::Effect::ExposureEnum a2) {
-    static float s_ambient[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
+// 0x80246E28, size 0x1E0, line 162
+void World::ShaderEntity::HackSetupLightParams(Graphics::Effect::ParamData *paramData, const Graphics::Effect *effect, Graphics::Effect::ExposureEnum exposure)
+{
+
+    static float s_ambient[] = { 0.5f, 0.5f, 0.5f, 1.0f };
     static float s_colorScale = 0.5f;
-    ParamFormat *t7;
-    ParamFormat *v9;
-    int t2;
-    int v5;
-    int v8;
-    int v2;
-    int t5;
-    int t8;
-    int v6;
-    int v10;
-    ParamFormat *t1;
-    ParamFormat *v1;
-    ParamFormat *t4;
-    ParamFormat *v4;
-    int lightAmbientColorHandle;
-    unsigned short v3;
-    char *t3;
-    int lightDir0Handle;
-    unsigned short v7;
-    char *t6;
-    int lightDirSmap0Handle;
-    unsigned short v11;
-    char *t9;
-    t1 = a1->params[a2].formats;
-    t2 = a1->params[a2].count;
-    v1 = t1;
-    for (v2 = 0; v2 < t2; v2++) {
-        t3 = v1->name;
-        lightAmbientColorHandle = strcmp(t3, "lightAmbientColor");
-        if (!lightAmbientColorHandle) {
-            lightAmbientColorHandle = (int)&t1[v2];
-            v3 = *(unsigned short *)((char *)lightAmbientColorHandle + 0x8);
-            goto lab6_1;
-        }
-        v1 = (ParamFormat *)((char *)v1 + 0xc);
+
+
+    int lightAmbientColorHandle = effect->FindParam(exposure, "lightAmbientColor");
+    if (lightAmbientColorHandle != 0xFFFF)
+    {
+
+        Math::Vector4 &color = paramData->Get<Math::Vector4>(lightAmbientColorHandle); color.Assign(s_ambient[0], s_ambient[1], s_ambient[2], s_ambient[3]);
     }
-    lightAmbientColorHandle = 0x10000;
-    v3 = lightAmbientColorHandle - 1;
-    lab6_1:;
-    lightAmbientColorHandle = v3;
-    if ((unsigned int)(lightAmbientColorHandle + 0) != 65535) {
-        ((xVec3 *)&paramData[lightAmbientColorHandle])->assign(s_ambient[0], s_ambient[1], s_ambient[2]);
-        *(float *)((char *)&paramData[lightAmbientColorHandle] + 0xc) = s_ambient[3];
+
+    int lightDir0Handle = effect->FindParam(exposure, "lightDir0");
+    if (lightDir0Handle != 0xFFFF)
+    {
+        Graphics::DirLight::Reference &ref = paramData->Get<Graphics::DirLight::Reference>(lightDir0Handle);
+        ref.light = Graphics::HackGetDirSMapLight((Graphics::eLightIndex)0);
+        ref.colorScale = s_colorScale;
     }
-    t4 = a1->params[a2].formats;
-    lightDir0Handle = (int)"PSL";
-    t5 = a1->params[a2].count;
-    v4 = t4;
-    for (v5 = 0; v5 < t5; v5++) {
-        t6 = v4->name;
-        v6 = lightDir0Handle + 159;
-        lightDir0Handle = strcmp(t6, (const char *)(lightDir0Handle + 159));
-        if (!lightDir0Handle) {
-            lightDir0Handle = (int)&t4[v5];
-            v7 = *(unsigned short *)((char *)lightDir0Handle + 0x8);
-            goto lab14_2;
-        }
-        v4 = (ParamFormat *)((char *)v4 + 0xc);
+
+    int lightDirSmap0Handle = effect->FindParam(exposure, "lightDirSmap0");
+    if (lightDirSmap0Handle != 0xFFFF)
+    {
+        Graphics::DirSmapLight::Reference &ref = paramData->Get<Graphics::DirSmapLight::Reference>(lightDirSmap0Handle);
+        ref.light = Graphics::HackGetDirSMapLight((Graphics::eLightIndex)1);
+        ref.colorScale = s_colorScale;
     }
-    lightDir0Handle = 0x10000;
-    v7 = lightDir0Handle - 1;
-    lab14_2:;
-    lightDir0Handle = v7;
-    if ((unsigned int)(lightDir0Handle + 0) != 65535) {
-        *(Graphics::DirSmapLight **)&paramData[lightDir0Handle] = Graphics::HackGetDirSMapLight((Graphics::eLightIndex)0);
-        *(float *)((char *)&paramData[lightDir0Handle] + 0x4) = s_colorScale;
-    }
-    t7 = a1->params[a2].formats;
-    lightDirSmap0Handle = (int)"PSL";
-    t8 = a1->params[a2].count;
-    v8 = 0;
-    for (v9 = t7; v8 < t8; v9 = (ParamFormat *)((char *)v9 + 0xc)) {
-        t9 = v9->name;
-        v10 = lightDirSmap0Handle + 169;
-        lightDirSmap0Handle = strcmp(t9, (const char *)(lightDirSmap0Handle + 169));
-        if (!lightDirSmap0Handle) {
-            lightDirSmap0Handle = (int)&t7[v8];
-            v11 = *(unsigned short *)((char *)lightDirSmap0Handle + 0x8);
-            goto lab22_3;
-        }
-        v8++;
-    }
-    lightDirSmap0Handle = 0x10000;
-    v11 = lightDirSmap0Handle - 1;
-    lab22_3:;
-    lightDirSmap0Handle = v11;
-    if ((unsigned int)(lightDirSmap0Handle + 0) != 65535) {
-        *(Graphics::DirSmapLight **)&paramData[lightDirSmap0Handle] = Graphics::HackGetDirSMapLight((Graphics::eLightIndex)1);
-        *(float *)((char *)&paramData[lightDirSmap0Handle] + 0x4) = s_colorScale;
-    }
+
 }
-#endif
 
 // 0x80247008, size 0x64, line 217
-// TODO: void World::ShaderEntity::Deactivate()
+void World::ShaderEntity::Deactivate()
+{
+    DeferDestroy();
+}
+void World::ShaderEntity::DeferDestroy()
+{
+    Detach();
+    Graphics::Limbo::AutoMemberCommand<ShaderEntity>(this, &ShaderEntity::Destroy);
+}

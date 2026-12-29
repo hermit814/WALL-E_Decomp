@@ -1,8 +1,8 @@
 # Wall-e Wii Decomp
 
 <!-- headline -->
-**Progress: 92.6% of the functions (21,135 of 22,823) and 79.7% of the code by size match the
-original byte for byte.** State of 28 December 2026, see the [progress report](#progress-report-28-december-2026).
+**Progress: 93.7% of the functions (21,394 of 22,823) and 81.9% of the code by size match the
+original byte for byte.** State of 29 December 2026, see the [progress report](#progress-report-29-december-2026).
 <!-- end of the headline -->
 
 A work-in-progress decompilation of WALL-E for Wii, based on
@@ -23,35 +23,38 @@ different symbols and no debug info.
 source is linked from the original object code that dtk splits out of the DOL.
 
 <!-- progress report: written by the decompilation tools, replaced at every checkpoint -->
-## Progress report (28 December 2026)
+## Progress report (29 December 2026)
 
-**21,135 of 22,823 functions (92.6%) compile to exactly the original bytes.** They are 79.71% of
-the code by size. At the last checkpoint (26 December, 10:12) it was 19,652 functions and 59.67%.
+**21,394 of 22,823 functions (93.7%) compile to exactly the original bytes.** They are 81.95% of
+the code by size. At the last checkpoint (29 December, 02:20) the
+build counted 21,289 functions and 80.48%.
 
-| REV0 | Matching functions | | Matching code | | Counted by the build |
-| --- | --- | --- | --- | --- | --- |
-| Game and engine (`RT`, `NG/Source/Engine`) | 8,995 of 9,684 | 92.9% | 2.25 MB of 2.84 MB | 79.3% | 7,637 |
-| Scaleform, with libjpeg and zlib | 4,661 of 4,665 | 99.9% | 1.58 MB of 1.59 MB | 99.1% | 4,661 |
-| Havok | 2,518 of 3,486 | 72.2% | 351 KB of 1.14 MB | 30.8% | 2,518 |
-| FMOD | 1,991 of 1,995 | 99.8% | 595 KB of 600 KB | 99.2% | 1,991 |
-| Bink | 166 of 166 | 100.0% | 76 KB of 76 KB | 100.0% | 166 |
-| Revolution SDK | 2,002 of 2,019 | 99.2% | 514 KB of 529 KB | 97.1% | 2,002 |
-| Home Menu library | 479 of 483 | 99.2% | 124 KB of 131 KB | 94.1% | 479 |
-| C library and runtime | 185 of 185 | 100.0% | 66 KB of 66 KB | 100.0% | 185 |
-| Debugger stub (TRK) | 138 of 140 | 98.6% | 20 KB of 21 KB | 96.4% | 138 |
-| **All** | **21,135 of 22,823** | **92.6%** | **5.57 MB of 6.99 MB** | **79.7%** | **19,777** |
+| REV0 | Matching functions | | Matching code | |
+| --- | --- | --- | --- | --- |
+| Game and engine (`RT`, `NG/Source/Engine`) | 9,254 of 9,684 | 95.6% | 2.40 MB of 2.84 MB | 84.8% |
+| Scaleform, with libjpeg and zlib | 4,661 of 4,665 | 99.9% | 1.58 MB of 1.59 MB | 99.1% |
+| Havok | 2,518 of 3,486 | 72.2% | 351 KB of 1.14 MB | 30.8% |
+| FMOD | 1,991 of 1,995 | 99.8% | 595 KB of 600 KB | 99.2% |
+| Bink | 166 of 166 | 100.0% | 76 KB of 76 KB | 100.0% |
+| Revolution SDK | 2,002 of 2,019 | 99.2% | 514 KB of 529 KB | 97.1% |
+| Home Menu library | 479 of 483 | 99.2% | 124 KB of 131 KB | 94.1% |
+| C library and runtime | 185 of 185 | 100.0% | 66 KB of 66 KB | 100.0% |
+| Debugger stub (TRK) | 138 of 140 | 98.6% | 20 KB of 21 KB | 96.4% |
+| **All** | **21,394 of 22,823** | **93.7%** | **5.73 MB of 6.99 MB** | **81.9%** |
 
-**The build itself counts 19,777 functions so far**, and that is the number `ninja` prints. The other
-1,358 are in the hand-written game files. The decompilation tools compare those with the original one
-file at a time. They are not hooked up to this build yet, see [Hand-written game files](#hand-written-game-files).
+These are the numbers that `ninja` prints. Of the 9,254 matching functions of the game, 5,538 come from
+the 427 files that are written by hand, the others from machine-written versions, see
+[Hand-written game files](#hand-written-game-files). Another 100 functions match apart from
+the offsets of their data and do not count yet: their file does not define all its data in the
+original order.
 
 477 of 992 units match completely, data included, and are linked from C/C++.
 
 What is done:
 
 - All three revisions build, and `main.dol` is byte-identical to the original each time.
-- 329 files of the game are written by hand, with 4,621 matching functions: players, enemies, cameras,
-  projectiles, menus, scenes, sound, the memory manager and much of the engine.
+- 427 files of the game are written by hand: players, enemies, cameras, projectiles, menus, scenes,
+  sound, the memory manager and much of the engine.
 - The C library and the runtime are complete (185 of 185 functions), and so is Bink (166 of 166).
 - These libraries are nearly complete: Scaleform (4,661 of 4,665), FMOD (1,991 of 1,995), the Revolution SDK
   (2,002 of 2,019), the Home Menu library (479 of 483) and the debugger stub (138 of 140).
@@ -62,10 +65,11 @@ What is done:
 
 What is left:
 
-- **1,688 functions**, which hold 20% of the code. Nearly all of them belong to Havok
-  (968) and to the game (689). They are drafts under `NON_MATCHING`, or marked `TODO`, or marked as
+- **1,429 functions**, which hold 18% of the code. Nearly all of them belong to Havok
+  (968) and to the game (430). They are drafts under `NON_MATCHING`, or marked `TODO`, or marked as
   not matching yet.
-- The hand-written game files have to become part of the build.
+- The hand-written game files are compiled one at a time so far. When all of them are complete, the
+  unity builds can include them directly.
 - Most of Havok is still decompiled function by function. Its small units are being rewritten with
   the real classes, 150 of 370 so far.
 - Most of the data of the game (tables, class descriptions, constants). It still comes from the
@@ -84,8 +88,8 @@ as the debug info, and some functions still address fields by offset (see
 ## Hourly progress log
 
 The state of the work about every hour, as a share of all 22,823 functions and of the 6.99 MB of
-code. The checkpoint rows up to 6 are counted by the build of this repository, the others in the workspace
-of the decompilation tools, which can be slightly ahead. Figures marked ≈ are approximate: they were
+code. The checkpoint rows 3 to 6 and 8 to 11 are counted by the build of this repository, the others in the
+workspace of the decompilation tools, which is slightly ahead. Figures marked ≈ are approximate: they were
 worked out afterwards from the dates of the result files. The rest was counted at the time. Times
 are Pacific Standard Time, 2026.
 
@@ -223,7 +227,34 @@ are Pacific Standard Time, 2026.
 | 28 Dec, 11:29 | 21,083 | 92.4% | 78.8% | movie updating module, text lookup, performance timers, Wii renderer of the Flash library |
 | 28 Dec, 12:28 | 21,103 | 92.5% | 79.2% | Wii renderer of the menu movies (42 of 43), movie loading function, shared sorting code |
 | 28 Dec, 13:26 | 21,124 | 92.6% | 79.6% | module manager, world, game loop, threads, scene graph |
-| 28 Dec, 13:54 | 21,135 | 92.6% | 79.7% | **Checkpoint 7**; 1,358 of these functions are in the hand-written game files, which the build does not count yet |
+| 28 Dec, 14:25 | 21,139 | 92.6% | 79.8% | Copy to the project folder; tasking, game, scene |
+| 28 Dec, 15:27 | 21,160 | 92.7% | 79.9% | asset manager (lookup of engine objects), scenes, tasks, material and shader entities |
+| 28 Dec, 16:25 | 21,182 | 92.8% | 80.3% | texture, effect, shader, raw data and geometry loaders of the engine (NG WAD00) |
+| 28 Dec, 17:10 | 21,133 | 92.6% | 79.0% | **Checkpoint 8**, counted by the build: the hand-written game files are compiled by it now |
+| 28 Dec, 17:21 | 21,184 | 92.8% | 80.3% | the build of the project counts the hand-written game files; first model loaders (checkpoint 8 copied) |
+| 28 Dec, 18:17 | 21,198 | 92.9% | 80.5% | ModelInstanceArticle, TriggerEntity, ImmediatePrototypeEntity, Basic3DEntity, matrix helpers |
+| 28 Dec, 19:14 | 21,212 | 92.9% | 80.6% | model and entity files of the engine: Basic3DEntity, Model, ModelPrototypeEntity; exact helper functions |
+| 28 Dec, 20:10 | 21,233 | 93.0% | 80.8% | RenderCustomizerEntity, ComboAnimBlobEntity, ComboStream, CameraFlyBlobEntity, CinematicBlobEntity complete |
+| 28 Dec, 21:01 | 21,190 | 92.8% | 79.7% | **Checkpoint 9**, counted by the build |
+| 28 Dec, 21:10 | 21,254 | 93.1% | 81.0% | RefEval (largest function of the game), skeleton, Scaleform and global effects entities; container and memory headers; checkpoint 9 |
+| 28 Dec, 22:08 | 21,271 | 93.2% | 81.2% | streaming memory manager (DynaMemory.cpp), LoadHelpers.cpp, small NG headers; LoadStream, LoadQueries, TableManager in work |
+| 28 Dec, 23:07 | 21,291 | 93.3% | 81.3% | the four loader files complete (LoadHelpers, LoadStream, LoadQueries, TableManager), Domain.cpp 22 of 25 |
+| 29 Dec, 00:06 | 21,301 | 93.3% | 81.4% | Domain, DomainMgr, ConfigMgr, Blobloids |
+| 29 Dec, 01:06 | 21,319 | 93.4% | 81.5% | disc file device, file list, boot loading, movie coordinator, domain directory |
+| 29 Dec, 02:04 | 21,339 | 93.5% | 81.7% | file, media and controller files (LFDevice, File, media handlers, Pad, ConsolePadDevice), Wii Remote polling almost done |
+| 29 Dec, 02:20 | 21,289 | 93.3% | 80.5% | **Checkpoint 10**, counted by the build |
+| 29 Dec, 03:01 | 21,361 | 93.6% | 81.9% | Wii Remote file, fonts, text, cinematic list, matrix functions (14 of 15), checkpoint 10 |
+| 29 Dec, 03:58 | 21,389 | 93.7% | 82.2% | physics start-up and interface (xHavok), collision collectors, display set-up, Wii font, sorting |
+| 29 Dec, 04:59 | 21,410 | 93.8% | 82.4% | Home Menu connection, render states, menu drawing step, material list (sorting) |
+| 29 Dec, 05:57 | 21,420 | 93.9% | 82.7% | material list, camera viewport, light arrays, Wii graphics pipeline setup |
+| 29 Dec, 06:54 | 21,435 | 93.9% | 82.9% | shader rendering, effects, materials, textures, 3D objects, render targets with the bloom effect, static geometry builder |
+| 29 Dec, 07:54 | 21,445 | 94.0% | 83.1% | sorting of visible objects, views, movie queue, shadow map |
+| 29 Dec, 08:52 | 21,450 | 94.0% | 83.2% | ShadowMapView: the shadow camera projection functions |
+| 29 Dec, 09:49 | 21,464 | 94.0% | 83.4% | ShadowMapView complete, vector/matrix functions of the engine, ProjectShadow |
+| 29 Dec, 10:48 | 21,473 | 94.1% | 83.5% | projected shadows: triangle tree queries, shadow receivers, shadow materials |
+| 29 Dec, 11:52 | 21,474 | 94.1% | 83.6% | projected shadows: the function that gathers the shadow casters |
+| 29 Dec, 12:50 | 21,478 | 94.1% | 83.8% | DrawReceivers (ProjectShadow.cpp complete), ImmediateInstanceArticle::Create, ImmediateContext<VertexUV> |
+| 29 Dec, 12:58 | 21,394 | 93.7% | 82.0% | **Checkpoint 11**, counted by the build |
 <!-- end of the hourly progress log -->
 
 ## Building
@@ -278,30 +309,45 @@ the compiler that was used.
   `WAD` files are unity builds: they include the other game files.
 - `src/generated/` - machine-written versions of the game files that also exist written by hand.
   The unity builds include these for now.
+- `config/handwritten/`, `tools/handwritten.py` - how the hand-written game files get into the build,
+  see [below](#hand-written-game-files).
 - `include/engine/` - headers of the hand-written game files.
 - `docs/names.md`, `docs/names_mine.tsv` - where the names come from, and the ones that were chosen
   for this project.
+- `tools/decompiler/` - scripts and notes of the decompilation itself. The build does not need them.
 - `src/RT/Engine/WAD/WAD0x_pool.inc` - scaffolding, not original code. The original units share
   one pool of constants and strings, addressed by offset. Until every function is written, these
   files emit the pool in its original order (`pool_*` arrays and functions) so the offsets match.
 
 ## Hand-written game files
 
-329 files of the game and its engine (`src/RT`, `src/NG/Source/Engine`) are written by hand, with the
+427 files of the game and its engine (`src/RT`, `src/NG/Source/Engine`) are written by hand, with the
 real classes, macros and inline functions. The first line of such a file says how many of its
 functions match. The comment above a function gives its address, size and line in REV0, and says so
 when the function does not match yet. Functions that are missing in the file are listed at its top.
 
-**The build does not compile these files yet.** It still uses the machine-written versions in
-`src/generated`. The hand-written files were checked one at a time: compiled with what stands in
-front of them in their unity build (inline functions, objects, the shared constant pool) and
-compared with the original function by function. That setup has to move into this repository before
-`ninja` can count them. They need:
+The original game was compiled as eight large texts, the `WAD` files, which include all the others. That
+only works when every file is complete. Until then the build compiles each hand-written file on its
+own and puts its functions into the object of the unit:
 
-- the compiler `Wii/0x4201_127_game` with the flags of `cflags_game`; the files under
-  `src/NG/Source/Engine` need `-O3,p` instead of `-O4,p`, and `-func_align 4`;
-- the headers in `include/engine`. `game.h` has the event numbers and macros, `engine.h` the
-  inline functions, `types.h` the classes.
+1. `tools/handwritten.py` puts the context of the file around it: the declarations, inline functions
+   and constants of the other files that the compiler had seen in the original text. The contexts are
+   in `config/handwritten/context.tar.xz`. The decompilation tools write them, so a changed inline
+   function only reaches the other files with the next update.
+2. The result is compiled with `Wii/0x4201_127_game`. The texts and objects are in
+   `build/handwritten/obj`.
+3. The unity builds with the machine-written versions (`src/generated`) are compiled as before, and
+   the two are merged. For each function the version is taken that is equal to the original. When
+   neither is, it is the hand-written one. `build/REV0/src/RT/Engine/WAD/WAD00.txt` and its
+   neighbours list the functions that come from hand-written files.
+
+The merged object is only used to compare (objdiff, the progress report). The game itself is linked
+from the original objects as long as none of the eight units is complete.
+
+To work on a function, edit the file, run `ninja` and look at the unit in objdiff. The classes are in
+`include/engine/types.h` and Havok's math is in `include/engine/havok_math.h`; the build reads both.
+`engine.h` (inline functions), `game.h` (event numbers and macros) and `xCam.h` are there for reading:
+the files get these parts from their contexts.
 
 ## Libraries
 

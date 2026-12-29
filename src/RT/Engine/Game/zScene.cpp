@@ -4,6 +4,20 @@ OG_ASSET_TYPE(Scene, eBaseTypeScene)
 
 #define SCOBJ_HASHTABLE_SIZE (1 << 14)
 
+U8 HACK_BASETYPE;
+S32 roomCnt;
+S32 bytesNeeded;
+S32 availOnDisk;
+S32 neededFiles;
+
+S32 enableScreenAdj;
+F32 offsetx;
+F32 offsety;
+F32 oldOffsetx;
+F32 oldOffsety;
+F32 menuOldOffsetx;
+F32 menuOldOffsety;
+
 static S32 sMemDepthSceneInit = -1;
 static S32 sMemDepthSceneStart = -1;
 static S32 sMemDepthJustHIPStart = -1;

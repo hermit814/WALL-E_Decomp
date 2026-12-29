@@ -1,404 +1,587 @@
-// 0x802B478C, size 0x10, line 123
-void HomeMenu::FileHandleData::DvdCallback(long a0, DVDFileInfo *a1) {
-    *(int *)((char *)a1 + 0x40) = a0;
-    *(unsigned char *)((char *)a1 + 0x44) = 1;
+// HomeMenu.cpp: written by hand, 10 of 10 functions match the original (REV0).
+
+#define HBM_MEM_SIZE (512 * 1024)
+#define HOME_MENU_MEM_SIZE (1536 * 1024)
+#define HBM_SOUND_MEM_SIZE (0x20000 - 11992)
+#define MAX_KPAD_SAMPLES 16
+
+#define OSRoundUp32B(x) (((U32)(x) + 32 - 1) & ~(32 - 1))
+#define GX_MAX_Z24 0x00FFFFFF
+
+#define WPAD_MAX_CONTROLLERS 4
+#define WPAD_ERR_NONE 0
+#define WPAD_ERR_BUSY -2
+#define WPAD_ERR_TRANSFER -3
+#define WPAD_ERR_INVALID -4
+#define WPAD_ERR_CORRUPTED -7
+
+#define PAD_HOME 0x20000
+
+enum { SC_LANG_JAPANESE, SC_LANG_ENGLISH, SC_LANG_GERMAN, SC_LANG_FRENCH, SC_LANG_SPANISH, SC_LANG_ITALIAN, SC_LANG_DUTCH };
+enum { HBM_SELECT_HOMEBTN, HBM_SELECT_BTN1, HBM_SELECT_BTN2 };
+
+static inline void OSInitFastCast()
+{
+    asm
+    {
+        li r3, 4
+        oris r3, r3, 4
+        mtspr GQR2, r3
+        li r3, 5
+        oris r3, r3, 5
+        mtspr GQR3, r3
+        li r3, 6
+        oris r3, r3, 6
+        mtspr GQR4, r3
+        li r3, 7
+        oris r3, r3, 7
+        mtspr GQR5, r3
+    }
 }
 
+static HomeMenu::HomeMenuModule hmMod;
+static System::ModuleRegistrator hmModReg(&hmMod, "HomeMenuModule");
+
+namespace HomeMenu
+{
+HomeMenuModule *homeMenuModule = &hmMod;
+
+// a file on the disc and the state of its asynchronous read
+struct FileHandleData : public DVDFileInfo // size 0x48
+{
+    int curPos;
+    int lastResult;
+    bool done;
+    bool abandoned;
+
+    FileHandleData() { curPos = 0; lastResult = 0; done = false; abandoned = false; }
+    int WaitForCallback();
+    static void DvdCallback(long result, DVDFileInfo *fileInfo);
+};
+
+static HBMDataInfo hbmInfo;
+static HBMControllerData conData;
+static int homeBtnSwitch;
+static bool isHomeMenuActive;
+static void (*hbmDisabledCB)();
+static unsigned char *sound_buf;
+static unsigned char *sound_data;
+static long wpad_result[WPAD_MAX_CONTROLLERS];
+static unsigned long pad_type[WPAD_MAX_CONTROLLERS];
+static long kpad_read[WPAD_MAX_CONTROLLERS];
+static Vec2 pos[WPAD_MAX_CONTROLLERS];
+static KPADStatus sKpads[WPAD_MAX_CONTROLLERS][MAX_KPAD_SAMPLES];
+static _GXRenderModeObj *renderMode;
+static _GXCullMode oldCullMode;
+static Memory::StaticStackAllocator homeMenuAllocator;
+static FileHandleData hbmFileInfo;
+
+void InitHomeMenuMemory();
+void CleanUpHomeMenuMemory();
+void InitControllerData(HBMControllerData *pConData);
+void InitSound();
+void InitGX();
+void CreateHomeMenu();
+void DisplayHomeMenu();
+void SwapFrameBuffer();
+}
+
+
+
+// 0x802B478C, size 0x10, line 123
+void HomeMenu::FileHandleData::DvdCallback(long result, DVDFileInfo *fileInfo)
+{
+    FileHandleData *fhd = (FileHandleData *)fileInfo;
+    fhd->lastResult = result;
+    fhd->done = true;
+}
+
+// inlined everywhere, size None
+// inlined everywhere
+inline int HomeMenu::FileHandleData::WaitForCallback()
+{
+    do
+    {
+        OSWii::WaitForGoodDVDState(this, true);
+        if (OSWii::IsShutdownInProgress())
+        {
+            abandoned = true;
+            return 4;
+        }
+    } while (!done);
+    done = false;
+    return lastResult;
+}
+
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::InitControllerData(HBMControllerData *pConData)
+{
+    for (int i = 0; i < WPAD_MAX_CONTROLLERS; ++i)
+    {
+        pConData->wiiCon[i].pos.x = 0.0f;
+        pConData->wiiCon[i].pos.y = 0.0f;
+        pConData->wiiCon[i].use_devtype = 0;
+    }
+}
+
+
 // 0x802B4568, size 0x224, line 153
-// TODO: void * HomeMenu::ReadDvdFile(const char *, unsigned long *)
-//   locals: unsigned long fileLen; unsigned long fileLenUp32; void *readBuf; bool openSuccess; bool closeSuccess
+void *HomeMenu::ReadDvdFile(const char *fileName, unsigned long *fileSize)
+{
+    unsigned long fileLen, fileLenUp32;
+    void *readBuf;
+
+
+
+    if (OSWii::IsShutdownInProgress())
+        return NULL;
+
+    bool openSuccess;
+    do
+    {
+        OSWii::WaitForGoodDVDState(NULL, true);
+        openSuccess = DVDOpen(fileName, &hbmFileInfo);
+
+    } while (OSWii::GetDVDErrorState(NULL) && !OSWii::IsShutdownInProgress());
+
+    if (!openSuccess)
+        return NULL;
+
+    fileLen = hbmFileInfo.length;
+    fileLenUp32 = OSRoundUp32B(fileLen);
+
+    homeMenuAllocator.PushAlign(32);
+    readBuf = homeMenuAllocator.GetMark();
+    homeMenuAllocator.Push(fileLenUp32);
+
+    DVDReadAsyncPrio(&hbmFileInfo, readBuf, fileLenUp32, 0, FileHandleData::DvdCallback, 2);
+    int result = hbmFileInfo.WaitForCallback();
+
+    if (result < 0)
+        return NULL;
+    if (fileSize)
+        *fileSize = fileLen;
+
+    bool closeSuccess;
+    do
+    {
+        OSWii::WaitForGoodDVDState(NULL, true);
+        closeSuccess = DVDClose(&hbmFileInfo);
+
+    } while ((!closeSuccess || OSWii::GetDVDErrorState(NULL)) && !OSWii::IsShutdownInProgress());
+
+    return readBuf;
+}
 
 // 0x802B479C, size 0x3C, line 201
-int HomeMenu::SoundCallback(int a0, int a1) {
-    OSReport("SoundCallback: %d, %d\n", a0, a1);
+int HomeMenu::SoundCallback(int evt, int num)
+{
+    OSReport("SoundCallback: %d, %d\n", evt, num);
+
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x802B47D8, size 0x2E4, line 207. Compiles, but does not match the original code.
-void HomeMenu::InitHomeButtonInfo(HBMDataInfo *pHbmInfo) {
-    char dirName[16];
-    dirName[0] = "hbm/HomeButton2"[0];
-    dirName[1] = "hbm/HomeButton2"[1];
-    dirName[2] = "hbm/HomeButton2"[2];
-    dirName[3] = "hbm/HomeButton2"[3];
-    dirName[4] = "hbm/HomeButton2"[4];
-    dirName[5] = "hbm/HomeButton2"[5];
-    dirName[6] = "hbm/HomeButton2"[6];
-    dirName[7] = "hbm/HomeButton2"[7];
-    dirName[8] = "hbm/HomeButton2"[8];
-    dirName[9] = "hbm/HomeButton2"[9];
-    dirName[10] = "hbm/HomeButton2"[10];
-    dirName[11] = "hbm/HomeButton2"[11];
-    dirName[12] = "hbm/HomeButton2"[12];
-    dirName[13] = "hbm/HomeButton2"[13];
-    dirName[14] = "hbm/HomeButton2"[14];
-    dirName[15] = "hbm/HomeButton2"[15];
+// 0x802B47D8, size 0x2E4, line 207
+void HomeMenu::InitHomeButtonInfo(HBMDataInfo *pHbmInfo)
+{
+    char dirName[] = "hbm/HomeButton2";
+
     char nameBuf[64];
+
+
     strcpy(nameBuf, dirName);
-    do {
-    } while (SCCheckStatus() == 1);
-    unsigned char t1 = SCGetLanguage();
-    pHbmInfo->region = t1;
-    if (!t1) {
+
+    while (SCCheckStatus() == SC_STATUS_BUSY) ;
+    pHbmInfo->region = SCGetLanguage();
+    switch (pHbmInfo->region)
+    {
+    case SC_LANG_JAPANESE:
         strcat(nameBuf, "/homeBtn.arc");
-    } else {
-        switch (t1) {
-        case 1:
-            strcat(nameBuf, "/homeBtn_ENG.arc");
-            break;
-        case 2:
-            strcat(nameBuf, "/homeBtn_GER.arc");
-            break;
-        case 3:
-            strcat(nameBuf, "/homeBtn_FRA.arc");
-            break;
-        case 4:
-            strcat(nameBuf, "/homeBtn_SPA.arc");
-            break;
-        case 5:
-            strcat(nameBuf, "/homeBtn_ITA.arc");
-            break;
-        case 6:
-            strcat(nameBuf, "/homeBtn_NED.arc");
-            break;
-        default:
-            pHbmInfo->region = 0;
-            strcat(nameBuf, "/homeBtn.arc");
-            break;
-        }
+        break;
+    case SC_LANG_ENGLISH:
+        strcat(nameBuf, "/homeBtn_ENG.arc");
+        break;
+    case SC_LANG_GERMAN:
+        strcat(nameBuf, "/homeBtn_GER.arc");
+        break;
+    case SC_LANG_FRENCH:
+        strcat(nameBuf, "/homeBtn_FRA.arc");
+        break;
+    case SC_LANG_SPANISH:
+        strcat(nameBuf, "/homeBtn_SPA.arc");
+        break;
+    case SC_LANG_ITALIAN:
+        strcat(nameBuf, "/homeBtn_ITA.arc");
+        break;
+    case SC_LANG_DUTCH:
+        strcat(nameBuf, "/homeBtn_NED.arc");
+        break;
+    default:
+        pHbmInfo->region = SC_LANG_JAPANESE;
+        strcat(nameBuf, "/homeBtn.arc");
+        break;
     }
-    pHbmInfo->layoutBuf = HomeMenu::ReadDvdFile(nameBuf, 0);
+
+    pHbmInfo->layoutBuf = ReadDvdFile(nameBuf, NULL);
+
     strcpy(nameBuf, dirName);
     strcat(nameBuf, "/SpeakerSe.arc");
-    pHbmInfo->spkSeBuf = HomeMenu::ReadDvdFile(nameBuf, 0);
+    pHbmInfo->spkSeBuf = ReadDvdFile(nameBuf, NULL);
+
     strcpy(nameBuf, dirName);
+
     strcat(nameBuf, "/home.csv");
-    pHbmInfo->msgBuf = HomeMenu::ReadDvdFile(nameBuf, 0);
+    pHbmInfo->msgBuf = ReadDvdFile(nameBuf, NULL);
+
     strcpy(nameBuf, dirName);
     strcat(nameBuf, "/config.txt");
-    pHbmInfo->configBuf = HomeMenu::ReadDvdFile(nameBuf, &pHbmInfo->configBufSize);
-    pHbmInfo->sound_callback = HomeMenu::SoundCallback;
+    pHbmInfo->configBuf = ReadDvdFile(nameBuf, &pHbmInfo->configBufSize);
+
+    pHbmInfo->sound_callback = SoundCallback;
     pHbmInfo->backFlag = 1;
     pHbmInfo->cursor = 0;
     pHbmInfo->adjust.x = 1.0f;
     pHbmInfo->adjust.y = 1.0f;
     pHbmInfo->frameDelta = 1.0f;
-    unsigned char *t2 = HomeMenu::homeMenuAllocator.mark;
-    HomeMenu::homeMenuAllocator.mark += 0x80000;
-    pHbmInfo->mem = t2;
-    pHbmInfo->memSize = 0x80000;
-    pHbmInfo->pAllocator = 0;
+
+
+    pHbmInfo->mem = homeMenuAllocator.Push(HBM_MEM_SIZE);
+    pHbmInfo->memSize = HBM_MEM_SIZE;
+    pHbmInfo->pAllocator = NULL;
+
+
     pHbmInfo->messageFlag = 0;
+
+
+
     strcpy(nameBuf, dirName);
     strcat(nameBuf, "/HomeButtonSe.arc");
-    HomeMenu::sound_data = (unsigned char *)HomeMenu::ReadDvdFile(nameBuf, 0);
+    sound_data = (unsigned char *)ReadDvdFile(nameBuf, NULL);
 }
-#endif
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::InitSound()
+{
+    sound_buf = (unsigned char *)homeMenuAllocator.Push(HBM_SOUND_MEM_SIZE);
+    HBMCreateSound(sound_data, sound_buf, HBM_SOUND_MEM_SIZE);
+}
+
 
 // 0x802B4ABC, size 0x2C0, line 292
-// TODO: void HomeMenu::CreateHomeMenu()
-//   locals: float mv[3][4]; float projection[4][4]; _GXColor Bkcolor
+void HomeMenu::CreateHomeMenu()
+{
+    InitHomeMenuMemory();
+    OSInitFastCast();
 
-#ifdef NON_MATCHING
-// 0x802B4D7C, size 0x318, line 367. Compiles, but does not match the original code.
-void HomeMenu::PollPad() {
-int d__ __attribute__((aligned(16))); (void)d__;
-    IO::PadInput istate;
-    long (*v5)[4];
-    unsigned long (*v4)[4];
-    int v6;
-    int t32;
-    HBMControllerData *v3;
-    KPADStatus (*v2)[4][16];
-    long (*v1)[4];
-    int i;
-    int t7;
-    unsigned char t3;
-    unsigned char t5;
-    unsigned char t4;
-    unsigned char t6;
-    int t1;
-    int t2;
-    IO::Pad *t8;
-    int t9;
-    int t10;
-    int t11;
-    int t12;
-    int t13;
-    int t14;
-    int t15;
-    int t17;
-    int t19;
-    int t20;
-    int t21;
-    int t22;
-    int t23;
-    int t24;
-    int t25;
-    int t27;
-    int t29;
-    unsigned char t30;
-    int t31;
-    if (HomeMenu::isHomeMenuActive) {
-        i = 0;
-        v1 = &HomeMenu::kpad_read;
-        v2 = &HomeMenu::sKpads;
-        v3 = &HomeMenu::conData;
-        v4 = &HomeMenu::pad_type;
-        v5 = &HomeMenu::wpad_result;
-        do {
-            t1 = *(int *)v4;
-            *(int *)v5 = WPADProbe(i, v4);
-            *(int *)((char *)v3 + 0xc) = t1;
-            t2 = *(int *)v5;
-            *(int *)v1 = KPADRead(i, v2, 16);
-            if (t2 >= -4 && t2 <= -2) {
-                if (t2 == -2) {
-                    t3 = *(unsigned char *)((char *)v2 + 0x5c);
-                    t4 = *(unsigned char *)((char *)v2 + 0x5d);
-                    memset(v2, 0, 132);
-                    *(unsigned char *)((char *)v2 + 0x5c) = t3;
-                    *(unsigned char *)((char *)v2 + 0x5d) = t4;
-                }
-                *(KPADStatus (**)[4][16])v3 = v2;
-                *(float *)((char *)v3 + 0x4) = *(float *)((char *)v2 + 0x20);
-                *(float *)((char *)v3 + 0x8) = *(float *)((char *)v2 + 0x24);
-            } else {
-                if (t2 != -7) {
-                    if (t2) {
-                        *(int *)v3 = 0;
-                    } else {
-                        *(KPADStatus (**)[4][16])v3 = v2;
-                        *(float *)((char *)v3 + 0x4) = *(float *)((char *)v2 + 0x20);
-                        *(float *)((char *)v3 + 0x8) = *(float *)((char *)v2 + 0x24);
-                    }
-                } else {
-                    if (t2 == -2) {
-                        t5 = *(unsigned char *)((char *)v2 + 0x5c);
-                        t6 = *(unsigned char *)((char *)v2 + 0x5d);
-                        memset(v2, 0, 132);
-                        *(unsigned char *)((char *)v2 + 0x5c) = t5;
-                        *(unsigned char *)((char *)v2 + 0x5d) = t6;
-                    }
-                    *(KPADStatus (**)[4][16])v3 = v2;
-                    *(float *)((char *)v3 + 0x4) = *(float *)((char *)v2 + 0x20);
-                    *(float *)((char *)v3 + 0x8) = *(float *)((char *)v2 + 0x24);
-                }
-            }
-            t7 = i + 1;
-            i = t7;
-            v1 = (long (*)[4])((char *)v1 + 0x4);
-            v2 = (KPADStatus (*)[4][16])((char *)v2 + 0x840);
-            v3 = (HBMControllerData *)&v3->wiiCon[1];
-            v4 = (unsigned long (*)[4])((char *)v4 + 0x4);
-            v5 = (long (*)[4])((char *)v5 + 0x4);
-        } while (i < 4);
-    }
-    if (!HomeMenu::isHomeMenuActive) {
-        v6 = 0;
-        do {
-            istate.Create();
-            t8 = IO::GetPadFromPort(v6);
-            if (t8) {
-                istate.padLayout = (PadLayout)*(int *)((char *)t8 + 0x8);
-                istate.padSubLayout = (PadSubLayout)*(int *)((char *)t8 + 0xc);
-                istate.flags = *(int *)((char *)t8 + 0x10);
-                istate.changed = *(int *)((char *)t8 + 0x14);
-                t9 = *(int *)((char *)t8 + 0x18);
-                *(int *)((char *)&istate + 0x14) = *(int *)((char *)t8 + 0x1c);
-                *(int *)((char *)&istate + 0x10) = t9;
-                t10 = *(int *)((char *)t8 + 0x20);
-                *(int *)((char *)&istate + 0x1c) = *(int *)((char *)t8 + 0x24);
-                *(int *)((char *)&istate + 0x18) = t10;
-                t11 = *(int *)((char *)t8 + 0x28);
-                *(int *)((char *)&istate + 0x24) = *(int *)((char *)t8 + 0x2c);
-                *(int *)((char *)&istate + 0x20) = t11;
-                t12 = *(int *)((char *)t8 + 0x30);
-                *(int *)((char *)&istate + 0x2c) = *(int *)((char *)t8 + 0x34);
-                *(int *)((char *)&istate + 0x28) = t12;
-                t13 = *(int *)((char *)t8 + 0x38);
-                *(int *)((char *)&istate + 0x34) = *(int *)((char *)t8 + 0x3c);
-                *(int *)((char *)&istate + 0x30) = t13;
-                t14 = *(int *)((char *)t8 + 0x40);
-                *(int *)((char *)&istate + 0x3c) = *(int *)((char *)t8 + 0x44);
-                *(int *)((char *)&istate + 0x38) = t14;
-                t15 = *(int *)((char *)t8 + 0x48);
-                *(int *)((char *)&istate + 0x44) = *(int *)((char *)t8 + 0x4c);
-                *(int *)((char *)&istate + 0x40) = t15;
-                for (int i16 = 0; i16 < 9; i16++) {
-                    t17 = *(int *)((char *)t8 + 0x54);
-                    *(int *)((char *)&istate + 0x48) = *(int *)((char *)t8 + 0x50);
-                    *(int *)((char *)&istate + 0x4c) = t17;
-                }
-                for (int i18 = 0; i18 < 9; i18++) {
-                    t19 = *(int *)((char *)t8 + 0x9c);
-                    *(int *)((char *)&istate + 0x90) = *(int *)((char *)t8 + 0x98);
-                    *(int *)((char *)&istate + 0x94) = t19;
-                }
-                t20 = *(int *)((char *)t8 + 0xe0);
-                *(int *)((char *)&istate + 0xdc) = *(int *)((char *)t8 + 0xe4);
-                *(int *)((char *)&istate + 0xd8) = t20;
-                t21 = *(int *)((char *)t8 + 0xe8);
-                *(int *)((char *)&istate + 0xe4) = *(int *)((char *)t8 + 0xec);
-                *(int *)((char *)&istate + 0xe0) = t21;
-                istate.irPointer.status = (zPlayerInputNS::IRStatus)*(int *)((char *)t8 + 0xf0);
-                t22 = *(int *)((char *)t8 + 0xf4);
-                istate.wiimoteDataQueue[0].size = *(int *)((char *)t8 + 0xf8);
-                istate.wiimoteDataQueue[0].start = t22;
-                t23 = *(int *)((char *)t8 + 0xfc);
-                istate.wiimoteDataQueue[0].pool = (AccelData *)*(int *)((char *)t8 + 0x100);
-                istate.wiimoteDataQueue[0].mask = t23;
-                t24 = *(int *)((char *)t8 + 0x104);
-                istate.wiimoteDataQueue[1].size = *(int *)((char *)t8 + 0x108);
-                istate.wiimoteDataQueue[1].start = t24;
-                t25 = *(int *)((char *)t8 + 0x10c);
-                istate.wiimoteDataQueue[1].pool = (AccelData *)*(int *)((char *)t8 + 0x110);
-                istate.wiimoteDataQueue[1].mask = t25;
-                for (int i26 = 0; i26 < 320; i26++) {
-                    t27 = *(int *)((char *)t8 + 0x118);
-                    *(int *)((char *)&istate + 0x10c) = *(int *)((char *)t8 + 0x114);
-                    *(int *)((char *)&istate + 0x110) = t27;
-                }
-                for (int i28 = 0; i28 < 320; i28++) {
-                    t29 = *(int *)((char *)t8 + 0xb18);
-                    *(int *)((char *)&istate + 0xb0c) = *(int *)((char *)t8 + 0xb14);
-                    *(int *)((char *)&istate + 0xb10) = t29;
-                }
-                t30 = *(unsigned char *)((char *)t8 + 0x1514);
-                t31 = istate.flags & 0x20000;
-                istate.created = t30;
-                if (t31 && istate.changed & 0x20000) {
-                    HomeMenu::isHomeMenuActive = true;
-                    if (t30) {
-                        istate.Destroy();
-                        break;
-                    } else {
-                        break;
-                    }
-                } else {
-                    if (istate.created) {
-                        istate.Destroy();
-                    }
-                }
-            } else {
-                if (istate.created) {
-                    istate.Destroy();
-                }
-            }
-            t32 = v6 + 1;
-            v6 = t32;
-        } while (v6 < 4);
-        return;
-    } else {
+
+    InitHomeButtonInfo(&hbmInfo);
+    if (OSWii::IsShutdownInProgress())
+    {
+
+
+        CleanUpHomeMenuMemory();
+        isHomeMenuActive = false;
         return;
     }
+
+    GXGetCullMode(&oldCullMode);
+
+    float mv[3][4];
+    PSMTXIdentity(mv);
+    GXLoadPosMtxImm(mv, GX_PNMTX1);
+
+    float projection[4][4];
+    _GXColor Bkcolor = { 0, 0, 0, 255 };
+
+    renderMode = Graphics::Display::GetRenderModeObj();
+
+
+
+    GXSetCopyClear(Bkcolor, GX_MAX_Z24);
+
+    C_MTXOrtho(projection, 228.0f, -228.0f, -304.0f, 304.0f, 0.0f, 500.0f);
+    GXSetProjection(projection, GX_ORTHOGRAPHIC);
+
+    GXSetCullMode(GX_CULL_NONE);
+
+    InitGX();
+
+
+    InitControllerData(&conData);
+
+
+
+
+
+    HBMCreate(&hbmInfo);
+    HBMInit();
+
+    HBMSetAdjustFlag(1);
+
+
+    InitSound();
 }
-#endif
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::InitGX()
+{
+    GXClearVtxDesc();
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_CLR0, GX_CLR_RGB, GX_RGB8, 0);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
+    GXSetZMode(1, GX_LEQUAL, 1);
+    GXSetCurrentMtx(GX_PNMTX1);
+}
+
+
+// 0x802B4D7C, size 0x318, line 367
+void HomeMenu::PollPad()
+{
+
+    if (isHomeMenuActive)
+    {
+        for (int i = 0; i < WPAD_MAX_CONTROLLERS; ++i)
+        {
+            wpad_result[i] = WPADProbe(i, &pad_type[i]);
+            conData.wiiCon[i].use_devtype = pad_type[i];
+            kpad_read[i] = KPADRead(i, sKpads[i], MAX_KPAD_SAMPLES);
+
+            switch (wpad_result[i])
+            {
+            case WPAD_ERR_BUSY:
+            case WPAD_ERR_TRANSFER:
+            case WPAD_ERR_INVALID:
+            case WPAD_ERR_CORRUPTED:
+
+
+                if (wpad_result[i] == WPAD_ERR_BUSY)
+                {
+                    unsigned long dev_type = sKpads[i][0].dev_type;
+                    signed char wpad_err = sKpads[i][0].wpad_err;
+                    memset(&sKpads[i][0], 0, sizeof(KPADStatus));
+                    sKpads[i][0].dev_type = dev_type;
+                    sKpads[i][0].wpad_err = wpad_err;
+                }
+
+            case WPAD_ERR_NONE:
+                conData.wiiCon[i].kpad = &sKpads[i][0];
+                conData.wiiCon[i].pos.x = sKpads[i][0].pos.x;
+                conData.wiiCon[i].pos.y = sKpads[i][0].pos.y;
+                break;
+
+
+            default:
+                conData.wiiCon[i].kpad = NULL;
+                break;
+            }
+        }
+    }
+    if (!isHomeMenuActive)
+    {
+        for (int i = 0; i < WPAD_MAX_CONTROLLERS; ++i)
+        {
+            IO::PadInput istate;
+            IO::Pad *wiimote = IO::GetPadFromPort(i);
+
+            if (wiimote)
+            {
+                istate = wiimote->GetInputState();
+
+
+
+
+                if (istate.On(PAD_HOME) && (istate.changed & PAD_HOME))
+                {
+
+                    isHomeMenuActive = true;
+                    break;
+                }
+            }
+        }
+    }
+
+}
 
 // 0x802B5094, size 0x250, line 434
-void HomeMenu::UpdateHomeMenu() {
-    HomeMenu::PollPad();
-    if (!HomeMenu::homeBtnSwitch && HomeMenu::isHomeMenuActive) {
-        if (hmMod.isAllowed) {
-            IO::ConsolePadDevice::StopAllRumble();
-            HomeMenu::homeBtnSwitch = 1;
-            HomeMenu::CreateHomeMenu();
-        } else {
-            HomeMenu::isHomeMenuActive = false;
-            if (HomeMenu::hbmDisabledCB) {
-                HomeMenu::hbmDisabledCB();
-            }
-        }
-    }
-    if (!HomeMenu::isHomeMenuActive) {
-        return;
-    }
-    while (HomeMenu::isHomeMenuActive) {
-        HomeMenu::PollPad();
-        HBMUpdateSound();
-        if (OSWii::pauseSoundCB) {
-            OSWii::pauseSoundCB();
-        }
-        _GXRenderModeObj *t1 = HomeMenu::renderMode;
-        if (t1->field_rendering) {
-            GXSetViewportJitter(0.0f, 0.0f, (float)t1->fbWidth, (float)t1->efbHeight, 0.0f, 1.0f, VIGetNextField());
-        } else {
-            GXSetViewport(0.0f, 0.0f, (float)t1->fbWidth, (float)t1->efbHeight, 0.0f, 1.0f);
-        }
-        GXSetScissor(0, 0, HomeMenu::renderMode->fbWidth, HomeMenu::renderMode->efbHeight);
-        GXInvalidateVtxCache();
-        GXInvalidateTexAll();
-        HBMDraw();
-        GXSetZMode(1, 3, 1);
-        GXSetColorUpdate(1);
-        GXCopyDisp(Graphics::WiiCurrentBuffer, 1);
-        GXDrawDone();
-        VISetNextFrameBuffer(Graphics::WiiCurrentBuffer);
-        if (Graphics::WiiFirstFrame) {
-            VISetBlack(0);
-            Graphics::WiiFirstFrame = false;
-        }
-        VIFlush();
-        VIWaitForRetrace();
+void HomeMenu::UpdateHomeMenu()
+{
+    PollPad();
+
+    if (!homeBtnSwitch)
+    {
+        if (isHomeMenuActive)
         {
-            void *v1 = Graphics::WiiFrameBuffer1;
-            if (Graphics::WiiCurrentBuffer == v1) {
-                v1 = Graphics::WiiFrameBuffer2;
-                Graphics::WiiCurrentBuffer = v1;
-            } else {
-                Graphics::WiiCurrentBuffer = v1;
+            if (hmMod.IsAllowed())
+            {
+                IO::ConsolePadDevice::StopAllRumble();
+                homeBtnSwitch = 1;
+                CreateHomeMenu();
             }
-            if (OSWii::shutdown) {
-                HBMStartBlackOut();
-            }
-            if (HBMCalc(&HomeMenu::conData) >= 0) {
-                HomeMenu::isHomeMenuActive = false;
+
+            else
+            {
+                isHomeMenuActive = false;
+                if (hbmDisabledCB)
+                    hbmDisabledCB();
             }
         }
     }
-    HomeMenu::homeBtnSwitch = 0;
-    HomeMenu::ExitHomeMenu();
-    GXSetCullMode(HomeMenu::oldCullMode);
+
+    if (!isHomeMenuActive)
+        return;
+
+
+    while (isHomeMenuActive)
+    {
+        PollPad();
+
+
+        HBMUpdateSound();
+
+        DisplayHomeMenu();
+
+        if (OSWii::IsShutdownInProgress())
+            HBMStartBlackOut();
+
+
+        if (HBMCalc(&conData) >= 0) isHomeMenuActive = false;
+    }
+
+    homeBtnSwitch = 0;
+    ExitHomeMenu();
+    GXSetCullMode(oldCullMode);
 }
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::DisplayHomeMenu()
+{
+    OSWii::PauseSound();
+
+    if (renderMode->field_rendering)
+        GXSetViewportJitter(0.0f, 0.0f, renderMode->fbWidth, renderMode->efbHeight, 0.0f, 1.0f, VIGetNextField());
+    else
+        GXSetViewport(0.0f, 0.0f, renderMode->fbWidth, renderMode->efbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, renderMode->fbWidth, renderMode->efbHeight);
+    GXInvalidateVtxCache();
+    GXInvalidateTexAll();
+
+    HBMDraw();
+
+    GXSetZMode(1, GX_LEQUAL, 1);
+    GXSetColorUpdate(1);
+    GXCopyDisp(Graphics::WiiCurrentBuffer, 1);
+    GXDrawDone();
+    SwapFrameBuffer();
+}
+
 
 // 0x802B52E4, size 0x13C, line 527
-void HomeMenu::ExitHomeMenu() {
+void HomeMenu::ExitHomeMenu()
+{
+
     OSReport("Select Btn:%d\n", HBMGetSelectBtnNum());
     OSReport("Reassigned:%d\n", HBMIsReassignedControllers());
-    switch (HBMGetSelectBtnNum()) {
-    case 1:
+
+
+
+    switch (HBMGetSelectBtnNum())
+    {
+
+
+
+    case HBM_SELECT_BTN1:
         OSReport("Return to WiiMenu.\n");
-        if (!OSWii::shutdown) {
-            OSWii::shutdown = true;
-            OSWii::restartOnShutdown = false;
-            OSWii::wiiMenuOnShutdown = true;
-        }
+
+
+        OSWii::WiiMenuCallback();
         break;
-    case 2:
+
+    case HBM_SELECT_BTN2:
         OSReport("Reset.\n");
-        if (!OSWii::shutdown) {
-            OSWii::shutdown = true;
-            OSWii::restartOnShutdown = true;
-            OSWii::wiiMenuOnShutdown = false;
-        }
+
+
+
+        OSWii::ResetCallback();
+        break;
+
+    default:
         break;
     }
+
+
     HBMDelete();
     HBMDeleteSound();
-    OSReport("Total Memory Used by HomeMenu: %d bytes\n", (int)HomeMenu::homeMenuAllocator.mark - (int)HomeMenu::homeMenuAllocator.buffer);
-    ((Domains::DynaMemMgr *)((Domains::BlobloidModule *)Domains::dynaMemModule)->blobGlob)->GetVolume((Domains::enVolIdx)0)->RestoreMemory();
-    if (!OSWii::shutdown && OSWii::unpauseSoundCB) {
-        OSWii::unpauseSoundCB();
-    }
+
+    CleanUpHomeMenuMemory();
+
+    if (!OSWii::IsShutdownInProgress())
+        OSWii::UnpauseSound();
 }
 
+// inlined everywhere, size None
+// inlined everywhere
+HomeMenu::HomeMenuModule::HomeMenuModule()
+{
+    isAllowed = true;
+}
+
+
 // 0x802B5420, size 0x4, line 574
-void HomeMenu::HomeMenuModule::Update(int a0) {
-    HomeMenu::UpdateHomeMenu();
+void HomeMenu::HomeMenuModule::Update(int stage)
+{
+    UpdateHomeMenu();
 }
 
 // 0x802B5424, size 0xC, line 579
-void HomeMenu::HomeMenuModule::SetDisabledIconCB(void (*a0)(void)) {
-    HomeMenu::hbmDisabledCB = (void (*)())a0;
+void HomeMenu::HomeMenuModule::SetDisabledIconCB(void (*disabledIconCB)())
+{
+    hbmDisabledCB = disabledIconCB;
+}
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::SwapFrameBuffer()
+{
+    VISetNextFrameBuffer(Graphics::WiiCurrentBuffer);
+    if (Graphics::WiiFirstFrame)
+    {
+        VISetBlack(0);
+        Graphics::WiiFirstFrame = false;
+    }
+    VIFlush();
+    VIWaitForRetrace();
+
+    if (Graphics::WiiCurrentBuffer == Graphics::WiiFrameBuffer1)
+        Graphics::WiiCurrentBuffer = Graphics::WiiFrameBuffer2;
+    else
+        Graphics::WiiCurrentBuffer = Graphics::WiiFrameBuffer1;
+}
+
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::InitHomeMenuMemory()
+{
+    homeMenuAllocator.Create(((Domains::DynaMemModule *)Domains::dynaMemModule)->GetMemManager()->GetVolume(Domains::MEMVOL_IDX_MAIN)->BorrowMemory(HOME_MENU_MEM_SIZE), HOME_MENU_MEM_SIZE);
+}
+
+
+// inlined everywhere, size None
+// inlined everywhere
+void HomeMenu::CleanUpHomeMenuMemory()
+{
+    OSReport("Total Memory Used by HomeMenu: %d bytes\n", homeMenuAllocator.Size());
+    ((Domains::DynaMemModule *)Domains::dynaMemModule)->GetMemManager()->GetVolume(Domains::MEMVOL_IDX_MAIN)->RestoreMemory();
 }

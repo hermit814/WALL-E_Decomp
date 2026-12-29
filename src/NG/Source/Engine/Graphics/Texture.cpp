@@ -1,59 +1,123 @@
-char zz_data_100[2484] = { 1 };
+// Texture.cpp: written by hand, 7 of 7 functions match the original (REV0).
+
+namespace
+{
+// binds the texture palette behind the file header; returns the number of textures
+int LoadTexture(_GXTexObj *texObjs, int *width, int *height, const void *data, int size, WiiTextureFileHeader **header)
+{
+    *header = (WiiTextureFileHeader *)data;
+    TPLPalette *palette = (TPLPalette *)OFFSET_ADDR(data, (int)sizeof(WiiTextureFileHeader));
+    TPLBind(palette);
+
+    TPLDescriptor *desc = (TPLDescriptor *)TPLGet(palette, 0);
+    *width = desc->textureHeader->width;
+    *height = desc->textureHeader->height;
+
+    for (unsigned int i = 0; i < palette->numDescriptors; i++)
+        TPLGetGXTexObjFromPalette(palette, &texObjs[i], i);
+
+    return palette->numDescriptors;
+}
+}
+
+namespace Graphics
+{
+
 
 // 0x8027396C, size 0x44, line 1201
-void Graphics::Texture::AmendImageFromFileInMemory(const void *a0, int a1) {
-    void (Graphics::Texture::*fn1)(const void *, int) = &Graphics::Texture::SetImageFromFileInMemory;
-    (this->*fn1)(a0, a1);
+void Texture::AmendImageFromFileInMemory(const void *data, int size)
+{
+
+    Channel::AutoMemberCommand<Texture, const void *, int>(this, data, size, &Texture::SetImageFromFileInMemory);
 }
 
 // 0x802739B0, size 0x18, line 1207
-void Graphics::Texture::Create(_GXTexObj *a0) {
-    this->tex = a0;
-    this->ownTex = false;
-    this->width = 0;
-    this->height = 0;
+void Texture::Create(_GXTexObj *texObj)
+{
+    tex = texObj;
+    ownTex = false;
+    width = 0;
+    height = 0;
+
+
+
+
+
+
+
+
+
+
+
 }
 
 // 0x802739C8, size 0x4, line 1241
-void Graphics::Texture::Destroy() {
+void Texture::Destroy()
+{
+
 }
 
 // 0x802739CC, size 0x4, line 1246
-void Graphics::Texture::RenderAttach() {
+void Texture::RenderAttach()
+{
 }
 
 // 0x802739D0, size 0x5C, line 1250
-void Graphics::Texture::RenderDetach() {
-    if (this->tex && this->ownTex) {
-        DeleteArray((Memory::GlobalHeapEnum)0, this->tex, 1);
-        this->tex = 0;
+void Texture::RenderDetach()
+{
+    if (tex != NULL && ownTex)
+    {
+
+
+
+
+
+
+
+
+        DeleteArray(Memory::GlobalHeap, tex, 2);
+
+        tex = NULL;
     }
 }
 
 // 0x80273A2C, size 0x4, line 1268
-void Graphics::Texture::SetImageFromFile(const char *a0) {
+void Texture::SetImageFromFile(const char *)
+{
+
+
+
+
+
+
+
+
+
+
+
 }
 
-#ifdef NON_MATCHING
-// 0x80273A30, size 0xDC, line 1304. Compiles, but does not match the original code.
-static inline void SetImageFromFileInMemory_l1(Graphics::Texture *self, const void *data, void *t1) {
-    self->header = (WiiTextureFileHeader *)data;
-    TPLBind((void *)((char *)data + 0x20));
-    void *t2 = TPLGet((void *)((char *)data + 0x20), 0);
-    self->width = *(unsigned short *)((char *)*(int *)t2 + 0x2);
-    self->height = *(unsigned short *)*(int *)t2;
-    unsigned int v1;
-    for (v1 = 0; v1 < *(int *)((char *)data + 0x24); v1++) {
-        TPLGetGXTexObjFromPalette((void *)((char *)data + 0x20), (void *)((char *)t1 + v1 * 32), v1);
-    }
-    self->numTextures = *(int *)((char *)data + 0x24);
+// 0x80273A30, size 0xDC, line 1304
+void Texture::SetImageFromFileInMemory(const void *data, int size)
+{
+
+
+    ownTex = true;
+    width = 0;
+    height = 0;
+
+
+
+
+
+
+
+
+
+
+
+    tex = NewArray<_GXTexObj>(Memory::GlobalHeap, eMemMgrTag_Texture, 2);
+    numTextures = LoadTexture(tex, &width, &height, data, size, &header);
+
 }
-void Graphics::Texture::SetImageFromFileInMemory(const void *data, int a1) {
-    this->ownTex = true;
-    this->width = 0;
-    this->height = 0;
-    void *t1 = Memory::AllocGlobalHeap(64, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)63, false);
-    this->tex = (_GXTexObj *)t1;
-    SetImageFromFileInMemory_l1(this, data, t1);
 }
-#endif

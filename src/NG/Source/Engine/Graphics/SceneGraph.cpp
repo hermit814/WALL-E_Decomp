@@ -1,5 +1,11 @@
 // SceneGraph.cpp: written by hand, 18 of 18 functions match the original (REV0).
 
+namespace Graphics
+{
+extern SceneGraphModule scene;
+}
+static System::ModuleRegistrator sceneGraphModReg(&Graphics::scene, "Graphics::SceneGraphModule");
+
 namespace
 {
 Util::PoolArray<Graphics::Node *> tailDetachNodes;
@@ -31,6 +37,11 @@ template<class T> void EraseUnique(Util::PoolArray<T *> &array, T *object)
 }
 }
 
+namespace Graphics
+{
+SceneGraphModule scene;
+System::Module *sceneGraphModule = &scene;
+}
 
 // 0x80283748, size 0x44, line 136
 RelativePriority *Graphics::SceneGraphModule::GetPriority(int &count) const

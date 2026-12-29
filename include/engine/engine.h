@@ -1,5 +1,5 @@
-// Header of the hand-written game files (src/RT, src/NG/Source/Engine). They are not part of the build yet, see
-// "Hand-written game files" in README.md. The files under src/generated still use include/walle/types.h.
+// Header of the hand-written game files (src/RT, src/NG/Source/Engine), see "Hand-written game files" in
+// README.md. The files under src/generated use include/walle/types.h.
 // Inline functions of the engine that several files use.
 #pragma once
 #include "engine/types.h"
@@ -330,9 +330,9 @@ void xBoxInitBoundOBB(xBox *o, const xBox *b, const xMat4x3 *m)
     o->upper.z = boxcent.z + zmax;
 }
 inline dxTriMeshData *World::CollisionMeshBlobEntity::GetTriMeshData() { return &triMesh; }
-inline Graphics::Renderable3D *Graphics::Model::GetRenderable(int i) { return renderables[i]; }
-inline Graphics::Geometry *Graphics::Renderable::GetGeometry() { return geom; }
-inline const Graphics::BroadBound &Graphics::Geometry::GetBroadBound() const { return bbound; }
+inline Graphics::Renderable3D *Graphics::Model::GetRenderable(int i) { NGASSERT(geoms != 0); NGASSERT((i >= 0) && (i < renderableCount)); return renderables[i]; }
+inline Graphics::Geometry *Graphics::Renderable::GetGeometry() { NGASSERT(type != 0); return geom; }
+inline const Graphics::BroadBound &Graphics::Geometry::GetBroadBound() const { NGASSERT(type != 0); NGASSERT(!IsDynamic()); return bbound; }
 inline void xModelSetFrame(xModelInstance *modelInst, const xMat4x3 *frame) { xMat4x3Copy(&modelInst->Mat, frame); }
 void xModelUpdate(xModelInstance *modelInst, float timeDelta)
 {
@@ -741,10 +741,10 @@ inline void xModelInstanceSetShadowCastDepth(xModelInstance *modelInst, F32 dept
 // member function in the class (types.h)
 inline F32 UI::FontAssetBlobEntity::GetGlyphHeight() const { return fontHeight; }
 inline U16 UI::FontAssetBlobEntity::GetGlyphIndex(U32 code) const { return code >= glyphMapSize ? 0xFFFF : glyphMap[code]; }
-inline const unk::Glyph &UI::FontAssetBlobEntity::GetGlyph(U32 index) const { ((void)0); return glyph[index]; }
+inline const UI::Glyph &UI::FontAssetBlobEntity::GetGlyph(U32 index) const { ((void)0); return glyph[index]; }
 inline F32 UI::Font::GetGlyphHeight() const { return ((const UI::FontAssetBlobEntity *)assetHandle->entity)->GetGlyphHeight(); }
 inline U16 UI::Font::GetGlyphIndex(U32 code) const { return ((const UI::FontAssetBlobEntity *)assetHandle->entity)->GetGlyphIndex(code); }
-inline const unk::Glyph &UI::Font::GetGlyph(U32 index) const { return ((const UI::FontAssetBlobEntity *)assetHandle->entity)->GetGlyph(index); }
+inline const UI::Glyph &UI::Font::GetGlyph(U32 index) const { return ((const UI::FontAssetBlobEntity *)assetHandle->entity)->GetGlyph(index); }
 inline bool is_ws(char c) { return c == ' ' || c == '\t' || c == '\n'; }
 inline const char *skip_ws(const char *&text, size_t &size)
 {
@@ -931,28 +931,6 @@ inline bool zCarryableGlideUseProperty::Is(const zCarryableProperty *prop)
 {
     return prop->type == HASH_Use_Property_Glide;
 }
-namespace Math {
-inline float Dot3(const Math::Vector3 &a, const Math::Vector3 &b)
-{
-    return a.data.x * b.data.x + a.data.y * b.data.y + a.data.z * b.data.z;
-}
-}
-namespace Math {
-inline float LengthSqr3(const Math::Vector3 &v)
-{
-    return Dot3(v, v);
-}
-}
-namespace Math {
-inline float Length3(const Math::Vector3 &v)
-{
-    return Math::sqrt(LengthSqr3(v));
-}
-}
-inline float Math::Vector3::Length() const
-{
-    return Math::Length3(*this);
-}
 inline void zTimeHandlerMgr::update(float dt)
 {
     for (int i = get_size_queue() - 1; i >= 0; i--) {
@@ -1019,8 +997,15 @@ namespace zNPC
         return ((zNPCEntity *)ent)->type->npcTypeEnum;
     }
 }
+inline int Graphics::Effect::FindTechnique(const char *name) const
+{
+    for (int i = 0, count = techCount; i < count; ++i)
+        if (strcmp(name, techs[i].name) == 0) return i;
+    return -1;
+}
 inline unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum exposure, const char *name) const
 {
+    NGASSERT(name && name[0]);
     const ParamFormat *formats = params[exposure].formats;
     for (int i = 0, count = params[exposure].count; i < count; i++)
     {
@@ -1221,6 +1206,9 @@ namespace Memory
     }
 }
 // the memory of a frame is not given back
+inline void operator delete(void *mem, Memory::UpdateFrameEnum heap)
+{
+}
 inline void operator delete[](void *mem, Memory::UpdateFrameEnum heap)
 {
 }
@@ -1260,7 +1248,8 @@ inline World::ImmediateGeometry *World::ImmediateGeometryEntity::CreateFrameGeom
     Graphics::VertexBuffer *vertexBuffer = NewArray<Graphics::VertexBuffer>(allocator, eMemMgrTag_Immediate, 1);
 
     const Graphics::Material *material = overrideMaterial ? overrideMaterial : builderData.materialEnt->GetMaterial();
-    geom->Create(material->GetEffect(), material, builderInfo.geomParamData, builderData.shaderContextList, primType, vertexCount, primCount, indexCount, vertexBuffer, 1, vertexSize, renderThread);
+    const Graphics::Effect *effect = material->GetEffect();
+    geom->Create(effect, material, builderInfo.geomParamData, builderData.shaderContextList, primType, vertexCount, primCount, indexCount, vertexBuffer, 1, vertexSize, renderThread);
     return geom;
 }
 inline Graphics::Renderable3D *World::ImmediateGeometryEntity::CommitFrameGeometry(World::ImmediateGeometry *geom)
@@ -1281,7 +1270,8 @@ inline Graphics::Renderable3D *World::ImmediateGeometryEntity::CommitFrameGeomet
 
     const Graphics::Effect *effect = builderData.materialEnt->GetMaterial()->GetEffect();
     int paramDataSize = effect->GetParamDataSize((Graphics::Effect::ExposureEnum)2);
-    int size = sizeof(Graphics::Renderable3D) + Graphics::Effect::ParamData::GetTotalSize(paramDataSize);
+    int paramTotalSize = Graphics::Effect::ParamData::GetTotalSize(paramDataSize);
+    int size = sizeof(Graphics::Renderable3D) + paramTotalSize;
     U8 *memory;
     if (geom->isRenderThread)
         memory = NewArray<U8>(Memory::UpdateFrame, eMemMgrTag_Immediate, size);
@@ -1296,8 +1286,8 @@ inline Graphics::Renderable3D *World::ImmediateGeometryEntity::CommitFrameGeomet
     Memory::StackAllocator allocator(memory, size);
     Graphics::Renderable3D *rend = new (allocator, eMemMgrTag_Immediate) Graphics::Renderable3D;
     allocator.PushAlign(16);
-    Graphics::Effect::ParamData *paramData = effect->CreateParamData((Graphics::Effect::ExposureEnum)2, NewArray<U8>(allocator, eMemMgrTag_Immediate, Graphics::Effect::ParamData::GetTotalSize(paramDataSize)), Graphics::Effect::ParamData::GetTotalSize(paramDataSize));
-    memcpy(paramData, builderInfo.rendParamData, Graphics::Effect::ParamData::GetTotalSize(paramDataSize));
+    Graphics::Effect::ParamData *paramData = effect->CreateParamData((Graphics::Effect::ExposureEnum)2, NewArray<U8>(allocator, eMemMgrTag_Immediate, paramTotalSize), Graphics::Effect::ParamData::GetTotalSize(paramDataSize));
+    memcpy(paramData, builderInfo.rendParamData, paramTotalSize);
     rend->Create(geom, paramData, NULL);
 
     if (geom->isRenderThread)
@@ -1336,8 +1326,11 @@ inline void Graphics::Node::ApplyAttachTemporary(void (*detachCB)(Graphics::Node
 }
 inline void Graphics::Node::AttachTemporary(void (*detachCallback)(Graphics::Node *))
 {
+    NGASSERT(!Attached()); NGASSERT(Graphics::IsUpdateThread());
     updateThread = true;
+    Graphics::Channel::DirectDispatchBegin();
     ApplyAttachTemporary(detachCallback);
+    Graphics::Channel::DirectDispatchEnd();
 }
 
 inline World::Entity *World::EntityHandleBase::GetEntity()
@@ -1431,13 +1424,12 @@ template <class VertexType> inline World::ImmediateGeometryEntity *World::Immedi
 {
     return geomEnt;
 }
-inline Graphics::Effect *Graphics::Material::GetEffect() const
-{
-    return effect;
-}
 inline Graphics::Effect::ParamData *Graphics::Effect::CreateParamData(Graphics::Effect::ExposureEnum exposure, void *memory, int memorySize) const
 {
-    return (Graphics::Effect::ParamData *)memory;
+    NGASSERT((exposure >= ExposureMaterial) && (exposure <= ExposureRenderable));
+    NGASSERT(memorySize >= GetParamDataSize(exposure));
+    Graphics::Effect::ParamData *paramData = (Graphics::Effect::ParamData *)memory;
+    return paramData;
 }
 // <algorithm> of the compiler's C++ library (functions of the original build, names from the map file; text from the code)
 namespace std
@@ -1475,14 +1467,15 @@ template <class Compare, class ForwardIterator> void __sort132(ForwardIterator x
 
 template <class Compare, class ForwardIterator> void __selection_sort(ForwardIterator first, ForwardIterator last, Compare comp)
 {
-    if (first == last)
-        return;
-    ForwardIterator lm1 = last;
-    for (--lm1; first != lm1; ++first)
+    if (first != last)
     {
-        ForwardIterator i = std::min_element<ForwardIterator, Compare>(first, last, comp);
-        if (i != first)
-            swap(*i, *first);
+        ForwardIterator lm1 = last;
+        for (--lm1; first != lm1; ++first)
+        {
+            ForwardIterator i = std::min_element<ForwardIterator, Compare>(first, last, comp);
+            if (i != first)
+                swap(*i, *first);
+        }
     }
 }
 
@@ -1510,71 +1503,71 @@ template <class RandomAccessIterator, class Compare> void sort(RandomAccessItera
         // the pivot is the last element
         __sort132<Compare>(m, i1, j, comp);
 
-        i1 = first;
-        m = j;
-        while (comp(*i1, *j))
-            ++i1;
-        while (i1 != --m && !comp(*m, *j))
+        m = first;
+        i1 = j;
+        while (comp(*m, *j))
+            ++m;
+        while (m != --i1 && !comp(*i1, *j))
             ;
-        if (i1 < m)
+        if (m < i1)
         {
-            swap(*i1, *m);
-            ++i1;
+            swap(*m, *i1);
+            ++m;
             while (true)
             {
-                while (comp(*i1, *j))
-                    ++i1;
-                while (!comp(*--m, *j))
+                while (comp(*m, *j))
+                    ++m;
+                while (!comp(*--i1, *j))
                     ;
-                if (i1 >= m)
+                if (m >= i1)
                     break;
-                swap(*i1, *m);
-                ++i1;
+                swap(*m, *i1);
+                ++m;
             }
         }
 
-        // [first, i1) < pivot <= [i1, last)
-        if (i1 == first)
+        // [first, m) < pivot <= [m, last)
+        if (m == first)
         {
             // nothing is less than the pivot: collect the elements that are equal to it
-            swap(*i1, *j);
-            ++i1;
-            m = last;
-            if (!comp(*first, *--m))
+            swap(*m, *j);
+            ++m;
+            i1 = last;
+            if (!comp(*first, *--i1))
             {
-                while (i1 != last && !comp(*first, *i1))
-                    ++i1;
-                if (i1 < m)
-                    swap(*i1, *m);
+                while (m != last && !comp(*first, *m))
+                    ++m;
+                if (m < i1)
+                    swap(*m, *i1);
             }
-            if (i1 < m)
+            if (m < i1)
             {
                 while (true)
                 {
-                    while (!comp(*first, *i1))
-                        ++i1;
-                    while (comp(*first, *--m))
+                    while (!comp(*first, *m))
+                        ++m;
+                    while (comp(*first, *--i1))
                         ;
-                    if (i1 >= m)
+                    if (m >= i1)
                         break;
-                    swap(*i1, *m);
-                    ++i1;
+                    swap(*m, *i1);
+                    ++m;
                 }
             }
-            first = i1;
+            first = m;
             continue;
         }
 
         // the smaller part by recursion
-        if (i1 - first < last - i1)
+        if (m - first < last - m)
         {
-            std::sort<RandomAccessIterator, Compare>(first, i1, comp);
-            first = i1;
+            std::sort<RandomAccessIterator, Compare>(first, m, comp);
+            first = m;
         }
         else
         {
-            std::sort<RandomAccessIterator, Compare>(i1, last, comp);
-            last = i1;
+            std::sort<RandomAccessIterator, Compare>(m, last, comp);
+            last = m;
         }
     }
 }
@@ -1738,6 +1731,7 @@ inline void HavokPrimObj::SetBox(const float *center, const float *extents)
 }
 inline Graphics::Builder *Graphics::ModelPrototype::GetBuilder(int index)
 {
+    NGASSERT(index < geomCount); NGASSERT(index >= 0);
     ((void)0);
     ((void)0);
     return builders[index];
@@ -1745,18 +1739,21 @@ inline Graphics::Builder *Graphics::ModelPrototype::GetBuilder(int index)
 inline Graphics::ModelPrototype *World::ModelPrototypeEntity::GetModelPrototype() { return &modelProto; }
 inline void Graphics::Renderable3D::SetLightMask(unsigned short mask)
 {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     ((void)0);
     ((void)0);
     lightState.lightMask = mask;
 }
 inline unsigned short Graphics::Renderable3D::GetLightMask() const
 {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     ((void)0);
     ((void)0);
     return lightState.lightMask;
 }
 inline void Graphics::Renderable3D::SetLightIncludeAmbient(bool includeAmbient)
 {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     ((void)0);
     ((void)0);
     lightState.includeAmbient = includeAmbient;
@@ -1818,6 +1815,7 @@ inline void Graphics::Geometry::ComputeBoundSphere(Math::Vector4 &sphere, const 
 }
 inline void Graphics::Renderable3D::ComputeBoundSphere(Math::Vector4 &sphere) const
 {
+    NGASSERT(type != 0);
     if (cameraRelativeFlags)
         sphere.Assign(0.0f, 0.0f, 0.0f, 1e+38f);
     else
@@ -1825,6 +1823,7 @@ inline void Graphics::Renderable3D::ComputeBoundSphere(Math::Vector4 &sphere) co
 }
 inline void Graphics::Renderable3D::SetTransform(Graphics::Renderable3DTransform *transform, bool refreshScale)
 {
+    NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     if (refreshScale)
         transform->RefreshScale();
 
@@ -1920,6 +1919,7 @@ inline void ImmediateRenderUIImage::AddToScene(Graphics::Scene *scene, Graphics:
 }
 template <class T> inline void Graphics::Renderable::SetEffectParam(unsigned short handle, const T &value)
 {
+    NGASSERT(handle != 0xFFFF); NGASSERT(type != 0); NGASSERT(NODE_THREAD_OK);
     ((void)0);
     ((void)0);
     ((void)0);
@@ -2386,8 +2386,10 @@ inline Graphics::Viewport::Viewport(Graphics::Viewport::ViewportIndex index)
 }
 inline void Graphics::View::AddViewport(Graphics::Viewport *viewport)
 {
+    NGASSERT(NODE_THREAD_OK);
+    NGASSERT(viewport->parent == 0);
     viewport->parent = this;
-    viewports.PushBack((Util::NodeListBase::NodeHeader *)&viewport->listNode);
+    viewports.PushBack(viewport->GetListNode());
 }
 inline void Graphics::Viewport::Create()
 {
@@ -2399,7 +2401,6 @@ inline void Graphics::Viewport::Create()
     cameraMat.MakeIdentity();
     aspectMode = (Graphics::Viewport::AspectMode)1;
     pixel_aspect = 1.0f;
-    pixel_aspect = 1.0f;
     isLodEnabled = true;
     hackTransparentDepthWrite = false;
     moBlurSettings.enabled = false;
@@ -2409,9 +2410,9 @@ inline void Graphics::Viewport::Create()
     moBlurSettings.blurCenter.y() = 0.0f;
     moBlurSettings.blurMaskScale = 1.0f;
 }
-inline void Graphics::Viewport::SetVisibleMask(unsigned short mask) { visibleMask = mask; }
-inline void Graphics::Viewport::SetRendering(bool enable) { rendering = enable; }
-inline void Graphics::Viewport::SetCameraMatrix(const Math::Matrix43 &mat) { cameraMat = mat; }
+inline void Graphics::Viewport::SetVisibleMask(unsigned short mask) { NGASSERT(NODE_THREAD_OK); visibleMask = mask; }
+inline void Graphics::Viewport::SetRendering(bool enable) { NGASSERT(NODE_THREAD_OK); rendering = enable; }
+inline void Graphics::Viewport::SetCameraMatrix(const Math::Matrix43 &mat) { NGASSERT(NODE_THREAD_OK); cameraMat = mat; }
 inline Math::Vector *Math::Vector::Normalize()
 {
     Math::Normalize3(*this, *this);
@@ -2875,7 +2876,7 @@ inline void zMenuPause(bool bPause)
         time_last = System::GetStartupTime().GetSeconds() - SECS_PER_VBLANK;
 }
 inline void Math::Matrix43::Invert(Math::HintInvertibleEnum hint) { Math::Invert(*this, *this, hint); }
-inline Math::Matrix43 *Graphics::Model::GetJointMatrices() const { return joints->data; }
+inline Math::Matrix43 *Graphics::Model::GetJointMatrices() const { NGASSERT(joints != 0); return joints->data; }
 inline void xMat3x3MulRotC(xMat3x3 *o, xMat3x3 *m, float _x, float _y, float _z, float t)
 {
     xMat3x3 temp;
@@ -3247,7 +3248,7 @@ inline float zNPCEntity::GetYaw() const { return xatan2(frame->mat.at.x, frame->
 inline World::ModelPrototypeEntity *World::ModelInstanceArticle::GetPrototype() const { return protoEnt; }
 inline World::CollisionMeshBlobEntity *World::ModelPrototypeEntity::GetCollisionMeshBlobEntity() { return collmeshBlob; }
 inline hkpShape *World::CollisionMeshBlobEntity::GetBodyShape() const { return pBodyShape; }
-inline Graphics::Builder *Graphics::Geometry::GetBuilder() const { return builder; }
+inline Graphics::Builder *Graphics::Geometry::GetBuilder() const { NGASSERT(type != 0); return builder; }
 inline const hkTransform &hkTransform::getIdentity() { return (const hkTransform &)hkTransformIdentity; }
 inline int zNPCType::GetAssetCount() const { return npcTypeEnum == eNPCType_Unknown ? 0 : xSTAssetCountByTypeMask(npcTID_ID, npcTID_Mask); }
 inline const xDynAsset *zNPCType::FindAsset(int index, U32 *size) const { return npcTypeEnum == eNPCType_Unknown ? NULL : (const xDynAsset *)xSTFindAssetByTypeMask(npcTID_ID, npcTID_Mask, index, size); }
@@ -5478,9 +5479,11 @@ namespace Util
 // the upper bits of the type number of a node name its class, the lower ones the derived classes
 template <class T> bool IsType(unsigned int type);
 template <> inline bool IsType<Graphics::Renderable3D>(unsigned int type) { return (type & 0xFFFFF800) == 0x84228800; }
+template <> inline bool IsType<Graphics::GenericShader>(unsigned int type) { return (type & 0xFFFFFE00) == 0x84240200; }
 template <> inline bool IsType<Graphics::SkinGeometry>(unsigned int type) { return (type & 0xFFFFF800) == 0x84221000; }
 template <> inline bool IsType<Graphics::ShadowMapView>(unsigned int type) { return (type & 0xFFFFF000) == 0x8426B000; }
 template <> inline bool IsType<Graphics::ProjectShadowView>(unsigned int type) { return (type & 0xFFFFF000) == 0x8426C000; }
+template <> inline bool IsType<Graphics::DepthTextureRenderTarget>(unsigned int type) { return (type & 0xFFFFF000) == 0x84232000; }
 }
 inline void Graphics::Scene::SetDefaultLightKit(Sext::lightMaskType type, const Graphics::LightKitData &kit)
 {
@@ -5495,6 +5498,7 @@ inline void Graphics::Renderable3DLink::RendUnlinkAll()
 }
 inline void Graphics::FrustumPlanes::InitLodData(Math::Vector4 &lodData, float offDist, float fadeDist, float vertLodDist)
 {
+    NGASSERT(offDist >= 0.0f);
     if (offDist == 0.0f)
     {
         lodData.w() = 1e38f;
@@ -5520,3 +5524,850 @@ inline Graphics::Space::RenderAttrib *Graphics::Renderable::GetViewAttrib() cons
 inline LightingState *Graphics::Renderable3D::GetLightState() const { return (LightingState *)&lightState; }
 inline Graphics::Material *Graphics::Geometry::GetMaterial() const { return material; }
 inline unsigned short Graphics::Material::GetMaterialFlags() const { return materialFlags; }
+Overseer::ScadMgr *Overseer::GetScadManager() { return scadMgrMod.GetScadMgr(); }
+char *Domains::MemHandle::Data() const { return entry->baseAddr; }
+namespace World
+{
+// finds the entity with this id and activates it for the user, NULL for the id 0
+template <class T> inline T *FindAndActivateEntity(unsigned long long id, World::EntityHandleBase *user)
+{
+    if (!id)
+        return NULL;
+    World::EntityHandle<T> *handle = user->GetGoodie()->Find<T>(id);
+    NGASSERT(handle);
+    handle->Activate(Util::Referrer(user, "Entity", false));
+    return **handle;
+}
+}
+namespace Graphics
+{
+inline void *AllocRenderVertexBuffer(Graphics::VertexBuffer &vertexBuffer, int size) { return g_renderBuildBuffer.Alloc(vertexBuffer, size); }
+}
+namespace Graphics
+{
+inline void *AllocUpdateVertexBuffer(Graphics::VertexBuffer &vertexBuffer, int size) { return g_renderBuildBuffer.Alloc(vertexBuffer, size); }
+}
+namespace Graphics
+{
+inline unsigned short *AllocRenderIndexBuffer(IndexBuffer &indexBuffer, int count, int stride, Graphics::PrimitiveType primType) { return g_renderBuildBuffer.Alloc(indexBuffer, count, stride, primType); }
+}
+namespace Graphics
+{
+inline unsigned short *AllocUpdateIndexBuffer(IndexBuffer &indexBuffer, int count, int stride, Graphics::PrimitiveType primType) { return g_renderBuildBuffer.Alloc(indexBuffer, count, stride, primType); }
+}
+inline void Graphics::StaticBuilder::AmendBuffers(const Graphics::StaticBuilder::BufferInfo &info)
+{
+    NGASSERT(attached);
+    Graphics::Channel::AutoMemberCommand<Graphics::StaticBuilder, const Graphics::StaticBuilder::BufferInfo &>(this, info, &Graphics::StaticBuilder::SetBuffers);
+}
+inline void Graphics::SkinBuilder::AmendStaticBuffers(unsigned short **indexLists, void **vertexLists)
+{
+    NGASSERT(attached);
+    Graphics::Channel::AutoMemberCommand<Graphics::SkinBuilder, unsigned short **, void **>(this, indexLists, vertexLists, &Graphics::SkinBuilder::SetStaticBuffers);
+}
+inline void Graphics::Model::AttachTemporaryRenderables(void (*detachCB)(Graphics::Node *))
+{
+    for (int i = 0, end = renderableCount; i != end; i++)
+        renderables[i]->AttachTemporary(detachCB);
+}
+inline void Graphics::Model::DetachRenderables()
+{
+    for (int i = 0, end = renderableCount; i != end; i++)
+        renderables[i]->Detach();
+}
+inline void Graphics::Model::DetachGeometries()
+{
+    int end = modelProto->GetGeometryCount();
+    Graphics::Builder **builders = modelProto->GetBuilders();
+    for (int i = 0; i < end; i++)
+        builders[i]->DetachGeometry(geoms[i]);
+}
+inline void Graphics::Model::CommitWorldTransformDetached()
+{
+    NGASSERT(xforms != 0);
+
+    bool multipleXformAccess = true;
+    if (xforms->updateFrame != Globals::updateFrameNumber)
+    {
+        multipleXformAccess = false;
+        xforms = xforms->next;
+        xforms->updateFrame = Globals::updateFrameNumber;
+    }
+
+    Graphics::Renderable3DTransform *xformData = xforms->GetData();
+    CalcWorldChildTransforms(xformData);
+
+    if (!multipleXformAccess)
+    {
+        int notIdentity = !rootTransform.IsIdentity();
+        for (int i = 0, end = renderableCount; i != end; i++)
+        {
+            int transformIndex = renderableTransformMap[i];
+            renderables[i]->SetTransform((transformIndex | notIdentity) ? &xformData[transformIndex] : &Graphics::Renderable3DTransform::g_identity, false);
+        }
+    }
+}
+inline void World::ModelPrototypeAsset::GetAppendix(unsigned long long *&geomIDs, Math::Matrix43 *&childTransforms, unsigned short *&rendGeomMap, unsigned short *&childTransformParents, unsigned short *&rendTransformMap,
+    unsigned long long *&refModelIDs, unsigned short *&refModelTransformMap, unsigned short *&pRefCollFilters, Math::Vector4 *&sectorPointBound, Math::Vector4 *&sectorSpotBound,
+    unsigned long long *&instanceParamKey, World::ModelInstanceParamData *&instanceParamData, World::ModelPartDefinition *&modelPartDefinitions, unsigned char *&refModelCollOnly) const
+{
+    childTransforms = NULL;
+    sectorPointBound = NULL;
+    sectorSpotBound = NULL;
+    if (childTransformCount || sectorPointCount || sectorSpotCount)
+    {
+        void *addr = (void *)(((unsigned long)(this + 1) + 15) & ~15);
+        if (childTransformCount)
+        {
+            childTransforms = (Math::Matrix43 *)addr;
+            addr = OFFSET_ADDR(addr, childTransformCount * sizeof(Math::Matrix43));
+        }
+        if (sectorPointCount)
+        {
+            sectorPointBound = (Math::Vector4 *)addr;
+            addr = OFFSET_ADDR(addr, sectorPointCount * sizeof(Math::Vector4));
+        }
+        if (sectorSpotCount)
+        {
+            sectorSpotBound = (Math::Vector4 *)addr;
+            addr = OFFSET_ADDR(addr, sectorSpotCount * sizeof(Math::Vector4) * 2);
+        }
+        geomIDs = (unsigned long long *)addr;
+    }
+    else
+        geomIDs = (unsigned long long *)(((unsigned long)(this + 1) + 7) & ~7);
+
+    refModelIDs = geomIDs + geomCount;
+    instanceParamKey = refModelIDs + refModelCount;
+    instanceParamData = (World::ModelInstanceParamData *)(instanceParamKey + instanceParamCount);
+    rendGeomMap = (unsigned short *)(instanceParamData + instanceParamCount);
+    childTransformParents = rendGeomMap + rendCount;
+    rendTransformMap = childTransformParents + childTransformCount;
+    refModelTransformMap = rendTransformMap + rendCount;
+    pRefCollFilters = refModelTransformMap + refModelCount;
+    modelPartDefinitions = (World::ModelPartDefinition *)(pRefCollFilters + refModelCount);
+    refModelCollOnly = (unsigned char *)(modelPartDefinitions + modelPartCount);
+}
+inline Graphics::Effect::ParamData *Graphics::Renderable::GetParamData() { NGASSERT(type != 0); return paramData; }
+inline Graphics::Effect::ParamData *Graphics::Renderable::GetParamData() const { NGASSERT(type != 0); return paramData; }
+inline World::UVMovementSettingsEntity *World::UVMovementSettingsEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(UVMovementSettings));
+    UVMovementSettingsEntity *ent = RenderCustomizerBaseEntity::Create<UVMovementSettingsEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+    ent->mAsset = (UVMovementSettings *)baseAsset;
+    return ent;
+}
+inline World::TextureAnimationSettingsEntity *World::TextureAnimationSettingsEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(TextureAnimationSettings));
+    TextureAnimationSettingsEntity *ent = RenderCustomizerBaseEntity::Create<TextureAnimationSettingsEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+    ent->mAsset = (TextureAnimationSettings *)baseAsset;
+    return ent;
+}
+inline World::DTRMovieEntity *World::DTRMovieEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(DTRMovieSettings));
+    DTRMovieEntity *ent = RenderCustomizerBaseEntity::Create<DTRMovieEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+    ent->mAsset = (DTRMovieSettings *)baseAsset;
+    return ent;
+}
+inline World::DTRFrontBufferEntity *World::DTRFrontBufferEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(size >= sizeof(DTRFrontBufferSettings));
+    DTRFrontBufferEntity *ent = RenderCustomizerBaseEntity::Create<DTRFrontBufferEntity>(handle, baseAsset, id);
+    NGASSERT(ent);
+    ent->mAsset = (DTRFrontBufferSettings *)baseAsset;
+    NGASSERT(nDTR_FRONTBUFFER < 8);
+    DTR_FRONTBUFFER[nDTR_FRONTBUFFER++] = ent;
+    return ent;
+}
+inline World::UVMovementSettingsEntity::UVMovementSettingsEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL) { typeID = 0x4A900000; }
+inline World::TextureAnimationSettingsEntity::TextureAnimationSettingsEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL) { typeID = 0x4AA00000; }
+inline World::DTRMovieEntity::DTRMovieEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL) { typeID = 0x4AB00000; }
+inline World::DTRFrontBufferEntity::DTRFrontBufferEntity(World::EntityHandleBase *handle) : World::RenderCustomizerBaseEntity(handle), mAsset(NULL) { typeID = 0x4AC00000; }
+inline void Animate::ComboStream::Create(const World::ComboAnimBlobAssetV2 *asset)
+{
+    NGASSERT(asset);
+    interpolatorSize = sizeof(Interpolator);
+    v2data = (World::ComboAnimBlobAssetV2 *)asset;
+    maxTime = v2data->duration;
+}
+inline Animate::Interpolator *Animate::ComboStream::CreateInterpolator(void *mem, int size) const
+{
+    NGASSERT(mem);
+    Memory::StackAllocator allocator(mem, size);
+    Interpolator *interpolator = new (allocator, eMemMgrTag_Animate) Interpolator;
+    interpolator->SetTime(0.0f);
+    return interpolator;
+}
+inline World::CameraFlyBlobEntity *World::CameraFlyBlobEntity::Create(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long id, int size)
+{
+    NGASSERT(baseAsset);
+    CameraFlyBlobEntity *entity = new (Memory::EntityPool, eMemMgrTag_EntBlobs) CameraFlyBlobEntity(handle);
+    NGASSERT(entity);
+    entity->asset = (CameraFlyAsset *)baseAsset;
+    entity->assetSize = size;
+    return entity;
+}
+inline void World::ComboAnimBlobAssetV2::GetOffsets(const unsigned int *&visIDs, const unsigned int *&visData) const
+{
+    visIDs = (const unsigned int *)&segments[numJointSegments + numLocatorSegments + numUserSegments];
+    visData = visIDs + visCount;
+}
+inline unsigned char World::ComboAnimBlobAssetV2::RefEvalVisibility(float time, unsigned int index) const
+{
+    if (index >= visCount)
+        return 1;
+
+    float frameF = time * timeToFrames;
+    unsigned int frameU;
+    if (frameF < 0.0f)
+        frameU = 0;
+    else if (frameF >= (float)frameDuration)
+        frameU = frameDuration - 1;
+    else
+        frameU = (unsigned int)frameF;
+
+    const unsigned int *visIDs, *visData;
+    GetOffsets(visIDs, visData);
+    unsigned int visIndex = index + visCount * frameU;
+    return (visData[visIndex >> 5] >> (visIndex & 31)) & 1;
+}
+inline void World::ComboAnimBlobAssetV2::RefEvalJoints(float time, float *outRot, float *outScale, float *outTran, int vec3stride, int ogEvalFlags) const
+{
+    float frameF = time * timeToFrames;
+    unsigned int frameU;
+    if (frameF < 0.0f)
+    {
+        frameU = 0;
+        frameF = 0.0f;
+    }
+    else if (frameF >= (float)frameDuration)
+    {
+        frameU = frameDuration - 1;
+        frameF = (float)frameDuration;
+    }
+    else
+        frameU = (unsigned int)frameF;
+
+    unsigned int segI, numJ = numJointSegments;
+    if (numJ)
+    {
+        for (segI = 0; segI < numJ - 1; segI++)
+            if (frameU < segments[segI + 1].frameStart)
+                break;
+        frameU -= segments[segI].frameStart;
+        frameF -= (float)segments[segI].frameStart;
+        ((SegmentHeader *)((char *)this + segments[segI].offset))->RefEval(frameU, frameF, outRot, outScale, outTran, flags, vec3stride, ogEvalFlags);
+    }
+}
+namespace World { namespace WorldPrivate { extern Util::PoolArray<World::Schema *> schemas; } }
+namespace World {
+inline World::Schema *GetSchemaFromWMLType(unsigned int wmlType)
+{
+    for (int i = 0; i < WorldPrivate::schemas.Size(); i++)
+    {
+        if (wmlType == WorldPrivate::schemas[i]->GetTypeWML())
+            return WorldPrivate::schemas[i];
+    }
+    return NULL;
+}
+}
+inline void PadTilt::Reset()
+{
+    acc = Math::Vector::Zero();
+    speed = 0.0f;
+    swing = Math::vec3Zero;
+    swingStability = 0;
+}
+inline void IO::PadInput::Reset()
+{
+    flags = 0;
+    changed = 0;
+    for (int i = 0; i < 2; ++i)
+    {
+        stick[i].off = Math::vec2Zero;
+        stick[i].dir = Math::vec2OneX;
+        stick[i].mag = 0.0f;
+        stick[i].ang = 0.0f;
+    }
+    for (int i = 0; i < 18; ++i)
+        pressure[i] = 0.0f;
+    for (int i = 0; i < 2; ++i)
+        tilt[i].Reset();
+    irPointer.Reset();
+}
+inline const hkVector4 &hkVector4::getZero() { return reinterpret_cast<const hkVector4 &>(hkQuadReal0000); }
+inline hkpMotion *hkpEntity::getMotion() { return &m_motion; }
+inline int hkpCollisionDispatcher::hasAlternateType(hkpShapeType type, hkpShapeType alternateType) { return (1 << alternateType) & m_hasAlternateType[type]; }
+inline const hkpShape *hkpCdBody::getShape() const { return m_shape; }
+inline const hkVector4 &hkpTriangleShape::getVertex(int i) const { return (&m_vertexA)[i]; }
+namespace OSWii
+{
+inline void PauseSound() { if (pauseSoundCB) pauseSoundCB(); }
+}
+namespace OSWii
+{
+inline void UnpauseSound() { if (unpauseSoundCB) unpauseSoundCB(); }
+}
+
+namespace Graphics
+{
+namespace RenderState
+{
+// inlined everywhere
+inline void PushValueI(RenderStateID id, unsigned int value, short priority)
+{
+    NGASSERT((stateStackSize >= 0) && (stateStackSize < sizeof(stateStack)/sizeof(*stateStack)));
+    stateStack[stateStackSize].id = id;
+    stateStack[stateStackSize].priority = priority;
+    stateStack[stateStackSize].value.i = value;
+    ++stateStackSize;
+}
+
+// changes a state if nothing with a higher priority has set it before, the old value goes on the stack
+template <class ID, class NODE, class DELTA>
+inline void InternalSetStateInt(ID id, unsigned short priority, unsigned int value, unsigned int minValue, unsigned int maxValue, int maxNodes, NODE *nodes, DELTA *deltas, int &deltaSize)
+{
+    NGASSERT(id < maxNodes);
+    NODE &node = nodes[id];
+    if (node.dirtyIndex == -2)
+        return;
+
+    if (node.dirtyIndex == -1)
+    {
+        if (node.priority > priority)
+            return;
+
+        PushValueI(id, node.value.i, node.priority);
+        deltas[deltaSize].id = id;
+        deltas[deltaSize].priority = priority;
+        deltas[deltaSize].value.i = value;
+        node.dirtyIndex = deltaSize;
+        ++deltaSize;
+    }
+    else
+    {
+        if (deltas[node.dirtyIndex].priority > priority)
+            return;
+
+        PushValueI(id, deltas[node.dirtyIndex].value.i, deltas[node.dirtyIndex].priority);
+        deltas[node.dirtyIndex].value.i = value;
+    }
+}
+
+// inlined everywhere
+inline void SetStateInt(RenderStateID id, unsigned short priority, unsigned int value, unsigned int minValue, unsigned int maxValue)
+{
+    InternalSetStateInt(id, priority, value, minValue, maxValue, MAX_RS, stateNodes, stateDeltas, stateDeltaSize);
+}
+}
+}
+
+inline void Graphics::RenderMode::ApplyRenderStates() const
+{
+    Graphics::RenderState::BeginRenderMode();
+    const StateDelta *it = renderStates, *end = it + renderStateCount;
+    for (; it != end; ++it)
+        Graphics::RenderState::SetStateInt((RenderStateID)it->id, it->priority, it->value.i, 0, 0);
+}
+
+inline void Graphics::RenderMode::RestoreRenderStates() const
+{
+    Graphics::RenderState::EndRenderMode();
+}
+
+// (static objects of the function in StateOp.cpp)
+static GXColor tmpWhite = { 255, 255, 255, 255 };
+static GXColor tmpBlack = { 0, 0, 0, 255 };
+static GXColor tmpZero;
+void Graphics::StateOpTable::ApplyShader(const void *params, const unsigned short *paramOffsets, int paramCount)
+{
+    const Wii_ShaderStateOp *wsop = (const Wii_ShaderStateOp *)states;
+    NGASSERT(wsop);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX2, GX_IDENTITY);
+    wiiPipeState.ApplyShader(wsop->flags);
+    GXSetChanMatColor(GX_COLOR0A0, tmpWhite);
+    GXSetChanMatColor(GX_COLOR1A1, tmpWhite);
+    if (wsop->flags & 0x300)
+        GXSetChanAmbColor(GX_COLOR0A0, tmpBlack);
+    else
+        GXSetChanAmbColor(GX_COLOR0A0, tmpWhite);
+    GXSetChanAmbColor(GX_COLOR1A1, tmpZero);
+}
+
+void Graphics::StateOpTable::ApplyMaterial(const void *params, const unsigned short *paramOffsets, int paramCount, const Graphics::Viewport *viewp)
+{
+    const Wii_MaterialStateOp *wmop = (const Wii_MaterialStateOp *)states;
+    if (wmop->flags & 8)
+        viewp->EnableFog();
+    else
+        viewp->DisableFog();
+    ApplyMaterialOverrides(wmop->mat, params, paramOffsets, paramCount);
+}
+
+inline void Graphics::RenderState::EndRenderMode()
+{
+
+
+
+
+
+
+
+    while (stateStackSize > 0)
+    {
+        --stateStackSize;
+        if (stateStack[stateStackSize].id == 0xFFFF)
+            return;
+
+        NGASSERT(stateStack[stateStackSize].id < MAX_RS);
+
+        StateNode &node = stateNodes[stateStack[stateStackSize].id];
+
+
+
+        if (node.dirtyIndex == -1)
+        {
+            NGASSERT(stateDeltaSize < MAX_RS);
+            stateDeltas[stateDeltaSize] = stateStack[stateStackSize];
+            node.dirtyIndex = stateDeltaSize;
+            ++stateDeltaSize;
+        }
+        else
+        {
+            NGASSERT(node.dirtyIndex < stateDeltaSize);
+            stateDeltas[node.dirtyIndex] = stateStack[stateStackSize];
+        }
+    }
+}
+inline void Graphics::Geometry::ComputeBroadBound(Graphics::BroadBound &result, const Math::Matrix43 &matrix) const
+{
+    if (degenerateBound)
+        result = bbound;
+    else
+        Math::ConvertOBBToAABB(result.lower, result.upper, bbound.lower, bbound.upper, matrix);
+}
+// comparisons without branches: all planes are tested
+inline int Graphics::FrustumPlanes::Cull(const Math::Vector4 &sphere) const
+{
+    float dist0 = Math::Dot3(sphere, planes[0]);
+    float dist1 = Math::Dot3(sphere, planes[1]);
+    float dist2 = Math::Dot3(sphere, planes[2]);
+    float dist3 = Math::Dot3(sphere, planes[3]);
+    float dist4 = Math::Dot3(sphere, planes[4]);
+    float dist5 = Math::Dot3(sphere, planes[5]);
+    float limit0 = planes[0].w() - sphere.w();
+    float limit1 = planes[1].w() - sphere.w();
+    float limit2 = planes[2].w() - sphere.w();
+    float limit3 = planes[3].w() - sphere.w();
+    float limit4 = planes[4].w() - sphere.w();
+    float limit5 = planes[5].w() - sphere.w();
+    return (dist0 < limit0) | (dist1 < limit1) | (dist2 < limit2) | (dist3 < limit3) | (dist4 < limit4) | (dist5 < limit5);
+}
+inline int Graphics::FrustumPlanes::CullLOD(const Math::Vector4 &sphere, const Math::Vector4 &lodData, float &fade, int &vertLOD) const
+{
+    Math::Vector4 delta;
+    Math::Sub(delta, campos, sphere);
+    float dist0 = Math::Dot3(sphere, planes[0]);
+    float dist1 = Math::Dot3(sphere, planes[1]);
+    float dist2 = Math::Dot3(sphere, planes[2]);
+    float dist3 = Math::Dot3(sphere, planes[3]);
+    float dist4 = Math::Dot3(sphere, planes[4]);
+    float dist5 = Math::Dot3(sphere, planes[5]);
+    float distSqr = Math::LengthSqr3(delta);
+    float limit0 = planes[0].w() - sphere.w();
+    float limit1 = planes[1].w() - sphere.w();
+    float limit2 = planes[2].w() - sphere.w();
+    float limit3 = planes[3].w() - sphere.w();
+    float limit4 = planes[4].w() - sphere.w();
+    float limit5 = planes[5].w() - sphere.w();
+    float maxDistSqr = lodData.w();
+    if ((dist0 < limit0) | (dist1 < limit1) | (dist2 < limit2) | (dist3 < limit3) | (dist4 < limit4) | (dist5 < limit5) | (distSqr > maxDistSqr))
+        return true;
+    float scale = lodData.x(), offset = lodData.y();
+    fade = scale * distSqr + offset;
+    vertLOD = distSqr > lodData.z();
+    return false;
+}
+inline void Graphics::View::AddSpace(Graphics::Space *space)
+{
+    NGASSERT(NODE_THREAD_OK);
+    spaces.PushBack(space->GetListNode());
+}
+inline void Graphics::View::SetReady(bool newReady) { NGASSERT(NODE_THREAD_OK); ready = newReady; }
+inline void Graphics::Space::SetRenderTarget(Graphics::RenderTarget *newTarget) { NGASSERT(NODE_THREAD_OK); target = newTarget; }
+namespace Graphics { namespace Display { inline void SetViewport(Graphics::Viewport *viewport) { activeViewport = viewport; } } }
+namespace Graphics
+{
+// (functions of Movie.cpp)
+inline int GetMovieQueueSize() { return movieQueue.Size(); }
+inline MovieData *GetMovie(int index) { return movieQueue[index]; }
+}
+inline void Graphics::SamplerContext::Assign(Graphics::SamplerStateAddress addressU, Graphics::SamplerStateAddress addressV, Graphics::SamplerStateAddress addressW, int srgb, Graphics::SamplerStateFilter minFilter, Graphics::SamplerStateFilter magFilter, Graphics::SamplerStateFilter mipFilter, float lodBias, int maxMipLevel, int maxAnisotropy, int borderColor)
+{
+    NGASSERT((addressU >= 0) && (addressU < 8));
+    NGASSERT((addressV >= 0) && (addressV < 8));
+    NGASSERT((addressW >= 0) && (addressW < 8));
+    NGASSERT((srgb >= 0) && (srgb < 2));
+    NGASSERT((minFilter >= 0) && (minFilter < 4));
+    NGASSERT((magFilter >= 0) && (magFilter < 4));
+    NGASSERT((mipFilter >= 0) && (mipFilter < 4));
+    NGASSERT((maxMipLevel >= 0) && (maxMipLevel < 16));
+    NGASSERT((maxAnisotropy >= 0) && (maxAnisotropy < 16));
+    NGASSERT((borderColor >= 0) && (borderColor < 256));
+    wad = (addressU << 0) | (addressV << 3) | (addressW << 6) | (srgb << 31) | (minFilter << 9) | (magFilter << 11) | (mipFilter << 13) | (maxMipLevel << 15) | (maxAnisotropy << 19) | (borderColor << 23);
+    mipmaplodbias.f = lodBias;
+}
+inline Graphics::SamplerContext::SamplerContext(Graphics::SamplerStateAddress addressU, Graphics::SamplerStateAddress addressV, Graphics::SamplerStateAddress addressW, int srgb, Graphics::SamplerStateFilter minFilter, Graphics::SamplerStateFilter magFilter, Graphics::SamplerStateFilter mipFilter, float lodBias, int maxMipLevel, int maxAnisotropy, int borderColor)
+{
+    Assign(addressU, addressV, addressW, srgb, minFilter, magFilter, mipFilter, lodBias, maxMipLevel, maxAnisotropy, borderColor);
+}
+inline int Graphics::RenderTarget::GetWidth() const { NGASSERT(Graphics::IsRenderThread() || !Attached()); return width; }
+inline int Graphics::RenderTarget::GetHeight() const { NGASSERT(Graphics::IsRenderThread() || !Attached()); return height; }
+inline void Graphics::View::RemoveSpace(Graphics::Space *space)
+{
+    NGASSERT(NODE_THREAD_OK);
+    spaces.Erase(spaces.GetIterator(space->GetListNode()));
+}
+inline void Graphics::View::RemoveViewport(Graphics::Viewport *viewport)
+{
+    NGASSERT(NODE_THREAD_OK);
+    viewport->parent = 0;
+    viewports.Erase(viewports.GetIterator(viewport->GetListNode()));
+}
+inline void Graphics::TextureRenderTarget::DestroyTexture()
+{
+    delete texture.tex;
+    texData = NULL;
+    if (numTextures == 4)
+    {
+        texture.tex = texture2.tex; delete texture.tex; texData2 = NULL;
+        texture.tex = texture3.tex; delete texture.tex; texData3 = NULL;
+        texture.tex = texture4.tex; delete texture.tex; texData4 = NULL;
+    }
+}
+inline void Graphics::TextureRenderTarget::Destroy() { DestroyTexture(); }
+inline void Graphics::TextureRenderTarget::Create(int newWidth, int newHeight, Graphics::TextureRenderTarget::TEXTURE_FORMAT newFormat, bool newDepth, bool newMsaa, int newNumTextures)
+{
+    width = newWidth; height = newHeight;
+    format = newFormat;
+    depth = newDepth;
+    msaa = newMsaa;
+    numTextures = newNumTextures;
+}
+namespace Graphics { namespace RenderState { inline void SetZWrite(unsigned short priority, int value) { SetStateInt(RS_ZWRITE, priority, value, 0, 0); } } }
+namespace Graphics { namespace RenderState { inline void SetZEnable(unsigned short priority, int value) { SetStateInt(RS_ZENABLE, priority, value, 0, 0); } } }
+namespace Graphics { namespace RenderState { inline void SetSrcBlend(unsigned short priority, RenderStateBlend value) { SetStateInt(RS_SRCBLEND, priority, value, 0, 0); } } }
+namespace Graphics { namespace RenderState { inline void SetDstBlend(unsigned short priority, RenderStateBlend value) { SetStateInt(RS_DSTBLEND, priority, value, 0, 0); } } }
+namespace Graphics { namespace SamplerState { inline void InvalidateCache() { memset(currentTextures, 0, sizeof(currentTextures)); } } }
+inline void Graphics::SimpleShadow::Create() { memset(sCollQueue, 0, sizeof(sCollQueue)); }
+namespace Graphics { namespace RenderState { inline void SetAlphaBlend(unsigned short priority, int value) { SetStateInt(RS_ALPHABLEND, priority, value, 0, 0); } } }
+namespace Graphics { namespace RenderState { inline void SetAlphaTest(unsigned short priority, int value) { SetStateInt(RS_ALPHATEST, priority, value, 0, 0); } } }
+namespace Graphics { namespace RenderState { inline void SetColorWrite0(unsigned short priority, int value) { SetStateInt(RS_COLORWRITE0, priority, value, 0, 0); } } }
+namespace Graphics { namespace RenderState { inline void SetCull(unsigned short priority, RenderStateCull value) { SetStateInt(RS_CULL, priority, value, 0, 0); } } }
+#ifndef SHADOW_EPSILON
+#define SHADOW_EPSILON 1e-5f
+#endif
+inline bool Graphics::ProjectShadowView::ShadowCache::LeafWorldTri(float &curPolyDepth, const Math::Vector &v0, const Math::Vector &v1, const Math::Vector &v2)
+{
+    static const float minNormalY = 0.08716f; // cos(85 degrees)
+    static const float minNormalLengthSqr = 1e-12f;
+    if (Math::TriBoxOverlap(boundCenter, boundHalf, v0, v1, v2))
+    {
+        Math::Vector side1, side2, normal;
+        side1 = v1 - v0;
+        side2 = v2 - v0;
+        Math::Cross(normal, side1, side2);
+        float lengthSqr = normal.LengthSqr();
+        if (lengthSqr < minNormalLengthSqr)
+            return false;
+        normal *= Math::rsqrt(lengthSqr);
+        if (normal.y() < minNormalY)
+            return false;
+        // height of the plane below the caster
+        float dydx = -normal.x() / normal.y();
+        float dydz = -normal.z() / normal.y();
+        float dist = v0.y() + (dydx * (capsuleStart.x() - v0.x()) + dydz * (capsuleStart.z() - v0.z()));
+        curPolyDepth = dist;
+        // the three edges seen from above
+        float x0 = v0.z() - v1.z(), z0 = v1.x() - v0.x(), edge0 = x0 * (capsuleStart.x() - v0.x()) + z0 * (capsuleStart.z() - v0.z());
+        float x1 = v1.z() - v2.z(), z1 = v2.x() - v1.x(), edge1 = x1 * (capsuleStart.x() - v1.x()) + z1 * (capsuleStart.z() - v1.z());
+        float x2 = v2.z() - v0.z(), z2 = v0.x() - v2.x(), edge2 = x2 * (capsuleStart.x() - v2.x()) + z2 * (capsuleStart.z() - v2.z());
+        // center and four points around it
+        if (edge0 <= SHADOW_EPSILON && edge1 <= SHADOW_EPSILON && edge2 <= SHADOW_EPSILON && dist < bound.upper.y())
+            polyRayDepth[0] = Math::max(dist, polyRayDepth[0]);
+        if (edge0 + x0 * boundQuarter.x() <= SHADOW_EPSILON && edge1 + x1 * boundQuarter.x() <= SHADOW_EPSILON && edge2 + x2 * boundQuarter.x() <= SHADOW_EPSILON
+            && dist + dydx * boundQuarter.x() < bound.upper.y())
+            polyRayDepth[1] = Math::max(dist + dydx * boundQuarter.x(), polyRayDepth[1]);
+        if (edge0 - x0 * boundQuarter.x() <= SHADOW_EPSILON && edge1 - x1 * boundQuarter.x() <= SHADOW_EPSILON && edge2 - x2 * boundQuarter.x() <= SHADOW_EPSILON
+            && dist - dydx * boundQuarter.x() < bound.upper.y())
+            polyRayDepth[2] = Math::max(dist - dydx * boundQuarter.x(), polyRayDepth[2]);
+        if (edge0 + z0 * boundQuarter.z() <= SHADOW_EPSILON && edge1 + z1 * boundQuarter.z() <= SHADOW_EPSILON && edge2 + z2 * boundQuarter.z() <= SHADOW_EPSILON
+            && dist + dydz * boundQuarter.z() < bound.upper.y())
+            polyRayDepth[3] = Math::max(dist + dydz * boundQuarter.z(), polyRayDepth[3]);
+        if (edge0 - z0 * boundQuarter.z() <= SHADOW_EPSILON && edge1 - z1 * boundQuarter.z() <= SHADOW_EPSILON && edge2 - z2 * boundQuarter.z() <= SHADOW_EPSILON
+            && dist - dydz * boundQuarter.z() < bound.upper.y())
+            polyRayDepth[4] = Math::max(dist - dydz * boundQuarter.z(), polyRayDepth[4]);
+        return true;
+    }
+    return false;
+}
+inline bool Graphics::ProjectShadowView::ShadowCache::LeafBox(Math::CollKDTree::Triangle *tri, Graphics::Renderable3D *data)
+{
+    while (true)
+    {
+        Math::Vector v0(tri->v0[0]);
+        Math::Vector v1(tri->v0[tri->v1]);
+        Math::Vector v2(tri->v0[tri->v2]);
+        float curPolyDepth;
+        if (LeafWorldTri(curPolyDepth, v0, v1, v2))
+        {
+            if (polyCount >= MAX_SHADOW_POLYS)
+                return false;
+            poly[polyCount].v0 = tri->v0[0];
+            poly[polyCount].v1 = tri->v0[tri->v1];
+            poly[polyCount].v2 = tri->v0[tri->v2];
+            polyDepth[polyCount] = curPolyDepth;
+            polyCount++;
+        }
+        if (!(tri->flags & 1))
+            break;
+        tri++;
+    }
+    return true;
+}
+#ifndef SHADOW_EPSILON
+#define SHADOW_EPSILON 1e-5f
+#endif
+inline bool StaticReceiverRayCaster::LeafWorldTri(float &minDist, const Math::Vector &v0, const Math::Vector &v1, const Math::Vector &v2)
+{
+    static const float minNormalY = 0.08716f; // cos(85 degrees)
+    static const float minNormalLengthSqr = 1e-12f;
+    Math::Vector side1, side2, normal;
+    side1 = v1 - v0;
+    side2 = v2 - v0;
+    Math::Cross(normal, side1, side2);
+    float lengthSqr = normal.LengthSqr();
+    if (lengthSqr < minNormalLengthSqr)
+        return false;
+    normal *= Math::rsqrt(lengthSqr);
+    if (normal.y() < minNormalY && normal.y() > -minNormalY)
+        return false;
+    // height of the plane below the caster
+    float dydx = -normal.x() / normal.y();
+    float dydz = -normal.z() / normal.y();
+    float dist = v0.y() + (dydx * (capsuleStart.x() - v0.x()) + dydz * (capsuleStart.z() - v0.z()));
+    // the three edges seen from above
+    float x0, z0, edge0, x1, z1, x2, z2, edge1, edge2;
+    if (normal.y() < 0.0f)
+    {
+        x0 = v1.z() - v0.z(); z0 = v0.x() - v1.x(); edge0 = x0 * (capsuleStart.x() - v0.x()) + z0 * (capsuleStart.z() - v0.z());
+        x1 = v2.z() - v1.z(); z1 = v1.x() - v2.x(); edge1 = x1 * (capsuleStart.x() - v1.x()) + z1 * (capsuleStart.z() - v1.z());
+        x2 = v0.z() - v2.z(); z2 = v2.x() - v0.x(); edge2 = x2 * (capsuleStart.x() - v2.x()) + z2 * (capsuleStart.z() - v2.z());
+    }
+    else
+    {
+        x0 = v0.z() - v1.z(); z0 = v1.x() - v0.x(); edge0 = x0 * (capsuleStart.x() - v0.x()) + z0 * (capsuleStart.z() - v0.z());
+        x1 = v1.z() - v2.z(); z1 = v2.x() - v1.x(); edge1 = x1 * (capsuleStart.x() - v1.x()) + z1 * (capsuleStart.z() - v1.z());
+        x2 = v2.z() - v0.z(); z2 = v0.x() - v2.x(); edge2 = x2 * (capsuleStart.x() - v2.x()) + z2 * (capsuleStart.z() - v2.z());
+    }
+    // center and the four corners
+    if (edge0 <= SHADOW_EPSILON && edge1 <= SHADOW_EPSILON && edge2 <= SHADOW_EPSILON && dist > bound.upper.y())
+    {
+        hitFlags |= 1;
+        minDist = Math::min(minDist, dist);
+    }
+    if (edge0 + x0 * boundHalf.x() + z0 * boundHalf.z() <= SHADOW_EPSILON && edge1 + x1 * boundHalf.x() + z1 * boundHalf.z() <= SHADOW_EPSILON
+        && edge2 + x2 * boundHalf.x() + z2 * boundHalf.z() <= SHADOW_EPSILON && dist + dydx * boundHalf.x() + dydz * boundHalf.z() > bound.upper.y())
+        hitFlags |= 2;
+    if (edge0 - x0 * boundHalf.x() + z0 * boundHalf.z() <= SHADOW_EPSILON && edge1 - x1 * boundHalf.x() + z1 * boundHalf.z() <= SHADOW_EPSILON
+        && edge2 - x2 * boundHalf.x() + z2 * boundHalf.z() <= SHADOW_EPSILON && dist - dydx * boundHalf.x() + dydz * boundHalf.z() > bound.upper.y())
+        hitFlags |= 4;
+    if (edge0 + x0 * boundHalf.x() - z0 * boundHalf.z() <= SHADOW_EPSILON && edge1 + x1 * boundHalf.x() - z1 * boundHalf.z() <= SHADOW_EPSILON
+        && edge2 + x2 * boundHalf.x() - z2 * boundHalf.z() <= SHADOW_EPSILON && dist + dydx * boundHalf.x() - dydz * boundHalf.z() > bound.upper.y())
+        hitFlags |= 8;
+    if (edge0 - x0 * boundHalf.x() - z0 * boundHalf.z() <= SHADOW_EPSILON && edge1 - x1 * boundHalf.x() - z1 * boundHalf.z() <= SHADOW_EPSILON
+        && edge2 - x2 * boundHalf.x() - z2 * boundHalf.z() <= SHADOW_EPSILON && dist - dydx * boundHalf.x() - dydz * boundHalf.z() > bound.upper.y())
+        hitFlags |= 16;
+    return true;
+}
+inline void Graphics::FrustumPlanes::CalcFade(const Math::Vector4 &sphere, const Math::Vector4 &lodData, float &fade) const
+{
+    Math::Vector delta;
+    Math::Sub((Math::Vector4 &)delta, campos, sphere);
+    float distSqr = Math::Dot3(delta, delta);
+    float scale = lodData.x(), offset = lodData.y();
+    fade = scale * distSqr + offset;
+}
+inline bool Graphics::FrustumPlanes::CullAABB(const Math::Vector &center, const Math::Vector &half) const
+{
+    Math::Vector extent;
+    for (int i = 0; i < 6; i++)
+    {
+        float dist = Math::Dot3((const Math::Vector &)planes[i], center);
+        Math::Mul(extent, (const Math::Vector &)planes[i], half);
+        extent = Math::abs(extent);
+        if (dist < planes[i].w() - extent.x() - extent.y() - extent.z())
+            return true;
+    }
+    return false;
+}
+inline void Graphics::SimpleShadow::AddToRenderQueue(Graphics::ShadowSimpleCache *cache, bool)
+{
+    if (nextDrawIdx < 200)
+        sDrawQueue[nextDrawIdx++] = cache;
+}
+inline void Graphics::SimpleShadow::FlushQueue(Graphics::Scene *scene, unsigned int visibleMask)
+{
+    for (int i = 0; i < 2; i++)
+    {
+        if (sCollQueue[i].cache)
+        {
+            const Math::Matrix43 *mat = &sCollQueue[i].castRend->GetWorldMatrix();
+            SceneCollide(sCollQueue[i].castRend, scene, visibleMask);
+            if (CalcCorners(sCollQueue[i].cache, mat))
+                AddToRenderQueue(sCollQueue[i].cache, true);
+        }
+        sCollQueue[i].cache = 0;
+    }
+}
+
+#define COMPOUND_ZMODE 0x7
+#define COMPOUND_BLEND 0x38
+#define COMPOUND_ALPHATEST 0x1C0
+#define COMPOUND_COLORWRITE 0x600
+#define COMPOUND_NONE -1
+#ifndef GX_TO_ZERO
+#define GX_TO_ZERO 0
+#endif
+namespace Graphics {
+namespace RenderState {
+// stateHandlerTable of RenderState.cpp (the constant object must not appear in other files; only the supported states)
+#define COMPOUND_FLAG(id) (id == 0 ? 0x4 : id == 1 ? 0x40 : id == 2 ? 0x8 : id == 3 ? 0x10 : id == 4 ? 0x20 : id == 6 ? 0x80 : id == 7 ? 0x100 : id == 8 ? 0x1 : id == 21 ? 0x200 : id == 26 ? 0x2 : id == 39 ? 0x400 : 0)
+inline unsigned char WiiConvertPointSize(float size)
+{
+    return (unsigned char)Math::min(size * 6.0f, 255.0f);
+}
+inline void BeginApplyState(int *pDevice)
+{
+    dirtyCompoundFlags = 0;
+}
+inline void ApplyStateImmediate(int *pDevice, RenderStateID id, unsigned int value)
+{
+    union { unsigned int i; float f; } v;
+    v.i = value;
+    switch (id)
+    {
+    case RS_CULL:
+        GXSetCullMode((_GXCullMode)value);
+        break;
+    case RS_DITHER:
+        GXSetDither(value);
+        break;
+    case RS_SCISSOR:
+        if (!value)
+        {
+            float vp[6];
+            GXGetViewportv(vp);
+            GXSetScissor(vp[0], vp[1], vp[2], vp[3]);
+        }
+        break;
+    case RS_POINTSIZE:
+        GXSetPointSize(WiiConvertPointSize(v.f), GX_TO_ZERO);
+        break;
+    case RS_DEPTHBIAS:
+        GXSetZScaleOffset(1.0f, v.f);
+        break;
+    case RS_LINEWIDTH:
+        GXSetLineWidth(WiiConvertPointSize(v.f), GX_TO_ZERO);
+        break;
+    }
+}
+inline void ApplyState(int *pDevice, RenderStateID id, unsigned int value)
+{
+    int compoundFlag = COMPOUND_FLAG(id);
+    dirtyCompoundFlags |= compoundFlag;
+    if (!compoundFlag)
+        ApplyStateImmediate(pDevice, id, value);
+}
+inline void EndApplyState(int *pDevice)
+{
+    unsigned int flags = dirtyCompoundFlags;
+    if (flags & COMPOUND_ZMODE)
+        GXSetZMode(stateNodes[RS_ZENABLE].value.i, (_GXCompare)stateNodes[RS_ZCMP].value.i, stateNodes[RS_ZWRITE].value.i);
+    if (flags & COMPOUND_BLEND)
+    {
+        enum { NUM_FACTORS = 15 };
+        static _GXBlendFactor blendFactorTable[NUM_FACTORS] = {
+            GX_BL_ZERO, GX_BL_ONE,
+            GX_BL_SRCCLR, GX_BL_INVSRCCLR,
+            GX_BL_SRCALPHA, GX_BL_INVSRCALPHA,
+            GX_BL_DSTCLR, GX_BL_INVDSTCLR,
+            GX_BL_DSTALPHA, GX_BL_INVDSTALPHA
+        };
+        NGASSERT(stateNodes[RS_SRCBLEND].value.i < NUM_FACTORS);
+        NGASSERT(stateNodes[RS_DSTBLEND].value.i < NUM_FACTORS);
+        GXSetBlendMode((_GXBlendMode)stateNodes[RS_ALPHABLEND].value.i, blendFactorTable[stateNodes[RS_SRCBLEND].value.i], blendFactorTable[stateNodes[RS_DSTBLEND].value.i], GX_LO_NOOP);
+    }
+    if (flags & COMPOUND_ALPHATEST)
+    {
+        if (stateNodes[RS_ALPHATEST].value.i)
+        {
+            GXSetAlphaCompare((_GXCompare)stateNodes[RS_ALPHACMP].value.i, stateNodes[RS_ALPHAREF].value.i, GX_AOP_AND, GX_ALWAYS, 0);
+            GXSetZCompLoc(0);
+        }
+        else
+        {
+            GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+            GXSetZCompLoc(1);
+        }
+    }
+    if (flags & COMPOUND_COLORWRITE)
+    {
+        int dstBlendAlpha = stateNodes[RS_DSTBLENDALPHA].value.i;
+        int colorWrite = stateNodes[RS_COLORWRITE0].value.i;
+        GXSetColorUpdate(colorWrite & 1);
+        if (colorWrite & 8)
+        {
+            if (dstBlendAlpha == 0)
+            {
+                GXSetAlphaUpdate(1);
+                GXSetDstAlpha(1, 0);
+            }
+            else if (dstBlendAlpha == 1)
+            {
+                GXSetAlphaUpdate(0);
+            }
+            else if (dstBlendAlpha == 5)
+            {
+                GXSetAlphaUpdate(1);
+                GXSetDstAlpha(0, 0);
+            }
+            else
+            {
+                NGASSERT(0); // unsupported destination alpha
+            }
+        }
+        else
+        {
+            GXSetAlphaUpdate(0);
+        }
+    }
+}
+inline void SetStateImmediate(int *pDevice, RenderStateID id, unsigned int value)
+{
+    stateNodes[id].value.i = value;
+    BeginApplyState(pDevice);
+    ApplyState(pDevice, id, value);
+    EndApplyState(pDevice);
+}
+}
+}
+
+namespace Graphics { namespace Display { inline Graphics::Viewport *GetViewport() { return activeViewport; } } }

@@ -1,48 +1,278 @@
-char zz_data_64[4] = { 1 };
-char zz_bss_11d;
-char zz_bss_11e;
-char zz_bss_11f;
-char zz_bss_120[184];
+// DomainMgr.cpp: written by hand, 6 of 6 functions match the original (REV0).
+
+// NG/Source/Engine/WAD/WAD00: DomainMgr.cpp - the list of the loaded domains
+namespace Domains
+{
+namespace
+{
+DomainMgr *GlobalDomainMgr();
+}
+}
+
 
 // 0x80230AA4, size 0x54, line 77
-RelativePriority *Domains::DomainModule::GetPriority(int &a0) const {
-    static RelativePriority priority[4] = { { (PriorityOrder)1, Loader::bootStrapModule, 1 }, { (PriorityOrder)0, Loader::bootStrapModule, 2 }, { (PriorityOrder)1, Domains::blobloidModule, 1 }, { (PriorityOrder)0, Domains::blobloidModule, 2 } };
-    a0 = 4;
+RelativePriority *Domains::DomainModule::GetPriority(int &count) const
+{
+    static RelativePriority priority[4] = {
+        { PRIORITY_AFTER, Loader::bootStrapModule, 0 },
+        { PRIORITY_AFTER, Loader::bootStrapModule, 2 },
+        { PRIORITY_AFTER, Domains::blobloidModule, 0 },
+        { PRIORITY_AFTER, Domains::blobloidModule, 2 },
+    };
+
+
+
+
+    count = 4;
     return priority;
 }
 
 // 0x80230AF8, size 0xC4, line 92
-// TODO: void Domains::DomainModule::Startup(int)
+void Domains::DomainModule::Startup(int stage)
+{
+    if (stage == 0)
+    {
 
-char zz_data_98[16] = { 1 };
-namespace Loader { System::Module *bootStrapModule = (System::Module *)&Loader::bootStrapMod; }
+
+
+        domainMgr = new (Memory::GlobalHeap, eMemMgrTag_AssetManager) DomainMgr;
+        domainMgr->Init();
+        firstUpdate = true;
+    }
+
+
+
+
+
+}
 
 // 0x80230BBC, size 0x84, line 109
-void Domains::DomainModule::Shutdown(int a0) {
-    if (!a0) {
-        Domains::DomainMgr *t1 = this->domainMgr;
-        DeleteArray((Memory::GlobalHeapEnum)0, t1->domainList.poolHead, 1);
-        ((Util::PoolListBase *)t1)->SetPool(0, 0);
-        DeleteArray((Memory::GlobalHeapEnum)0, this->domainMgr, 1);
-        this->domainMgr = 0;
+void Domains::DomainModule::Shutdown(int stage)
+{
+    if (stage == 0)
+    {
+
+
+
+        domainMgr->Done();
+        Delete(Memory::GlobalHeap, domainMgr);
+        domainMgr = NULL;
     }
+
+
+
+
+
 }
 
 // 0x80230C40, size 0x298, line 126
-// TODO: void Domains::DomainModule::Update(int)
+void Domains::DomainModule::Update(int stage)
+{
+
+    if (stage == 0)
+    {
+
+
+        DomainMgr *domainMgr = GlobalDomainMgr();
+        domainMgr->Update();
+    }
+
+
+}
+
+namespace Domains
+{
+namespace
+{
+// inlined everywhere
+DomainMgr *GlobalDomainMgr()
+{
+    return domainMod.GetDomainMgr();
+}
+}
+}
+
 
 // 0x80230ED8, size 0x44, line 144
-template <class I> inline bool AnyUnloading__(I first, I last) {
-    for (; first != last; ++first) {
-        if (*(int *)((char *)*first + 4) == 7) return true;
+bool Domains::IsDomainUnloading()
+{
+
+
+    return GlobalDomainMgr()->IsDomainUnloading();
+}
+
+// inlined everywhere
+Domains::Domain *Domains::LoadDomain(const char *domainName, ProgressCB *progressCB, unsigned short langID)
+{
+    return GlobalDomainMgr()->DomainRequest(domainName, progressCB, langID);
+}
+
+// inlined everywhere
+void Domains::UnloadDomain(const char *domainName)
+{
+    GlobalDomainMgr()->DomainDiscard(domainName);
+}
+
+// inlined everywhere
+void Domains::ActivateDomain(const char *domainName, ProgressCB *progressCB)
+{
+    GlobalDomainMgr()->ActivateDomain(domainName, progressCB);
+}
+
+// inlined everywhere
+void Domains::DomainMgr::Init()
+{
+    domainList.SetPool(NewArray<Util::PoolList<Domain *>::NodeType>(Memory::GlobalHeap, eMemMgrTag_AssetManager, 16), 16);
+    refMaskUsed = 0;
+}
+
+// inlined everywhere
+void Domains::DomainMgr::Done()
+{
+    DeleteArray(Memory::GlobalHeap, domainList.GetPool(), domainList.GetPoolSize());
+    domainList.SetPool(NULL, 0);
+}
+
+
+// 0x80230F1C, size 0x2F8, line 204
+Domains::Domain *Domains::DomainMgr::CreateDomain(const char *domainName)
+{
+    NGASSERT(domainName);
+    Util::PoolList<Domain *>::Iterator it = domainList.Begin();
+    Util::PoolList<Domain *>::Iterator itEnd = domainList.End();
+    for (; it != itEnd; ++it)
+    {
+        char nameBuff[128];
+        strcpy(nameBuff, (*it)->Name());
+        int rc = strcmp(nameBuff, domainName);
+        if (rc == 0)
+            return *it;
+    }
+
+
+    Domain *dom = new (Memory::GlobalHeap, eMemMgrTag_AssetManager) Domain;
+
+
+    unsigned int domRefMask = 4;
+
+    while (domRefMask & refMaskUsed)
+        domRefMask <<= 1;
+
+    dom->Init(domainName, domRefMask, NULL);
+    refMaskUsed |= domRefMask;
+    domainList.PushBack(dom);
+
+    return dom;
+}
+
+// inlined everywhere
+Util::PoolList<Domains::Domain *>::Iterator Domains::DomainMgr::DestroyDomain(Util::PoolList<Domain *>::Iterator it)
+{
+    Domain *dom = *it;
+    refMaskUsed &= ~dom->RefMask();
+    dom->Done();
+    Delete(Memory::GlobalHeap, dom);
+    return domainList.Erase(it);
+}
+
+// inlined everywhere
+Domains::Domain *Domains::DomainMgr::FindDomain(const char *domainName)
+{
+    Util::PoolList<Domain *>::Iterator it = domainList.Begin();
+    Util::PoolList<Domain *>::Iterator itEnd = domainList.End();
+    for (; it != itEnd; ++it)
+    {
+        char nameBuff[128];
+        strcpy(nameBuff, (*it)->Name());
+        int rc = strcmp(nameBuff, domainName);
+        if (rc == 0)
+            return *it;
+    }
+    return NULL;
+}
+
+// inlined everywhere
+Domains::Domain *Domains::DomainMgr::DomainRequest(const char *domainName, ProgressCB *progressCB, unsigned short langID)
+{
+    char cleanName[256];
+    HARDWIRE_CleanupDomainName(cleanName, domainName);
+    Domain *dom = FindDomain(cleanName);
+    if (dom)
+    {
+        if (dom->GetStatus() <= Domain::ACTIVE)
+            return dom;
+        return NULL;
+    }
+    dom = CreateDomain(cleanName);
+    dom->StartLoading(langID, progressCB);
+    return dom;
+}
+
+// inlined everywhere
+void Domains::HARDWIRE_CleanupDomainName(char *cleanName, const char *domainName)
+{
+    char *dst = cleanName;
+    const char *src = domainName;
+    while (*src)
+    {
+        *dst = tolower(*src);
+        src++;
+        dst++;
+    }
+    *dst = 0;
+}
+
+// inlined everywhere
+void Domains::DomainMgr::DomainDiscard(const char *domainName)
+{
+    char cleanName[256];
+    HARDWIRE_CleanupDomainName(cleanName, domainName);
+    Domain *dom = FindDomain(cleanName);
+    NGASSERT(dom);
+    DomainDiscard(dom);
+}
+
+// inlined everywhere
+void Domains::DomainMgr::DomainDiscard(Domain *domain)
+{
+    domain->StartUnloading();
+}
+
+// inlined everywhere
+void Domains::DomainMgr::ActivateDomain(const char *domainName, ProgressCB *progressCB)
+{
+    char cleanName[256];
+    HARDWIRE_CleanupDomainName(cleanName, domainName);
+    Domain *dom = FindDomain(cleanName);
+    NGASSERT(dom);
+    dom->Engage(progressCB);
+}
+
+// inlined everywhere
+bool Domains::DomainMgr::IsDomainUnloading()
+{
+    Util::PoolList<Domain *>::Iterator it = domainList.Begin();
+    Util::PoolList<Domain *>::Iterator itEnd = domainList.End();
+    for (; it != itEnd; ++it)
+    {
+        if ((*it)->IsUnloading())
+            return true;
     }
     return false;
 }
-namespace Domains { bool IsDomainUnloading(); }
-bool Domains::IsDomainUnloading() {
-    return AnyUnloading__(domainMod.domainMgr->domainList.Begin(), domainMod.domainMgr->domainList.End());
-}
 
-// 0x80230F1C, size 0x2F8, line 204
-// TODO: Domains::Domain * Domains::DomainMgr::CreateDomain(const char *)
-//   locals: unsigned int domRefMask; int rc; char nameBuff[128]
+// inlined everywhere
+void Domains::DomainMgr::Update()
+{
+    Util::PoolList<Domain *>::Iterator it = domainList.Begin();
+    Util::PoolList<Domain *>::Iterator itEnd = domainList.End();
+    while (it != itEnd)
+    {
+        Domain *dom = *it;
+        dom->Update();
+        if (dom->GetStatus() == Domain::OBSOLETE)
+            it = DestroyDomain(it);
+        else
+            ++it;
+    }
+}
