@@ -1,52 +1,53 @@
-// 0x80025480, size 0x10, line 36
-void World::_OGCounterEntity::Deactivate() {
-    this->Destroy();
-}
+// xCounter.cpp: written by hand, 13 of 13 functions match the original (REV0).
 
-// 0x80025490, size 0x50, line 36
-void World::_OGCounterEntity::Destroy() {
-    this->~_OGCounterEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
+// rat xDebugTweak.h:42, debug size 0x8c
+inline tweak_callback tweak_callback::create_update(void (*on_update)(const tweak_info &))
+{ tweak_callback cb = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, on_update, NULL, NULL }; return cb; }
 
-// 0x80025540, size 0x8, line 36
-void World::_OGCounterSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x80025550, size 0x4C, line 36
-World::EntityStub *World::_OGCounterSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x800255A0, size 0x18, line 36
-void World::_OGCounterSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
+// 0x80025BE0, size 0x1BC, line 384
+// !! not matching yet, text of rat xCounter.cpp:214
+void xCounterParseTag(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &splitTag)
+{
+    j.reset_flags();
+    j.flag.invisible = j.flag.ethereal = true;
+    if (splitTag.action.size != 1 || splitTag.action.text[0] != ':' || !splitTag.value.size)
         return;
+
+    char buffer[64];
+    const char* c = splitTag.value.text;
+    while (c <= splitTag.value.text + splitTag.value.size && c) {
+        if (*c == '}') break;
+        c++;
     }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
+
+    U32 size = c - splitTag.value.text;
+    U64 id = xUIDMgrFindUID(xStrHash(splitTag.value.text, size));
+    if (!id) return;
+    xCounter* counter = (xCounter*)zSceneFindObject(id);
+    if (!counter) return;
+    xASSERT(counter->baseType == eBaseTypeCounter);
+
+    j.flag.insert = j.flag.dynamic = true;
+    sprintf(buffer, "%d", counter->count);
+    char* text = (char*)j.context;
+    sprintf(text, "%.*s", 31, buffer);
+    j.context_size = 32;
 }
 
-// 0x800255C0, size 0x64, line 36
-World::Entity *World::_OGCounterSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World16_OGCounterEntity;
-        *(int *)t1 = 0x49920000;
-    }
-    return (World::Entity *)t1;
+OG_ASSET_TYPE(Counter, eBaseTypeCounter)
+
+
+
+
+// inlined everywhere, debug size 0xf4
+void add_tweaks(xCounter &counter)
+{
 }
 
 // 0x80025670, size 0x4, line 90
-void xCounterInit() {
+void xCounterInit()
+{
+
 }
 
 // 0x80025680, size 0x50, line 105
@@ -66,44 +67,52 @@ static inline void xCounterInit_(xBase *b, Sext::xCounterAsset *a) {
     t->state = 0;
     t->count = a->count;
 }
-void xCounterInit(void *b, void *a) {
- xCounterInit_((xBase *)b, (Sext::xCounterAsset *)a); 
+// 0x80025680, size 0x50, line 105
+void xCounterInit(void *b, void *asset)
+{
+ xCounterInit_((xBase *)b, (Sext::xCounterAsset *)asset);
 }
 
-#ifdef NON_MATCHING
-// 0x800256D0, size 0x6C, line 143. Compiles, but does not match the original code.
-void xCounterReset(xBase *a0) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    short t3;
-    int t4;
-    short t5;
-    int t1;
-    t1 = *(int *)((char *)a0 + 0x20);
-    t3 = *(short *)((char *)a0 + 0x24);
-    t4 = t1 + 20;
-    a0->id = *(unsigned long long *)t1;
-    a0->baseType = *(int *)((char *)t1 + 0x8);
-    a0->baseFlags = *(unsigned short *)((char *)t1 + 0xe) | 4;
-    a0->linkArray = (LinkAsset *)t4;
-    t5 = *(short *)((char *)t1 + 0x10);
-    *(unsigned short *)((char *)a0 + 0x24) = t5;
-    *(unsigned char *)((char *)a0 + 0x26) = 0;
-    if (t5 == t3) {
-        return;
+// inlined everywhere, debug size 0x70
+static void xCounterInit(xBase *b, xCounterAsset *asset)
+{
+    xCounterInit((xBase*)b, (xCounterAsset*)asset);
+}
+
+// 0x800256D0, size 0x6C, line 143
+void xCounterReset(xBase *b)
+{
+    xCounter *t = (xCounter *)b;
+
+    xVALIDATE_L(147, t);
+    xVALIDATE_L(148, t->asset);
+
+    xBaseInit(t, t->asset);
+    t->linkArray = (LinkAsset *)((U8 *)t->asset + sizeof(Sext::xCounterAsset) - 4);
+
+    S16 oldCount = t->count;
+    t->count = t->asset->count;
+    t->state = k_XCOUNTER_STATE_IDLE;
+    if (t->count != oldCount)
+    {
+        zEntEvent(t, 0, t, eEventCountChanged, NULL, (ForceEvent)1);
     }
-    zEntEvent(a0, 0, a0, 0xf878cbe1, 0, (ForceEvent)1);
 }
-#endif
-
 // 0x80025740, size 0xB4, line 180
-void xCounterSave(xCounter *ent, xSerial *s) {
+void xCounterSave(xCounter *ent, xSerial *s)
+{
     xBaseSave(ent, s);
+
+    xASSERT_L(162, ent);
+    xASSERT_L(163, s);
+
     s->Write(ent->state);
-    s->Write((short)ent->count);
+    s->Write(ent->count);
 }
 
 // 0x80025800, size 0xDC, line 202
-void xCounterLoad(xCounter *ent, xSerial *s) {
+void xCounterLoad(xCounter *ent, xSerial *s)
+{
     char tmp1[12];
     *(int *)tmp1 = 0;
     s->Read(tmp1, 4, -1);
@@ -125,139 +134,94 @@ void xCounterLoad(xCounter *ent, xSerial *s) {
     s->Read((char *)&tempCount, 2, 1);
 }
 
-#ifdef NON_MATCHING
-// 0x800258E0, size 0x2F4, line 235. Compiles, but does not match the original code.
-void xCounterEventCB(xBase *from, xBase *to, unsigned int a2, Sext::EventAny *genericParams) {
-    short oldCount;
-    switch (a2) {
-    case 2008542075: {
-        if (*(short *)genericParams > 0) {
-            ((xCounter *)to)->count -= *(short *)genericParams;
-        } else {
-            ((xCounter *)to)->count--;
-        }
-        zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
-        oldCount = ((xCounter *)to)->count;
-        if (oldCount <= 0) {
-            zEntEvent(to, 0, to, 0xafc4a7fd, 0, (ForceEvent)1);
-        } else {
-            EventNotifyCountIs params;
-            params.Value = oldCount;
-            zEntEvent(to, 0, to, 0xc7296509, &params, (ForceEvent)1);
-        }
-        break;
-    }
-    case 664930307: {
-        if (*(short *)genericParams > 0) {
-            ((xCounter *)to)->count += *(short *)genericParams;
-        } else {
-            ((xCounter *)to)->count++;
-        }
-        zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
-        oldCount = ((xCounter *)to)->count;
-        if (oldCount <= 0) {
-            zEntEvent(to, 0, to, 0xafc4a7fd, 0, (ForceEvent)1);
-        } else {
-            EventNotifyCountIs params_2;
-            params_2.Value = oldCount;
-            zEntEvent(to, 0, to, 0xc7296509, &params_2, (ForceEvent)1);
-        }
-        break;
-    }
-    case -1464258489:
-    case 949879232: {
-        ((xCounter *)to)->state = 0;
-        oldCount = ((xCounter *)to)->count;
-        ((xCounter *)to)->count = ((xCounter *)to)->asset->count;
-        if (((xCounter *)to)->asset->count != oldCount) {
-            zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
-        }
-        break;
-    }
-    case -1346066435: {
-        oldCount = ((xCounter *)to)->count;
-        ((xCounter *)to)->count = 0;
-        if (0 != oldCount) {
-            zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
-        }
-        ((xCounter *)to)->state = 1;
-        break;
-    }
-    case -1806886131: {
-        xBase *toParamWidgetPtr = 0;
-        if (genericParams && ((EventActionSetCount *)genericParams)->paramWidgetAssetID.internalUid != 0) {
-            toParamWidgetPtr = zSceneFindObject(((EventActionSetCount *)genericParams)->paramWidgetAssetID.internalUid);
-        }
-        short t1 = ((xCounter *)to)->count;
-        if (toParamWidgetPtr && toParamWidgetPtr->baseType == 0x49920000) {
-            ((xCounter *)to)->count = ((xCounter *)toParamWidgetPtr)->count;
-        } else {
-            ((xCounter *)to)->count = *(short *)genericParams;
-        }
-        if (((xCounter *)to)->count != t1) {
-            zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
-            EventNotifyCountIs params_4;
-            params_4.Value = ((xCounter *)to)->count;
-            zEntEvent(to, 0, to, 0xc7296509, &params_4, (ForceEvent)1);
-        }
-        break;
-    }
-    }
-}
-#endif
+// 0x800258E0, size 0x2F4, line 235
+void xCounterEventCB(xBase *from, xBase *to, unsigned int toEvent, Sext::EventAny *genericParams)
+{
+    xCounter *t = (xCounter *)to;
+    S16 oldCount;
 
-#ifdef NON_MATCHING
-// 0x80025BE0, size 0x1BC, line 384. Compiles, but does not match the original code.
-void xCounterParseTag(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
-    int t1;
-    int v2;
-    int v6;
-    char *v1;
-    char *c;
-    unsigned int size;
-    char v5;
-    int v4;
-    unsigned int v3;
-    unsigned long long v9;
-    void *t2;
-    xBase *t3;
-    char buffer[64];
-    *(unsigned short *)((char *)&j + 0x8) = 0;
-    *(unsigned char *)((char *)&j + 0x8) = (((*(unsigned char *)((char *)&j + 0x8) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x8) | 64) & 0xffffff7f);
-    if ((a3.action.size != 1 || *a3.action.text != 58) || !(int)a3.value.size) {
-        return;
-    }
-    v1 = a3.value.text;
-    c = v1;
-    while (c <= &v1[a3.value.size] && c) {
-        if (*c == 125) {
-            break;
+    xASSERT_L(242, to);
+    xASSERT_L(243, to->baseType == eBaseTypeCounter);
+
+    switch (toEvent)
+    {
+    case eEventDecrement:
+    {
+        S16 count = *(S16 *)genericParams;
+        if (count > 0)
+            t->count -= count;
+        else
+            t->count--;
+        zEntEvent(from, 0, t, eEventCountChanged, NULL, (ForceEvent)1);
+        if (t->count <= 0)
+        {
+            zEntEvent(t, 0, t, eEventExpired, NULL, (ForceEvent)1);
         }
-        c++;
-    }
-    size = (int)c - (int)v1;
-    for (v2 = 0, v3 = 0; v3 < size && *v1; v1++, v2 = (signed char)(v5 - v4) + v2 * 131, v3++) {
-        v4 = (*v1 >> 1) & (*v1 & 32);
-        v5 = *v1;
-    }
-    t1 = xSTAssetCountByType(0x49bc0000);
-    for (v6 = 0; v6 < t1; v6++) {
-        t2 = xSTFindAssetByType(0x49bc0000, v6, 0);
-        if ((unsigned int)*(int *)t2 == (unsigned int)v2) {
-            v9 = *(unsigned long long *)((char *)t2 + 0x8);
-            goto lab19_3;
+        else
+        {
+            EventNotifyCountIs params;
+            params.Value = t->count;
+            zEntEvent(t, 0, t, eEventCountIs, (Sext::EventAny *)&params, (ForceEvent)1);
         }
+        break;
     }
-    v9 = 0x0ULL;
-    lab19_3:;
-    if ((unsigned int)v9 | (unsigned int)(v9 >> 32)) {
-        t3 = zSceneFindObject(v9);
-        if (t3) {
-            *(unsigned char *)((char *)&j + 0x9) = (((*(unsigned char *)((char *)&j + 0x9) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x9) | 64) & 0xffffff7f);
-            sprintf(buffer, "%d", ((xCounter *)t3)->count);
-            sprintf((char *)j.context, "%.*s", 31, buffer);
-            j.context_size = 32;
+    case eEventIncrement:
+    {
+        S16 count = *(S16 *)genericParams;
+        if (count > 0)
+            t->count += count;
+        else
+            t->count++;
+        zEntEvent(from, 0, t, eEventCountChanged, NULL, (ForceEvent)1);
+        if (t->count <= 0)
+        {
+            zEntEvent(t, 0, t, eEventExpired, NULL, (ForceEvent)1);
         }
+        else
+        {
+            EventNotifyCountIs params;
+            params.Value = t->count;
+            zEntEvent(t, 0, t, eEventCountIs, (Sext::EventAny *)&params, (ForceEvent)1);
+        }
+        break;
+    }
+    case eEventDebugReset:
+    case eEventReset:
+        t->state = k_XCOUNTER_STATE_IDLE;
+        xASSERT_L(303, t->asset);
+        oldCount = t->count;
+        t->count = t->asset->count;
+        if (t->count != oldCount)
+        {
+            zEntEvent(from, 0, t, eEventCountChanged, NULL, (ForceEvent)1);
+        }
+        break;
+    case eEventExpired:
+        oldCount = t->count;
+        t->count = 0;
+        if (t->count != oldCount)
+            zEntEvent(from, 0, t, eEventCountChanged, NULL, (ForceEvent)1);
+        t->state = k_XCOUNTER_STATE_EXPIRED;
+        break;
+    case eEventSetCount:
+    {
+        EventActionSetCount *params = (EventActionSetCount *)genericParams;
+        xBase *toParamWidgetPtr = NULL;
+        if (params && params->paramWidgetAssetID.Get())
+            toParamWidgetPtr = zSceneFindObject(params->paramWidgetAssetID.Get());
+        oldCount = t->count;
+        if (toParamWidgetPtr && toParamWidgetPtr->baseType == eBaseTypeCounter)
+            t->count = ((xCounter *)toParamWidgetPtr)->count;
+        else
+            t->count = params->param0;
+        if (t->count != oldCount)
+        {
+            zEntEvent(from, 0, t, eEventCountChanged, NULL, (ForceEvent)1);
+            EventNotifyCountIs params;
+            params.Value = t->count;
+            zEntEvent(t, 0, t, eEventCountIs, (Sext::EventAny *)&params, (ForceEvent)1);
+        }
+        break;
+    }
     }
 }
-#endif

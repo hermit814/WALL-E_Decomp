@@ -1,66 +1,68 @@
-// 0x8003EDB0, size 0x10, line 15
-void World::_OGFunction_GeneratorEntity::Deactivate() {
-    this->Destroy();
+// xFunctionGenerator.cpp: written by hand, 8 of 10 functions match the original (REV0).
+// Only the machine-written version matches (src/generated/RT/Engine/Core/x/xFunctionGenerator.cpp):
+//   FunctionGeneratorEventWrapper, xFunctionGenerator_Init
+
+// rat xDebugTweak.h:39, debug size 0x90
+inline tweak_callback tweak_callback::create_expand(void (*on_expand)(const tweak_info &), void (*on_collapse)(const tweak_info &))
+{ tweak_callback cb = { NULL, NULL, NULL, NULL, NULL, on_expand, on_collapse, NULL, NULL, NULL }; return cb; }
+
+OG_ASSET_TYPE(Function_Generator, eBaseTypeFunctionGenerator)
+
+
+// 0x8003EFA0, size 0x10, line 21 (does not match yet)
+void FunctionGeneratorEventWrapper(xBase *from, xBase *to, unsigned int toEvent, Sext::EventAny *genericParams)
+{
+    ((xFunctionGenerator *)to)->HandleEvent(from, toEvent, genericParams);
 }
 
-// 0x8003EDC0, size 0x50, line 15
-void World::_OGFunction_GeneratorEntity::Destroy() {
-    this->~_OGFunction_GeneratorEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
+// inlined everywhere (text of rat xScene.cpp:150)
+static const char* xSceneID2Name(xScene* sc, U32 id)
+{
+    xASSERT_L(283, sc);
+    if (!sc)
+        return "";
+
+    if (sc->id2Name)
+        return sc->id2Name(id);
+    return NULL;
 }
 
-// 0x8003EE70, size 0x8, line 15
-void World::_OGFunction_GeneratorSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
+// inlined everywhere, debug size 0x70
+void FunctionGeneratorExpandTweaks(const tweak_info &info)
+{
+    xFunctionGenerator* fg = (xFunctionGenerator*)info.context;
+    char name[128];
+    sprintf(name, "Widgets|Function Generator|%s", xSceneID2Name((xScene*)xglobals->sceneCur, fg->GetAsset()->id));
+    fg->AddTweaks(name);
 }
 
-// 0x8003EE80, size 0x4C, line 15
-World::EntityStub *World::_OGFunction_GeneratorSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
+// inlined everywhere, debug size 0x48
+void FunctionGeneratorStartTweak(const tweak_info &info)
+{
+    xFunctionGenerator* fg = (xFunctionGenerator*)info.context;
+    if (fg->IsStarted())
+        fg->Stop();
+    fg->Start();
 }
 
-// 0x8003EED0, size 0x18, line 15
-void World::_OGFunction_GeneratorSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
+// inlined everywhere, debug size 0x24
+void FunctionGeneratorStopTweak(const tweak_info &info)
+{
+    xFunctionGenerator* fg = (xFunctionGenerator*)info.context;
+    fg->Stop();
 }
 
-// 0x8003EEF0, size 0x68, line 15
-World::Entity *World::_OGFunction_GeneratorSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World27_OGFunction_GeneratorEntity;
-        *(int *)t1 = 0x49816c00;
-    }
-    return (World::Entity *)t1;
-}
-
-// 0x8003EFA0, size 0x10, line 21
-namespace {
-void FunctionGeneratorEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    ((xFunctionGenerator *)a1)->HandleEvent(a0, a2, a3);
-}
-}
 
 // 0x8003EFB0, size 0x2F4, line 74
-void xFunctionGenerator::Update(float a0) {
+void xFunctionGenerator::Update(float dt)
+{
     int v1 = 0;
     if (this->baseFlags & 1 && this->started) {
         v1 = 1;
     }
     bool firedAny;
     if (v1) {
-        this->currentTime += a0;
+        this->currentTime += dt;
         if (!this->override) {
             if (this->asset->middleEnabled) {
                 if (this->currentTime < this->asset->middleTime) {
@@ -92,8 +94,8 @@ void xFunctionGenerator::Update(float a0) {
         do {
             firedAny = false;
             if (!this->currentState) {
-                float t1 = this->currentCycleWidth - this->currentPulseWidth;
-                if (this->currentTime - this->lastDownTime > t1) {
+                float currentOffWidth = this->currentCycleWidth - this->currentPulseWidth;
+                if (this->currentTime - this->lastDownTime > currentOffWidth) {
                     firedAny = true;
                     this->currentState = firedAny;
                     zEntEvent(this, 0, this, 0xb571b82, 0, (ForceEvent)1);
@@ -104,7 +106,7 @@ void xFunctionGenerator::Update(float a0) {
                     if (!v2) {
                         return;
                     }
-                    this->lastUpTime = this->lastDownTime + t1;
+                    this->lastUpTime = this->lastDownTime + currentOffWidth;
                 }
             }
             if (this->currentState && this->currentTime - this->lastUpTime > this->currentPulseWidth) {
@@ -129,8 +131,9 @@ void xFunctionGenerator::Update(float a0) {
 }
 
 // 0x8003F2B0, size 0x140, line 178
-void xFunctionGenerator::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch ((int)a1) {
+void xFunctionGenerator::HandleEvent(xBase *from, unsigned int toEvent, Sext::EventAny *genericParams)
+{
+    switch ((int)toEvent) {
     case 748488323:
         this->baseFlags |= 1;
         return;
@@ -156,8 +159,8 @@ void xFunctionGenerator::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny 
         return;
     case 238947151:
         this->override = true;
-        this->currentCycleWidth = *(float *)a2;
-        this->currentPulseWidth = ((EventActionLegacy *)a2)->param1;
+        this->currentCycleWidth = *(float *)genericParams;
+        this->currentPulseWidth = ((EventActionLegacy *)genericParams)->param1;
         return;
     case -687488019:
         this->override = false;
@@ -167,14 +170,37 @@ void xFunctionGenerator::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny 
     }
 }
 
+// inlined everywhere, debug size 0x58
+void xFunctionGenerator::Start()
+{
+    currentCycleWidth = asset->startCycleWidth;
+    currentPulseWidth = asset->startPulseWidth;
+    currentTime = 0.0f;
+    lastUpTime = 0.0f;
+    lastDownTime = 0.0f;
+    currentState = false;
+    started = true;
+    override = false;
+}
+
+// inlined everywhere, debug size 0xc
+void xFunctionGenerator::Stop()
+{
+    started = false;
+}
+
+// inlined everywhere, debug size 0xc
+void xFunctionGenerator::Reset()
+{
+    started = false;
+}
+
+
 // 0x8003F3F0, size 0x60, line 294
-void xFunctionGenerator_Init(xBase &base, xDynAsset &data, unsigned long size) {
-    if (!&base) return;
-    *(int *)((char *)&base + 0x1c) = (int)__vt__18xFunctionGenerator;
-    ((xFunctionGenerator *)&base)->asset = (xFunctionGeneratorAsset *)&data;
-    xBaseInit_(&base, (xBaseAsset *)&data);
-    base.eventFunc = FunctionGeneratorEventWrapper;
-    base.linkArray = (LinkAsset *)((char *)&data + 0x44);
-    ((xFunctionGenerator *)&base)->started = false;
-    ((xFunctionGenerator *)&base)->currentState = false;
+static inline void xBaseInit_(xBase *b, const xBaseAsset *a) {
+    b->id = a->id;
+    b->baseType = a->baseType;
+    b->baseFlags = a->baseFlags;
+    b->linkArray = 0;
+    b->baseFlags |= 4;
 }

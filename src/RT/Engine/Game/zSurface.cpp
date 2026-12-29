@@ -1,3 +1,5 @@
+// zSurface.cpp: written by hand, 2 of 2 functions match the original (REV0).
+
 // 0x801C3DC0, size 0x314, line 56
 static inline void zSurfaceInit_inl1(zSurfAssetIN * &t4, unsigned short &t5, zSurfaceProps * &t6, unsigned short t7, unsigned int &t8, xSurface *t9, void *t10, zSurfAssetIN *t11, zSurfaceProps * &t12) {
     for (; t5 < t7; t5++) {
@@ -47,11 +49,13 @@ static inline void zSurfaceInit_inl1(zSurfAssetIN * &t4, unsigned short &t5, zSu
         }
     }
 }
-void zSurfaceInit() {
+// 0x801C3DC0, size 0x314, line 56
+void zSurfaceInit()
+{
     unsigned int size;
     unsigned short nsurfs = xSTAssetCountByType(0x49c90000);
     xSurfaceInit(nsurfs);
-    void *t1 = xUIDMgrFindAsset(0x58da240e, 0);
+    void *asset2 = xUIDMgrFindAsset(0x58da240e, 0);
     if (nsurfs) {
         zsps = (zSurfaceProps *)xMemAlloc((Memory::GlobalHeapEnum)0, 288 * nsurfs, 0, (eMemMgrTag)20);
         unsigned short i = 0;
@@ -59,7 +63,7 @@ void zSurfaceInit() {
         xSurface *surf;
         zSurfaceProps *moprops;
         zSurfaceProps *v2;
-        zSurfaceInit_inl1(asset, i, moprops, nsurfs, size, surf, t1, asset, v2);
+        zSurfaceInit_inl1(asset, i, moprops, nsurfs, size, surf, asset2, asset, v2);
     } else {
         zsps = 0;
     }
@@ -82,9 +86,107 @@ void zSurfaceInit() {
     pDefaultSurface = &sDefaultSurface;
 }
 
+// inlined everywhere, debug size 0x114
+static void zSurfaceInitDefaultSurface()
+{
+    memset(&sDefaultSurfaceAsset, 0, sizeof(sDefaultSurfaceAsset));
+    memset(&sDefaultSurfaceProps, 0, sizeof(sDefaultSurfaceProps));
+    sDefaultSurface.friction = 1.0f;
+    sDefaultSurface.state = k_XSURFACE_STATE_ON;
+    sDefaultSurface.moprops = &sDefaultSurfaceProps;
+    sDefaultSurfaceProps.asset = &sDefaultSurfaceAsset;
+    sDefaultSurfaceAsset.game_damage_type = 0;
+    sDefaultSurfaceAsset.game_sticky = 0;
+    sDefaultSurfaceAsset.game_damage_flags = 0;
+    sDefaultSurfaceAsset.sld_start = 20;
+    sDefaultSurfaceAsset.sld_stop = 10;
+    sDefaultSurfaceAsset.phys_flags = 0;
+    sDefaultSurfaceAsset.friction = 1.0f;
+    sDefaultSurfaceAsset.oob_delay = -1.0f;
+}
+
+// inlined everywhere, debug size 0x2c
+static void zSurfaceExit()
+{
+    xSurfaceExit();
+
+    sMapperCount = 0;
+}
+
+// inlined everywhere, debug size 0xa4
+static void zSurfaceResetSurface(xSurface *surf)
+{
+    xASSERT_L(202, surf);
+
+    xSurfaceReset(surf);
+
+    surf->friction = ((zSurfaceProps*)surf->moprops)->asset->friction;
+}
+
+// inlined everywhere, debug size 0x8
+static S32 zSurfaceGetDamageType(const xSurface *surf)
+{
+    xASSERT_L(405, surf);
+
+    if (surf->moprops) {
+        zSurfAssetIN* sass = ((zSurfaceProps*)surf->moprops)->asset;
+        xASSERT_L(409, sass);
+        return sass->game_damage_type;
+    }
+    return 0;
+}
+
+// inlined everywhere, debug size 0x108
+static void zSurfaceSave(xSurface *ent, xSerial *s)
+{
+    xSurfaceSave(ent, s);
+
+    xASSERT_L(521, ent);
+    xASSERT_L(522, s);
+}
+
+// inlined everywhere, debug size 0x108
+static void zSurfaceLoad(xSurface *ent, xSerial *s)
+{
+    xSurfaceLoad(ent, s);
+
+    xASSERT_L(540, ent);
+    xASSERT_L(541, s);
+}
+
+// inlined everywhere (text of rat xGroup.cpp:191)
+static U32 xGroupGetItem(xGroup* g, U32 index)
+{
+    xASSERT_L(319, g);
+    xASSERT_L(320, g->asset);
+    xASSERT_L(323, index < g->asset->itemCount);
+
+    U32* idx = (U32*)((U8*)g->asset + sizeof(xGroupAsset));
+    return idx[index];
+}
+
+// inlined everywhere (text of rat xScene.cpp:150)
+static const char* xSceneID2Name(xScene* sc, U32 id)
+{
+    xASSERT_L(283, sc);
+    if (!sc)
+        return "";
+
+    if (sc->id2Name)
+        return sc->id2Name(id);
+    return NULL;
+}
+
+
+// empty also in the debug build
+void zSurfaceUpdate(xBase *to, xScene *sc, F32 dt)
+{
+}
+
 // 0x801C40E0, size 0xC0, line 543
-void zSurfaceEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    switch (a2) {
+void zSurfaceEventCB(xBase *to, xBase *a1, unsigned int toEvent, Sext::EventAny *toParamWidget)
+{
+    switch (toEvent) {
     case 10427:
         *(unsigned char *)((char *)a1 + 0x30) = 0;
         break;

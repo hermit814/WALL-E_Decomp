@@ -1,33 +1,49 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
-struct hkpConvexVerticesConnectivity : public hkReferencedObject { // size 0x20
-    hkpConvexVerticesConnectivity(hkFinishLoadedObjectFlag f) : hkReferencedObject(f) {}
-    virtual ~hkpConvexVerticesConnectivity();
-    char pad_8[24];
-};
 extern const hkClass hkReferencedObjectClass;
-extern const hkClass hkpConvexVerticesConnectivityClass;
+
+//
+// hkpConvexVerticesConnectivity
+//
+static void finishLoadedObjecthkpConvexVerticesConnectivity(void *p) {
+    hkFinishLoadedObjectFlag f;
+    f.m_finishing = 1;
+    new (p) hkpConvexVerticesConnectivity(f);
+}
+
+static void cleanupLoadedObjecthkpConvexVerticesConnectivity(void *p) { static_cast<hkpConvexVerticesConnectivity *>(p)->~hkpConvexVerticesConnectivity(); }
+
+static const void *getVtablehkpConvexVerticesConnectivity() {
+    union {
+        void *ptr HK_ALIGNED16;
+        char buf[sizeof(hkpConvexVerticesConnectivity)];
+    } u;
+    hkFinishLoadedObjectFlag f;
+    new (u.buf) hkpConvexVerticesConnectivity(f);
+    return u.ptr;
+}
+
 extern const hkTypeInfo hkpConvexVerticesConnectivityTypeInfo;
 
-static void finishLoadedObjecthkpConvexVerticesConnectivity(void *p) {
-    new (p) hkpConvexVerticesConnectivity(hkFinishLoadedObjectFlag());
-}
-static void cleanupLoadedObjecthkpConvexVerticesConnectivity(void *p) {
-    static_cast<hkpConvexVerticesConnectivity *>(p)->~hkpConvexVerticesConnectivity();
-}
-static __attribute__((noinline)) const void *getVtablehkpConvexVerticesConnectivity() {
-    union {
-        char buf[sizeof(hkpConvexVerticesConnectivity)];
-    } u __attribute__((aligned(16)));
-    hkpConvexVerticesConnectivity *p = new (u.buf) hkpConvexVerticesConnectivity(hkFinishLoadedObjectFlag());
-    return *reinterpret_cast<const void *const *>(p);
-}
+const hkTypeInfo hkpConvexVerticesConnectivityTypeInfo("hkpConvexVerticesConnectivity", finishLoadedObjecthkpConvexVerticesConnectivity, cleanupLoadedObjecthkpConvexVerticesConnectivity, getVtablehkpConvexVerticesConnectivity());
 
 static const hkInternalClassMember hkpConvexVerticesConnectivityClass_Members[] = {
-    { "vertexIndices", 0, 0, 22, 6, 0, 0x0, 8, 0 },
-    { "numVerticesPerFace", 0, 0, 22, 4, 0, 0x0, 20, 0 },
+    { "vertexIndices", 0, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_UINT16, 0, 0, HK_OFFSET_OF(hkpConvexVerticesConnectivity, m_vertexIndices), 0 },
+    { "numVerticesPerFace", 0, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_UINT8, 0, 0, HK_OFFSET_OF(hkpConvexVerticesConnectivity, m_numVerticesPerFace), 0 },
 };
 
-const hkTypeInfo hkpConvexVerticesConnectivityTypeInfo("hkpConvexVerticesConnectivity", finishLoadedObjecthkpConvexVerticesConnectivity, cleanupLoadedObjecthkpConvexVerticesConnectivity, getVtablehkpConvexVerticesConnectivity());
+extern const hkClass hkpConvexVerticesConnectivityClass;
+
 const hkClass hkpConvexVerticesConnectivityClass(
-    "hkpConvexVerticesConnectivity", &hkReferencedObjectClass, 32, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkpConvexVerticesConnectivityClass_Members), 2, 0, 0, 0);
+    "hkpConvexVerticesConnectivity",
+    &hkReferencedObjectClass, // parent
+    sizeof(hkpConvexVerticesConnectivity),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpConvexVerticesConnectivityClass_Members), // members
+    HK_COUNT_OF(hkpConvexVerticesConnectivityClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

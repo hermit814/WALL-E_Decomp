@@ -1,41 +1,102 @@
-// hkClassUpdate.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "hk.h"
 
-#define HK_BODIES
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
-#include "walle/havok_inline.h"
-// Emit the functions of unnamed namespaces, although some of their callers are still missing.
-#pragma force_active on
+extern const hkClass hkClassVersion1Class;
+extern const hkClass hkClassMemberClass;
 
-extern const unsigned char pool_0000[12]; const unsigned char pool_0000[12] = { 0, 8, 0, 4, 0, 16, 0, 6, 0, 32, 0, 8 };
-void pool_use_string(const char *);
-void pool_seed_strings_0() {
-    pool_use_string("hasVtable");
-    pool_use_string("numImplementedInterfaces");
-    pool_use_string("hkpConstraintInstance");
-}
-// Functions and globals defined in other units, or later in this one
-void updatePointerCharToCString(hkClassMember &a0);
+typedef hkPointerMap<const hkClass *, int> DoneClassMap;
 
-// 0x8034A74C, size 0xE0, TODO: walkMembers__27@unnamed@hkClassUpdate_cpp@FP7hkClassR26hkPointerMap<PC7hkClass,i>iPFR13hkClassMember_v
-// 0x8034A82C, size 0x2C, @anon::updatePointerCharToCString
 namespace {
-void updatePointerCharToCString(hkClassMember &a0) {
-    if ((int)a0.m_type.m_storage != 20) {
-        return;
+// what was already done to a class
+enum { DONE_VERSION1 = 1, DONE_CSTRING = 2, DONE_CONSTRAINT_INSTANCE = 4, DONE_ENUM_SIZE = 8 };
+
+void walkMembers(hkClass *classInOut, DoneClassMap &doneClasses, int flag, void (*callback)(hkClassMember &)) {
+    int doneFlags = doneClasses.getWithDefault(classInOut, 0);
+    if ((doneFlags & flag) == 0) {
+        doneClasses.insert(classInOut, doneFlags | flag);
+        for (int i = 0; i < classInOut->getNumDeclaredMembers(); ++i) {
+            hkClassMember &member = const_cast<hkClassMember &>(classInOut->getDeclaredMember(i));
+            const hkClass *memberClass = member.getClass();
+            if (memberClass) walkMembers(const_cast<hkClass *>(memberClass), doneClasses, flag, callback);
+            (*callback)(member);
+        }
+        if (classInOut->getParent()) walkMembers(classInOut->getParent(), doneClasses, flag, callback);
     }
-    if ((int)a0.m_subtype.m_storage != 2) {
-        return;
+}
+
+void updatePointerCharToCString(hkClassMember &member) {
+    if (member.getType() == hkClassMember::TYPE_POINTER && member.getSubType() == hkClassMember::TYPE_CHAR) {
+        member.setType(hkClassMember::TYPE_CSTRING);
+        member.setSubType(hkClassMember::TYPE_VOID);
     }
-    a0.m_type.m_storage = 29;
-    a0.m_subtype.m_storage = 0;
+}
+
+// Version 1 had a flag "hasVtable" where later versions keep the number of interfaces
+void updateClassVersion1Inplace(hkClass *classInOut, DoneClassMap &doneClasses) {
+    int doneFlags = doneClasses.getWithDefault(classInOut, 0);
+    if ((doneFlags & DONE_VERSION1) == 0) {
+        doneClasses.insert(classInOut, doneFlags | DONE_VERSION1);
+
+        int vtableOffset = hkClassVersion1Class.getMemberByName("hasVtable")->getOffset();
+        hkClass *c = classInOut;
+        while (c->getParent()) {
+            *reinterpret_cast<int *>(hkAddByteOffset(c, vtableOffset)) = 0;
+            c = c->getParent();
+        }
+        if (*reinterpret_cast<hkBool *>(hkAddByteOffset(c, vtableOffset))) {
+            int interfacesOffset = hkClassVersion1Class.getMemberByName("numImplementedInterfaces")->getOffset();
+            *reinterpret_cast<int *>(hkAddByteOffset(c, interfacesOffset)) += 1;
+        }
+        *reinterpret_cast<int *>(hkAddByteOffset(c, vtableOffset)) = 0;
+
+        for (int i = 0; i < classInOut->getNumDeclaredMembers(); ++i) {
+            const hkClassMember &member = classInOut->getDeclaredMember(i);
+            if (member.hasClass()) updateClassVersion1Inplace(const_cast<hkClass *>(member.getStructClass()), doneClasses);
+        }
+        if (classInOut->getParent()) updateClassVersion1Inplace(classInOut->getParent(), doneClasses);
+    }
+}
+
+void updateConstraintInstance300(const hkClass *classIn, DoneClassMap &doneClasses) {
+    int doneFlags = doneClasses.getWithDefault(classIn, 0);
+    if ((doneFlags & DONE_CONSTRAINT_INSTANCE) == 0) {
+        doneClasses.insert(classIn, doneFlags | DONE_CONSTRAINT_INSTANCE);
+        if (hkString::strCmp(classIn->getName(), "hkpConstraintInstance") == 0) {
+            const hkClassMember &member = classIn->getDeclaredMember(2);
+            const hkClassMember &subtype = hkClassMemberClass.getMember(4);
+            *reinterpret_cast<unsigned char *>(hkAddByteOffset(const_cast<hkClassMember *>(&member), subtype.getOffset())) = hkClassMember::TYPE_STRUCT;
+        }
+    }
+}
+
+void updateEnumSizeAndTypeZero(hkClassMember &member) {
+    if (member.getType() == hkClassMember::TYPE_ZERO) {
+        member.setType(member.getSubType());
+        member.setSubType(hkClassMember::TYPE_VOID);
+        member.getFlags().orWith(hkClassMember::SERIALIZE_IGNORED);
+    }
+    if (member.getType() == hkClassMember::TYPE_ENUM || member.getType() == hkClassMember::TYPE_FLAGS) {
+        // the size of an enum was kept in the flags
+        const short sizeAndType[3][2] = {{8, hkClassMember::TYPE_UINT8}, {16, hkClassMember::TYPE_UINT16}, {32, hkClassMember::TYPE_UINT32}};
+        for (int i = 0; i < 3; ++i) {
+            if (member.getFlags().get(sizeAndType[i][0])) {
+                member.setSubType(static_cast<hkClassMember::Type>(sizeAndType[i][1]));
+                member.getFlags().andWith(~sizeAndType[i][0]);
+            }
+        }
+    }
 }
 }
 
-// 0x8034A858, size 0x144, TODO: updateClassVersion1Inplace__27@unnamed@hkClassUpdate_cpp@FP7hkClassR26hkPointerMap<PC7hkClass,i>
-// 0x8034A99C, size 0xAC, TODO: updateConstraintInstance300__27@unnamed@hkClassUpdate_cpp@FPC7hkClassR26hkPointerMap<PC7hkClass,i>
-// 0x8034AA48, size 0x104, TODO: updateEnumSizeAndTypeZero__27@unnamed@hkClassUpdate_cpp@FR13hkClassMember
-// 0x8034AB4C, size 0x98, TODO: updateMetadataInplace__7hkClassFP7hkClassR26hkPointerMap<PC7hkClass,i>i
-// 0x8034ABE4, size 0x1EC, TODO: updateMetadataInplace__7hkClassFPP7hkClassi
+void hkClass::updateMetadataInplace(hkClass *classInOut, hkPointerMap<const hkClass *, int> &doneClasses, int sourceVersion) {
+    if (sourceVersion == 1) {
+        updateClassVersion1Inplace(classInOut, doneClasses);
+        updateConstraintInstance300(classInOut, doneClasses);
+    }
+    if (sourceVersion < 4) walkMembers(classInOut, doneClasses, DONE_CSTRING, updatePointerCharToCString);
+    if (sourceVersion < 5) walkMembers(classInOut, doneClasses, DONE_ENUM_SIZE, updateEnumSizeAndTypeZero);
+}
+
+void hkClass::updateMetadataInplace(hkClass **classes, int sourceVersion) {
+    DoneClassMap doneClasses;
+    for (int i = 0; classes[i] != 0; ++i) updateMetadataInplace(classes[i], doneClasses, sourceVersion);
+}

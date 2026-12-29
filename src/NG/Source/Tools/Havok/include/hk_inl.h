@@ -29,7 +29,7 @@ inline int hkThreadMemory::constSizeToRow(int size) {
 }
 inline void hkThreadMemory::deallocateChunkConstSize(void *p, int nbytes, HK_MEMORY_CLASS cl) {
     int row = constSizeToRow(nbytes);
-    FreeList &list = m_free_list[row];
+    hkThreadMemory::FreeList &list = m_free_list[row];
     if (list.m_numElem >= m_maxNumElemsOnFreeList) onRowFull(row, p);
     else list.put(p);
 }
@@ -60,19 +60,43 @@ inline void hkpClosestCdPointCollector::operator delete(void *p) { if (p) hkThre
 inline void *hkPlacementNew(void *p) { return p; }
 // passed by value to the constructors that finish loaded objects
 struct hkFinishFlag_ { int m_finishing; };
-// time base register
-inline unsigned int hkGetTimeBase() { register unsigned int t; asm { mftb t, 268 } return t; }
-// monitor stream commands (HK_TIMER_BEGIN, HK_TIMER_END, HK_TIMER_SPLIT_LIST ... of the original headers)
-struct hkTimerCommand_ { const char *m_name; unsigned int m_time; unsigned int m_pad; };
-struct hkTimerCommand2_ { const char *m_name; unsigned int m_time; const char *m_name2; unsigned int m_pad; };
-struct hkMonitorStream_ { char *m_start; char *m_end; char *m_capacity; char *m_capacityMinus16; };
-extern "C" hkMonitorStream_ *hkMonitorStream__m_instance;
-inline hkBool hkMemoryAvailable_(hkMonitorStream_ *s) { hkBool r; r.m_bool = s->m_end < s->m_capacityMinus16; return r; }
-inline bool hkIsTrue_(const hkBool &b) { return b.m_bool != 0; }
-#define HK_TIMER(name) { hkMonitorStream_ *s_ = hkMonitorStream__m_instance; if (hkMemoryAvailable_(s_).m_bool) { hkTimerCommand_ *h_ = (hkTimerCommand_ *)s_->m_end; h_->m_name = name; h_->m_time = hkGetTimeBase(); s_->m_end = (char *)(h_ + 1); } }
-#define HK_TIMER2(name, name2) { hkMonitorStream_ *s_ = hkMonitorStream__m_instance; if (hkMemoryAvailable_(s_).m_bool) { hkTimerCommand2_ *h_ = (hkTimerCommand2_ *)s_->m_end; h_->m_name = name; h_->m_time = hkGetTimeBase(); h_->m_name2 = name2; s_->m_end = (char *)(h_ + 1); } }
-#define HK_TIMER_B(name) { hkMonitorStream_ *s_ = hkMonitorStream__m_instance; if (hkIsTrue_(hkMemoryAvailable_(s_))) { hkTimerCommand_ *h_ = (hkTimerCommand_ *)s_->m_end; h_->m_name = name; h_->m_time = hkGetTimeBase(); s_->m_end = (char *)(h_ + 1); } }
-#define HK_TIMER_B2(name, name2) { hkMonitorStream_ *s_ = hkMonitorStream__m_instance; if (hkIsTrue_(hkMemoryAvailable_(s_))) { hkTimerCommand2_ *h_ = (hkTimerCommand2_ *)s_->m_end; h_->m_name = name; h_->m_time = hkGetTimeBase(); h_->m_name2 = name2; s_->m_end = (char *)(h_ + 1); } }
+// Timers: every command goes to the end of the monitor stream of the thread
+inline hkBool hkMonitorStream::memoryAvailable() { return getEnd() < getCapacityMinus16(); }
+inline void hkMonitorStream::TimerCommand::setTime() {
+    register unsigned int ticks;
+    asm { mftb ticks, 268 }
+    m_time0 = ticks;
+}
+inline void hkMonitorStream::TimerBeginListCommand::setTime() {
+    register unsigned int ticks;
+    asm { mftb ticks, 268 }
+    m_time0 = ticks;
+}
+#define HK_TIMER_COMMAND(NAME) \
+    { \
+        hkMonitorStream &mStream = hkMonitorStream::getInstance(); \
+        if (mStream.memoryAvailable()) { \
+            hkMonitorStream::TimerCommand *h = reinterpret_cast<hkMonitorStream::TimerCommand *>(mStream.getEnd()); \
+            h->m_commandAndMonitor = NAME; \
+            h->setTime(); \
+            mStream.setEnd(reinterpret_cast<char *>(h + 1)); \
+        } \
+    }
+#define HK_TIMER_BEGIN(NAME) HK_TIMER_COMMAND("Tt" NAME)
+#define HK_TIMER_END() HK_TIMER_COMMAND("Et")
+#define HK_TIMER_SPLIT_LIST(NAME) HK_TIMER_COMMAND("St" NAME)
+#define HK_TIMER_END_LIST() HK_TIMER_COMMAND("lt")
+#define HK_TIMER_BEGIN_LIST(LISTNAME, NAME) \
+    { \
+        hkMonitorStream &mStream = hkMonitorStream::getInstance(); \
+        if (mStream.memoryAvailable()) { \
+            hkMonitorStream::TimerBeginListCommand *h = reinterpret_cast<hkMonitorStream::TimerBeginListCommand *>(mStream.getEnd()); \
+            h->m_commandAndMonitor = "Lt" LISTNAME; \
+            h->setTime(); \
+            h->m_nameOfFirstSplit = "St" NAME; \
+            mStream.setEnd(reinterpret_cast<char *>(h + 1)); \
+        } \
+    }
 // stops in the debugger: single step for one instruction
 inline void HK_BREAKPOINT_() { register unsigned int n, m; asm { mfmsr m; ori n, m, 0x400; mtmsr n; mtmsr m } }
 // free list of hkThreadMemory for blocks whose size is known at compile time (hkThreadMemory::constSizeToRow)
@@ -105,8 +129,8 @@ inline void hkDealloc_(hkThreadMemory *m, void *p, int size) {
         onRowFull__14hkThreadMemoryFiPv(m, row, p);
     } else {
         m->m_free_list[row].m_numElem++;
-        ((FreeElem *)p)->m_next = m->m_free_list[row].m_head;
-        m->m_free_list[row].m_head = (FreeElem *)p;
+        ((hkThreadMemory::FreeElem *)p)->m_next = m->m_free_list[row].m_head;
+        m->m_free_list[row].m_head = (hkThreadMemory::FreeElem *)p;
     }
 }
 template <int N> inline void hkDealloc(void *p) { hkDealloc_(hkThreadMemory__s_threadMemoryInstance, p, N); }
@@ -147,10 +171,8 @@ struct hkpAgent1nSector;
 struct hkpVelocityAccumulatorOffset;
 struct hkpConstraintChainMatrix6Triple;
 struct hkVector8;
-struct hkSphere { hkVector4 m_pos; };
 struct hkValueIndexPair { int m_value; int m_index; };
 struct hkpJacobianSchema { enum SchemaType { SCHEMA_TYPE_NOP = 0 }; };
-struct hkpMoppCodeReindexedTerminal { unsigned int m_origTerminal; unsigned int m_reindexedTerminal; };
 struct hkpConstraintSchemaInfo { int m_v[3]; };
 struct hkpSurfaceConstraintInteraction { int m_v[4]; };
 struct hkpMoppCompilerChunkInfo { struct Chunk { int m_v[2]; }; };
@@ -885,12 +907,13 @@ struct hkpEntityCallbackUtil {
     static void fireEntityShapeSet(hkpEntity *);
 };
 #define HK_WARN(ID, TEXT) { char buf_[512]; hkErrStream stream_(buf_, sizeof(buf_)); stream_ << TEXT; hkError::getInstance().message(hkError::MESSAGE_WARNING, ID, buf_, __FILE__, __LINE__); }
-#define HK_ERROR(ID, TEXT) { char buf_[512]; hkErrStream stream_(buf_, sizeof(buf_)); stream_ << TEXT; hkError::getInstance().message(hkError::MESSAGE_ERROR, ID, buf_, __FILE__, __LINE__); HK_BREAKPOINT(ID); }
+#define HK_ERROR(ID, TEXT) { char buf_[512]; hkErrStream stream_(buf_, sizeof(buf_)); stream_ << TEXT; hkError::getInstance().message(hkError::MESSAGE_ERROR, ID, buf_, __FILE__, __LINE__); }
 struct hkpSimpleContactConstraintAtomUtil {
     static hkpSimpleContactConstraintAtom *allocateAtom(int numReservedContactPoints, int numExtraUserDatasA, int numExtraUserDatasB, int maxNumContactPoints);
     static void copyContents(hkpSimpleContactConstraintAtom *dst, const hkpSimpleContactConstraintAtom *src);
     static hkpSimpleContactConstraintAtom *expandOne(hkpSimpleContactConstraintAtom *oldAtom);
     static hkpSimpleContactConstraintAtom *optimizeCapacity(hkpSimpleContactConstraintAtom *oldAtom, int numFreeElements);
+    static void deallocateAtom(hkpSimpleContactConstraintAtom *atom) { hkThreadMemory::getInstance().deallocateChunk(atom, atom->m_sizeOfAllAtoms, HK_MEMORY_CLASS_DYNAMICS); }
 };
 struct hkpToiEvent { // size 0x70
     float m_time;
@@ -923,7 +946,6 @@ struct hkpCollidableRemovedEvent { // size 0xC
     hkpCollidable *m_collidable;
     hkBool m_collidableWasAdded;
 };
-extern const hkQuadReal hkQuadReal0000;
 namespace hkpWorldOperationUtil {
 void addConstraintImmediately(hkpWorld *world, hkpConstraintInstance *constraint, FireCallbacks fireCallbacks);
 void removeConstraintImmediately(hkpWorld *world, hkpConstraintInstance *constraint, FireCallbacks fireCallbacks);
@@ -978,6 +1000,13 @@ struct hkpWorldAgentUtil {
 };
 extern "C" hkpAgentNnEntry *hkAgentNnMachine_FindAgent(const hkpLinkedCollidable *collA, const hkpLinkedCollidable *collB);
 
+template <class T> inline T *hkAddByteOffset(T *base, int offset) { return reinterpret_cast<T *>(reinterpret_cast<unsigned long>(base) + offset); }
+
+// The one of a and b that is not x
+template <class T> inline T *hkSelectOther(T *x, T *a, T *b) { return (T *)((unsigned long)x ^ (unsigned long)a ^ (unsigned long)b); }
+
+inline hkpEntity *hkpConstraintInstance::getOtherEntity(const hkpEntity *entity) { return hkSelectOther(const_cast<hkpEntity *>(entity), m_entities[0], m_entities[1]); }
+
 // Objects of which there is one: they are made by hkBaseSystem::init in the order of the list
 extern hkSingletonInitNode *hkSingletonInitList;
 inline hkSingletonInitNode::hkSingletonInitNode(hkReferencedObject *(*createFunc)(), void **ptr) {
@@ -1011,3 +1040,7 @@ struct hkSweptTransformUtil {
 extern "C" long long OSGetTime(void);
 #define OS_BUS_CLOCK (*(unsigned int *)0x800000f8)
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
+inline void hkpAabbPhantom::ensureSpuAlignment() {
+    int capacity = m_overlappingCollidables.getCapacity();
+    if (capacity == 0 || m_overlappingCollidables.begin() != 0) m_overlappingCollidables.reserveExactly(hkMath::max2(4, capacity + 1));
+}

@@ -1,717 +1,700 @@
+// zProjectileTrajectory.cpp: written by hand, 37 of 37 functions match the original (REV0).
+
+// the functions that create the trajectories, in the order of eProjectileTrajectoryType
+static zProjectileTrajectory *(*trajectoryBuilders[eProjectileTrajectoryType_Count])(zFactory *) = {
+    zCreator<15, zProjectileTrajStraight, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajParabola, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajTrackTarget, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajHover, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajGravityParabola, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajWALLECubeMagnetic, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajLinear, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajGravityParabola, zProjectileTrajectory>::Create,
+    zCreator<15, zProjectileTrajEveLaser, zProjectileTrajectory>::Create,
+};
+
 // 0x8018BD60, size 0x68, line 41
-eProjectileType zProjectileTypes_GetTypeFromTrajectory(eProjectileTrajectoryType a0) {
-    switch (a0) {
-    case (eProjectileTrajectoryType)1:
-        return (eProjectileType)1;
-    case (eProjectileTrajectoryType)2:
-        return (eProjectileType)0;
-    case (eProjectileTrajectoryType)3:
-        return (eProjectileType)2;
-    case (eProjectileTrajectoryType)4:
-        return (eProjectileType)9;
-    case (eProjectileTrajectoryType)5:
-        return (eProjectileType)10;
-    case (eProjectileTrajectoryType)6:
-        return (eProjectileType)11;
-    case (eProjectileTrajectoryType)7:
-        return (eProjectileType)12;
-    case (eProjectileTrajectoryType)8:
-        return (eProjectileType)20;
-    case (eProjectileTrajectoryType)0:
+eProjectileType zProjectileTypes_GetTypeFromTrajectory(eProjectileTrajectoryType type)
+{
+    switch (type)
+    {
+    case eProjectileTrajectoryType_Parabola:
+        return eProjectileType_DefaultSphere_Lob;
+        break;
+    case eProjectileTrajectoryType_TrackTarget:
+        return eProjectileType_DefaultSphere_Straight;
+        break;
+    case eProjectileTrajectoryType_Hover:
+        return eProjectileType_DefaultSphere_Static;
+        break;
+    case eProjectileTrajectoryType_WALLE_Cube_Heavy:
+        return eProjectileType_WALLE_Cube_Heavy;
+        break;
+    case eProjectileTrajectoryType_WALLE_Cube_Magnetic:
+        return eProjectileType_WALLE_Cube_Magnetic_Attractive;
+        break;
+    case eProjectileTrajectoryType_WALLE_Cube_Battery:
+        return eProjectileType_WALLE_Cube_Energy;
+        break;
+    case eProjectileTrajectoryType_WALLE_Cube_Basic:
+        return eProjectileType_WALLE_Cube_Basic;
+        break;
+    case eProjectileTrajectoryType_Eve_Laser:
+        return eProjectileType_Eve_Laser_Basic;
+        break;
+    case eProjectileTrajectoryType_Straight:
     default:
-        return (eProjectileType)0;
+        return eProjectileType_DefaultSphere_Straight;
+        break;
     }
 }
 
 // 0x8018BDD0, size 0x78, line 76
-eProjectileTrajectoryType zProjectileTrajectoryTypes_GetTrajectoryFromType(eProjectileType a0) {
-    switch (a0) {
-    case (eProjectileType)1:
-    case (eProjectileType)3:
-    case (eProjectileType)6:
-    case (eProjectileType)7:
-        return (eProjectileTrajectoryType)1;
-    case (eProjectileType)0:
-        return (eProjectileTrajectoryType)2;
-    case (eProjectileType)2:
-    case (eProjectileType)5:
-        return (eProjectileTrajectoryType)3;
-    case (eProjectileType)9:
-    case (eProjectileType)14:
-    case (eProjectileType)15:
-    case (eProjectileType)16:
-        return (eProjectileTrajectoryType)4;
-    case (eProjectileType)19:
-        return (eProjectileTrajectoryType)6;
-    case (eProjectileType)13:
-        return (eProjectileTrajectoryType)6;
-    case (eProjectileType)10:
-    case (eProjectileType)17:
-        return (eProjectileTrajectoryType)5;
-    case (eProjectileType)11:
-    case (eProjectileType)18:
-        return (eProjectileTrajectoryType)6;
-    case (eProjectileType)12:
-        return (eProjectileTrajectoryType)7;
-    case (eProjectileType)20:
-    case (eProjectileType)21:
-    case (eProjectileType)22:
-        return (eProjectileTrajectoryType)8;
-    case (eProjectileType)4:
-    case (eProjectileType)8:
+eProjectileTrajectoryType zProjectileTrajectoryTypes_GetTrajectoryFromType(eProjectileType type)
+{
+    switch (type)
+    {
+    case eProjectileType_DefaultSphere_Lob:
+    case eProjectileType_Chaser_Lob:
+    case eProjectileType_RangerCat_Hairball:
+    case eProjectileType_RangerLobster_Rubberband:
+        return eProjectileTrajectoryType_Parabola;
+        break;
+    case eProjectileType_DefaultSphere_Straight:
+        return eProjectileTrajectoryType_TrackTarget;
+        break;
+    case eProjectileType_DefaultSphere_Static:
+    case eProjectileType_GenericFloatingItem:
+        return eProjectileTrajectoryType_Hover;
+        break;
+    case eProjectileType_WALLE_Cube_Heavy:
+    case eProjectileType_WALLE_Cube_Heavy_Flag_Red:
+    case eProjectileType_WALLE_Cube_Heavy_Flag_Blue:
+    case eProjectileType_WALLE_Cube_Super_Heavy:
+        return eProjectileTrajectoryType_WALLE_Cube_Heavy;
+        break;
+    case eProjectileType_WALLE_Cube_Super_Heavy_Cluster_Bomb:
+        return eProjectileTrajectoryType_WALLE_Cube_Battery;
+        break;
+    case eProjectileType_WALLE_Cube_Heavy_Multiplayer:
+        return eProjectileTrajectoryType_WALLE_Cube_Battery;
+        break;
+    case eProjectileType_WALLE_Cube_Magnetic_Attractive:
+    case eProjectileType_WALLE_Cube_Magnetic_Repulsive:
+        return eProjectileTrajectoryType_WALLE_Cube_Magnetic;
+        break;
+    case eProjectileType_WALLE_Cube_Energy:
+    case eProjectileType_WALLE_Cube_Super_Energy:
+        return eProjectileTrajectoryType_WALLE_Cube_Battery;
+        break;
+    case eProjectileType_WALLE_Cube_Basic:
+        return eProjectileTrajectoryType_WALLE_Cube_Basic;
+        break;
+    case eProjectileType_Eve_Laser_Basic:
+    case eProjectileType_Eve_Laser_Power_Up_C:
+    case eProjectileType_Eve_Laser_Reflect:
+        return eProjectileTrajectoryType_Eve_Laser;
+        break;
+    case eProjectileType_Chaser_Straight:
+    case eProjectileType_TrapProjectile:
     default:
-        return (eProjectileTrajectoryType)0;
+        return eProjectileTrajectoryType_Straight;
+        break;
     }
+}
+
+// inlined everywhere, size 0xAC
+zProjectileTrajectory *zProjectileTrajectory::CreateTrajectory(eProjectileTrajectoryType type)
+{
+    xASSERT(type >= eProjectileTrajectoryType_Straight && type < eProjectileTrajectoryType_Count);
+    return trajectoryBuilders[type](zProjectileManager::Factory());
 }
 
 // 0x8018BE50, size 0x84, line 154
-void zProjectileTrajectory::Cleanup() {
-    zProjectileHavok *t1 = this->havokChild;
-    if (t1->havokSimObj.pRigidBody) {
-        xHavok_RemoveFromSimWorld(t1->havokSimObj.pRigidBody);
-        t1->havokSimObj.pRigidBody = 0;
-    }
-    delete t1->projectileCollisionListener;
-    zProjectileManager::factory.DeallocMem(this->havokChild);
-    this->havokChild = 0;
+void zProjectileTrajectory::Cleanup()
+{
+    havokChild->Cleanup();
+    zProjectileManager::Factory()->Destroy(havokChild);
+    havokChild = NULL;
 }
 
 // 0x8018BEE0, size 0x2B0, line 164
-void zProjectileTrajectory::Setup(zProjectile *owner, zProjectileLaunchData *launchData, unsigned long long id) {
+void zProjectileTrajectory::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
     this->owner = owner;
-    this->model = launchData->model;
-    xEnt *t1 = launchData->attachedEnt;
-    if (t1) {
-        this->attachedEnt = t1;
-        this->attachedEntBone = launchData->attachedEntBone;
-        this->matrix = t1->model->Mat;
-    } else {
-        if (launchData->mat) {
-            this->matrix = *launchData->mat;
-        } else {
-            this->matrix = g_I3;
-        }
-        this->matrix.pos = launchData->launchPos;
+    model = launchData->model;
+    if (launchData->attachedEnt)
+    {
+        attachedEnt = launchData->attachedEnt;
+        attachedEntBone = launchData->attachedEntBone;
+        matrix = *xEntGetFrame(attachedEnt);
     }
-    World::ModelInstanceAsset *t2 = launchData->model;
-    if (t2 && t2->modelPrototypeID != 0) {
-        hkpShape *t3 = xOGRenderHelper::GetModelPrototypeEntity(t2)->collmeshBlob->pBodyShape;
-        void *t4 = zProjectileManager::factory.AllocMem(64, (eFactoryMemType)16);
-        void *v1;
-        if (!t4) {
-            v1 = 0;
-        } else {
-            if (t4) {
-                ((World::ModelPrototypeEntity *)t4)->modelProto.renderableGeomMap = (unsigned short *)__vt__16zProjectileHavok;
-                ((World::ModelPrototypeEntity *)t4)->modelProto.childTransforms = 0;
-            }
-            v1 = t4;
-        }
-        this->havokChild = (zProjectileHavok *)v1;
-        ((zProjectileHavok *)v1)->Setup(this, id, t3, owner->controller, launchData);
-        this->ReapplyAllInputParameterForces();
+    else
+    {
+        if (launchData->mat)
+            matrix = *launchData->mat;
+        else
+            matrix = g_I3;
+        matrix.pos = launchData->launchPos;
+    }
+
+
+    if (launchData->model && launchData->model->modelPrototypeID)
+    {
+        World::ModelPrototypeEntity *proto = xOGRenderHelper::GetModelPrototypeEntity(launchData->model);
+        hkpShape *shape = proto->collmeshBlob->pBodyShape;
+
+        havokChild = zProjectileManager::Factory()->Create<zProjectileHavok>((eFactoryMemType)16);
+        havokChild->Setup(this, id, shape, owner->controller, launchData);
+
+
+        ReapplyAllInputParameterForces();
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8018C190, size 0x114, line 198. Compiles, but does not match the original code.
-void zProjectileTrajectory::ReapplyAllInputParameterForces() {
-    zProjectileHavok *t1 = this->havokChild;
-    t1->permenantAcceleration.x = 0.0f;
-    t1->permenantAcceleration.y = 0.0f;
-    t1->permenantAcceleration.z = 0.0f;
-    zProjectileHavok *t2 = this->havokChild;
-    zProjectileTrajectory *t3 = t2->parentTrajectory;
-    float t4 = *(int *)((char *)&xVec3::m_UnitAxisY + 0x4) * this->owner->m_dynamicData.antiGravity;
-    xVec3 tmp2;
-    *((int *)&tmp2) = *(int *)&xVec3::m_UnitAxisY;
-    zProjectileController *t5 = t3->owner->controller;
-    *(float *)((char *)&tmp2 + 0x4) = t4;
-    float t6 = t5->mass;
-    *(int *)((char *)&tmp2 + 0x8) = *(int *)((char *)&xVec3::m_UnitAxisY + 0x8);
-    float t7 = tmp2.y;
-    float t8 = tmp2.x * t6;
-    float t9 = tmp2.z;
-    t2->permenantAcceleration.x += t8;
-    float t10 = t2->permenantAcceleration.y;
-    tmp2.x = t8;
-    tmp2.y *= t6;
-    t2->permenantAcceleration.y += tmp2.y;
-    float t11 = t2->permenantAcceleration.z;
-    tmp2.z *= t6;
-    t2->permenantAcceleration.z += tmp2.z;
+// 0x8018C190, size 0x114, line 198
+void zProjectileTrajectory::ReapplyAllInputParameterForces()
+{
+    havokChild->ResetAcceleration();
+    havokChild->ApplyGravityDelta(owner->GetAntiGravity());
 }
-#endif
 
 // 0x8018C2B0, size 0xC8, line 205
-void zProjectileTrajectory::GetCurrentPositionAndLinearVelocity(xVec3 &position, xVec3 &linearVelocity) {
+void zProjectileTrajectory::GetCurrentPositionAndLinearVelocity(xVec3 &position, xVec3 &linearVelocity)
+{
     xMat4x3 transform;
-    hkVector4 tmp2;
-    hkVector4 tmp1;
-    hkTransform tmp3;
-    if (xHavok_GetRigidBodyDynamicData(this->havokChild->havokSimObj.pRigidBody, &tmp3, &tmp1, &tmp2)) {
-        xMat3x3Init(&transform, (const xVec3 *)&tmp3, (const xVec3 *)&tmp3.m_rotation.m_col1, (const xVec3 *)&tmp3.m_rotation.m_col2);
-        xVec3Copy(&transform.pos, (const xVec3 *)&tmp3.m_translation);
-        if (&linearVelocity) {
-            xVec3Copy(&linearVelocity, (const xVec3 *)&tmp1);
-        }
-    }
+    havokChild->GetTransform(&transform, &linearVelocity, NULL);
     position = transform.pos;
 }
 
 // 0x8018C380, size 0x94, line 219
-void zProjectileTrajectory::Update(float a0) {
-    this->prevMatrix = this->matrix;
+void zProjectileTrajectory::Update(F32 dt)
+{
+    prevMatrix = matrix;
 }
 
-#ifdef NON_MATCHING
-// 0x8018C420, size 0x1A8, line 225. Compiles, but does not match the original code.
-void zProjectileTrajectory::PostPlayerUpdate(float dt) {
-    if (!((const zProjectileTrajectory *)this)->havokChild->havokMode && this->attachedEnt) {
-        xModelGetBoneMat(this->matrix, *this->attachedEnt->model, this->attachedEntBone - 1);
-        zProjectileHavok *t1 = this->havokChild;
-        if (!t1->havokMode) {
-            xQuat tmp2;
-            xQuatFromMat(&tmp2, &this->matrix);
-            xQuatNormalize(&tmp2, &tmp2);
-            float t2 = this->matrix.pos.z;
-            hkVector4 tmp3;
-            tmp3.m_quad.m_a = ps_merge00(this->matrix.pos.x, this->matrix.pos.y);
-            tmp3.m_quad.m_b = ps_merge00(t2, 0.0f);
-            float t3 = tmp2.s;
-            float t4 = tmp2.v.z;
-            hkQuaternion tmp4;
-            tmp4.m_vec.m_quad.m_a = ps_merge00(tmp2.v.x, tmp2.v.y);
-            tmp4.m_vec.m_quad.m_b = ps_merge00(t4, t3);
-            xHavok_UpdateRigidBodyMotion(t1->havokSimObj.pRigidBody, tmp3, tmp4, dt);
-        }
-    } else {
-        switch (this->havokChild->havokMode) {
-        case (zProjectileHavok::eHavok_Mode)1:
-        case (zProjectileHavok::eHavok_Mode)2: {
-            zProjectileHavok *t5 = this->havokChild;
-            if (t5->havokMode == 1 && t5->permenantAcceleration.dot(t5->permenantAcceleration) > 0.0f) {
-                float t6 = t5->permenantAcceleration.z;
-                int tmp1;
-                *((__vec2x32float__ *)&tmp1) = ps_merge00(t5->permenantAcceleration.x, t5->permenantAcceleration.y);
-                *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t6, 0.0f);
-                hkpRigidBody *t7 = t5->havokSimObj.pRigidBody;
-                t7->activate();
-                ((VObj_0_21_7513 *)&t7->m_motion)->f21(&tmp1, dt);
-            }
-            break;
-        }
-        }
+// 0x8018C420, size 0x1A8, line 225
+void zProjectileTrajectory::PostPlayerUpdate(F32 dt)
+{
+    if (havokChild->GetHavokMode() == zProjectileHavok::KEYFRAME_HAVOK && attachedEnt)
+    {
+        xModelGetBoneMat(matrix, *attachedEnt->model, attachedEntBone - 1);
+        havokChild->SetTransform(&matrix, dt);
+    }
+    else if (havokChild->GetHavokMode() == zProjectileHavok::CONSTRAINED_HAVOK || havokChild->GetHavokMode() == zProjectileHavok::NORMAL_HAVOK)
+    {
+        havokChild->PostPlayerUpdate(dt);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8018C5D0, size 0x9C, line 239. Compiles, but does not match the original code.
-void zProjectileTrajectory::PostPhysicsUpdate(float a0) {
-    switch (this->havokChild->havokMode) {
-    case (zProjectileHavok::eHavok_Mode)1:
-    case (zProjectileHavok::eHavok_Mode)2: {
-        hkVector4 tmp1;
-        hkVector4 tmp2;
-        hkTransform tmp3;
-        if (xHavok_GetRigidBodyDynamicData(this->havokChild->havokSimObj.pRigidBody, &tmp3, &tmp1, &tmp2) && &this->matrix) {
-            xMat4x3Init(&this->matrix, (const xVec3 *)&tmp3, (const xVec3 *)&tmp3.m_rotation.m_col1, (const xVec3 *)&tmp3.m_rotation.m_col2, (const xVec3 *)&tmp3.m_translation);
-        }
-        break;
-    }
+// 0x8018C5D0, size 0x9C, line 239
+void zProjectileTrajectory::PostPhysicsUpdate(F32 dt)
+{
+    if (havokChild->GetHavokMode() == zProjectileHavok::CONSTRAINED_HAVOK || havokChild->GetHavokMode() == zProjectileHavok::NORMAL_HAVOK)
+    {
+        havokChild->GetTransform(&matrix, NULL, NULL);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8018C670, size 0x120, line 248. Compiles, but does not match the original code.
-void zProjectileTrajectory::ApplyForce(xVec3 &a0, float dt) {
-    switch (((const zProjectileTrajectory *)this)->havokChild->havokMode) {
-    case (zProjectileHavok::eHavok_Mode)1:
-    case (zProjectileHavok::eHavok_Mode)2: {
-        zProjectileHavok *t1 = this->havokChild;
-        if (ps_float(ps_sum0(((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectileHavok *)t1)->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) > 0.05f && a0.z * a0.z + (a0.x * a0.x + a0.y * a0.y) > 0.0f) {
-            int tmp1;
-            *((__vec2x32float__ *)&tmp1) = ps_merge00(a0.x, a0.y);
-            *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(a0.z, 0.0f);
-            hkpRigidBody *t2 = t1->havokSimObj.pRigidBody;
-            t2->activate();
-            ((VObj_0_21_7513 *)&t2->m_motion)->f21(&tmp1, dt);
-        }
-        break;
-    }
+// 0x8018C670, size 0x120, line 248
+void zProjectileTrajectory::ApplyForce(xVec3 &force, F32 dt)
+{
+    if (havokChild->GetHavokMode() == zProjectileHavok::CONSTRAINED_HAVOK || havokChild->GetHavokMode() == zProjectileHavok::NORMAL_HAVOK)
+    {
+        havokChild->ApplyForce(force, dt, false);
     }
 }
-#endif
 
 // 0x8018C790, size 0x68, line 257
-struct V4T__ : public hkVector4 {
- inline void s(float x, float y, float z, float w) { float *p = (float *)this; *(__vec2x32float__ *)p = psMerge00(x, y); p += 2; *(__vec2x32float__ *)p = psMerge00(z, w); }
- inline void s3(float x, float y, float z) { float *p = (float *)this; *(__vec2x32float__ *)p = psMerge00(x, y); p += 2; *(__vec2x32float__ *)p = psMerge00(z, 0.0f); }
- inline void sr(const float &x, const float &y, const float &z, const float &w) { float *p = (float *)this; *(__vec2x32float__ *)p = psMerge00(x, y); p += 2; *(__vec2x32float__ *)p = psMerge00(z, w); }
-};
-static inline void Hk__(V4T__ &o, const xVec3 &v) { o.s(v.x, v.y, v.z, 0.0f); }
-void zProjectileTrajectory::ApplySoftKeyframe(const xVec3 &a0, float a1) {
-    zProjectileHavok *h = this->havokChild; V4T__ pos; Hk__(pos, a0); hkpRigidBody *rb = h->havokSimObj.pRigidBody;
-    xHavok_UpdateRigidBodyMotion(rb, pos, rb->m_motion.m_motionState.m_sweptTransform.m_rotation1, a1);
+void zProjectileTrajectory::ApplySoftKeyframe(const xVec3 &position, F32 dt)
+{
+    havokChild->ApplySoftKeyframe(position, dt);
 }
 
 // 0x8018C800, size 0xCC, line 263
-extern "C" void setAngularVelocityAsCriticalOperation__12hkpRigidBodyFRC9hkVector4(hkpRigidBody *, const hkVector4 &);
-extern "C" void setLinearVelocityAsCriticalOperation__12hkpRigidBodyFRC9hkVector4(hkpRigidBody *, const hkVector4 &);
-static inline void HkS__(hkVector4 &o, const xVec3 &v) { o.set(v.x, v.y, v.z, 0.0f); }
-typedef zProjectileHavok::eHavok_Mode Mo__;
-static inline bool Md__(const zProjectileTrajectory *t) { Mo__ m = t->havokChild->havokMode; return m == (Mo__)2 || m == (Mo__)1; }
-void zProjectileTrajectory::ForceVelocities(const xVec3 &linearVelocity, const xVec3 &a1) {
-    int m = ((const zProjectileTrajectory *)this)->havokChild->havokMode; if (m != 2) if (m != 1) return; {
-        zProjectileHavok *h = this->havokChild;
-        hkVector4 l, a; HkS__(a, a1); setAngularVelocityAsCriticalOperation__12hkpRigidBodyFRC9hkVector4(h->havokSimObj.pRigidBody, a); HkS__(l, linearVelocity); setLinearVelocityAsCriticalOperation__12hkpRigidBodyFRC9hkVector4(h->havokSimObj.pRigidBody, l);
+void zProjectileTrajectory::ForceVelocities(const xVec3 &linearVelocity, const xVec3 &angularVelocity)
+{
+    if (havokChild->GetHavokMode() == zProjectileHavok::CONSTRAINED_HAVOK || havokChild->GetHavokMode() == zProjectileHavok::NORMAL_HAVOK)
+    {
+        havokChild->ForceVelocities(linearVelocity, angularVelocity);
     }
 }
 
 // 0x8018C8D0, size 0xD4, line 272
-void zProjectileTrajectory::SwitchHavokMode(zProjectileHavok::eHavok_Mode a0, zProjectileLaunchData *a1, zProjectileController *a2) {
-    if ((unsigned int)(a0 - 1) > 1) {
-        if (!a0) {
-            this->attachedEnt = a1->attachedEnt;
-            this->attachedEntBone = a1->attachedEntBone;
-            this->havokChild->SwitchHavokMode(a0, a1);
-        }
-    } else {
-        this->attachedEnt = 0;
-        this->attachedEntBone = -1;
-        this->havokChild->SwitchHavokMode(a0, a1);
+void zProjectileTrajectory::SwitchHavokMode(zProjectileHavok::eHavok_Mode mode, zProjectileLaunchData *launchData, zProjectileController *controller)
+{
+    switch (mode)
+    {
+    case zProjectileHavok::KEYFRAME_HAVOK:
+
+        attachedEnt = launchData->attachedEnt;
+        attachedEntBone = launchData->attachedEntBone;
+        havokChild->SwitchHavokMode(mode, launchData);
+        break;
+
+    case zProjectileHavok::NORMAL_HAVOK:
+    case zProjectileHavok::CONSTRAINED_HAVOK:
+
+        attachedEnt = NULL;
+        attachedEntBone = -1;
+        havokChild->SwitchHavokMode(mode, launchData);
+        break;
+
     }
-    if (a2 && a0) {
-        zProjectileHavok *t1 = this->havokChild;
-        t1->havokSimObj.pRigidBody->setMass(a2->mass);
-        t1->havokSimObj.pRigidBody->m_material.m_friction = a2->friction;
-        t1->havokSimObj.pRigidBody->m_material.m_restitution = a2->elasticity;
-        this->ReapplyAllInputParameterForces();
+
+
+    if (controller && mode != zProjectileHavok::KEYFRAME_HAVOK)
+    {
+        havokChild->SetRigidBodyParams(controller);
+        ReapplyAllInputParameterForces();
     }
 }
 
 // 0x8018C9B0, size 0xC4, line 302
-hkpConstraintInstance *zProjectileTrajectory::CreateConstraint(zProjectileTrajectory *a0, void *userInfo, hkpRagdollConstraintData *rcd) {
-    zProjectileHavok *t2;
-    zProjectileHavok *t1;
-    int t4;
-    int v1;
-    hkThreadMemory *t3;
-    hkpRigidBody *t5;
-    hkpRigidBody *t6;
-    t1 = a0->havokChild;
-    t2 = this->havokChild;
-    t3 = hkThreadMemory__s_threadMemoryInstance;
-    t4 = t3->allocateChunk(44, (HK_MEMORY_CLASS)44);
-    *(unsigned short *)((char *)t4 + 0x4) = 44;
-    v1 = t4;
-    if (t4) {
-        t5 = t2->havokSimObj.pRigidBody;
-        t6 = t1->havokSimObj.pRigidBody;
-        v1 = (int)__ct__21hkpConstraintInstanceFP9hkpEntityP9hkpEntityP17hkpConstraintDataQ221hkpConstraintInstance18ConstraintPriority((void *)t4, t5, t6, rcd, 1);
-    }
-    *(void **)((char *)v1 + 0x24) = userInfo;
-    xHavok_AddToSimWorldConstraint((hkpConstraintInstance *)v1);
-    if (rcd->m_memSizeAndFlags) {
-        rcd->m_referenceCount--;
-        if (!rcd->m_referenceCount && rcd) {
-            ((VObj_0_0_E8EA *)rcd)->f0(1);
-        }
-    }
-    return (hkpConstraintInstance *)v1;
+hkpConstraintInstance *zProjectileTrajectory::CreateConstraint(zProjectileTrajectory *other, void *userInfo, hkpRagdollConstraintData *rcd)
+{
+    return havokChild->CreateConstraint(other->havokChild, userInfo, rcd);
 }
 
 // 0x8018CA80, size 0xC, line 308
-int zProjectileTrajectory::GetNumConstraints() {
-    hkpRigidBody *t1 = this->havokChild->havokSimObj.pRigidBody;
-    return t1->getNumConstraints();
+int zProjectileTrajectory::GetNumConstraints()
+{
+    return havokChild->GetNumConstraints();
 }
 
 // 0x8018CA90, size 0x3C, line 314
-void zProjectileTrajectory::RemoveConstraint(hkpConstraintInstance *constraint) {
-    this->havokChild->havokSimObj.pRigidBody->getNumConstraints();
-    xHavok_RemoveFromSimWorldConstraint(constraint);
+void zProjectileTrajectory::RemoveConstraint(hkpConstraintInstance *constraint)
+{
+    havokChild->RemoveConstraint(constraint);
 }
 
 // 0x8018CAD0, size 0x60, line 320
-void zProjectileTrajectory::RemoveFromHavok() {
-    zProjectileHavok *t1 = this->havokChild;
-    if (t1->havokSimObj.pRigidBody) {
-        xHavok_RemoveFromSimWorld(t1->havokSimObj.pRigidBody);
-        t1->havokSimObj.pRigidBody = 0;
-    }
-    delete t1->projectileCollisionListener;
+void zProjectileTrajectory::RemoveFromHavok()
+{
+    havokChild->RemoveRigidBodyFromHavokWorld();
 }
 
 // 0x8018CB30, size 0x78, line 326
-bool zProjectileTrajectory::IsHittable(const xVec3 &a0, const xVec3 &a1, float a2, xVec3 &a3) {
-    float t1 = a1.x;
-    float t2 = t1 * a2 + a0.x;
-    float t3 = a1.y * a2 + a0.y;
+bool zProjectileTrajectory::IsHittable(const xVec3 &startPosition, const xVec3 &velocity, F32 time, xVec3 &targetVector)
+{
     xVec3 targetPosition;
-    targetPosition.x = t2;
-    targetPosition.z = a1.z * a2 + a0.z;
-    targetPosition.y = t3;
-    return this->ComputeTrajectory(a0, targetPosition, a3, 0.7853982f, 1000.0f, 0.0f);
+    targetPosition.AddScale(startPosition, velocity, time);
+    return ComputeTrajectory(startPosition, targetPosition, targetVector, DEG2RAD(45.0f), 1000.0f, 0.0f);
 }
 
 // 0x8018CBB0, size 0x28, line 334
-bool zProjectileTrajectory::IsHittable(const xVec3 &a0, const xVec3 &a1, xVec3 &a2) {
-    return this->ComputeTrajectory(a0, a1, a2, 0.7853982f, 1000.0f, 0.0f);
+bool zProjectileTrajectory::IsHittable(const xVec3 &startPosition, const xVec3 &targetPosition, xVec3 &targetVector)
+{
+    return ComputeTrajectory(startPosition, targetPosition, targetVector, DEG2RAD(45.0f), 1000.0f, 0.0f);
 }
 
-#ifdef NON_MATCHING
-// 0x8018CBE0, size 0x150, line 365. Compiles, but does not match the original code.
-void zProjectileTrajWALLECubeMagnetic::Setup(zProjectile *a0, zProjectileLaunchData *a1, unsigned long long a2) {
-    this->zProjectileTrajectory::Setup(a0, a1, a2);
-    this->repels = false;
-    this->phantomShereRadius = 8.0f;
-    hkpRigidBody *childBody = this->havokChild->havokSimObj.pRigidBody;
-    float t1 = *(float *)((char *)childBody + 0x110);
-    float t2 = *(float *)((char *)childBody + 0x114);
-    float t3 = *(float *)((char *)childBody + 0x118);
-    xVec3 pos;
-    pos.assign(t1, t2, t3);
-    hkVector4 min;
-    min.m_quad.m_a = ps_merge00(t1 - 8.0f, t2 - 8.0f);
-    min.m_quad.m_b = ps_merge00(t3 - 8.0f, 0.0f);
-    hkVector4 max;
-    max.m_quad.m_a = ps_merge00(t1 + 8.0f, t2 + 8.0f);
-    max.m_quad.m_b = ps_merge00(t3 + 8.0f, 0.0f);
-    hkAabb newAabb;
-    newAabb.m_min.operator=(min);
-    newAabb.m_max.operator=(max);
-    childBody = (hkpRigidBody *)hkThreadMemory__s_threadMemoryInstance->allocateChunk(208, (HK_MEMORY_CLASS)49);
-    childBody->m_memSizeAndFlags = 208;
-    if (childBody) {
-        childBody = (hkpRigidBody *)__ct__14hkpAabbPhantomFRC6hkAabbUi(childBody, &newAabb, 13);
+// inlined everywhere, size 0x78
+bool zProjectileTrajectory::IsHittable(eProjectileType type, zProjectileController *controller, const xVec3 &startPosition, const xVec3 &velocity, F32 time, xVec3 &targetVector)
+{
+    F32 speed = 0.0f;
+    F32 maxTime = 0.0f;
+    switch (type)
+    {
+    case eProjectileType_Eve_Laser_Basic:
+    case eProjectileType_Eve_Laser_Power_Up_C:
+    case eProjectileType_Eve_Laser_Reflect:
+        speed = 1.0f;
+        maxTime = controller->timeToTarget;
+        if (speed * maxTime > time)
+        {
+            targetVector = velocity;
+            return true;
+        }
+        return false;
     }
-    this->magnetPhantom = (hkpAabbPhantom *)childBody;
-    hkpPropertyValue tmp1;
-    childBody->addProperty(7777, tmp1);
-    this->magnetPhantom->m_userData = (unsigned long)this->havokChild;
-    xHavok_ImmediateAddToSimWorldPhantomObject(this->magnetPhantom);
+    return false;
 }
-#endif
+
+// 0x8018CBE0, size 0x150, line 365
+void zProjectileTrajWALLECubeMagnetic::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
+    zProjectileTrajectory::Setup(owner, launchData, id);
+    repels = false;
+    phantomShereRadius = 8.0f;
+
+    hkpRigidBody *childBody = GetRigidBody();
+    xVec3 pos = { childBody->getPosition().getSimdAt(0), childBody->getPosition().getSimdAt(1), childBody->getPosition().getSimdAt(2) };
+    hkVector4 min(pos.x - phantomShereRadius, pos.y - phantomShereRadius, pos.z - phantomShereRadius, 0.0f);
+    hkVector4 max(pos.x + phantomShereRadius, pos.y + phantomShereRadius, pos.z + phantomShereRadius, 0.0f);
+    hkAabb newAabb(min, max);
+    magnetPhantom = new hkpAabbPhantom(newAabb, 13);
+    hkpPropertyValue prop(1);
+
+    magnetPhantom->addProperty(7777, prop);
+    magnetPhantom->setUserData((unsigned long)havokChild);
+    xHavok_ImmediateAddToSimWorldPhantomObject(magnetPhantom);
+}
+
+// inlined everywhere, size 0x134
+void zProjectileTrajWALLECubeMagnetic::SetPhantomPosition(const xVec3 &position)
+{
+    hkVector4 min(position.x - phantomShereRadius, position.y - phantomShereRadius, position.z - phantomShereRadius, 0.0f);
+    hkVector4 max(position.x + phantomShereRadius, position.y + phantomShereRadius, position.z + phantomShereRadius, 0.0f);
+    hkAabb newAabb(min, max);
+    magnetPhantom->setAabb(newAabb);
+}
+
+// inlined everywhere, size 0x160
+void zProjectileTrajWALLECubeMagnetic::SetPhantomSphereRadius(F32 radius)
+{
+    hkVector4 min = magnetPhantom->getAabb().m_min;
+    xVec3 pos;
+    pos.assign(min(0) + phantomShereRadius, min(1) + phantomShereRadius, min(2) + phantomShereRadius);
+    phantomShereRadius = radius;
+    SetPhantomPosition(pos);
+}
 
 // 0x8018CDA0, size 0x9C, line 407
-void zProjectileTrajWALLECubeMagnetic::Cleanup() {
-    zProjectileHavok *t1 = this->havokChild;
-    if (t1->havokSimObj.pRigidBody) {
-        xHavok_RemoveFromSimWorld(t1->havokSimObj.pRigidBody);
-        t1->havokSimObj.pRigidBody = 0;
-    }
-    delete t1->projectileCollisionListener;
-    zProjectileManager::factory.DeallocMem(this->havokChild);
-    hkpAabbPhantom *t2 = this->magnetPhantom;
-    this->havokChild = 0;
-    if (t2) {
-        xHavok_ImmediateRemoveFromSimWorldPhantomObject(t2);
-    }
-    this->magnetPhantom = 0;
+void zProjectileTrajWALLECubeMagnetic::Cleanup()
+{
+    zProjectileTrajectory::Cleanup();
+    if (magnetPhantom)
+        xHavok_ImmediateRemoveFromSimWorldPhantomObject(magnetPhantom);
+    magnetPhantom = NULL;
 }
 
 // 0x8018CE40, size 0x84, line 417
-void zProjectileTrajWALLECubeMagnetic::RemoveFromHavok() {
-    zProjectileHavok *t1 = this->havokChild;
-    if (t1->havokSimObj.pRigidBody) {
-        xHavok_RemoveFromSimWorld(t1->havokSimObj.pRigidBody);
-        t1->havokSimObj.pRigidBody = 0;
-    }
-    delete t1->projectileCollisionListener;
-    if (this->magnetPhantom) {
-        xHavok_ImmediateRemoveFromSimWorldPhantomObject(this->magnetPhantom);
-    }
-    this->magnetPhantom = 0;
+void zProjectileTrajWALLECubeMagnetic::RemoveFromHavok()
+{
+    zProjectileTrajectory::RemoveFromHavok();
+    if (magnetPhantom)
+        xHavok_ImmediateRemoveFromSimWorldPhantomObject(magnetPhantom);
+    magnetPhantom = NULL;
 }
 
-#ifdef NON_MATCHING
-// 0x8018CED0, size 0x154, line 427. Compiles, but does not match the original code.
-void zProjectileTrajWALLECubeMagnetic::Update(float a0) {
-    xMat4x3Copy(&this->prevMatrix, &this->matrix);
-    float t1 = *(float *)((char *)this->havokChild->havokSimObj.pRigidBody + 0x114);
-    float t2 = *(float *)((char *)this->havokChild->havokSimObj.pRigidBody + 0x110);
-    float t3 = *(float *)((char *)this->havokChild->havokSimObj.pRigidBody + 0x118);
-    float t4 = this->phantomShereRadius;
+// 0x8018CED0, size 0x154, line 427
+void zProjectileTrajWALLECubeMagnetic::Update(F32 dt)
+{
+    zProjectileTrajectory::Update(dt);
+    const hkVector4 &hkPos = GetRigidBody()->getPosition();
     xVec3 pos;
-    pos.assign(t2, t1, t3);
-    int tmp1[4];
-    *(__vec2x32float__ *)tmp1 = ps_merge00(t2 - t4, t1 - t4);
-    *(__vec2x32float__ *)((char *)tmp1 + 0x8) = ps_merge00(t3 - t4, 0.0f);
-    int tmp2[4];
-    *(__vec2x32float__ *)tmp2 = ps_merge00(t2 + t4, t1 + t4);
-    *(__vec2x32float__ *)((char *)tmp2 + 0x8) = ps_merge00(t3 + t4, 0.0f);
-    hkAabb tmp3;
-    tmp3.m_min.m_quad.m_a = *(__vec2x32float__ *)tmp1;
-    tmp3.m_min.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp1 + 0x8);
-    tmp3.m_max.m_quad.m_a = *(__vec2x32float__ *)tmp2;
-    tmp3.m_max.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp2 + 0x8);
-    this->magnetPhantom->setAabb(tmp3);
+    pos.assign(hkPos(0), hkPos(1), hkPos(2));
+    SetPhantomPosition(pos);
 }
-#endif
 
 // 0x8018D030, size 0x788, line 438
-// TODO: void zProjectileTrajWALLECubeMagnetic::PostPlayerUpdate(float)
-//   locals: xVec3 forceVec; hkVector4 *magnetPos; hkArray<hkpCollidable *> *overlaps; float phantomRad2; int c; hkpPhantom
-//            *phantom; hkpRigidBody *rBody; hkVector4 objDist; xBase *bodyOwner; int prop; xVec3 vel; hkpCharacterProxyCin
-//           fo info; hkpCharacterProxy *npcProxy; zNPCEntity *npcEnt; hkVector4 vel; hkpCharacterProxy *playerProxy
+void zProjectileTrajWALLECubeMagnetic::PostPlayerUpdate(F32 dt)
+{
+    zProjectileTrajectory::PostPlayerUpdate(dt);
+    xVec3 forceVec;
+
+    const hkVector4 &magnetPos = havokChild->havokSimObj.pRigidBody->getPosition();
+
+    hkArray<hkpCollidable *> &overlaps = magnetPhantom->getOverlappingCollidables();
+    F32 phantomRad2 = phantomShereRadius * phantomShereRadius;
+    for (int c = 0; c < overlaps.getSize(); c++)
+    {
+        hkVector4 objDist = magnetPos;
+        hkpRigidBody *rBody = hkGetRigidBody(overlaps[c]);
+        hkpPhantom *phantom = hkGetPhantom(overlaps[c]);
+
+        if (rBody)
+        {
+            objDist.sub3clobberW(rBody->getPosition());
+
+            if (!(objDist.lengthSquared3() > phantomRad2))
+            {
+                xBase *bodyOwner = (xBase *)rBody->getUserData();
+                if (rBody->hasProperty(222))
+                {
+
+                    int prop = rBody->getProperty(222).getInt();
+
+                    if ((prop > 0 && !repels) || (prop < 0 && repels))
+                    {
+                        forceVec.assign(rBody->getPosition()(0) - magnetPos(0), rBody->getPosition()(1) - magnetPos(1), rBody->getPosition()(2) - magnetPos(2));
+
+
+                        forceVec.normalize();
+                        forceVec.Scale(50.0f * rBody->getMass());
+
+                        if (rBody->getProperty(222).getInt() > 0)
+                            forceVec.negate();
+                        rBody->applyForce(dt, hkVector4(forceVec.x, forceVec.y, forceVec.z, 0.0f));
+                    }
+                }
+
+                else if (bodyOwner && bodyOwner->baseType == eBaseTypePlayer && owner->GetPlayerOwner() != bodyOwner && owner->GetTimeInAir() >= 0.0f)
+                {
+                    forceVec.assign(rBody->getPosition()(0) - magnetPos(0), rBody->getPosition()(1) - magnetPos(1), rBody->getPosition()(2) - magnetPos(2));
+
+
+                    forceVec.normalize();
+                    forceVec.Scale(50.0f * rBody->getMass());
+                    if (!repels)
+                        forceVec.negate();
+                    rBody->applyForce(dt, hkVector4(forceVec.x, forceVec.y, forceVec.z, 0.0f));
+                }
+            }
+        }
+        else if (phantom)
+        {
+            xBase *bodyOwner = (xBase *)phantom->getUserData();
+            if (phantom->hasProperty(222))
+            {
+                zNPCEntity *npcEnt = (zNPCEntity *)phantom->getUserData();
+                int prop = phantom->getProperty(222).getInt();
+                hkpCharacterProxy *npcProxy = npcEnt->GetCharacterProxy();
+                objDist.sub3clobberW(npcProxy->getPosition());
+
+                if (objDist.lengthSquared3() > phantomShereRadius * phantomShereRadius)
+                    continue;
+                hkpCharacterProxyCinfo info;
+                npcProxy->getCinfo(info);
+
+                if ((prop > 0 && !repels) || (prop < 0 && repels))
+                {
+                    forceVec.assign(npcProxy->getPosition()(0) - magnetPos(0), npcProxy->getPosition()(1) - magnetPos(1), npcProxy->getPosition()(2) - magnetPos(2));
+
+
+
+                    if (phantom->getProperty(222).getInt() > 0)
+                        forceVec.negate();
+                    if (info.m_characterMass > 0.0f)
+                        forceVec.Scale(info.m_characterMass * dt);
+
+                    xVec3 vel = *npcEnt->GetVelocity();
+                    forceVec += vel;
+                    npcEnt->SetVelocity(forceVec);
+                    npcEnt->UpdateWithVelocity(dt);
+                }
+            }
+
+            else if (bodyOwner && bodyOwner->baseType == eBaseTypePlayer && owner->GetPlayerOwner() != bodyOwner && owner->GetTimeInAir() >= 0.0f)
+            {
+
+                hkpCharacterProxy *playerProxy = ((zPlayer *)bodyOwner)->GetCharacterProxy();
+                objDist.sub3clobberW(playerProxy->getPosition());
+
+                if (objDist.lengthSquared3() > phantomRad2)
+                    continue;
+                hkVector4 vel = playerProxy->getLinearVelocity();
+                hkpCharacterProxyCinfo info;
+                playerProxy->getCinfo(info);
+                forceVec.assign(playerProxy->getPosition()(0) - magnetPos(0), playerProxy->getPosition()(1) - magnetPos(1), playerProxy->getPosition()(2) - magnetPos(2));
+
+
+                forceVec.normalize();
+                if (!repels)
+                    forceVec.negate();
+                if (info.m_characterMass > 0.0f)
+                    forceVec.Scale(info.m_characterMass * dt);
+                vel.add3clobberW(hkVector4(forceVec.x, forceVec.y, forceVec.z, 0.0f));
+                xHavok_UpdateCharacterProxyMotion(playerProxy, vel, dt, NULL, NULL);
+            }
+        }
+    }
+}
 
 // 0x8018D9A0, size 0x1D4, line 554
-static inline float ComputeTrajectory_inl1(const xVec3 &t2) {
-    return t2.y;
-}
-static inline bool ComputeTrajectory_inl2(xVec3 &t3, float t4, float t6, zProjectileTrajLinear *t7) {
-    if (t4 * xrsqrt(t4) > 0.0f) {
-        t6 = t3.z * t3.z + (t3.x * t3.x + t3.y * t3.y);
-        t3.Scale(t3, 1.0f / (t6 * xrsqrt(t6)));
-    }
-    v3smul(&t3, &t3, (&((zProjectile *)t7->owner)->m_dynamicData)->trajLaunchSpeed);
+bool zProjectileTrajLinear::ComputeTrajectory(const xVec3 &startPosition, const xVec3 &targetPosition, xVec3 &targetVector, F32 maxLaunchAngle, F32 maxAllowedLaunchSpeed, F32 gravityDelta)
+{
+    targetVector = targetPosition;
+    targetVector -= startPosition;
+    F32 len = targetVector.length();
+    if (len > 0.0f)
+        targetVector.normalize();
+    targetVector *= owner->GetSpeed();
     return true;
 }
-static inline bool ComputeTrajectory_inl3(float t8, const xVec3 &t9, const xVec3 &t10, xVec3 &t11, float t12, zProjectileTrajLinear *t13) {
-    float t14 = t10.z;
-    float t15 = t8 - t9.x;
-    float t1 = ComputeTrajectory_inl1(t10) - t9.y;
-    t11 = t10;
-    t11.assign(t15, t1, t14 - t9.z);
-    return ComputeTrajectory_inl2(t11, (t14 - t9.z) * (t14 - t9.z) + (t15 * t15 + t1 * t1), t12, t13);
-}
-bool zProjectileTrajLinear::ComputeTrajectory(const xVec3 &a0, const xVec3 &a1, xVec3 &a2, float a3, float a4, float a5) {
-    float t5;
-    int d__ __attribute__((aligned(16)));
-    return ComputeTrajectory_inl3((float)a1.x, a0, a1, a2, t5, this);
-}
 
-#ifdef NON_MATCHING
-// 0x8018DB80, size 0x424, line 568. Compiles, but does not match the original code.
-bool zProjectileTrajGravityParabola::ComputeTrajectory(const xVec3 &startPosition, const xVec3 &targetPosition, xVec3 &targetVector, float maxLaunchAngle, float maxAllowedLaunchSpeed, float gravityDelta) {
-    float parabolaAngle;
+// 0x8018DB80, size 0x424, line 568
+bool zProjectileTrajGravityParabola::ComputeTrajectory(const xVec3 &startPosition, const xVec3 &targetPosition, xVec3 &targetVector, F32 maxLaunchAngle, F32 maxAllowedLaunchSpeed, F32 gravityDelta)
+{
+    F32 parabolaAngle;
     xParabola results;
-    xVec3 xzProjectedUnitVector;
-    xVec3 velocityDirection;
-    xzProjectedUnitVector.x = targetPosition.x - startPosition.x;
-    xzProjectedUnitVector.z = targetPosition.z - startPosition.z;
+    xVec3 velocityDirection, xzProjectedUnitVector;
+    xzProjectedUnitVector.Sub(targetPosition, startPosition);
     xzProjectedUnitVector.y = 0.0f;
-    if (xzProjectedUnitVector.z * xzProjectedUnitVector.z + (xzProjectedUnitVector.x * xzProjectedUnitVector.x + 0.0f * 0.0f) > 0.0f) {
-        xzProjectedUnitVector.Scale(xinvsqrt(xzProjectedUnitVector.z * xzProjectedUnitVector.z + (xzProjectedUnitVector.x * xzProjectedUnitVector.x + 0.0f * 0.0f)));
-    }
-    if (xParabola::GenerateParabolaFromLaunchVelocity(results, &startPosition, &targetPosition, maxAllowedLaunchSpeed, -(-9.8f + gravityDelta), true, false)) {
-        velocityDirection.assign(results.initVel.x, results.initVel.y, results.initVel.z);
-        if (results.initVel.z * results.initVel.z + (velocityDirection.x * velocityDirection.x + results.initVel.y * results.initVel.y) > 0.0f) {
-            velocityDirection.Scale(xinvsqrt(results.initVel.z * results.initVel.z + (velocityDirection.x * velocityDirection.x + results.initVel.y * results.initVel.y)));
-        }
-        float t1 = xzProjectedUnitVector.dot(velocityDirection);
-        parabolaAngle = xacos(t1);
-        if (parabolaAngle <= maxLaunchAngle) {
-            targetVector.assign(results.initVel.x, results.initVel.y, results.initVel.z);
-            float t2 = results.initVel.y;
-            float t3 = results.initVel.z;
+    if (xzProjectedUnitVector.length2() > 0.0f)
+        xzProjectedUnitVector.normalize();
+
+    if (xParabola::GenerateParabolaFromLaunchVelocity(results, &startPosition, &targetPosition, maxAllowedLaunchSpeed, -(-9.8f + gravityDelta), true, false))
+    {
+        velocityDirection = results.initVel;
+        if (velocityDirection.length2() > 0.0f)
+            velocityDirection.normalize();
+
+        parabolaAngle = xacos(xzProjectedUnitVector.dot(velocityDirection));
+        if (parabolaAngle <= maxLaunchAngle)
+        {
+            targetVector = results.initVel;
             return true;
         }
-        float v1;
     }
-    if (1.5707964f != maxLaunchAngle) {
+
+    if (maxLaunchAngle != DEG2RAD(90.0f))
         targetVector.AddScale(xzProjectedUnitVector, xVec3::m_UnitAxisY, xtan(maxLaunchAngle));
-    } else {
+    else
         targetVector.AddScale(xzProjectedUnitVector, xVec3::m_UnitAxisY, 1.0f);
-    }
-    if (targetVector.dot(targetVector) > 0.0f) {
+    if (targetVector.length2() > 0.0f)
         targetVector.normalize();
-    }
-    targetVector.Scale(maxAllowedLaunchSpeed);
+    targetVector *= maxAllowedLaunchSpeed;
     return false;
 }
-#endif
 
 // 0x8018DFB0, size 0x38, line 605
-void zProjectileTrajEveLaser::Setup(zProjectile *a0, zProjectileLaunchData *a1, unsigned long long a2) {
-    this->zProjectileTrajectory::Setup(a0, a1, a2);
-    this->targetedProjectileID = 0;
-    this->killedByTrajectory = false;
+void zProjectileTrajEveLaser::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
+    zProjectileTrajectory::Setup(owner, launchData, id);
+
+    targetedProjectileID = 0;
+    killedByTrajectory = false;
 }
 
-#ifdef NON_MATCHING
-// 0x8018DFF0, size 0x1DC, line 614. Compiles, but does not match the original code.
-bool zProjectileTrajEveLaser::ComputeTrajectory(const xVec3 &a0, const xVec3 &a1, xVec3 &a2, float a3, float a4, float a5) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    xVec3 distanceVector;
-    *(int *)((char *)&distanceVector + 0x4) = *(int *)((char *)&a1 + 0x4);
-    *((int *)&distanceVector) = *(int *)&a1;
-    *(int *)((char *)&distanceVector + 0x8) = *(int *)((char *)&a1 + 0x8);
-    float t1 = distanceVector.y - a0.y;
-    float t2 = distanceVector.x - a0.x;
-    float t3 = distanceVector.z - a0.z;
-    distanceVector.x = t2;
-    float t4 = t3 * t3 + (t2 * t2 + t1 * t1);
-    distanceVector.y = t1;
-    distanceVector.z = t3;
-    a2.x = t2;
-    a2.y = t1;
-    a2.z = t3;
-    float t5 = 1.0f / (t4 * xrsqrt(t4));
-    float t6 = distanceVector.z * distanceVector.z + (distanceVector.x * distanceVector.x + distanceVector.y * distanceVector.y);
-    a2.x = a2.x * t5 * 1.0f;
-    a2.y = a2.y * t5 * 1.0f;
-    a2.z = a2.z * t5 * 1.0f;
-    return !(this->owner->timeSinceThrow < t6 * xrsqrt(t6));
+// 0x8018DFF0, size 0x1DC, line 614
+bool zProjectileTrajEveLaser::ComputeTrajectory(const xVec3 &startPosition, const xVec3 &targetPosition, xVec3 &targetVector, F32 maxLaunchAngle, F32 maxAllowedLaunchSpeed, F32 gravityDelta)
+{
+    xVec3 distanceVector = targetPosition;
+    distanceVector -= startPosition;
+    targetVector = distanceVector;
+    targetVector.normalize();
+    targetVector *= 1.0f;
+    if (owner->GetTimeInAir() < distanceVector.length())
+        return false;
+
+    return true;
 }
-#endif
 
 // 0x8018E1D0, size 0xCC, line 634
-void zProjectileTrajEveLaser::SwitchHavokMode(zProjectileHavok::eHavok_Mode a0, zProjectileLaunchData *a1, zProjectileController *a2) {
-    if (a0 == 1) {
-        this->attachedEnt = 0;
-        this->attachedEntBone = -1;
-        this->havokChild->SwitchHavokMode((zProjectileHavok::eHavok_Mode)1, a1);
-        if (a2) {
-            zProjectileHavok *t1 = this->havokChild;
-            t1->havokSimObj.pRigidBody->setMass(a2->mass);
-            t1->havokSimObj.pRigidBody->m_material.m_friction = a2->friction;
-            t1->havokSimObj.pRigidBody->m_material.m_restitution = a2->elasticity;
-            this->ReapplyAllInputParameterForces();
-        }
-        if (*(unsigned char *)((char *)xglobals->players.playerArray[0] + 0x15a1) && *(int *)((char *)xglobals->players.playerArray[0] + 0x1598)) {
-            this->targetedProjectileID = *(int *)((char *)xglobals->players.playerArray[0] + 0x1598);
+void zProjectileTrajEveLaser::SwitchHavokMode(zProjectileHavok::eHavok_Mode mode, zProjectileLaunchData *launchData, zProjectileController *controller)
+{
+    if (mode == zProjectileHavok::NORMAL_HAVOK)
+    {
+        zProjectileTrajectory::SwitchHavokMode(zProjectileHavok::NORMAL_HAVOK, launchData, controller);
+
+
+        zWallePlayer *wPlayer = (zWallePlayer *)xglobals->players[0];
+        if (wPlayer->gEveHasTarget && wPlayer->waleProjectileObjID)
+        {
+
+            targetedProjectileID = wPlayer->waleProjectileObjID;
         }
     }
 }
 
 // 0x8018E2A0, size 0x12C, line 651
-void zProjectileTrajEveLaser::ProcessProjectileProjectileCollision(zProjectile *a0) {
-    xMat4x3Copy(&this->prevMatrix, &this->matrix);
+void zProjectileTrajEveLaser::ProcessProjectileProjectileCollision(zProjectile *other)
+{
+    prevMatrix = matrix;
+
     hkTransform tempXform;
-    if (xHavok_GetRigidBodyDynamicData(this->havokChild->havokSimObj.pRigidBody, &tempXform, 0, 0)) {
-        xMat4x3Init(&this->matrix, (const xVec3 *)&tempXform, (const xVec3 *)&tempXform.m_rotation.m_col1, (const xVec3 *)&tempXform.m_rotation.m_col2, (const xVec3 *)&tempXform.m_translation);
+    if (xHavok_GetRigidBodyDynamicData(GetRigidBody(), &tempXform, NULL, NULL))
+    {
+
+
+
+
+        xMat3x3Init(&matrix, (xVec3 *)&tempXform.getColumn(0), (xVec3 *)&tempXform.getColumn(1), (xVec3 *)&tempXform.getColumn(2));
+        matrix.pos.assign(tempXform.getTranslation()(0), tempXform.getTranslation()(1), tempXform.getTranslation()(2));
     }
-    ((zEvePlayer *)xglobals->players.playerArray[0])->laser[0].laserBase.next = 0;
-    this->killedByTrajectory = true;
-    this->targetedProjectileID = 0;
+
+
+
+    ((zWallePlayer *)xglobals->players[0])->waleProjectileObjID = 0;
+    killedByTrajectory = true;
+    targetedProjectileID = 0;
 }
 
 // 0x8018E3D0, size 0x44, line 678
-void zProjectileTrajStraight::Setup(zProjectile *a0, zProjectileLaunchData *a1, unsigned long long a2) {
-    this->owner = a0;
-    this->start.x = a1->launchPos.x;
-    this->start.y = a1->launchPos.y;
-    this->start.z = a1->launchPos.z;
-    this->dir.x = a1->launchDir.x;
-    this->dir.y = a1->launchDir.y;
-    this->dir.z = a1->launchDir.z;
-    this->speed = 1.0f;
+void zProjectileTrajStraight::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
+    this->owner = owner;
+    start = launchData->launchPos;
+    dir = launchData->launchDir;
+    speed = 1.0f;
+
+
+
+
+
+
 }
 
 // 0x8018E420, size 0x7C, line 694
-void zProjectileTrajParabola::Setup(zProjectile *a0, zProjectileLaunchData *a1, unsigned long long a2) {
-    float t7;
-    float t2;
-    float t6;
-    float t1;
-    float t5;
-    float t3;
-    float t4;
-    this->owner = a0;
-    this->parabola.initPos.x = a1->launchPos.x;
-    this->parabola.initPos.y = a1->launchPos.y;
-    this->parabola.initPos.z = a1->launchPos.z;
-    t1 = a1->launchDir.x;
-    this->parabola.initVel.x = t1;
-    t2 = a1->launchDir.y;
-    this->parabola.initVel.y = t2;
-    t3 = a1->launchDir.z;
-    this->parabola.initVel.z = t3;
-    t4 = a1->parabolaSpeed;
-    t5 = t1 * t4;
-    this->parabola.gravity = 9.81f;
-    t6 = t2 * t4;
-    t7 = t3 * t4;
-    this->parabola.initVel.x = t5;
-    this->parabola.initVel.y = t6;
-    this->parabola.initVel.z = t7;
-    this->parabola.maxTime = a1->parabolaDuration;
-    this->parabola.minTime = 0.0f;
-    this->speed = a1->parabolaSpeed;
+void zProjectileTrajParabola::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
+    this->owner = owner;
+    parabola.initPos = launchData->launchPos;
+    parabola.initVel = launchData->launchDir;
+    parabola.initVel *= launchData->parabolaSpeed;
+    parabola.gravity = 9.81f;
+    parabola.SetDuration(launchData->parabolaDuration);
+    speed = launchData->parabolaSpeed;
 }
 
 // 0x8018E4A0, size 0x34, line 707
-void zProjectileTrajTrackTarget::Setup(zProjectile *a0, zProjectileLaunchData *a1, unsigned long long a2) {
-    this->owner = a0;
-    this->pos.x = a1->launchPos.x;
-    this->pos.y = a1->launchPos.y;
-    this->pos.z = a1->launchPos.z;
-    this->target = a1->target;
-    this->speed = 1.4f;
+void zProjectileTrajTrackTarget::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
+    this->owner = owner;
+    pos = launchData->launchPos;
+    target = launchData->target;
+    speed = 1.4f;
 }
 
-#ifdef NON_MATCHING
-// 0x8018E4E0, size 0x1A4, line 716. Compiles, but does not match the original code.
-void zProjectileTrajTrackTarget::Update(float dt) {
-    this->prevPos.assign(this->pos.x, this->pos.y, this->pos.z);
-    float t1 = this->target->frame->mat.pos.z;
-    float t2 = this->target->frame->mat.pos.x - this->pos.x;
+// 0x8018E4E0, size 0x1A4, line 716
+void zProjectileTrajTrackTarget::Update(F32 dt)
+{
+    prevPos = pos;
     xVec3 targetPos;
-    targetPos.assign(this->target->frame->mat.pos.x, 1.0f + this->target->frame->mat.pos.y, t1);
-    this->dir.assign(t2, targetPos.y - this->pos.y, t1 - this->pos.z);
-    if (!(this->dir.dot(this->dir) < 9.9999994e-11f)) {
-        this->dir.normalize();
-    }
-    this->pos.AddScale(this->dir, dt * this->speed);
+    targetPos.assign(target->frame->mat.pos.x, target->frame->mat.pos.y + 1.0f, target->frame->mat.pos.z);
+
+    dir.Sub(targetPos, pos);
+    dir.NormalizeSafe();
+    pos.AddScale(dir, dt * speed);
 }
-#endif
 
 // 0x8018E690, size 0x5C, line 729
-void zProjectileTrajHover::Setup(zProjectile *a0, zProjectileLaunchData *a1, unsigned long long a2) {
-    this->owner = a0;
-    this->pos = a1->launchPos;
-    this->speed = 1.0f;
-    float t1 = 1.0f;
-    this->fullHeight = t1 * a0->controller->timeToTarget;
-    this->minY = this->pos.y - this->fullHeight * 0.5f;
-    this->maxY = this->fullHeight * 0.5f + this->pos.y;
-    this->flip = false;
+void zProjectileTrajHover::Setup(zProjectile *owner, zProjectileLaunchData *launchData, U64 id)
+{
+    this->owner = owner;
+    pos = launchData->launchPos;
+    speed = 1.0f;
+    fullHeight = speed * owner->controller->timeToTarget;
+    minY = pos.y - 0.5f * fullHeight;
+    maxY = pos.y + 0.5f * fullHeight;
+    flip = false;
 }
 
 // 0x8018E6F0, size 0x9C, line 741
-void zProjectileTrajHover::Update(float a0) {
-    bool t1 = this->flip;
-    this->prevPos = this->pos;
-    float v1;
-    if (t1) {
-        v1 = -1.0f * this->speed;
-    } else {
-        v1 = this->speed;
-    }
-    float t3 = v1 * a0 + this->pos.y;
-    if (t3 >= this->maxY) {
-        bool t4 = this->flip;
-        this->pos.y = this->maxY;
-        this->flip = t4 == 0;
+void zProjectileTrajHover::Update(F32 dt)
+{
+    prevPos = pos;
+
+    F32 yVel = flip ? -1.0f * speed : speed;
+    F32 newY = pos.y + yVel * dt;
+
+    if (newY >= maxY)
+    {
+        pos.y = maxY;
+        flip = !flip;
+        return; }
+    if (newY <= minY)
+    {
+        pos.y = minY;
+        flip = !flip;
         return;
-    } else {
-        if (t3 <= this->minY) {
-            bool t5 = this->flip;
-            this->pos.y = this->minY;
-            this->flip = t5 == 0;
-            return;
-        } else {
-            this->pos.y = t3;
-            return;
-        }
     }
+
+    pos.y = newY;
+
+
 }
 
 // 0x8018E790, size 0xAC, line 766
-void zProjectileTrajHover::Shift(xVec3 &a0) {
-    if (!(a0.length2() > 0.0f)) {
-        return;
+void zProjectileTrajHover::Shift(xVec3 &delta)
+{
+
+    if (xVec3Length2(&delta) > 0.0f)
+    {
+        pos += delta;
+        prevPos += delta;
+        maxY += delta.y;
+        minY += delta.y;
     }
-    this->pos.x += a0.x;
-    this->pos.y += a0.y;
-    this->pos.z += a0.z;
-    this->prevPos.x += a0.x;
-    this->prevPos.y += a0.y;
-    this->prevPos.z += a0.z;
-    this->maxY += a0.y;
-    this->minY += a0.y;
 }

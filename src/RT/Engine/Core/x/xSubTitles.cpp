@@ -1,5 +1,8 @@
+// xSubTitles.cpp: written by hand, 2 of 2 functions match the original (REV0).
+
 // 0x80065960, size 0x88, line 48
-void xSubTitlesInit() {
+void xSubTitlesInit()
+{
     subtitleSize = 0.25f;
     switch (g_localEnum) {
     case 17:
@@ -23,6 +26,7 @@ void xSubTitlesInit() {
 }
 
 // 0x800659F0, size 0xC, line 173
-void xSubTitlesSetSize(float a0) {
-    subtitleSize = a0;
+void xSubTitlesSetSize(float size)
+{
+    subtitleSize = size;
 }

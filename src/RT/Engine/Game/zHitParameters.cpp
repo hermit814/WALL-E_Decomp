@@ -1,22 +1,16 @@
+// zHitParameters.cpp: written by hand, 1 of 1 functions match the original (REV0).
+
 // 0x800DFEA0, size 0x90, line 65
-int getSourceCCIdx(unsigned int value) {
-    char tag[4];
-    int i = 0;
-    unsigned int *v1 = zHitSourceCCs;
-    do {
-        unsigned int t1 = *v1;
-        tag[3] = t1;
-        int t2 = (t1 >> 16) & 255;
-        int t3 = (t1 >> 8) & 255;
-        tag[0] = t1 >> 24;
-        tag[1] = t2;
-        tag[2] = t3;
-        if (value == xStrHash(tag)) {
+int getSourceCCIdx(unsigned int value)
+{
+    for (S32 i = 0; i < zHS_COUNT; i++) {
+        char tag[4];
+        tag[0] = (zHitSourceCCs[i] & 0xFF000000) >> 24;
+        tag[1] = (zHitSourceCCs[i] & 0xFF0000) >> 16;
+        tag[2] = (zHitSourceCCs[i] & 0xFF00) >> 8;
+        tag[3] = zHitSourceCCs[i] & 0xFF;
+        if (value == xStrHash(tag))
             return i;
-        }
-        int t4 = i + 1;
-        i = t4;
-        v1++;
-    } while (i < 23);
+    }
     return -1;
 }

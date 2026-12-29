@@ -41,7 +41,7 @@ void hkMatrix3::changeBasis(const hkRotation &t) {
 }
 
 // Does not match the original code yet.
-hkBool hkMatrix3::isApproximatelyEqual(const hkMatrix3 &r, float zero) const { return m_col0.equals3(r.m_col0, zero) && m_col1.equals3(r.m_col1, zero) && m_col2.equals3(r.m_col2, zero); }
+hkBool hkMatrix3::isApproximatelyEqual(const hkMatrix3 &r, float zero) const { return m_col0.equals3(r.getColumn(0), zero) && m_col1.equals3(r.getColumn(1), zero) && m_col2.equals3(r.getColumn(2), zero); }
 
 void hkMatrix3::add(const hkMatrix3 &a) {
     getColumn(0).add4(a.getColumn(0));

@@ -1,25 +1,30 @@
-// hkTypeInfoRegistry.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "hk.h"
 
-#define HK_BODIES
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
-#include "walle/havok_inline.h"
+void hkTypeInfoRegistry::registerTypeInfo(const hkTypeInfo *info) { m_map.insert(info->getTypeName(), info); }
 
-extern const unsigned char pool_0000[19]; const unsigned char pool_0000[19] = { 104, 107, 84, 121, 112, 101, 73, 110, 102, 111, 82, 101, 103, 105, 115, 116, 114, 121, 0 };
-extern const unsigned char pool_0018[32]; const unsigned char pool_0018[32] __attribute__((aligned(8))) = { 104, 107, 83, 105, 110, 103, 108, 101, 116, 111, 110, 60, 104, 107, 84, 121, 112, 101, 73, 110, 102, 111, 82, 101, 103, 105, 115, 116, 114, 121, 62, 0 };
-// 0x8035964C, size 0x78, TODO: hkTypeInfoRegistrycreate__Fv
-// 0x803596C4, size 0xA8, TODO: merge__18hkTypeInfoRegistryFRC18hkTypeInfoRegistry
-// 0x8035976C, size 0x68, TODO: cleanupLoadedObject__18hkTypeInfoRegistryCFPvPCc
-// 0x803597D4, size 0x70, TODO: finishLoadedObject__18hkTypeInfoRegistryCFPvPCc
-// 0x80359844, size 0x10, TODO: registerTypeInfo__18hkTypeInfoRegistryFPC10hkTypeInfo
-// 0x80359854, size 0x35C, hkTypeInfoRegistry::destructor: defined inline in the class, emitted by instances_hkTypeInfoRegistry below
-// 0x80359BB0, size 0x34, TODO: __sinit_\hkTypeInfoRegistry_cpp
-
-// members of class templates that the original unit emits
-#pragma dont_inline on
-void instances_hkTypeInfoRegistry(void *p) {
-    ((hkTypeInfoRegistry *)p)->hkTypeInfoRegistry::~hkTypeInfoRegistry();
+const hkTypeInfo *hkTypeInfoRegistry::finishLoadedObject(void *obj, const char *typeName) const {
+    const hkTypeInfo *info = m_map.getWithDefault(typeName, 0);
+    if (info) {
+        if (info->getFinishFunction()) (*info->getFinishFunction())(obj);
+        return info;
+    }
+    return 0;
 }
-#pragma dont_inline reset
+
+const hkTypeInfo *hkTypeInfoRegistry::cleanupLoadedObject(void *obj, const char *typeName) const {
+    const hkTypeInfo *info = m_map.getWithDefault(typeName, 0);
+    if (info) {
+        if (info->getCleanupFunction()) (*info->getCleanupFunction())(obj);
+    }
+    return info;
+}
+
+void hkTypeInfoRegistry::merge(const hkTypeInfoRegistry &mergeFrom) {
+    hkStringMap<const hkTypeInfo *>::Iterator iter = mergeFrom.m_map.getIterator();
+    while (mergeFrom.m_map.isValid(iter)) {
+        m_map.insert(mergeFrom.m_map.getKey(iter), mergeFrom.m_map.getValue(iter));
+        iter = mergeFrom.m_map.getNext(iter);
+    }
+}
+
+HK_SINGLETON_IMPLEMENTATION(hkTypeInfoRegistry);

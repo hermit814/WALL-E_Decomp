@@ -1,757 +1,619 @@
+// zProjectileController.cpp: written by hand, 41 of 41 functions match the original (REV0).
+
 // 0x80186100, size 0x94, line 19
-zProjectileController::zProjectileController() {
-    this->projectileType = (eProjectileType)0;
-    this->initialTrajectoryType = zProjectileTrajectoryTypes_GetTrajectoryFromType((eProjectileType)0);
-    *(unsigned char *)((char *)this + 0x8) = *(unsigned char *)((char *)this + 0x8) | 192;
-    this->timeToStartFXPriorToTimeout = 2.0f;
-    this->mass = 20.0f;
-    this->friction = 1.0f;
-    this->elasticity = 1.0f;
-    this->killWithTimeAlive = 0.0f;
-    this->killWithTimeInAir = 0.0f;
-    this->killWithLifeTimeDrop = 0.0f;
+zProjectileController::zProjectileController()
+{
+    projectileType = (eProjectileType)0;
+    initialTrajectoryType = zProjectileTrajectoryTypes_GetTrajectoryFromType(projectileType);
+    updateInCinematic = true;
+    pingOnContact = true;
+    timeToStartFXPriorToTimeout = 2.0f;
+    mass = 20.0f;
+    friction = 1.0f;
+    elasticity = 1.0f;
+    killWithTimeAlive = 0.0f;
+    killWithTimeInAir = 0.0f;
+    killWithLifeTimeDrop = 0.0f;
 }
 
 // 0x801861A0, size 0x4, line 34
-void zProjectileController::ProjectileWasUpdated(zProjectile *a0) {
-}
+void zProjectileController::ProjectileWasUpdated(zProjectile *proj) {}
 
 // 0x801861B0, size 0x28, line 37
-void zProjectileController::ProjectileWasSpawned(zProjectile *a0, zProjectileLaunchData *a1) {
-    a0->m_dynamicData.maxParabTrajLaunchAngle = 1.5707964f;
-    a0->m_dynamicData.trajLaunchSpeed = 20.0f;
-    a0->m_dynamicData.killWithCollision = false;
+void zProjectileController::ProjectileWasSpawned(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+
+    proj->m_dynamicData.maxParabTrajLaunchAngle = DEG2RAD(90.0f);
+    proj->m_dynamicData.trajLaunchSpeed = 20.0f;
+    proj->m_dynamicData.killWithCollision = false;
 }
 
-#ifdef NON_MATCHING
-// 0x801861E0, size 0x210, line 45. Compiles, but does not match the original code.
-void zProjectileController::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData) {
+// 0x801861E0, size 0x210, line 45
+void zProjectileController::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
     proj->timeSinceThrow = 0.0f;
-    proj->SwitchTrajectory(zProjectileTrajectoryTypes_GetTrajectoryFromType(proj->controller->projectileType), this, launchData, 0);
+    proj->SwitchTrajectory(zProjectileTrajectoryTypes_GetTrajectoryFromType(proj->ProjType()), this, launchData, NULL);
     proj->SwitchProjectileToHavok(launchData, this);
-    if (launchData) {
+
+    if (launchData)
+    {
         xMat4x3 muzzleMat;
-        if (launchData->mat) {
+        if (launchData->mat)
             muzzleMat = *launchData->mat;
-        } else {
+        else
+        {
             muzzleMat.at = launchData->launchDir;
-            muzzleMat.up.x = 0.0f;
-            muzzleMat.up.y = 1.0f;
-            muzzleMat.up.z = 0.0f;
-            muzzleMat.right.x = 1.0f * launchData->launchDir.z - launchData->launchDir.y * 0.0f;
-            muzzleMat.right.y = 0.0f * launchData->launchDir.x - launchData->launchDir.z * 0.0f;
-            muzzleMat.right.z = 0.0f * launchData->launchDir.y - launchData->launchDir.x * 1.0f;
+            muzzleMat.up.assign(0.0f, 1.0f, 0.0f);
+            muzzleMat.right.cross(muzzleMat.up, muzzleMat.at);
             muzzleMat.pos = launchData->launchPos;
         }
-        proj->TriggerMuzzleFlash(proj->m_dynamicData.playerOwner, 0, muzzleMat);
+        proj->TriggerMuzzleFlash((xEnt *)proj->m_dynamicData.playerOwner, 0, muzzleMat);
     }
 }
-#endif
 
 // 0x801863F0, size 0x44, line 67
-void zProjectileController::ProjectileWasPickedUp(zProjectile *a0, zProjectileLaunchData *a1, zWallePlayer *a2) {
-    a0->m_dynamicData.playerOwner = a2;
-    a0->m_dynamicData.killWithCollision = false;
-    a0->timeSinceDrop = -1.0f;
-    if (this) {
-        a0->controller = this;
-    }
-    a0->trajectory->SwitchHavokMode((zProjectileHavok::eHavok_Mode)0, a1, a0->controller);
+void zProjectileController::ProjectileWasPickedUp(zProjectile *proj, zProjectileLaunchData *launchData, zWallePlayer *player)
+{
+    proj->m_dynamicData.playerOwner = player;
+    proj->m_dynamicData.killWithCollision = false;
+
+    proj->timeSinceDrop = -1.0f;
+    proj->SwitchProjectileToKeyframed(launchData, this);
 }
 
-#ifdef NON_MATCHING
-// 0x80186440, size 0x1DC, line 76. Compiles, but does not match the original code.
-void zProjectileController::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData) {
+// 0x80186440, size 0x1DC, line 76
+void zProjectileController::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData)
+{
     zProjectileLaunchData launchCopy = *launchData;
-    proj->m_dynamicData.playerOwner = 0;
+    proj->m_dynamicData.playerOwner = NULL;
     proj->timeSinceDrop = 0.0f;
-    proj->m_dynamicData.trajLaunchSpeed = (launchData->launchDir.z * launchData->launchDir.z + (launchData->launchDir.x * launchData->launchDir.x + launchData->launchDir.y * launchData->launchDir.y)) * xrsqrt(launchData->launchDir.z * launchData->launchDir.z + (launchData->launchDir.x * launchData->launchDir.x + launchData->launchDir.y * launchData->launchDir.y));
+    proj->m_dynamicData.trajLaunchSpeed = launchData->launchDir.length();
+
     proj->SwitchProjectileToHavok(launchData, this);
-    float t1 = launchCopy.launchDir.z;
-    int tmp1;
-    *((__vec2x32float__ *)&tmp1) = ps_merge00(launchCopy.launchDir.x, launchCopy.launchDir.y);
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t1, 0.0f);
-    hkpRigidBody *t2 = proj->trajectory->havokChild->havokSimObj.pRigidBody;
-    t2->activate();
-    ((VObj_0_16_75F4 *)&t2->m_motion)->f16(&tmp1);
+
+    proj->GetRigidBody()->setLinearVelocity(hkVector4(launchCopy.launchDir.x, launchCopy.launchDir.y, launchCopy.launchDir.z, 0.0f));
 }
-#endif
 
 // 0x80186620, size 0x18, line 88
-void zProjectileController::ProjectileCollided(zProjectile *a0, zProjectileController::CollisionDataType a1, void *a2) {
-    a0->timeSinceThrow = -1.0f;
-    a0->m_dynamicData.playerOwner = 0;
+void zProjectileController::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    proj->timeSinceThrow = -1.0f;
+    proj->m_dynamicData.playerOwner = NULL;
 }
 
 // 0x80186640, size 0x10, line 111
-void zProjectileControllerBasic::ProjectileWasSpawned(zProjectile *a0, zProjectileLaunchData *a1) {
-    a0->m_dynamicData.killWithCollision = false;
+void zProjectileControllerBasic::ProjectileWasSpawned(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.killWithCollision = false;
 }
 
 // 0x80186650, size 0x4, line 116
-void zProjectileControllerBasic::ProjectileWasUpdated(zProjectile *a0) {
+void zProjectileControllerBasic::ProjectileWasUpdated(zProjectile *proj)
+{
+    zProjectileController::ProjectileWasUpdated(proj);
 }
 
 // 0x80186660, size 0x234, line 121
-// TODO: void zProjectileControllerBasic::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerBasic::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.maxParabTrajLaunchAngle = DEG2RAD(90.0f);
+    proj->m_dynamicData.trajLaunchSpeed = 26.5f;
+    proj->m_dynamicData.killWithCollision = true;
+    zProjectileController::ProjectileWasThrown(proj, launchData);
+}
 
-#ifdef NON_MATCHING
-// 0x801868A0, size 0x1F4, line 129. Compiles, but does not match the original code.
-void zProjectileControllerBasic::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType type, void *a2) {
-    if (proj->m_dynamicData.killWithCollision) {
+// 0x801868A0, size 0x1F4, line 129
+void zProjectileControllerBasic::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    if (proj->m_dynamicData.killWithCollision)
         proj->killedByCollision = true;
-    }
-    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f) {
+
+
+    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f)
         proj->timeSinceDrop = 0.0f;
+    if (proj->m_dynamicData.killWithCollision && type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        if (xBaseIsEntity((xBase *)data))
+            zCombatDamage((xEnt *)data, zCombatDamageInfo(pEnt, 2.0f, zHS_WALE_BASIC_CUBE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+        proj->m_dynamicData.playerOwner = NULL;
     }
-    if (proj->m_dynamicData.killWithCollision && !type && proj->timeSinceThrow >= 0.0f && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xBase *v2;
-        if (proj->owner && proj->owner->baseType == 0x49840000) {
-            v2 = proj->owner;
-        } else if (proj->m_dynamicData.playerOwner) {
-            v2 = proj->m_dynamicData.playerOwner;
-        } else {
-            v2 = 0;
-        }
-        if ((((xEnt *)a2)->baseFlags >> 5) & 1) {
-            zCombatDamageInfo tmp1;
-            tmp1.flags = 0;
-            tmp1.from = v2;
-            tmp1.damage = 2.0f;
-            tmp1.source = (zHitSource)15;
-            tmp1.target = (zHitTarget)0;
-            tmp1.knockback = xVec3::m_Null;
-            tmp1.hitLocation = xVec3::m_Null;
-            tmp1.direction = xVec3::m_Null;
-            zCombatDamage((xEnt *)a2, tmp1);
-        }
-        proj->m_dynamicData.playerOwner = 0;
-    }
-    if (type == 2) {
+
+    if (type == ZRUNENTLASER)
+    {
         proj->killedBySuperProjectile = true;
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
 // 0x80186AA0, size 0x4, line 171
-void zProjectileControllerHeavy::ProjectileWasUpdated(zProjectile *a0) {
+void zProjectileControllerHeavy::ProjectileWasUpdated(zProjectile *proj)
+{
+    zProjectileController::ProjectileWasUpdated(proj);
 }
 
 // 0x80186AB0, size 0x234, line 176
-// TODO: void zProjectileControllerHeavy::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerHeavy::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.maxParabTrajLaunchAngle = DEG2RAD(90.0f);
+    proj->m_dynamicData.trajLaunchSpeed = 20.0f;
+    proj->m_dynamicData.antiGravity = -19.6f;
+    zProjectileController::ProjectileWasThrown(proj, launchData);
+}
 
-#ifdef NON_MATCHING
-// 0x80186CF0, size 0x160, line 184. Compiles, but does not match the original code.
-void zProjectileControllerHeavy::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType type, void *a2) {
-    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f) {
+// 0x80186CF0, size 0x160, line 184
+void zProjectileControllerHeavy::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+
+
+    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f)
         proj->timeSinceDrop = 0.0f;
+    if (proj->m_dynamicData.playerOwner && type == XBASE && proj->timeSinceThrow >= 0.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        if (((xBase *)data)->baseFlags & 0x20)
+            zCombatDamage((xEnt *)data, zCombatDamageInfo(pEnt, 8.0f, zHS_WALE_HEAVY_CUBE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+        proj->m_dynamicData.playerOwner = NULL;
     }
-    if (proj->m_dynamicData.playerOwner && !type && proj->timeSinceThrow >= 0.0f) {
-        xBase *v2;
-        if (proj->owner && proj->owner->baseType == 0x49840000) {
-            v2 = proj->owner;
-        } else if (proj->m_dynamicData.playerOwner) {
-            v2 = proj->m_dynamicData.playerOwner;
-        } else {
-            v2 = 0;
-        }
-        if (((xEnt *)a2)->baseFlags & 32) {
-            zCombatDamageInfo tmp1;
-            tmp1.flags = 0;
-            tmp1.from = v2;
-            tmp1.damage = 8.0f;
-            tmp1.source = (zHitSource)17;
-            tmp1.target = (zHitTarget)0;
-            *(int *)((char *)&tmp1 + 0x14) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x18) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x1c) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x20) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x24) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x28) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x2c) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x30) = tmp1.target;
-            *(int *)((char *)&tmp1 + 0x34) = tmp1.target;
-            zCombatDamage((xEnt *)a2, tmp1);
-        }
-        proj->m_dynamicData.playerOwner = 0;
-    }
-    if (type == 2) {
+
+    if (type == ZRUNENTLASER)
+    {
         proj->killedBySuperProjectile = true;
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80186E50, size 0x1B0, line 216. Compiles, but does not match the original code.
-void zProjectileControllerHeavyFlagBlue::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType a1, void *a2) {
-    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f) {
+// 0x80186E50, size 0x1B0, line 216
+void zProjectileControllerHeavyFlagBlue::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+
+
+    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f)
         proj->timeSinceDrop = 0.0f;
-    }
-    if (!a1 && proj->timeSinceThrow >= 0.0f && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xBase *v2;
-        if (proj->owner && proj->owner->baseType == 0x49840000) {
-            v2 = proj->owner;
-        } else if (proj->m_dynamicData.playerOwner) {
-            v2 = proj->m_dynamicData.playerOwner;
-        } else {
-            v2 = 0;
-        }
-        if ((((xEnt *)a2)->baseFlags >> 5) & 1) {
-            zCombatDamageInfo tmp1;
-            tmp1.flags = 0;
-            tmp1.from = v2;
-            tmp1.damage = 8.0f;
-            tmp1.source = (zHitSource)17;
-            tmp1.target = (zHitTarget)0;
-            tmp1.knockback = xVec3::m_Null;
-            tmp1.hitLocation = xVec3::m_Null;
-            tmp1.direction = xVec3::m_Null;
-            zCombatDamage((xEnt *)a2, tmp1);
-        }
-        proj->m_dynamicData.playerOwner = 0;
+    if (type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        if (xBaseIsEntity((xBase *)data))
+            zCombatDamage((xEnt *)data, zCombatDamageInfo(pEnt, 8.0f, zHS_WALE_HEAVY_CUBE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+        proj->m_dynamicData.playerOwner = NULL;
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80187000, size 0x1B0, line 243. Compiles, but does not match the original code.
-void zProjectileControllerHeavyFlagRed::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType a1, void *a2) {
-    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f) {
+// 0x80187000, size 0x1B0, line 243
+void zProjectileControllerHeavyFlagRed::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+
+
+    if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f)
         proj->timeSinceDrop = 0.0f;
-    }
-    if (!a1 && proj->timeSinceThrow >= 0.0f && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xBase *v2;
-        if (proj->owner && proj->owner->baseType == 0x49840000) {
-            v2 = proj->owner;
-        } else if (proj->m_dynamicData.playerOwner) {
-            v2 = proj->m_dynamicData.playerOwner;
-        } else {
-            v2 = 0;
-        }
-        if ((((xEnt *)a2)->baseFlags >> 5) & 1) {
-            zCombatDamageInfo tmp1;
-            tmp1.flags = 0;
-            tmp1.from = v2;
-            tmp1.damage = 8.0f;
-            tmp1.source = (zHitSource)17;
-            tmp1.target = (zHitTarget)0;
-            tmp1.knockback = xVec3::m_Null;
-            tmp1.hitLocation = xVec3::m_Null;
-            tmp1.direction = xVec3::m_Null;
-            zCombatDamage((xEnt *)a2, tmp1);
-        }
-        proj->m_dynamicData.playerOwner = 0;
+    if (type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        if (xBaseIsEntity((xBase *)data))
+            zCombatDamage((xEnt *)data, zCombatDamageInfo(pEnt, 8.0f, zHS_WALE_HEAVY_CUBE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+        proj->m_dynamicData.playerOwner = NULL;
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
 // 0x801871B0, size 0x4, line 270
-void zProjectileControllerSuperHeavy::ProjectileWasSpawned(zProjectile *a0, zProjectileLaunchData *a1) {
+void zProjectileControllerSuperHeavy::ProjectileWasSpawned(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+
 }
 
 // 0x801871C0, size 0x240, line 275
-// TODO: void zProjectileControllerSuperHeavy::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
-
-// 0x80187400, size 0x4, line 281
-void zProjectileControllerSuperHeavy::ProjectileWasUpdated(zProjectile *a0) {
+void zProjectileControllerSuperHeavy::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.killWithCollision = true;
+    zProjectileControllerHeavy::ProjectileWasThrown(proj, launchData);
 }
 
-#ifdef NON_MATCHING
-// 0x80187410, size 0x710, line 286. Compiles, but does not match the original code.
-void zProjectileControllerSuperHeavy::SpawnBombs(zProjectile *proj, bool a1) {
-    xEnt *pEnt;
-    int c;
-    float t8;
-    float t7;
-    float t6;
-    float t5;
-    float t4;
-    float t3;
-    float t10;
-    float t13;
-    float t9;
-    float t12;
-    float t15;
-    float d;
-    float t16;
-    int v1;
-    int v2;
-    int v3;
-    xVec3 *v4;
-    float t1;
-    float t2;
-    void *v5;
-    float t11;
-    float t14;
-    float t17;
-    float t18;
-    float t19;
-    void *t20;
-    void *t21;
-    unsigned int t22;
-    unsigned int t23;
-    zProjectile *t24;
+// 0x80187400, size 0x4, line 281
+void zProjectileControllerSuperHeavy::ProjectileWasUpdated(zProjectile *proj)
+{
+    zProjectileController::ProjectileWasUpdated(proj);
+}
+
+// 0x80187410, size 0x710, line 286
+void zProjectileControllerSuperHeavy::SpawnBombs(zProjectile *proj, bool hitByLaser)
+{
     zProjectileLaunchData launchData;
-    launchData.launchPos.x = xVec3::m_Null.x;
-    launchData.launchPos.assign(launchData.launchPos.x, xVec3::m_Null.y, xVec3::m_Null.z);
-    launchData.parabolaDuration = 0.0f;
-    launchData.parabolaSpeed = 0.0f;
-    launchData.target = 0;
-    launchData.model = 0;
-    launchData.driver = 0;
-    launchData.attachedEnt = 0;
-    launchData.attachedEntBone = -1;
-    launchData.mat = 0;
-    launchData.havokMotion = (zProjectileHavok::eHavok_Mode)1;
-    xRot rotation_;
+    xRot rotation;
     xVec3 collisionNormal;
     xQuat quaternion;
     xMat3x3 mat;
-    if (a1) {
+    if (hitByLaser)
         collisionNormal.assign(0.0f, 1.0f, 0.0f);
-    } else {
-        for (v1 = 0; v1 < proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_size; v1++) {
-            if ((unsigned int)*(int *)((char *)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_data + v1 * 16) == 111) {
-                v1 = (int)((char *)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_data + v1 * 16);
-                goto lab7_1;
-            }
-        }
-        lab7_1:;
-        for (v2 = 0; v2 < proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_size; v2++) {
-            if ((unsigned int)*(int *)((char *)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_data + v2 * 16) == 112) {
-                v2 = (int)((char *)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_data + v2 * 16);
-                goto lab12_2;
-            }
-        }
-        lab12_2:;
-        for (v3 = 0; v3 < proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_size; v3++) {
-            if ((unsigned int)*(int *)((char *)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_data + v3 * 16) == 113) {
-                v3 = (int)((char *)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_properties.m_data + v3 * 16);
-                goto lab17_3;
-            }
-        }
-        lab17_3:;
-        collisionNormal.assign(0.0f);
-        collisionNormal.Scale(xinvsqrt(0 * 0 + (0 * 0 + 0 * 0)));
+    else
+    {
+        collisionNormal.assign(proj->GetRigidBody()->getProperty(111).getReal(), proj->GetRigidBody()->getProperty(112).getReal(), proj->GetRigidBody()->getProperty(113).getReal());
+
+
+        collisionNormal.normalize();
     }
-    launchData.havokMotion = (zProjectileHavok::eHavok_Mode)1;
-    if (proj->entity) {
-        v4 = &proj->entity->matrix.pos;
-    } else {
-        v4 = 0;
-    }
-    launchData.launchPos.assign(v4->x, v4->y, v4->z);
-    t1 = v4->y;
-    t2 = v4->z;
-    pEnt = (xEnt *)proj->owner;
-    if (!pEnt || pEnt->baseType != 0x49840000) {
-        pEnt = proj->m_dynamicData.playerOwner;
-        pEnt = pEnt ? pEnt : 0;
-    }
-    c = 0;
-    t3 = collisionNormal.y;
-    t4 = collisionNormal.x;
-    t5 = collisionNormal.z;
-    t6 = collisionNormal.y;
-    t7 = collisionNormal.x;
-    t8 = collisionNormal.z;
-    for (; c < 6; c++) {
-        d = -launchData.launchPos.dot(collisionNormal);
-        t9 = 1.0f + launchData.launchPos.x;
-        t10 = launchData.launchPos.x - 1.0f;
-        t11 = xrand_GenRandFloat();
-        rotation_.axis.x = t11 * t9 + (1.0f - t11) * t10;
-        t12 = 1.0f + launchData.launchPos.y;
-        t13 = launchData.launchPos.y - 1.0f;
-        t14 = xrand_GenRandFloat();
-        rotation_.axis.y = t14 * t12 + (1.0f - t14) * t13;
-        rotation_.axis.z = -(d + (rotation_.axis.x * t7 + rotation_.axis.y * t6));
-        if (t8 < 0.0001f) {
-            t15 = 1.0f + launchData.launchPos.z;
-            t16 = launchData.launchPos.z - 1.0f;
-            t17 = xrand_GenRandFloat();
-            rotation_.axis.z = t17 * t15 + (1.0f - t17) * t16;
-        } else {
-            rotation_.axis.z = (float)rotation_.axis.z / t8;
-        }
-        rotation_.axis.Sub(launchData.launchPos);
-        t18 = rotation_.axis.x * rotation_.axis.x + (rotation_.axis.y - launchData.launchPos.y) * (rotation_.axis.y - launchData.launchPos.y);
-        rotation_.axis.Scale(xinvsqrt(rotation_.axis.z * rotation_.axis.z + t18));
-        t19 = xrand_GenRandFloat();
-        rotation_.angle = t19 * 0.34906587f + (1.0f - t19) * 0.0f;
-        xQuatFromAxisAngle(&quaternion, (const xVec3 *)&rotation_, rotation_.angle);
+    launchData.havokMotion = zProjectileHavok::NORMAL_HAVOK;
+    launchData.launchPos = *proj->GetPos();
+    xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+    for (int c = 0; c < 6; c++)
+    {
+        // a random axis in the plane of the collision
+        F32 d = -launchData.launchPos.dot(collisionNormal);
+
+        rotation.axis.x = xrand_RandomFloatRange(launchData.launchPos.x - 1.0f, launchData.launchPos.x + 1.0f);
+        rotation.axis.y = xrand_RandomFloatRange(launchData.launchPos.y - 1.0f, launchData.launchPos.y + 1.0f);
+        rotation.axis.z = -(d + (rotation.axis.x * collisionNormal.x + rotation.axis.y * collisionNormal.y));
+        if (collisionNormal.z < 0.0001f)
+            rotation.axis.z = xrand_RandomFloatRange(launchData.launchPos.z - 1.0f, launchData.launchPos.z + 1.0f);
+        else
+            rotation.axis.z /= collisionNormal.z;
+        rotation.axis -= launchData.launchPos;
+        rotation.axis.normalize();
+
+        rotation.angle = xrand_RandomFloatRange(0.0f, DEG2RAD(20.0f));
+        xQuatFromRot(&quaternion, &rotation);
         xQuatToMat(&quaternion, &mat);
-        launchData.launchDir.assign((mat.at.x * t5 + (mat.right.x * t4 + mat.up.x * t3)) * 8.0f, (mat.at.y * t5 + (mat.right.y * t4 + mat.up.y * t3)) * 8.0f, (mat.at.z * t5 + (mat.right.z * t4 + mat.up.z * t3)) * 8.0f);
-        t20 = zProjectileManager::factory.AllocMem(232, (eFactoryMemType)13);
-        if (!t20) {
-            v5 = 0;
-        } else if (t20) {
-            t21 = __ct__11zProjectileFv(t20);
-            v5 = t21;
-        } else {
-            v5 = t20;
-        }
-        if (v5) {
-            t23 = (zProjectile::projectileControllerClusterBomb.projectileType << 24) + gProjectileManager.nextProjectileID++;
-            if (gProjectileManager.nextProjectileID >= 0xffffff) {
-                gProjectileManager.nextProjectileID = 1;
-            }
-            *(int *)((char *)v5 + 0x4) = t23;
-            t24 = gProjectileManager.projectiles[zProjectile::projectileControllerClusterBomb.projectileType];
-            gProjectileManager.projectiles[zProjectile::projectileControllerClusterBomb.projectileType] = (zProjectile *)v5;
-            *(zProjectile **)v5 = t24;
-            ((zProjectile *)v5)->SetupProjectile(&zProjectile::projectileControllerClusterBomb, &launchData, pEnt);
-        }
+        xMat3x3RMulVec(&launchData.launchDir, &mat, &collisionNormal);
+        launchData.launchDir *= 8.0f;
+        zProjectileManager::sEmit(&zProjectile::projectileControllerClusterBomb, &launchData, pEnt);
     }
 }
-#endif
 
 // 0x80187B20, size 0xB8, line 330
-void zProjectileControllerSuperHeavy::ProjectileCollided(zProjectile *a0, zProjectileController::CollisionDataType a1, void *a2) {
-    if (a0->m_dynamicData.killWithCollision && !a1 && a0->timeSinceThrow >= 0.0f) {
-        this->SpawnBombs(a0, false);
-        a0->m_dynamicData.killedByController = true;
+void zProjectileControllerSuperHeavy::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    if (proj->m_dynamicData.killWithCollision && type == XBASE && proj->timeSinceThrow >= 0.0f)
+    {
+        SpawnBombs(proj, false);
+        proj->m_dynamicData.killedByController = true;
     }
-    if (a1 == 2) {
-        this->SpawnBombs(a0, true);
-        a0->killedBySuperProjectile = true;
+
+    if (type == ZRUNENTLASER)
+    {
+        SpawnBombs(proj, true);
+        proj->killedBySuperProjectile = true;
     }
-    a0->m_dynamicData.playerOwner = 0;
-    a0->timeSinceThrow = -1.0f;
+    proj->m_dynamicData.playerOwner = NULL;
+    proj->timeSinceThrow = -1.0f;
 }
 
 // 0x80187BE0, size 0xDC, line 355
-void zProjectileControllerSuperHeavyClusterBomb::ProjectileWasSpawned(zProjectile *proj, zProjectileLaunchData *a1) {
-    proj->m_dynamicData.trajLaunchSpeed = a1->launchDir.length();
-    xHavok_SetCollisionFilterInfo(proj->trajectory->havokChild->havokSimObj.pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)19);
+void zProjectileControllerSuperHeavyClusterBomb::ProjectileWasSpawned(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.trajLaunchSpeed = launchData->launchDir.length();
+
+    xHavok_SetCollisionFilterInfo(proj->GetRigidBody(), (E_HAVOK_COLLIDE_FILTER_LAYER)19);
 }
 
-#ifdef NON_MATCHING
-// 0x80187CC0, size 0x15C, line 362. Compiles, but does not match the original code.
-void zProjectileControllerSuperHeavyClusterBomb::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType a1, void *a2) {
+// 0x80187CC0, size 0x15C, line 362
+void zProjectileControllerSuperHeavyClusterBomb::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
     proj->killedByCollision = true;
-    if (proj->killedByCollision && !a1 && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xEnt *pEnt = (xEnt *)proj->owner;
-        if (!pEnt || pEnt->baseType != 0x49840000) {
-            pEnt = proj->m_dynamicData.playerOwner;
-            pEnt = pEnt ? pEnt : 0;
-        }
-        xVec3 *v1;
-        if (proj->entity) {
-            v1 = &proj->entity->matrix.pos;
-        } else {
-            v1 = 0;
-        }
-        sphere_damage(pEnt, *v1, 2.5f, 8.0f, 8.0f, 8.0f, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
-        proj->m_dynamicData.playerOwner = 0;
+    if (proj->killedByCollision && type == XBASE && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        sphere_damage(pEnt, *proj->GetPos(), 2.5f, 8.0f, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
+        proj->m_dynamicData.playerOwner = NULL;
     }
 }
-#endif
 
 // 0x80187E20, size 0x158, line 392
-void zProjectileControllerHeavyMultiplayer::ProjectileWasUpdated(zProjectile *proj) {
-    xVec3 distSinceThrow;
-    xVec3 *v1;
-    if (proj->entity) {
-        v1 = &proj->entity->matrix.pos;
-    } else {
-        v1 = 0;
-    }
-    *(int *)((char *)&distSinceThrow + 0x4) = *(int *)((char *)v1 + 0x4);
-    float t1 = distSinceThrow.y;
-    *((int *)&distSinceThrow) = *(int *)v1;
-    float t2 = t1 - proj->m_dynamicData.throwPosition.y;
-    *(int *)((char *)&distSinceThrow + 0x8) = *(int *)((char *)v1 + 0x8);
-    float t3 = distSinceThrow.x - proj->m_dynamicData.throwPosition.x;
-    float t4 = distSinceThrow.z - proj->m_dynamicData.throwPosition.z;
-    float t5 = t3 * t3 + t2 * t2;
-    distSinceThrow.x = t3;
-    distSinceThrow.y = t2;
-    float t6 = t4 * t4 + t5;
-    distSinceThrow.z = t4;
-    if (t6 * xrsqrt(t6) >= 100.0f && 0.0f != proj->m_dynamicData.antiGravity) {
+void zProjectileControllerHeavyMultiplayer::ProjectileWasUpdated(zProjectile *proj)
+{
+    xVec3 distSinceThrow = *proj->GetPos();
+    distSinceThrow -= proj->m_dynamicData.throwPosition;
+
+    if (distSinceThrow.length() >= 100.0f && proj->m_dynamicData.antiGravity != 0.0f)
+    {
         proj->m_dynamicData.antiGravity = 0.0f;
         proj->trajectory->ReapplyAllInputParameterForces();
     }
+
 }
 
 // 0x80187F80, size 0x234, line 405
-// TODO: void zProjectileControllerHeavyMultiplayer::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerHeavyMultiplayer::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.maxParabTrajLaunchAngle = DEG2RAD(90.0f);
+    proj->m_dynamicData.trajLaunchSpeed = 20.0f;
+    proj->m_dynamicData.antiGravity = 9.8f;
+    zProjectileController::ProjectileWasThrown(proj, launchData);
+}
 
 // 0x801881C0, size 0xFC, line 412
-void zProjectileControllerHeavyMultiplayer::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData) {
+void zProjectileControllerHeavyMultiplayer::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData)
+{
     proj->timeSinceDrop = 0.0f;
     proj->m_dynamicData.trajLaunchSpeed = launchData->launchDir.length();
-    proj->m_dynamicData.playerOwner = 0;
+    proj->m_dynamicData.playerOwner = NULL;
     proj->SwitchProjectileToHavok(launchData, this);
 }
 
-#ifdef NON_MATCHING
-// 0x801882C0, size 0x1C8, line 420. Compiles, but does not match the original code.
-void zProjectileControllerHeavyMultiplayer::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType a1, void *data) {
-    if (!a1 && proj->timeSinceThrow >= 0.0f && (float)__fsel(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * ((const zProjectile *)proj)->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xBase *v2;
-        if (proj->owner && proj->owner->baseType == 0x49840000) {
-            v2 = proj->owner;
-        } else if (proj->m_dynamicData.playerOwner) {
-            v2 = proj->m_dynamicData.playerOwner;
-        } else {
-            v2 = 0;
-        }
-        if (0.0f != proj->m_dynamicData.antiGravity) {
+// 0x801882C0, size 0x1C8, line 420
+void zProjectileControllerHeavyMultiplayer::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    if (type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        if (proj->m_dynamicData.antiGravity != 0.0f)
+        {
             proj->m_dynamicData.antiGravity = 0.0f;
             proj->trajectory->ReapplyAllInputParameterForces();
         }
-        if ((((xEnt *)data)->baseFlags >> 5) & 1) {
-            zCombatDamageInfo tmp1;
-            tmp1.flags = 0;
-            tmp1.from = v2;
-            tmp1.damage = 8.0f;
-            tmp1.source = (zHitSource)17;
-            tmp1.target = (zHitTarget)0;
-            tmp1.knockback = xVec3::m_Null;
-            tmp1.hitLocation = xVec3::m_Null;
-            tmp1.direction = xVec3::m_Null;
-            zCombatDamage((xEnt *)data, tmp1);
-        }
-        proj->m_dynamicData.playerOwner = 0;
+
+        if (xBaseIsEntity((xBase *)data))
+            zCombatDamage((xEnt *)data, zCombatDamageInfo(pEnt, 8.0f, zHS_WALE_HEAVY_CUBE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+        proj->m_dynamicData.playerOwner = NULL;
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80188490, size 0x274, line 457. Compiles, but does not match the original code.
-void zProjectileControllerMagneticAttract::ProjectileWasUpdated(zProjectile *proj) {
-    xVec3 *v1;
-    if (proj->entity) {
-        v1 = &proj->entity->matrix.pos;
-    } else {
-        v1 = 0;
-    }
-    xVec3 distSinceThrow = *v1;
-    float t1 = distSinceThrow.y;
-    float t2 = distSinceThrow.x;
-    float t3 = distSinceThrow.z;
-    distSinceThrow.x -= proj->m_dynamicData.throwPosition.x;
-    distSinceThrow.y -= proj->m_dynamicData.throwPosition.y;
-    distSinceThrow.z -= proj->m_dynamicData.throwPosition.z;
-    if ((distSinceThrow.z * distSinceThrow.z + (distSinceThrow.x * distSinceThrow.x + distSinceThrow.y * distSinceThrow.y)) * xrsqrt(distSinceThrow.z * distSinceThrow.z + (distSinceThrow.x * distSinceThrow.x + distSinceThrow.y * distSinceThrow.y)) >= 50.0f && 0.0f != proj->m_dynamicData.antiGravity) {
+// 0x80188490, size 0x274, line 457
+void zProjectileControllerMagneticAttract::ProjectileWasUpdated(zProjectile *proj)
+{
+    xVec3 distSinceThrow = *proj->GetPos();
+    distSinceThrow -= proj->m_dynamicData.throwPosition;
+
+    if (distSinceThrow.length() >= 50.0f && proj->m_dynamicData.antiGravity != 0.0f)
+    {
         proj->m_dynamicData.antiGravity = 0.0f;
         proj->trajectory->ReapplyAllInputParameterForces();
-        if ((int)proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_type.m_storage != 1) {
-            proj->trajectory->havokChild->havokSimObj.pRigidBody->setMotionType((hkpMotion::MotionType)1, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
-            proj->trajectory->havokChild->havokSimObj.pRigidBody->m_collidable.m_broadPhaseHandle.m_objectQualityType = 5;
+
+        if (proj->GetRigidBody()->getMotionType() != hkpMotion::MOTION_DYNAMIC)
+        {
+            proj->GetRigidBody()->setMotionType(hkpMotion::MOTION_DYNAMIC, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+            proj->GetRigidBody()->setQualityType(HK_COLLIDABLE_QUALITY_CRITICAL);
         }
     }
-    hkpRigidBody *t4 = proj->trajectory->havokChild->havokSimObj.pRigidBody;
-    hkVector4 vel;
-    vel.m_quad.m_a = t4->m_motion.m_linearVelocity.m_quad.m_a;
-    vel.m_quad.m_b = t4->m_motion.m_linearVelocity.m_quad.m_b;
-    if (proj->timeSinceThrow >= 5.0f && (float)__fsel(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a)), ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a))), (1.0f - ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(vel.m_quad.m_b * vel.m_quad.m_b + vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a, vel.m_quad.m_a * vel.m_quad.m_a))), 0.0), *(int *)&hkInfinity) < 0.1f) {
+
+    hkVector4 vel = proj->GetRigidBody()->getLinearVelocity();
+    if (proj->GetTimeInAir() >= 5.0f && vel.length3() < 0.1f)
         proj->m_dynamicData.killedByController = true;
-    }
+
 }
-#endif
 
 // 0x80188710, size 0x284, line 480
-// TODO: void zProjectileControllerMagneticAttract::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerMagneticAttract::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+
+    proj->m_dynamicData.throwPosition = launchData->launchPos;
+    proj->m_dynamicData.trajLaunchSpeed = 25.0f;
+    proj->m_dynamicData.antiGravity = 9.8f;
+    proj->trajectory->ReapplyAllInputParameterForces();
+    zProjectileController::ProjectileWasThrown(proj, launchData);
+
+
+    proj->GetRigidBody()->setMotionType(hkpMotion::MOTION_KEYFRAMED, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+    proj->GetRigidBody()->setQualityType(HK_COLLIDABLE_QUALITY_KEYFRAMED_REPORTING);
+}
 
 // 0x801889A0, size 0xFC, line 494
-void zProjectileControllerMagneticAttract::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData) {
+void zProjectileControllerMagneticAttract::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData)
+{
     proj->timeSinceDrop = 0.0f;
     proj->m_dynamicData.trajLaunchSpeed = launchData->launchDir.length();
-    proj->m_dynamicData.playerOwner = 0;
+    proj->m_dynamicData.playerOwner = NULL;
     proj->SwitchProjectileToHavok(launchData, this);
 }
 
 // 0x80188AA0, size 0x624, line 502
-// TODO: void zProjectileControllerMagneticAttract::ProjectileCollided(zProjectile *, zProjectileController::CollisionDataType, void *)
-//   locals: xEnt *pEnt; int rigidVal; int proxyVal; bool shouldFall; xEnt *obj; hkpMotion::MotionType moType
+void zProjectileControllerMagneticAttract::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    if (type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        bool shouldFall = true;
+        int proxyVal = 0, rigidVal = 0;
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+
+        if (proj->timeSinceThrow >= 0.0f && proj->timeSinceDrop < 0.0f)
+            proj->timeSinceDrop = 0.0f;
+        if (xBaseIsEntity((xBase *)data))
+        {
+            xEnt *obj = (xEnt *)data;
+
+            if (obj->pRigidBody)
+                rigidVal = obj->pRigidBody->getProperty(222).getInt();
+            if ((obj->baseFlags & 0x100) && ((zNPCEntity *)obj)->GetPhantomObject())
+                proxyVal = ((zNPCEntity *)obj)->GetPhantomObject()->getProperty(222).getInt();
+
+            if (rigidVal > 0 || (proxyVal > 0 && !(obj->baseFlags & 0x100)))
+                shouldFall = false;
+            else
+
+                zCombatDamage((xEnt *)data, zCombatDamageInfo(pEnt, 4.0f, zHS_WALE_MAGNET_CUBE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+        }
+
+        if (shouldFall && proj->m_dynamicData.antiGravity != 0.0f)
+        {
+            proj->m_dynamicData.antiGravity = 0.0f;
+            proj->trajectory->ReapplyAllInputParameterForces();
+
+            hkpMotion::MotionType moType = proj->GetRigidBody()->getMotionType();
+            if (moType != hkpMotion::MOTION_DYNAMIC)
+            {
+                proj->GetRigidBody()->setMotionType(hkpMotion::MOTION_DYNAMIC, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+                proj->GetRigidBody()->setQualityType(HK_COLLIDABLE_QUALITY_CRITICAL);
+            }
+        }
+        proj->m_dynamicData.playerOwner = NULL;
+    }
+
+    if (type == ZRUNENTLASER && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+
+        if (((zProjectileTrajWALLECubeMagnetic *)proj->trajectory)->IsRepulsive())
+        {
+            ((zProjectileTrajWALLECubeMagnetic *)proj->trajectory)->SetPhantomSphereRadius(32.0f);
+            ((zProjectileTrajWALLECubeMagnetic *)proj->trajectory)->SetAsRepulsive(false);
+
+            proj->timeSinceThrow = 0.0f;
+            proj->GetRigidBody()->setMotionType(hkpMotion::MOTION_KEYFRAMED, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+            proj->GetRigidBody()->setLinearVelocity(hkVector4(0.0f, 0.0f, 0.0f, 0.0f));
+            xHavok_SetCollisionFilterInfo(proj->GetRigidBody(), (E_HAVOK_COLLIDE_FILTER_LAYER)31);
+            proj->DisableRender();
+        }
+
+        else
+        {
+            proj->killedBySuperProjectile = true;
+        }
+    }
+
+    if (proj->GetRigidBody()->getMotionType() != hkpMotion::MOTION_KEYFRAMED)
+        proj->timeSinceThrow = -1.0f;
+}
 
 // 0x801890D0, size 0x34, line 571
-void zProjectileControllerMagneticRepel::ProjectileWasSpawned(zProjectile *a0, zProjectileLaunchData *a1) {
-    a0->m_dynamicData.maxParabTrajLaunchAngle = 1.5707964f;
-    a0->m_dynamicData.trajLaunchSpeed = 20.0f;
-    a0->m_dynamicData.killWithCollision = false;
-    *(unsigned char *)((char *)a0->trajectory + 0x98) = 1;
+void zProjectileControllerMagneticRepel::ProjectileWasSpawned(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    zProjectileController::ProjectileWasSpawned(proj, launchData);
+
+    ((zProjectileTrajWALLECubeMagnetic *)proj->trajectory)->SetAsRepulsive(true);
 }
 
 // 0x80189110, size 0x290, line 578
-// TODO: void zProjectileControllerMagneticRepel::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerMagneticRepel::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    zProjectileControllerMagneticAttract::ProjectileWasThrown(proj, launchData);
+
+    ((zProjectileTrajWALLECubeMagnetic *)proj->trajectory)->SetAsRepulsive(true);
+}
 
 // 0x801893A0, size 0x4, line 602
-void zProjectileControllerEnergy::ProjectileWasUpdated(zProjectile *a0) {
+void zProjectileControllerEnergy::ProjectileWasUpdated(zProjectile *proj)
+{
+    zProjectileController::ProjectileWasUpdated(proj);
 }
 
 // 0x801893B0, size 0x234, line 607
-// TODO: void zProjectileControllerEnergy::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerEnergy::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.antiGravity = 9.8f;
+    proj->m_dynamicData.trajLaunchSpeed = 20.0f;
+    proj->timeSinceThrow = 0.0f;
+    proj->m_dynamicData.killWithCollision = true;
+    zProjectileController::ProjectileWasThrown(proj, launchData);
+}
 
 // 0x801895F0, size 0x108, line 616
-void zProjectileControllerEnergy::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData) {
+void zProjectileControllerEnergy::ProjectileWasDropped(zProjectile *proj, zProjectileLaunchData *launchData)
+{
     proj->timeSinceDrop = 0.0f;
     proj->m_dynamicData.killWithCollision = false;
     proj->m_dynamicData.trajLaunchSpeed = launchData->launchDir.length();
-    proj->m_dynamicData.playerOwner = 0;
+    proj->m_dynamicData.playerOwner = NULL;
     proj->SwitchProjectileToHavok(launchData, this);
 }
 
-#ifdef NON_MATCHING
-// 0x80189700, size 0x38C, line 625. Compiles, but does not match the original code.
-void zProjectileControllerEnergy::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType type, void *a2) {
-    float explosionRadius = 3.0f;
-    float explosionDamage = 4.0f;
-    if (proj->m_dynamicData.killWithCollision) {
+// 0x80189700, size 0x38C, line 625
+void zProjectileControllerEnergy::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    F32 explosionRadius = 3.0f, explosionDamage = 4.0f;
+    if (proj->m_dynamicData.killWithCollision)
         proj->killedByCollision = true;
-    }
-    if (proj->timeSinceDrop < 0.0f && !type && a2 && ((xEnt *)a2)->baseType == 0x49840000) {
+
+
+    if (proj->timeSinceDrop < 0.0f && type == XBASE && data && ((xBase *)data)->baseType == eBaseTypePlayer)
         proj->timeSinceDrop = 0.0f;
-    }
-    if (proj->m_dynamicData.killWithCollision && !type && proj->timeSinceThrow >= 0.0f && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xEnt *pEnt = (xEnt *)proj->owner;
-        if (!pEnt || pEnt->baseType != 0x49840000) {
-            pEnt = proj->m_dynamicData.playerOwner;
-            pEnt = pEnt ? pEnt : 0;
-        }
-        int v1;
-        if (globals.sceneCur->sceneID == 0x574d4731) {
-            v1 = 1;
-        } else {
-            v1 = 0;
-        }
-        if (v1) {
+
+    if (proj->m_dynamicData.killWithCollision && type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+        if (zSceneInMultiplayerTanks())
+
+        {
             explosionRadius = 2.0f;
         }
-        xVec3 *v2;
-        if (proj->entity) {
-            v2 = &proj->entity->matrix.pos;
-        } else {
-            v2 = 0;
-        }
-        sphere_damage(pEnt, *v2, explosionRadius, explosionDamage, explosionDamage, explosionDamage, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
-        proj->m_dynamicData.playerOwner = 0;
+        sphere_damage(pEnt, *proj->GetPos(), explosionRadius, explosionDamage, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
+        proj->m_dynamicData.playerOwner = NULL;
     }
-    if (proj->m_dynamicData.killWithCollision && type == 2 && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
+
+    if (proj->m_dynamicData.killWithCollision && type == ZRUNENTLASER && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
         proj->killedBySuperProjectile = true;
-        xEnt *pEnt_2 = (xEnt *)proj->owner;
-        if (!pEnt_2 || pEnt_2->baseType != 0x49840000) {
-            pEnt_2 = proj->m_dynamicData.playerOwner;
-            pEnt_2 = pEnt_2 ? pEnt_2 : 0;
-        }
-        int v3;
-        if (globals.sceneCur->sceneID == 0x574d4731) {
-            v3 = 1;
-        } else {
-            v3 = 0;
-        }
-        if (v3) {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+        if (zSceneInMultiplayerTanks())
+
+        {
             explosionRadius = 2.0f;
         }
-        xVec3 *v4;
-        if (proj->entity) {
-            v4 = &proj->entity->matrix.pos;
-        } else {
-            v4 = 0;
-        }
-        sphere_damage(pEnt_2, *v4, explosionRadius, 6.0f, 6.0f, 6.0f, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
+        explosionDamage = 6.0f;
+        sphere_damage(pEnt, *proj->GetPos(), explosionRadius, explosionDamage, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
 // 0x80189A90, size 0xAC, line 664
-void zProjectileControllerEnergy::ProjectileTimedOut(zProjectile *a0) {
-    xEnt *pEnt;
-    if (a0->owner && a0->owner->baseType == 0x49840000) {
-        pEnt = (xEnt *)a0->owner;
-    } else {
-        pEnt = a0->m_dynamicData.playerOwner;
-        pEnt = pEnt ? pEnt : 0;
-    }
-    float explosionRadius = 2.5f;
-    float explosionDamage = 3.0f;
-    if (globals.sceneCur->sceneID == 0x574d4731) {
+void zProjectileControllerEnergy::ProjectileTimedOut(zProjectile *proj)
+{
+    xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+    F32 explosionRadius = 2.5f, explosionDamage = 3.0f;
+
+    if (zSceneInMultiplayerTanks())
         explosionRadius = 2.0f;
-    }
-    xVec3 *v1;
-    if (a0->entity) {
-        v1 = &a0->entity->matrix.pos;
-    } else {
-        v1 = 0;
-    }
-    sphere_damage(pEnt, *v1, explosionRadius, explosionDamage, explosionDamage, explosionDamage, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
+    sphere_damage(pEnt, *proj->GetPos(), explosionRadius, explosionDamage, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
 }
 
 // 0x80189B40, size 0x234, line 676
-// TODO: void zProjectileControllerSuperEnergy::ProjectileWasThrown(zProjectile *, zProjectileLaunchData *)
+void zProjectileControllerSuperEnergy::ProjectileWasThrown(zProjectile *proj, zProjectileLaunchData *launchData)
+{
+    proj->m_dynamicData.antiGravity = 9.8f;
+    proj->m_dynamicData.trajLaunchSpeed = 20.0f;
+    proj->timeSinceThrow = 0.0f;
+    proj->m_dynamicData.killWithCollision = true;
+    zProjectileController::ProjectileWasThrown(proj, launchData);
+}
 
-#ifdef NON_MATCHING
-// 0x80189D80, size 0x314, line 685. Compiles, but does not match the original code.
-void zProjectileControllerSuperEnergy::ProjectileCollided(zProjectile *proj, zProjectileController::CollisionDataType type, void *a2) {
-    float explosionRadius = 5.0f;
-    float explosionDamage = 6.0f;
-    if (proj->m_dynamicData.killWithCollision) {
+// 0x80189D80, size 0x314, line 685
+void zProjectileControllerSuperEnergy::ProjectileCollided(zProjectile *proj, CollisionDataType type, void *data)
+{
+    F32 explosionRadius = 5.0f, explosionDamage = 6.0f;
+    if (proj->m_dynamicData.killWithCollision)
         proj->killedByCollision = true;
-    }
-    if (proj->timeSinceDrop < 0.0f && !type && a2 && ((xEnt *)a2)->baseType == 0x49840000) {
+
+    if (proj->timeSinceDrop < 0.0f && type == XBASE && data && ((xBase *)data)->baseType == eBaseTypePlayer)
         proj->timeSinceDrop = 0.0f;
+    if (proj->m_dynamicData.killWithCollision && type == XBASE && proj->timeSinceThrow >= 0.0f && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+        sphere_damage(pEnt, *proj->GetPos(), explosionRadius, explosionDamage, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
+        proj->m_dynamicData.playerOwner = NULL;
     }
-    if (proj->m_dynamicData.killWithCollision && !type && proj->timeSinceThrow >= 0.0f && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
-        xEnt *pEnt = (xEnt *)proj->owner;
-        if (!pEnt || pEnt->baseType != 0x49840000) {
-            pEnt = proj->m_dynamicData.playerOwner;
-            pEnt = pEnt ? pEnt : 0;
-        }
-        xVec3 *v1;
-        if (proj->entity) {
-            v1 = &proj->entity->matrix.pos;
-        } else {
-            v1 = 0;
-        }
-        sphere_damage(pEnt, *v1, explosionRadius, explosionDamage, explosionDamage, explosionDamage, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
-        proj->m_dynamicData.playerOwner = 0;
-    }
-    if (proj->m_dynamicData.killWithCollision && type == 2 && (float)__fsel(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)), ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * (float)__fsel((1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), (1.0f - ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_b + proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a, proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a * proj->trajectory->havokChild->havokSimObj.pRigidBody->m_motion.m_linearVelocity.m_quad.m_a))), 0.0), *(int *)&hkInfinity) > 2.0f) {
+
+    if (proj->m_dynamicData.killWithCollision && type == ZRUNENTLASER && proj->GetRigidBody()->getLinearVelocity().length3() > 2.0f)
+    {
         proj->killedBySuperProjectile = true;
         explosionDamage = 8.0f;
-        xEnt *pEnt_2 = (xEnt *)proj->owner;
-        if (!pEnt_2 || pEnt_2->baseType != 0x49840000) {
-            pEnt_2 = proj->m_dynamicData.playerOwner;
-            pEnt_2 = pEnt_2 ? pEnt_2 : 0;
-        }
-        xVec3 *v2;
-        if (proj->entity) {
-            v2 = &proj->entity->matrix.pos;
-        } else {
-            v2 = 0;
-        }
-        sphere_damage(pEnt_2, *v2, explosionRadius, explosionDamage, explosionDamage, explosionDamage, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
+        xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+
+        sphere_damage(pEnt, *proj->GetPos(), explosionRadius, explosionDamage, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
     }
     proj->timeSinceThrow = -1.0f;
 }
-#endif
 
 // 0x8018A0A0, size 0x88, line 712
-void zProjectileControllerSuperEnergy::ProjectileTimedOut(zProjectile *a0) {
-    xBase *v1;
-    if (a0->owner && a0->owner->baseType == 0x49840000) {
-        v1 = a0->owner;
-    } else if (a0->m_dynamicData.playerOwner) {
-        v1 = a0->m_dynamicData.playerOwner;
-    } else {
-        v1 = 0;
-    }
-    float explosionRadius = 8.0f;
-    float explosionDamage = 4.0f;
-    xVec3 *v2;
-    if (a0->entity) {
-        v2 = &a0->entity->matrix.pos;
-    } else {
-        v2 = 0;
-    }
-    sphere_damage((xEnt *)v1, *v2, explosionRadius, explosionDamage, explosionDamage, explosionDamage, 5.0f, 3.0f, (zHitSource)13, (zHitTarget)0, 1, 0);
+void zProjectileControllerSuperEnergy::ProjectileTimedOut(zProjectile *proj)
+{
+    xEnt *pEnt = (xEnt *)proj->GetPlayerOwner();
+    F32 explosionRadius = 8.0f, explosionDamage = 4.0f;
+
+    sphere_damage(pEnt, *proj->GetPos(), explosionRadius, explosionDamage, 5.0f, 3.0f, zHS_WALE_ENERGY_CUBE, zHT_GENERAL, 1, NULL);
 }

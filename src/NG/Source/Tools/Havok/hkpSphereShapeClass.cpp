@@ -1,34 +1,48 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
-struct hkpSphereShape : public hkReferencedObject { // size 0x20
-    hkpSphereShape(hkFinishLoadedObjectFlag f) : hkReferencedObject(f), m_C(2) {}
-    virtual ~hkpSphereShape();
-    char pad_8[4];
-    int m_C;
-    char pad_10[16];
-};
 extern const hkClass hkpConvexShapeClass;
-extern const hkClass hkpSphereShapeClass;
+
+//
+// hkpSphereShape
+//
+static void finishLoadedObjecthkpSphereShape(void *p) {
+    hkFinishLoadedObjectFlag f;
+    f.m_finishing = 1;
+    new (p) hkpSphereShape(f);
+}
+
+static void cleanupLoadedObjecthkpSphereShape(void *p) { static_cast<hkpSphereShape *>(p)->~hkpSphereShape(); }
+
+static const void *getVtablehkpSphereShape() {
+    union {
+        void *ptr HK_ALIGNED16;
+        char buf[sizeof(hkpSphereShape)];
+    } u;
+    hkFinishLoadedObjectFlag f;
+    new (u.buf) hkpSphereShape(f);
+    return u.ptr;
+}
+
 extern const hkTypeInfo hkpSphereShapeTypeInfo;
 
-static void finishLoadedObjecthkpSphereShape(void *p) {
-    new (p) hkpSphereShape(hkFinishLoadedObjectFlag());
-}
-static void cleanupLoadedObjecthkpSphereShape(void *p) {
-    static_cast<hkpSphereShape *>(p)->~hkpSphereShape();
-}
-static __attribute__((noinline)) const void *getVtablehkpSphereShape() {
-    union {
-        char buf[sizeof(hkpSphereShape)];
-    } u __attribute__((aligned(16)));
-    hkpSphereShape *p = new (u.buf) hkpSphereShape(hkFinishLoadedObjectFlag());
-    return *reinterpret_cast<const void *const *>(p);
-}
+const hkTypeInfo hkpSphereShapeTypeInfo("hkpSphereShape", finishLoadedObjecthkpSphereShape, cleanupLoadedObjecthkpSphereShape, getVtablehkpSphereShape());
 
 static const hkInternalClassMember hkpSphereShapeClass_Members[] = {
-    { "pad16", 0, 0, 8, 0, 3, 0x400, 20, 0 },
+    { "pad16", 0, 0, hkClassMember::TYPE_UINT32, hkClassMember::TYPE_VOID, 3, hkClassMember::SERIALIZE_IGNORED, HK_OFFSET_OF(hkpSphereShape, m_pad16), 0 },
 };
 
-const hkTypeInfo hkpSphereShapeTypeInfo("hkpSphereShape", finishLoadedObjecthkpSphereShape, cleanupLoadedObjecthkpSphereShape, getVtablehkpSphereShape());
+extern const hkClass hkpSphereShapeClass;
+
 const hkClass hkpSphereShapeClass(
-    "hkpSphereShape", &hkpConvexShapeClass, 32, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkpSphereShapeClass_Members), 1, 0, 0, 0);
+    "hkpSphereShape",
+    &hkpConvexShapeClass, // parent
+    sizeof(hkpSphereShape),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpSphereShapeClass_Members), // members
+    HK_COUNT_OF(hkpSphereShapeClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

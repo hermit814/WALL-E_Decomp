@@ -1,474 +1,342 @@
-// 0x80059620, size 0x10, line 27
-void World::_OGScreenFadeEntity::Deactivate() {
-    this->Destroy();
+// xScreenFade.cpp: written by hand, 19 of 19 functions match the original (REV0).
+
+OG_ASSET_TYPE(ScreenFade, eBaseTypeScreenFade)
+
+// xDecal.cpp, in front of this file in the unit, uses the class already
+template World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext();
+
+// 0x80059810, size 0x100, line 59
+void xScreenFade::load(xScreenFade::asset_type &a)
+{
+    memset(this, 0, sizeof(xScreenFade));
+    xBaseInit(this, &a);
+    baseType = eBaseTypeScreenFade;
+    asset = &a;
+    eventFunc = cb_dispatch;
+
+    linkArray = NULL;
+    linkArray = (LinkAsset *)(&a + 1);
+
+    state = eScreenFadeStateOff;
+    if (asset->fadeDownTime < 0.0f)
+        asset->fadeDownTime = 2.0f;
+    if (asset->fadeUpTime < 0.0f)
+        asset->fadeUpTime = 2.0f;
+    if (asset->waitTime < 0.0f)
+        asset->waitTime = 2.0f;
+    owner = NULL;
 }
 
-// 0x80059630, size 0x50, line 27
-void World::_OGScreenFadeEntity::Destroy() {
-    this->~_OGScreenFadeEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
+U8 xScreenFade::InterpCol(F32 t, U8 s, U8 d)
+{
+    U8 uval;
+
+    F32 val = (F32)(d-s);
+    val *= t;
+    val += (F32)s;
+    uval = (U8)val;
+    return uval;
 }
 
-// 0x800596E0, size 0x8, line 27
-void World::_OGScreenFadeSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
+void xScreenFade::StartFade()
+{
+    if (!UIMgr::returningToTitle) {
+        time_passed = 0.0f;
 
-// 0x800596F0, size 0x4C, line 27
-World::EntityStub *World::_OGScreenFadeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
+        if (asset->fadeDownTime > 0.0f) {
+            state = eScreenFadeStateFadeDown;
+        } else if (asset->waitTime > 0.0f) {
+            current_color = asset->dest;
+            state = eScreenFadeStateWait;
+        } else if (asset->fadeUpTime <= 0.0f) {
+            return;
+        }
 
-// 0x80059740, size 0x18, line 27
-void World::_OGScreenFadeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
+        xASSERT_L(73, ScreenFade::GlobalData::cnt_fadesInProgress>=0);
+        ScreenFade::GlobalData::cnt_fadesInProgress++;
+        HideHudElements();
     }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
 }
-
-// 0x80059760, size 0x68, line 27
-World::Entity *World::_OGScreenFadeSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World19_OGScreenFadeEntity;
-        *(int *)t1 = 0x49817c00;
-    }
-    return (World::Entity *)t1;
-}
-
-#ifdef NON_MATCHING
-// 0x80059810, size 0x100, line 59. Compiles, but does not match the original code.
-void xScreenFade::load(xScreenFade::asset_type &a) {
-    memset(this, 0, 56);
-    this->id = a.id;
-    this->baseType = a.baseType;
-    this->baseFlags = a.baseFlags | 4;
-    this->baseType = 0x49817c00;
-    this->asset = &a;
-    this->eventFunc = xScreenFade::cb_dispatch;
-    this->linkArray = (LinkAsset *)((char *)&a + 0x30);
-    this->state = (eScreenFadeState)0;
-    if (a.fadeDownTime < 0.0f) {
-        a.fadeDownTime = 2.0f;
-    }
-    if (this->asset->fadeUpTime < 0.0f) {
-        this->asset->fadeUpTime = 2.0f;
-    }
-    if (this->asset->waitTime < 0.0f) {
-        this->asset->waitTime = 2.0f;
-    }
-    this->owner = 0;
-}
-#endif
 
 // 0x80059910, size 0xBC, line 133
-void xScreenFade::CompleteFadeDownNow() {
-    if (!this->state) {
+void xScreenFade::CompleteFadeDownNow()
+{
+    if (state == eScreenFadeStateOff) {
         ScreenFade::GlobalData::cnt_fadesInProgress++;
-        xScreenFade::HideHudElements();
+        HideHudElements();
     }
-    this->state = (eScreenFadeState)2;
-    this->time_passed = 0.0f;
-    this->current_color.rgbaU32 = this->asset->dest.rgbaU32;
-    if (!zGameIsPaused() || globals.runningCinematic) {
-        xColor_tag tmp1;
-        tmp1.rgbaU32 = this->current_color.rgbaU32;
-        this->DrawBox(-1000.0f, -1000.0f, 1000.0f, 1000.0f, tmp1, true);
-    }
+
+    state = eScreenFadeStateWait;
+    time_passed = 0.0f;
+    current_color = asset->dest;
+
+    render();
 }
 
 // 0x800599D0, size 0xBC, line 160
-void xScreenFade::CompleteFadeWaitNow() {
-    if (!this->state) {
+void xScreenFade::CompleteFadeWaitNow()
+{
+    if (state == eScreenFadeStateOff) {
         ScreenFade::GlobalData::cnt_fadesInProgress++;
-        xScreenFade::HideHudElements();
+        HideHudElements();
     }
-    this->state = (eScreenFadeState)3;
-    this->time_passed = 0.0f;
-    this->current_color.rgbaU32 = this->asset->dest.rgbaU32;
-    if (!zGameIsPaused() || globals.runningCinematic) {
-        xColor_tag tmp1;
-        tmp1.rgbaU32 = this->current_color.rgbaU32;
-        this->DrawBox(-1000.0f, -1000.0f, 1000.0f, 1000.0f, tmp1, true);
-    }
+
+    state = eScreenFadeStateFadeUp;
+    time_passed = 0.0f;
+    current_color = asset->dest;
+
+    render();
 }
 
-#ifdef NON_MATCHING
-// 0x80059A90, size 0x464, line 216. Compiles, but does not match the original code.
-void xScreenFade::update(float a0) {
-    Sext::EventAny tmp2;
-    Sext::EventAny tmp1;
-    eScreenFadeState t1 = this->state;
-    if (t1 && !globals.AutoSaving) {
-        float t2 = this->time_passed;
-        float t3 = t2 + a0;
-        this->time_passed = t3;
-        switch (t1) {
-        case (eScreenFadeState)1: {
-            xScreenFade::asset_type *t4 = this->asset;
-            float t5 = t4->fadeDownTime;
-            if (t3 >= t5) {
-                this->state = (eScreenFadeState)2;
-                this->time_passed = 0.0f;
-                this->current_color.rgbaU32 = t4->dest.rgbaU32;
-                zEntEvent(this, 0, this, 0xe3f74304, 0, (ForceEvent)1);
-            } else {
-                float percent_2 = t3 / t5;
-                this->current_color.rgbaU32 = (((((int)((float)(((t4->dest.rgbaU32 >> 8) & 255) - ((g_CLEAR.rgbaU32 >> 8) & 255)) * percent_2 + (float)((g_CLEAR.rgbaU32 >> 8) & 255)) & 255) << 8) & 0xffffff00) | (((int)((float)((unsigned char)t4->dest.rgbaU32 - (unsigned char)g_CLEAR.rgbaU32) * percent_2 + (float)(unsigned char)g_CLEAR.rgbaU32) & 0xff))) | (((((int)((float)(((t4->dest.rgbaU32 >> 16) & 255) - ((g_CLEAR.rgbaU32 >> 16) & 255)) * percent_2 + (float)((g_CLEAR.rgbaU32 >> 16) & 255)) & 255) << 16) & 0xffffff) | (((int)((float)((t4->dest.rgbaU32 >> 24) - (g_CLEAR.rgbaU32 >> 24)) * percent_2 + (float)(g_CLEAR.rgbaU32 >> 24)) & 0xff) << 24));
-            }
-            break;
+// 0x80059A90, size 0x464, line 216
+void xScreenFade::update(F32 seconds)
+{
+    if (state == eScreenFadeStateOff)
+        return;
+    if (globals.AutoSaving)
+        return;
+    xASSERT_L(121, ScreenFade::GlobalData::cnt_fadesInProgress > 0);
+
+    time_passed += seconds;
+
+    switch (state) {
+    case eScreenFadeStateFadeDown:
+        if (time_passed >= asset->fadeDownTime) {
+            state = eScreenFadeStateWait;
+            time_passed = 0.0f;
+            current_color = asset->dest;
+
+            zEntEvent(this, this, eEventFadeDownDone);
+        } else {
+            F32 percent = time_passed / asset->fadeDownTime;
+            U8 r = InterpCol(percent, (g_CLEAR.rgbaU32 & 0xFF000000) >> 24, (asset->dest.rgbaU32 & 0xFF000000) >> 24);
+            U8 g = InterpCol(percent, (g_CLEAR.rgbaU32 & 0xFF0000) >> 16, (asset->dest.rgbaU32 & 0xFF0000) >> 16);
+            U8 b = InterpCol(percent, (g_CLEAR.rgbaU32 & 0xFF00) >> 8, (asset->dest.rgbaU32 & 0xFF00) >> 8);
+            U8 a = InterpCol(percent, g_CLEAR.rgbaU32 & 0xFF, asset->dest.rgbaU32 & 0xFF);
+            xColorInit(current_color, r, g, b, a);
         }
-        case (eScreenFadeState)2:
-            if (t3 >= this->asset->waitTime) {
-                this->state = (eScreenFadeState)3;
-                this->time_passed = 0.0f;
-            }
-            break;
-        case (eScreenFadeState)3: {
-            xScreenFade::asset_type *t6 = this->asset;
-            float t7 = t6->fadeUpTime;
-            if (t3 >= t7) {
-                this->state = (eScreenFadeState)0;
-                this->current_color.rgbaU32 = g_CLEAR.rgbaU32;
-                zEntEvent(this, 0, this, 0xbda54efd, 0, (ForceEvent)1);
-                int t8 = ScreenFade::GlobalData::cnt_fadesInProgress;
-                int t9 = t8 - 1;
-                ScreenFade::GlobalData::cnt_fadesInProgress = t9;
-                int v3;
-                if (t9 < 0) {
-                    ScreenFade::GlobalData::cnt_fadesInProgress = 0;
-                    v3 = 0;
-                } else {
-                    v3 = t9;
-                }
-                if (!v3) {
-                    zScaleform *t10 = ScreenFade::GlobalData::hiddenHud;
-                    if (t10) {
-                        *((const char * *)&tmp1) = "_root._visible";
-                        zEntEvent(0, 0, t10, 0x15729a4, &tmp1, (ForceEvent)1);
-                        ScreenFade::GlobalData::hiddenHud = 0;
-                    }
-                    zScaleform *t11 = ScreenFade::GlobalData::hiddenPippers;
-                    if (t11) {
-                        *((const char * *)&tmp2) = "_root._visible";
-                        zEntEvent(0, 0, t11, 0x15729a4, &tmp2, (ForceEvent)1);
-                        ScreenFade::GlobalData::hiddenPippers = 0;
-                    }
-                }
-            } else {
-                float percent = t3 / t7;
-                this->current_color.rgbaU32 = (((((int)((float)(((g_CLEAR.rgbaU32 >> 8) & 255) - ((t6->dest.rgbaU32 >> 8) & 255)) * percent + (float)((t6->dest.rgbaU32 >> 8) & 255)) & 255) << 8) & 0xffffff00) | (((int)((float)((unsigned char)g_CLEAR.rgbaU32 - (unsigned char)t6->dest.rgbaU32) * percent + (float)(unsigned char)t6->dest.rgbaU32) & 0xff))) | (((((int)((float)(((g_CLEAR.rgbaU32 >> 16) & 255) - ((t6->dest.rgbaU32 >> 16) & 255)) * percent + (float)((t6->dest.rgbaU32 >> 16) & 255)) & 255) << 16) & 0xffffff) | (((int)((float)((g_CLEAR.rgbaU32 >> 24) - (t6->dest.rgbaU32 >> 24)) * percent + (float)(t6->dest.rgbaU32 >> 24)) & 0xff) << 24));
-            }
-            break;
+        break;
+    case eScreenFadeStateWait:
+        if (time_passed >= asset->waitTime) {
+            state = eScreenFadeStateFadeUp;
+            time_passed = 0.0f;
         }
+        break;
+    case eScreenFadeStateFadeUp:
+        if (time_passed >= asset->fadeUpTime) {
+            state = eScreenFadeStateOff;
+            current_color = g_CLEAR;
+
+            zEntEvent(this, this, eEventFadeUpDone);
+
+            ScreenFade::GlobalData::cnt_fadesInProgress--;
+            xASSERT_L(190, ScreenFade::GlobalData::cnt_fadesInProgress>=0);
+            if (ScreenFade::GlobalData::cnt_fadesInProgress < 0)
+                ScreenFade::GlobalData::cnt_fadesInProgress = 0;
+
+            if (ScreenFade::GlobalData::cnt_fadesInProgress == 0)
+                UnhideHudElements();
+        } else {
+            F32 percent = time_passed / asset->fadeUpTime;
+            U8 r = InterpCol(percent, (asset->dest.rgbaU32 & 0xFF000000) >> 24, (g_CLEAR.rgbaU32 & 0xFF000000) >> 24);
+            U8 g = InterpCol(percent, (asset->dest.rgbaU32 & 0xFF0000) >> 16, (g_CLEAR.rgbaU32 & 0xFF0000) >> 16);
+            U8 b = InterpCol(percent, (asset->dest.rgbaU32 & 0xFF00) >> 8, (g_CLEAR.rgbaU32 & 0xFF00) >> 8);
+            U8 a = InterpCol(percent, asset->dest.rgbaU32 & 0xFF, g_CLEAR.rgbaU32 & 0xFF);
+            xColorInit(current_color, r, g, b, a);
         }
+        break;
     }
 }
-#endif
 
 // 0x80059F00, size 0x700, line 350
-// TODO: void xScreenFade::DrawBox(float, float, float, float, xColor_tag, bool)
-//   locals: World::ImmediateContext<Sext::ImmediateVertex> immCtxt; unsigned int rgba
+void xScreenFade::DrawBox(F32 x1, F32 y1, F32 x2, F32 y2, xColor_tag color, bool fill)
+{
+    if (sFadeEntity) {
+        World::ImmediateContext<Sext::ImmediateVertex> immCtxt(sFadeEntity, 0, 4, 2, 6, false, NULL, NULL, (Graphics::PrimitiveType)144);
+        if (immCtxt.Valid()) {
+            U32 rgba = color.rgbaU32;
+
+            immCtxt.verts[0].Assign(x1, y1, 2000.0f, rgba, 0.0f, 0.0f);
+            immCtxt.verts[1].Assign(x2, y1, 2000.0f, rgba, 1.0f, 0.0f);
+            immCtxt.verts[2].Assign(x1, y2, 2000.0f, rgba, 0.0f, 1.0f);
+            immCtxt.verts[3].Assign(x2, y2, 2000.0f, rgba, 1.0f, 1.0f);
+
+            immCtxt.indices[0] = 0;
+            immCtxt.indices[1] = 1;
+            immCtxt.indices[2] = 2;
+            immCtxt.indices[3] = 2;
+            immCtxt.indices[4] = 1;
+            immCtxt.indices[5] = 3;
+
+            Graphics::Renderable3D *rend = immCtxt.Commit();
+            rend->SetViewportVisibleMask((Graphics::Viewport::VisibilityMask)2);
+            immCtxt.AddToScene(World::GetPrimaryScene(), rend);
+        }
+    }
+}
+
+void xScreenFade::render()
+{
+    if (state == eScreenFadeStateOff)
+        return;
+
+    if (!zGameIsPaused() || globals.runningCinematic)
+        DrawBox(-1000.0f, -1000.0f, 1000.0f, 1000.0f, current_color, true);
+}
+
+void xScreenFade::reset()
+{
+    state = eScreenFadeStateOff;
+    owner = NULL;
+    ScreenFade::GlobalData::cnt_fadesInProgress = 0;
+    ScreenFade::GlobalData::deathFade = NULL;
+    UnhideHudElements();
+
+    if (UIMgr::uiDisabledWhenPadMissing) {
+        zUI::AllowInput(true);
+        UIMgr::uiDisabledWhenPadMissing = false;
+    }
+}
 
 // 0x8005A600, size 0x4, line 425
-void xScreenFade::load(xBase &base, xDynAsset &asset, unsigned long size) {
-    ((xScreenFade &)base).load((xScreenFade::asset_type &)asset);
+void xScreenFade::load(xBase &data, xDynAsset &asset, size_t asset_size)
+{
+    xDynAssetValidate_L(236, asset, asset_size, xScreenFade::asset_type, xScreenFade::asset_type::type_name());
+    ((xScreenFade&)data).load((xScreenFade::asset_type&)asset);
 }
 
 // 0x8005A610, size 0x108, line 431
-void xScreenFade::update_all(float dt) {
-    xScreenFade *it;
-    int v2;
-    int v1;
-    int v3;
-    xScreenFade *v6;
-    unsigned int v5;
-    if (xScreenFade::typeIndex < 0) {
-        v1 = 0;
-        v2 = 248;
-        while (v1 < v2) {
-            if ((typeList + (v1 + (v2 - v1) / 2))->type == 0x49817c00) {
-                v3 = v1 + (v2 - v1) / 2;
-                goto lab10_1;
-            }
-            if ((typeList + (v1 + (v2 - v1) / 2))->type < 0x49817c00) {
-                v3 = v1 + (v2 - v1) / 2;
-                v5 = (typeList + v3)->type;
-                v1 = v3 + 1;
-            } else {
-                v3 = v1 + (v2 - v1) / 2;
-                v5 = (typeList + v3)->type;
-            }
-            if (v5 >= 0x49817c00) {
-                v2 = v3;
-            } else {
-                continue;
-            }
-        }
-        v3 = -1;
-    lab10_1:
-        ;
-        xScreenFade::typeIndex = v3;
-    }
-    zScene *scene = xglobals->sceneCur;
-    xScreenFade * &t1 = it;
-    xScreenFade * &t2 = v6;
-    t1 = (xScreenFade *)scene->baseList[xScreenFade::typeIndex];
-    xScreenFade *t3 = it + scene->baseCount[xScreenFade::typeIndex];
-    for (; t1 != t3; t1 = (xScreenFade *)((char *)t1 - -56)) {
-        t1->update(dt);
-        t2 = t3;
-    }
+void xScreenFade::update_all(F32 dt)
+{
+    if (typeIndex < 0)
+        typeIndex = GetAssetTypeIndex(eBaseTypeScreenFade);
+
+    zScene &scene = *xglobals->sceneCur;
+    xScreenFade *it = (xScreenFade *)scene.baseList[typeIndex], *end = it + scene.baseCount[typeIndex];
+    for (; it != end; it++)
+        it->update(dt);
 }
 
 // 0x8005A720, size 0x14C, line 443
-static inline xScreenFade *render_all_inl1(xScreenFade *t1, xScreenFade *t2) {
-    for (; t2 != t1; t2 = (xScreenFade *)((char *)t2 + 0x38)) {
-        if (t2->state) {
-            if (!zGameIsPaused() || globals.runningCinematic) {
-                t2->DrawBox(-1000.0f, -1000.0f, 1000.0f, 1000.0f, t2->current_color, true);
-            }
-        }
-    }
-    return t2;
-}
-static inline xScreenFade *render_all_inl2(xScreenFade *t3, zScene *t4, int t5) {
-    t3 = (xScreenFade *)t4->baseList[xScreenFade::typeIndex];
-    return render_all_inl1(t3 + t5, t3);
-}
-void xScreenFade::render_all() {
-    int v3;
-    xScreenFade *it;
-    int v2;
-    int v4;
-    unsigned int v6;
-    if (xScreenFade::typeIndex < 0) {
-        v2 = 0;
-        v3 = 248;
-        while (v2 < v3) {
-            xAssetTypeIDEntry &t6 = typeList[v2 + (v3 - v2) / 2];
-            if (t6.type == 1233222656) {
-                v4 = v2 + (v3 - v2) / 2;
-                goto lab10_1;
-            }
-            if (t6.type < 0x49817c00) {
-                v4 = v2 + (v3 - v2) / 2;
-                v6 = typeList[v4].type;
-                v2 = v4 + 1;
-            } else {
-                v6 = typeList[v4 = v2 + (v3 - v2) / 2].type;
-            }
-            if (v6 >= 0x49817c00) {
-                v3 = v4;
-            } else {
-                continue;
-            }
-        }
-        v4 = -1;
-    lab10_1:
-        ;
-        xScreenFade::typeIndex = v4;
-    }
-    zScene *scene = xglobals->sceneCur;
-    v4 = ((const zScene *)scene)->baseCount[xScreenFade::typeIndex];
-    it = render_all_inl2(it, scene, v4);
+void xScreenFade::render_all()
+{
+    if (typeIndex < 0)
+        typeIndex = GetAssetTypeIndex(eBaseTypeScreenFade);
+
+    zScene &scene = *xglobals->sceneCur;
+    xScreenFade *it = (xScreenFade *)scene.baseList[typeIndex], *end = it + scene.baseCount[typeIndex];
+    for (; it != end; it++)
+        it->render();
 }
 
 // 0x8005A870, size 0xFC, line 455
-void xScreenFade::SceneInit() {
- sFadeEntity = 0;
- Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(FindUID__(StrHash__("ScreenFade_Imm2sModelRef")), true);
- if (goodie) {
-  sFadeEntity = (World::ImmediatePrototypeEntity *)goodie->entityHandle.entity;
- }
+void xScreenFade::SceneInit()
+{
+    sFadeEntity = NULL;
+
+    Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(xUIDMgrFindUID(xStrHash("ScreenFade_Imm2sModelRef")), true);
+    if (goodie)
+        sFadeEntity = (World::ImmediatePrototypeEntity *)goodie->entityHandle.entity;
 }
 
-#ifdef NON_MATCHING
-// 0x8005A970, size 0x1CC, line 464. Compiles, but does not match the original code.
-void xScreenFade::cb_dispatch(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    Sext::EventAny tmp1;
-    Sext::EventAny tmp2;
-    switch (a2) {
-    case 0x2de3146b:
-    case 0x389e01c0:
-    case 0xa8b93047: {
-        *(int *)((char *)a1 + 0x24) = 0;
-        *(int *)((char *)a1 + 0x30) = 0;
-        zScaleform *t1 = ScreenFade::GlobalData::hiddenHud;
-        ScreenFade::GlobalData::cnt_fadesInProgress = 0;
-        ScreenFade::GlobalData::deathFade = 0;
-        if (t1) {
-            *((char * *)&tmp2) = "_root._visible";
-            zEntEvent(0, 0, t1, 0x15729a4, &tmp2, (ForceEvent)1);
-            ScreenFade::GlobalData::hiddenHud = 0;
-        }
-        zScaleform *t2 = ScreenFade::GlobalData::hiddenPippers;
-        if (t2) {
-            *((char * *)&tmp1) = "_root._visible";
-            zEntEvent(0, 0, t2, 0x15729a4, &tmp1, (ForceEvent)1);
-            ScreenFade::GlobalData::hiddenPippers = 0;
-        }
-        if ((int)UIMgr::uiDisabledWhenPadMissing) {
-            zUI::bAllowInput = true;
-            UIMgr::uiDisabledWhenPadMissing = 0;
+// 0x8005A970, size 0x1CC, line 464
+void xScreenFade::cb_dispatch(xBase *from, xBase *to, U32 event, Sext::EventAny *params)
+{
+    xASSERT_L(261, to != 0);
+    xScreenFade &e = (xScreenFade &)*to;
+    xASSERT_L(263, e.baseType == eBaseTypeScreenFade);
+
+    switch (event) {
+    case eEventSceneEnd:
+    case eEventDebugReset:
+    case eEventReset:
+        e.reset();
+        break;
+    case eEventStartFade:
+        if (!e.IsFading()) {
+            e.owner = from;
+            e.StartFade();
         }
         break;
-    }
-    case 0x8ba8870e: {
-        if (!*(int *)((char *)a1 + 0x24)) {
-            *(xBase **)((char *)a1 + 0x30) = a0;
-            if (!UIMgr::returningToTitle) {
-                int t3 = *(int *)((char *)a1 + 0x20);
-                *(float *)((char *)a1 + 0x2c) = 0.0f;
-                if (*(float *)((char *)t3 + 0x24) > 0.0f) {
-                    *(int *)((char *)a1 + 0x24) = 1;
-                    ScreenFade::GlobalData::cnt_fadesInProgress = ScreenFade::GlobalData::cnt_fadesInProgress + 1;
-                    xScreenFade::HideHudElements();
-                } else {
-                    if (*(float *)((char *)t3 + 0x28) > 0.0f) {
-                        *(int *)((char *)a1 + 0x28) = *(int *)((char *)t3 + 0x20);
-                        *(int *)((char *)a1 + 0x24) = 2;
-                        ScreenFade::GlobalData::cnt_fadesInProgress = ScreenFade::GlobalData::cnt_fadesInProgress + 1;
-                        xScreenFade::HideHudElements();
-                    } else {
-                        if (*(float *)((char *)t3 + 0x2c) > 0.0f) {
-                            ScreenFade::GlobalData::cnt_fadesInProgress = ScreenFade::GlobalData::cnt_fadesInProgress + 1;
-                            xScreenFade::HideHudElements();
-                        }
-                    }
-                }
-            }
-        }
-        break;
-    }
     }
 }
-#endif
 
 // 0x8005AB40, size 0x18, line 493
-int xScreenFade_FadeInProgress() {
-    return (unsigned int)(-ScreenFade::GlobalData::cnt_fadesInProgress & ~ScreenFade::GlobalData::cnt_fadesInProgress) >> 31;
+int xScreenFade_FadeInProgress()
+{
+    return ScreenFade::GlobalData::cnt_fadesInProgress > 0;
 }
 
 // 0x8005AB60, size 0x21C, line 499
-static inline unsigned long long FindUI__(unsigned int hash) {
- int n = xSTAssetCountByType(0x49bc0000);
- for (int i = 0; i < n; i++) {
-  void *a = xSTFindAssetByType(0x49bc0000, i, 0);
-  if (*(unsigned int *)a == hash) return *(unsigned long long *)((char *)a + 0x8);
- }
- return 0;
-}
-void xScreenFade::HideHudElements() {
- if (xglobals->players.numPlayers == 1) {
-  if (xglobals->players.playerArray[0]->eName == 0) {
-   ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(FindUI__(0x5f36e261));
-  } else if (xglobals->players.playerArray[0]->eName == 1) {
-   ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(FindUI__(0xdc4df9fb));
-  }
-  if (ScreenFade::GlobalData::hiddenHud) {
-   Sext::EventActionInvokeASFunc myParams;
-   myParams.param0._p = (unsigned int)"_root._visible";
-   myParams.param1 = 0;
-   myParams.param2.internalUid = 0;
-   zEntEvent(0, ScreenFade::GlobalData::hiddenHud, 0x15729a4, &myParams);
-  }
-  ScreenFade::GlobalData::hiddenPippers = (zScaleform *)zSceneFindObject(FindUI__(0x8ca497c2));
-  if (ScreenFade::GlobalData::hiddenPippers) {
-   Sext::EventActionInvokeASFunc myParams_2;
-   myParams_2.param0._p = (unsigned int)"_root._visible";
-   myParams_2.param1 = 0;
-   myParams_2.param2.internalUid = 0;
-   zEntEvent(0, ScreenFade::GlobalData::hiddenPippers, 0x15729a4, &myParams_2);
-  }
- }
+void xScreenFade::HideHudElements()
+{
+    if (xglobals->players.numPlayers == 1) {
+        if (xglobals->players.playerArray[0]->IsWallePlayer())
+            ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(xUIDMgrFindUID(0x5F36E261));
+        else if (xglobals->players.playerArray[0]->IsEvePlayer())
+            ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(xUIDMgrFindUID(0xDC4DF9FB));
+
+        if (ScreenFade::GlobalData::hiddenHud) {
+            Sext::SetASVariable myParams;
+            myParams.param0.Set("_root._visible");
+            myParams.param1 = 0;
+            myParams.param2.internalUid = 0;
+            zEntEvent(NULL, ScreenFade::GlobalData::hiddenHud, eEventSetASVariable, &myParams);
+        }
+
+        ScreenFade::GlobalData::hiddenPippers = (zScaleform *)zSceneFindObject(xUIDMgrFindUID(0x8CA497C2));
+        if (ScreenFade::GlobalData::hiddenPippers) {
+            Sext::SetASVariable myParams;
+            myParams.param0.Set("_root._visible");
+            myParams.param1 = 0;
+            myParams.param2.internalUid = 0;
+            zEntEvent(NULL, ScreenFade::GlobalData::hiddenPippers, eEventSetASVariable, &myParams);
+        }
+    }
 }
 
-#ifdef NON_MATCHING
-// 0x8005AD80, size 0x234, line 557. Compiles, but does not match the original code.
-float xScreenFade::StartDeathFadeOut(zCommonPlayer *a0, float timeRemaining) {
-    int t2;
-    int t4;
-    int v1;
-    int v5;
-    ePlayerName t1;
-    unsigned long long v4;
-    void *t3;
-    unsigned long long v8;
-    void *t5;
-    xScreenFade *t6;
-    xScreenFade::asset_type *t7;
-    int t8;
-    int t9;
+void xScreenFade::UnhideHudElements()
+{
+    if (ScreenFade::GlobalData::hiddenHud) {
+        Sext::SetASVariable myParams;
+        myParams.param0.Set("_root._visible");
+        myParams.param1 = 1;
+        myParams.param2.internalUid = 0;
+        zEntEvent(NULL, ScreenFade::GlobalData::hiddenHud, eEventSetASVariable, &myParams);
+        ScreenFade::GlobalData::hiddenHud = NULL;
+    }
+
+    if (ScreenFade::GlobalData::hiddenPippers) {
+        Sext::SetASVariable myParams;
+        myParams.param0.Set("_root._visible");
+        myParams.param1 = 1;
+        myParams.param2.internalUid = 0;
+        zEntEvent(NULL, ScreenFade::GlobalData::hiddenPippers, eEventSetASVariable, &myParams);
+        ScreenFade::GlobalData::hiddenPippers = NULL;
+    }
+}
+
+// 0x8005AD80, size 0x234, line 557
+F32 xScreenFade::StartDeathFadeOut(zCommonPlayer *player, F32 timeRemaining)
+{
     if (xglobals->players.numPlayers == 1) {
         if (!ScreenFade::GlobalData::deathFade) {
-            t1 = a0->eName;
-            if (!t1) {
-                t2 = xSTAssetCountByType(0x49bc0000);
-                for (v1 = 0; v1 < t2; v1++) {
-                    t3 = xSTFindAssetByType(0x49bc0000, v1, 0);
-                    if ((unsigned int)*(int *)t3 == 0x834b89e9) {
-                        v4 = *(unsigned long long *)((char *)t3 + 0x8);
-                        goto lab9_1;
-                    }
-                }
-                v4 = 0x0ULL;
-                lab9_1:;
-                ScreenFade::GlobalData::deathFade = (xScreenFade *)zSceneFindObject(v4);
-            } else if (t1 == 1) {
-                t4 = xSTAssetCountByType(0x49bc0000);
-                for (v5 = 0; v5 < t4; v5++) {
-                    t5 = xSTFindAssetByType(0x49bc0000, v5, 0);
-                    if ((unsigned int)*(int *)t5 == 0x364c4933) {
-                        v8 = *(unsigned long long *)((char *)t5 + 0x8);
-                        goto lab17_2;
-                    }
-                }
-                v8 = 0x0ULL;
-                lab17_2:;
-                ScreenFade::GlobalData::deathFade = (xScreenFade *)zSceneFindObject(v8);
-            }
+            if (player->IsWallePlayer())
+                ScreenFade::GlobalData::deathFade = (xScreenFade *)zSceneFindObject(xUIDMgrFindUID(0x834B89E9));
+            else if (player->IsEvePlayer())
+                ScreenFade::GlobalData::deathFade = (xScreenFade *)zSceneFindObject(xUIDMgrFindUID(0x364C4933));
         }
+
         if (ScreenFade::GlobalData::deathFade) {
-            if (!ScreenFade::GlobalData::hiddenHud) {
-                xScreenFade::HideHudElements();
-            }
-            t6 = ScreenFade::GlobalData::deathFade;
-            if (!t6->state && ((const xScreenFade *)t6)->asset->fadeDownTime >= timeRemaining && !t6->state) {
-                t6->owner = 0;
-                if (!UIMgr::returningToTitle) {
-                    t6->time_passed = 0.0f;
-                    t7 = t6->asset;
-                    if (t7->fadeDownTime > 0.0f) {
-                        t6->state = (eScreenFadeState)1;
-                        ScreenFade::GlobalData::cnt_fadesInProgress++;
-                        xScreenFade::HideHudElements();
-                    } else if (t7->waitTime > 0.0f) {
-                        t6->current_color.rgbaU32 = t7->dest.rgbaU32;
-                        t6->state = (eScreenFadeState)2;
-                        t8 = ScreenFade::GlobalData::cnt_fadesInProgress;
-                        ScreenFade::GlobalData::cnt_fadesInProgress++;
-                        xScreenFade::HideHudElements();
-                    } else if (t7->fadeUpTime > 0.0f) {
-                        t9 = ScreenFade::GlobalData::cnt_fadesInProgress;
-                        ScreenFade::GlobalData::cnt_fadesInProgress++;
-                        xScreenFade::HideHudElements();
-                    }
-                }
-            }
+            if (!ScreenFade::GlobalData::hiddenHud)
+                HideHudElements();
+
+            if (!ScreenFade::GlobalData::deathFade->IsFading() && ScreenFade::GlobalData::deathFade->asset->fadeDownTime >= timeRemaining)
+                cb_dispatch(NULL, ScreenFade::GlobalData::deathFade, eEventStartFade, NULL);
+
             return ScreenFade::GlobalData::deathFade->asset->fadeDownTime;
         }
     }
+
     return 0.0f;
 }
-#endif

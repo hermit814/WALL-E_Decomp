@@ -1,12 +1,26 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
 extern const hkClass hkReferencedObjectClass;
-extern const hkClass hkWorldMemoryAvailableWatchDogClass;
 
-
+//
+// hkWorldMemoryAvailableWatchDog
+//
 static const hkInternalClassMember hkWorldMemoryAvailableWatchDogClass_Members[] = {
-    { "minMemoryAvailable", 0, 0, 7, 0, 0, 0x0, 8, 0 },
+    { "minMemoryAvailable", 0, 0, hkClassMember::TYPE_INT32, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkWorldMemoryAvailableWatchDog, m_minMemoryAvailable), 0 },
 };
 
+extern const hkClass hkWorldMemoryAvailableWatchDogClass;
+
 const hkClass hkWorldMemoryAvailableWatchDogClass(
-    "hkWorldMemoryAvailableWatchDog", &hkReferencedObjectClass, 12, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkWorldMemoryAvailableWatchDogClass_Members), 1, 0, 0, 0);
+    "hkWorldMemoryAvailableWatchDog",
+    &hkReferencedObjectClass, // parent
+    sizeof(hkWorldMemoryAvailableWatchDog),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkWorldMemoryAvailableWatchDogClass_Members), // members
+    HK_COUNT_OF(hkWorldMemoryAvailableWatchDogClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

@@ -1,13 +1,19 @@
+// xEvent.cpp: written by hand, 3 of 3 functions match the original (REV0).
+
 // 0x8003CB90, size 0x5C, line 83
-void zEntEvent(unsigned long long a0, unsigned int a1, Sext::EventAny *a2) {
-    xBase *t1 = zSceneFindObject(a0);
-    if (t1) {
-        zEntEvent(0, 0, t1, a1, a2, (ForceEvent)1);
+void zEntEvent(unsigned long long a0, unsigned int toEvent, Sext::EventAny *toParam)
+{
+    xBase *object = zSceneFindObject(a0);
+    if (object) {
+        zEntEvent(0, 0, object, toEvent, toParam, (ForceEvent)1);
     }
 }
 
+// inlined everywhere, debug size 0x3c: zEntEvent(xBase *to, unsigned int toEvent, Sext::EventAny *toParam)
+
 // 0x8003CBF0, size 0x15B0, line 102
-bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::LinkAssetBaseNew *thislink) {
+bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::LinkAssetBaseNew *thislink)
+{
     EventActionGuideInvokeDeviceSelect *actionParamsLink_37;
     if (!params) {
         actionParamsLink_37 = (EventActionGuideInvokeDeviceSelect *)0x1;
@@ -32,7 +38,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (((EventActionLegacy *)params)->paramWidgetAssetID.internalUid != actionParamsLink->paramWidgetAssetID.internalUid) {
+        if (((EventActionLegacy *)params)->paramWidgetAssetID.Get() != actionParamsLink->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -91,7 +97,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_3->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_3->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -103,7 +109,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_4->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_4->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -119,7 +125,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_5->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_5->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -280,7 +286,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_12->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_12->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -312,7 +318,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_14->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_14->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -452,7 +458,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_22->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_22->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -478,7 +484,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_23->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_23->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -555,7 +561,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_25->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_25->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -567,7 +573,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_26->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_26->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -632,7 +638,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_29->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_29->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -751,7 +757,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (((EventActionLegacy *)params)->paramWidgetAssetID.internalUid != actionParamsLink_35->paramWidgetAssetID.internalUid) {
+        if (((EventActionLegacy *)params)->paramWidgetAssetID.Get() != actionParamsLink_35->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -777,7 +783,7 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
-        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_36->paramWidgetAssetID.internalUid) {
+        if (*(unsigned long long *)((char *)params + 0x8) != actionParamsLink_36->paramWidgetAssetID.Get()) {
             actionParamsLink_37 = 0;
             return (bool)actionParamsLink_37;
         }
@@ -836,58 +842,88 @@ bool LinkParametersMatch(unsigned int a0, Sext::EventAny *params, const Sext::Li
     return (bool)actionParamsLink_37;
 }
 
-#ifdef NON_MATCHING
-// 0x8003E1A0, size 0x200, line 921. Compiles, but does not match the original code.
-void zEntEvent(xBase *from, unsigned int a1, xBase *to, unsigned int toEvent, Sext::EventAny *params, ForceEvent a5) {
-    if (to) {
-        if (toEvent == 0x71e42988) {
-            to->baseFlags &= 65534;
-        } else if (toEvent == 0x2c9d0683) {
-            to->baseFlags |= 1;
-        }
-        if (to->eventFunc) {
-            if ((to->baseFlags & 1 || !a5) || toEvent == 0x389e01c0) {
-                to->eventFunc(from, to, toEvent, params);
-                if (to->baseFlags & 32) {
-                    if (toEvent != 0x4b1b1469 && toEvent != 0x34716a29) {
-                        switch (toEvent) {
-                        case -704032983:
-                        case 1859874281:
-                            ((xEnt *)to)->collisionEventReceived = 2;
-                            break;
-                        }
-                    } else {
-                        ((xEnt *)to)->collisionEventReceived = 1;
-                    }
+// 0x8003E1A0, size 0x200, line 921
+void zEntEvent(xBase *from, unsigned int fromEvent, xBase *to, unsigned int toEvent, Sext::EventAny *params, ForceEvent forceEvent)
+{
+    xFAIL_RETURN_IF(to == NULL);
+
+    if (toEvent == eEventDisable)
+        xBaseDisable(to);
+    else if (toEvent == eEventEnable)
+        xBaseEnable(to);
+
+
+    if (to->eventFunc)
+    {
+        if (xBaseIsEnabled(to) || forceEvent == FE_YES || toEvent == eEventDebugReset)
+        {
+
+            to->eventFunc(from, to, toEvent, params);
+
+
+            if (xBaseIsEntity(to))
+            {
+
+                if (toEvent == eEventCollisionOn || toEvent == eEventCollision_Visible_On)
+                {
+
+                    ((xEnt *)to)->collisionEventReceived = 1;
                 }
-            }
-        }
-        if (to->baseFlags & 1 && to->linkArray && (int)to->linkArray->EventLinksArray.count) {
-            unsigned int i = 0;
-            xBase *sendTo;
-            for (; i < to->linkArray->EventLinksArray.count; i++) {
-                unsigned int t1 = to->linkArray->EventLinksArray.data._p + i * 40;
-                if (!*(unsigned char *)((char *)t1 + 0x21) && toEvent == *(int *)t1) {
-                    if (*(unsigned long long *)((char *)t1 + 0x18) != 0) {
-                        if (from && !(from->id != *(unsigned long long *)((char *)t1 + 0x18))) {
-                            if (!*(unsigned char *)((char *)t1 + 0x20) || LinkParametersMatch(toEvent, params, (const Sext::LinkAssetBaseNew *)t1)) {
-                                xBase *t2 = zSceneFindObject(*(unsigned long long *)((char *)t1 + 0x10));
-                                sendTo = t2;
-                                if (t2) {
-                                    zEntEvent(to, toEvent, sendTo, *(int *)((char *)t1 + 0x8), (Sext::EventAny *)*(int *)((char *)t1 + 0xc), (ForceEvent)1);
-                                }
-                            }
-                        }
-                    } else if (!*(unsigned char *)((char *)t1 + 0x20) || LinkParametersMatch(toEvent, params, (const Sext::LinkAssetBaseNew *)t1)) {
-                        xBase *t3 = zSceneFindObject(*(unsigned long long *)((char *)t1 + 0x10));
-                        sendTo = t3;
-                        if (t3) {
-                            zEntEvent(to, toEvent, sendTo, *(int *)((char *)t1 + 0x8), (Sext::EventAny *)*(int *)((char *)t1 + 0xc), (ForceEvent)1);
-                        }
-                    }
+
+                else if (toEvent == eEventCollisionOff || toEvent == eEventCollision_Visible_Off)
+                {
+
+                    ((xEnt *)to)->collisionEventReceived = 2;
                 }
             }
         }
     }
+
+    if (xBaseIsEnabled(to))
+    {
+        if (to->linkArray && to->linkArray->EventLinksArray.size())
+        {
+            for (unsigned int i = 0; i < to->linkArray->EventLinksArray.size(); i++)
+            {
+                const Sext::LinkAssetBaseNew *idx = &to->linkArray->EventLinksArray[i];
+
+                if (idx->disabled)
+                    continue;
+
+
+
+                if (toEvent != idx->srcEvent.type)
+                    continue;
+
+
+                if (idx->chkAssetID.Get())
+                {
+
+                    if (!from)
+                        continue;
+
+
+                    if (idx->chkAssetID.Get() != from->id)
+                        continue;
+                }
+
+
+
+                if (idx->chkSourceParams)
+                {
+                    if (!LinkParametersMatch(toEvent, params, idx))
+                        continue;
+                }
+
+
+                xBase *sendTo = zSceneFindObject(idx->dstAssetID.Get());
+
+
+
+                if (!sendTo)
+                    continue;
+                zEntEvent(to, toEvent, sendTo, idx->dstEvent.type, (Sext::EventAny *)idx->dstEvent.v._p, FE_NO);
+            }
+        }
+    }
 }
-#endif

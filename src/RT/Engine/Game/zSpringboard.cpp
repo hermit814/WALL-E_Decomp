@@ -1,71 +1,146 @@
-// 0x801C30A0, size 0x30, line 95
+// zSpringboard.cpp: written by hand, 11 of 11 functions match the original (REV0).
+
+// values of Sext::Springboard::Type
+enum
+{
+    BouncePad,
+    Trampoline,
+    Chargeboard
+};
+
 namespace {
-void GenericEntRender(xEnt *a0) {
-    if (!a0->model || (a0->flags & 5) != 1) {
+namespace zSpringboardNS {
+xAnimTable *animTables;
+}
+
+const float SMALL_LAUNCH_HEIGHT = 6.0f;
+const float SIZE_SPACING = 3.0f;
+
+// 0x801C30A0, size 0x30, line 95
+void GenericEntRender(xEnt *ent)
+{
+
+
+    if (!ent->model || !xEntIsVisible(ent))
+    {
         return;
     }
-    xModelRender(a0->model);
+    xModelRender(ent->model);
 }
 }
 
 // 0x801C30D0, size 0xC, line 106
-void zSpringboard::Launch() {
-    this->state = (State__v2)3;
+void zSpringboard::Launch()
+{
+    xASSERT(state == Idle || state == Compressing || state == Compressed);
+
+
+
+    state = Launching;
 }
 
 // 0x801C30E0, size 0xC, line 115
-void zSpringboard::Compress() {
-    this->state = (State__v2)1;
+void zSpringboard::Compress()
+{
+    xASSERT(state == Idle || state == Launching);
+    state = Compressing;
 }
 
 // 0x801C30F0, size 0xC, line 121
-void zSpringboard::Fail() {
-    this->state = (State__v2)4;
+void zSpringboard::Fail()
+{
+    xASSERT(state == Compressing || state == Compressed);
+    state = Failed;
+}
+
+// inlined everywhere, debug size 0x18
+inline unsigned int zSpringboard::CompressCheck(xAnimTransition *, xAnimSingle *)
+{
+    return state == Compressing;
+}
+
+// inlined everywhere, debug size 0x10
+inline unsigned int zSpringboard::IdleCB(xAnimTransition *, xAnimSingle *)
+{
+    state = Idle;
+    return 0;
+}
+
+// inlined everywhere, debug size 0x18
+inline unsigned int zSpringboard::LaunchCheck(xAnimTransition *, xAnimSingle *)
+{
+    return state == Launching;
+}
+
+// inlined everywhere, debug size 0x24
+inline unsigned int zSpringboard::ChargeboardCheck(xAnimTransition *, xAnimSingle *)
+{
+    return asset->Type == Chargeboard;
+}
+
+// inlined everywhere, debug size 0x18
+inline unsigned int zSpringboard::FailCheck(xAnimTransition *, xAnimSingle *)
+{
+    return state == Failed;
+}
+
+// inlined everywhere, debug size 0x10
+inline unsigned int zSpringboard::CompressedCB(xAnimTransition *, xAnimSingle *)
+{
+    return state = Compressed;
 }
 
 // 0x801C3100, size 0x398, line 165
-xAnimTable *zSpringboard::CreateAnimTable(unsigned long long animSetID) {
+xAnimTable *zSpringboard::CreateAnimTable(unsigned long long animSetID)
+{
     xAnimTable *table = zSpringboardNS::animTables;
-    while (table) {
-        if (table->UserContext && !(*(unsigned long long *)table->UserContext != animSetID)) {
+    while (table)
+    {
+        if (table->UserContext && *(unsigned long long *)table->UserContext == animSetID)
             break;
-        }
         table = table->Next;
     }
-    if (!table) {
-        void *t1 = Memory::AllocGlobalHeap(8, (Memory::GlobalHeapEnum)0, (eMemMgrTag)6, false);
-        ((xAnimTable *)t1)->Name = (char *)(unsigned int)animSetID;
-        ((xAnimTable *)t1)->Next = (xAnimTable *)(unsigned int)(animSetID >> 32);
-        xAnimTable *t2 = xAnimTableNew("Springboard", 0, t1, &zSpringboardNS::animTables);
-        table = t2;
-        xAnimTableNewState(t2, "SpringboardIdle01", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "SpringboardCompress01", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "SpringboardCompressed01", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "SpringboardLaunch01", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
-        xAnimTableNewTransition(table, "SpringboardLaunch01", "SpringboardCompress01", 0, zSpringboard::anCompressCheck, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0.15f, 0);
-        xAnimTableNewTransition(table, "SpringboardIdle01", "SpringboardCompress01", 0, zSpringboard::anCompressCheck, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0.0f, 0);
-        xAnimTableNewTransition(table, "SpringboardIdle01", "SpringboardLaunch01", 0, zSpringboard::anLaunchCheck, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0.0f, 0);
-        xAnimTableNewTransition(table, "SpringboardCompressed01", "SpringboardLaunch01", 0, zSpringboard::anLaunchCheck, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0.15f, 0);
-        xAnimTableNewTransition(table, "SpringboardCompress*", "SpringboardIdle01", 0, zSpringboard::anFailCheck, zSpringboard::anIdleCB, 0, 0, 0.0f, 0.0f, 0, 0, 0.15f, 0);
-        xAnimTableNewTransition(table, "SpringboardCompress01", "SpringboardCompressed01", 0, zSpringboard::anChargeboardCheck, zSpringboard::anCompressedCB, 16, 0, 0.0f, 0.0f, 1, 0, 0.0f, 0);
-        xAnimTableNewTransition(table, "SpringboardLaunch01", "SpringboardIdle01", 0, 0, zSpringboard::anIdleCB, 16, 0, 0.0f, 0.0f, 0, 0, 0.0f, 0);
+
+    if (!table)
+    {
+        unsigned long long *userContext = new (Memory::GlobalHeapMain, eMemMgrTag_ContextObjs) unsigned long long;
+        *userContext = animSetID;
+        table = xAnimTableNew("Springboard", 0, userContext, &zSpringboardNS::animTables);
+
+        xAnimTableNewState(table, "SpringboardIdle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL, 0, NULL);
+        xAnimTableNewState(table, "SpringboardCompress01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL, 0, NULL);
+        xAnimTableNewState(table, "SpringboardCompressed01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL, 0, NULL);
+        xAnimTableNewState(table, "SpringboardLaunch01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL, 0, NULL);
+
+        xAnimTableNewTransition(table, "SpringboardLaunch01", "SpringboardCompress01", NULL, anCompressCheck, NULL, 0, 0, 0.0f, 0.0f, 0, 0, 0.15f, NULL);
+        xAnimTableNewTransition(table, "SpringboardIdle01", "SpringboardCompress01", NULL, anCompressCheck, NULL, 0, 0, 0.0f, 0.0f, 0, 0, 0.0f, NULL);
+        xAnimTableNewTransition(table, "SpringboardIdle01", "SpringboardLaunch01", NULL, anLaunchCheck, NULL, 0, 0, 0.0f, 0.0f, 0, 0, 0.0f, NULL);
+        xAnimTableNewTransition(table, "SpringboardCompressed01", "SpringboardLaunch01", NULL, anLaunchCheck, NULL, 0, 0, 0.0f, 0.0f, 0, 0, 0.15f, NULL);
+        xAnimTableNewTransition(table, "SpringboardCompress*", "SpringboardIdle01", NULL, anFailCheck, anIdleCB, 0, 0, 0.0f, 0.0f, 0, 0, 0.15f, NULL);
+
+        xAnimTableNewTransition(table, "SpringboardCompress01", "SpringboardCompressed01", NULL, anChargeboardCheck, anCompressedCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f, NULL);
+
+        xAnimTableNewTransition(table, "SpringboardLaunch01", "SpringboardIdle01", NULL, NULL, anIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.0f, NULL);
     }
     return table;
 }
 
 // 0x801C3540, size 0xB4, line 199
-void zSpringboard::RemoveAnimTable(unsigned long long a0) {
+void zSpringboard::RemoveAnimTable(unsigned long long animSetID)
+{
     xAnimTable *table = zSpringboardNS::animTables;
-    xAnimTable *prev = 0;
-    while (table) {
-        if (table->UserContext && !(*(unsigned long long *)table->UserContext != a0)) {
+    xAnimTable *prev = NULL;
+    while (table)
+    {
+        if (table->UserContext && *(unsigned long long *)table->UserContext == animSetID)
+        {
             DeleteArray((Memory::GlobalHeapEnum)0, (unsigned char *)table->UserContext, 1);
-            table->UserContext = 0;
-            if (prev) {
+            table->UserContext = NULL;
+
+            if (prev)
                 prev->Next = table->Next;
-                break;
-            }
-            zSpringboardNS::animTables = table->Next;
+            else
+                zSpringboardNS::animTables = table->Next;
             break;
         }
         prev = table;
@@ -74,101 +149,206 @@ void zSpringboard::RemoveAnimTable(unsigned long long a0) {
 }
 
 // 0x801C3600, size 0x234, line 250
-void zSpringboard::EventCB(xBase *a0, xBase *to, unsigned int a2, Sext::EventAny *a3) {
-    switch ((int)a2) {
-    case -1464258489:
-    case 949879232:
-        {
-            xVec3 tmp1;
-            tmp1.x = ((zSpringboard *)to)->asset->Orientation.yaw;
-            tmp1.y = ((zSpringboard *)to)->asset->Orientation.pitch;
-            tmp1.z = ((zSpringboard *)to)->asset->Orientation.roll;
-            xEntReset((xEnt *)to, *(const xVec3 *)&((zSpringboard *)to)->asset->Location, tmp1);
-            ((zSpringboard *)to)->chkby = 24;
-            break;
-        }
-    case 663063458:
-        ((zSpringboard *)to)->flags |= 1;
-        if (!(to->baseFlags & 512)) {
-            if (((zSpringboard *)to)->model) {
-                xModelShow(((zSpringboard *)to)->model);
-            }
-            if (((zSpringboard *)to)->visUpdate) {
-                ((zSpringboard *)to)->visUpdate((xEnt *)to);
-            }
-        }
+inline void zSpringboard::EventCB(xBase *, unsigned int toEvent, Sext::EventAny *)
+{
+    switch (toEvent)
+    {
+    case eEventReset:
+    case eEventDebugReset:
+        Reset();
         break;
-    case -1368200731:
-        ((zSpringboard *)to)->flags = *(unsigned int *)((char *)(zSpringboard *)to + 0x2c) >> 24 & 254;
-        if (((zSpringboard *)to)->model) {
-            xModelHide(((zSpringboard *)to)->model);
-        }
-        if (((zSpringboard *)to)->visUpdate) {
-            ((zSpringboard *)to)->visUpdate((xEnt *)to);
-        }
+
+    case eEventVisible:
+        xEntShow(this);
         break;
-    case 879847977:
-        ((zSpringboard *)to)->flags |= 1;
-        if (!(to->baseFlags & 512)) {
-            if (((zSpringboard *)to)->model) {
-                xModelShow(((zSpringboard *)to)->model);
-            }
-            if (((zSpringboard *)to)->visUpdate) {
-                ((zSpringboard *)to)->visUpdate((xEnt *)to);
-            }
-        }
-    case 1260065897:
-        ((zSpringboard *)to)->chkby = 24;
-        ((zSpringboard *)to)->bupdate((xEnt *)to, &((zSpringboard *)to)->model->Mat.pos);
+
+    case eEventInvisible:
+        xEntHide(this);
         break;
-    case -704032983:
-        ((zSpringboard *)to)->flags = *(unsigned int *)((char *)(zSpringboard *)to + 0x2c) >> 24 & 254;
-        if (((zSpringboard *)to)->model) {
-            xModelHide(((zSpringboard *)to)->model);
-        }
-        if (((zSpringboard *)to)->visUpdate) {
-            ((zSpringboard *)to)->visUpdate((xEnt *)to);
-        }
-    case 1859874281:
-        ((zSpringboard *)to)->chkby = 0;
+
+    case eEventCollision_Visible_On:
+        xEntShow(this);
+
+    case eEventCollisionOn:
+        chkby = k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_NPC;
+        bupdate(this, &model->Mat.pos);
+        break;
+
+    case eEventCollision_Visible_Off:
+        xEntHide(this);
+
+    case eEventCollisionOff:
+        chkby = k_XENT_COLLTYPE_NONE;
         break;
     }
+}
+
+// line 250, expanded wherever it is used
+void zSpringboard::EventCB(xBase *from, xBase *to, unsigned int toEvent, Sext::EventAny *params)
+{
+    xASSERT(to->baseType == eBaseTypeSpringboard);
+
+
+
+    ((zSpringboard *)to)->EventCB(from, toEvent, params);
+}
+
+// inlined everywhere, debug size 0x68
+inline void zSpringboard::Reset()
+{
+    xVec3 ang = { asset->Orientation.yaw, asset->Orientation.pitch, asset->Orientation.roll };
+    xEntReset(this, (xVec3 &)asset->Location, ang);
+    chkby = k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_NPC;
 }
 
 // 0x801C3840, size 0x318, line 265
-// TODO: zSpringboard::zSpringboard(Sext::Springboard *)
-//   locals: unsigned int assetSize; unsigned long long modelID; zCharacterAsset *characterAssets; unsigned long long chara
-//           cterAssetsID; unsigned long long assetID; xOGEntityModelContext context; xAnimTable *table; xBound *pbound
+zSpringboard::zSpringboard(Sext::Springboard *theAsset)
+{
+    unsigned int assetSize;
+    unsigned long long modelID;
+    zCharacterAsset *characterAssets = NULL;
+    unsigned long long characterAssetsID = theAsset->characterAssetsID.Get();
+
+    if (characterAssetsID)
+        characterAssets = (zCharacterAsset *)xSTFindAsset(characterAssetsID, &assetSize);
+
+    // (not used any more)
+    modelID = characterAssets ? characterAssets->ModelInstance.modelPrototypeID : 0;
+
+
+
+
+
+
+
+    asset = theAsset;
+    static xEntAsset fakeAsset;
+    xMemorySetV32A32(&fakeAsset, 0, sizeof(fakeAsset));
+    unsigned long long assetID = characterAssets ? characterAssets->ModelInstance.modelPrototypeID : 0;
+
+    fakeAsset.id = asset->id;
+    fakeAsset.baseType = eBaseTypeSpringboard;
+    fakeAsset.baseFlags = k_XBASE_IS_ENABLED | k_XBASE_IS_VISIBLE_IN_CUTSCENES;
+    fakeAsset.flags = k_XENT_IS_VISIBLE | k_XENT_NO_SHADOW;
+    fakeAsset.redMult = 1.0f;
+    fakeAsset.greenMult = 1.0f;
+    fakeAsset.blueMult = 1.0f;
+    fakeAsset.scale.assign(1.0f);
+    fakeAsset.seeThru = 1.0f;
+    fakeAsset.modelInstance.modelPrototypeID = assetID;
+
+    xEntInit(this, &fakeAsset);
+    unsigned int newFlags = miscflags; newFlags |= k_MISC_FLAGS_NO_NAV_AVOID; miscflags = newFlags;
+
+    linkArray = &theAsset->EventLinksNew;
+
+    zEntParseModelInfo(this, assetID);
+    xEntSetup(this);
+
+
+    xOGEntityModelContext context;
+    context.model = model;
+    World::xOGEntity::RegisterContext(&context, this, (Sext::uid &)asset->id);
+
+
+    xAnimTable *table = zSpringboardNS::animTables;
+    while (table)
+    {
+        if (table->UserContext && *(unsigned long long *)table->UserContext == characterAssets->AnimationSet.Get())
+            break;
+        table = table->Next;
+    }
+
+    if (table && model)
+        model->Anim = xAnimPoolAlloc(&globals.sceneCur->mempool, this, table, model);
+
+
+
+    collType = k_XENT_COLLTYPE_STAT;
+
+    xBound *pbound = &bound;
+    pbound->type = k_XBOUNDTYPE_OBB;
+
+    pbound->mat = &model->Mat;
+    xEntInitForType(this);
+    if (driver)
+    {
+        pflags |= 1;
+
+        frame = (xEntFrame *)xMEMALLOC(sizeof(xEntFrame), 0, eMemMgrTag_Springboard, 0);
+        memset(frame, 0, sizeof(xEntFrame));
+    }
+
+    update = (void (*)(xEnt *, xScene *, float))zSpringboard_Update;
+    eventFunc = EventCB;
+    render = GenericEntRender;
+    xSceneAddEnt(globals.sceneCur, this);
+
+
+
+
+
+
+
+
+    anglePitch = theAsset->Angle;
+
+    anglePitch -= 90.0f;
+
+    angleYaw = theAsset->AngleYaw;
+
+    anglePitch = DEG2RAD(anglePitch);
+    angleYaw = DEG2RAD(angleYaw);
+
+    Reset();
+}
 
 // 0x801C3B60, size 0x10, line 367
-void zSpringboard::Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
-    if (!&a0) {
-        return;
-    }
-    __ct__12zSpringboardFPQ24Sext11Springboard(&a0, &a1);
+void zSpringboard::Init(xBase &data, xDynAsset &asset, unsigned long)
+{
+
+    new (&data) zSpringboard((Sext::Springboard *)&asset);
 }
 
-#ifdef NON_MATCHING
-// 0x801C3B70, size 0x200, line 394. Compiles, but does not match the original code.
-void zSpringboard::GetLaunchVelocity(xVec3 &vel) {
-    float height = this->asset->Adjustment + (3.0f * (float)this->asset->Size + 6.0f);
-    float t1 = Math::sqrt(-2.0f * globals.sceneCur->gravity * height);
-    float magnitude;
-    xMat3x3 rotMat;
-    xMat3x3Euler(&rotMat, this->angleYaw, this->anglePitch, 0.0f);
-    vel.assign(0.0f, 0.0f, 1.0f);
-    float t2 = rotMat.at.x * 1.0f + (rotMat.right.x * 0.0f + rotMat.up.x * 0.0f);
-    float t3 = rotMat.at.y * 1.0f + (rotMat.right.y * 0.0f + rotMat.up.y * 0.0f);
-    float t4 = rotMat.at.z * 1.0f + (rotMat.right.z * 0.0f + rotMat.up.z * 0.0f);
-    vel.assign(t2, t3, t4);
-    float v1 = t1;
-    height = this->model->Mat.at.y * t4 + (this->model->Mat.right.y * t2 + this->model->Mat.up.y * t3);
-    magnitude = this->model->Mat.at.z * t4 + (this->model->Mat.right.z * t2 + this->model->Mat.up.z * t3);
-    vel.assign((this->model->Mat.at.x * t4 + (this->model->Mat.right.x * t2 + this->model->Mat.up.x * t3)) * v1, height * v1, magnitude * v1);
+// inlined everywhere, debug size 0x94
+void zSpringboard::SceneExit()
+{
+    int typeIndex = GetAssetTypeIndex(eBaseTypeSpringboard);
+    zSpringboard *current = (zSpringboard *)globals.sceneCur->baseList[typeIndex];
+    zSpringboard *last = current + globals.sceneCur->baseCount[typeIndex];
+    for (; current < last; current++)
+    {
+        World::xOGEntity::UnregisterContext(current->id);
+        xEntExit(current);
+    }
 }
-#endif
+
+// 0x801C3B70, size 0x200, line 394
+void zSpringboard::GetLaunchVelocity(xVec3 &vel)
+{
+    xASSERT(xabs(asset->Adjustment) <= SIZE_SPACING / 2.0f);
+
+
+    float height = asset->Adjustment + (SMALL_LAUNCH_HEIGHT + SIZE_SPACING * asset->Size);
+    float magnitude = xsqrt(-2.0f * globals.sceneCur->gravity * height);
+
+    xMat3x3 rotMat;
+    xMat3x3Euler(&rotMat, angleYaw, anglePitch, 0.0f);
+
+    vel.assign(0.0f, 0.0f, 1.0f);
+    xMat3x3RMulVec(&vel, &rotMat, &vel);
+    xMat3x3RMulVec(&vel, &model->Mat, &vel);
+    vel *= magnitude;
+}
 
 // 0x801C3D70, size 0x4, line 440
-void zSpringboard_Update(zSpringboard *a0, zScene *a1, float a2) {
-    zEntUpdate((zEnt *)a0, a1, a2);
+void zSpringboard_Update(zSpringboard *springboard, zScene *s, float elapsedSec)
+{
+
+
+
+
+
+
+    zEntUpdate((zEnt *)springboard, s, elapsedSec);
 }

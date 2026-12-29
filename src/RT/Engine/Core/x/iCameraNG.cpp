@@ -1,46 +1,42 @@
+// iCameraNG.cpp: written by hand, 3 of 3 functions match the original (REV0).
+
 // 0x8000BF60, size 0x158, line 49
-// TODO: void iCamera::SetViewport(Graphics::Viewport *)
+void iCamera::SetViewport(Graphics::Viewport *viewport)
+{
+    camViewport = viewport;
+    if (viewport)
+        UpdateMatrix();
+}
 
 // 0x8000C0C0, size 0x144, line 57
-static inline int NumVps__(Graphics::View *v) {
-    int n = 0;
-    Util::NodeListBase::NodeHeader *p = v->viewports.tail.next;
-    Util::NodeListBase::NodeHeader *end = (Util::NodeListBase::NodeHeader *)&v->viewports;
-    for (; p != end; p = p->next) {
-        if (!*(int *)((char *)p + 0x78)) n++;
+void iCamera::SetFOV(float fov)
+{
+    this->fov = fov;
+    F32 view_window = tan(0.5f * fov);
+    F32 fAspectRatio = 0.75f;
+    F32 fovy;
+
+    fovy = view_window * fAspectRatio;
+    fovy *= 4.0f / 3.0f;
+
+    if (camViewport)
+    {
+        camViewport->AmendPerspProjection(fovy, fAspectRatio);
     }
-    return n;
-}
-static inline Graphics::Viewport *GetVp__(Graphics::View *v, int i) {
-    for (Util::NodeListBase::NodeHeader *p = v->viewports.tail.next; p != (Util::NodeListBase::NodeHeader *)&v->viewports; p = p->next) {
-        Graphics::Viewport *vp = (Graphics::Viewport *)((char *)p + -0xc);
-        if (!*(int *)((char *)vp + 0x84)) {
-            if (--i < 0) return vp;
+    else
+    {
+        Graphics::View *view = Graphics::HackGetScreenView();
+        int count = view->GetViewportCount(Graphics::Viewport::VIEWPORT_3D);
+        for (int i = 0; i < count; i++)
+        {
+            view->GetViewport(Graphics::Viewport::VIEWPORT_3D, i)->AmendPerspProjection(fovy, fAspectRatio);
         }
     }
-    return 0;
-}
-void iCamera::SetFOV(float a0) {
- float fAspectRatio;
- float fovy;
- float view_window;
- this->fov = a0;
- view_window = 0.5f;
- fovy = xtan(view_window * a0);
- fAspectRatio = 0.75f;
- fovy *= fAspectRatio;
- fovy *= 1.3333334f;
- if (this->camViewport) {
-  this->camViewport->AmendPerspProjection(fovy, fAspectRatio);
- } else {
-  Graphics::View *view = Graphics::HackGetScreenView();
-  int n = NumVps__(view);
-  int i = 0;
-  if (n > 0) {
-   for (; i < n; i++) GetVp__(view, i)->AmendPerspProjection(fovy, fAspectRatio);
-  }
- }
 }
 
 // 0x8000C240, size 0x1D0, line 88
-// TODO: void iCamera::SetMatrix(const xMat4x3 &)
+void iCamera::SetMatrix(const xMat4x3 &mat)
+{
+    frame = mat;
+    UpdateMatrix();
+}

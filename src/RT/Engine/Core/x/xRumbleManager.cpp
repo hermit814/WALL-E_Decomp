@@ -1,160 +1,105 @@
-#ifdef NON_MATCHING
-// 0x80057750, size 0x4CC, line 83. Compiles, but does not match the original code.
-bool xRumble::Manager::Add(unsigned int a0, int a1, xRumble::emitterBase *pEmitter) {
-    padInfo *pInfo;
-    float t5;
-    float t7;
-    bool rumbleForever;
-    float t4;
-    float t8;
-    float t3;
-    float t9;
-    float t2;
-    float t10;
-    float timeToLive;
-    xRumble::emitterBase *pCurrentEmitter;
-    xRumble::effectAsset *t1;
-    int i;
-    unsigned char v1;
-    unsigned int effectPriority;
-    effectInternal *freeEffect;
-    unsigned int v2;
-    xRumble::emitterBase *v3;
-    zCam *t6;
-    zCam *t11;
-    if (!pEmitter) {
-        pCurrentEmitter = 0;
-        return (bool)pCurrentEmitter;
+// xRumbleManager.cpp: written by hand, 11 of 11 functions match the original (REV0).
+
+#define k_XRUMBLE_MAX_EFFECTS 16
+#define kMaxRumblingPads 4
+
+float effectInternal::GetIntensity(const xVec3 &playerPos)
+{
+    F32 intensity = 0.0f;
+    const xRumble::effectAsset* pAsset = pEmitter->pEffectAsset;
+    if (pEmitter->GetIntensity(playerPos, intensity)) {
+        intensity *= pAsset->GetIntensity(pEmitter->pEffectAsset->time - timeToLive, pEmitter->pEffectAsset->time);
+        F32 magFraction = intensity / pAsset->intensity;
+        prevMagFraction = magFraction;
     }
-    if (a1 == -1 || !zScaleform::activePlayers[a1]) {
-        pCurrentEmitter = 0;
-        return (bool)pCurrentEmitter;
-    }
-    t1 = pEmitter->pEffectAsset;
-    pInfo = (padInfo *)((char *)this + a1 * 260);
-    timeToLive = t1->time;
-    rumbleForever = 0.0f == timeToLive;
-    pCurrentEmitter = 0;
-    if (pInfo->m_currentExclusive) {
-        pCurrentEmitter = pInfo->m_currentExclusive->pEmitter;
-    }
-    if (pCurrentEmitter && (int)t1->id && t1->id == pCurrentEmitter->pEffectAsset->id) {
-        pInfo->m_currentExclusive->pEmitter = pEmitter;
-        pInfo->m_currentExclusive->timeToLive = timeToLive;
-        pInfo->m_currentExclusive->rumbleForever = rumbleForever;
-        if (!pInfo->m_currentExclusive && pInfo->m_currentExclusive->pEmitter->pEffectAsset->priority) {
-            pInfo->m_currentExclusive = pInfo->m_currentExclusive;
-        }
-        pInfo->m_currentExclusive = 0;
-        if (!pEmitter->pEffectAsset->priority) {
-            pInfo->m_currentExclusive = 0;
-            v1 = 0;
-            for (i = 0; i < 4; i++) {
-                if (pInfo->m_effects[i].pEmitter) {
-                    if (pInfo->m_effects[i].rumbleForever || pInfo->m_effects[i].timeToLive > 0.0f) {
-                        if (pInfo->m_effects[i].pEmitter->pEffectAsset->priority > v1) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)pInfo + i * 16);
-                            v1 = pInfo->m_effects[i].pEmitter->pEffectAsset->priority;
-                        }
-                    }
-                }
-                if (*(int *)((char *)&pInfo->m_effects[i] + 0x10)) {
-                    if (*(unsigned char *)((char *)&pInfo->m_effects[i] + 0x1c) || *(float *)((char *)&pInfo->m_effects[i] + 0x14) > 0.0f) {
-                        if (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i] + 0x10) + 0x20) + 0x2c) > v1) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)&pInfo->m_effects[i] + 0x10);
-                            v1 = *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i] + 0x10) + 0x20) + 0x2c);
-                        }
-                    }
-                }
-                if (*(int *)((char *)&pInfo->m_effects[i] + 0x20)) {
-                    if (*(unsigned char *)((char *)&pInfo->m_effects[i] + 0x2c) || *(float *)((char *)&pInfo->m_effects[i] + 0x24) > 0.0f) {
-                        if (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i] + 0x20) + 0x20) + 0x2c) > v1) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)&pInfo->m_effects[i] + 0x20);
-                            v1 = *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i] + 0x20) + 0x20) + 0x2c);
-                        }
-                    }
-                }
-                if (*(int *)((char *)&pInfo->m_effects[i] + 0x30)) {
-                    if (*(unsigned char *)((char *)&pInfo->m_effects[i] + 0x3c) || *(float *)((char *)&pInfo->m_effects[i] + 0x34) > 0.0f) {
-                        if (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i] + 0x30) + 0x20) + 0x2c) > v1) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)&pInfo->m_effects[i] + 0x30);
-                            v1 = *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i] + 0x30) + 0x20) + 0x2c);
-                        }
-                    }
-                }
-            }
-        }
-        pCurrentEmitter = (xRumble::emitterBase *)0x1;
-        return (bool)pCurrentEmitter;
-    }
-    effectPriority = t1->priority;
-    if (pInfo->m_currentExclusive) {
-        if (effectPriority && pInfo->m_currentExclusive->pEmitter->pEffectAsset->priority >= effectPriority) {
-            if (pInfo->m_currentExclusive->rumbleForever || pInfo->m_currentExclusive->timeToLive >= timeToLive) {
-                pCurrentEmitter = 0;
-                return (bool)pCurrentEmitter;
-            }
-        } else if (!effectPriority) {
-            if (pInfo->m_currentExclusive->rumbleForever || pInfo->m_currentExclusive->timeToLive >= timeToLive) {
-                pCurrentEmitter = 0;
-                return (bool)pCurrentEmitter;
-            }
-        }
-    }
-    freeEffect = 0;
-    i = 0;
-    for (v2 = a0, v3 = pEmitter; i < 16; i++) {
-        effectPriority = t1->id;
-        if (effectPriority && pInfo->m_effects[i].pEmitter && effectPriority == pInfo->m_effects[i].pEmitter->pEffectAsset->id) {
-            if (0.0f != t1->shakeMagnitude || 0.0f != t1->shakeRotationalMagnitude) {
-                t2 = t1->shakeRotationalMagnitude;
-                t3 = t1->shakeCycleMax;
-                t4 = t1->shakeMagnitude;
-                t5 = t1->time;
-                t6 = zViewportGetCamera(v2);
-                if (0.0f == t5) {
-                    t6->camGroup.shake.isActive = false;
-                } else {
-                    t6->camGroup.shake.Start(t5, t4, t3, t2, 0.0f, 0, 0, false);
-                }
-            }
-            pInfo->m_effects[i].pEmitter = pEmitter;
-            pInfo->m_effects[i].timeToLive = timeToLive;
-            pInfo->m_effects[i].rumbleForever = rumbleForever;
-            if (!pInfo->m_currentExclusive && pInfo->m_effects[i].pEmitter->pEffectAsset->priority) {
-                pInfo->m_currentExclusive = (effectInternal *)((char *)pInfo + i * 16);
-            }
-            pCurrentEmitter = (xRumble::emitterBase *)0x1;
-            return (bool)pCurrentEmitter;
-        }
-        if (!freeEffect && !pInfo->m_effects[i].rumbleForever && pInfo->m_effects[i].timeToLive <= 0.0f) {
-            freeEffect = (effectInternal *)((char *)pInfo + i * 16);
-        }
-    }
-    if (freeEffect) {
-        freeEffect->pEmitter = v3;
-        freeEffect->timeToLive = timeToLive;
-        freeEffect->rumbleForever = rumbleForever;
-        if (!pInfo->m_currentExclusive && freeEffect->pEmitter->pEffectAsset->priority) {
-            pInfo->m_currentExclusive = freeEffect;
-        }
-    }
-    if (0.0f != v3->pEffectAsset->shakeMagnitude || 0.0f != v3->pEffectAsset->shakeRotationalMagnitude) {
-        t7 = v3->pEffectAsset->shakeRotationalMagnitude;
-        t8 = v3->pEffectAsset->shakeCycleMax;
-        t9 = v3->pEffectAsset->shakeMagnitude;
-        t10 = v3->pEffectAsset->time;
-        t11 = zViewportGetCamera(v2);
-        if (0.0f == t10) {
-            t11->camGroup.shake.isActive = false;
-        } else {
-            t11->camGroup.shake.Start(t10, t9, t8, t7, 0.0f, 0, 0, false);
-        }
-    }
-    pCurrentEmitter = (xRumble::emitterBase *)0x1;
-    return (bool)pCurrentEmitter;
+    return intensity;
 }
-#endif
+
+void padInfo::FindNewExclusive()
+{
+    m_currentExclusive = NULL;
+    U32 maxPriority = 0;
+    for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++) {
+        if (m_effects[i].pEmitter && (m_effects[i].rumbleForever || m_effects[i].timeToLive > 0.0f)) {
+            U32 currentPriority = m_effects[i].pEmitter->pEffectAsset->priority;
+            if (currentPriority > maxPriority) {
+                m_currentExclusive = &m_effects[i];
+                maxPriority = currentPriority;
+            }
+        }
+    }
+}
+
+void xRumble::Manager::store(padInfo *pInfo, const xRumble::emitterBase *pEmitter, effectInternal *pEffectInternal, float timeToLive, bool rumbleForever)
+{
+    pEffectInternal->pEmitter = (xRumble::emitterBase *)pEmitter;
+    pEffectInternal->timeToLive = timeToLive;
+    pEffectInternal->rumbleForever = rumbleForever;
+    if (!pInfo->m_currentExclusive && pEffectInternal->pEmitter->pEffectAsset->priority > 0) {
+        pInfo->m_currentExclusive = pEffectInternal;
+    }
+}
+
+// 0x80057750, size 0x4CC, line 83
+bool xRumble::Manager::Add(unsigned int viewportIdx, int port, xRumble::emitterBase *pEmitter)
+{
+    if (!pEmitter)
+        return false;
+
+    if (port == -1 || !zScaleform::IsPlayerActive(port))
+        return false;
+
+    padInfo* pInfo = &m_padInfo[port];
+    F32 timeToLive = pEmitter->pEffectAsset->time;
+    bool rumbleForever = (pEmitter->pEffectAsset->time == 0.0f);
+
+    effectInternal* currentExclusive = pInfo->m_currentExclusive;
+    const xRumble::emitterBase* pCurrentEmitter = NULL;
+    if (pInfo->m_currentExclusive)
+        pCurrentEmitter = pInfo->m_currentExclusive->pEmitter;
+
+    if (pCurrentEmitter && pEmitter->pEffectAsset->id != 0 && pEmitter->pEffectAsset->id == pCurrentEmitter->pEffectAsset->id)
+    {
+        store(pInfo, pEmitter, pInfo->m_currentExclusive, timeToLive, rumbleForever);
+        pInfo->m_currentExclusive = NULL;
+        if (pEmitter->pEffectAsset->priority == 0)
+            pInfo->FindNewExclusive();
+        return true;
+    }
+
+    U32 effectPriority = pEmitter->pEffectAsset->priority;
+    if (currentExclusive &&
+        ((effectPriority != 0 && currentExclusive->pEmitter->pEffectAsset->priority >= effectPriority) || effectPriority == 0) &&
+        (currentExclusive->rumbleForever || currentExclusive->timeToLive >= timeToLive))
+        return false;
+
+    effectInternal* freeEffect = NULL;
+    for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++)
+    {
+        if (pEmitter->pEffectAsset->id != 0 && pInfo->m_effects[i].pEmitter && pEmitter->pEffectAsset->id == pInfo->m_effects[i].pEmitter->pEffectAsset->id)
+        {
+            if (pEmitter->pEffectAsset->shakeMagnitude != 0.0f || pEmitter->pEffectAsset->shakeRotationalMagnitude != 0.0f)
+            {
+                zViewportGetCamera(viewportIdx)->FXShake(pEmitter->pEffectAsset->time, pEmitter->pEffectAsset->shakeMagnitude, pEmitter->pEffectAsset->shakeCycleMax, pEmitter->pEffectAsset->shakeRotationalMagnitude, 0.0f, NULL, NULL, false);
+            }
+
+            store(pInfo, pEmitter, &pInfo->m_effects[i], timeToLive, rumbleForever);
+            return true;
+        }
+        if (!freeEffect && !pInfo->m_effects[i].rumbleForever && pInfo->m_effects[i].timeToLive <= 0.0f)
+            freeEffect = &pInfo->m_effects[i];
+    }
+    xASSERT_FMT_L(149, freeEffect, "number of current rumblings has exceeded the limit.");
+    if (freeEffect)
+        store(pInfo, pEmitter, freeEffect, timeToLive, rumbleForever);
+
+    if (pEmitter->pEffectAsset->shakeMagnitude != 0.0f || pEmitter->pEffectAsset->shakeRotationalMagnitude != 0.0f)
+    {
+        zViewportGetCamera(viewportIdx)->FXShake(pEmitter->pEffectAsset->time, pEmitter->pEffectAsset->shakeMagnitude, pEmitter->pEffectAsset->shakeCycleMax, pEmitter->pEffectAsset->shakeRotationalMagnitude, 0.0f, NULL, NULL, false);
+    }
+
+    return true;
+}
 
 // 0x80057C20, size 0x18C, line 168
 static inline unsigned int StrHash__(const char *a0) {
@@ -178,7 +123,9 @@ static inline unsigned long long FindUID__(unsigned int nameHash) {
  }
  return 0x0ULL;
 }
-bool xRumble::Manager::Add(unsigned int viewportIdx, zPlayerInput *pad, xRumble::emitterBase *pEmitter) {
+// 0x80057C20, size 0x18C, line 168
+bool xRumble::Manager::Add(unsigned int viewportIdx, zPlayerInput *pad, xRumble::emitterBase *pEmitter)
+{
  if (!this->rumbleEnabledAll) {
   return false;
  }
@@ -202,194 +149,104 @@ bool xRumble::Manager::Add(unsigned int viewportIdx, zPlayerInput *pad, xRumble:
  return this->Add(viewportIdx, zPlayerInputNS::GetGamePort(pad), pEmitter);
 }
 
-#ifdef NON_MATCHING
-// 0x80057DB0, size 0x52C, line 230. Compiles, but does not match the original code.
-void xRumble::Manager::Update(zPlayerInput *pad, const xVec3 &playerPos, float timeElapsed, bool bPauseState) {
-    unsigned int gamePort;
-    unsigned int t1 = zPlayerInputNS::GetGamePort(pad);
-    if (!pad || t1 >= 4) {
-        return;
-    }
-    padInfo *pInfo = (padInfo *)((char *)this + t1 * 260);
-    unsigned int i = 0;
-    int i1;
-    for (i1 = 0; i1 < 4; i1++) {
-        if (*(int *)((char *)pInfo + i1 * 64)) {
-            if (!bPauseState || *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)pInfo + i1 * 64) + 0x20) + 0x2e)) {
-                if (*(float *)((char *)pInfo + i1 * 64 + 0x4) >= 0.0f) {
-                    *(float *)((char *)pInfo + i1 * 64 + 0x4) = *(float *)((char *)pInfo + i1 * 64 + 0x4) - timeElapsed;
-                }
-            }
-        }
-        if (*(int *)((char *)pInfo + i1 * 64 + 0x10)) {
-            if (!bPauseState || *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)pInfo + i1 * 64 + 0x10) + 0x20) + 0x2e)) {
-                if (*(float *)((char *)pInfo + i1 * 64 + 0x14) >= 0.0f) {
-                    *(float *)((char *)pInfo + i1 * 64 + 0x14) = *(float *)((char *)pInfo + i1 * 64 + 0x14) - timeElapsed;
-                }
-            }
-        }
-        if (*(int *)((char *)pInfo + i1 * 64 + 0x20)) {
-            if (!bPauseState || *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)pInfo + i1 * 64 + 0x20) + 0x20) + 0x2e)) {
-                if (*(float *)((char *)pInfo + i1 * 64 + 0x24) >= 0.0f) {
-                    *(float *)((char *)pInfo + i1 * 64 + 0x24) = *(float *)((char *)pInfo + i1 * 64 + 0x24) - timeElapsed;
-                }
-            }
-        }
-        if (*(int *)((char *)pInfo + i1 * 64 + 0x30)) {
-            if (!bPauseState || *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)pInfo + i1 * 64 + 0x30) + 0x20) + 0x2e)) {
-                if (*(float *)((char *)pInfo + i1 * 64 + 0x34) >= 0.0f) {
-                    *(float *)((char *)pInfo + i1 * 64 + 0x34) = *(float *)((char *)pInfo + i1 * 64 + 0x34) - timeElapsed;
-                }
-            }
-        }
-        i += 3;
-    }
-    effectInternal *t2 = pInfo->m_currentExclusive;
-    float intensity = 0.0f;
-    if (t2) {
-        if (t2->rumbleForever) {
-            if (t2) {
-                if (!bPauseState || t2->pEmitter->pEffectAsset->rumbleInPause) {
-                    float tmp3;
-                    tmp3 = 0.0f;
-                    xRumble::emitterBase *t3 = t2->pEmitter;
-                    xRumble::effectAsset *t4 = t3->pEffectAsset;
-                    if (t3->GetIntensity(playerPos, tmp3)) {
-                        float t5 = t2->pEmitter->pEffectAsset->time;
-                        float t6 = t5 - t2->timeToLive;
-                        float t7 = tmp3;
-                        tmp3 *= t4->GetIntensity(t6, t5);
-                        t2->prevMagFraction = tmp3 / t4->intensity;
-                    }
-                    intensity = tmp3;
-                }
-            }
-        } else {
-            gamePort = 4;
-            pInfo->m_currentExclusive = 0;
-            unsigned char v4 = 0;
-            int i2;
-            for (i2 = 0; i2 < gamePort; i2++) {
-                if (pInfo->m_effects[i2].pEmitter) {
-                    if (pInfo->m_effects[i2].rumbleForever || pInfo->m_effects[i2].timeToLive > intensity) {
-                        if (pInfo->m_effects[i2].pEmitter->pEffectAsset->priority > v4) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)pInfo + i2 * 16);
-                            v4 = pInfo->m_effects[i2].pEmitter->pEffectAsset->priority;
-                        }
-                    }
-                }
-                if (*(int *)((char *)&pInfo->m_effects[i2] + 0x10)) {
-                    if (*(unsigned char *)((char *)&pInfo->m_effects[i2] + 0x1c) || *(float *)((char *)&pInfo->m_effects[i2] + 0x14) > intensity) {
-                        if (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i2] + 0x10) + 0x20) + 0x2c) > v4) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)&pInfo->m_effects[i2] + 0x10);
-                            v4 = *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i2] + 0x10) + 0x20) + 0x2c);
-                        }
-                    }
-                }
-                if (*(int *)((char *)&pInfo->m_effects[i2] + 0x20)) {
-                    if (*(unsigned char *)((char *)&pInfo->m_effects[i2] + 0x2c) || *(float *)((char *)&pInfo->m_effects[i2] + 0x24) > intensity) {
-                        if (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i2] + 0x20) + 0x20) + 0x2c) > v4) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)&pInfo->m_effects[i2] + 0x20);
-                            v4 = *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i2] + 0x20) + 0x20) + 0x2c);
-                        }
-                    }
-                }
-                if (*(int *)((char *)&pInfo->m_effects[i2] + 0x30)) {
-                    if (*(unsigned char *)((char *)&pInfo->m_effects[i2] + 0x3c) || *(float *)((char *)&pInfo->m_effects[i2] + 0x34) > intensity) {
-                        if (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i2] + 0x30) + 0x20) + 0x2c) > v4) {
-                            pInfo->m_currentExclusive = (effectInternal *)((char *)&pInfo->m_effects[i2] + 0x30);
-                            v4 = *(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)&pInfo->m_effects[i2] + 0x30) + 0x20) + 0x2c);
-                        }
-                    }
-                }
-            }
-            effectInternal *t8 = pInfo->m_currentExclusive;
-            if (t8) {
-                if (!bPauseState || t8->pEmitter->pEffectAsset->rumbleInPause) {
-                    float tmp2;
-                    tmp2 = 0.0f;
-                    xRumble::emitterBase *t9 = t8->pEmitter;
-                    xRumble::effectAsset *t10 = t9->pEffectAsset;
-                    if (t9->GetIntensity(playerPos, tmp2)) {
-                        float t11 = t8->pEmitter->pEffectAsset->time;
-                        float t12 = t11 - t8->timeToLive;
-                        float t13 = tmp2;
-                        tmp2 *= t10->GetIntensity(t12, t11);
-                        t8->prevMagFraction = tmp2 / t10->intensity;
-                    }
-                    intensity = tmp2;
-                }
-            }
-        }
-    } else {
-        unsigned int i_2 = 0;
-        float v9;
-        float v10;
-        float v7;
-        float v8;
-        float v5;
-        float v6;
-        float tmp1;
-        for (; i_2 < 16; i_2++, pInfo = (padInfo *)&pInfo->m_effects[1]) {
-            if (!pInfo->m_effects[0].rumbleForever && pInfo->m_effects[0].timeToLive <= intensity) {
-                v9 = intensity;
-                v10 = intensity;
-            } else {
-                if (bPauseState && !pInfo->m_effects[0].pEmitter->pEffectAsset->rumbleInPause) {
-                    v7 = intensity;
-                    v8 = intensity;
-                } else {
-                    tmp1 = intensity;
-                    xRumble::emitterBase *t14 = pInfo->m_effects[0].pEmitter;
-                    xRumble::effectAsset *t15 = t14->pEffectAsset;
-                    if (t14->GetIntensity(playerPos, tmp1)) {
-                        float t16 = pInfo->m_effects[0].pEmitter->pEffectAsset->time;
-                        float t17 = t16 - pInfo->m_effects[0].timeToLive;
-                        float t18 = tmp1;
-                        tmp1 *= t15->GetIntensity(t17, t16);
-                        pInfo->m_effects[0].prevMagFraction = tmp1 / t15->intensity;
-                    }
-                    v7 = v5;
-                    v8 = v6;
-                    v5 = intensity;
-                    v6 = intensity;
-                    intensity += tmp1;
-                }
-                v9 = v7;
-                v10 = v8;
-            }
+bool xRumble::Manager::Stop(unsigned int viewportIdx, zPlayerInput *pad, xRumble::emitterBase *pEmitter)
+{
+    padInfo* pInfo = &m_padInfo[zPlayerInputNS::GetGamePort(pad)];
+    for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++) {
+        if (pInfo->m_effects[i].pEmitter && pEmitter->pEffectAsset == pInfo->m_effects[i].pEmitter->pEffectAsset) {
+            pInfo->m_effects[i].timeToLive = 0.0f;
+            pInfo->m_effects[i].rumbleForever = false;
+            if (pEmitter->pEffectAsset->shakeMagnitude != 0.0f || pEmitter->pEffectAsset->shakeRotationalMagnitude != 0.0f)
+                zViewportGetCamera(viewportIdx)->FXShake(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, NULL, NULL, false);
+            return true;
         }
     }
-    if (intensity > 1.0f) {
-        intensity = 1.0f;
-    }
-    if (globals.runningCinematic) {
-        pad->StopRumble();
-        return;
-    }
-    if (intensity >= -1e-05f && intensity <= 1e-05f) {
-        pad->StopRumble();
-        return;
-    }
-    if (!this->rumbleEnabled[t1]) {
-        pad->StopRumble();
-        return;
-    }
-    pad->StartRumble(intensity);
+    return false;
 }
-#endif
+
+// 0x80057DB0, size 0x52C, line 230
+void xRumble::Manager::Update(zPlayerInput *pad, const xVec3 &playerPos, float timeElapsed, bool bPauseState)
+{
+    U32 gamePort = zPlayerInputNS::GetGamePort(pad);
+
+    if (!pad || gamePort >= kMaxRumblingPads)
+        return;
+
+    padInfo* pInfo = &m_padInfo[gamePort];
+
+    for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++)
+    {
+        if (pInfo->m_effects[i].pEmitter)
+        {
+            if (!bPauseState || pInfo->m_effects[i].pEmitter->pEffectAsset->rumbleInPause)
+            {
+                if (pInfo->m_effects[i].timeToLive >= 0.0f)
+                    pInfo->m_effects[i].timeToLive -= timeElapsed;
+            }
+        }
+    }
+
+    F32 intensity = 0.0f;
+    if (pInfo->m_currentExclusive)
+    {
+        F32 timeToLive = pInfo->m_currentExclusive->timeToLive;
+        if (pInfo->m_currentExclusive->rumbleForever)
+        {
+            if (pInfo->m_currentExclusive && (!bPauseState || pInfo->m_currentExclusive->pEmitter->pEffectAsset->rumbleInPause))
+                intensity = pInfo->m_currentExclusive->GetIntensity(playerPos);
+        }
+        else
+        {
+            pInfo->FindNewExclusive();
+            if (pInfo->m_currentExclusive && (!bPauseState || pInfo->m_currentExclusive->pEmitter->pEffectAsset->rumbleInPause))
+                intensity = pInfo->m_currentExclusive->GetIntensity(playerPos);
+        }
+    }
+    else
+    {
+        for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++)
+        {
+            if (pInfo->m_effects[i].rumbleForever || pInfo->m_effects[i].timeToLive > 0.0f)
+            {
+                if (!bPauseState || pInfo->m_effects[i].pEmitter->pEffectAsset->rumbleInPause)
+                    intensity += pInfo->m_effects[i].GetIntensity(playerPos);
+            }
+        }
+    }
+
+    if (intensity > 1.0f)
+        intensity = 1.0f;
+
+    if (globals.runningCinematic || xfeq0(intensity) || !rumbleEnabled[gamePort])
+        pad->StopRumble();
+    else
+        pad->StartRumble(intensity);
+}
 
 // 0x800582E0, size 0x80, line 309
-// TODO: xRumble::Manager * xRumble::Manager::Get()
+xRumble::Manager &xRumble::Manager::Get()
+{
+    static Manager rumbleManager;
+    return rumbleManager;
+}
+
+xRumble::Manager::Manager()
+{
+    rumbleEnabledAll = true;
+    memset(m_padInfo, 0, sizeof(m_padInfo));
+    for (S32 i = 0; i < 4; i++)
+        rumbleEnabled[i] = true;
+}
 
 // 0x80058360, size 0x6C, line 314
-void xRumble::Manager::Reset() {
+void xRumble::Manager::Reset()
+{
     this->rumbleEnabledAll = true;
     int v1 = 0;
     do {
-        zPlayerInput *t1 = zPlayerInputNS::GetPadAtGamePort(v1);
-        if (t1) {
-            t1->StopRumble();
+        zPlayerInput *padAtGamePort = zPlayerInputNS::GetPadAtGamePort(v1);
+        if (padAtGamePort) {
+            padAtGamePort->StopRumble();
         }
         int t2 = v1 + 1;
         v1 = t2;
@@ -398,12 +255,13 @@ void xRumble::Manager::Reset() {
 }
 
 // 0x800583D0, size 0x48, line 330
-void xRumble::Manager::StopRumbling() {
+void xRumble::Manager::StopRumbling()
+{
     int i = 0;
     do {
-        zPlayerInput *t1 = zPlayerInputNS::GetPadAtGamePort(i);
-        if (t1) {
-            t1->StopRumble();
+        zPlayerInput *padAtGamePort = zPlayerInputNS::GetPadAtGamePort(i);
+        if (padAtGamePort) {
+            padAtGamePort->StopRumble();
         }
         int t2 = i + 1;
         i = t2;
@@ -411,18 +269,19 @@ void xRumble::Manager::StopRumbling() {
 }
 
 // 0x80058420, size 0x88, line 340
-void xRumble::Manager::ClearRumbling() {
-    unsigned int t2;
+void xRumble::Manager::ClearRumbling()
+{
+    unsigned int gamePort;
     int i;
     int t3;
-    zPlayerInput *t1;
+    zPlayerInput *padAtGamePort;
     i = 0;
     do {
-        t1 = zPlayerInputNS::GetPadAtGamePort(i);
-        if (t1) {
-            t2 = zPlayerInputNS::GetGamePort(t1);
-            t1->StopRumble();
-            memset((void *)((char *)this + t2 * 260), 0, 260);
+        padAtGamePort = zPlayerInputNS::GetPadAtGamePort(i);
+        if (padAtGamePort) {
+            gamePort = zPlayerInputNS::GetGamePort(padAtGamePort);
+            padAtGamePort->StopRumble();
+            memset((void *)((char *)this + gamePort * 260), 0, 260);
         }
         t3 = i + 1;
         i = t3;
@@ -430,23 +289,28 @@ void xRumble::Manager::ClearRumbling() {
 }
 
 // 0x800584B0, size 0x8, line 350
-void xRumble::Manager::EnableRumbling(bool a0) {
+void xRumble::Manager::EnableRumbling(bool a0)
+{
     this->rumbleEnabledAll = a0;
 }
 
+
 // 0x800584C0, size 0x14, line 362
-void xRumble::Manager::ClearRumbling(int a0) {
+void xRumble::Manager::ClearRumbling(int a0)
+{
     memset((void *)((char *)this + a0 * 260), 0, 260);
 }
 
 // 0x800584E0, size 0x4C, line 372
-void xRumble::Manager::RumbleSave(xSerial *a0) {
+void xRumble::Manager::RumbleSave(xSerial *s)
+{
     char tmp1;
     tmp1 = this->rumbleEnabled[globals.playerPort];
-    a0->Write(&tmp1, 1, 1);
+    s->Write(&tmp1, 1, 1);
 }
 
 // 0x80058530, size 0x28, line 377
-void xRumble::Manager::RumbleLoad(xSerial *a0) {
-    a0->Read((char *)(((char *)this + globals.playerPort) + 1056), 1, 1);
+void xRumble::Manager::RumbleLoad(xSerial *s)
+{
+    s->Read((char *)(((char *)this + globals.playerPort) + 1056), 1, 1);
 }

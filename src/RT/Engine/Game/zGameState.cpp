@@ -1,172 +1,198 @@
+// zGameState.cpp: written by hand, 7 of 7 functions match the original (REV0).
+
 // 0x800DDAE0, size 0xC, line 169
-int zGameStateGet() {
+int zGameStateGet()
+{
     return gGameState;
 }
 
 // 0x800DDAF0, size 0xC, line 180
-int zGameModeGet() {
+int zGameModeGet()
+{
     return gGameMode;
 }
 
 // 0x800DDB00, size 0xC, line 188
-_GameOstrich zGameGetOstrich() {
+_GameOstrich zGameGetOstrich()
+{
     return gGameOstrich;
 }
 
 // 0x800DDB10, size 0xC, line 193
-void zGameSetOstrich(_GameOstrich a0) {
-    gGameOstrich = a0;
+void zGameSetOstrich(_GameOstrich theOstrich)
+{
+    gGameOstrich = theOstrich;
 }
 
-#ifdef NON_MATCHING
-// 0x800DDB20, size 0x1D8, line 224. Compiles, but does not match the original code.
-void zGameStateSwitchEvent(unsigned int a0, Sext::EventAny *a1) {
-    eGameMode t1 = gGameMode;
-    int t2 = gGameState;
+// 0x800DDB20, size 0x1D8, line 224
+void zGameStateSwitchEvent(unsigned int event, Sext::EventAny *params)
+{
+    int old_mode = gGameMode;
+    int old_state = gGameState;
+
     int new_mode = -1;
     int new_state = -1;
-    if (a0 != 0x54391af7) {
-        if (a0 != 0xe1c1147f) {
-            if (a0 != 0xae39ce4d) {
-                if (a0 != 0xa44d495a) {
-                    switch (a0) {
-                    case 841245925: {
-                        new_mode = 7;
-                        new_state = *(int *)a1;
-                        break;
-                    }
-                    case 490113837: {
-                        new_mode = 11;
-                        new_state = *(int *)a1;
-                        break;
-                    }
-                    }
-                } else {
-                    new_mode = 6;
-                    new_state = *(int *)a1;
-                }
-            } else {
-                new_mode = 4;
-                new_state = *(int *)a1;
-            }
-        } else {
-            new_mode = 2;
-            new_state = *(int *)a1;
-        }
-    } else {
-        new_mode = 1;
-        new_state = *(int *)a1;
+
+    switch (event)
+    {
+    case eEventDispatcher_SetIntroState:
+        new_mode = eGameMode_Intro;
+        new_state = *(int *)params;
+        break;
+
+    case eEventDispatcher_SetTitleState:
+        new_mode = eGameMode_Title;
+        new_state = *(int *)params;
+        break;
+
+    case eEventDispatcher_SetLoadState:
+        new_mode = eGameMode_Load;
+        new_state = *(int *)params;
+        break;
+
+    case eEventDispatcher_SetSaveState:
+        new_mode = eGameMode_Save;
+        new_state = *(int *)params;
+        break;
+
+    case eEventDispatcher_SetOptionsState_Options:
+        new_mode = eGameMode_Options;
+        new_state = 0;
+        break;
+
+    case eEventDispatcher_SetPauseState:
+        new_mode = eGameMode_Pause;
+        new_state = *(int *)params;
+        break;
+
+    case eEventDispatcher_SetGameState:
+        new_mode = eGameMode_Game;
+        new_state = *(int *)params;
+        break;
     }
-    if (new_mode != t1) {
+
+    if (new_mode != old_mode)
+    {
         zGameModeSwitch((eGameMode)new_mode);
     }
-    if (new_mode != t1 || new_state != t2) {
+
+    if (new_mode != old_mode || new_state != old_state)
+    {
         zGameStateSwitch(new_state);
-        if (new_state == 7) {
+        if (new_state == eGameState_Exit)
+        {
             xSerialWipeMainBuffer();
-            zPlayerResourcesSetNextScene(0x4d4e5553);
-            return;
+
+            zPlayerResourcesSetNextScene('MNUS');
         }
-        if (globals.timingGame) {
-            if (new_mode == 7 && t1 == 11) {
-                globals.gameTimer += OSGetTime() - globals.lastGameTick;
-                return;
+        else if (globals.timingGame)
+        {
+            if (new_mode == eGameMode_Pause && old_mode == eGameMode_Game)
+            {
+                globals.gameTimer += System::GetBaseTime().GetTicks() - globals.lastGameTick;
             }
-            if (new_mode == 11 && t1 == 7) {
-                globals.lastGameTick = OSGetTime();
+            else if (new_mode == eGameMode_Game && old_mode == eGameMode_Pause)
+            {
+                globals.lastGameTick = System::GetBaseTime().GetTicks();
             }
         }
     }
 }
-#endif
 
 // 0x800DDD00, size 0x188, line 344
-void zGameStateSwitch(int theNewState) {
+void zGameStateSwitch(int theNewState)
+{
     int stateOld = gGameState;
+
     gGameState = theNewState;
-    if (theNewState == 1 && !stateOld && gGameMode != 2) {
-        xTextureManager::Get()->FreeMemory();
-    }
-    stateOld = gGameMode;
-    switch (stateOld) {
-    case 1: {
+
+    if (theNewState == eGameState_Play && stateOld == eGameState_FirstTime && gGameMode != eGameMode_Title)
+        xTextureManager::Get().FreeMemory();
+
+    switch (gGameMode)
+    {
+    case eGameMode_Intro:
+    {
         EventNotifyDispatcher_IntroState params;
-        params.param0 = (eIntroState)theNewState;
-        zEntEventAllOfType(0, 0, 0x1b90d251, &params, 0x49a10000);
+        *(int *)&params = theNewState;
+        zEntEventAllOfType(NULL, 0, eEventDispatcher_IntroState, (Sext::EventAny *)&params, eBaseTypeDispatcher);
         break;
     }
-    case 2: {
-        EventNotifyDispatcher_TitleState params_2;
-        params_2.param0 = (eTitleState)theNewState;
-        zEntEventAllOfType(0, 0, 0xa918cbd9, &params_2, 0x49a10000);
+
+    case eGameMode_Title:
+    {
+        EventNotifyDispatcher_TitleState params;
+        *(int *)&params = theNewState;
+        zEntEventAllOfType(NULL, 0, eEventDispatcher_TitleState, (Sext::EventAny *)&params, eBaseTypeDispatcher);
         break;
     }
-    case 4: {
-        EventNotifyDispatcher_LoadState params_3;
-        params_3.param0 = (eLoadState)theNewState;
-        zEntEventAllOfType(0, 0, 0x1f23066b, &params_3, 0x49a10000);
+
+    case eGameMode_Load:
+    {
+        EventNotifyDispatcher_LoadState params;
+        *(int *)&params = theNewState;
+        zEntEventAllOfType(NULL, 0, eEventDispatcher_LoadState, (Sext::EventAny *)&params, eBaseTypeDispatcher);
         break;
     }
-    case 5:
-        zEntEventAllOfType(0xff5da82a, 0x49a10000);
+
+    case eGameMode_Options:
+        zEntEventAllOfType(eEventDispatcher_OptionsState_Options, eBaseTypeDispatcher);
         break;
-    case 6: {
-        EventNotifyDispatcher_SaveState params_4;
-        params_4.param0 = (eSaveState)theNewState;
-        zEntEventAllOfType(0, 0, 0x15368178, &params_4, 0x49a10000);
-        break;
-    }
-    case 7: {
-        EventNotifyDispatcher_PauseState params_5;
-        params_5.param0 = (ePauseState)theNewState;
-        zEntEventAllOfType(0, 0, 0xf97c1c3f, &params_5, 0x49a10000);
+
+    case eGameMode_Save:
+    {
+        EventNotifyDispatcher_SaveState params;
+        *(int *)&params = theNewState;
+        zEntEventAllOfType(NULL, 0, eEventDispatcher_SaveState, (Sext::EventAny *)&params, eBaseTypeDispatcher);
         break;
     }
-    case 11: {
-        EventNotifyDispatcher_GameState params_6;
-        params_6.param0 = (eGameState)theNewState;
-        zEntEventAllOfType(0, 0, 0x8e1fc34b, &params_6, 0x49a10000);
+
+    case eGameMode_Pause:
+    {
+        EventNotifyDispatcher_PauseState params;
+        *(int *)&params = theNewState;
+        zEntEventAllOfType(NULL, 0, eEventDispatcher_PauseState, (Sext::EventAny *)&params, eBaseTypeDispatcher);
+        break;
+    }
+
+    case eGameMode_Game:
+    {
+        EventNotifyDispatcher_GameState params;
+        *(int *)&params = theNewState;
+        zEntEventAllOfType(NULL, 0, eEventDispatcher_GameState, (Sext::EventAny *)&params, eBaseTypeDispatcher);
         break;
     }
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800DDE90, size 0x15C, line 424. Compiles, but does not match the original code.
-void zGameModeSwitch(eGameMode modeNew) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    eGameMode t2 = gGameMode;
-    if (t2 == 11 && modeNew == 7) {
+// 0x800DDE90, size 0x15C, line 424
+void zGameModeSwitch(eGameMode modeNew)
+{
+    eGameMode modeOld = gGameMode;
+
+    if ((modeOld == eGameMode_Game && modeNew == eGameMode_Pause) || (modeOld == eGameMode_Game && modeNew == eGameMode_Save))
+    {
         zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", true);
-        if (globals.runningCinematic) {
+
+        if (globals.runningCinematic)
             globals.runningCinematic->Pause();
-        }
-    } else {
-        if (t2 == 11 && modeNew == 6) {
-            zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", true);
-            if (globals.runningCinematic) {
-                globals.runningCinematic->Pause();
-            }
-        } else {
-            if ((t2 == 7 || t2 == 6) || t2 == 4) {
-                if (modeNew == 11) {
-                    zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", false);
-                    zSoundModule::SoundCategoryStopAllEvents("UI");
-                    if (globals.runningCinematic) {
-                        globals.runningCinematic->Unpause();
-                    }
-                    int v1 = 0;
-                    if (globals.sceneCur->pendingPortal.assetPortal || globals.sceneCur->pendingPortal.manualPortal) {
-                        v1 = 1;
-                    }
-                    if (v1) {
-                        zSoundModule::SoundCategorySetMute("master", true);
-                    }
-                }
-            }
+    }
+    else if ((modeOld == eGameMode_Pause || modeOld == eGameMode_Save || modeOld == eGameMode_Load) && modeNew == eGameMode_Game)
+    {
+        zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", false);
+
+        zSoundModule::SoundCategoryStopAllEvents("UI");
+
+        if (globals.runningCinematic)
+            globals.runningCinematic->Unpause();
+
+        if (globals.sceneCur->pendingPortal.IsPending())
+        {
+            zSoundModule::SoundCategorySetMute("master", true);
         }
     }
+
     gGameMode = modeNew;
-    zEntEventAllOfType(sGameMode_DispatchTable[modeNew], 0x49a10000);
+
+    zEntEventAllOfType(sGameMode_DispatchTable[modeNew], eBaseTypeDispatcher);
 }
-#endif

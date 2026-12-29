@@ -1,65 +1,29 @@
-#ifdef NON_MATCHING
-// 0x80061BF0, size 0x110, line 8. Compiles, but does not match the original code.
-void xSpringyVec3::Update(float dt) {
-    xVec3 delta;
-    float t1;
-    double t2;
-    float t3;
-    float t5;
-    float t6;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t11;
-    float t12;
-    float t14;
-    float t15;
-    float t16;
-    float n1;
-    float n2;
-    float n3;
-    float n4;
-    float n5;
-    float n6;
-    float n7;
-    float n8;
-    float n9;
-    float t4;
-    float t13;
-    t1 = -this->mResponse * dt;
-    t2 = exp(t1);
-    t3 = this->mGoal.x;
-    t4 = (float)t2;
-    t5 = this->mGoal.y;
-    t6 = t3 - this->mCurrent.x;
-    t7 = this->mGoal.z;
-    t8 = t5 - this->mCurrent.y;
-    t9 = this->mResponse;
-    t10 = t7 - this->mCurrent.z;
-    t11 = t9 * t6 + this->mVelocity.x;
-    t12 = t9 * t8 + this->mVelocity.y;
-    t13 = t9 * t10 + this->mVelocity.z;
-    t14 = t4 * (t11 * dt + t6);
-    t15 = t4 * (t12 * dt + t8);
-    t16 = t4 * (t13 * dt + t10);
-    n1 = t14;
-    n2 = t15;
-    n3 = t16;
-    n4 = t11 * t4 - t9 * t14;
-    n5 = t12 * t4 - t9 * t15;
-    n6 = t13 * t4 - t9 * t16;
-    n7 = t3 - t14;
-    n8 = t5 - t15;
-    n9 = t7 - t16;
-    delta.x = n1;
-    delta.y = n2;
-    delta.z = n3;
-    this->mVelocity.x = n4;
-    this->mVelocity.y = n5;
-    this->mVelocity.z = n6;
-    this->mCurrent.x = n7;
-    this->mCurrent.y = n8;
-    this->mCurrent.z = n9;
+// xSpringy.cpp: written by hand, 1 of 1 functions match the original (REV0).
+
+// inlined everywhere (text of rat xMath.h:145)
+inline F32 xDampSpringCoeff(F32 dt, F32 k)
+{
+    return xexp(-k * dt);
 }
-#endif
+
+// inlined everywhere (text of rat xMath.h:149)
+inline void xDampSpring(F32& s, F32& v, F32 dt, F32 k, F32 e)
+{
+    F32 c1 = s;
+    F32 c2 = v + k * s;
+    s = e * (c1 + c2 * dt);
+    v = c2 * e - k * s;
+}
+
+// 0x80061BF0, size 0x110, line 8
+// !! not matching yet, text of rat xSpringy.cpp:6
+void xSpringyVec3::Update(float dt)
+{
+    F32 e = xDampSpringCoeff(dt, mResponse);
+    xVec3 delta;
+    delta.Sub(mGoal, mCurrent);
+    xDampSpring(delta.x, mVelocity.x, dt, mResponse, e);
+    xDampSpring(delta.y, mVelocity.y, dt, mResponse, e);
+    xDampSpring(delta.z, mVelocity.z, dt, mResponse, e);
+    mCurrent.Sub(mGoal, delta);
+}

@@ -1,99 +1,119 @@
-// 0x801AE050, size 0x10, line 10
-void World::_OGRibbonEntity::Deactivate() {
-    this->Destroy();
-}
+// zRibbon.cpp: written by hand, 9 of 9 functions match the original (REV0).
 
-// 0x801AE060, size 0x50, line 10
-void World::_OGRibbonEntity::Destroy() {
-    this->~_OGRibbonEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
-
-// 0x801AE110, size 0x8, line 10
-void World::_OGRibbonSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x801AE120, size 0x4C, line 10
-World::EntityStub *World::_OGRibbonSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x801AE170, size 0x18, line 10
-void World::_OGRibbonSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x801AE190, size 0x68, line 10
-World::Entity *World::_OGRibbonSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World15_OGRibbonEntity;
-        *(int *)t1 = 0x4981a400;
-    }
-    return (World::Entity *)t1;
-}
+OG_ASSET_TYPE(Ribbon, eBaseTypeRibbon)
 
 // 0x801AE240, size 0x4, line 56
-extern "C" void init__7zRibbonFRQ27zRibbon9AssetType(void *, void *);
-void zRibbon::Init(xBase &data, xDynAsset &asset, unsigned long size) {
-    init__7zRibbonFRQ27zRibbon9AssetType(&data, &asset);
+void zRibbon::Init(xBase &data, xDynAsset &asset, size_t asset_size)
+{
+
+    ((zRibbon &)data).init((AssetType &)asset);
 }
 
 // 0x801AE250, size 0x220, line 63
-// TODO: void zRibbon::init(zRibbon::AssetType &)
-//   locals: int numCurves; int i
+void zRibbon::init(AssetType &ribbonAsset)
+{
 
-#ifdef NON_MATCHING
-// 0x801AE470, size 0x2D8, line 123. Compiles, but does not match the original code.
-void zRibbon::setInitialProperties(xMat4x3 &a0, xVec3 &a1, xVec3 &vel, const xMat4x3 *attachMat) {
-    a1.assign(0.0f);
-    vel.assign(0.0f);
-    if (attachMat) {
-        xMat4x3Mul(&a0, &a0, attachMat);
+    asset = &ribbonAsset;
+
+
+    xBaseInit(this, asset);
+    baseType = eBaseTypeRibbon;
+
+
+    int numCurves = asset->curveNodes.size();
+    if (numCurves == 0)
+    {
+        numCurves = 1;
+        curveNodes = NewArray<xFXRibbon::curve_node>(eMemStaticType_0, eMemMgrTag_FXRibbon, sizeof(xFXRibbon::curve_node));
+        curveNodes[0].time = 0.0f;
+        curveNodes[0].color.rgbaU32 = 0xFFFFFFFF;
+        curveNodes[0].scale = 1.0f;
     }
-    AssetType__v2 *t1 = this->asset;
-    float x;
-    float y;
-    float len;
-    float r;
-    xVec3 local;
-    xMat3x3 rot;
-    if (t1->emitType != 1) {
-        float t2 = t1->Emit_Data.Fixed.vel.x;
-        vel.assign(t2, t1->Emit_Data.Fixed.vel.y, t1->Emit_Data.Fixed.vel.z);
-        float t3 = t1->Emit_Data.Fixed.vel.y;
-        float t4 = t1->Emit_Data.Fixed.vel.z;
-        if (!this->asset->Emit_Data.Fixed.velWorldSpace && attachMat) {
-            xMat3x3RMulVec(&vel, attachMat, &vel);
-            vel.Add(attachMat->pos);
+    else
+    {
+
+        curveNodes = NewArray<xFXRibbon::curve_node>(eMemStaticType_0, eMemMgrTag_FXRibbon, numCurves * sizeof(xFXRibbon::curve_node));
+        for (int i = 0; i < numCurves; i++)
+        {
+            curveNodes[i].time = asset->curveNodes[i].time;
+            curveNodes[i].color.rgbaU32 = asset->curveNodes[i].color;
+            curveNodes[i].scale = asset->curveNodes[i].scale;
         }
-        len = vel.y;
-        float t5 = Math::sqrt(vel.z * vel.z + (vel.x * vel.x + len * len));
-        float t6 = this->asset->Emit_Data.Fixed.velConeAngle;
-        r = t5 * xsin(t6);
-        float v1;
-        for (y = sin(t6); len > 1.0f; y = y) {
+    }
+
+    config.life_time = asset->life;
+    config.pivot = 0.5f;
+    config.flags = 1;
+    config.curve = curveNodes;
+    config.curve_size = numCurves;
+    config.entity = asset->entity;
+}
+
+// inlined everywhere
+xFXRibbon *zRibbon::createRibbon()
+{
+    xFXRibbon *ribbon = zFXRibbonPoolNew();
+    if (ribbon)
+        ribbon->set_config(&config);
+    return ribbon;
+}
+
+// inlined everywhere
+void zRibbon::destroyRibbon(xFXRibbon *ribbon)
+{
+    xASSERT(ribbon);
+    ribbon->clear();
+    zFXRibbonPoolDelete(ribbon);
+}
+
+// 0x801AE470, size 0x2D8, line 123
+void zRibbon::setInitialProperties(xMat4x3 &mat, xVec3 &offset, xVec3 &vel, const xMat4x3 *attachMat)
+{
+    offset.assign(0.0f);
+    vel.assign(0.0f);
+
+    if (attachMat)
+        xMat4x3Mul(&mat, &mat, attachMat);
+
+    if (asset->emitType != 1)
+    {
+
+
+        vel = asset->Emit_Data.Fixed.vel;
+        if (!asset->Emit_Data.Fixed.velWorldSpace && attachMat)
+        {
+            xMat4x3ToWorld(&vel, attachMat, &vel);
+        }
+
+
+
+        // a random direction inside of the cone
+        F32 x, y, r2;
+        F32 len = xVec3Length(&vel);
+        F32 r = len * xsin(asset->Emit_Data.Fixed.velConeAngle);
+        do
+        {
             x = xrand_RandomBipolarUnitFloat();
             y = xrand_RandomBipolarUnitFloat();
-            v1 = t5;
-            len = x * x + y * y;
-        }
-        local.assign(x * r, y * r, t5);
+
+            r2 = x * x + y * y;
+        } while (r2 > 1.0f);
+
+        xVec3 local;
+        local.assign(x * r, y * r, len);
+        xMat3x3 rot;
         vel.Scale(-1.0f);
         xMat3x3LookVec(&rot, &vel);
-        vel.assign(rot.at.x * (float)local.z + (rot.right.x * local.x + rot.up.x * local.y), rot.at.y * (float)local.z + (rot.right.y * local.x + rot.up.y * local.y), rot.at.z * (float)local.z + (rot.right.z * local.x + rot.up.z * local.y));
+
+        xMat3x3RMulVec(&vel, &rot, &local);
     }
 }
-#endif
+
+// inlined everywhere
+void zRibbon::emit(xFXRibbon *ribbon, const xMat4x3 &mat)
+{
+    if (asset->autoCalcNorm)
+        ribbon->insert(mat.pos, 0.0f, asset->size, 1.0f, 0);
+    else
+        ribbon->insert(mat.pos, mat.up, asset->size, 1.0f, 0);
+}

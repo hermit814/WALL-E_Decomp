@@ -1,301 +1,508 @@
-#ifdef NON_MATCHING
-// 0x80203880, size 0x1B0, line 469. Compiles, but does not match the original code.
-bool zGameInit_Guts(unsigned int theSceneID, const char *fullSceneName) {
-    static eInitGuts_Stage curStage;
-    int v2;
-    switch (curStage) {
-    case (eInitGuts_Stage)0: {
-        xRumble::Manager::Get()->Reset();
-        curStage = (eInitGuts_Stage)1;
-    }
-    case (eInitGuts_Stage)1: {
-        bool v1;
-        if (g_hiphopReloadHIP) {
-            bool t1 = zSceneInit(theSceneID, 1, fullSceneName);
-            v1 = t1;
-        } else {
-            bool t2 = zSceneInit(theSceneID, 0, fullSceneName);
-            v1 = t2;
-        }
-        if (!v1) {
-            return false;
-        }
+// zGame.cpp: written by hand, 20 of 20 functions match the original (REV0).
+
+// (belongs to xGameFont.cpp)
+inline void PrintWatermark()
+{
+    const basic_rect<F32> bounds = { 0, 0.05f, 0.95f, 1.5f * NSCREENY(xglobals->watermarkSize) };
+
+    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(xglobals->watermarkSize), NSCREENY(xglobals->watermarkSize), 0), bounds, k_XTEXTBOX_XJUSTIFY_RIGHT);
+    tb.set_text(xglobals->watermark);
+
+    xColor_tag color; xColorInit(color, 255, 255, 255, xglobals->watermarkAlpha);
+    tb.font.color = color;
+    xColor_tag dropcolor; xColorInit(dropcolor, 0, 0, 0, xglobals->watermarkAlpha);
+    tb.font.shadowColor = dropcolor;
+    tb.font.shadowOffsetX = 2.0f;
+    tb.font.shadowOffsetY = 2.0f;
+    tb.font.color = color;
+    tb.bounds = bounds;
+    tb.render();
+}
+// (belongs to xGameFont.cpp)
+inline void xFontPrintTopText()
+{
+    if (xglobals->FlashWIP)
+        PrintWIPText();
+    if (xglobals->watermark[0])
+        PrintWatermark();
+}
+
+inline int zGameLoopContinue()
+{
+    if (gGameMode == eGameMode_Game)
+        return gGameState == eGameState_Play || gGameState == eGameState_GameOver || gGameState == eGameState_GameStats || gGameState == eGameState_SceneSwitch;
+
+    return TRUE;
+}
+
+// 0x80203880, size 0x1B0, line 469
+bool zGameInit_Guts(unsigned int theSceneID, const char *fullSceneName)
+{
+    static eInitGuts_Stage curStage = eInitGuts_First;
+
+    switch (curStage)
+    {
+    case eInitGuts_First:
+        xRumble::Manager::Get().Reset();
+        curStage = eInitGuts_Init;
+
+    case eInitGuts_Init:
+    {
         bool sceneIsInit;
-        sceneIsInit = false;
-        g_hiphopReloadHIP = sceneIsInit;
-        g_hiphopForcePortal = sceneIsInit;
+        if (g_hiphopReloadHIP) sceneIsInit = zSceneInit(theSceneID, 1, fullSceneName); else sceneIsInit = zSceneInit(theSceneID, 0, fullSceneName);
+
+        if (!sceneIsInit)
+            return false;
+
+        g_hiphopReloadHIP = FALSE;
+        g_hiphopForcePortal = FALSE;
+
         zGameInitPlayer(theSceneID);
-        zScene *t3 = globals.sceneCur;
-        for (theSceneID = (unsigned int)zViewportNS::viewports, v2 = 0; v2 + 1 < 4; theSceneID += 1696, v2++) {
-            ((zCam *)(theSceneID + 1096))->SceneEnter(*t3);
-        }
+
+        zViewportSceneEnter(*globals.sceneCur);
+
         zEventSpy::BuildSpyList(globals.sceneCur);
-        int i;
-        i = 0;
-        theSceneID = 0;
-        for (; i < xglobals->players.numPlayers; i++) {
-            ((VObj_1C_9_B5E0 *)*(int *)((char *)xglobals + theSceneID + 0x408))->f9(globals.sceneCur);
-            theSceneID += 4;
+
+        for (int i = 0; i < xglobals->players.size(); i++)
+        {
+            xglobals->players[i]->SceneEnter(globals.sceneCur);
         }
-        curStage = (eInitGuts_Stage)2;
+
+        curStage = eInitGuts_LoadData;
         return false;
     }
-    default: {
+
+    default:
+    {
         g_saveData.Update(0.0f);
-        sSaveDataRequest curRequest = (sSaveDataRequest)g_saveData.curRequest;
-        switch (curRequest) {
-        case (sSaveDataRequest)0:
-        case (sSaveDataRequest)11: {
-            curStage = (eInitGuts_Stage)0;
+        int curRequest = g_saveData.curRequest;
+        if (curRequest == 0 || curRequest == 11)
+        {
+            curStage = eInitGuts_First;
             return true;
-        }
-        default:
-            return false;
         }
         break;
     }
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x80203A30, size 0x1F4, line 553. Compiles, but does not match the original code.
-bool zGameInit(unsigned int theSceneID, const char *fullSceneName) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    static bool firstRun = 1;
-    bool t1 = firstRun;
-    sFadeColor.rgbaU32 = 255;
-    black.rgbaU32 = 255;
-    *(int *)((char *)&jot_line_blocks + 0x5c3c) = 0;
-    if (t1) {
+    return false;
+}
+
+// 0x80203A30, size 0x1F4, line 553
+bool zGameInit(unsigned int theSceneID, const char *fullSceneName)
+{
+    xColorInit(sFadeColor, 0, 0, 0, 255);
+    xColorInit(black, 0, 0, 0, 255);
+    xColorInit(clear, 0, 0, 0, 0);
+
+    static bool firstRun = true;
+    if (firstRun)
+    {
         zSceneStartLoadingScreen();
-        int v1;
-        int i = 0;
-        while (i < xglobals->players.numPlayers) {
-            int t2 = *(int *)((char *)(v1 + i * 4) + 0x408);
-            if (t2) {
-                *(int *)((char *)t2 + 0x5bc) = 0;
-                *(float *)((char *)t2 + 0x5c0) = 0.0f;
-                *(float *)((char *)t2 + 0x5c4) = 0.0f;
-                *(float *)((char *)t2 + 0x5c8) = 0.0f;
-                *(float *)((char *)t2 + 0x5cc) = 0.0f;
-                *(int *)((char *)t2 + 0x5d0) = 0;
-                *(float *)((char *)t2 + 0x5d4) = 0.0f;
-                *(int *)((char *)t2 + 0x5d8) = 0;
-                *(int *)((char *)t2 + 0x5dc) = 0;
-            }
-            v1 = t2;
-            i++;
+
+        for (int i = 0; i < xglobals->players.size(); i++)
+        {
+            if (xglobals->players[i])
+                xglobals->players[i]->ResetStats();
         }
+
         globals.LoadingScene = true;
         firstRun = false;
+
         g_saveData.Init();
     }
-    bool v2;
-    if (!zGameInit_Guts(theSceneID, fullSceneName)) {
-        v2 = false;
-    } else {
-        gOneLinerSystem.InitEventOneLiner();
-        zFXRibbonPoolInit();
-        globals.LoadingScene = false;
-        firstRun = true;
-        zGameNS::simpleObjectTID = GetAssetTypeIndex(0x49850000);
-        zGameNS::floatingCollectibleTID = GetAssetTypeIndex(0x498e0000);
-        zGameNS::pointJumpTID = GetAssetTypeIndex(0x49a00000);
-        zGameNS::pipeTID = GetAssetTypeIndex(0x499d0000);
-        zGameNS::tightropeTID = GetAssetTypeIndex(0x49814e00);
-        zGameNS::carryableObjectTID = GetAssetTypeIndex(0x49815400);
-        zGameNS::triggerTID = GetAssetTypeIndex(0x498b0000);
-        zGameNS::soundEntityTID = GetAssetTypeIndex(0x49822000);
-        zGameNS::missionTID = GetAssetTypeIndex(0x49818400);
-        v2 = true;
-    }
-    return v2;
+
+    if (!zGameInit_Guts(theSceneID, fullSceneName))
+        return false;
+
+    gOneLinerSystem.InitEventOneLiner();
+
+    zFXRibbonPoolInit();
+
+    globals.LoadingScene = false;
+    firstRun = true;
+
+    zGameNS::simpleObjectTID = GetAssetTypeIndex(eBaseTypeStatic);
+    zGameNS::floatingCollectibleTID = GetAssetTypeIndex(eBaseTypeFloatingCollectible);
+    zGameNS::pointJumpTID = GetAssetTypeIndex(eBaseTypePointJump);
+    zGameNS::pipeTID = GetAssetTypeIndex(eBaseTypePipe);
+    zGameNS::tightropeTID = GetAssetTypeIndex(eBaseTypeTightrope);
+    zGameNS::carryableObjectTID = GetAssetTypeIndex(eBaseTypeCarryableObject);
+    zGameNS::triggerTID = GetAssetTypeIndex(eBaseTypeTrigger);
+    zGameNS::soundEntityTID = GetAssetTypeIndex(eBaseTypeSoundFX);
+    zGameNS::missionTID = GetAssetTypeIndex(eBaseTypeMission);
+
+    return true;
 }
-#endif
 
 // 0x80203C30, size 0x8C, line 639
-void zGameExit() {
-    int v2;
-    int t1;
-    zViewport *v1;
+void zGameExit()
+{
     zGameExtras_SceneExit();
-    xRumble::Manager::Get()->Reset();
+
+    xRumble::Manager::Get().Reset();
     g_saveData.Destroy();
-    v1 = zViewportNS::viewports;
-    v2 = 0;
-    do {
-        v1->zcam.SceneExit();
-        t1 = v2 + 1;
-        v1 = (zViewport *)((char *)v1 + 0x6a0);
-        v2 = t1;
-    } while (v2 < 4);
-    if (g_hiphopReloadHIP) {
+
+    zViewportSceneExit();
+
+    if (g_hiphopReloadHIP)
         zSceneExit(1);
-    } else {
+    else
         zSceneExit(0);
-    }
 }
 
-#ifdef NON_MATCHING
-// 0x80203CC0, size 0x3CC, line 703. Compiles, but does not match the original code.
-static inline void zGameSetup_l1() {
-    if (!gNGLoadingScreen.cleaned) {
-        ((xVec3 *)&EngineOG::TheScreenTarget.backgroundColor)->assign(gNGLoadingScreen.oldBackgroundColor.r, gNGLoadingScreen.oldBackgroundColor.g, gNGLoadingScreen.oldBackgroundColor.b);
-        EngineOG::TheScreenTarget.backgroundColor.a = gNGLoadingScreen.oldBackgroundColor.a;
-        gNGLoadingScreen.cleaned = true;
-    }
-}
-static inline void zGameSetup_l2() {
-    zScene *t1 = globals.sceneCur;
-    int v1;
-    for (v1 = 0; (unsigned short)v1 < t1->num_base; v1++) {
-        if (t1->base[v1 & 65535] && t1->base[v1 & 65535]->baseType != 0x49940000) {
-            zEntEvent(t1->base[v1 & 65535], 0xd576ca21);
-        }
-    }
-}
-static inline void zGameSetup_l3() {
-    zScene *t2 = globals.sceneCur;
-    int v2;
-    for (v2 = 0; (unsigned short)v2 < t2->num_base; v2++) {
-        if (t2->base[v2 & 65535] && t2->base[v2 & 65535]->baseType != 0x49940000) {
-            zEntEvent(t2->base[v2 & 65535], 0xd9b20356);
-        }
-    }
-}
-static inline void zGameSetup_l4() {
-    zScene *t3 = globals.sceneCur;
-    int v3;
-    for (v3 = 0; (unsigned short)v3 < t3->num_base; v3++) {
-        if (t3->base[v3 & 65535] && t3->base[v3 & 65535]->baseType != 0x49940000) {
-            zEntEvent(t3->base[v3 & 65535], 0xb580cf4);
-        }
-    }
-}
-static inline void zGameSetup_l5() {
-    zScene *t4 = globals.sceneCur;
-    int v4;
-    for (v4 = 0; (unsigned short)v4 < t4->num_base; v4++) {
-        if (t4->base[v4 & 65535] && t4->base[v4 & 65535]->baseType != 0x49940000) {
-            zEntEvent(t4->base[v4 & 65535], 0xb0d341ed);
-        }
-    }
-}
-static inline void zGameSetup_l6() {
-    int v5;
-    for (v5 = 0; v5 + 1 < 4; v5++) {
-        zViewportNS::viewports[v5].zcam.zCamSceneSetup();
-    }
-    zCamPoolBase::StopAllPools();
-}
-bool zGameSetup() {
-    static bool threadInProgress;
-    switch (gameSetupState) {
-    case (eGameSetupState)0: {
+// 0x80203CC0, size 0x3CC, line 703
+bool zGameSetup()
+{
+    switch (gameSetupState)
+    {
+    case eGameSetupInit:
         globals.beforeFirstFrame = true;
+
+        static bool threadInProgress;
         threadInProgress = true;
         zSoundAsset_Fix();
         zSoundAsset_Preload_Start();
-        gameSetupState = (eGameSetupState)1;
-    }
-    case (eGameSetupState)1: {
-        if (threadInProgress) {
-            if (!zSoundAsset_Preload_Step()) {
-                gNGLoadingScreen.Step();
-                return false;
-            }
-        }
-        threadInProgress = false;
-        if (OSWii::IsShutdownInProgress()) {
+        gameSetupState = ePreloadingSound;
+
+    case ePreloadingSound:
+        if (threadInProgress && !zSoundAsset_Preload_Step())
+        {
+            gNGLoadingScreen.Step();
             return false;
         }
-        gNGLoadingScreen.Stop();
-        zSceneSetup();
-        zGameSetup_l1();
-        zJSPExtraData::ShowAllAssociatedGroups(false);
-        if (!globals.clearXSerializer) {
-            zSceneLoad(globals.sceneCur, false);
+        threadInProgress = false;
+        if (OSWii::IsShutdownInProgress())
+        {
+            return false;
         }
+
+        gNGLoadingScreen.Stop();
+
+        zSceneSetup();
+
+        gNGLoadingScreen.Cleanup();
+
+        zJSPExtraData::ShowAllAssociatedGroups(false);
+
+        if (!globals.clearXSerializer)
+            zSceneLoad(globals.sceneCur, false);
+
         xSkyDome_Setup();
+
         zGameResetPlayerToSceneStart();
-        zSceneStoreCheckPoint(0x0ULL);
+
+        zSceneStoreCheckPoint(0);
+
         zSoundAsset_Fix();
+
         zSoundModule::UnPauseMaster();
+
         zSoundModule::SoundCategorySetVolume("SFX", 0.0f);
         zSoundModule::SoundCategorySetMute("master", false);
         GlobalGetSoundModule()->SoundCategorySetFadeUpTime("SFX", 3.0f);
+
         World::ScaleformBlobEntity::LoadTextures();
-        zSceneForAllBase(zDispatcher_preScenePrepare, 0x49a10000, 0);
-        zGameSetup_l2();
-        zGameSetup_l3();
-        zGameSetup_l4();
-        if ((int)gLevelChanged) {
-            zGameSetup_l5();
+
+        zSceneForAllBase(zDispatcher_preScenePrepare, eBaseTypeDispatcher, NULL);
+
+        zEntEventAll(NULL, 0, eEventSceneBegin, NULL);
+
+        zEntEventAll(NULL, 0, eEventRoomBegin, NULL);
+
+        zEntEventAll(NULL, 0, eEventSceneEnter, NULL);
+
+        if (gLevelChanged)
+        {
+            zEntEventAll(NULL, 0, eEventLevelBegin, NULL);
         }
-        if (globals.updateMgr) {
+
+        if (globals.updateMgr)
+        {
             xUpdateCull_Update(globals.updateMgr, 100);
         }
+
         zGameExtras_SceneInit();
+
         zGameResetPlayerToSceneStart();
-        zGameSetup_l6();
-        zSceneStoreCheckPoint(0x0ULL);
+
+        zViewportSceneSetup();
+
+        zSceneStoreCheckPoint(0);
+
         globals.beforeFirstFrame = false;
-        gameSetupState = (eGameSetupState)0;
-        break;
+
+        gameSetupState = eGameSetupInit;
     }
-    }
+
     return true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80204090, size 0x90, line 942. Compiles, but does not match the original code.
-void zGameLoopStartup() {
-int d__ __attribute__((aligned(16))); (void)d__;
+// 0x80204090, size 0x90, line 942
+void zGameLoopStartup()
+{
     ostrich_delay = 10;
-    if (globals.timeGameAfterPortal) {
-        globals.lastGameTick = OSGetTime();
+
+    if (globals.timeGameAfterPortal)
+    {
+        globals.lastGameTick = System::GetBaseTime().GetTicks();
         globals.timingGame = true;
     }
-    zGameStateSwitch(1);
+    zGameStateSwitch(eGameState_Play);
+
     numResets = 0;
     gSceneFrameCount = 0;
     globals.fmvJustFinished = false;
 }
-#endif
 
 // 0x80204120, size 0xD24, line 999
-// TODO: UnloadSceneEnum zGameLoopBody()
-//   locals: bool shouldSwitchScene; int trcPort; int i; bool padActive; zPlayerInput *pad; EventActionDispatcher_SetGameSt
-//           ate params; int isPaused
+UnloadSceneEnum zGameLoopBody()
+{
+    if (globals.needAutoSave && g_saveData.curRequest == 0)
+    {
+        zSceneSaveGameIfPossible();
+        globals.needAutoSave = false;
+    }
+
+    g_saveData.Update(0.0f);
+
+    sTimeCurrent = System::GetStartupTime();
+    sTimeElapsed = Globals::dt;
+
+    if (PerfDisplay::IsSuperSlowOn()) sTimeElapsed = 1e-6f;
+    if (PerfDisplay::FrameSkip())
+    {
+        static int frameCount = 0;
+        if (PerfDisplay::FrameSkip() > ++frameCount)
+            sTimeElapsed = 1e-6f;
+        else
+            frameCount = 0;
+    }
+    PerfAnalyzer::StopFrameTime();
+    PerfAnalyzer::StartFrameTime();
+
+    gRealTimeElapsed = sTimeElapsed;
+
+    sTimeElapsed = CLAMP(sTimeElapsed, 1e-5f, 0.1f);
+
+    if (globals.fmvJustFinished)
+    {
+        globals.fmvJustFinished = false;
+        sTimeElapsed = 1.0f / 60.0f;
+    }
+
+    if (globals.runningCinematic)
+    {
+        sTimeElapsed *= globals.runningCinematic->GetWantedGameTimeMultiplier();
+    }
+
+    if (globals.slowdown && !zGameIsPaused())
+        sTimeElapsed /= 1 << globals.slowdown;
+
+    t0 = t1;
+    t1 = System::GetStartupTime();
+
+    gloop_time += t1 - t0;
+    gloop_ct++;
+    gloop_time_secs = gloop_time.GetSeconds() / gloop_ct;
+    gloop_net_time_secs = (gloop_time - gwait_time).GetSeconds() / gloop_ct;
+
+    zPlayerInputNS::GetPadManager()->zPlayerInputUpdate();
+
+    for (unsigned int trcPort = 0; trcPort < 4; trcPort++)
+    {
+        xTRCUpdate(trcPort);
+    }
+
+    iFMV_Stop();
+
+    if (globals.settings.AttractModeDuringGameplay)
+    {
+        static float sAttractMode_timer = globals.settings.AttractModeDuringGameplay;
+
+        if (!zUIMgrGetScreenLetterBox())
+            sAttractMode_timer -= sTimeElapsed;
+
+        for (unsigned int i = 0; i < 4; i++)
+        {
+            zPlayerInput *pad = zPlayerInputNS::GetPadAtGamePort(i);
+            bool padActive = xTRCPadIsPort(i, (_tagTRCState)3);
+            bool anyMotion = (pad->On((zPlayerInputNS::Action)106, true, true) || pad->GetStickOffset(0, (zPlayerInputNS::PadType)2).x || pad->GetStickOffset(0, (zPlayerInputNS::PadType)2).y || pad->GetStickOffset(1, (zPlayerInputNS::PadType)2).x || pad->GetStickOffset(1, (zPlayerInputNS::PadType)2).y) ? true : false;
+            if (padActive && anyMotion)
+                sAttractMode_timer = globals.settings.AttractModeDuringGameplay;
+        }
+
+        if (sAttractMode_timer < 0.0f)
+        {
+            for (unsigned int i = 0; i < 4; i++)
+            {
+                if (xTRCPadIsPort(i, (_tagTRCState)3))
+                {
+                    xTRCPadSetStatePadPort(i, (_tagTRCState)2);
+                }
+
+                if (xTRCPadIsPort(i, (_tagTRCState)1))
+                {
+                    xTRCPadSetStatePadPort(i, (_tagTRCState)0);
+                    xTRCPadSetPadStatePort(i, (_tagTRCPadState)0);
+                }
+
+                if (xTRCPadGetPadStatePort(i) == (_tagTRCPadState)2)
+                {
+                    if (xTRCPadIsPort(i, (_tagTRCState)2))
+                    {
+                        xTRCPadSetPadStatePort(i, (_tagTRCPadState)1);
+                    }
+                    else
+                    {
+                        ((void)0);
+                    }
+                }
+            }
+            xTRCReset();
+
+            globals.firstStartPressed = false;
+            globals.sceneCur->pendingPortal.Clear();
+            zUISetPauseType((Sext::ePauseType)4);
+            EventActionDispatcher_SetGameState params;
+            params.param0 = eGameState_Exit;
+            zGameStateSwitchEvent(eEventDispatcher_SetGameState, (Sext::EventAny *)&params);
+            xTextureManager::Get().FreeMemory();
+            sAttractMode_timer = globals.settings.AttractModeDuringGameplay;
+        }
+    }
+
+    globals.update_dt = *(volatile float *)&sTimeElapsed; // (volatile: the original reads it again for the next call)
+
+    zGameExtras_SceneUpdate(sTimeElapsed);
+
+    int isPaused = zGameIsPaused();
+
+    zSceneUpdate(sTimeElapsed);
+
+    if (!isPaused)
+    {
+        for (int i = 0; i < xglobals->players.size(); i++)
+        {
+            xglobals->players[i]->update(xglobals->players[i], globals.sceneCur, sTimeElapsed);
+        }
+
+        zPlayerLocationPlatformConnector::UpdateAll(sTimeElapsed);
+    }
+
+    zModule::Mgr_PostPlayerTimestep(sTimeElapsed);
+
+    if (!isPaused)
+    {
+        zCombatSystemUpdate(sTimeElapsed);
+
+        gBombManager.UpdateInUpdate();
+
+        xHavok_UpdateSimWorld(sTimeElapsed);
+
+        gBombManager.UpdateInHavok();
+    }
+
+    zModule::Mgr_PostPhysicsTimestep(sTimeElapsed);
+
+    for (int i = 0; i < xglobals->players.size(); i++)
+    {
+        if (!xglobals->players[i]->playerInput->isDisabled)
+            xRumble::Manager::Get().Update(xglobals->players[i]->playerInput, xglobals->players[i]->frame->mat.pos, sTimeElapsed, gGameMode == eGameMode_Pause || gGameMode == eGameMode_Save);
+    }
+
+    if (!isPaused)
+    {
+        zViewportUpdate(sTimeElapsed);
+    }
+    else zViewportGetCamera(0)->camGroup.RefreshRawCamera(false);
+
+    if (!isPaused)
+        zScene_UpdateFlyToInterface(sTimeElapsed);
+
+    zLensFlareSpawnPt::UpdateAll(sTimeElapsed);
+
+    w0 = System::GetStartupTime();
+
+    xParticleBatchPreRender();
+    zObjectSystemsRender();
+
+    w1 = System::GetStartupTime();
+    gwait_time += w1 - w0;
+    gwait_time_secs = gwait_time.GetSeconds() / gloop_ct;
+
+    xFontPrintTopText();
+
+    xDebugUpdate();
+
+    bool shouldSwitchScene = zGameUpdateMode();
+    gFrameCount++;
+    gSceneFrameCount++;
+
+    if (ostrich_delay > 0)
+    {
+        ostrich_delay--;
+    }
+    else
+    {
+        zGameSetOstrich((_GameOstrich)2);
+    }
+
+    zUIMgrRender();
+
+    if (!zGameIsPaused() && gExitAfterPause)
+    {
+        EventActionDispatcher_SetGameState params;
+        params.param0 = eGameState_Exit;
+        zGameStateSwitchEvent(eEventDispatcher_SetGameState, (Sext::EventAny *)&params);
+        gExitAfterPause = false;
+    }
+
+    PerfDisplay::RenderStats();
+
+    if (!zGameLoopContinue())
+        return (UnloadSceneEnum)2;
+
+    return shouldSwitchScene ? (UnloadSceneEnum)1 : (UnloadSceneEnum)0;
+}
 
 // 0x80204E90, size 0x4, line 2118
-void zGameLoopShutdown() {
+void zGameLoopShutdown()
+{
 }
 
 // 0x80204EA0, size 0x88, line 2130
-int zGameIsPaused() {
-    switch (gGameMode) {
-    case (eGameMode)7:
-        return 1;
-    case (eGameMode)6:
-        return 1;
-    case (eGameMode)2:
-        return 1;
-    case (eGameMode)4:
-        return 1;
-    case (eGameMode)1:
-        return 0;
-    case (eGameMode)0:
-        return 1;
+int zGameIsPaused()
+{
+    switch (gGameMode)
+    {
+    case eGameMode_Pause:
+        return TRUE;
+        break;
+    case eGameMode_Save:
+        return TRUE;
+        break;
+    case eGameMode_Title:
+        return TRUE;
+        break;
+    case eGameMode_Load:
+        return TRUE;
+        break;
+    case eGameMode_Intro:
+        return FALSE;
+        break;
+    case eGameMode_Boot:
+        return TRUE;
+        break;
     default:
         return globals.runningCinematic != 0;
+        break;
     }
 }
 
 // 0x80204F30, size 0xD0, line 2241
-void zGamePauseIfPossible(ePauseState state) {
+void zGamePauseIfPossible(ePauseState state)
+{
     if (zGameGetOstrich() == 2) {
         if (zMenuRunning() || zScaleform::portalling) {
             return;
@@ -312,204 +519,222 @@ void zGamePauseIfPossible(ePauseState state) {
             zUIMgrSetScreenLetterBox(false);
             zGameModeSwitch((eGameMode)7);
             zGameStateSwitch(state);
-            xRumble::Manager::Get()->StopRumbling();
+            xRumble::Manager::Get().StopRumbling();
         }
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80205000, size 0x230, line 2288. Compiles, but does not match the original code.
-bool zGameUpdateMode() {
-    int t1 = (int)&Debug::quaternionFormatter + 0x10000;
-    if (gGameMode == 11) {
-        switch (gGameState) {
-        case 1: {
-            iTimeGameAdvance(*(float *)((char *)t1 + 0x3f00));
-            int startidx;
-            startidx = 0;
-            while (xTRCPadFindFirstPadState(startidx, (_tagTRCPadState)1)) {
+// 0x80205000, size 0x230, line 2288
+bool zGameUpdateMode()
+{
+    if (gGameMode == eGameMode_Game)
+    {
+        switch (gGameState)
+        {
+        case eGameState_Play:
+        {
+            iTimeGameAdvance(sTimeElapsed);
+
+            int startidx = 0;
+            while (xTRCPadFindFirstPadState(startidx, (_tagTRCPadState)1))
+            {
+                zPlayerInput *pad;
                 int port = xTRCPadGetPadPort(startidx);
-                xTRCPadGetStateIdx(startidx);
-                zPlayerInput *t2 = zPlayerInputNS::GetPadAtGamePort(port);
-                if (((zUIGetTimer() == 0.0f) ^ 1) == 0) {
-                    t2->Pressed((zPlayerInputNS::Action)13, false, true);
+                _tagTRCState state = xTRCPadGetStateIdx(startidx);
+                pad = zPlayerInputNS::GetPadAtGamePort(port);
+
+                if ((bool)zUIGetTimer() == false && pad->Pressed((zPlayerInputNS::Action)13, false, true))
+                {
+                    ((void)0);
                 }
                 startidx++;
             }
+
             break;
         }
-        case 5: {
+
+        case eGameState_SceneSwitch:
+        {
             zPortalPending *pendingPortal = &globals.sceneCur->pendingPortal;
             unsigned int nextSceneID = pendingPortal->GetSceneID();
-            char *t3 = pendingPortal->GetScenePath();
-            char *nextScenePath = t3;
-            *(int *)((char *)(t1 + 16088) + 0x4) = 0;
-            *(int *)((char *)t1 + 0x3ed8) = 0;
-            *(int *)((char *)t1 + 0x3ef8) = pendingPortal->GetDirectionIDCount();
-            unsigned int directionIdx = 0;
-            int v1;
-            int v2;
-            for (v1 = t1 + 16088; directionIdx < *(int *)((char *)t1 + 0x3ef8); directionIdx++) {
-                unsigned long long t4 = pendingPortal->GetDirectionID(directionIdx);
-                *(int *)((char *)v1 + 0x4) = (unsigned int)t4;
-                v2 = (unsigned int)(t4 >> 32);
-                *(int *)v1 = v2;
-                v1 += 8;
+            const char *nextScenePath = pendingPortal->GetScenePath();
+
+            sPlayerMarkerStartID[0] = 0;
+
+            sPlayerMarkerStartTotal = pendingPortal->GetDirectionIDCount();
+
+            for (unsigned int directionIdx = 0; directionIdx < sPlayerMarkerStartTotal; directionIdx++)
+            {
+                sPlayerMarkerStartID[directionIdx] = pendingPortal->GetDirectionID(directionIdx);
             }
+
             zMainSetNextScene(nextSceneID, nextScenePath);
             return true;
         }
-        case 2:
+
+        case eGameState_LoseChance:
             zSceneReset();
-            zGameStateSwitch(1);
+
+            zGameStateSwitch(eGameState_Play);
             break;
-        case 3: {
-            float t5 = *(float *)((char *)t1 + 0x3efc);
-            if (0.0f == t5) {
-                *(float *)((char *)t1 + 0x3efc) = 5.0f;
-            } else {
-                *(float *)((char *)t1 + 0x3efc) -= *(float *)((char *)t1 + 0x3f00);
-                xprintf("GAME OVER (%f secs)\n", *(float *)((char *)t1 + 0x3efc));
-                if (*(float *)((char *)t1 + 0x3efc) <= 0.0f) {
-                    *(float *)((char *)t1 + 0x3efc) = 0.0f;
-                    zGameStateSwitch(7);
-                }
+
+        case eGameState_GameOver:
+            if (sGameOverTimer == 0.0f)
+            {
+                sGameOverTimer = 5.0f;
+                break;
             }
+
+            sGameOverTimer -= sTimeElapsed;
+            xprintf("GAME OVER (%f secs)\n", sGameOverTimer);
+            if (sGameOverTimer <= 0.0f)
+            {
+                sGameOverTimer = 0.0f;
+                zGameStateSwitch(eGameState_Exit);
+            }
+
             break;
-        }
-        case 7:
-            *(float *)((char *)t1 + 0x3efc) = 0.0f;
+
+        case eGameState_Exit:
+            sGameOverTimer = 0.0f;
             break;
         }
     }
+
     return false;
 }
-#endif
 
 // 0x80205230, size 0x4, line 2600
-void zGameScreenTransitionBegin() {
+void zGameScreenTransitionBegin()
+{
 }
 
 // 0x80205240, size 0x64, line 2604
-void zGameScreenTransitionUpdate(float percentComplete, char *msg) {
-    if (!globals.asyncLoadingScreen) {
-        if (!zMenuIsFirstBoot()) {
-            zGameScreenTransitionUpdate(percentComplete, msg, 0);
-        }
-    }
+void zGameScreenTransitionUpdate(float percentComplete, char *msg)
+{
+    if (globals.asyncLoadingScreen)
+        return;
+    if (zMenuIsFirstBoot())
+        return;
+
+    zGameScreenTransitionUpdate(percentComplete, msg, NULL);
 }
 
 // 0x802052B0, size 0x64, line 2618
-void zGameScreenTransitionUpdate(float a0, char *a1, unsigned char *a2) {
-    if (!globals.asyncLoadingScreen) {
-        if (!zMenuIsFirstBoot()) {
-            zPlayerInputNS::GetPadManager()->zPlayerInputUpdate();
-            int i = 0;
-            do {
-                xTRCUpdate(i);
-                int t1 = i + 1;
-                i = t1;
-            } while (i < 4);
-        }
+void zGameScreenTransitionUpdate(float percentComplete, char *msg, unsigned char *rgba)
+{
+    if (globals.asyncLoadingScreen)
+        return;
+    if (zMenuIsFirstBoot())
+        return;
+
+    unsigned char back_col[4] = { 0, 0, 0, 255 };
+
+    if (rgba)
+    {
+        back_col[0] = rgba[0];
+        back_col[1] = rgba[1];
+        back_col[2] = rgba[2];
+        back_col[3] = rgba[3];
     }
+
+    zPlayerInputNS::GetPadManager()->zPlayerInputUpdate();
+    for (int i = 0; i < 4; i++)
+        xTRCUpdate(i);
 }
 
 // 0x80205320, size 0x4, line 2653
-void zGameScreenTransitionEnd() {
+void zGameScreenTransitionEnd()
+{
 }
 
 // 0x80205330, size 0x12C, line 2658
 static inline zPlayer *zGameInitPlayer_inl1(zPlayerContainer *t2, int t3) {
     return t2->playerArray[t3];
 }
-void zGameInitPlayer(unsigned int a0) {
+
+// 0x80205330, size 0x12C, line 2658
+void zGameInitPlayer(unsigned int a0)
+{
     int d__ __attribute__((aligned(16)));
     (void)d__;
-    int i3 = 0;
+    int j = 0;
     unsigned int size;
     int t1 = xSTAssetCountByType(0x49840000);
     xEntAsset *playerAssets[4];
     memset(playerAssets, 0, 16);
     for (int i = 0; i < t1; i++) {
-        xEntAsset *t4 = (xEntAsset *)xSTFindAssetByType(0x49840000, i, 0);
-        t4->baseType = 0x49840000;
-        playerAssets[*(int *)((char *)t4 + 0x108) - 1] = t4;
+        xEntAsset *asset = (xEntAsset *)xSTFindAssetByType(0x49840000, i, 0);
+        asset->baseType = 0x49840000;
+        playerAssets[*(int *)((char *)asset + 0x108) - 1] = asset;
     }
-    for (; i3 < t1; i3++) {
+    for (; j < t1; j++) {
     }
     for (int t6 = 0; t6 < t1; t6++) {
-        xEntAsset *t5 = playerAssets[t6];
-        t5->modelInstance.modelPrototypeID = ((xEntAsset *)xSTFindAsset(zPlayerResourcesGetCharacterAssetID(globals.playerTag[t6], t6), &size))->id;
+        xEntAsset *inAsset = playerAssets[t6];
+        inAsset->modelInstance.modelPrototypeID = ((xEntAsset *)xSTFindAsset(zPlayerResourcesGetCharacterAssetID(globals.playerTag[t6], t6), &size))->id;
         zGameInitPlayer_inl1(&xglobals->players, t6)->lorezModelID = 0;
-        zPlayerContainer *t7 = &xglobals->players;
-        t7->playerArray[t6]->Init(t5);
+        zPlayerContainer *players2 = &xglobals->players;
+        players2->playerArray[t6]->Init(inAsset);
         zPlayerReset(zGameInitPlayer_inl1(&xglobals->players, t6));
     }
 }
 
 // 0x80205460, size 0x4, line 2709
-void zGameSetupPlayer() {
+void zGameSetupPlayer()
+{
     zGameResetPlayerToSceneStart();
 }
 
-#ifdef NON_MATCHING
-// 0x80205470, size 0x248, line 2722. Compiles, but does not match the original code.
-void zGameResetPlayerToSceneStart() {
-    zDirection *portalDestination[4];
-    unsigned int min;
-    if (*(int *)((char *)sPlayerMarkerStartID + 0x4) | *(int *)sPlayerMarkerStartID) {
-        portalDestination[0] = 0;
-        portalDestination[1] = 0;
-        portalDestination[2] = 0;
-        portalDestination[3] = 0;
-        unsigned int i = 0;
-        for (; i < sPlayerMarkerStartTotal; i++) {
-            portalDestination[i] = (zDirection *)zSceneFindObject(*(unsigned long long *)&sPlayerMarkerStartID[i]);
-        }
-        min = xglobals->players.numPlayers;
-        if (sPlayerMarkerStartTotal < min) {
-            min = sPlayerMarkerStartTotal;
-        }
-        unsigned int i_2 = 0;
-        xEntFrame *frame;
-        for (; i_2 < min; i_2++) {
-            if (portalDestination[i_2]) {
-                frame = xglobals->players.playerArray[i_2]->frame;
-                portalDestination[i_2]->GetLocation(&frame->mat.pos);
-                frame->rot.angle = portalDestination[i_2]->GetYaw();
+// 0x80205470, size 0x248, line 2722
+void zGameResetPlayerToSceneStart()
+{
+    if (sPlayerMarkerStartID[0] != 0)
+    {
+        zDirection *portalDestination[4] = { NULL };
+        for (unsigned int i = 0; i < sPlayerMarkerStartTotal; i++)
+            portalDestination[i] = (zDirection *)zSceneFindObject(sPlayerMarkerStartID[i]);
+
+        unsigned int min = xglobals->players.size();
+
+        if (sPlayerMarkerStartTotal < min) min = sPlayerMarkerStartTotal;
+
+        for (unsigned int i = 0; i < min; i++)
+        {
+            if (portalDestination[i])
+            {
+
+                xEntFrame *frame = xglobals->players[i]->frame;
+                portalDestination[i]->GetLocation(&frame->mat.pos);
+                frame->rot.angle = portalDestination[i]->GetYaw();
                 frame->rot.axis = xVec3::m_UnitAxisY;
-                xMat3x3Euler((xMat3x3 *)xglobals->players.playerArray[i_2]->frame, (float)frame->rot.angle, 0.0f, 0.0f);
-                xglobals->players.playerArray[i_2]->model->Mat = frame->mat;
+                xMat3x3Euler(&xglobals->players[i]->frame->mat, frame->rot.angle, 0.0f, 0.0f);
+                xMat4x3Copy(&xglobals->players[i]->model->Mat, &frame->mat);
             }
         }
-        *(int *)sPlayerMarkerStartID = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0x4) = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0xc) = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0x8) = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0x14) = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0x10) = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0x1c) = 0;
-        *(int *)((char *)sPlayerMarkerStartID + 0x18) = 0;
+
+        for (int i = 0; i < 4; i++)
+            sPlayerMarkerStartID[i] = 0;
     }
 }
-#endif
 
 // 0x802056C0, size 0x60, line 4239
-xBase *GetMissionCompleteInfoInternal(xBase *a0, zScene *a1, void *a2) {
-    if ((unsigned int)*(int *)((char *)*(int *)((char *)a0 + 0x20) + 0x2c) == 1) {
-        *(int *)((char *)a2 + 0xc) = *(int *)((char *)a2 + 0xc) + 1;
-        if (*(int *)((char *)a0 + 0x38) != 2) {
-            return a0;
+xBase *GetMissionCompleteInfoInternal(xBase *b, zScene *s, void *userdata)
+{
+    if ((unsigned int)*(int *)((char *)*(int *)((char *)b + 0x20) + 0x2c) == 1) {
+        *(int *)((char *)userdata + 0xc) = *(int *)((char *)userdata + 0xc) + 1;
+        if (*(int *)((char *)b + 0x38) != 2) {
+            return b;
         }
-        *(int *)((char *)a2 + 0x8) = *(int *)((char *)a2 + 0x8) + 1;
-        return a0;
+        *(int *)((char *)userdata + 0x8) = *(int *)((char *)userdata + 0x8) + 1;
+        return b;
     } else {
-        *(int *)((char *)a2 + 0x4) = *(int *)((char *)a2 + 0x4) + 1;
-        if (*(int *)((char *)a0 + 0x38) != 2) {
-            return a0;
+        *(int *)((char *)userdata + 0x4) = *(int *)((char *)userdata + 0x4) + 1;
+        if (*(int *)((char *)b + 0x38) != 2) {
+            return b;
         }
-        *(int *)a2 = *(int *)a2 + 1;
-        return a0;
+        *(int *)userdata = *(int *)userdata + 1;
+        return b;
     }
 }
 
@@ -532,7 +757,10 @@ static inline unsigned int zGamePercentComplete_inl1(int t1, unsigned short t2, 
     unsigned int t9 = (unsigned int)(t5.totalStoryMissions + t5.totalColonyMissions);
     return (t6 = t8 + v3 * (t5.totalStoryMissions + t5.totalColonyMissions) * (t1 + t3)) / (t9 * v3 * t7);
 }
-unsigned int zGamePercentComplete() {
+
+// 0x80205720, size 0x16C, line 4306
+unsigned int zGamePercentComplete()
+{
     MissionCompleteInfo missionInfo;
     missionInfo.totalStoryMissions = missionInfo.completeStoryMissions = 0;
     missionInfo.completeColonyMissions = 0;
@@ -556,23 +784,24 @@ unsigned int zGamePercentComplete() {
         completeCharms = player->inventory.GetAllCharmsCollected();
         totalCharms = player->inventory.GetAllCharmsTotal();
     }
-    xCounter *v1;
-    v1 = (xCounter *)missionInfo.totalStoryMissions > (xCounter *)1 ? (xCounter *)missionInfo.totalStoryMissions : (xCounter *)0x1;
-    missionInfo.totalStoryMissions = (unsigned int)v1;
+    xCounter *counter;
+    counter = (xCounter *)missionInfo.totalStoryMissions > (xCounter *)1 ? (xCounter *)missionInfo.totalStoryMissions : (xCounter *)0x1;
+    missionInfo.totalStoryMissions = (unsigned int)counter;
     return zGamePercentComplete_inl1(completeCharms << 2, missionInfo.totalColonyMissions > 1, completeCharms, completeIngredients, missionInfo, totalCharms, totalIngredients);
 }
 
 // 0x80205890, size 0x94, line 4387
-bool zGameCheckAllComplete(bool sendMessage) {
-    int t1;
+bool zGameCheckAllComplete(bool sendMessage)
+{
+    int raw_cnt2;
     int v1;
     int i;
     if (zGamePercentComplete() == 100) {
         if (sendMessage) {
-            t1 = g_zdsp_depot.raw_cnt;
+            raw_cnt2 = g_zdsp_depot.raw_cnt;
             i = 0;
             v1 = 0;
-            while (i < t1) {
+            while (i < raw_cnt2) {
                 zEntEvent(0, 0, (xBase *)((char *)g_zdsp_depot.raw_pool + v1), 0x368bbe25, 0, (ForceEvent)1);
                 v1 += 48;
                 i++;

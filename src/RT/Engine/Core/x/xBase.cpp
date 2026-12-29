@@ -1,42 +1,73 @@
+// xBase.cpp: written by hand, 5 of 6 functions match the original (REV0).
+// Only the machine-written version matches (src/generated/RT/Engine/Core/x/xBase.cpp):
+//   xBaseSave
+
+// rat xBase.h:58, debug size 0x10
+inline void xBaseValidate(xBase *xb)
+{
+    xb->baseFlags |= k_XBASE_IS_VALID;
+}
+
+// rat xBase.h:48, debug size 0x10
+inline void xBaseDisable(xBase *xb)
+{
+    xb->baseFlags &= (U16)~k_XBASE_IS_ENABLED;
+}
+
+// rat xBase.h:43, debug size 0x10
+inline void xBaseEnable(xBase *xb)
+{
+    xb->baseFlags |= k_XBASE_IS_ENABLED;
+}
+
 // 0x80017510, size 0x30, line 26
-void xBaseInit(xBase *a0, const xBaseAsset *a1) {
-    a0->id = a1->id;
-    a0->baseType = a1->baseType;
-    a0->linkArray = 0;
-    a0->baseFlags = a1->baseFlags | 4;
+void xBaseInit(xBase *xb, const xBaseAsset *asset)
+{
+    xb->id = asset->id;
+    xb->baseType = asset->baseType;
+    xb->linkArray = 0;
+    xb->baseFlags = asset->baseFlags | 4;
 }
 
 // 0x80017540, size 0x20, line 58
-void xBaseInit(xBase *a0) {
-    a0->id = 0x0ULL;
-    a0->baseType = 0;
-    a0->linkArray = 0;
-    a0->baseFlags = 0;
-    a0->baseFlags |= 4;
+void xBaseInit(xBase *xb)
+{
+    xb->id = 0x0ULL;
+    xb->baseType = 0;
+    xb->linkArray = 0;
+    xb->baseFlags = 0;
+    xb->baseFlags |= 4;
 }
 
 // 0x80017560, size 0x4, line 73
-void xBaseSetup(xBase *a0) {
+void xBaseSetup(xBase *xb)
+{
+    xASSERT_L(66, xb);
 }
 
-// 0x80017570, size 0x64, line 88
-// xBaseSave(xBase *, xSerial *): defined inline in a header, emitted at the end of WAD00.cpp
+// 0x80017570, size 0x64, line 88 (does not match yet)
+void xBaseSave()
+{
+
+}
 
 // 0x800175E0, size 0x74, line 111
-void xBaseLoad(xBase *a0, xSerial *a1) {
+void xBaseLoad(xBase *ent, xSerial *s)
+{
     int b;
     b = 0;
-    a1->Read((char *)&b, 4, -1);
-    if (a0) {
+    s->Read((char *)&b, 4, -1);
+    if (ent) {
         if (b) {
-            a0->baseFlags = a0->baseFlags | 1;
+            ent->baseFlags = ent->baseFlags | 1;
         } else {
-            a0->baseFlags = a0->baseFlags & 65534;
+            ent->baseFlags = ent->baseFlags & 65534;
         }
     }
 }
 
 // 0x80017660, size 0x1C, line 130
-void xBaseReset(xBase *a0, xBaseAsset *a1) {
-    a0->baseFlags = a0->baseFlags & 16 | -17 & 0xffffffef & a1->baseFlags | 4;
+void xBaseReset(xBase *xb, xBaseAsset *asset)
+{
+    xb->baseFlags = xb->baseFlags & 16 | -17 & 0xffffffef & asset->baseFlags | 4;
 }

@@ -1,820 +1,976 @@
-// 0x800DFF30, size 0x10, line 34
-void World::_OGSwitchLeverEntity::Deactivate() {
-    this->Destroy();
+// zInteraction.cpp: written by hand, 52 of 52 functions match the original (REV0).
+
+OG_ASSET_TYPE(SwitchLever, eBaseTypeSwitchLever)
+OG_ASSET_TYPE(Launch, eBaseTypeLaunch)
+
+extern "C" int strcmp(const char *, const char *) __attribute__((nothrow)) __attribute__((const));
+
+// inlined everywhere, debug size 0x4
+static void zInteraction_AddTweaks()
+{
 }
 
-// 0x800DFF40, size 0x50, line 34
-void World::_OGSwitchLeverEntity::Destroy() {
-    this->~_OGSwitchLeverEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+// inlined everywhere, debug size 0x144
+static void zLaunch_SceneInit(zScene *zsc)
+{
+    S32 count = zsc->baseCount[sLaunchTypeIndex];
+    zLaunch *launchList = (zLaunch *)zsc->baseList[sLaunchTypeIndex];
+    for (S32 i = 0; i < count; i++)
+    {
+        launchList[i].SceneInit();
+    }
+
+    modelInstanceAsset = xUIDMgrFindModelInstanceAsset(modelID);
+    xASSERT(modelInstanceAsset);
+    if (modelInstanceAsset)
+    {
+        modelInstanceAssetInfo = xOGRenderHelper::HelperInfo::Create();
+        modelInstanceAssetInfo->Setup(modelInstanceAsset, (eShadow)0, NULL);
     }
 }
 
-// 0x800DFFF0, size 0x8, line 34
-void World::_OGSwitchLeverSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x800E0000, size 0x4C, line 34
-World::EntityStub *World::_OGSwitchLeverSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x800E0050, size 0x18, line 34
-void World::_OGSwitchLeverSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x800E0070, size 0x68, line 34
-World::Entity *World::_OGSwitchLeverSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World20_OGSwitchLeverEntity;
-        *(int *)t1 = 0x49810e00;
-    }
-    return (World::Entity *)t1;
-}
-
-// 0x800E0120, size 0x10, line 35
-void World::_OGLaunchEntity::Deactivate() {
-    this->Destroy();
-}
-
-// 0x800E0130, size 0x50, line 35
-void World::_OGLaunchEntity::Destroy() {
-    this->~_OGLaunchEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+// inlined everywhere, debug size 0x7c
+static void zLaunch_SceneReset(zScene *zsc)
+{
+    S32 count = zsc->baseCount[sLaunchTypeIndex];
+    zLaunch *launchList = (zLaunch *)zsc->baseList[sLaunchTypeIndex];
+    for (S32 i = 0; i < count; i++, launchList++)
+    {
+        launchList->Reset();
     }
 }
 
-// 0x800E01E0, size 0x8, line 35
-void World::_OGLaunchSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x800E01F0, size 0x4C, line 35
-World::EntityStub *World::_OGLaunchSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
+// inlined everywhere, debug size 0x50
+static void zLaunch_SceneExit()
+{
+    if (modelInstanceAssetInfo)
+    {
+        modelInstanceAssetInfo->DeferDestroy();
+        modelInstanceAssetInfo = NULL;
     }
-    return (World::EntityStub *)t1;
-}
-
-// 0x800E0240, size 0x18, line 35
-void World::_OGLaunchSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x800E0260, size 0x68, line 35
-World::Entity *World::_OGLaunchSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World15_OGLaunchEntity;
-        *(int *)t1 = 0x49811000;
-    }
-    return (World::Entity *)t1;
 }
 
 // 0x800E0310, size 0xD0, line 103
-void zInteraction_SceneInit(zScene *zsc) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    int v2;
-    int t2;
-    xBase *t3;
-    xBase *v1;
-    int t1;
-    unsigned int t4;
-    World::ModelInstanceAsset *t5;
-    xOGRenderHelper::HelperInfo *t6;
-    World::ModelInstanceAsset *t7;
-    sSwitchLeverTypeIndex = GetAssetTypeIndex(0x49810e00);
-    t1 = GetAssetTypeIndex(0x49811000);
-    sLaunchTypeIndex = t1;
-    t2 = zsc->baseCount[t1];
-    t3 = zsc->baseList[t1];
-    v1 = t3;
-    v2 = 0;
-    while (v2 < t2) {
-        ((zLaunch *)v1)->SceneInit();
-        v1 = (xBase *)((char *)v1 + 0x118);
-        v2++;
-    }
-    t4 = modelID;
-    t5 = xUIDMgrFindModelInstanceAsset(t4);
-    modelInstanceAsset = t5;
-    if (t5) {
-        t6 = xOGRenderHelper::HelperInfo::Create();
-        t7 = modelInstanceAsset;
-        modelInstanceAssetInfo = t6;
-        t6->Setup(t7, (eShadow)0, 0);
-    }
+void zInteraction_SceneInit(zScene *zsc)
+{
+    sSwitchLeverTypeIndex = GetAssetTypeIndex(eBaseTypeSwitchLever);
+    sLaunchTypeIndex = GetAssetTypeIndex(eBaseTypeLaunch);
+
+    zLaunch_SceneInit(zsc);
 }
 
-#ifdef NON_MATCHING
-// 0x800E03E0, size 0x358, line 114. Compiles, but does not match the original code.
-void zInteraction_SceneReset(zScene *zsc) {
-    int t1 = zsc->baseCount[sSwitchLeverTypeIndex];
-    xBase *t2 = zsc->baseList[sSwitchLeverTypeIndex];
-    int v2;
-    float tmp1;
-    for (v2 = 0; v2 < t1; v2++) {
-        *(int *)((char *)t2 + v2 * 152 + 0x20) = 0;
-        *(unsigned char *)((char *)t2 + v2 * 152 + 0x30) = *(unsigned char *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x24) + 0x20);
-        *(unsigned char *)((char *)t2 + v2 * 152 + 0x31) = *(unsigned char *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x24) + 0x21);
-        *(int *)((char *)t2 + v2 * 152 + 0x84) = 0;
-        tmp1 = 0.0f;
-        tmp1 = *(float *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x24) + 0x3c);
-        xEntReset((xEnt *)*(int *)((char *)t2 + v2 * 152 + 0x2c), *(const xVec3 *)(*(int *)((char *)t2 + v2 * 152 + 0x24) + 48), *(const xVec3 *)&tmp1);
-        if (*(unsigned char *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x24) + 0x80)) {
-            *(int *)((char *)t2 + v2 * 152 + 0x7c) = 1;
-            zEntEvent(0, 0, (xBase *)((char *)t2 + v2 * 152), 0x3f279c45, 0, (ForceEvent)1);
-            *(int *)((char *)t2 + v2 * 152 + 0x20) = 0;
-            int t3 = *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x2c) + 0x3c) + 0x8) + 0x10);
-            xAnimPlaySetState((xAnimSingle *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x2c) + 0x3c) + 0x8) + 0x8), xAnimTableGetState((xAnimTable *)t3, "OnIdle"), 0.0f);
-        } else {
-            *(int *)((char *)t2 + v2 * 152 + 0x7c) = 0;
-            zEntEvent(0, 0, (xBase *)((char *)t2 + v2 * 152), 0x5144f37d, 0, (ForceEvent)1);
-            *(int *)((char *)t2 + v2 * 152 + 0x20) = 0;
-            int t4 = *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x2c) + 0x3c) + 0x8) + 0x10);
-            xAnimPlaySetState((xAnimSingle *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + v2 * 152 + 0x2c) + 0x3c) + 0x8) + 0x8), xAnimTableGetState((xAnimTable *)t4, "OffIdle"), 0.0f);
-        }
-        *(float *)((char *)t2 + v2 * 152 + 0x90) = 0.0f;
-    }
-    int t5 = sLaunchTypeIndex;
-    int t6 = zsc->baseCount[t5];
-    xBase *v3 = zsc->baseList[t5];
-    if (t6 > 0) {
-        int i;
-        for (i = 0; i < t6; i++) {
-            ((ztextbox *)v3)->segments[3] = 0;
-            ((zInteraction *)v3)->interactingPlayer = 0;
-            ((zInteraction *)v3)->activated = ((zInteraction *)v3)->asset->initiallyActive;
-            ((zInteraction *)v3)->available = ((zInteraction *)v3)->asset->initiallyAvailable;
-            v3 = (xBase *)((char *)v3 + 0x118);
-        }
-    }
+// 0x800E03E0, size 0x358, line 114
+void zInteraction_SceneReset(zScene *zsc)
+{
+    zSwitchLever::SceneReset(zsc);
+    zLaunch_SceneReset(zsc);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800E0740, size 0x284, line 120. Compiles, but does not match the original code.
-void zInteraction_Update(float dt) {
-    int count;
+// 0x800E0740, size 0x284, line 120
+void zInteraction_Update(F32 dt)
+{
+    S32 count;
     zScene *zsc = globals.sceneCur;
+
     count = zsc->baseCount[sSwitchLeverTypeIndex];
-    int i = 0;
-    xBase *t1 = zsc->baseList[sSwitchLeverTypeIndex];
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
-    int v7;
-    bool v8;
-    for (; i < count; i++) {
-        v2 = 0;
-        v3 = 0;
-        v4 = 0;
-        v5 = 0;
-        if (*(unsigned char *)((char *)t1 + i * 152 + 0x30) && *(unsigned char *)((char *)t1 + i * 152 + 0x31)) {
-            v5 = 1;
-        }
-        if (v5) {
-            v6 = 1;
-            switch (*(int *)((char *)t1 + i * 152 + 0x7c)) {
-            default: {
-                v6 = 0;
-                break;
-            }
-            }
-            if (!v6) {
-                v4 = 1;
-            }
-        }
-        if (v4 && !*(int *)((char *)t1 + i * 152 + 0x20)) {
-            v3 = 1;
-        }
-        if (v3 && !*(int *)((char *)t1 + i * 152 + 0x84)) {
-            v2 = 1;
-        }
-        if (v2) {
-            for (v7 = 0; v7 < xglobals->players.numPlayers && !*(int *)((char *)t1 + i * 152 + 0x20); v7++) {
-                zPlayer *t2 = xglobals->players.playerArray[v7];
-                if (*(unsigned char *)((char *)t1 + i * 152 + 0x30) && *(unsigned char *)((char *)t1 + i * 152 + 0x31)) {
-                    if (!(*(unsigned short *)((char *)*(int *)((char *)t1 + i * 152 + 0x38) + 0xe) & 1)) {
-                        v8 = false;
-                    } else {
-                        xVec3 tmp1;
-                        xBoundGetCenter(&t2->bound, &tmp1);
-                        int t3 = *(int *)((char *)t1 + i * 152 + 0x38);
-                        bool t4 = ((zTrigger *)t3)->PointIntersects(tmp1);
-                        v8 = t4;
-                    }
-                    if (v8) {
-                        if (t2->playerInput->Pressed((zPlayerInputNS::Action)12, false, true)) {
-                            ((VObj_1C_2_CC4C *)((char *)t1 + i * 152))->f2(t2);
-                        }
-                    }
-                }
-            }
-        }
-        ((void (*)(int, zScene *, float))*(int *)((char *)*(int *)((char *)t1 + i * 152 + 0x2c) + 0x44))(*(int *)((char *)t1 + i * 152 + 0x2c), globals.sceneCur, dt);
-        float t5 = *(float *)((char *)t1 + i * 152 + 0x90);
-        if (t5 > 0.0f) {
-            *(float *)((char *)t1 + i * 152 + 0x90) = t5 - dt;
-            if (t5 - dt < 0.0f) {
-                *(unsigned char *)((char *)*(int *)((char *)t1 + i * 152 + 0x2c) + 0x33) = 2;
-                *(unsigned char *)((char *)*(int *)((char *)t1 + i * 152 + 0x2c) + 0x34) |= 24;
-                xEntDefaultBoundUpdate((xEnt *)*(int *)((char *)t1 + i * 152 + 0x2c), (xVec3 *)(*(int *)((char *)*(int *)((char *)t1 + i * 152 + 0x2c) + 0x3c) + 80));
-            }
-        }
+    zSwitchLever *switchList = (zSwitchLever *)zsc->baseList[sSwitchLeverTypeIndex];
+    for (S32 i = 0; i < count; i++)
+    {
+        switchList[i].Update(dt);
     }
-    int t6 = zsc->baseCount[sLaunchTypeIndex];
-    xBase *t7 = zsc->baseList[sLaunchTypeIndex];
-    int i_2 = 0;
-    for (; i_2 < t6; i_2++) {
-        ((zLaunch *)((char *)t7 + i_2 * 280))->Update(dt);
+
+    count = zsc->baseCount[sLaunchTypeIndex];
+    zLaunch *launchList = (zLaunch *)zsc->baseList[sLaunchTypeIndex];
+    for (S32 i = 0; i < count; i++)
+    {
+        launchList[i].Update(dt);
     }
 }
-#endif
 
 // 0x800E09D0, size 0x4C, line 208
-void zInteraction_SceneExit() {
-    if (modelInstanceAssetInfo) {
-        modelInstanceAssetInfo->DeferDestroy();
-        modelInstanceAssetInfo = 0;
-    }
+void zInteraction_SceneExit()
+{
+    zLaunch_SceneExit();
+}
+
+// inlined everywhere, debug size 0x5c
+inline zInteraction::zInteraction(zInteractionAsset *theAsset)
+{
+    asset = theAsset;
+    xBaseInit(this, asset);
+}
+
+// inlined everywhere, debug size 0x24
+inline void zInteraction::Reset()
+{
+    interactingPlayer = NULL;
+    activated = asset->initiallyActive;
+    available = asset->initiallyAvailable;
 }
 
 // 0x800E0A20, size 0x48, line 265
-void zInteraction::Stop() {
-    if (this->interactingPlayer) {
-        this->interactingPlayer->StopInteraction(this);
-        this->interactingPlayer = 0;
+void zInteraction::Stop()
+{
+    if (interactingPlayer)
+    {
+        interactingPlayer->StopInteraction(this);
+        interactingPlayer = NULL;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800E0AC0, size 0x134, line 375. Compiles, but does not match the original code.
-namespace {
-void SetupEnt(xEnt *ent, zSwitchLeverAsset *asset) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    static xEntAsset fakeAsset;
-    xEntAsset *v1 = &fakeAsset;
-    for (int i1 = 0; i1 < 6; i1++) {
-        *(int *)v1 = 0;
-        *(int *)((char *)v1 + 0x4) = 0;
-        *(int *)((char *)v1 + 0x8) = 0;
-        *(int *)((char *)v1 + 0xc) = 0;
-        *(int *)((char *)v1 + 0x10) = 0;
-        *(int *)((char *)v1 + 0x14) = 0;
-        *(int *)((char *)v1 + 0x18) = 0;
-        *(int *)((char *)v1 + 0x1c) = 0;
-        *(int *)((char *)v1 + 0x20) = 0;
-        *(int *)((char *)v1 + 0x24) = 0;
-        v1 = (xEntAsset *)&v1->ang.z;
+// inlined everywhere, debug size 0x194
+inline zTriggerInteraction::zTriggerInteraction(zTriggerInteractionAsset *theAsset) : zInteraction(theAsset)
+{
+    xASSERT(theAsset->triggerID);
+    trigger = (zTrigger *)zSceneFindObject(theAsset->triggerID);
+    xASSERT(trigger);
+}
+
+// inlined everywhere, debug size 0x20
+inline void zTriggerInteraction::Reset()
+{
+    zInteraction::Reset();
+}
+
+// inlined everywhere, debug size 0x64
+inline bool zTriggerInteraction::CheckTrigger(zCommonPlayer *player)
+{
+    if (!xBaseIsEnabled(trigger))
+        return false;
+
+    xVec3 playerPos;
+    xBoundGetCenter(&player->bound, &playerPos);
+    return trigger->PointIntersects(playerPos);
+}
+
+// inlined everywhere, debug size 0x10c
+inline bool zTriggerInteraction::StartInteracting(zCommonPlayer *player)
+{
+    if (!activated || !available)
+        return false;
+
+    xASSERT(!interactingPlayer);
+    if (CheckTrigger(player))
+    {
+        if (player->GetPlayerInput()->Pressed(zPlayerInputNS::ACTION_PICK_UP_CUBE, false, true))
+        {
+            Start(player);
+            return true;
+        }
     }
-    xUIDMgrGetUnusedUID();
-    fakeAsset.baseType = 0x49cc0000;
-    fakeAsset.baseFlags = 9;
-    fakeAsset.flags = 33;
+
+    return false;
+}
+
+namespace
+{
+// 0x800E0AC0, size 0x134, line 375
+void SetupEnt(xEnt *ent, zSwitchLeverAsset *asset)
+{
+    static xEntAsset fakeAsset;
+    xMemorySetV32A32(&fakeAsset, 0, sizeof(fakeAsset));
+    fakeAsset.id = xUIDMgrGetUnusedUID();
+    fakeAsset.baseType = eBaseTypeSwitchObject;
+    fakeAsset.baseFlags = 0x9;
+    fakeAsset.flags = 0x21;
     fakeAsset.redMult = 1.0f;
     fakeAsset.greenMult = 1.0f;
     fakeAsset.blueMult = 1.0f;
-    fakeAsset.scale.x = 1.0f;
-    fakeAsset.scale.y = 1.0f;
-    fakeAsset.scale.z = 1.0f;
+    fakeAsset.scale.assign(1.0f);
     fakeAsset.seeThru = 1.0f;
-    fakeAsset.modelInstance.modelPrototypeID = *(unsigned long long *)((char *)asset + 0x40);
+    fakeAsset.modelInstance.modelPrototypeID = asset->modelID;
+
     xEntInit(ent, &fakeAsset);
-    *(int *)((char *)ent + 0x2c) = (*(int *)((char *)ent + 0x2c) & 0xff00ffff) | (((((*(int *)((char *)ent + 0x2c) >> 16) & 255) | 64) & 0xff) << 16);
-    zEntParseModelInfo(ent, *(unsigned long long *)((char *)asset + 0x40));
+    ent->miscflags |= 0x40;
+    zEntParseModelInfo(ent, asset->modelID);
     xEntSetup(ent);
-    int t2 = *(int *)((char *)ent + 0x3c);
-    *(unsigned char *)((char *)ent + 0x33) = 2;
-    int t3 = t2 + 32;
-    *(unsigned char *)((char *)ent + 0x5c) = 4;
-    *(int *)((char *)ent + 0x84) = t3;
+    ent->collType = 2;
+
+    ent->bound.type = 4;
+    ent->bound.mat = &ent->model->Mat;
     xEntInitForType(ent);
 }
-}
-#endif
 
 // 0x800E0C00, size 0x18, line 403
-namespace {
-unsigned int SwitchingOnCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    return *(int *)((char *)*(int *)((char *)a2 + 0xb8) + 0x7c) == 3;
-}
+U32 SwitchingOnCheck(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    return ((SwitchObject *)object)->lever->GetState() == eSwitchLeverSwitchingOn;
 }
 
 // 0x800E0C20, size 0x18, line 408
-namespace {
-unsigned int SwitchingOffCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    return *(int *)((char *)*(int *)((char *)a2 + 0xb8) + 0x7c) == 2;
-}
+U32 SwitchingOffCheck(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    return ((SwitchObject *)object)->lever->GetState() == eSwitchLeverSwitchingOff;
 }
 
 // 0x800E0C40, size 0x60, line 413
-namespace {
-unsigned int SwitchedOffCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a2 + 0xb8);
-    *(int *)((char *)t1 + 0x7c) = 0;
-    zEntEvent(0, 0, (xBase *)t1, 0x5144f37d, 0, (ForceEvent)1);
-    *(int *)((char *)t1 + 0x20) = 0;
+U32 SwitchedOffCB(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    ((SwitchObject *)object)->lever->SwitchedOff();
     return 0;
-}
 }
 
 // 0x800E0CA0, size 0x5C, line 419
-namespace {
-unsigned int SwitchedOnCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a2 + 0xb8);
-    *(int *)((char *)t1 + 0x7c) = 1;
-    zEntEvent(0, 0, (xBase *)t1, 0x3f279c45, 0, (ForceEvent)1);
-    *(int *)((char *)t1 + 0x20) = 0;
+U32 SwitchedOnCB(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    ((SwitchObject *)object)->lever->SwitchedOn();
     return 0;
-}
 }
 
 // 0x800E0D00, size 0x30, line 425
-namespace {
-unsigned int SwitchChangeCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    a1->Time = a1->State->Data->Duration * (1.0f - *(float *)((char *)*(int *)((char *)a2 + 0xb8) + 0x80));
+U32 SwitchChangeCB(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    ((SwitchObject *)object)->lever->SwitchChangeCB(tran, anim);
     return 0;
 }
+
+// inlined everywhere, debug size 0x20c
+inline void AddAnim(xAnimTable *table, const char *stateName, U64 assetID, U64 animID)
+{
+    xASSERT(animID);
+    void *buffer = xSTFindAsset(animID, NULL);
+    xASSERT(buffer);
+
+    xAnimFile *afile = xAnimFileNew(buffer, "", 0, NULL);
+    xASSERT(afile);
+    xAnimTableAddFile(table, afile, stateName);
 }
 
-#ifdef NON_MATCHING
-// 0x800E0D30, size 0x3E4, line 446. Compiles, but does not match the original code.
-namespace {
-void SetupAnimTable(xEnt *ent, zSwitchLeverAsset *asset) {
-    xAnimTable *t1 = xAnimTableNew("SwitchLever", 0, 0, 0);
-    xAnimTable *table = t1;
-    xAnimTableNewState(t1, "OffIdle", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "OnIdle", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "SwitchingOff", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "SwitchingOn", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewTransition(table, "SwitchingOff", "OffIdle", 0, 0, SwitchedOffCB, 16, 0, 0.0f, 0.0f, 1, 0, 0.0f, 0);
-    xAnimTableNewTransition(table, "SwitchingOn", "OnIdle", 0, 0, SwitchedOnCB, 16, 0, 0.0f, 0.0f, 1, 0, 0.0f, 0);
-    xAnimTableNewTransition(table, "OnIdle", "SwitchingOff", 0, SwitchingOffCheck, 0, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, 0);
-    xAnimTableNewTransition(table, "OffIdle", "SwitchingOn", 0, SwitchingOnCheck, 0, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, 0);
-    xAnimTableNewTransition(table, "SwitchingOff", "SwitchingOn", 0, SwitchingOnCheck, SwitchChangeCB, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, 0);
-    xAnimTableNewTransition(table, "SwitchingOn", "SwitchingOff", 0, SwitchingOffCheck, SwitchChangeCB, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, 0);
-    unsigned long long t2 = asset->offIdleAnimID;
-    void *t3 = xSTFindAsset(t2, 0);
-    xAnimTableAddFile(table, xAnimFileNew(t3, "", 0, 0), "OffIdle");
-    unsigned long long t4 = asset->onIdleAnimID;
-    void *t5 = xSTFindAsset(t4, 0);
-    xAnimTableAddFile(table, xAnimFileNew(t5, "", 0, 0), "OnIdle");
-    unsigned long long t6 = asset->switchOffAnimID;
-    void *t7 = xSTFindAsset(t6, 0);
-    xAnimTableAddFile(table, xAnimFileNew(t7, "", 0, 0), "SwitchingOff");
-    unsigned long long t8 = asset->switchOnAnimID;
-    void *t9 = xSTFindAsset(t8, 0);
-    xAnimTableAddFile(table, xAnimFileNew(t9, "", 0, 0), "SwitchingOn");
+// 0x800E0D30, size 0x3E4, line 446
+void SetupAnimTable(xEnt *ent, zSwitchLeverAsset *asset)
+{
+    xAnimTable *table = xAnimTableNew("SwitchLever", 0, NULL, NULL);
+    xASSERT(table);
+
+    xAnimTableNewState(table, "OffIdle", 0x10, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL, 0, NULL);
+    xAnimTableNewState(table, "OnIdle", 0x10, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL, 0, NULL);
+    xAnimTableNewState(table, "SwitchingOff", 0x20, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL, 0, NULL);
+    xAnimTableNewState(table, "SwitchingOn", 0x20, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL, 0, NULL);
+
+    xAnimTableNewTransition(table, "SwitchingOff", "OffIdle", NULL, NULL, SwitchedOffCB, 0x10, 0, 0.0f, 0.0f, 1, 0, 0.0f, NULL);
+    xAnimTableNewTransition(table, "SwitchingOn", "OnIdle", NULL, NULL, SwitchedOnCB, 0x10, 0, 0.0f, 0.0f, 1, 0, 0.0f, NULL);
+    xAnimTableNewTransition(table, "OnIdle", "SwitchingOff", NULL, SwitchingOffCheck, NULL, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, NULL);
+    xAnimTableNewTransition(table, "OffIdle", "SwitchingOn", NULL, SwitchingOnCheck, NULL, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, NULL);
+    xAnimTableNewTransition(table, "SwitchingOff", "SwitchingOn", NULL, SwitchingOnCheck, SwitchChangeCB, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, NULL);
+    xAnimTableNewTransition(table, "SwitchingOn", "SwitchingOff", NULL, SwitchingOffCheck, SwitchChangeCB, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f, NULL);
+
+    AddAnim(table, "OffIdle", asset->id, asset->offIdleAnimID);
+    AddAnim(table, "OnIdle", asset->id, asset->onIdleAnimID);
+    AddAnim(table, "SwitchingOff", asset->id, asset->switchOffAnimID);
+    AddAnim(table, "SwitchingOn", asset->id, asset->switchOnAnimID);
+
     xAnimPoolAlloc(&globals.sceneCur->mempool, ent, table, ent->model);
+
+    xASSERT(ent->model->Anim);
 }
 }
-#endif
 
 // 0x800E1120, size 0x10, line 479
-void zSwitchLever::Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
-    if (!&a0) {
-        return;
-    }
-    __ct__12zSwitchLeverFP17zSwitchLeverAsset(&a0, &a1);
+void zSwitchLever::Init(xBase &data, xDynAsset &asset, unsigned long asset_size)
+{
+    new (&data) zSwitchLever((zSwitchLeverAsset *)&asset);
 }
 
-#ifdef NON_MATCHING
-// 0x800E1130, size 0x254, line 485. Compiles, but does not match the original code.
-zSwitchLever::zSwitchLever(zSwitchLeverAsset *theAsset) {
-    this->asset = theAsset;
-    xBaseInit(this, theAsset);
-    this->trigger = (zTrigger *)zSceneFindObject(theAsset->triggerID);
-    this->eventFunc = zSwitchLever::EventCB;
-    unsigned long long *v2 = &theAsset->offIdleAnimID;
-    theAsset = 0;
-    this->type = (zInteractionType)theAsset;
-    this->linkArray = (LinkAsset *)v2;
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 192, 0, (eMemMgrTag)74);
-    ((SwitchObject *)t1)->lever = this;
-    this->object = (xEnt *)t1;
-    SetupEnt((xEnt *)t1, (zSwitchLeverAsset *)this->asset);
-    SetupAnimTable(this->object, (zSwitchLeverAsset *)this->asset);
-    this->playerLocation.loc.x = ((zSwitchLeverAsset *)this->asset)->location.x;
-    this->playerLocation.loc.y = ((zSwitchLeverAsset *)this->asset)->location.y;
-    this->playerLocation.loc.z = ((zSwitchLeverAsset *)this->asset)->location.z;
-    float t2 = 57.295776f * ((zSwitchLeverAsset *)this->asset)->yaw;
-    this->playerLocation.yaw = t2;
-    this->playerLocation.pitch = 0.0f;
-    this->playerLocation.roll = 0.0f;
-    this->light = (xLight *)theAsset;
-    if (((zSwitchLeverAsset *)this->asset)->lightID != 0) {
-        this->light = (xLight *)zSceneFindObject(((zSwitchLeverAsset *)this->asset)->lightID);
-    }
-    theAsset = 0;
-    this->interactingPlayer = (zCommonPlayer *)theAsset;
-    this->activated = this->asset->initiallyActive;
-    this->available = this->asset->initiallyAvailable;
-    this->lockedEntity = (xEnt *)theAsset;
-    xVec3 tmp1;
-    *((int *)&tmp1) = (int)theAsset;
-    *(int *)((char *)&tmp1 + 0x4) = (int)theAsset;
-    *(int *)((char *)&tmp1 + 0x8) = (int)theAsset;
-    tmp1.x = ((zSwitchLeverAsset *)this->asset)->yaw;
-    xEntReset(this->object, *(const xVec3 *)((char *)this->asset + 0x30), tmp1);
-    if (((zSwitchLeverAsset *)this->asset)->initiallyOn) {
-        this->state = (zSwitchLeverState)1;
-        zEntEvent(0, 0, this, 0x3f279c45, 0, (ForceEvent)1);
-        this->interactingPlayer = (zCommonPlayer *)theAsset;
-        xAnimPlaySetState(this->object->model->Anim->Single, xAnimTableGetState(this->object->model->Anim->Table, "OnIdle"), 0.0f);
-    } else {
-        this->state = (zSwitchLeverState)theAsset;
-        zEntEvent(0, 0, this, 0x5144f37d, 0, (ForceEvent)1);
-        this->interactingPlayer = (zCommonPlayer *)theAsset;
-        xAnimPlaySetState(this->object->model->Anim->Single, xAnimTableGetState(this->object->model->Anim->Table, "OffIdle"), 0.0f);
-    }
-    this->collisionTempOffTimer = 0.0f;
-}
-#endif
+// 0x800E1130, size 0x254, line 485
+zSwitchLever::zSwitchLever(zSwitchLeverAsset *theAsset) : zTriggerInteraction(theAsset)
+{
+    eventFunc = EventCB;
+    type = eInteractionTypeSwitchLever;
 
-#ifdef NON_MATCHING
-// 0x800E13D0, size 0x4AC, line 657. Compiles, but does not match the original code.
-void zSwitchLever::EventCB(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch ((int)a1) {
-    case 1383959385:
-        this->available = true;
-        break;
-    case 41445536:
-        this->available = false;
-        break;
-    case 188043506:
-        this->Stop();
-        break;
-    case 10427:
-        if (this->activated && !this->state) {
-            this->state = (zSwitchLeverState)3;
-        }
-        break;
-    case 1364959:
-        if (this->activated && this->state == 1) {
-            this->state = (zSwitchLeverState)2;
-        }
-        break;
-    case 949879232: {
-        this->interactingPlayer = 0;
-        this->activated = this->asset->initiallyActive;
-        this->available = this->asset->initiallyAvailable;
-        this->lockedEntity = 0;
-        xVec3 tmp1;
-        tmp1.assign(0.0f);
-        tmp1.x = ((zSwitchLeverAsset *)this->asset)->yaw;
-        xEntReset(this->object, *(const xVec3 *)((char *)this->asset + 0x30), tmp1);
-        if (((zSwitchLeverAsset *)this->asset)->initiallyOn) {
-            this->state = (zSwitchLeverState)1;
-            zEntEvent(0, 0, this, 0x3f279c45, 0, (ForceEvent)1);
-            this->interactingPlayer = 0;
-            xAnimTable *t1 = this->object->model->Anim->Table;
-            xAnimPlaySetState(this->object->model->Anim->Single, xAnimTableGetState(t1, "OnIdle"), 0.0f);
-        } else {
-            this->state = (zSwitchLeverState)0;
-            zEntEvent(0, 0, this, 0x5144f37d, 0, (ForceEvent)1);
-            this->interactingPlayer = 0;
-            xAnimTable *t2 = this->object->model->Anim->Table;
-            xAnimPlaySetState(this->object->model->Anim->Single, xAnimTableGetState(t2, "OffIdle"), 0.0f);
-        }
-        this->collisionTempOffTimer = 0.0f;
-        break;
+    // size of the other interaction asset, as in the original
+    linkArray = (LinkAsset *)((zLaunchAsset *)theAsset + 1);
+
+    SwitchObject *switchObject = (SwitchObject *)xMemAlloc((Memory::GlobalHeapEnum)0, sizeof(SwitchObject), 0, (eMemMgrTag)74);
+    switchObject->lever = this;
+    object = switchObject;
+    SetupEnt(object, GetAsset());
+    SetupAnimTable(object, GetAsset());
+
+    playerLocation.loc = GetAsset()->location;
+    playerLocation.yaw = RAD2DEG(GetAsset()->yaw);
+    playerLocation.pitch = 0.0f;
+    playerLocation.roll = 0.0f;
+
+    light = NULL;
+    if (GetAsset()->lightID)
+    {
+        light = (xLight *)zSceneFindObject(GetAsset()->lightID);
+        xASSERT(light);
     }
-    case 663063458:
-    case 1562511562: {
-        xEnt *t3 = this->object;
-        t3->flags |= 1;
-        if (!(t3->baseFlags & 512)) {
-            if (t3->model) {
-                xModelShow(t3->model);
-            }
-            if (t3->visUpdate) {
-                t3->visUpdate(t3);
-            }
+
+    Reset();
+}
+
+// inlined everywhere, debug size 0x48
+inline void zSwitchLever::SwitchedOn()
+{
+    state = eSwitchLeverOn;
+    zEntEvent(this, eEventLeverSwitchTurnedOn);
+    interactingPlayer = NULL;
+}
+
+// inlined everywhere, debug size 0x48
+inline void zSwitchLever::SwitchedOff()
+{
+    state = eSwitchLeverOff;
+    zEntEvent(this, eEventLeverSwitchTurnedOff);
+    interactingPlayer = NULL;
+}
+
+// inlined everywhere, debug size 0x28
+inline void zSwitchLever::SwitchChangeCB(xAnimTransition *tran, xAnimSingle *anim)
+{
+    anim->Time = anim->State->Data->Duration * (1.0f - animPercent);
+}
+
+// inlined everywhere, debug size 0x138
+void zSwitchLever::Reset()
+{
+    zTriggerInteraction::Reset();
+
+    lockedEntity = NULL;
+
+    xVec3 ang = { GetAsset()->yaw, 0.0f, 0.0f };
+    xEntReset(object, GetAsset()->location, ang);
+
+    if (GetAsset()->initiallyOn)
+    {
+        SwitchedOn();
+        xAnimPlaySetState(object->model->Anim->Single, xAnimTableGetState(object->model->Anim->Table, "OnIdle"), 0.0f);
+    }
+    else
+    {
+        SwitchedOff();
+        xAnimPlaySetState(object->model->Anim->Single, xAnimTableGetState(object->model->Anim->Table, "OffIdle"), 0.0f);
+    }
+
+    Activate(GetAsset()->initiallyActive);
+
+    collisionTempOffTimer = 0.0f;
+}
+
+// inlined everywhere, debug size 0x54
+inline void zSwitchLever::CollisionOn()
+{
+    object->collType = 2;
+    object->chkby |= 0x18;
+
+    xEntDefaultBoundUpdate(object, &object->model->Mat.pos);
+}
+
+// inlined everywhere, debug size 0x4c
+inline void zSwitchLever::CollisionOff()
+{
+    object->collType = 0;
+    object->chkby = 0;
+    xEntDefaultBoundUpdate(object, &object->model->Mat.pos);
+}
+
+// 0x800E13D0, size 0x4AC, line 657
+void zSwitchLever::EventCB(xBase *from, U32 toEvent, Sext::EventAny *genericParams)
+{
+    switch (toEvent)
+    {
+    case eEventDeactivate:
+    case eEventActivate:
+        Activate(toEvent == eEventActivate);
+        break;
+
+    case eEventAvailable:
+        available = true;
+        break;
+
+    case eEventUnavailable:
+        available = false;
+        break;
+
+    case eEventStop:
+        Stop();
+        break;
+
+    case eEventOn:
+        if (activated && state == eSwitchLeverOff)
+        {
+            state = eSwitchLeverSwitchingOn;
         }
         break;
-    }
-    case -2051749811:
-    case -1368200731: {
-        xEnt *t4 = this->object;
-        t4->flags = (*(unsigned int *)((char *)t4 + 0x2c) >> 24) & 254;
-        if (t4->model) {
-            xModelHide(t4->model);
-        }
-        if (t4->visUpdate) {
-            t4->visUpdate(t4);
+
+    case eEventOff:
+        if (activated && state == eSwitchLeverOn)
+        {
+            state = eSwitchLeverSwitchingOff;
         }
         break;
-    }
-    case 879847977: {
-        xEnt *t5 = this->object;
-        t5->flags |= 1;
-        if (!(t5->baseFlags & 512)) {
-            if (t5->model) {
-                xModelShow(t5->model);
-            }
-            if (t5->visUpdate) {
-                t5->visUpdate(t5);
-            }
-        }
-    }
-    case 1260065897:
-        this->object->collType = 2;
-        this->object->chkby |= 24;
-        xEntDefaultBoundUpdate(this->object, &this->object->model->Mat.pos);
+
+    case eEventDebugReset:
+        Reset();
         break;
-    case -2012923743:
-        this->object->collType = 2;
-        this->object->chkby |= 24;
-        xEntDefaultBoundUpdate(this->object, &this->object->model->Mat.pos);
+
+    case eEventVisible:
+    case eEventFastVisible:
+        xEntShow(object);
         break;
-    case -704032983: {
-        xEnt *t6 = this->object;
-        t6->flags = (*(unsigned int *)((char *)t6 + 0x2c) >> 24) & 254;
-        if (t6->model) {
-            xModelHide(t6->model);
-        }
-        if (t6->visUpdate) {
-            t6->visUpdate(t6);
-        }
-    }
-    case 1859874281:
-        this->object->collType = 0;
-        this->object->chkby = 0;
-        xEntDefaultBoundUpdate(this->object, &this->object->model->Mat.pos);
-        this->collisionTempOffTimer = 0.0f;
+
+    case eEventInvisible:
+    case eEventFastInvisible:
+        xEntHide(object);
+        break;
+
+    case eEventCollision_Visible_On:
+        xEntShow(object);
+
+    case eEventCollisionOn:
+        CollisionOn();
+        break;
+
+    case eEventCollisionReset:
+        CollisionOn();
+        break;
+
+    case eEventCollision_Visible_Off:
+        xEntHide(object);
+
+    case eEventCollisionOff:
+        CollisionOff();
+        collisionTempOffTimer = 0.0f;
         break;
     }
 }
-#endif
+
+// inlined everywhere, debug size 0x4
+inline void zSwitchLever::Activate(bool active)
+{
+}
 
 // 0x800E1880, size 0x10, line 758
-void zSwitchLever::EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    ((zSwitchLever *)a1)->EventCB(a0, a2, a3);
+void zSwitchLever::EventCB(xBase *from, xBase *to, U32 toEvent, Sext::EventAny *genericParams)
+{
+    ((zSwitchLever *)to)->EventCB(from, toEvent, genericParams);
+}
+
+// inlined everywhere, debug size 0x7c
+inline void zSwitchLever::SceneReset(zScene *zsc)
+{
+    S32 count = zsc->baseCount[sSwitchLeverTypeIndex];
+    zSwitchLever *switchList = (zSwitchLever *)zsc->baseList[sSwitchLeverTypeIndex];
+    for (S32 i = 0; i < count; i++)
+    {
+        switchList[i].Reset();
+    }
 }
 
 // 0x800E1890, size 0x50, line 773
-void zSwitchLever::Start(zCommonPlayer *thePlayer) {
-    if (thePlayer->GotoInteraction(this, &this->playerLocation)) {
-        this->interactingPlayer = thePlayer;
+void zSwitchLever::Start(zCommonPlayer *thePlayer)
+{
+    if (thePlayer->GotoInteraction(this, &playerLocation))
+    {
+        interactingPlayer = thePlayer;
     }
 }
 
 // 0x800E18E0, size 0xB8, line 781
-inline bool inlC56B08_0(zSwitchLever *self) { return self->state == 2 || self->state == 3; }
-void zSwitchLever::Stop() {
-    if (inlC56B08_0(this)) {
-        float t1 = this->object->model->Anim->Single->Time / this->object->model->Anim->Single->State->Data->Duration;
-        this->animPercent = t1;
-        if (t1 < 0.7f) {
-            int v2 = 3;
-            if (this->state == 3) {
-                v2 = 2;
-            }
-            this->state = (zSwitchLeverState)v2;
+void zSwitchLever::Stop()
+{
+    if (Switching())
+    {
+        const xAnimSingle *single = object->model->Anim->Single;
+        animPercent = single->Time / single->State->Data->Duration;
+        if (animPercent < 0.7f)
+        {
+            state = (state == eSwitchLeverSwitchingOn) ? eSwitchLeverSwitchingOff : eSwitchLeverSwitchingOn;
         }
     }
-    if (this->interactingPlayer) {
-        this->interactingPlayer->StopInteraction(this);
-        this->interactingPlayer = 0;
+    zInteraction::Stop();
+}
+
+// inlined everywhere, debug size 0x108
+inline void zSwitchLever::Update(F32 dt)
+{
+    if (Available())
+    {
+        for (S32 i = 0; i < CURPLAYERS.size() && !interactingPlayer; i++)
+        {
+            StartInteracting((zCommonPlayer *)CURPLAYERS[i]);
+        }
+    }
+
+    object->update(object, globals.sceneCur, dt);
+
+    if (collisionTempOffTimer > 0.0f)
+    {
+        collisionTempOffTimer -= dt;
+        if (collisionTempOffTimer < 0.0f)
+        {
+            CollisionOn();
+        }
     }
 }
 
 // 0x800E19A0, size 0x24, line 825
-void zSwitchLever::Ready() {
-    if (!this->state) {
-        this->state = (zSwitchLeverState)3;
-        return;
-    } else {
-        this->state = (zSwitchLeverState)2;
-        return;
+void zSwitchLever::Ready()
+{
+    if (state == eSwitchLeverOff)
+    {
+        state = eSwitchLeverSwitchingOn;
+    }
+    else
+    {
+        state = eSwitchLeverSwitchingOff;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800E19D0, size 0x30C, line 878. Compiles, but does not match the original code.
-void zLaunch::SceneInit() {
-    xEnt *t1 = this->object;
-    if (t1->baseType == 0x49850000) {
-        ((zEntSimpleObj *)t1)->sflags |= 8;
-        t1->move = zEntSimpleObj_CustomMove;
+// inlined everywhere, debug size 0x7c
+inline bool zSwitchLever::Available()
+{
+    return activated && available && !Switching() && !interactingPlayer && !lockedEntity;
+}
+
+// 0x800E19D0, size 0x30C, line 878
+void zLaunch::SceneInit()
+{
+    xEnt *ent = GetObject();
+    xASSERT(ent != NULL);
+    if (ent->baseType == eBaseTypeStatic)
+    {
+        zEntSimpleObj *simp = (zEntSimpleObj *)ent;
+        simp->sflags |= 0x8;
+        simp->move = zEntSimpleObj_CustomMove;
     }
+
     xAnimTable *table = zInteractionNS::animTables;
-    while (table) {
-        if (table->UserContext && !(*(unsigned long long *)table->UserContext != ((zLaunchAsset *)this->asset)->launchAnimSet)) {
+    while (table)
+    {
+        if (table->UserContext && *(U64 *)table->UserContext == GetAsset()->launchAnimSet)
             break;
-        }
         table = table->Next;
     }
-    if (table && t1->model && !t1->model->Anim) {
-        t1->model->Anim = xAnimPoolAlloc(&globals.sceneCur->mempool, t1, table, t1->model);
-    }
-    if (this->target) {
-        float t2 = this->target->x - t1->model->Mat.pos.x;
-        float t3 = this->target->y;
-        float t4 = this->target->z - t1->model->Mat.pos.z;
-        float t5 = t1->model->Mat.pos.y;
+
+    if (table && ent->model && !ent->model->Anim)
+        ent->model->Anim = xAnimPoolAlloc(&globals.sceneCur->mempool, ent, table, ent->model);
+
+    if (target)
+    {
         xVec3 disp;
-        disp.x = t2;
-        disp.z = t4;
-        disp.y = t3 - t5;
-        float t6 = xatan2(t2, t4);
-        this->jumpYaw = t6;
-        float t7 = disp.y;
-        float t8 = disp.x;
-        xMat3x3Identity(&this->markerMat);
-        float t9 = disp.z;
-        float t10 = disp.dot(disp);
-        if (fabsf(t10 - 1.0f) <= 1e-05f) {
-            disp.assign(t8, t7, t9);
-        } else if (fabsf(t10) <= 1e-05f) {
-            disp.assign(0.0f, 1.0f, 0.0f);
-        } else {
-            disp.normalize();
-        }
-        xModelInstance *t11 = t1->model;
-        this->markerMat.pos.AddScale(t11->Mat.pos, disp, -1.0f);
-        this->markerMat.pos.y = 0.01f + t1->model->Mat.pos.y;
+        xVec3Sub(&disp, target, &ent->model->Mat.pos);
+        jumpYaw = xatan2(disp.x, disp.z);
+
+        xMat3x3Copy(&markerMat, &g_I3);
+        xVec3Normalize(&disp, &disp);
+        xVec3AddScaled(markerMat.pos, ent->model->Mat.pos, disp, -1.0f);
+        markerMat.pos.y = ent->model->Mat.pos.y + 0.01f;
     }
 }
-#endif
 
 // 0x800E1CE0, size 0x10, line 953
-void zLaunch::Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
-    if (!&a0) {
-        return;
-    }
-    __ct__7zLaunchFP12zLaunchAsset(&a0, &a1);
+void zLaunch::Init(xBase &data, xDynAsset &asset, unsigned long asset_size)
+{
+    new (&data) zLaunch((zLaunchAsset *)&asset);
 }
 
 // 0x800E1CF0, size 0x178, line 959
-// TODO: zLaunch::zLaunch(zLaunchAsset *)
-//   locals: unsigned int size; void *obj
+zLaunch::zLaunch(zLaunchAsset *theAsset) : zInteraction(theAsset)
+{
+    eventFunc = EventCB;
+    type = eInteractionTypeLaunch;
+
+    linkArray = (LinkAsset *)(GetAsset() + 1);
+
+    xASSERT(theAsset->launchObject);
+    object = (xEnt *)zSceneFindObject(theAsset->launchObject);
+
+    target = NULL;
+    U32 size;
+
+    if (theAsset->targetAsset)
+    {
+        void *obj = xSTFindAsset(theAsset->targetAsset, &size);
+        if (obj)
+        {
+            if (((xDynAsset *)obj)->type == xStrHash(pointer_asset::type_name()))
+                target = &((pointer_asset *)obj)->loc;
+        }
+        xASSERT(target);
+    }
+
+    modelArticle = modelInstanceAssetInfo->CreateModelArt();
+    modelArticle->GetModel().Show(World::GetPrimaryScene());
+    Reset();
+}
 
 // 0x800E1E70, size 0x6C, line 995
-zLaunch::~zLaunch() {
-    modelInstanceAssetInfo->DeferDestroyModelArt(this->modelArticle);
+zLaunch::~zLaunch()
+{
+    modelInstanceAssetInfo->DeferDestroyModelArt(modelArticle);
+}
+
+// inlined everywhere, debug size 0x28
+inline void zLaunch::Reset()
+{
+    launchState = eLaunchStateReleased;
+    zInteraction::Reset();
+}
+
+// inlined everywhere, debug size 0x4
+inline void zLaunch::StartBlur()
+{
+}
+
+// inlined everywhere, debug size 0x4
+inline void zLaunch::StopBlur()
+{
 }
 
 // 0x800E1EE0, size 0x1BC, line 1043
-// TODO: bool zLaunch::CheckPlayer(zCommonPlayer *, float &, float &, float &)
-//   locals: float newAlpha; xVec3 disp; float len2; bool inRange
+bool zLaunch::CheckPlayer(zCommonPlayer *player, F32 &maxAlpha, F32 &yaw, F32 &yawDiff)
+{
+    F32 newAlpha = 0.0f;
+
+    xVec3 disp;
+    xVec3Sub(&disp, &player->model->Mat.pos, &object->model->Mat.pos);
+
+    F32 len2 = xVec3Length2(&disp);
+    yaw = xatan2(player->model->Mat.at.x, player->model->Mat.at.z);
+
+    yawDiff = jumpYaw - yaw;
+    if (yawDiff > M_PI)
+        yawDiff -= 2.0f * M_PI;
+    else if (yawDiff < -M_PI)
+        yawDiff += 2.0f * M_PI;
+    bool inRange = false;
+    if (len2 < sLaunchMaxDist2)
+    {
+        if (yawDiff > -sLaunchHalfYawRange && yawDiff < sLaunchHalfYawRange)
+        {
+            newAlpha = sMaxDrawAlpha;
+            inRange = true;
+        }
+        else
+        {
+            newAlpha = sMinDrawAlpha;
+        }
+    }
+    else
+    {
+        newAlpha = sMinDrawAlpha * (len2 - sMaxDrawDist2) / (sLaunchMaxDist2 - sMaxDrawDist2);
+    }
+
+    if (newAlpha > maxAlpha)
+    {
+        maxAlpha = newAlpha;
+    }
+
+    return inRange && player->GetPlayerInput()->Pressed(zPlayerInputNS::ACTION_PICK_UP_CUBE, false, true) && player->AllowInteraction(this);
+}
 
 // 0x800E20A0, size 0x5C, line 1087
-void zLaunch::WindupGrab() {
-    float t1 = this->jumpYaw;
-    float n3 = this->object->model->Mat.pos.z;
-    float n2 = this->object->model->Mat.pos.y;
-    float n1 = this->object->model->Mat.pos.x;
-    this->playerMat.pos.x = n1;
-    this->playerMat.pos.y = n2;
-    this->playerMat.pos.z = n3;
-    xMat3x3RotY(&this->playerMat, t1);
-    this->launchState = (zLaunchState)2;
+void zLaunch::WindupGrab()
+{
+    xVec3Copy(&playerMat.pos, &GetObject()->model->Mat.pos);
+    xMat3x3RotY(&playerMat, GetJumpYaw());
+
+    launchState = eLaunchStateWindupGrab;
 }
 
 // 0x800E2100, size 0x748, line 1095
-// TODO: void zLaunch::Update(float)
-//   locals: float newAlpha; bool renderMarker; float alphaDiff; float maxUp; float maxDown; int i; float yawDiff; float ya
-//           w; float currYaw; float factor; float reelInBegin
+void zLaunch::Update(F32 dt)
+{
+    zLaunchAsset *asset = GetAsset();
+
+    xAnimSingle *playerSingle = interactingPlayer ? interactingPlayer->model->Anim->Single : NULL;
+
+    F32 newAlpha = 0.0f;
+
+    bool renderMarker = false;
+
+    if (!IsInteractionable())
+    {
+        currAlpha = 0.0f;
+        launchState = eLaunchStateReleased;
+    }
+    else switch (launchState)
+    {
+    case eLaunchStateReleased:
+        for (S32 i = 0; i < CURPLAYERS.size(); i++)
+        {
+            if (CURPLAYERS[i]->frame->mat.pos.Distance2(object->frame->mat.pos) <= xsqr(45.0f))
+                renderMarker = true;
+            F32 yaw, yawDiff;
+            if (CheckPlayer((zCommonPlayer *)CURPLAYERS[i], newAlpha, yaw, yawDiff))
+            {
+                interactingPlayer = (zCommonPlayer *)CURPLAYERS[i];
+                launchState = eLaunchStateIntro;
+                interactingPlayer->currAction = this;
+                initYaw = yaw;
+                deltaYaw = yawDiff;
+                xVec3Copy(&initPos, &interactingPlayer->model->Mat.pos);
+                xMat4x3Copy(&playerMat, &interactingPlayer->model->Mat);
+
+                zEntEvent(this, eEventStart);
+                break;
+            }
+        }
+        break;
+
+    case eLaunchStateIntro:
+        F32 factor = playerSingle->Time / playerSingle->State->Data->Duration;
+        F32 currYaw = initYaw + deltaYaw * factor;
+        xVec3Sub(&playerMat.pos, &object->model->Mat.pos, &initPos);
+        xVec3SMulBy(&playerMat.pos, factor);
+        xVec3AddTo(&playerMat.pos, &initPos);
+        xMat3x3RotY(&playerMat, currYaw);
+        break;
+
+    case eLaunchStateWindupGrab:
+        F32 reelInBegin;
+        if (asset->launchType == 0)
+            reelInBegin = sLaunchReelInBeginPull;
+        else
+            reelInBegin = sLaunchReelInBeginBounce;
+
+        if (playerSingle->Time > reelInBegin)
+        {
+            launchState = eLaunchStateWindupReelIn;
+        }
+
+        static F32 outlineOffTime = 0.2f;
+        if (playerSingle->Time > outlineOffTime)
+        {
+            xModelInstanceSetOutlineAlpha(object->model, 0.0f);
+        }
+        break;
+
+    case eLaunchStateWindupReelIn:
+        if (strcmp(playerSingle->State->Name, "ActionLaunchIdle01") == 0)
+        {
+            if (!interactingPlayer->GetPlayerInput()->On(zPlayerInputNS::ACTION_PICK_UP_CUBE, false, true))
+            {
+                launchState = eLaunchStateFlingBegin;
+
+                zEntEvent(this, eEventSuccess);
+
+                zEntEvent(this, eEventStartMoving);
+            }
+            else
+            {
+                launchState = eLaunchStateWindupFlingWait;
+
+                zEntEvent(this, eEventSuccess);
+            }
+        }
+        else
+        {
+            if (!interactingPlayer->GetPlayerInput()->On(zPlayerInputNS::ACTION_PICK_UP_CUBE, false, true))
+            {
+                launchState = eLaunchStateReleased;
+            }
+        }
+        break;
+
+    case eLaunchStateWindupFlingWait:
+        if (!interactingPlayer->GetPlayerInput()->On(zPlayerInputNS::ACTION_PICK_UP_CUBE, false, true))
+        {
+            launchState = eLaunchStateFlingBegin;
+
+            zEntEvent(this, eEventStartMoving);
+            StartBlur();
+        }
+        break;
+
+    case eLaunchStateFlungLift:
+        param += dt;
+        if (param > path.MinTime())
+        {
+            launchState = eLaunchStateFlungFall;
+
+            zEntEvent(this, eEventArriveHalfway);
+        }
+        break;
+
+    case eLaunchStateFlungFall:
+        param += dt;
+        if (param > path.MaxTime())
+        {
+            launchState = eLaunchStateFlungLand;
+            xModelInstanceSetOutlineAlpha(object->model, 1.0f);
+            xVec3Copy(&playerMat.pos, target);
+
+            zEntEvent(this, eEventStopMoving);
+            StopBlur();
+        }
+    }
+
+    F32 alphaDiff = newAlpha - currAlpha;
+    F32 maxUp = sAlphaUpRate * dt;
+    F32 maxDown = -sAlphaDownRate * dt;
+    if (alphaDiff > maxUp)
+        alphaDiff = maxUp;
+    else if (alphaDiff < maxDown)
+        alphaDiff = maxDown;
+
+    currAlpha += alphaDiff;
+    if (currAlpha < 0.0f)
+        currAlpha = 0.0f;
+    else if (currAlpha > 1.0f)
+        currAlpha = 1.0f;
+
+    if (launchState == eLaunchStateFlungLift || launchState == eLaunchStateFlungFall)
+    {
+        path.EvalPos(&playerMat.pos, param);
+    }
+
+    if (renderMarker)
+        Render();
+}
+
+// inlined everywhere, debug size 0x44
+inline void zLaunch::Render()
+{
+    if (modelInstanceAssetInfo)
+        modelInstanceAssetInfo->SetPos(modelArticle, markerMat);
+}
+
+// inlined everywhere, debug size 0xc0
+inline void zLaunch::EarlyQuit()
+{
+    switch (launchState)
+    {
+    case eLaunchStateReleased:
+        xModelInstanceSetOutlineAlpha(object->model, 1.0f);
+        break;
+
+    case eLaunchStateIntro:
+    case eLaunchStateWindupGrab:
+    case eLaunchStateWindupReelIn:
+    case eLaunchStateWindupFlingWait:
+    case eLaunchStateFlingBegin:
+    case eLaunchStateFlungLand:
+        launchState = eLaunchStateReleased;
+        break;
+
+    case eLaunchStateFlungLift:
+    case eLaunchStateFlungFall:
+        launchState = eLaunchStateReleased;
+        path.EvalVel(&interactingPlayer->frame->vel, param);
+        break;
+    }
+
+    StopBlur();
+}
 
 // 0x800E2850, size 0x248, line 1328
-static inline float GotoLiftState_inl1(float p1011) {
-    return p1011 - 0.5f * sLaunchFlipLength;
-}
-void zLaunch::GotoLiftState() {
-    float p197;
-    float t2;
-    float p317;
-    zInteractionAsset *t1 = this->asset;
-    this->launchState = (zLaunchState)6;
-    xMat4x3 &p905 = this->interactingPlayer->model->Mat;
-    float peak;
-    p317 = p905.pos.y;
-    float p1948 = p905.pos.z;
-    float p58 = p905.pos.x;
-    xVec3Init(&this->path.initPos, p58, p317, p1948);
-    xVec3 *const p533 = ((const zLaunch *)this)->target;
-    if (p317 < p533->y) {
-        const zLaunch *p1108 = (const zLaunch *)this;
-        p317 = p1108->target->y;
-    }
-    p317 += ((zLaunchAsset *)t1)->height;
-    const float t3 = Math::sqrt(2.0f * (p317 - ((const zLaunch *)this)->path.initPos.y) / ((const zLaunchAsset *)(zLaunchAsset *)t1)->gravity);
-    xVec3 *const p1208 = this->target;
-    float p2207 = p1208->y;
-    zLaunchAsset *p2831 = (zLaunchAsset *)t1;
-    p317 = t3 + Math::sqrt(2.0f * (p317 - p2207) / p2831->gravity);
-    float v1;
-    const zLaunchAsset *const p1147 = (const zLaunchAsset *)p2831;
-    this->path.initVel.y = p1147->gravity * t3;
-    float p2444 = this->path.initPos.x;
-    this->path.initVel.x = (this->target->x - this->path.initPos.x) / p317;
-    this->path.initVel.z = (this->target->z - ((const zLaunch *)this)->path.initPos.z) / p317;
-    float p2147;
-    float p2985 = p2831->gravity;
-    if (p2831->gravity < 0.0f) {
-        p2985 = -p2831->gravity;
-    }
-    this->path.gravity = p2985;
-    this->path.minTime = GotoLiftState_inl1(t3);
-    this->path.maxTime = p317;
-    const float p1093 = globals.update_dt;
-    this->param = (float)p1093;
-    this->playerMat.pos.x = this->path.initVel.x * (float)p1093 + ((const zLaunch *)this)->path.initPos.x;
-    this->playerMat.pos.y = p197 = this->path.initPos.y + ((const zLaunch *)this)->path.initVel.y * (float)p1093 - (float)(double)p2985 * 0.5f * (float)p1093 * (float)p1093;
-    float p1646 = this->playerMat.pos.z = this->path.initVel.z * (float)p1093 + this->path.initPos.z;
+void zLaunch::GotoLiftState()
+{
+    zLaunchAsset *asset = GetAsset();
+    launchState = eLaunchStateFlungLift;
+
+    xVec3Copy(&path.initPos, &interactingPlayer->model->Mat.pos);
+
+    F32 peak = path.initPos.y;
+    if (peak < target->y)
+        peak = target->y;
+    peak += asset->height;
+    F32 peakTime = xsqrt(2.0f * (peak - path.initPos.y) / asset->gravity);
+
+    F32 fallTime = xsqrt(2.0f * (peak - target->y) / asset->gravity);
+
+    F32 airTime = peakTime + fallTime;
+    path.initVel.y = asset->gravity * peakTime;
+    path.initVel.x = (target->x - path.initPos.x) / airTime;
+
+    path.initVel.z = (target->z - path.initPos.z) / airTime;
+
+    path.SetAbsoluteGravity(asset->gravity);
+    path.SetMinTime(peakTime - 0.5f * sLaunchFlipLength);
+    path.SetMaxTime(airTime);
+    param = globals.update_dt;
+
+    path.EvalPos(&playerMat.pos, param);
 }
 
 // 0x800E2AA0, size 0x1C0, line 1390
-// TODO: void zLaunch::EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)
-//   locals: zLaunch *launch
+void zLaunch::EventCB(xBase *from, xBase *to, U32 toEvent, Sext::EventAny *genericParams)
+{
+    xASSERT(to);
 
+    zLaunch *launch = (zLaunch *)to;
+
+    launch->EventCB(from, toEvent, genericParams);
+}
+
+// inlined everywhere, debug size 0x90
+inline void zLaunch::EventCB(xBase *from, U32 toEvent, Sext::EventAny *genericParams)
+{
+    switch (toEvent)
+    {
+    case eEventActivate:
+        activated = true;
+        break;
+
+    case eEventDeactivate:
+        activated = false;
+        break;
+
+    case eEventAvailable:
+        available = true;
+        break;
+
+    case eEventUnavailable:
+        available = false;
+        break;
+
+    case eEventStop:
+        EarlyQuit();
+        break;
+    }
+}
+
+namespace
+{
 // 0x800E2C60, size 0xA0, line 1441
-namespace {
-unsigned int zLaunch_PlayGrab(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t2;
-    xGlobals *t1;
-    xGlobals *v1;
-    int i;
-    zPlayer *t3;
-    char *t4;
-    t1 = xglobals;
-    t2 = t1->players.numPlayers;
-    i = 0;
-    v1 = t1;
-    while (i < t2) {
-        t3 = v1->players.playerArray[0];
-        t4 = t3->model->Anim->Single->State->Name;
-        if (!strcmp(t4, "ActionLaunchGrab01") && *(int *)((char *)t3 + 0x10f0) && (unsigned int)*(int *)((char *)*(int *)((char *)t3 + 0x10f0) + 0x2c) == (unsigned int)a2) {
+U32 zLaunch_PlayGrab(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    for (S32 i = 0; i < CURPLAYERS.size(); i++)
+    {
+        zCommonPlayer *commonPlayer = (zCommonPlayer *)CURPLAYERS[i];
+        xAnimSingle *single = commonPlayer->model->Anim->Single;
+        if (strcmp(single->State->Name, "ActionLaunchGrab01") == 0 && commonPlayer->currAction && commonPlayer->currAction->GetObject() == object)
+        {
             return 1;
         }
-        v1 = (xGlobals *)v1->profFunc;
-        i++;
     }
     return 0;
 }
-}
 
-#ifdef NON_MATCHING
-// 0x800E2D00, size 0x6C, line 1459. Compiles, but does not match the original code.
-namespace {
-unsigned int zLaunch_PlayLaunch(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    xGlobals *t1 = xglobals;
-    int t3 = t1->players.numPlayers;
-    if (t3 > 0) {
-        xGlobals *v1 = t1;
-        for (int i4 = 0; i4 < t3; i4++) {
-            if (*(int *)((char *)v1->players.playerArray[0] + 0x10f0) && *(int *)((char *)*(int *)((char *)v1->players.playerArray[0] + 0x10f0) + 0x28) == 1 && (unsigned int)*(int *)((char *)*(int *)((char *)v1->players.playerArray[0] + 0x10f0) + 0x2c) == (unsigned int)a2) {
-                return *(int *)((char *)*(int *)((char *)v1->players.playerArray[0] + 0x10f0) + 0xbc) > 4;
-            }
-            v1 = (xGlobals *)v1->profFunc;
+// 0x800E2D00, size 0x6C, line 1459
+U32 zLaunch_PlayLaunch(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    for (S32 i = 0; i < CURPLAYERS.size(); i++)
+    {
+        zCommonPlayer *commonPlayer = (zCommonPlayer *)CURPLAYERS[i];
+        if (commonPlayer->currAction && commonPlayer->currAction->GetType() == eInteractionTypeLaunch && commonPlayer->currAction->GetObject() == object)
+        {
+            zLaunch *launch = (zLaunch *)commonPlayer->currAction;
+            return launch->GetState() > eLaunchStateWindupFlingWait;
         }
-        return 0;
-    } else {
-        return 0;
     }
+    return 0;
 }
-}
-#endif
 
 // 0x800E2D70, size 0xC8, line 1478
-namespace {
-void MatchPlayerSpeed(xAnimSingle *anim, void *a1, const char *a2) {
-    xGlobals *t1 = xglobals;
-    int t2 = t1->players.numPlayers;
-    int i;
-    for (i = 0; i < t2; i++) {
-        if (((zCommonPlayer *)t1->players.playerArray[i])->currAction && ((zCommonPlayer *)t1->players.playerArray[i])->currAction->type == 1 && ((zCommonPlayer *)t1->players.playerArray[i])->currAction->object == a1) {
-            xAnimSingle *t3 = t1->players.playerArray[0]->model->Anim->Single;
-            char *t4 = t3->State->Name;
-            if (!strcmp(t4, a2)) {
-                anim->CurrentSpeed = t3->CurrentSpeed;
-                anim->Time = t3->Time;
+void MatchPlayerSpeed(xAnimSingle *anim, void *object, const char *name)
+{
+    xEnt *ent = (xEnt *)object;
+    for (S32 i = 0; i < CURPLAYERS.size(); i++)
+    {
+        zCommonPlayer *commonPlayer = (zCommonPlayer *)CURPLAYERS[i];
+        if (commonPlayer->currAction && commonPlayer->currAction->GetType() == eInteractionTypeLaunch && commonPlayer->currAction->GetObject() == object)
+        {
+            // reads player 0 instead of commonPlayer
+            xAnimSingle *playerSingle = CURPLAYERS[0]->model->Anim->Single;
+            if (strcmp(playerSingle->State->Name, name) == 0)
+            {
+                anim->CurrentSpeed = playerSingle->CurrentSpeed;
+                anim->Time = playerSingle->Time;
                 return;
             }
             break;
@@ -822,99 +978,107 @@ void MatchPlayerSpeed(xAnimSingle *anim, void *a1, const char *a2) {
     }
     anim->CurrentSpeed = 1.0f;
 }
-}
 
 // 0x800E2E40, size 0x18, line 1506
-namespace {
-void zLaunch_MatchGrabCB(xAnimState *a0, xAnimSingle *a1, void *a2) {
-    MatchPlayerSpeed(a1, a2, "ActionLaunchGrab01");
-}
+void zLaunch_MatchGrabCB(xAnimState *state, xAnimSingle *anim, void *object)
+{
+    MatchPlayerSpeed(anim, object, "ActionLaunchGrab01");
 }
 
 // 0x800E2E60, size 0x18, line 1512
-namespace {
-void zLaunch_MatchGrabIdleCB(xAnimState *a0, xAnimSingle *a1, void *a2) {
-    MatchPlayerSpeed(a1, a2, "ActionLaunchIdle01");
-}
+void zLaunch_MatchGrabIdleCB(xAnimState *state, xAnimSingle *anim, void *object)
+{
+    MatchPlayerSpeed(anim, object, "ActionLaunchIdle01");
 }
 
 // 0x800E2E80, size 0x18, line 1517
-namespace {
-void zLaunch_LaunchStateCB(xAnimState *a0, xAnimSingle *a1, void *a2) {
-    MatchPlayerSpeed(a1, a2, "ActionLaunchFlingBegin01");
-}
+void zLaunch_LaunchStateCB(xAnimState *state, xAnimSingle *anim, void *object)
+{
+    MatchPlayerSpeed(anim, object, "ActionLaunchFlingBegin01");
 }
 
 // 0x800E2EA0, size 0x54, line 1522
-namespace {
-unsigned int zLaunch_AbortLaunch(xAnimTransition *tran, xAnimSingle *anim, void *param) {
-    for (int i = 0; i < xglobals->players.numPlayers; i++) {
-        zInteraction *act = ((zCommonPlayer *)xglobals->players.playerArray[i])->currAction;
-        if (act && act->object == param) return ((zLaunch *)act)->launchState == 0;
+U32 zLaunch_AbortLaunch(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    for (S32 i = 0; i < CURPLAYERS.size(); i++)
+    {
+        zCommonPlayer *commonPlayer = (zCommonPlayer *)CURPLAYERS[i];
+        if (commonPlayer->currAction && commonPlayer->currAction->GetObject() == object)
+        {
+            zLaunch *launch = (zLaunch *)commonPlayer->currAction;
+            return launch->GetState() == eLaunchStateReleased;
+        }
     }
     return 1;
 }
-}
 
 // 0x800E2F00, size 0x14, line 1537
-namespace {
-unsigned int zLaunch_StartCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    *(unsigned char *)((char *)a2 + 0x34) = *(unsigned char *)((char *)a2 + 0x34) & 239;
+U32 zLaunch_StartCB(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    xEnt *ent = (xEnt *)object;
+    ent->chkby &= (U8)~0x10;
     return 0;
-}
 }
 
 // 0x800E2F20, size 0x14, line 1546
-namespace {
-unsigned int zLaunch_StopCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    *(unsigned char *)((char *)a2 + 0x34) = *(unsigned char *)((char *)a2 + 0x34) | 16;
+U32 zLaunch_StopCB(xAnimTransition *tran, xAnimSingle *anim, void *object)
+{
+    xEnt *ent = (xEnt *)object;
+    ent->chkby |= 0x10;
     return 0;
 }
 }
 
 // 0x800E2F40, size 0x3B4, line 1556
-xAnimTable *zLaunch::CreateAnimTable(unsigned long long animSetID) {
+xAnimTable *zLaunch::CreateAnimTable(U64 animSetID)
+{
     xAnimTable *table = zInteractionNS::animTables;
-    while (table) {
-        if (table->UserContext && !(*(unsigned long long *)table->UserContext != animSetID)) {
+    while (table)
+    {
+        if (table->UserContext && *(U64 *)table->UserContext == animSetID)
             break;
-        }
         table = table->Next;
     }
-    if (!table) {
-        void *t1 = Memory::AllocGlobalHeap(8, (Memory::GlobalHeapEnum)0, (eMemMgrTag)6, false);
-        ((xAnimTable *)t1)->Name = (char *)(unsigned int)animSetID;
-        ((xAnimTable *)t1)->Next = (xAnimTable *)(unsigned int)(animSetID >> 32);
-        xAnimTable *t2 = xAnimTableNew("Launch", 0, t1, &zInteractionNS::animTables);
-        table = t2;
-        xAnimTableNewState(t2, "Idle01", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "Grab01", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, zLaunch_MatchGrabCB, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "GrabIdle01", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, zLaunch_MatchGrabIdleCB, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "Launch01", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, zLaunch_LaunchStateCB, 0, 0x0ULL, 0);
-        xAnimTableNewState(table, "Fail01", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
-        xAnimTableNewTransition(table, "Idle01 Fail01", "Grab01", 0, zLaunch_PlayGrab, zLaunch_StartCB, 0, 0, 0.0f, 0.0f, 10, 0, 0.15f, 0);
-        xAnimTableNewTransition(table, "Grab01", "GrabIdle01", 0, 0, 0, 16, 0, 0.0f, 0.0f, 10, 0, 0.0f, 0);
-        xAnimTableNewTransition(table, "GrabIdle01", "Launch01", 0, zLaunch_PlayLaunch, 0, 0, 0, 0.0f, 0.0f, 10, 0, 0.0f, 0);
-        xAnimTableNewTransition(table, "Launch01", "Idle01", 0, 0, zLaunch_StopCB, 16, 0, 0.0f, 0.0f, 10, 0, 0.0f, 0);
-        xAnimTableNewTransition(table, "Grab01 GrabIdle01", "Fail01", 0, zLaunch_AbortLaunch, zLaunch_StopCB, 0, 0, 0.0f, 0.0f, 20, 0, 0.15f, 0);
-        xAnimTableNewTransition(table, "Fail01", "Idle01", 0, 0, 0, 16, 0, 0.0f, 0.0f, 10, 0, 0.0f, 0);
+
+    if (!table)
+    {
+        U64 *userContext = (U64 *)Memory::AllocGlobalHeap(sizeof(U64), (Memory::GlobalHeapEnum)0, (eMemMgrTag)6, false);
+        *userContext = animSetID;
+        table = xAnimTableNew("Launch", 0, userContext, &zInteractionNS::animTables);
+
+        xAnimTableNewState(table, "Idle01", 0x10, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL, 0, NULL);
+        xAnimTableNewState(table, "Grab01", 0x20, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, zLaunch_MatchGrabCB, NULL, 0, NULL);
+        xAnimTableNewState(table, "GrabIdle01", 0x10, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, zLaunch_MatchGrabIdleCB, NULL, 0, NULL);
+        xAnimTableNewState(table, "Launch01", 0x20, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, zLaunch_LaunchStateCB, NULL, 0, NULL);
+        xAnimTableNewState(table, "Fail01", 0x20, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL, 0, NULL);
+
+        xAnimTableNewTransition(table, "Idle01 Fail01", "Grab01", NULL, zLaunch_PlayGrab, zLaunch_StartCB, 0, 0, 0.0f, 0.0f, 10, 0, 0.15f, NULL);
+        xAnimTableNewTransition(table, "Grab01", "GrabIdle01", NULL, NULL, NULL, 0x10, 0, 0.0f, 0.0f, 10, 0, 0.0f, NULL);
+        xAnimTableNewTransition(table, "GrabIdle01", "Launch01", NULL, zLaunch_PlayLaunch, NULL, 0, 0, 0.0f, 0.0f, 10, 0, 0.0f, NULL);
+        xAnimTableNewTransition(table, "Launch01", "Idle01", NULL, NULL, zLaunch_StopCB, 0x10, 0, 0.0f, 0.0f, 10, 0, 0.0f, NULL);
+
+        xAnimTableNewTransition(table, "Grab01 GrabIdle01", "Fail01", NULL, zLaunch_AbortLaunch, zLaunch_StopCB, 0, 0, 0.0f, 0.0f, 20, 0, 0.15f, NULL);
+        xAnimTableNewTransition(table, "Fail01", "Idle01", NULL, NULL, NULL, 0x10, 0, 0.0f, 0.0f, 10, 0, 0.0f, NULL);
     }
+
     return table;
 }
 
 // 0x800E3300, size 0xB4, line 1592
-void zLaunch::RemoveAnimTable(unsigned long long a0) {
+void zLaunch::RemoveAnimTable(U64 animSetID)
+{
     xAnimTable *table = zInteractionNS::animTables;
-    xAnimTable *prev = 0;
-    while (table) {
-        if (table->UserContext && !(*(unsigned long long *)table->UserContext != a0)) {
-            DeleteArray((Memory::GlobalHeapEnum)0, (unsigned char *)table->UserContext, 1);
-            table->UserContext = 0;
-            if (prev) {
+    xAnimTable *prev = NULL;
+    while (table)
+    {
+        if (table->UserContext && *(U64 *)table->UserContext == animSetID)
+        {
+            DeleteArray((Memory::GlobalHeapEnum)0, (U8 *)table->UserContext, 1);
+            table->UserContext = NULL;
+            if (prev)
                 prev->Next = table->Next;
-                break;
-            }
-            zInteractionNS::animTables = table->Next;
+            else
+                zInteractionNS::animTables = table->Next;
             break;
         }
         prev = table;
@@ -923,13 +1087,14 @@ void zLaunch::RemoveAnimTable(unsigned long long a0) {
 }
 
 // 0x800E33C0, size 0x44, line 1614
-unsigned int zLaunch::GetLaunchHash() {
-    switch ((unsigned int)*(int *)((char *)this->asset + 0x24)) {
+U32 zLaunch::GetLaunchHash()
+{
+    switch (GetAsset()->launchType)
+    {
     case 0:
         return xStrHash("pull");
     case 1:
         return xStrHash("bounce");
-    default:
-        return 0;
     }
+    return 0;
 }

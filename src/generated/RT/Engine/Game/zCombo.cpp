@@ -1,0 +1,3 @@
+// 0x800B0410, size 0x4, line 227
+void zCombo_Paused() {
+}

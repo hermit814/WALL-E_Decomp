@@ -1,128 +1,442 @@
-// 0x801CBFC0, size 0x10, line 27
-void World::_OGUI_GroupEntity::Deactivate() {
-    this->Destroy();
-}
+// zUIGroup.cpp: written by hand, 11 of 11 functions match the original (REV0).
 
-// 0x801CBFD0, size 0x50, line 27
-void World::_OGUI_GroupEntity::Destroy() {
-    this->~_OGUI_GroupEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
+// WALL-E (Wii) decompilation: groups of user interface widgets
 
-// 0x801CC080, size 0x8, line 27
-void World::_OGUI_GroupSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
 
-// 0x801CC090, size 0x4C, line 27
-World::EntityStub *World::_OGUI_GroupSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
 
-// 0x801CC0E0, size 0x18, line 27
-void World::_OGUI_GroupSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
 
-// 0x801CC100, size 0x68, line 27
-World::Entity *World::_OGUI_GroupSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World17_OGUI_GroupEntity;
-        *(int *)t1 = 0x49810500;
-    }
-    return (World::Entity *)t1;
-}
+
+
+
+
+
+
+
+OG_ASSET_TYPE(UI_Group, eBaseTypeUIGroup)
+
+
+
+
+
+
+xBase *(*zUIGroup::lookupFunction)(U64);
+void (*zUIGroup::eventFunction)(xBase *, xBase *, U32, Sext::EventAny *);
+
+
+
+
+
+
+
+
+
+
+
+// size 0x4
 
 // 0x801CC1B0, size 0x4, line 52
-void zUIGroupInit(xBase &a0, xDynAsset &a1, unsigned long a2) {
-    zUIGroupInit(&a0, (Sext::UI_Group *)&a1);
+void zUIGroupInit(xBase &data, xDynAsset &asset, size_t asset_size)
+{
+    zUIGroupInit(&data, (Sext::UI_Group *)&asset);
 }
 
+
+// size 0xE4
 // 0x801CC1C0, size 0xE4, line 59
-void zUIGroupInit(xBase *base, Sext::UI_Group *asset) {
+void zUIGroupInit(xBase *base, Sext::UI_Group *asset)
+{
+    xASSERT(base);
+    xASSERT(asset);
+
+
+
+
+
+
+    zUIGroup *group = (zUIGroup *)base;
+
+
     xBaseInit(base, asset);
+
+
     base->eventFunc = zUIGroupEventCB;
-    ((zUIGroup *)base)->asset = asset;
-    int count = asset->widgets.count;
-    ((zUIGroup *)base)->count = count;
-    void *v2;
-    if (count) {
-        void *v1;
-        if (staticAllocator) {
-            void *t1 = staticUser;
-            void *t2 = staticAllocator(count << 2, t1);
-            v1 = t2;
-        } else {
-            void *t3 = xMemAlloc((Memory::GlobalHeapEnum)0, count << 2, 0, (eMemMgrTag)67);
-            v1 = t3;
-        }
-        v2 = v1;
-    } else {
-        v2 = 0;
-    }
-    ((zUIGroup *)base)->items = (zUIGroupMemberInfo *)v2;
-    ((zUIGroup *)base)->flags = 0;
-    ((zUIGroup *)base)->toPrevious = 0;
-    ((zUIGroup *)base)->toNext = 0;
-    ((zUIGroup *)base)->fromNext = 0;
-    ((zUIGroup *)base)->nextActivateTransition = 0;
-    ((zUIGroup *)base)->nextDeactivateTransition = 0;
-    ((zUIGroup *)base)->deactivateTimer = 0.0f;
-    ((zUIGroup *)base)->nextGroup = 0;
-    ((zUIGroup *)base)->previousGroup = 0;
-    if (asset->random) {
-        ((zUIGroup *)base)->flags = 0;
-        ((zUIGroup *)base)->flags |= 32;
+    group->asset = asset;
+
+
+
+
+
+
+
+
+
+
+    S32 count = asset->widgets.size();
+    group->count = count;
+    group->items = count ? (zUIGroupMemberInfo *)zUIAllocStaticMemory(count * sizeof(zUIGroupMemberInfo)) : NULL;
+
+    group->flags = 0;
+    group->toPrevious = 0;
+    group->toNext = 0;
+    group->fromNext = 0;
+    group->nextActivateTransition = 0;
+    group->nextDeactivateTransition = 0;
+    group->deactivateTimer = 0.0f;
+    group->nextGroup = NULL;
+    group->previousGroup = NULL;
+
+    if (asset->random)
+    {
+        group->flags |= 0x20;
     }
 }
 
+// size 0x90
 // 0x801CC2B0, size 0x90, line 108
-struct zUIGroupItem__ { xBase *member; };
-static inline int zUIGroupSetup_inl1(xBase *t1, zUIGroup *t2, int t3) {
-    t2->items[t3].member = t1;
-    ++t3;
-    return t3;
-}
-void zUIGroupSetup(zUIGroup *group) {
-    int count = group->count;
-    xBase * (*lookup)(unsigned long long) = zUIGroup::lookupFunction;
-    if (!lookup) {
-        lookup = zSceneFindObject;
-    }
-    for (int i = 0; i < count; i = zUIGroupSetup_inl1(lookup(((unsigned long long *)group->asset->widgets.data._p)[i]), group, i)) {
-    }
+void zUIGroupSetup(zUIGroup *group)
+{
+    xASSERT(group);
+
+
+    S32 count = group->count;
+    xBase *(*lookup)(U64) = zUIGroup::GetUIDLookupFunction();
+
+
+
+
+
+    if (!lookup) lookup = zSceneFindObject;
+
+    for (S32 i = 0; i < count; i++)
+        group->items[i].member = lookup(group->asset->widgets[i].Get());
+
+
+
 }
 
+
+
+
+
+
+
+
+
+
+
+// size 0x90
 // 0x801CC340, size 0x90, line 141
-void zUIGroupUpdate(xBase *base, xScene *a1, float a2) {
-    if (((zUIGroup *)base)->deactivateTimer > 0.0f) {
-        ((zUIGroup *)base)->deactivateTimer -= a2;
-        if (((zUIGroup *)base)->deactivateTimer <= 0.0f) {
-            void (*handleEvent)(xBase *, xBase *, unsigned int, Sext::EventAny *);
-            handleEvent = zUIGroup::eventFunction;
-            if (!handleEvent) {
-                handleEvent = zEntEvent;
-            }
-            handleEvent(base, base, 0x5114c132, 0);
-            ((zUIGroup *)base)->deactivateTimer = 0.0f;
+void zUIGroupUpdate(xBase *base, xScene *sc, F32 dt)
+{
+
+
+    zUIGroup *group = (zUIGroup *)base;
+
+    if (group->deactivateTimer > 0.0f)
+    {
+        group->deactivateTimer -= dt;
+
+        if (group->deactivateTimer <= 0.0f)
+        {
+            void (*handleEvent)(xBase *, xBase *, U32, Sext::EventAny *) = zUIGroup::GetEventHandlerFunction();
+
+            if (!handleEvent) handleEvent = zEntEvent;
+
+            handleEvent(base, base, eEventUIGroupFinishDeactivate, NULL);
+            group->deactivateTimer = 0.0f;
         }
     }
+
+
 }
 
+
+
+
+
+
+// expanded everywhere, debug size 0x28
+static void ChooseTransition(S32 param, S32 &transition)
+{
+    if (param != 0)
+    {
+        if (param < 0) transition = -1;
+        else transition = param - 1;
+    }
+}
+
+// size 0x968
 // 0x801CC3D0, size 0x968, line 179
-// TODO: void zUIGroupEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)
-//   locals: zUIGroup *toGroup; EventActionLegacy newParams; xBase *(*lookup)(unsigned long long); void (*handleEvent)(xBas
-//           e *, xBase *, unsigned int, Sext::EventAny *); bool forwardEvent; int transition; zScript *script; xBase *toPa
-//           ramWidgetPtr; EventActionLegacy *params; int count; int i
+void zUIGroupEventCB(xBase *from, xBase *to, U32 toEvent, Sext::EventAny *genericParams)
+{
+
+
+    zUIGroup *toGroup = (zUIGroup *)to;
+    EventActionLegacy newParams;
+
+
+
+
+    xBase *(*lookup)(U64) = zUIGroup::GetUIDLookupFunction();
+
+    if (!lookup) lookup = zSceneFindObject;
+    void (*handleEvent)(xBase *, xBase *, U32, Sext::EventAny *) = zUIGroup::GetEventHandlerFunction();
+
+    if (!handleEvent) handleEvent = zEntEvent;
+
+    bool forwardEvent = true;
+    S32 transition;
+    zScript *script;
+
+    switch (toEvent)
+    {
+    case eEventUIGroupActivate:
+    {
+        EventActionLegacy *params = (EventActionLegacy *)genericParams;
+        xBase *toParamWidgetPtr = NULL;
+        if (params && params->paramWidgetAssetID.Get())
+        {
+            toParamWidgetPtr = zSceneFindObject(params->paramWidgetAssetID.Get());
+
+            if (!toParamWidgetPtr) toParamWidgetPtr = (xBase *)xSTFindAsset(params->paramWidgetAssetID.Get(), NULL);
+        }
+        forwardEvent = false;
+
+
+
+        toGroup->flags |= 0x1;
+
+
+        ChooseTransition((S32)params->param1, toGroup->toPrevious);
+        if (toParamWidgetPtr)
+            toGroup->previousGroup = (zUIGroup *)toParamWidgetPtr;
+
+
+        transition = 0;
+
+        ChooseTransition((S32)params->param0, transition);
+
+
+
+        if (toGroup->asset->activations.size() && transition >= 0)
+        {
+
+
+            script = (zScript *)lookup(toGroup->asset->activations[transition].Get());
+
+
+            handleEvent(to, script, eEventRun, NULL);
+        }
+
+        break;
+    }
+    case eEventUIGroupDeactivate:
+    {
+        EventActionLegacy *params = (EventActionLegacy *)genericParams;
+        if (params && params->paramWidgetAssetID.Get())
+        {
+            xBase *toParamWidgetPtr = zSceneFindObject(params->paramWidgetAssetID.Get());
+            if (!toParamWidgetPtr)
+                toParamWidgetPtr = (xBase *)xSTFindAsset(params->paramWidgetAssetID.Get(), NULL);
+        }
+        forwardEvent = false;
+
+
+
+
+
+        transition = toGroup->toPrevious;
+
+        ChooseTransition((S32)params->param0, transition);
+
+
+
+        if (toGroup->asset->deactivations.size() && transition >= 0)
+        {
+
+
+            toGroup->flags |= 0x4;
+
+            script = (zScript *)lookup(toGroup->asset->deactivations[transition].Get());
+
+
+
+            toGroup->deactivateTimer = zScriptGetTotalTime(script);
+
+            handleEvent(to, script, eEventRun, NULL);
+        }
+        else
+            zEntEvent(toGroup, eEventUIGroupFinishDeactivate);
+
+        break;
+    }
+    case eEventUIGroupFinishDeactivate:
+        forwardEvent = false;
+
+
+
+        toGroup->flags &= ~(0x1 | 0x4);
+
+
+
+        if (toGroup->flags & 0x8)
+        {
+
+
+
+
+            toGroup->flags &= ~0x8;
+            toGroup->flags |= 0x2;
+
+
+
+
+
+
+
+
+
+
+            newParams.param0 = (F32)(toGroup->nextActivateTransition + 1);
+            newParams.param1 = (F32)(toGroup->nextDeactivateTransition + 1);
+            newParams.param2 = 0.0f;
+            newParams.param3 = 0.0f;
+            newParams.paramWidgetAssetID.Set(toGroup->id);
+            handleEvent(to, toGroup->nextGroup, eEventUIGroupActivate, &newParams);
+        }
+        else if (toGroup->flags & 0x10)
+        {
+
+
+
+
+            toGroup->flags &= ~0x10;
+            toGroup->previousGroup->flags &= ~0x2;
+
+
+
+
+
+
+
+
+
+            newParams.param0 = (F32)(toGroup->previousGroup->fromNext + 1);
+            newParams.param1 = 0.0f;
+            newParams.param2 = 0.0f;
+            newParams.param3 = 0.0f;
+            newParams.paramWidgetAssetID.Set(0);
+            handleEvent(to, toGroup->nextGroup, eEventUIGroupActivate, &newParams);
+
+            toGroup->previousGroup = NULL;
+        }
+        break;
+    case eEventUIGroupSetNextGroup:
+    {
+        EventActionLegacy *params = (EventActionLegacy *)genericParams;
+
+        if (params && params->paramWidgetAssetID.Get())
+        {
+            xBase *toParamWidgetPtr = zSceneFindObject(params->paramWidgetAssetID.Get());
+            if (!toParamWidgetPtr)
+                toParamWidgetPtr = (xBase *)xSTFindAsset(params->paramWidgetAssetID.Get(), NULL);
+        }
+        forwardEvent = false;
+
+        ChooseTransition((S32)params->param0, toGroup->toNext);
+        ChooseTransition((S32)params->param1, toGroup->fromNext);
+        ChooseTransition((S32)params->param2, toGroup->nextActivateTransition);
+
+        ChooseTransition((S32)params->param3, toGroup->nextDeactivateTransition);
+
+        toGroup->nextGroup = (zUIGroup *)xSTFindAsset(params->paramWidgetAssetID.Get(), NULL);
+
+        break;
+    }
+    case eEventUIGroupGoToNextGroup:
+        forwardEvent = false;
+
+
+
+
+
+
+        toGroup->flags |= 0x8;
+
+
+
+
+
+
+
+
+
+        newParams.param0 = (F32)(toGroup->toNext + 1);
+        newParams.param1 = 0.0f;
+        newParams.param2 = 0.0f;
+        newParams.param3 = 0.0f;
+        newParams.paramWidgetAssetID.Set(0);
+        handleEvent(to, to, eEventUIGroupDeactivate, &newParams);
+
+        break;
+    case eEventUIGroupGoToPreviousGroup:
+        forwardEvent = false;
+
+
+
+
+
+
+
+        if (toGroup->previousGroup)
+            toGroup->flags |= 0x10;
+
+
+
+
+
+
+
+
+
+        newParams.param0 = (F32)(toGroup->toPrevious + 1);
+        newParams.param1 = 0.0f;
+        newParams.param2 = 0.0f;
+        newParams.param3 = 0.0f;
+        newParams.paramWidgetAssetID.Set(0);
+        handleEvent(to, to, eEventUIGroupDeactivate, &newParams);
+
+        break;
+    case eEventUIGroupSetTransitions:
+    {
+        EventActionLegacy *params = (EventActionLegacy *)genericParams;
+
+        if (params && params->paramWidgetAssetID.Get())
+        {
+            xBase *toParamWidgetPtr = zSceneFindObject(params->paramWidgetAssetID.Get());
+            if (!toParamWidgetPtr)
+                toParamWidgetPtr = (xBase *)xSTFindAsset(params->paramWidgetAssetID.Get(), NULL);
+        }
+        forwardEvent = false;
+        ChooseTransition((S32)params->param0, toGroup->toPrevious);
+        ChooseTransition((S32)params->param1, toGroup->toNext);
+        ChooseTransition((S32)params->param2, toGroup->fromNext);
+
+        break;
+    }
+    }
+
+
+    if (forwardEvent)
+    {
+        S32 count = toGroup->count;
+
+        if (toGroup->flags & 0x20)
+            handleEvent(from, toGroup->items[xrand_RandomChoice(count)].member, toEvent, genericParams);
+        else
+            for (S32 i = 0; i < count; i++)
+                handleEvent(from, toGroup->items[i].member, toEvent, genericParams);
+    }
+
+
+}

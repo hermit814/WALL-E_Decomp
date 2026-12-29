@@ -1,9 +1,22 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
 extern const hkClass hkpShapeClass;
+
+//
+// hkpSphereRepShape
+//
 extern const hkClass hkpSphereRepShapeClass;
 
-
-
 const hkClass hkpSphereRepShapeClass(
-    "hkpSphereRepShape", &hkpShapeClass, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    "hkpSphereRepShape",
+    &hkpShapeClass, // parent
+    sizeof(hkpSphereRepShape),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    0, // members
+    0,
+    0, // defaults
+    0, // attributes
+    0);

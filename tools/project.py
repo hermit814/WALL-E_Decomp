@@ -1687,6 +1687,7 @@ def generate_objdiff_config(
         "Wii/1.0RC1": "mwcc_42_140",
         "Wii/0x4201_127": "mwcc_42_142",
         "Wii/0x4201_127_game": "mwcc_42_142",  # closest stock build, see tools/patch_compilers.py
+        "Wii/0x4201_127_gen": "mwcc_42_142",
         "Wii/0x4201_127_msl": "mwcc_42_142",
         "Wii/1.0a_havok": "mwcc_42_142",
         "Wii/1.0a_scaleform": "mwcc_42_142",

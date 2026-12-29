@@ -1,185 +1,444 @@
-// 0x801CEFA0, size 0x10, line 53
-void World::_OGUI_MotionEntity::Deactivate() {
-    this->Destroy();
+// zUIMgr.cpp: written by hand, 15 of 15 functions match the original (REV0).
+
+// the list of all elements of the user interface of a scene: updates and draws them
+OG_ASSET_TYPE(UI_Motion, eBaseTypeUIMotion)
+
+bool zSystemUIShowing;
+bool zSystemUIShowingChanged;
+bool zPausedBeforeSystemUIShowing;
+
+#define MAX_UI_ELEMENTS 512
+
+
+
+
+
+
+
+namespace UIMgr
+{
+
+
+
+
+
+bool returningToTitle;
+bool noPressStart;
+bool alreadyPaused;
+bool pauseEnabled = true;
+U32 uiDisabledWhenPadMissing;
 }
 
-// 0x801CEFB0, size 0x50, line 53
-void World::_OGUI_MotionEntity::Destroy() {
-    this->~_OGUI_MotionEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
 
-// 0x801CF060, size 0x8, line 53
-void World::_OGUI_MotionSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
 
-// 0x801CF070, size 0x4C, line 53
-World::EntityStub *World::_OGUI_MotionSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
 
-// 0x801CF0C0, size 0x18, line 53
-void World::_OGUI_MotionSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
 
-// 0x801CF0E0, size 0x68, line 53
-World::Entity *World::_OGUI_MotionSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World18_OGUI_MotionEntity;
-        *(int *)t1 = 0x49814600;
-    }
-    return (World::Entity *)t1;
+
+
+
+
+
+
+zUI *uiElements[MAX_UI_ELEMENTS];
+S32 uiElementCount;
+bool uiHDREnabled;
+bool uiAnyActive = true;
+bool screenLetterBoxActive;
+F32 afterTimer;
+
+tweak_callback uiCallbacks;
+
+// expanded everywhere, debug size 0x60
+static void sendPauseToWdiget(zUI *ui)
+{
+    if (xBaseIsEnabled(ui) && (ui->focus || ui->asset))
+        ui->Signal(eEventPadPressStart);
 }
 
 // 0x801CF190, size 0xCC, line 220
-void sendPadPressStartEvent(int a0) {
-    zUI **v1;
-    zUI *t3;
-    int j;
-    zUI *t1;
-    zUI *element;
-    if (a0) {
-        t1 = uiElements[0];
-        j = 1;
-        v1 = uiElements + 1;
-        element = t1;
-        while (j < uiElementCount) {
-            t3 = *v1;
-            if (element->baseFlags & 1) {
-                if (element->focus || element->asset) {
-                    element->Signal(element, 0x1be6503e);
-                }
-            }
-            j++;
-            element = t3;
-            v1++;
+void sendPadPressStartEvent(S32 port)
+{
+
+
+    if (port)
+    {
+        zUI *element_next;
+        zUI *element = uiElements[0];
+
+        for (S32 j = 1; j < uiElementCount; j++)
+        {
+            element_next = uiElements[j];
+            sendPauseToWdiget(element);
+            element = element_next;
         }
-        if (element->baseFlags & 1) {
-            if (element->focus || element->asset) {
-                element->Signal(element, 0x1be6503e);
-            }
-        }
+        sendPauseToWdiget(element);
     }
+
+
+
+
+
+
+
+
 }
 
 // 0x801CF260, size 0xC, line 280
-float zUIGetTimer() {
+F32 zUIGetTimer()
+{
     return afterTimer;
 }
 
-// 0x801CF270, size 0x464, line 299
-// TODO: void zUIMgrInit(zScene *)
-//   locals: int tidx; zUIText *ui1; zUIImage *ui2; zUIModel *ui3; zUIBox *ui4; zUIUserString *ui5; zUIController *ui7; zSc
-//           aleform *ui8; int i; UIMotionCommandAsset *cmd; Sext::UI_Motion *asset; unsigned int j; UIMotionCommandColor *
-//           color
+// expanded everywhere, debug size 0xC
+void zUISetTimer(F32 value)
+{
+    afterTimer = value;
+}
 
-#ifdef NON_MATCHING
-// 0x801CF6E0, size 0x1BC, line 489. Compiles, but does not match the original code.
-void zUIMgrUpdate(float dt) {
-    zScene *t1 = globals.sceneCur;
-    int t2 = (int)&Debug::quaternionFormatter + 0x50000;
-    *(unsigned char *)((char *)t2 + 0x25c9) = 0;
-    if (t1 && t1->sceneID == 0x4d4e5553) {
-        *(unsigned char *)((char *)t2 + 0x25cb) = 0;
-    }
-    if (uiAnyActive) {
-        int v1 = t2 + 9688;
-        int i = 0;
-        while (i < *(int *)((char *)t2 + 0x2dd8)) {
-            *(unsigned char *)((char *)*(int *)v1 + 0xc2) = *(unsigned char *)((char *)*(int *)v1 + 0xc1);
-            v1 += 4;
-            i++;
-        }
-        if (*(float *)((char *)t2 + 0x2de0) != 0.0f) {
-            float t3 = *(float *)((char *)t2 + 0x2de0) - dt;
-            *(float *)((char *)t2 + 0x2de0) = t3;
-            if (t3 <= 0.0f) {
-                *(float *)((char *)t2 + 0x2de0) = 0.0f;
-            }
-        }
-        int t4 = t2 + 9528;
-        zCinematic *t5 = globals.runningCinematic;
-        *(unsigned char *)((char *)t2 + 0x2538) = 1;
-        *(unsigned char *)((char *)t4 + 0x1) = 1;
-        *(unsigned char *)((char *)t4 + 0x2) = 1;
-        *(unsigned char *)((char *)t4 + 0x3) = 1;
-        if (!t5 && !globals.runningCameraFly) {
-            if (xScreenFade_FadeInProgress()) {
-                zUI::bAllowSelectInput = false;
-            } else {
-                zUI::bAllowSelectInput = true;
-            }
-        } else {
-            zUI::bAllowSelectInput = false;
-        }
-        uiAnyActive = false;
-        int v2 = 0;
-        int v3 = t2 + 9688;
-        while (v2 < *(int *)((char *)t2 + 0x2dd8)) {
-            if (*(unsigned short *)((char *)*(int *)v3 + 0xe) & 1) {
-                if ((*(unsigned char *)((char *)*(int *)v3 + 0xc1) || *(unsigned char *)((char *)*(int *)v3 + 0xc0)) || *(int *)((char *)*(int *)v3 + 0xcc)) {
-                    ((VObj_1C_25_6488 *)*(int *)v3)->f25(dt);
-                    uiAnyActive = true;
+void zUIMgrUpdateOrder();
+void zUIMgrReset();
+void zUIMgrEnablePause(bool enabled);
+
+// 0x801CF270, size 0x464, line 299
+void zUIMgrInit(zScene *s)
+{
+    uiElementCount = 0;
+
+
+
+
+
+
+
+
+
+
+
+    zUITextInitSystem();
+
+
+    zScaleform::StaticReset();
+
+
+    int tidx;
+    tidx = GetAssetTypeIndex(eBaseTypeUIText);
+    zUIText *ui1 = (zUIText *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui1++;
+
+    tidx = GetAssetTypeIndex(eBaseTypeUIImage);
+    zUIImage *ui2 = (zUIImage *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui2++;
+
+    tidx = GetAssetTypeIndex(eBaseTypeUIModel);
+    zUIModel *ui3 = (zUIModel *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui3++;
+
+    tidx = GetAssetTypeIndex(eBaseTypeUIBox);
+    zUIBox *ui4 = (zUIBox *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui4++;
+
+    tidx = GetAssetTypeIndex(eBaseTypeUIUserString);
+    zUIUserString *ui5 = (zUIUserString *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui5++;
+
+    tidx = GetAssetTypeIndex(eBaseTypeUIController);
+    zUIController *ui7 = (zUIController *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui7++;
+
+    tidx = GetAssetTypeIndex(eBaseTypeScaleformPlayer);
+    zScaleform *ui8 = (zScaleform *)s->baseList[tidx];
+    for (S32 i = 0; i < s->baseCount[tidx]; i++)
+        uiElements[uiElementCount++] = ui8++;
+
+
+
+
+
+
+
+
+
+
+    if (IsSubSetOfLanguage(xSTGetLocalizationEnum(), LANG_KOREAN))
+    {
+        S32 i = 0;
+        for (;;)
+        {
+            Sext::UI_Motion *asset = (Sext::UI_Motion *)xSTFindAssetByType(eBaseTypeUIMotion, i++, NULL);
+            if (!asset)
+                break;
+            UIMotionCommandAsset *cmd = (UIMotionCommandAsset *)(asset + 1);
+            for (U32 j = 0; j < asset->cmdCount; j++)
+            {
+                switch (cmd->type)
+                {
+                case k_ZUIMOTIONCMD_COLOR:
+                {
+                    UIMotionCommandColor *color = &cmd->color;
+                    if ((color->startRed == 0x5F || color->startRed == 0x61) && color->startGreen == 0xC5 && color->startBlue == 0xFF)
+                        color->startRed = color->startGreen = color->startBlue = 0xDF;
+                    if ((color->endRed == 0x5F || color->endRed == 0x61) && color->endGreen == 0xC5 && color->endBlue == 0xFF)
+                        color->endRed = color->endGreen = color->endBlue = 0xDF;
+                }
+
+                case k_ZUIMOTIONCMD_MOVE:
+                case k_ZUIMOTIONCMD_SCALE:
+                case k_ZUIMOTIONCMD_ROTATE:
+                case k_ZUIMOTIONCMD_OPACITY:
+                case k_ZUIMOTIONCMD_ABSOLUTE_SCALE:
+                case k_ZUIMOTIONCMD_BRIGHTNESS:
+                case k_ZUIMOTIONCMD_UV_SCROLL:
+                case k_ZUIMOTIONCMD_VISIBILITY:
+
+                    cmd = xMEMADVANCE(cmd, sizeof(UIMotionCommandAsset));
+                    break;
+
+                default:
+
+
+                    cmd = xMEMADVANCE(cmd, sizeof(UIMotionCommandAsset));
+                    break;
                 }
             }
-            v2++;
-            v3 += 4;
+        }
+    }
+
+    zUIMgrUpdateOrder();
+
+
+
+    xASSERT(uiElementCount < MAX_UI_ELEMENTS);
+    for (S32 i = 0; i < uiElementCount; i++)
+        uiElements[i]->Setup();
+
+
+    zUIMgrReset();
+}
+
+// expanded everywhere, debug size 0x68
+void zUIMgrReset()
+{
+    for (S32 i = 0; i < uiElementCount; i++)
+        uiElements[i]->Reset();
+
+    uiAnyActive = true;
+    zUIMgrEnablePause(true);
+}
+
+bool bladShowing;
+bool padUnplugged;
+
+// 0x801CF6E0, size 0x1BC, line 489
+void zUIMgrUpdate(F32 dt)
+{
+
+
+
+
+
+
+
+    zSystemUIShowingChanged = false;
+
+    if (globals.sceneCur && globals.sceneCur->sceneID == 'MNUS')
+        UIMgr::returningToTitle = false;
+
+
+
+
+
+
+
+
+
+
+
+    if (uiAnyActive)
+    {
+
+
+        for (S32 i = 0; i < uiElementCount; i++)
+        {
+
+
+
+
+
+
+            uiElements[i]->lastFocus = uiElements[i]->focus;
+        }
+
+        if (afterTimer)
+        {
+            afterTimer -= dt;
+
+
+            if (afterTimer <= 0.0f) afterTimer = 0.0f;
+        }
+
+
+        for (S32 i = 0; i < 4; i++) zUI::SetAllowPadActivationThisFrame(i, true);
+
+        if (globals.runningCinematic || globals.runningCameraFly || xScreenFade_FadeInProgress())
+            zUI::bAllowSelectInput = false;
+        else
+            zUI::bAllowSelectInput = true;
+
+
+        uiAnyActive = false;
+        for (S32 i = 0; i < uiElementCount; i++)
+        {
+
+
+
+
+
+            if (xBaseIsEnabled(uiElements[i]) && (uiElements[i]->focus || uiElements[i]->visible || uiElements[i]->motion))
+            {
+
+
+
+
+
+
+
+
+
+
+                uiElements[i]->Update(dt);
+
+
+
+                uiAnyActive = true;
+            }
+
+
+
+
+
+
+
+
+
+
+
         }
     }
 }
-#endif
 
 // 0x801CF8A0, size 0xC, line 897
-void zUIMgrEnablePause(bool a0) {
-    UIMgr::pauseEnabled = a0;
+void zUIMgrEnablePause(bool enabled)
+{
+
+    UIMgr::pauseEnabled = enabled;
 }
 
 // 0x801CF8B0, size 0xC, line 1026
-void zUIMgrSetScreenLetterBox(bool a0) {
-    screenLetterBoxActive = a0;
+void zUIMgrSetScreenLetterBox(bool value)
+{
+    screenLetterBoxActive = value;
+
+
+
+
+
+
+
 }
 
 // 0x801CF8C0, size 0xC, line 1038
-bool zUIMgrGetScreenLetterBox() {
+bool zUIMgrGetScreenLetterBox()
+{
     return screenLetterBoxActive;
 }
 
 // 0x801CF8D0, size 0xDC, line 1045
-void zUIMgrRender() {
-    zUI *t1;
-    bool inCinematic = globals.runningCinematic != 0;
-    int i = uiElementCount - 1;
-    for (; i >= 0; i--) {
-        t1 = uiElements[i];
-        if (t1->visible) {
-            if (!inCinematic || t1->baseFlags & 8) {
-                if ((unsigned char)t1->current.color.rgbaU32 && !uiHDREnabled) {
-                    if (!t1->IsForceHDR()) {
-                        t1->Render();
-                    }
-                }
+void zUIMgrRender()
+{
+
+
+
+
+
+
+
+
+
+
+
+    bool inCinematic = globals.runningCinematic != NULL;
+
+
+    for (S32 i = uiElementCount - 1; i >= 0; i--)
+    {
+
+        zUI *ui = uiElements[i];
+        if (ui->visible && (!inCinematic || ui->RenderInCinematic()) && (uiElements[i]->current.color.rgbaU32 & 0xFF))
+        {
+
+            if (!uiHDREnabled && !ui->IsForceHDR())
+            {
+
+                ui->Render();
             }
         }
     }
+
+
+
+
+}
+
+// expanded everywhere, debug size 0x54
+void zUIMgrExit(zScene *)
+{
+    for (S32 i = 0; i < uiElementCount; i++)
+        uiElements[i]->Exit();
+}
+
+// order of drawing: elements with a larger distance come last in the list and are drawn first (debug size 0x110)
+inline S32 ElementCompare::operator()(const void *A, const void *B) const
+{
+    if (!A)
+        return -1;
+    if (!B)
+        return 1;
+
+    const zUI *a = *(const zUI **)A;
+    const zUI *b = *(const zUI **)B;
+
+    if (a->current.position.z() != b->current.position.z())
+    {
+        return a->current.position.z() > b->current.position.z() ? 1 : -1;
+    }
+    else
+    {
+        U64 akey = a->GetSortKey();
+        U64 bkey = b->GetSortKey();
+        return akey < bkey ? 1 : akey > bkey ? -1 : 0;
+    }
+}
+
+// expanded everywhere, debug size 0x48
+void zUIMgrUpdateOrder()
+{
+    quicksort(uiElements, uiElementCount, sizeof(zUI *), ElementCompare());
+}
+
+// expanded everywhere, debug size 0xC
+void zUIMgrEnableHDR(bool enabled)
+{
+    uiHDREnabled = enabled;
 }
 
 // 0x801D0050, size 0x30, line 1235
-void zUIMgrSortList(zUI **a0, int a1) {
-    int tmp1;
-    *((unsigned char *)&tmp1) = 0;
-    quicksort<ElementCompare>(a0, a1, 4, (ElementCompare)&tmp1);
+void zUIMgrSortList(zUI **list, S32 count)
+{
+    quicksort(list, count, sizeof(zUI *), ElementCompare());
 }

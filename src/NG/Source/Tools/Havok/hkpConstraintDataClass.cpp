@@ -1,9 +1,10 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
 extern const hkClass hkReferencedObjectClass;
-extern const hkClass hkpConstraintDataClass;
 
-
+//
+// hkpConstraintData
+//
 static const hkInternalClassEnumItem hkpConstraintDataConstraintTypeEnumItems[] = {
     { 0, "CONSTRAINT_TYPE_BALLANDSOCKET" },
     { 1, "CONSTRAINT_TYPE_HINGE" },
@@ -28,12 +29,27 @@ static const hkInternalClassEnumItem hkpConstraintDataConstraintTypeEnumItems[] 
     { 101, "CONSTRAINT_TYPE_BALL_SOCKET_CHAIN" },
     { 102, "CONSTRAINT_TYPE_POWERED_CHAIN" },
 };
+
 static const hkInternalClassEnum hkpConstraintDataEnums[] = {
     { "ConstraintType", hkpConstraintDataConstraintTypeEnumItems, 22, 0, 0 },
 };
+
 static const hkInternalClassMember hkpConstraintDataClass_Members[] = {
-    { "userData", 0, 0, 30, 0, 0, 0x0, 8, 0 },
+    { "userData", 0, 0, hkClassMember::TYPE_ULONG, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpConstraintData, m_userData), 0 },
 };
 
+extern const hkClass hkpConstraintDataClass;
+
 const hkClass hkpConstraintDataClass(
-    "hkpConstraintData", &hkReferencedObjectClass, 12, 0, 0, reinterpret_cast<const hkClassEnum *>(hkpConstraintDataEnums), 1, reinterpret_cast<const hkClassMember *>(hkpConstraintDataClass_Members), 1, 0, 0, 0);
+    "hkpConstraintData",
+    &hkReferencedObjectClass, // parent
+    sizeof(hkpConstraintData),
+    0, // interfaces
+    0,
+    reinterpret_cast<const hkClassEnum *>(hkpConstraintDataEnums), // enums
+    1,
+    reinterpret_cast<const hkClassMember *>(hkpConstraintDataClass_Members), // members
+    HK_COUNT_OF(hkpConstraintDataClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

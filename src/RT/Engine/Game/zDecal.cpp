@@ -1,84 +1,95 @@
-// 0x800C6780, size 0x10, line 22
-void World::_OGDecalEntity::Deactivate() {
-    this->Destroy();
-}
+// zDecal.cpp: written by hand, 11 of 11 functions match the original (REV0).
 
-// 0x800C6790, size 0x50, line 22
-void World::_OGDecalEntity::Destroy() {
-    this->~_OGDecalEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
-
-// 0x800C6840, size 0x8, line 22
-void World::_OGDecalSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x800C6850, size 0x4C, line 22
-World::EntityStub *World::_OGDecalSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x800C68A0, size 0x18, line 22
-void World::_OGDecalSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x800C68C0, size 0x64, line 22
-World::Entity *World::_OGDecalSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World14_OGDecalEntity;
-        *(int *)t1 = 0x49af0000;
-    }
-    return (World::Entity *)t1;
-}
+OG_ASSET_TYPE(Decal, eBaseTypeDecal)
 
 // 0x800C6970, size 0x4, line 53
-extern "C" void init__6zDecalFPQ26zDecal9AssetType(void *, void *);
-void zDecal::Init(void *data, void *asset) {
-    init__6zDecalFPQ26zDecal9AssetType(data, asset);
+void zDecal::Init(void *data, void *asset)
+{
+    ((zDecal *)data)->init((AssetType *)asset);
 }
 
 // 0x800C6980, size 0x310, line 58
-// TODO: void zDecal::init(zDecal::AssetType *)
-//   locals: Overseer::Goodie *goodie; unsigned int i
+void zDecal::init(AssetType *decalAsset)
+{
+    asset = decalAsset;
+
+
+    xBaseInit(this, decalAsset);
+    baseType = eBaseTypeDecal;
+
+
+    emitInfo = (xDecal::emit_context *)xMEMALLOC(sizeof(xDecal::emit_context), 0, eMemMgrTag_Decal, 0);
+    memset(emitInfo, 0, sizeof(xDecal::emit_context));
+
+    Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(asset->entity, true);
+    if (goodie)
+        emitInfo->entity = (World::ImmediatePrototypeEntity *)goodie->entityHandle.entity;
+
+
+    emitInfo->flags = 24;
+    emitInfo->flags |= (asset->life <= 0.0f) ? 2 : 0;
+    emitInfo->owner = ("FOOT"[0] << 24) | ("FOOT"[1] << 16) | ("FOOT"[2] << 8) | "FOOT"[3];
+    emitInfo->priority = 0;
+    emitInfo->blend_mode = 0;
+    emitInfo->max_owned = 0;
+    emitInfo->life = (asset->life <= 0.0f) ? 1.0f : asset->life;
+
+    emitInfo->max_dist = (asset->range <= 0.0f) ? 5.0f : asset->range;
+    emitInfo->uv[0].assign(0.0f, 0.0f);
+    emitInfo->uv[1].assign(1.0f, 1.0f);
+    emitInfo->size.assign(asset->width, asset->height);
+    emitInfo->curve = NULL;
+
+    emitInfo->animRows = asset->animRows;
+    emitInfo->animCols = asset->animCols;
+    emitInfo->fps = asset->fps;
+    emitInfo->animTime = asset->animTime;
+    emitInfo->randomStart = asset->randomStart;
+
+
+    if (asset->curveNodes.size())
+    {
+        AssetType::CurveNode *nodes = (AssetType::CurveNode *)xMEMALLOC(asset->curveNodes.size() * sizeof(AssetType::CurveNode) * sizeof(AssetType::CurveNode), 0, eMemMgrTag_Decal, 0);
+
+        for (U32 i = 0; i < asset->curveNodes.size(); i++)
+        {
+            nodes[i].t = asset->curveNodes[i].t;
+            nodes[i].r = asset->curveNodes[i].r;
+            nodes[i].g = asset->curveNodes[i].g;
+            nodes[i].b = asset->curveNodes[i].b;
+            nodes[i].a = asset->curveNodes[i].a;
+            nodes[i].scale_x = asset->curveNodes[i].scale_x;
+            nodes[i].scale_y = asset->curveNodes[i].scale_y;
+        }
+
+        curve.reset(6, nodes, asset->curveNodes.size());
+        emitInfo->curve = &curve;
+    }
+    else
+        emitInfo->curve = NULL;
+}
 
 // 0x800C6C90, size 0x20, line 126
-float zDecal::getWidth() {
-    if (this->emitInfo) {
-        return this->emitInfo->size.x;
-    } else {
-        return this->asset->width;
-    }
+F32 zDecal::getWidth()
+{
+    if (emitInfo)
+        return emitInfo->size.x;
+    else
+        return asset->width;
 }
 
 // 0x800C6CB0, size 0x20, line 150
-void zDecal::setHeight(float a0) {
-    if (this->emitInfo) {
-        this->emitInfo->size.y = a0;
-        return;
-    } else {
-        this->asset->height = a0;
-        return;
-    }
+void zDecal::setHeight(F32 height)
+{
+    if (emitInfo)
+        emitInfo->size.y = height;
+    else
+        asset->height = height;
 }
 
 // 0x800C6CD0, size 0x18, line 159
-void zDecal::emit(const xMat4x3 &a0) {
-    if (!this->emitInfo) {
-        return;
-    }
-    xDecal::emit(*this->emitInfo, a0, 70);
+void zDecal::emit(const xMat4x3 &mat)
+{
+    if (emitInfo)
+        xDecal::emit(*emitInfo, mat, 70);
 }

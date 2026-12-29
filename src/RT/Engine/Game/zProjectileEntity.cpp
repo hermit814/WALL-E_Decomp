@@ -1,36 +1,104 @@
+// zProjectileEntity.cpp: written by hand, 1 of 1 functions match the original (REV0).
+
 // 0x8018A130, size 0x180, line 34
-void zProjectileEntity::LoadModel(World::ModelInstanceAsset *a0) {
-    this->modelInstanceAsset = a0;
-    xOGRenderHelper::ModelHelperInfo *t1 = xOGRenderHelper::ModelHelperInfo::Create();
-    this->modelRenderInfo = t1;
-    t1->Setup(this->modelInstanceAsset, (eShadow)2, &this->simpleShadowCache);
-    LoadModel_inl2(this->modelRenderInfo->modelArticle, World::WorldPrivate::primaryScene);
-    World::ModelInstanceAsset *t5 = this->modelInstanceAsset;
-    World::ModelPrototypeEntity *t6 = xOGRenderHelper::GetModelPrototypeEntity(t5);
-    if (!t6) {
-        this->boundRadius = 0.25f;
-    } else {
-        World::CollisionMeshBlobEntity *t7 = t6->collmeshBlob;
-        if (!t7) {
-            this->boundRadius = 0.25f;
-        } else {
-            float v3;
-            if (((const World::CollisionMeshBlobEntity *)t7)->triMesh.AABBExtents[0] > ((const World::CollisionMeshBlobEntity *)t7)->triMesh.AABBExtents[1]) {
-                v3 = ((const World::CollisionMeshBlobEntity *)t7)->triMesh.AABBExtents[0];
-            } else {
-                v3 = ((const World::CollisionMeshBlobEntity *)t7)->triMesh.AABBExtents[1];
-            }
-            float v4 = t7->triMesh.AABBExtents[2];
-            if (!(v3 > v4)) {
-                ;
-            } else if (t7->triMesh.AABBExtents[0] > t7->triMesh.AABBExtents[1]) {
-                v4 = t7->triMesh.AABBExtents[0];
-            } else {
-                v4 = t7->triMesh.AABBExtents[1];
-            }
-            this->boundRadius = v4;
+void zProjectileEntity::LoadModel(World::ModelInstanceAsset *asset)
+{
+
+    modelInstanceAsset = asset;
+
+
+    modelRenderInfo = xOGRenderHelper::ModelHelperInfo::Create();
+
+    modelRenderInfo->Setup(modelInstanceAsset, (eShadow)2, &simpleShadowCache);
+
+
+
+    modelRenderInfo->Show();
+
+
+    World::ModelPrototypeEntity *proto = xOGRenderHelper::GetModelPrototypeEntity(modelInstanceAsset);
+
+    if (!proto)
+    {
+
+        boundRadius = 0.25f;
+    }
+    else
+    {
+        World::CollisionMeshBlobEntity *collMesh = proto->collmeshBlob;
+        if (!collMesh)
+        {
+
+
+            boundRadius = 0.25f;
+        }
+        else
+        {
+            dxTriMeshData *triMeshData = &collMesh->triMesh;
+
+
+
+            boundRadius = MAX(MAX(triMeshData->AABBExtents[0], triMeshData->AABBExtents[1]), triMeshData->AABBExtents[2]);
         }
     }
-    Graphics::SimpleShadow_CacheInit(&this->simpleShadowCache, this->modelRenderInfo->modelArticle, 2.0f * this->boundRadius);
-    this->simpleShadowCache.flags |= 8;
+
+
+    Graphics::SimpleShadow_CacheInit(&simpleShadowCache, modelRenderInfo->modelArticle, 2.0f * boundRadius);
+    simpleShadowCache.flags |= 8;
+}
+
+// inlined everywhere, size 0x4C
+void zProjectileEntity::FreeModel()
+{
+    modelRenderInfo->DeferDestroy();
+    modelRenderInfo = NULL;
+    modelInstanceAsset = NULL;
+}
+
+// inlined everywhere, size 0x74
+void zProjectileEntity::Render(bool heldByPlayer)
+{
+    modelRenderInfo->SetPos(*GetMat());
+    if (heldByPlayer)
+        modelRenderInfo->SetLightKit(&World::GetPrimaryScene()->kitArray[2]);
+    else
+        modelRenderInfo->SetLightKit(&World::GetPrimaryScene()->kitArray[3]);
+}
+
+// inlined everywhere, size 0x4C
+void zProjectileEntity::Setup(zProjectileController *controller, zProjectileLaunchData *launchData)
+{
+    SetPos(&launchData->launchPos);
+    SetDir(&launchData->launchDir);
+}
+
+// inlined everywhere, size 0x3C
+void zProjectileEntity::SetDir(const xVec3 *dir)
+{
+    static const xVec3 hintUp = { 0.0f, 1.0f, 0.0f };
+    xMat3x3LookVec5(matrix, dir->x, dir->y, dir->z, hintUp);
+}
+
+// inlined everywhere, size 0x98
+void zProjectileEntity::RotateX(F32 speed, F32 dt)
+{
+    xMat3x3 rot;
+    xMat3x3RotC(&rot, GetRight()->x, GetRight()->y, GetRight()->z, speed * dt);
+    xMat3x3Mul(&matrix, &matrix, &rot);
+}
+
+// inlined everywhere, size 0x98
+void zProjectileEntity::RotateY(F32 speed, F32 dt)
+{
+    xMat3x3 rot;
+    xMat3x3RotC(&rot, GetUp()->x, GetUp()->y, GetUp()->z, speed * dt);
+    xMat3x3Mul(&matrix, &matrix, &rot);
+}
+
+// inlined everywhere, size 0x98
+void zProjectileEntity::RotateZ(F32 speed, F32 dt)
+{
+    xMat3x3 rot;
+    xMat3x3RotC(&rot, GetAt()->x, GetAt()->y, GetAt()->z, speed * dt);
+    xMat3x3Mul(&matrix, &matrix, &rot);
 }

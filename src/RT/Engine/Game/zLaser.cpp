@@ -1,233 +1,471 @@
+// zLaser.cpp: written by hand, 15 of 15 functions match the original (REV0).
+
 // 0x800E50A0, size 0xE8, line 60
-void zLaser::Init(xEnt *a0, zTarget *a1) {
-    this->owner = a0;
-    this->target = a1;
-    this->targetFilterList = 0;
-    this->targetFilterListSize = 0;
-    this->filterListSize = 0;
-    this->upgraded = false;
-    this->upgradeTimer = 0.0f;
-    this->basicLI.laserCI = 0;
-    this->basicLI.damage = 2.0f;
-    this->basicLI.damageRadius = 0.0f;
-    if (a0->baseType == 0x49840000 && *(int *)((char *)a0 + 0x7a8)) {
-        this->basicLI.speed = 500.0f;
-    } else {
-        this->basicLI.speed = 130.0f;
-    }
-    this->basicLI.lifeSpan = 3.0f;
-    this->basicLI.hitSource = (zHitSource)5;
-    this->basicLI.type = (eLaserType)1;
-    this->upgradedLI.laserCI = 0;
-    this->upgradedLI.damage = 6.0f;
-    this->upgradedLI.damageRadius = 5.0f;
-    if (a0->baseType == 0x49840000 && *(int *)((char *)a0 + 0x7a8)) {
-        this->upgradedLI.speed = 500.0f;
-    } else {
-        this->upgradedLI.speed = 130.0f;
-    }
-    this->upgradedLI.lifeSpan = 6.0f;
-    this->upgradedLI.hitSource = (zHitSource)5;
-    this->upgradedLI.type = (eLaserType)2;
+void zLaser::Init(xEnt *ent, zTarget *targ)
+{
+
+
+
+
+
+    owner = ent;
+
+
+    target = targ;
+
+    targetFilterList = NULL;
+    targetFilterListSize = 0;
+    filterListSize = 0;
+
+    upgraded = false;
+    upgradeTimer = 0.0f;
+
+
+
+
+
+
+    basicLI.laserCI = NULL;
+    basicLI.damage = 2.0f;
+    basicLI.damageRadius = 0.0f;
+    if (ent->baseType == eBaseTypePlayer && ((zPlayer *)ent)->eName != PLAYER_WALLE)
+        basicLI.speed = 500.0f;
+    else
+        basicLI.speed = 130.0f;
+
+    basicLI.lifeSpan = 3.0f;
+    basicLI.hitSource = zHS_LASER_PLAYER;
+
+
+
+
+
+
+
+
+    basicLI.type = eLaserType_Player_Basic;
+
+
+    upgradedLI.laserCI = NULL;
+    upgradedLI.damage = 6.0f;
+    upgradedLI.damageRadius = 5.0f;
+
+    if (ent->baseType == eBaseTypePlayer && ((zPlayer *)ent)->eName != PLAYER_WALLE)
+        upgradedLI.speed = 500.0f;
+    else
+        upgradedLI.speed = 130.0f;
+
+    upgradedLI.lifeSpan = 6.0f;
+    upgradedLI.hitSource = zHS_LASER_PLAYER;
+
+    upgradedLI.type = eLaserType_Player_Upgraded;
 }
 
 // 0x800E51A0, size 0x84, line 121
-void zLaser::Update(float dt) {
-    ((VObj_1C_6_663C *)&this->laserBase)->f6();
-    if (this->upgradeTimer > 0.0f) {
-        this->upgradeTimer -= dt;
-        if (this->upgradeTimer <= 0.0f) {
-            this->upgraded = false;
-            this->upgradeTimer = 0.0f;
+void zLaser::Update(F32 dt)
+{
+    // the debug code between the two parts, which this build lacks, uses it
+    LaserInfo *laserInfo = _GetCurrentLI();
+
+
+    laserBase.Update(dt);
+
+
+
+
+
+
+
+
+
+
+
+    if (upgradeTimer > 0.0f)
+    {
+        upgradeTimer -= dt;
+        if (upgradeTimer <= 0.0f)
+        {
+
+            Downgrade();
+            upgradeTimer = 0.0f;
         }
     }
+
+
+
+
+
+
+
+
+
+
+
 }
 
 // 0x800E5230, size 0x4, line 181
-void zLaser::EndUpdate(float a0) {
+void zLaser::EndUpdate(F32 dt)
+{
+
+
+
+
+
+
+
+
+
+
+
 }
 
 // 0x800E5240, size 0x14, line 199
-void zLaser::Exit() {
-    ((VObj_1C_10_663C *)&this->laserBase)->f10();
+void zLaser::Exit()
+{
+    laserBase.Exit();
 }
 
-#ifdef NON_MATCHING
-// 0x800E5260, size 0x1F8, line 204. Compiles, but does not match the original code.
-void zLaser::Shoot(const xVec3 *optTargetDir) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    float toHitDistance;
-    xVec3 targetDirection;
-    xVec3 centerPos;
-    xVec3 laserStartPos;
-    LaserInfo *v1;
-    if (!*(unsigned char *)((char *)this + 0x64) && !*(unsigned char *)((char *)this + 0x65)) {
-        v1 = &this->basicLI;
-    } else {
-        v1 = &this->upgradedLI;
+// 0x800E5260, size 0x1F8, line 204
+void zLaser::Shoot(const xVec3 *optTargetDir)
+{
+    LaserInfo *laserInfo = _GetCurrentLI();
+
+
+    zRunEntLaser *laser = &laserBase;
+
+    laser->_Create(laserInfo->laserCI);
+    laser->SetType(laserInfo->type);
+    laser->SetLaserDamage(laserInfo->damage, laserInfo->hitSource, zHT_GENERAL, laserInfo->damageRadius);
+    laser->SetSpeed(laserInfo->speed);
+    laser->SetLifeSpan(laserInfo->lifeSpan);
+    laser->ClearAlwaysKillOnHit();
+
+
+    for (int i = 0; i < filterListSize; i++)
+    {
+        laser->AddToFilter(filterList[i]);
     }
-    this->laserBase._Create((const zRuntimeEntityCreateInfo *)*(int *)v1);
-    *(int *)((char *)this + 0x128) = *(int *)((char *)v1 + 0x18);
-    float t1 = *(float *)((char *)v1 + 0x8);
-    int t2 = *(int *)((char *)v1 + 0x14);
-    *(float *)((char *)this + 0x118) = *(float *)((char *)v1 + 0x4);
-    *(int *)((char *)this + 0x120) = t2;
-    *(int *)((char *)this + 0x124) = 0;
-    *(float *)((char *)this + 0x11c) = t1;
-    *(float *)((char *)this + 0x110) = *(float *)((char *)v1 + 0xc);
-    this->laserBase.SetLifeSpan(*(float *)((char *)v1 + 0x10));
-    *(unsigned char *)((char *)this + 0x133) = 0;
-    zLaser *v2 = this;
-    int i = 0;
-    while (i < *(int *)((char *)this + 0x10)) {
-        this->laserBase.AddToFilter((xBase *)*(int *)((char *)v2 + 0x14));
-        v2 = (zLaser *)&v2->target;
-        i++;
+
+
+    xVec3 laserStartPos = target->GetTargetSourcePosition();
+    laser->SetStartPos(&laserStartPos);
+
+
+    if (targetEnt)
+    {
+        xVec3 centerPos;
+
+
+
+
+
+
+
+
+        _GetEntCenterFromAABB(targetEnt, centerPos);
+        laser->SetTargetPos(&centerPos, NULL);
+
+        target->targetDirLocked.Sub(centerPos, target->GetTargetSourcePosition());
     }
-    int t3 = *(int *)((char *)this + 0x4);
-    int t4 = *(int *)((char *)t3 + 0xa8);
-    *(int *)((char *)&laserStartPos + 0x4) = *(int *)((char *)t3 + 0xac);
-    *((int *)&laserStartPos) = t4;
-    *(int *)((char *)&laserStartPos + 0x8) = *(int *)((char *)t3 + 0xb0);
-    this->laserBase.SetStartPos(&laserStartPos);
-    if (*(int *)((char *)this + 0x24)) {
-        zLaser::_GetEntCenterFromAABB((const xEnt *)*(int *)((char *)this + 0x24), centerPos);
-        this->laserBase.SetTargetPos(&centerPos, 0);
-        int t5 = *(int *)((char *)this + 0x4);
-        int t6 = *(int *)((char *)t5 + 0xac);
-        int t7 = *(int *)((char *)t5 + 0xb0);
-        *(float *)((char *)t5 + 0xc) = centerPos.x - *(int *)((char *)t5 + 0xa8);
-        *(float *)((char *)t5 + 0x10) = centerPos.y - t6;
-        *(float *)((char *)t5 + 0x14) = centerPos.z - t7;
-    } else {
-        if (optTargetDir) {
-            this->laserBase.SetTargetDir(optTargetDir);
-            int t8 = *(int *)((char *)this + 0x4);
-            *(float *)((char *)t8 + 0xc) = *(float *)optTargetDir;
-            *(float *)((char *)t8 + 0x10) = *(float *)((char *)optTargetDir + 0x4);
-            *(float *)((char *)t8 + 0x14) = *(float *)((char *)optTargetDir + 0x8);
-        } else {
-            ((zTarget *)*(int *)((char *)this + 0x4))->GetDirection(targetDirection, toHitDistance, 0, (const hkBaseObject **)*(int *)((char *)this + 0xc), *(int *)((char *)this + 0x8));
-            this->laserBase.SetTargetDir(&targetDirection);
-            int t9 = *(int *)((char *)this + 0x4);
-            *(float *)((char *)t9 + 0xc) = targetDirection.x;
-            *(float *)((char *)t9 + 0x10) = targetDirection.y;
-            *(float *)((char *)t9 + 0x14) = targetDirection.z;
-        }
+
+    else if (optTargetDir)
+    {
+        laser->SetTargetDir(optTargetDir);
+
+        target->targetDirLocked = *optTargetDir;
     }
-    this->laserBase.Spawn();
-    this->laserBase.DecRefCount();
+    else
+    {
+        F32 toHitDistance;
+        xVec3 targetDirection;
+        target->GetDirection(targetDirection, toHitDistance, NULL, (const hkBaseObject **)targetFilterList, targetFilterListSize);
+
+        laser->SetTargetDir(&targetDirection);
+
+        target->targetDirLocked = targetDirection;
+    }
+
+    laser->Spawn();
+    laser->DecRefCount();
+
+
+
+
+
+
 }
-#endif
 
 // 0x800E5480, size 0x18, line 274
-void zLaser::Upgrade() {
-    this->upgradeTimer = 10.0f;
-    this->upgraded = true;
+void zLaser::Upgrade()
+{
+    upgradeTimer = 10.0f;
+    upgraded = true;
 }
 
 // 0x800E54A0, size 0xC, line 280
-void zLaser::PermanentlyUpgrade() {
-    this->permanentlyUpgraded = true;
+void zLaser::PermanentlyUpgrade()
+{
+    permanentlyUpgraded = true;
 }
 
 // 0x800E54B0, size 0x20, line 346
-xVec3 zLaser::GetStartPos() {
-    return this->target->targetSourceMatrix.pos;
+xVec3 zLaser::GetStartPos()
+{
+    xVec3 pos = target->GetTargetSourcePosition();
+
+    return pos;
 }
 
 // 0x800E54D0, size 0x14, line 365
-bool zLaser::CheckLOS(const xBase *a0, const xVec3 &a1, float a2) {
-    xEnt *t1 = this->owner;
-    return this->_CheckLOS(t1, a0, a1, a2);
+bool zLaser::CheckLOS(const xBase *targetBase, const xVec3 &targetPos, F32 minDist)
+{
+    return _CheckLOS(owner, targetBase, targetPos, minDist);
 }
 
 // 0x800E54F0, size 0x28, line 381
-LaserInfo *zLaser::_GetCurrentLI() {
-    if (this->upgraded || this->permanentlyUpgraded) {
-        return &this->upgradedLI;
-    } else {
-        return &this->basicLI;
-    }
+LaserInfo *zLaser::_GetCurrentLI()
+{
+    if (upgraded || permanentlyUpgraded)
+        return &upgradedLI;
+    else
+        return &basicLI;
 }
 
-#ifdef NON_MATCHING
-// 0x800E5520, size 0x228, line 390. Compiles, but does not match the original code.
-void zLaser::_GetEntCenterFromAABB(const xEnt *a0, xVec3 &center) {
-    if (a0->pRigidBody) {
+// 0x800E5520, size 0x228, line 390
+void zLaser::_GetEntCenterFromAABB(const xEnt *ent, xVec3 &center)
+{
+    xASSERT(ent);
+
+
+    if (ent->pRigidBody)
+    {
         hkTransform xform;
         hkAabb aabb;
-        xform.m_rotation.setCols(a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col0, a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col1, a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col2);
-        xform.setTranslation(a0->pRigidBody->m_motion.m_motionState.m_transform.m_translation);
-        a0->pRigidBody->m_collidable.m_shape->getAabbImpl(xform, 0.0f, aabb);
+
+        xform = ent->pRigidBody->getTransform();
+        ent->pRigidBody->getCollidable()->getShape()->getAabb(xform, 0.0f, aabb);
+
         hkVector4 aabbCenter;
-        aabbCenter.m_quad.m_a = aabb.m_min.m_quad.m_a + aabb.m_max.m_quad.m_a;
-        aabbCenter.m_quad.m_b = aabb.m_min.m_quad.m_b + aabb.m_max.m_quad.m_b;
-        aabbCenter.m_quad.m_a = ps_muls0(aabbCenter.m_quad.m_a, 0.5f);
-        aabbCenter.m_quad.m_b = ps_muls0(aabbCenter.m_quad.m_b, 0.5f);
-        xVec3Copy(&center, (const xVec3 *)&aabbCenter);
-        return;
+
+        aabbCenter.setAdd4(aabb.m_min, aabb.m_max);
+        aabbCenter.mul4(0.5f);
+        center.assign(aabbCenter.getSimdAt(0), aabbCenter.getSimdAt(1), aabbCenter.getSimdAt(2));
     }
-    if (a0->baseType == 0x49810280 && ((zNPCEntity *)a0)->pPhantomObject) {
-        hkTransform xform_2;
-        hkAabb aabb_2;
-        xform_2.m_rotation.setCols(((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col0, ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col1, ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col2);
-        xform_2.setTranslation(((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_translation);
-        ((zNPCEntity *)a0)->pPhantomObject->m_collidable.m_shape->getAabbImpl(xform_2, 0.0f, aabb_2);
-        hkVector4 aabbCenter_2;
-        aabbCenter_2.m_quad.m_a = aabb_2.m_min.m_quad.m_a + aabb_2.m_max.m_quad.m_a;
-        aabbCenter_2.m_quad.m_b = aabb_2.m_min.m_quad.m_b + aabb_2.m_max.m_quad.m_b;
-        aabbCenter_2.m_quad.m_a = ps_muls0(aabbCenter_2.m_quad.m_a, 0.5f);
-        aabbCenter_2.m_quad.m_b = ps_muls0(aabbCenter_2.m_quad.m_b, 0.5f);
-        xVec3Copy(&center, (const xVec3 *)&aabbCenter_2);
-        return;
+    else if (ent->baseType == eBaseTypeNPCEntity && ((zNPCEntity *)ent)->GetPhantomObject())
+    {
+        zNPCEntity *npcEnt = (zNPCEntity *)ent;
+        hkTransform xform;
+        hkAabb aabb;
+
+        xform = npcEnt->GetPhantomObject()->getTransform();
+        npcEnt->GetPhantomObject()->getCollidable()->getShape()->getAabb(xform, 0.0f, aabb);
+
+        hkVector4 aabbCenter;
+
+        aabbCenter.setAdd4(aabb.m_min, aabb.m_max);
+        aabbCenter.mul4(0.5f);
+        center.assign(aabbCenter.getSimdAt(0), aabbCenter.getSimdAt(1), aabbCenter.getSimdAt(2));
     }
-    center.assign(a0->bound.sph.center.x, a0->bound.sph.center.y, a0->bound.sph.center.z);
+    else
+    {
+
+        center = *xEntGetCenter(ent);
+    }
 }
-#endif
 
 // 0x80151FE0, size 0xD0, line 447
-static inline hkBool HasProp__(const hkpWorldObject *o, unsigned int k) {
- for (int i = 0; i < o->m_properties.m_size; i++) {
-  if (o->m_properties.m_data[i].m_key == k) return true;
- }
- return false;
-}
-static inline const hkpCdBody *Root__(const hkpCdBody *b) { while (b->m_parent) b = b->m_parent; return b; }
-static inline hkpWorldObject *Owner__(const hkpCdBody *b) { return (hkpWorldObject *)((char *)b + ((hkpCollidable *)b)->m_ownerOffset); }
-void zLaserLOSChecker::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
- hkpWorldObject *o = Owner__(Root__(&a0));
- xBase *base = (xBase *)o->m_userData;
- if (HasProp__(o, 7777)) {
-  return;
- }
- if (base && (base == this->ignoreStart || base == this->ignoreTarget)) {
-  return;
- }
- if (a1.m_hitFraction < this->minHitFraction) {
-  return;
- }
- this->m_earlyOutHitFraction = a1.m_hitFraction;
- if (!base) {
-  this->hitIt = true;
-  this->hitObj = 0;
- } else {
-  this->hitIt = true;
-  this->hitObj = base;
- }
+void zLaserLOSChecker::addRayHit(const hkpCdBody &cdBody, const hkpShapeRayCastCollectorOutput &hitInfo)
+{
+
+    hkpWorldObject *worldObject = hkGetWorldObject(cdBody.getRootCollidable());
+    xBase *base = (xBase *)worldObject->getUserData();
+
+
+    if (worldObject->hasProperty(7777))
+        return;
+
+    if (base && (base == ignoreStart || base == ignoreTarget))
+        return;
+
+
+    if (hitInfo.m_hitFraction < minHitFraction)
+        return;
+
+
+    m_earlyOutHitFraction = hitInfo.m_hitFraction;
+
+    if (!base)
+    {
+        hitIt = true;
+        hitObj = NULL;
+        return;
+    }
+
+    hitIt = true;
+    hitObj = base;
 }
 
 // 0x800E5760, size 0x2A0, line 482
-// TODO: bool zLaser::_CheckLOS(const xBase *, const xBase *, const xVec3 &, float)
-//   locals: xVec3 startPos; float minHitFraction; zLaserLOSChecker losChecker; hkMonitorStream *mStream; hkMonitorStream::
-//           TimerCommand *h
+bool zLaser::_CheckLOS(const xBase *startBase, const xBase *targetBase, const xVec3 &targetPos, F32 minDist)
+{
+
+
+
+
+    xVec3 startPos = GetStartPos();
+
+
+    F32 minHitFraction = minDist / xVec3Dist(&targetPos, &startPos);
+
+    zLaserLOSChecker losChecker(startBase, targetBase, minHitFraction);
+
+    HK_TIMER_BEGIN("zLaser_CheckLOS", HK_NULL);
+    xHavok_TestRayInSimWorld(hkVector4(startPos.x, startPos.y, startPos.z, 0.0f), hkVector4(targetPos.x, targetPos.y, targetPos.z, 0.0f), losChecker, 13, NULL);
+
+
+
+    HK_TIMER_END();
+
+    return !losChecker.HitIt();
+}
 
 // 0x800E5A80, size 0x2A4, line 505
-// TODO: void zLaser::_CheckMultipleLOS(const hkVector4 &, const hkVector4 *, int, zLaser::zLaserLOSCombinedCollector *, unsigned int, const hkpCollisionFilter *)
-//   locals: int inputSize; int aabbSize; char *cache; hkpWorldRayCastInput *dynInputs; char *aabbCache; hkAabb aabb; hkpWo
-//           rldRayCaster rayCaster; int stride; bool earlyOut; int i; int offset; int iterationRays
+void zLaser::_CheckMultipleLOS(const hkVector4 &startPos, const hkVector4 *target_array, int rays, zLaser::zLaserLOSCombinedCollector *collector_array, U32 filterInfo, const hkpCollisionFilter *filter)
+{
+
+
+    int inputSize = rays * sizeof(hkpWorldRayCastInput);
+    int aabbSize = xHavok_GetWorld()->getBroadPhase()->getAabbCacheSize();
+
+    char *cache;
+    hkpWorldRayCastInput *dynInputs;
+    char *aabbCache;
+
+
+    cache = hkAllocateStack<char>(inputSize + aabbSize);
+    dynInputs = (hkpWorldRayCastInput *)cache;
+    aabbCache = cache + inputSize;
+
+    hkAabb aabb;
+
+    aabb.m_min = startPos;
+    aabb.m_max = startPos;
+
+    if (!filter)
+        filter = xHavok_GetWorld()->getCollisionFilter();
+
+
+
+    for (int i = 0; i < rays; i++)
+    {
+        dynInputs[i].m_from = startPos;
+        dynInputs[i].m_filterInfo = 13;
+        dynInputs[i].m_to = target_array[i];
+
+
+        aabb.m_min.setMin4(aabb.m_min, target_array[i]);
+        aabb.m_max.setMax4(aabb.m_max, target_array[i]);
+    }
+
+
+
+
+    xHavok_GetWorld()->getBroadPhase()->calcAabbCache(aabb, aabbCache);
+
+
+
+
+    hkpWorldRayCaster rayCaster;
+
+    int stride = 10;
+    bool earlyOut = false;
+    for (int offset = 0; offset < rays && !earlyOut; offset += stride)
+    {
+
+        int iterationRays = stride;
+        if (offset + stride > rays)
+            iterationRays = rays - offset;
+
+        rayCaster.castRaysFromSinglePoint(*xHavok_GetWorld()->getBroadPhase(), dynInputs + offset, iterationRays, filter, aabbCache, collector_array + offset, sizeof(zLaserLOSCombinedCollector));
+
+
+
+
+
+
+
+
+        for (int i = 0; i < iterationRays; i++)
+        {
+            if (collector_array[offset + i].HitIt() == false)
+            {
+                earlyOut = true;
+                break;
+            }
+        }
+    }
+
+    hkDeallocateStack<char>(cache);
+}
 
 // 0x800E5D30, size 0x37C, line 590
-// TODO: bool zLaser::CheckMultipleLOS(zLaser::LOSInfo *, int, int *, bool)
-//   locals: hkVector4 target_array[1000]; zLaser::zLaserLOSCombinedCollector collector_array[1000]; hkVector4 startPos; bo
-//           ol ret; int i; float minHitFraction; hkMonitorStream *mStream; hkMonitorStream::TimerCommand *h
+bool zLaser::CheckMultipleLOS(zLaser::LOSInfo *info, int rays, int *hitValue, bool a3)
+{
+
+
+
+
+    hkVector4 target_array[1000];
+    zLaserLOSCombinedCollector collector_array[1000];
+    hkVector4 startPos(GetStartPos().x, GetStartPos().y, GetStartPos().z, 0.0f);
+
+    for (int i = 0; i < rays; i++)
+    {
+
+        F32 minHitFraction = info[i].minDist / startPos.distanceTo3(info[i].targetPos);
+
+
+        collector_array[i].init(owner, info[i].targetBase, minHitFraction, &info[i].hit);
+        target_array[i] = info[i].targetPos;
+    }
+
+    HK_TIMER_BEGIN("xHavok_TestRaysInSimWorld", HK_NULL);
+
+
+
+
+
+
+
+
+
+
+    _CheckMultipleLOS(startPos, target_array, rays, collector_array, 13, NULL);
+
+
+
+
+
+
+
+
+    HK_TIMER_END();
+
+
+    bool ret = false;
+    for (int i = 0; i < rays; i++)
+    {
+        if (!info[i].hit)
+        {
+
+
+
+
+            *hitValue = i;
+            ret = true;
+            break;
+        }
+    }
+
+    return ret;
+}

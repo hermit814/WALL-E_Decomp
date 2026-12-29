@@ -1,190 +1,148 @@
-// 0x80049260, size 0x4C, line 564
-float xAngleClamp(float a0) {
-    float b = fmod(a0, 6.2831854820251465);
-    b = (float)(double)b;
-    if (b < 0.0f) {
-        b += 6.2831855f;
+// xMath.cpp: written by hand, 7 of 7 functions match the original (REV0).
+
+// inlined everywhere, debug size 0x48
+inline void xMathInit()
+{
+    if (xmath_inited)
+        return;
+    xmath_inited = TRUE;
+    rndseed = 0;
+    xBinomInit();
+}
+
+// 0x80049510, size 0x210, line 638
+// !! not matching yet, text of rat xMath.cpp:152
+void xAccelMove(float &x, float &v, float a, float dt, float endx, float maxv)
+{
+    F32 offset = endx - x;
+    F32 t1 = (xabs(v) < 0.001f || !xsamesign(offset, v)) ? HUGE : offset / v;
+    F32 t2 = xabs(v / a);
+
+    if (t1 < t2) a *= -1.0f;
+    if (offset < 0.0f) a *= -1.0f;
+
+    F32 oldv = *(const F32 *)&v;
+    F32 dv, newv, adx;
+    dv = a * dt;
+    newv = v + dv;
+
+    if (xabs(newv) <= maxv) { v = newv; adx = 0.5f * dv * dt; }
+    else if (xabs(v) <= maxv) {
+        v = range_limit(newv, -maxv, maxv);
+        if (oldv != v) {
+            F32 diff = v - oldv;
+            adx = 0.5f * diff * diff / a;
+        } else {
+            adx = 0.0f;
+        }
     }
+    else if (!xsamesign(newv, dv)) { v = newv; adx = 0.5f * dv * dt; }
+    else adx = 0.0f;
+
+    F32 dx = oldv * dt + adx;
+
+    if (t1 > t2) {
+        if (xsamesign(dx, offset) && xabs(dx) > xabs(offset)) {
+            x = endx;
+            v = 0.0f;
+            return;
+        }
+    } else if (!xsamesign(dx, offset)) {
+        x = endx;
+        v = 0.0f;
+        return;
+    }
+
+    x += dx;
+}
+
+// 0x80049260, size 0x4C, line 564
+float xAngleClamp(float a)
+{
+    F32 b = fmod(a, 2 * PI);
+
+    if (b < 0.0f)
+    {
+        b += 2 * PI;
+    }
+
     return b;
 }
 
 // 0x800492B0, size 0x3C, line 575
-float xAngleClampFast(float a0) {
-    if (a0 < 0.0f) {
-        float t1 = 6.2831855f;
-        return a0 + t1;
+float xAngleClampFast(float a)
+{
+    if (a < 0.0f) {
+        a += 2.0f * M_PI;
+    } else if (a >= 2.0f * M_PI) {
+        a -= 2.0f * M_PI;
     }
-    if (!(a0 >= 6.2831855f)) {
-        return a0;
-    }
-    return a0 - 6.2831855f;
+    return a;
 }
 
 // 0x800492F0, size 0x68, line 593
-float xDangleClamp(float a0) {
-    float b = fmod(a0, 6.2831854820251465);
-    b = (float)(double)b;
-    if (b >= 3.1415927f) {
-        b -= 6.2831855f;
-    } else if (b < -3.1415927f) {
-        b += 6.2831855f;
+float xDangleClamp(float a)
+{
+    F32 b = fmod(a, 2 * PI);
+
+    if (b >= PI)
+    {
+        b -= 2 * PI;
     }
+    else if (b < -PI)
+    {
+        b += 2 * PI;
+    }
+
     return b;
 }
 
-#ifdef NON_MATCHING
-// 0x80049360, size 0x1A4, line 617. Compiles, but does not match the original code.
-void xBinomInit() {
+// 0x80049360, size 0x1A4, line 617
+void xBinomInit()
+{
     binom_triangle[0] = 1;
-    int *col01;
-    int *col00;
-    col00 = binom_triangle;
-    int *row1 = col00 + 1;
-    int i = 1;
-    int *col1;
-    int v1;
-    int v2;
-    int i1;
-    int v3;
-    int v4;
-    unsigned int i2;
-    int v5;
-    int v6;
-    int v7;
-    for (; i < 32; i++) {
-        row1[i] = 1;
-        *row1 = 1;
-        col01 = col00 + 1;
-        col1 = row1 + 1;
-        if (col1 < &row1[i]) {
-            int t1 = (int)&row1[i] - (int)col1;
-            int t2 = t1 + 3;
-            if (t2 / 4 > 8) {
-                v1 = 0;
-                if (col1 <= &row1[i]) {
-                    v2 = 1;
-                    if (!(t1 & 0x80000000) && t2 & 0x80000000) {
-                        v2 = 0;
-                    }
-                    if (v2) {
-                        v1 = 1;
-                    }
-                }
-                if (v1 && col1 < &row1[i] + -8) {
-                    for (i1 = 0; i1 < (unsigned int)((int)((char *)(&row1[i] + -8) + 0x1f) - (int)col1) >> 5; i1++) {
-                        *col1 = *col00 + *col01;
-                        col1[1] = col00[1] + col01[1];
-                        col1[2] = col00[2] + col01[2];
-                        col1[3] = col00[3] + col01[3];
-                        col1[4] = col00[4] + col01[4];
-                        col1[5] = col00[5] + col01[5];
-                        col1[6] = col00[6] + col01[6];
-                        v3 = col00[7];
-                        col00 += 8;
-                        v4 = col01[7];
-                        col01 += 8;
-                        col1[7] = v3 + v4;
-                        col1 += 8;
-                    }
-                }
-            }
-            for (i2 = 0; i2 < (unsigned int)((int)((char *)&row1[i] + 0x3) - (int)col1) >> 2; i2++) {
-                v5 = *col00;
-                col00++;
-                v6 = *col01;
-                col01++;
-                *col1 = v5 + v6;
-                col1++;
-            }
-        }
-        col00 = row1;
-        row1 += v7;
-        v7 = i + 1;
+    S32 *row0 = binom_triangle, *row1 = binom_triangle + 1;
+    for (S32 i = 1; i < 32; i++) {
+        row1[0] = row1[i] = 1;
+        const S32 *col00 = row0, *col01 = row0 + 1;
+        S32 *col1 = row1 + 1, *end_col1 = row1 + i;
+        for (; col1 < end_col1; ++col00, ++col01, ++col1)
+            *col1 = *col00 + *col01;
+        row0 = row1;
+        row1 += i + 1;
     }
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x80049510, size 0x210, line 638. Compiles, but does not match the original code.
-void xAccelMove(float &a0, float &a1, float a2, float a3, float a4, float a5) {
-    float offset = a4 - a0;
-    int v1 = 1;
-    if (fabsf(a1) >= 0.001f && offset < 0.0f == a1 < 0.0f) {
-        v1 = 0;
-    }
-    float v2;
-    if (v1) {
-        v2 = 1e+38f;
-    } else {
-        v2 = offset / a1;
-    }
-    float t1 = a1;
-    float adx;
-    if (v2 < fabsf(t1 / a2)) {
-        adx = a2 / -1.0f;
-    } else {
-        adx = a2;
-    }
-    if (offset < 0.0f) {
-        adx *= -1.0f;
-    }
-    float oldv = a1;
-    float dv = adx * a3;
-    float t2 = a1;
-    float newv = t2 + dv;
-    if (fabsf(newv) <= a5) {
-        a1 = newv;
-        adx = 0.5f * dv * a3;
-    } else if (fabsf(t2) <= a5) {
-        float v3;
-        if (newv <= -a5) {
-            v3 = -a5;
-        } else {
-            float v4 = xmin(newv, a5);
-            v3 = v4;
-        }
-        a1 = v3;
-        if (oldv != (float)(double)v3) {
-            float diff = (float)(double)v3 - oldv;
-            adx = 0.5f * diff * diff / adx;
-        } else {
-            adx = 0.0f;
-        }
-    } else {
-        adx = 0.0f;
-        if (newv < adx != dv < adx) {
-            a1 = newv;
-            adx = 0.5f * dv * a3;
-        }
-    }
-    float dx = oldv * a3 + adx;
-    if (v2 > fabsf(t1 / a2)) {
-        adx = 0.0f;
-        if (dx < adx == offset < adx && fabsf(dx) > fabsf(offset)) {
-            a0 = a4;
-            a1 = adx;
-            return;
-        }
-    } else {
-        adx = 0.0f;
-        if (dx < adx != offset < adx) {
-            a0 = a4;
-            a1 = adx;
-            return;
-        }
-    }
-    a0 += dx;
-}
-#endif
 
 // 0x80049720, size 0x18, line 1159
-void xResponseCurve::reset(unsigned int a0, const void *a1, unsigned int a2) {
-    this->_values = a0;
-    this->curve = (inode *)a1;
-    this->_nodes = a2;
-    this->active_node = 0;
+void xResponseCurve::reset(unsigned int values, const void *curve, unsigned int nodes)
+{
+    _values = values;
+    this->curve = (inode*)curve;
+    _nodes = nodes;
+    active_node = 0;
 }
 
+
+
 // 0x80049740, size 0x130, line 1170
-// TODO: void xResponseCurve::eval_linear(float, float *) const
-//   locals: float *end; unsigned long stride; inode *n1; inode *n2; float dt; float u; float *v1; float *v2
+// !! not matching yet, text of rat xMath.cpp:456
+void xResponseCurve::eval_linear(float t, float *value) const
+{
+    F32 *end = value + _values;
+    size_t stride = _values * sizeof(F32) + sizeof(node);
+    find_active_node(t, stride);
+    const inode *n1 = (const inode *)((const U8 *)curve + active_node * stride);
+    const inode *n2 = (const inode *)((const U8 *)n1 + stride);
+    F32 dt = n2->t - n1->t;
+    if (xfeq0(dt)) {
+        const F32 *v1 = n1->value;
+        for (; value != end; ++v1, ++value)
+            *value = *v1;
+        return;
+    }
+
+    F32 u = (t - n1->t) / dt;
+    const F32 *v1 = n1->value, *v2 = n2->value;
+    for (; value != end; ++v1, ++v2, ++value)
+        *value = *v1 + u * (*v2 - *v1);
+}

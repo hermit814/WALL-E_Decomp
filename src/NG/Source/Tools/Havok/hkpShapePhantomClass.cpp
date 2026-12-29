@@ -1,16 +1,27 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
-struct hkpShapePhantom {
-    static const hkInternalClassMember Members[];
-};
 extern const hkClass hkMotionStateClass;
 extern const hkClass hkpPhantomClass;
-extern const hkClass hkpShapePhantomClass;
 
-
+//
+// hkpShapePhantom
+//
 const hkInternalClassMember hkpShapePhantom::Members[] = {
-    { "motionState", &hkMotionStateClass, 0, 25, 0, 0, 0x0, 160, 0 },
+    { "motionState", &hkMotionStateClass, 0, hkClassMember::TYPE_STRUCT, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpShapePhantom, m_motionState), 0 },
 };
 
+extern const hkClass hkpShapePhantomClass;
+
 const hkClass hkpShapePhantomClass(
-    "hkpShapePhantom", &hkpPhantomClass, 336, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkpShapePhantom::Members), 1, 0, 0, 0);
+    "hkpShapePhantom",
+    &hkpPhantomClass, // parent
+    sizeof(hkpShapePhantom),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpShapePhantom::Members), // members
+    HK_COUNT_OF(hkpShapePhantom::Members),
+    0, // defaults
+    0, // attributes
+    0);

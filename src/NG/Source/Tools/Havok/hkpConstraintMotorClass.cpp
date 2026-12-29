@@ -1,9 +1,10 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
 extern const hkClass hkReferencedObjectClass;
-extern const hkClass hkpConstraintMotorClass;
 
-
+//
+// hkpConstraintMotor
+//
 static const hkInternalClassEnumItem hkpConstraintMotorMotorTypeEnumItems[] = {
     { 0, "TYPE_INVALID" },
     { 1, "TYPE_POSITION" },
@@ -12,13 +13,29 @@ static const hkInternalClassEnumItem hkpConstraintMotorMotorTypeEnumItems[] = {
     { 4, "TYPE_CALLBACK" },
     { 5, "TYPE_MAX" },
 };
+
 static const hkInternalClassEnum hkpConstraintMotorEnums[] = {
     { "MotorType", hkpConstraintMotorMotorTypeEnumItems, 6, 0, 0 },
 };
-const hkInternalClassEnum *hkpConstraintMotorMotorTypeEnum = &hkpConstraintMotorEnums[0];
+
+const hkClassEnum *hkpConstraintMotorMotorTypeEnum = reinterpret_cast<const hkClassEnum *>(&hkpConstraintMotorEnums[0]);
+
 static const hkInternalClassMember hkpConstraintMotorClass_Members[] = {
-    { "type", 0, hkpConstraintMotorMotorTypeEnum, 24, 3, 0, 0x0, 8, 0 },
+    { "type", 0, hkpConstraintMotorMotorTypeEnum, hkClassMember::TYPE_ENUM, hkClassMember::TYPE_INT8, 0, 0, HK_OFFSET_OF(hkpConstraintMotor, m_type), 0 },
 };
 
+extern const hkClass hkpConstraintMotorClass;
+
 const hkClass hkpConstraintMotorClass(
-    "hkpConstraintMotor", &hkReferencedObjectClass, 12, 0, 0, reinterpret_cast<const hkClassEnum *>(hkpConstraintMotorEnums), 1, reinterpret_cast<const hkClassMember *>(hkpConstraintMotorClass_Members), 1, 0, 0, 0);
+    "hkpConstraintMotor",
+    &hkReferencedObjectClass, // parent
+    sizeof(hkpConstraintMotor),
+    0, // interfaces
+    0,
+    reinterpret_cast<const hkClassEnum *>(hkpConstraintMotorEnums), // enums
+    1,
+    reinterpret_cast<const hkClassMember *>(hkpConstraintMotorClass_Members), // members
+    HK_COUNT_OF(hkpConstraintMotorClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

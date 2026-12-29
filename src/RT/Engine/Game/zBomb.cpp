@@ -1,234 +1,240 @@
-#ifdef NON_MATCHING
-// 0x800CCBB0, size 0x1E4, line 90. Compiles, but does not match the original code.
-namespace {
-void hkBombCdBodyPairCollector::addCdBodyPair(const hkpCdBody &a0, const hkpCdBody &a1) {
-    const hkpCdBody *v1;
-    for (v1 = &a0; v1->m_parent; v1 = v1->m_parent) {
-    }
-    const hkpCdBody *v2;
-    for (v2 = &a1; v2->m_parent; v2 = v2->m_parent) {
-    }
-    if (v1 != (const hkpCdBody *)this->ignored && *(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc) && *(unsigned short *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc) + 0xe) & 32) {
-        unsigned int v3 = this->collidingEntitiesCount;
-        int i;
-        for (i = 0; i < (int)this->collidingEntitiesCount; i++) {
-            if ((unsigned int)*(int *)((char *)this + v3 * 16 - 0x4) == (unsigned int)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc)) {
-                break;
-            }
-            v3--;
-        }
-        if (!v3) {
-            if (this->collidingEntitiesCount < 64) {
-                this->collidingEntities[this->collidingEntitiesCount].ent = (xEnt *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc);
-                int v4;
-                if (*(int *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc) + 0x58)) {
-                    v4 = *(int *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc) + 0x58) + 48;
-                } else {
-                    v4 = *(int *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc) + 0x3c) + 80;
+// zBomb.cpp: written by hand, 7 of 7 functions match the original (REV0).
+
+#define MAX_COLLIDING_ENTITIES 64
+
+// inlined everywhere, debug size 0x78 (hkTransform.inl)
+inline hkTransform::hkTransform(const hkQuaternion &q, const hkVector4 &t)
+{
+    m_translation = t;
+    m_rotation.set(q);
+}
+
+// inlined everywhere, debug size 0x5c (hkQuaternion.inl)
+inline hkQuaternion::hkQuaternion(const hkVector4 &axis, float angle)
+{
+    setAxisAngle(axis, angle);
+}
+
+// inlined everywhere, debug size 0x180
+inline void hkBombCdBodyPairCollector::CheckAndAddCollidable(const hkpCollidable *collidable)
+{
+    if (collidable != ignored)
+    {
+        hkpWorldObject *owner = (hkpWorldObject *)collidable->getOwner();
+
+        if (owner->getUserData())
+        {
+            xEnt *ent = (xEnt *)owner->getUserData();
+
+            if (ent->baseFlags & k_XBASE_IS_ENTITY)
+            {
+                unsigned int i;
+                for (i = collidingEntitiesCount; i > 0; i--)
+                {
+                    if (collidingEntities[i - 1].ent == ent)
+                        break;
                 }
-                unsigned int t1 = this->collidingEntitiesCount;
-                this->collidingEntities[t1].pos.x = *(float *)v4;
-                this->collidingEntities[t1].pos.y = *(float *)((char *)v4 + 0x4);
-                this->collidingEntities[t1].pos.z = *(float *)((char *)v4 + 0x8);
-                this->collidingEntitiesCount++;
-            } else {
-                this->m_earlyOut.m_bool = 1;
+
+                if (i == 0)
+                {
+                    if (collidingEntitiesCount < MAX_COLLIDING_ENTITIES)
+                    {
+                        collidingEntities[collidingEntitiesCount].ent = ent;
+                        collidingEntities[collidingEntitiesCount].pos = ent->frame ? ent->frame->mat.pos : *xEntGetPos(ent);
+                        collidingEntitiesCount++;
+                    }
+                    else
+                    {
+                        m_earlyOut = true;
+                    }
+                }
             }
         }
     }
-    if (v2 == (const hkpCdBody *)this->ignored) {
-        return;
-    }
-    int t2 = *(int *)((char *)v2 + ((hkpCollidable *)v2)->m_ownerOffset + 0xc);
-    if (!t2) {
-        return;
-    }
-    if (!(*(unsigned short *)((char *)t2 + 0xe) & 32)) {
-        return;
-    }
-    unsigned int v5 = this->collidingEntitiesCount;
-    int i1;
-    for (i1 = 0; i1 < (int)this->collidingEntitiesCount; i1++) {
-        if ((unsigned int)*(int *)((char *)this + v5 * 16 - 0x4) == (unsigned int)t2) {
-            break;
-        }
-        v5--;
-    }
-    if (v5) {
-        return;
-    }
-    if (this->collidingEntitiesCount < 64) {
-        this->collidingEntities[this->collidingEntitiesCount].ent = (xEnt *)t2;
-        int v6;
-        if (*(int *)((char *)t2 + 0x58)) {
-            v6 = *(int *)((char *)t2 + 0x58) + 48;
-        } else {
-            v6 = *(int *)((char *)t2 + 0x3c) + 80;
-        }
-        unsigned int t3 = this->collidingEntitiesCount;
-        this->collidingEntities[t3].pos.x = *(float *)v6;
-        this->collidingEntities[t3].pos.y = *(float *)((char *)v6 + 0x4);
-        this->collidingEntities[t3].pos.z = *(float *)((char *)v6 + 0x8);
-        this->collidingEntitiesCount++;
-        return;
-    }
-    this->m_earlyOut.m_bool = 1;
+}
+
+// 0x800CCBB0, size 0x1E4, line 90
+void hkBombCdBodyPairCollector::addCdBodyPair(const hkpCdBody &bodyA, const hkpCdBody &bodyB)
+{
+    const hkpCollidable *collidableA = bodyA.getRootCollidable();
+    const hkpCollidable *collidableB = bodyB.getRootCollidable();
+
+    CheckAndAddCollidable(collidableA);
+    CheckAndAddCollidable(collidableB);
+}
+
+namespace
+{
+// inlined everywhere, debug size 0xf8
+hkpShapePhantom *getPhantom(const xBound &bound)
+{
+    hkpSphereShape *shape = new hkpSphereShape(bound.sph.r);
+
+    hkTransform transform(hkQuaternion(hkVector4(0.0f, 1.0f, 0.0f, 0.0f), 0.0f), hkVector4(bound.sph.center.x, bound.sph.center.y, bound.sph.center.z, 0.0f));
+
+    hkpSimpleShapePhantom *phantom = new hkpSimpleShapePhantom(shape, transform, 13);
+
+    shape->removeReference();
+
+    return phantom;
+}
+
+// inlined everywhere, debug size 0xc0
+xVec3 getKnockback(const xBound *explosion, const xVec3 &target, float away_speed, float up_speed)
+{
+    xVec3 knockback;
+    xVec3Sub(&knockback, &target, &explosion->sph.center);
+    knockback.y = 0.0f;
+    knockback.safe_normalize(xVec3::m_Null);
+    knockback *= away_speed;
+    knockback.AddScale(xVec3::m_UnitAxisY, up_speed);
+    return knockback;
+}
+
+// inlined everywhere, debug size 0x70
+bool checkNormal(const xVec3 *normal, const xBound *explosion, const xVec3 *target)
+{
+    xVec3 diff;
+    xVec3Sub(&diff, target, &explosion->sph.center);
+    return xVec3Dot(&diff, normal) >= 0.0f;
 }
 }
-#endif
+
+// inlined everywhere, debug size 0x6c
+inline void zBombManager::zBombDamageInfo::Set(xEnt *toEnt, int flags, xBase *from, float player_damage, float obj_damage, float npc_damage, zHitSource source, zHitTarget target, xVec3 knockback, xVec3 hitLocation)
+{
+    this->toEnt = toEnt;
+    this->flags = flags;
+    this->from = from;
+    this->player_damage = player_damage;
+    this->obj_damage = obj_damage;
+    this->npc_damage = npc_damage;
+    this->source = source;
+    this->target = target;
+    this->knockback = knockback;
+    this->hitLocation = hitLocation;
+}
 
 // 0x80084A40, size 0x1E4, line 258
-void sphere_damage(xEnt *fromEnt, const xVec3 &a1, float a2, float player_damage, float obj_damage, float npc_damage, float awayKnockback, float upKnockback, zHitSource hitSource, zHitTarget hitTarget, unsigned int hitFlags, const xVec3 *optNormalToChk) {
+void sphere_damage(xEnt *fromEnt, const xVec3 &epicenter, float blastRadius, float player_damage, float obj_damage, float npc_damage,
+                   float awayKnockback, float upKnockback, zHitSource hitSource, zHitTarget hitTarget, unsigned int hitFlags, const xVec3 *optNormalToChk)
+{
     xBound bound;
-    bound.type = 1;
-    bound.sph.center = a1;
-    bound.sph.r = a2;
-    if (gBombManager.inUpdateInUpdate == 0) {
-        OSLockMutex((int)&gBombManager.bombManagerCS);
-    }
-    int t1 = gBombManager.pendingBombs.size;
-    gBombManager.pendingBombs.size++;
-    zBombInfo *t2 = &gBombManager.pendingBombs.pool[t1];
-    t2->bound.type = bound.type;
-    t2->bound.pad[0] = bound.pad[0];
-    t2->bound.pad[1] = bound.pad[1];
-    t2->bound.pad[2] = bound.pad[2];
-    *(int *)((char *)t2 + 0x4) = *(int *)((char *)&bound + 0x4);
-    *(int *)((char *)t2 + 0x8) = *(int *)((char *)&bound + 0x8);
-    *(int *)((char *)t2 + 0xc) = *(int *)((char *)&bound + 0xc);
-    int *t3 = (int *)((char *)&bound + 0x10);
-    *(int *)((char *)t2 + 0x10) = *t3;
-    *(int *)((char *)t2 + 0x14) = *(int *)((char *)&bound + 0x14);
-    *(int *)((char *)t2 + 0x18) = *(int *)((char *)&bound + 0x18);
-    *(int *)((char *)t2 + 0x1c) = *(int *)((char *)&bound + 0x1c);
-    *(int *)((char *)t2 + 0x20) = *(int *)((char *)&bound + 0x20);
-    *(int *)((char *)t2 + 0x24) = *(int *)((char *)&bound + 0x24);
-    t2->bound.mat = bound.mat;
-    t2->fromEnt = fromEnt;
-    t2->player_damage = player_damage;
-    t2->obj_damage = obj_damage;
-    t2->npc_damage = npc_damage;
-    t2->awayKnockback = awayKnockback;
-    t2->upKnockback = upKnockback;
-    t2->hitSource = hitSource;
-    t2->hitTarget = hitTarget;
-    t2->hitFlags = hitFlags;
-    if (optNormalToChk) {
-        t2->optNormalToChkStorage.x = optNormalToChk->x;
-        t2->optNormalToChkStorage.y = optNormalToChk->y;
-        t2->optNormalToChkStorage.z = optNormalToChk->z;
-        t2->optNormalToChk = &t2->optNormalToChkStorage;
-    } else {
-        t2->optNormalToChk = 0;
-    }
-    if (!(char)gBombManager.inUpdateInUpdate) {
-        OSUnlockMutex((int)&gBombManager.bombManagerCS);
-    }
+    bound.type = k_XBOUNDTYPE_SPHERE;
+    bound.sph.center = epicenter;
+    bound.sph.r = blastRadius;
+    bound_damage(bound, fromEnt, player_damage, obj_damage, npc_damage, awayKnockback, upKnockback, hitSource, hitTarget, hitFlags, optNormalToChk);
 }
 
 // 0x80084C70, size 0x40, line 293
-zBombManager::~zBombManager() {
+zBombManager::~zBombManager()
+{
 }
 
-#ifdef NON_MATCHING
-// 0x80084CB0, size 0x2C8, line 299. Compiles, but does not match the original code.
-void zBombManager::UpdateInUpdate() {
-    zCombatDamageInfo tmp3;
-    zCombatDamageInfo tmp2;
-    zCombatDamageInfo tmp1;
-    OSLockMutex((int)&this->bombManagerCS);
-    this->inUpdateInUpdate = true;
-    unsigned int pendingSize = this->pendingDamages.size;
-    if (pendingSize) {
-        unsigned int i = 0;
-        int v4;
-        for (v4 = 0; i < pendingSize; i++, v4 += 56) {
-            int t1 = *(int *)((char *)this + v4 + 0x608);
-            if ((unsigned int)*(int *)((char *)t1 + 0x8) == 0x49840000 && *(float *)((char *)this + v4 + 0x614) > 0.0f) {
-                tmp3.flags = *(int *)((char *)this + v4 + 0x60c);
-                tmp3.from = (xBase *)*(int *)((char *)this + v4 + 0x610);
-                tmp3.damage = *(float *)((char *)this + v4 + 0x614);
-                tmp3.source = (zHitSource)*(int *)((char *)this + v4 + 0x620);
-                tmp3.target = (zHitTarget)*(int *)((char *)this + v4 + 0x624);
-                *(int *)((char *)&tmp3 + 0x18) = *(int *)((char *)this + v4 + 0x62c);
-                *(int *)((char *)&tmp3 + 0x14) = *(int *)((char *)this + v4 + 0x628);
-                *(int *)((char *)&tmp3 + 0x1c) = *(int *)((char *)this + v4 + 0x630);
-                *(int *)((char *)&tmp3 + 0x24) = *(int *)((char *)this + v4 + 0x638);
-                *(int *)((char *)&tmp3 + 0x20) = *(int *)((char *)this + v4 + 0x634);
-                *(int *)((char *)&tmp3 + 0x28) = *(int *)((char *)this + v4 + 0x63c);
-                tmp3.direction = xVec3::m_Null;
-                zCombatDamage((xEnt *)t1, tmp3);
-            } else if (*(unsigned short *)((char *)t1 + 0xe) & 256 && *(float *)((char *)this + v4 + 0x61c) > 0.0f) {
-                tmp2.flags = *(int *)((char *)this + v4 + 0x60c);
-                tmp2.from = (xBase *)*(int *)((char *)this + v4 + 0x610);
-                tmp2.damage = *(float *)((char *)this + v4 + 0x61c);
-                tmp2.source = (zHitSource)*(int *)((char *)this + v4 + 0x620);
-                tmp2.target = (zHitTarget)*(int *)((char *)this + v4 + 0x624);
-                *(int *)((char *)&tmp2 + 0x18) = *(int *)((char *)this + v4 + 0x62c);
-                *(int *)((char *)&tmp2 + 0x14) = *(int *)((char *)this + v4 + 0x628);
-                *(int *)((char *)&tmp2 + 0x1c) = *(int *)((char *)this + v4 + 0x630);
-                *(int *)((char *)&tmp2 + 0x24) = *(int *)((char *)this + v4 + 0x638);
-                *(int *)((char *)&tmp2 + 0x20) = *(int *)((char *)this + v4 + 0x634);
-                *(int *)((char *)&tmp2 + 0x28) = *(int *)((char *)this + v4 + 0x63c);
-                tmp2.direction = xVec3::m_Null;
-                zCombatDamage((xEnt *)*(int *)((char *)this + v4 + 0x608), tmp2);
-            } else if (*(float *)((char *)this + v4 + 0x618) > 0.0f) {
-                if (zSceneInMultiplayerShootingGallery() && (unsigned int)*(int *)((char *)*(int *)((char *)this + v4 + 0x610) + 0x8) == 0x49840000 && *(int *)((char *)this + v4 + 0x608)) {
-                    switch (*(int *)((char *)*(int *)((char *)this + v4 + 0x608) + 0x8)) {
-                    case 1233453056:
-                    case 1233649664:
-                        zEntEvent((xBase *)*(int *)((char *)this + v4 + 0x610), 0, (xBase *)*(int *)((char *)this + v4 + 0x608), 0x19a40215, 0, (ForceEvent)1);
-                        break;
-                    }
+// 0x80084CB0, size 0x2C8, line 299
+void zBombManager::UpdateInUpdate()
+{
+    bombManagerCS.Enter();
+    inUpdateInUpdate = true;
+
+    unsigned int pendingSize = pendingDamages.Size();
+
+    if (pendingSize > 0)
+    {
+        for (unsigned int i = 0; i < pendingSize; i++)
+        {
+            zBombDamageInfo &damageInfo = pendingDamages[i];
+
+            if (damageInfo.toEnt->baseType == eBaseTypePlayer && damageInfo.player_damage > 0.0f)
+            {
+                zCombatDamage(damageInfo.toEnt, zCombatDamageInfo(damageInfo.from, damageInfo.player_damage, damageInfo.source, damageInfo.target, damageInfo.knockback, damageInfo.hitLocation, xVec3::m_Null, damageInfo.flags));
+            }
+            else if ((damageInfo.toEnt->baseFlags & 0x100) && damageInfo.npc_damage > 0.0f)
+            {
+                zCombatDamage(damageInfo.toEnt, zCombatDamageInfo(damageInfo.from, damageInfo.npc_damage, damageInfo.source, damageInfo.target, damageInfo.knockback, damageInfo.hitLocation, xVec3::m_Null, damageInfo.flags));
+            }
+            else if (damageInfo.obj_damage > 0.0f)
+            {
+                if (zSceneInMultiplayerShootingGallery() && damageInfo.from->baseType == eBaseTypePlayer && damageInfo.toEnt && (damageInfo.toEnt->baseType == 0x49880000 || damageInfo.toEnt->baseType == 0x49850000))
+                {
+                    zEntEvent(damageInfo.from, 0, damageInfo.toEnt, 0x19A40215, NULL, FE_NO);
                 }
-                tmp1.flags = *(int *)((char *)this + v4 + 0x60c);
-                tmp1.from = (xBase *)*(int *)((char *)this + v4 + 0x610);
-                tmp1.damage = *(float *)((char *)this + v4 + 0x618);
-                tmp1.source = (zHitSource)*(int *)((char *)this + v4 + 0x620);
-                tmp1.target = (zHitTarget)*(int *)((char *)this + v4 + 0x624);
-                *(int *)((char *)&tmp1 + 0x18) = *(int *)((char *)this + v4 + 0x62c);
-                *(int *)((char *)&tmp1 + 0x14) = *(int *)((char *)this + v4 + 0x628);
-                *(int *)((char *)&tmp1 + 0x1c) = *(int *)((char *)this + v4 + 0x630);
-                *(int *)((char *)&tmp1 + 0x24) = *(int *)((char *)this + v4 + 0x638);
-                *(int *)((char *)&tmp1 + 0x20) = *(int *)((char *)this + v4 + 0x634);
-                *(int *)((char *)&tmp1 + 0x28) = *(int *)((char *)this + v4 + 0x63c);
-                tmp1.direction = xVec3::m_Null;
-                zCombatDamage((xEnt *)*(int *)((char *)this + v4 + 0x608), tmp1);
+
+                zCombatDamage(damageInfo.toEnt, zCombatDamageInfo(damageInfo.from, damageInfo.obj_damage, damageInfo.source, damageInfo.target, damageInfo.knockback, damageInfo.hitLocation, xVec3::m_Null, damageInfo.flags));
             }
         }
     }
-    this->pendingDamages.size = 0;
-    this->inUpdateInUpdate = false;
-    OSUnlockMutex((int)&this->bombManagerCS);
+
+    pendingDamages.Clear();
+
+    inUpdateInUpdate = false;
+    bombManagerCS.Exit();
 }
-#endif
 
 // 0x80084F80, size 0x5F4, line 365
-// TODO: void zBombManager::UpdateInHavok()
-//   locals: unsigned int pendingSize; unsigned int i; xEntAndPos *entAndPos; hkpCollisionInput *collInput; hkBombCdBodyPai
-//           rCollector bodyPairs; hkpShapePhantom *phantom; zBombInfo *bombInfo; unsigned int damageIndex; xVec3 hit; zBom
-//           bDamageInfo *damageInfo
+void zBombManager::UpdateInHavok()
+{
+    bombManagerCS.Enter();
+
+    unsigned int pendingSize = pendingBombs.Size();
+
+    if (pendingSize > 0)
+    {
+        for (unsigned int i = 0; i < pendingSize; i++)
+        {
+            zBombInfo &bombInfo = pendingBombs[i];
+
+            hkpShapePhantom *phantom = getPhantom(bombInfo.bound);
+
+            xHavok_ImmediateAddToSimWorldPhantom(phantom);
+
+            hkBombCdBodyPairCollector bodyPairs(phantom->getCollidable());
+
+            hkpCollisionInput *collInput = xHavok_GetWorld()->getCollisionInput();
+
+            phantom->getPenetrations(bodyPairs, collInput);
+
+            xHavok_ImmediateRemoveFromSimWorldPhantom(phantom);
+
+            const xEntAndPos *entAndPos;
+            for (entAndPos = bodyPairs.getFirstColl(); entAndPos; entAndPos = bodyPairs.getNextColl())
+            {
+                if (!bombInfo.optNormalToChk || checkNormal(bombInfo.optNormalToChk, &bombInfo.bound, &entAndPos->pos))
+                {
+                    xVec3 hit = getKnockback(&bombInfo.bound, entAndPos->pos, bombInfo.awayKnockback, bombInfo.upKnockback);
+
+                    unsigned int damageIndex = pendingDamages.Size();
+
+                    pendingDamages.Resize(damageIndex + 1);
+
+                    zBombDamageInfo &damageInfo = pendingDamages[damageIndex];
+
+                    damageInfo.Set(entAndPos->ent, bombInfo.hitFlags, bombInfo.fromEnt, bombInfo.player_damage, bombInfo.obj_damage, bombInfo.npc_damage, bombInfo.hitSource, bombInfo.hitTarget, hit, entAndPos->pos);
+                }
+            }
+        }
+    }
+
+    pendingBombs.Clear();
+
+    bombManagerCS.Exit();
+}
 
 // 0x80085A40, size 0x5C, line 452
-void zBombManager::SceneInit() {
-    if (!this->inUpdateInUpdate) {
-        OSLockMutex((int)&this->bombManagerCS);
-    }
-    this->pendingBombs.size = 0;
-    this->pendingDamages.size = 0;
-    if (!this->inUpdateInUpdate) {
-        OSUnlockMutex((int)&this->bombManagerCS);
-    }
+void zBombManager::SceneInit()
+{
+    SceneReset();
 }
 
 // 0x80085AA0, size 0x5C, line 458
-void zBombManager::SceneReset() {
-    if (!this->inUpdateInUpdate) {
-        OSLockMutex((int)&this->bombManagerCS);
-    }
-    this->pendingBombs.size = 0;
-    this->pendingDamages.size = 0;
-    if (!this->inUpdateInUpdate) {
-        OSUnlockMutex((int)&this->bombManagerCS);
-    }
+void zBombManager::SceneReset()
+{
+    if (!inUpdateInUpdate)
+        bombManagerCS.Enter();
+
+    pendingBombs.Clear();
+    pendingDamages.Clear();
+
+    if (!inUpdateInUpdate)
+        bombManagerCS.Exit();
 }

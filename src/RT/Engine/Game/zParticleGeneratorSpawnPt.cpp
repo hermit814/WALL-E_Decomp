@@ -1,62 +1,86 @@
-// 0x8014F330, size 0x10, line 8
-void World::_OGPartGenSpawnPtAssetEntity::Deactivate() {
-    this->Destroy();
-}
+// zParticleGeneratorSpawnPt.cpp: written by hand, 8 of 8 functions match the original (REV0).
 
-// 0x8014F340, size 0x50, line 8
-void World::_OGPartGenSpawnPtAssetEntity::Destroy() {
-    this->~_OGPartGenSpawnPtAssetEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
-
-// 0x8014F3F0, size 0x8, line 8
-void World::_OGPartGenSpawnPtAssetSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x8014F400, size 0x4C, line 8
-World::EntityStub *World::_OGPartGenSpawnPtAssetSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x8014F450, size 0x18, line 8
-void World::_OGPartGenSpawnPtAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x8014F470, size 0x64, line 8
-World::Entity *World::_OGPartGenSpawnPtAssetSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World28_OGPartGenSpawnPtAssetEntity;
-        *(int *)t1 = 0x49b00000;
-    }
-    return (World::Entity *)t1;
-}
+OG_ASSET_TYPE(PartGenSpawnPtAsset, eBaseTypePartGenSpawnPtAsset)
 
 // 0x8014F520, size 0x4, line 10
-void PGSpawnPtEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+void PGSpawnPtEventWrapper(xBase *from, xBase *to, U32 toEvent, Sext::EventAny *genericParams)
+{
+    ((zParticleGeneratorSpawnPt *)to)->HandleEvent(from, toEvent, genericParams);
+}
+
+// inlined everywhere
+zParticleGeneratorSpawnPt::zParticleGeneratorSpawnPt(PartGenSpawnPtAsset *spawnAsset) : removeParticles(false), asset(spawnAsset), generatorSpawnPtIdx(-1)
+{
+    xBaseInit(this, asset);
+    eventFunc = PGSpawnPtEventWrapper;
+    ResetMat();
+    state = 1;
+    cullDistance = asset->cullDistance;
+    cullPriority = asset->cullPriority;
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::ResetMat()
+{
+    baseTransform.SetOrientation(*(xVec3 *)&asset->orientation);
+    baseTransform.SetPos(*(xVec3 *)&asset->position);
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::EmitRateScale(F32 scale)
+{
+    xASSERT(pgOwner);
+    pgOwner->emitRateScale = scale;
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::LifeTimeScale(F32 scale)
+{
+    xASSERT(pgOwner);
+    pgOwner->lifeTimeScale = scale;
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::HandleEvent(xBase *from, U32 toEvent, Sext::EventAny *genericParams)
+{
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::RegisterSelf()
+{
+    pgOwner = (zParticleGenerator *)zSceneFindObject(asset->particleGenerator.Get());
+    zParticleSystem *system = pgOwner->getsystem();
+    system->addspawnpoint(this, &generatorSpawnPtIdx);
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::UnregisterSelf()
+{
+    if (generatorSpawnPtIdx >= 0)
+    {
+        pgOwner = (zParticleGenerator *)zSceneFindObject(asset->particleGenerator.Get());
+        zParticleSystem *system = pgOwner->getsystem();
+        system->removespawnpoint(this, &generatorSpawnPtIdx);
+    }
+}
+
+// inlined everywhere
+void zParticleGeneratorSpawnPt::SetCullDistance(F32 distance, S32 priority)
+{
+    if (priority > cullPriority)
+    {
+        cullDistance = distance;
+        cullPriority = priority;
+    }
 }
 
 // 0x8014F530, size 0x2C, line 115
-void zParticleGeneratorSpawnPt::SetState(unsigned char a0) {
-    if (this->state == a0) {
-        return;
+void zParticleGeneratorSpawnPt::SetState(U8 newState)
+{
+    if (state != newState)
+    {
+        state = newState;
+        if (state == 1)
+            pgOwner->waitTime = 0.0f;
     }
-    this->state = a0;
-    if (a0 != 1) {
-        return;
-    }
-    this->pgOwner->waitTime = 0.0f;
 }

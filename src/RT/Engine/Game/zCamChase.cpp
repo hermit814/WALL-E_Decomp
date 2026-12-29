@@ -1,840 +1,780 @@
+// zCamChase.cpp: written by hand, 18 of 18 functions match the original (REV0).
+
+// zCamChase.cpp : the camera behind EVE when she flies through tunnels
+extern zCamRayHelper rayHelper;
+namespace zCamChaseNS
+{
+bool thetaInRange(F32 min, F32 val, F32 max);
+}
+using namespace zCamChaseNS;
+
 // 0x80096750, size 0x3C, line 499
-void zCamChaseNS::adjustRestMaxVOffset(float a0, zCamRestConfig &a1) {
-    a1.offsetReturnTimer = 0.0f;
-    a1.returnToCenter = false;
-    if (!(a0 < a1.vOffsetMax)) {
-        return;
+inline void zCamChaseNS::adjustRestMaxVOffset(F32 phi, zCamRestConfig &restConfig)
+{
+    restConfig.offsetReturnTimer = 0.0f;
+    restConfig.returnToCenter = false;
+    if (phi < restConfig.vOffsetMax)
+    {
+        restConfig.vOffsetMax = phi;
+        if (restConfig.vOffsetMax < restConfig.vOffsetMin)
+            restConfig.vOffsetMin = phi;
     }
-    a1.vOffsetMax = a0;
-    if (!((float)(double)a0 < a1.vOffsetMin)) {
-        return;
-    }
-    a1.vOffsetMin = a0;
 }
 
 // 0x80096790, size 0x3C, line 511
-void zCamChaseNS::adjustRestMinVOffset(float a0, zCamRestConfig &a1) {
-    a1.offsetReturnTimer = 0.0f;
-    a1.returnToCenter = false;
-    if (!(a0 > a1.vOffsetMin)) {
-        return;
+inline void zCamChaseNS::adjustRestMinVOffset(F32 phi, zCamRestConfig &restConfig)
+{
+    restConfig.offsetReturnTimer = 0.0f;
+    restConfig.returnToCenter = false;
+    if (phi > restConfig.vOffsetMin)
+    {
+        restConfig.vOffsetMin = phi;
+        if (restConfig.vOffsetMin > restConfig.vOffsetMax)
+            restConfig.vOffsetMax = phi;
     }
-    a1.vOffsetMin = a0;
-    if (!((float)(double)a0 > a1.vOffsetMax)) {
-        return;
-    }
-    a1.vOffsetMax = a0;
+}
+
+// line 524, expanded wherever it is used
+inline bool zCamChaseNS::thetaInRange(F32 min, F32 val, F32 max)
+{
+    if (min < max)
+        return min <= val && val <= max;
+    else
+        return min < val || val < max;
 }
 
 // 0x80095760, size 0x23C, line 535
-static inline unsigned char thetaRangeClamp_inl1(bool p312, int p313) {
-    if (p312) {
-        return 1;
-    }
-    return p313;
-}
-static inline void thetaRangeClamp_inl2(bool p1373, float p1374, float p1375, float &p1376, float p1377, int &p1378, float &p1379) {
-    if (p1375 < p1374) {
-        p1378 = p1375 <= p1377 && p1373 ? 1 : p1378;
-    } else {
-        p1378 = p1375 < p1377 || p1377 < p1374 ? 1 : p1378;
-    }
-    float v10;
-    if (p1378) {
-        float t6 = 3.1415927f + p1377;
-        float p1285 = 0.15915494f * t6;
-        float t7;
-        if (p1285 < 0.0f) {
-            double p341 = ceil(p1285);
-            float t8 = 6.2831855f * (1.0f + (p1285 - (float)p341));
-            v10 = t8;
-        } else if (p1285 >= 1.0f) {
-            p1376 = 6.2831855f * (p1285 - (float)floor(p1285));
-            v10 = p1376;
-        } else {
-            v10 = t6;
-        }
-    } else {
-        v10 = p1377;
-    }
-    int v13 = 0;
-    float t10 = p1379;
-    if (v10 < p1375) {
-        v13 = thetaRangeClamp_inl1(v10 <= t10 && t10 <= p1375, v13);
-    } else {
-        v13 = v10 < t10 || t10 < p1375 ? 1 : v13;
-    }
-    if (v13) {
-        p1379 = p1375;
-    } else {
-        p1379 = p1374;
-    }
-}
-static inline float thetaRangeClamp_inl3(float p1412, float p1413) {
-    float t4 = 6.2831855f * (1.0f + (p1412 - (float)ceil(p1412)));
-    return p1413 = t4;
-}
-void zCamChaseNS::thetaRangeClamp(float min, float &val, const float max) {
-    float t1 = val;
-    float p2377 = t1;
-    if (!!(min < max ? min <= p2377 && p2377 <= max : min < t1 || (double)p2377 < max ? true : (signed char)0)) {
-        return;
-    }
+inline void zCamChaseNS::thetaRangeClamp(F32 min, F32 &val, F32 max)
+{
+    if (!thetaInRange(min, val, max))
     {
-        bool p2135 = p2377 <= max;
-        int p1702 = min < max ? !(min <= p2377) || !p2135 ? 0 : 1 : p2377 > min || p2377 < max ? 1 : 0;
-    }
-    float p1071 = 0.5f;
-    float p1160 = min + max;
-    float t2 = p1160 * p1071;
-    float p607 = t2 * 0.15915494f;
-    float v4;
-    float t3 = p607;
-    if (t3 < 0.0f) {
-        float p205 = t3;
-        v4 = thetaRangeClamp_inl3(p205, v4);
-    } else if (t3 >= 1.0f) {
-        double p662 = floor(0.15915494f * t2);
-        v4 = (t3 - (float)p662) * 6.2831855f;
-    } else {
-        v4 = t2;
-    }
-    int v7 = 0;
-    thetaRangeClamp_inl2(v4 <= max, max, min, t2, v4, v7, val);
+
+
+        F32 val2 = xrmod((min + max) / 2.0f);
+        if (thetaInRange(min, val2, max))
+            val2 = xrmod(PI + val2);
+
+
+        if (thetaInRange(val2, val, min))
+            val = min;
+        else
+            val = max; }
 }
 
 // 0x80096560, size 0x1E4, line 552
-static inline float adjustRestMaxHOffset_inl1(const zCamRestConfig &p124) {
-    float p2015 = p124.hOffsetMin;
-    return p2015;
-}
-static inline double adjustRestMaxHOffset_inl2(float p148) {
-    return (double)p148;
-}
-static inline int adjustRestMaxHOffset_inl3(int p435) {
-    return 1;
-}
-static inline void adjustRestMaxHOffset_inl4(zCamRestConfig &p523, float p524) {
-    p523.hOffsetMin = p524;
-}
-static inline void adjustRestMaxHOffset_inl5(zCamRestConfig &p731, int p732) {
-    p731.returnToCenter = p732;
-}
-static inline float adjustRestMaxHOffset_inl6(double p1175) {
-    return (float)p1175;
-}
-static inline float adjustRestMaxHOffset_inl7(float p2113) {
-    float p194 = 0.034906585f;
-    float p1387 = p194 + (float)adjustRestMaxHOffset_inl2(p2113);
-    return p1387;
-}
-void zCamChaseNS::adjustRestMaxHOffset(float a0, zCamRestConfig &restConfig) {
-    int v1 = 0;
+inline void zCamChaseNS::adjustRestMaxHOffset(F32 theta, zCamRestConfig &restConfig)
+{
     restConfig.offsetReturnTimer = 0.0f;
-    const float p1000 = restConfig.hOffsetMax;
-    adjustRestMaxHOffset_inl5(restConfig, v1);
-    if ((float)adjustRestMaxHOffset_inl1(restConfig) < p1000) {
-        if ((float)adjustRestMaxHOffset_inl1(restConfig) <= a0) {
-            if (a0 <= p1000) {
-                v1 = 1;
-            }
+    restConfig.returnToCenter = false;
+    if (!thetaInRange(restConfig.hOffsetMin, theta, restConfig.hOffsetMax))
+    {
+        restConfig.hOffsetMax = theta;
+        if (restConfig.hOffsetMin < 0.0f)
+            restConfig.hOffsetMin = xrmod(DEG2RAD(2) + restConfig.hOffsetMax);
+        else
+        {
+            F32 newMin = xrmod(theta - DEG2RAD(1));
+            if (!thetaInRange(restConfig.hOffsetMin, newMin, restConfig.hOffsetMax))
+                restConfig.hOffsetMin = newMin;
         }
-    } else if ((float)adjustRestMaxHOffset_inl1(restConfig) < a0 || a0 < p1000) {
-        v1 = 1;
-    }
-    if (v1) {
-        return;
-    }
-    restConfig.hOffsetMax = a0;
-    if (adjustRestMaxHOffset_inl1(restConfig) < 0.0f) {
-        float p1387 = adjustRestMaxHOffset_inl7(a0);
-        float t3 = 0.15915494f * p1387;
-        if (t3 < 0.0f) {
-            p1387 = (float)(6.2831855f * (1.0f + (t3 - (float)ceil(p1387 * 0.15915494f))));
-        } else if (t3 >= 1.0f) {
-            p1387 = 6.2831855f * (t3 - adjustRestMaxHOffset_inl6(floor(t3)));
-        }
-        restConfig.hOffsetMin = p1387;
-        return;
-    }
-    float v3 = a0 - 0.017453292f;
-    float t4 = 0.15915494f * v3;
-    if (t4 < 0.0f) {
-        v3 = 6.2831855f * (float)(t4 - (float)ceil(t4) + 1.0f);
-    } else if (0.15915494f * v3 >= 1.0f) {
-        v3 = 6.2831855f * (t4 - (float)floor(t4));
-    }
-    float t5 = restConfig.hOffsetMax;
-    float p2112 = adjustRestMaxHOffset_inl1(restConfig);
-    if (p2112 < t5) {
-        v1 = 0;
-        if (p2112 <= v3 && v3 <= t5) {
-            v1 = 1;
-        }
-    } else {
-        v1 = 0;
-        if (p2112 < v3 || v3 < restConfig.hOffsetMax) {
-            v1 = adjustRestMaxHOffset_inl3(v1);
-        }
-    }
-    if (!v1) {
-        adjustRestMaxHOffset_inl4(restConfig, v3);
     }
 }
 
 // 0x80096370, size 0x1E4, line 570
-static inline void adjustRestMinHOffset_inl1(float p36, const zCamRestConfig &p37, float p38, int &p39) {
-    const float t2 = p37.hOffsetMin;
-    if (t2 < p38) {
-        if (t2 <= p36) {
-            if (!(p36 <= p38)) {
-                return;
-            }
-            p39 = 1;
-        }
-    } else if (t2 < p36 || p36 < p38) {
-        p39 = 1;
-    }
-}
-static inline char adjustRestMinHOffset_inl2(int p342) {
-    return (unsigned short)p342;
-}
-static inline float adjustRestMinHOffset_inl3(const double p1356, float p1357) {
-    float p1746 = p1357 - (float)p1356;
-    return p1746 + 1.0f;
-}
-static inline double adjustRestMinHOffset_inl4(float p1689) {
-    return (double)p1689;
-}
-static inline float adjustRestMinHOffset_inl5(float p1756, float p1757) {
-    p1757 = 6.2831855f * (p1756 - (float)floor(p1756));
-    return p1757;
-}
-void zCamChaseNS::adjustRestMinHOffset(float a0, zCamRestConfig &restConfig) {
-    int v1 = 0;
+inline void zCamChaseNS::adjustRestMinHOffset(F32 theta, zCamRestConfig &restConfig)
+{
     restConfig.offsetReturnTimer = 0.0f;
-    restConfig.returnToCenter = adjustRestMinHOffset_inl2(v1);
-    const float t1 = restConfig.hOffsetMax;
-    adjustRestMinHOffset_inl1(a0, restConfig, t1, v1);
-    if (!v1) {
-        restConfig.hOffsetMin = a0;
-        if (restConfig.hOffsetMax < 0.0f) {
-            float v2 = (float)adjustRestMinHOffset_inl4(a0) - 0.034906585f;
-            float t3 = 0.15915494f * v2;
-            if (t3 < 0.0f) {
-                v2 = (t3 - (float)ceil(t3) + 1.0f) * 6.2831855f;
-            } else if (t3 >= 1.0f) {
-                v2 = 6.2831855f * (t3 - (float)floor(t3));
-            }
-            restConfig.hOffsetMax = v2;
-            return;
-        }
-        float v3 = a0 + 0.017453292f;
-        float t4 = 0.15915494f * v3;
-        if (t4 < 0.0f) {
-            double p442 = ceil(t4);
-            float p548 = 1.0f;
-            const double p77 = p442;
-            v3 = 6.2831855f * adjustRestMinHOffset_inl3(p77, t4);
-        } else {
-            v3 = t4 >= 1.0f ? adjustRestMinHOffset_inl5(t4, v3) : v3;
-        }
-        float t5 = restConfig.hOffsetMax;
-        int v4;
-        if (restConfig.hOffsetMin < t5) {
-            v4 = 0;
-            float p1282 = restConfig.hOffsetMin;
-            if (p1282 <= v3 && v3 <= t5) {
-                v4 = 1;
-            }
-        } else {
-            v4 = 0;
-            if (restConfig.hOffsetMin < v3 || v3 < t5) {
-                v4 = 1;
-            }
-        }
-        if (!v4) {
-            restConfig.hOffsetMax = v3;
+    restConfig.returnToCenter = false;
+    if (!thetaInRange(restConfig.hOffsetMin, theta, restConfig.hOffsetMax))
+    {
+        restConfig.hOffsetMin = theta;
+        if (restConfig.hOffsetMax < 0.0f)
+            restConfig.hOffsetMax = xrmod(restConfig.hOffsetMin - DEG2RAD(2));
+        else
+        {
+            F32 newMax = xrmod(DEG2RAD(1) + theta);
+            if (!thetaInRange(restConfig.hOffsetMin, newMax, restConfig.hOffsetMax))
+                restConfig.hOffsetMax = newMax;
         }
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80094E20, size 0x1C4, line 589. Compiles, but does not match the original code.
-bool zCamChaseNS::castConeRay(float a0, float a1, const xVec3 &a2, const xVec3 &a3, float a4, const xVec3 &a5, const xVec3 &a6, zCamRayHelper::rayInfo &result, const zCamChaseBlendValues *a8) {
-    xVec3 desty = a5;
-    desty.x *= a0;
-    desty.y *= a0;
-    desty.z *= a0;
-    xVec3 destx = a6;
-    destx.x *= a1;
-    destx.y *= a1;
-    destx.z *= a1;
-    float coneScale = a8->collision.castbackConeRadius;
-    if (a4 > a8->goal.zone_center.dist) {
-        coneScale = a8->collision.castbackConeRadiusScale * (a4 / a8->goal.zone_center.dist) + 1.0f;
-    }
-    result.endpoint.x = a3.x + (desty.x + destx.x) * coneScale;
-    result.endpoint.y = a3.y + (desty.y + destx.y) * coneScale;
-    result.endpoint.z = a3.z + (desty.z + destx.z) * coneScale;
-    result.hit = zCamDriver::CastCameraRay(&a2, &result.endpoint, result.hitDist, 0.0f);
+// 0x80094E20, size 0x1C4, line 589
+bool zCamChaseNS::castConeRay(F32 scaleUp, F32 scaleRight, const xVec3 &origin, const xVec3 &loc, F32 dist, const xVec3 &up, const xVec3 &right,
+                              zCamRayHelper::rayInfo &result, const zCamChaseBlendValues *blendValues)
+{
+
+    xVec3 desty = up;
+    desty *= scaleUp;
+    xVec3 destx = right;
+    destx *= scaleRight;
+
+
+    F32 coneScale = blendValues->collision.castbackConeRadius;
+
+    if (dist > blendValues->goal.zone_center.dist) coneScale = 1.0f + blendValues->collision.castbackConeRadiusScale * (dist / blendValues->goal.zone_center.dist);
+
+    result.endpoint = loc + (desty + destx) * coneScale;
+    result.hit = zCamDriver::CastCameraRay(&origin, &result.endpoint, result.hitDist, 0.0f);
+
     return result.hit;
 }
-#endif
 
 // 0x80096330, size 0x34, line 615
-float zCamChaseNS::getCurrentDefaultDistance(float a0, const zCamChaseBlendValues *a1) {
-    float t2;
-    float t1 = a1->goal.zone_fast.dist;
-    t2 = a1->goal.zone_center.dist;
-    float t3 = a1->goal.zone_slow.dist;
-    t3 = a0 >= 0.0f ? t1 - t2 : t2 - t3;
-    t2 = a0 * t3 + t2;
-    return t2;
+inline F32 zCamChaseNS::getCurrentDefaultDistance(F32 distOffset, const zCamChaseBlendValues *blendValues)
+{
+    F32 dist;
+    zCamDriver::blend3(dist, blendValues->goal.zone_slow.dist, blendValues->goal.zone_center.dist, blendValues->goal.zone_fast.dist, distOffset);
+
+    return dist;
 }
 
 // 0x80094FF0, size 0x54, line 631
-void zCamChase::create() {
-    this->xCam::create();
-    this->coord_type = (xCamCoordType)2;
-    this->orient_type = (xCamOrientType)0;
-    this->fov = 1.4835298f;
-    this->flags = this->flags | 1282;
+void zCamChase::create()
+{
+    zCamDriver::create();
+    flags |= 1024;
 }
 
 // 0x80095050, size 0x88, line 647
-void zCamChase::reset(xVec3 &a0, zCamBasis &a1, zCamRestConfig &a2) {
-    a2.dist = this->chaseBlendValues->goal.zone_center.dist;
-    a2.phi = 0.0f;
-    this->zCamDriver::reset(a0, a1, a2);
-    a2.vOffsetMin = -1.5707964f;
-    a2.vOffsetMax = 1.5707964f;
-    a2.hOffsetMax = -1.0f;
-    a2.hOffsetMin = -1.0f;
-    this->targetAt.x = 0.0f;
-    this->targetAt.y = 0.0f;
-    this->targetAt.z = 0.0f;
+void zCamChase::reset(xVec3 &targetLoc, zCamBasis &basis, zCamRestConfig &restConfig)
+{
+
+    restConfig.dist = chaseBlendValues->goal.zone_center.dist;
+    restConfig.phi = 0.0f;
+
+
+    zCamDriver::reset(targetLoc, basis, restConfig);
+
+    restConfig.vOffsetMin = -0.5f * PI;
+    restConfig.vOffsetMax = 0.5f * PI;
+    restConfig.hOffsetMin = restConfig.hOffsetMax = -1.0f;
+
+
+
+
+
+
+
+
+
+
+
+    targetAt.assign(0.0f);
 }
 
 // 0x800950E0, size 0x70, line 681
-void zCamChase::AddTarget(int a0) {
-    playerChaseTargets[a0].playerIdx = a0;
-    ((VObj_30_0_663C *)&playerChaseTargets[a0])->f0();
-    this->targets[this->targetCount++] = &playerChaseTargets[a0];
+void zCamChase::AddTarget(int playerIdx)
+{
+    playerChaseTargets[playerIdx].SetPlayerIndex(playerIdx);
+    zCamDriver::AddTarget(&playerChaseTargets[playerIdx]);
 }
 
 // 0x80095150, size 0x6C, line 687
-static inline void RemoveTarget_inl1_2(int t2, zCamChase *t3, int t4) {
-    for (t4 = 0; t4 < t3->targetCount; t4++) {
-        if (t3->targets[t4] == (zCamTarget *)&playerChaseTargets[t2]) {
-            int t1 = t3->targetCount;
-            t3->targetCount--;
-            t3->targets[t4] = t3->targets[t3->targetCount];
-            return;
-        }
-    }
-}
-void zCamChase::RemoveTarget(int a0) {
-    int v1;
-    RemoveTarget_inl1_2(a0, this, v1);
+void zCamChase::RemoveTarget(int playerIdx)
+{
+    zCamDriver::RemoveTarget(&playerChaseTargets[playerIdx]);
 }
 
 // 0x800951C0, size 0x9C, line 697
-void zCamChase::update_input(float a0, const zCamBasis &a1, zCamRestConfig &a2, zCamVelocity &a3) {
-    float t6;
-    float t3;
-    float t4;
-    float t2;
-    float t1;
-    a3.phi = -this->analog.y * this->blendValues->input.input_phi_max;
-    t1 = -this->analog.x * this->blendValues->input.input_theta_max;
-    a3.theta = t1;
-    t2 = this->blendValues->input.theta_falloff_scale;
-    if (0.0f == t2) {
-        return;
+void zCamChase::update_input(F32 dt, const zCamBasis &basis, zCamRestConfig &restConfig, zCamVelocity &inputVel)
+{
+
+
+
+    inputVel.phi = -analog.y * blendValues->input.input_phi_max;
+
+
+    inputVel.theta = -analog.x * blendValues->input.input_theta_max;
+
+
+    if (0.0f != blendValues->input.theta_falloff_scale && basis.dist > blendValues->input.theta_falloff_min_dist)
+    {
+        F32 dist = basis.dist;
+        if (dist > blendValues->input.theta_falloff_max_dist)
+            inputVel.theta *= blendValues->input.theta_falloff_scale;
+        else
+            inputVel.theta *= blendValues->input.theta_falloff_scale + (1.0f - blendValues->input.theta_falloff_scale) * (blendValues->input.theta_falloff_max_dist - dist) / (blendValues->input.theta_falloff_max_dist - blendValues->input.theta_falloff_min_dist);
     }
-    t3 = a1.dist;
-    t4 = this->blendValues->input.theta_falloff_min_dist;
-    if (!(t3 > t4)) {
-        return;
-    }
-    t6 = this->blendValues->input.theta_falloff_max_dist;
-    if (t3 > t6) {
-        a3.theta = t1 * t2;
-        return;
-    } else {
-        a3.theta = t1 * (t2 + (1.0f - t2) * (t6 - t3) / (t6 - t4));
-        return;
-    }
+
+
 }
 
 // 0x80095260, size 0x498, line 722
-// TODO: void zCamChase::update_goal(float, const zCamBasis &, const zCamRestConfig &, const zCamTarget **, int, const xVec3 &, const xVec3 &, zCamVelocity &, zCamBasis &)
-//   locals: xVec3 aimDir; float moveDist; float speed; bool isCheating; float v; zCamBasis goalFollow; float deltaTheta; f
-//           loat s; zCamRayHelper::rayInfo goalRay; xVec3 ipoint
+void zCamChase::update_goal(F32 dt, const zCamBasis &basis, const zCamRestConfig &restConfig, const zCamTarget **targets, int targetCount, const xVec3 &targetLoc, const xVec3 &targetMotion, zCamVelocity &inputVel, zCamBasis &goalBasis)
+{
+
+    goalBasis.origin = targetLoc;
+    goalBasis.origin.y += getCurrentDefaultHeight();
+
+
+    xVec3 aimDir = targetMotion;
+
+    F32 moveDist = aimDir.length();
+    F32 speed = moveDist / dt;
+
+    bool isCheating = zViewportIsAnyCheating(viewportIndex);
+
+    if (!isCheating)
+    {
+        if (speed > chaseBlendValues->goal.follow_threshold_min)
+            aimDir /= moveDist;
+
+        else
+        {
+            aimDir = ((zCamPlayerTarget *)targets[0])->GetPlayer()->frame->mat.at;
+            aimDir.normalize();
+        }
+        goalBasis.loc = targetLoc - aimDir * restConfig.dist;
+        cart_to_polar(goalBasis);
+    }
+    if (isCheating || speed < chaseBlendValues->goal.follow_threshold_max)
+    {
+
+
+        zCamBasis goalFollow;
+
+        goalFollow.origin = goalBasis.origin;
+        goalFollow.loc = basis.loc;
+        cart_to_polar(goalFollow);
+
+
+        if (isCheating)
+        {
+            goalFollow.phi = 0.0f;
+            goalFollow.dist = chaseBlendValues->goal.zone_slow.dist;
+        }
+        else
+        {
+            goalFollow.dist = restConfig.dist;
+        }
+        polar_to_cart(goalFollow);
+
+        if (isCheating)
+            goalBasis = goalFollow;
+        else
+        {
+
+
+
+            F32 s;
+
+
+
+            s = speed < chaseBlendValues->goal.follow_threshold_min ? chaseBlendValues->goal.chase_blend_min : zCamHelperNS::calcBlendFactor(chaseBlendValues->goal.follow_threshold_min, speed, chaseBlendValues->goal.follow_threshold_max);
+
+            F32 deltaTheta = zCamHelperNS::calcAngleDiff(goalFollow.theta, goalBasis.theta);
+            goalBasis.theta = xrmod(goalFollow.theta + deltaTheta * s);
+            goalBasis.phi = zCamHelperNS::blend2(goalFollow.phi, goalBasis.phi, s);
+            goalBasis.dist = zCamHelperNS::blend2(goalFollow.dist, goalBasis.dist, s);
+            polar_to_cart(goalBasis);
+        }
+    }
+
+
+    if (restConfig.hOffsetMin >= 0.0f || restConfig.vOffsetMin > -90.0f || restConfig.vOffsetMax < 90.0f)
+    {
+        if (restConfig.vOffsetMin > -90.0f || restConfig.vOffsetMax < 90.0f)
+        {
+            if (goalBasis.phi < restConfig.vOffsetMin)
+                goalBasis.phi = restConfig.vOffsetMin;
+            if (goalBasis.phi > restConfig.vOffsetMax)
+                goalBasis.phi = restConfig.vOffsetMax;
+        }
+        if (restConfig.hOffsetMin >= 0.0f)
+            thetaRangeClamp(restConfig.hOffsetMin, goalBasis.theta, restConfig.hOffsetMax);
+        polar_to_cart(goalBasis);
+    }
+
+
+    if (!isCheating)
+    {
+
+        zCamRayHelper::rayInfo goalRay;
+        goalRay.endpoint = goalBasis.loc;
+        rayHelper.castRay(basis.loc, goalRay);
+        if (goalRay.hit)
+        {
+
+            xVec3 ipoint = zCamHelperNS::calcRayIntersection(basis.loc, goalRay);
+            ipoint -= goalBasis.origin;
+            ipoint.normalize();
+            goalBasis.loc = goalBasis.origin + ipoint * goalBasis.dist;
+            cart_to_polar(goalBasis);
+        }
+    }
+
+
+
+    F32 v = 0.0f;
+    if (inputVel.phi < 0.0f)
+        blend3(v, chaseBlendValues->goal.zone_slow.phi_look_min, chaseBlendValues->goal.zone_center.phi_look_min, chaseBlendValues->goal.zone_fast.phi_look_min, restConfig.dOffset);
+    else if (inputVel.phi > 0.0f)
+        blend3(v, chaseBlendValues->goal.zone_slow.phi_look_max, chaseBlendValues->goal.zone_center.phi_look_max, chaseBlendValues->goal.zone_fast.phi_look_max, restConfig.dOffset);
+    goalBasis.pitch = inputVel.phi * v;
+
+    v = 0.0f;
+    if (inputVel.theta < 0.0f)
+        blend3(v, chaseBlendValues->goal.zone_slow.theta_look_min, chaseBlendValues->goal.zone_center.theta_look_min, chaseBlendValues->goal.zone_fast.theta_look_min, restConfig.dOffset);
+    else if (inputVel.theta > 0.0f)
+        blend3(v, chaseBlendValues->goal.zone_slow.theta_look_max, chaseBlendValues->goal.zone_center.theta_look_max, chaseBlendValues->goal.zone_fast.theta_look_max, restConfig.dOffset);
+    goalBasis.yaw = inputVel.theta * v;
+
+
+    inputVel.theta = inputVel.phi = 0.0f;
+
+
+    if (isCheating)
+        goalBasis.fov = chaseBlendValues->goal.zone_slow.fov;
+    else
+        blend3(goalBasis.fov, chaseBlendValues->goal.zone_slow.fov, chaseBlendValues->goal.zone_center.fov, chaseBlendValues->goal.zone_fast.fov, restConfig.dOffset);
+}
 
 // 0x800959A0, size 0x984, line 854
-// TODO: bool zCamChase::update_collision(float, const zCamBasis &, const zCamRayHelper::rayInfo, zCamRestConfig &, zCamBasis &, zCamVelocity &, bool &)
-//   locals: bool isOccluded; float minDist; float absMinDist; float maxDist; bool collidedBehind; xVec3 viewNorm; float mi
-//           nBehindDistance; zCamRayHelper::rayInfo backRay; xVec3 up; xVec3 right; float deltaTheta; float deltaPhi; int 
-//           deltaThetaCount; int deltaPhiCount; zCamRayHelper::rayInfo rayRight; zCamRayHelper::rayInfo rayLeft; zCamRayHe
-//           lper::rayInfo rayUp; zCamRayHelper::rayInfo rayDown; zCamRayHelper::rayInfo targetRay; float phi; float theta;
-//            float endPointDist; float newPhi; float newTheta; float newDist; float dist
+bool zCamChase::update_collision(F32 dt, const zCamBasis &basis, zCamRayHelper::rayInfo center, zCamRestConfig &restConfig, zCamBasis &goalBasis, zCamVelocity &inputVel, bool &noBlend)
+{
+    const bool centerHit = center.hit; bool isOccluded = centerHit;
 
-#ifdef NON_MATCHING
-// 0x800967D0, size 0x658, line 1120. Compiles, but does not match the original code.
-void zCamChase::update_rest(float a0, const zCamTarget **a1, int a2, const xVec3 &a3, const zCamBasis &a4, const zCamBasis &a5, const zCamVelocity &a6, zCamRestConfig &a7) {
-    xVec3 newAt;
-    float t3;
-    float vmax;
-    float v1;
-    float drift_speed;
-    float t1;
-    float t7;
-    float t18;
-    float t24;
-    float t17;
-    float goal;
-    float t19;
-    float cosAtChange;
-    float t20;
-    int v9;
-    int v7;
-    int v8;
-    float v12;
-    float t23;
-    float v11;
-    float t25;
-    float v10;
-    float t26;
-    float v20;
-    float v24;
-    float t5;
-    float t6;
-    float t12;
-    float t15;
-    float v6;
-    float goalDistOffset;
-    float t22;
-    float v19;
-    float v21;
-    float t34;
-    float t14;
-    float t16;
-    float t21;
-    float t27;
-    float t29;
-    float t32;
-    float t35;
-    xEntFrame *t4;
-    float v2;
-    float t13;
-    float v4;
-    float v3;
-    float v5;
-    float v13;
-    float t30;
-    float v18;
-    float v17;
-    zCamChaseBlendValues *t33;
-    float v22;
-    float t8;
-    float t11;
-    float t28;
-    float v15;
-    float v14;
-    float v16;
-    float t31;
-    float v23;
-    float t9;
-    float t10;
-    float n26;
-    float n27;
-    float n28;
-    float n25;
-    float n29;
-    float n30;
-    float n31;
-    t1 = a3.z * a3.z + (a3.x * a3.x + a3.y * a3.y);
-    t3 = t1 * xrsqrt(t1) / a0;
-    t4 = xglobals->players.playerArray[*(int *)((char *)*a1 + 0x34)]->frame;
-    *(int *)((char *)&newAt + 0x4) = *(int *)((char *)t4 + 0x24);
-    t5 = newAt.y;
-    *((int *)&newAt) = *(int *)((char *)t4 + 0x20);
-    t6 = newAt.x;
-    *(int *)((char *)&newAt + 0x8) = *(int *)((char *)t4 + 0x28);
-    t7 = newAt.z * newAt.z + (t6 * t6 + t5 * t5);
-    t8 = 1.0f / (t7 * xrsqrt(t7));
-    t9 = newAt.y * t8;
-    n26 = newAt.x * t8;
-    n27 = t9;
-    n28 = newAt.z * t8;
-    n25 = a7.offsetReturnTimer + a0;
-    a7.offsetReturnTimer = n25;
-    t10 = newAt.x * t8;
-    t11 = newAt.z * t8;
-    newAt.x = n26;
-    newAt.y = n27;
-    newAt.z = n28;
-    if (t3 > this->chaseBlendValues->goal.follow_threshold_min || this->targetAt.z * t11 + (this->targetAt.x * t10 + this->targetAt.y * t9) < 0.9986295f) {
-        a7.returnToCenter = true;
+    F32 minDist = 0.0f;
+    F32 absMinDist = 0.0f;
+
+
+    F32 maxDist = getCurrentDefaultDistance(restConfig.dOffset, chaseBlendValues);
+
+    bool collidedBehind = false;
+
+    xVec3 viewNorm = goalBasis.origin - goalBasis.loc;
+    viewNorm /= goalBasis.dist;
+
+
+
+
+    minDist = 2.5f;
+
+
+    if (center.hit)
+    {
+        zCamRayHelper::rayInfo targetRay;
+        targetRay.endpoint = goalBasis.origin;
+        rayHelper.castRay(goalBasis.loc, targetRay);
+
+        if (targetRay.hit) absMinDist = 3.0f + (goalBasis.dist - targetRay.hitDist);
+
+
     }
-    if (a7.returnToCenter || a7.offsetReturnTimer > 5.0f) {
-        n29 = newAt.x;
-        n30 = newAt.y;
-        n31 = newAt.z;
-        this->targetAt.x = n29;
-        this->targetAt.y = n30;
-        this->targetAt.z = n31;
-        if (t3 > 1.0f) {
-            vmax = 0.0014544411f * t3;
-            drift_speed = 0.005f * t3;
-        } else {
-            vmax = 0.0014544411f;
-            drift_speed = 0.005f;
+
+    F32 minBehindDistance = 0.2f;
+
+    zCamRayHelper::rayInfo backRay;
+    backRay.endpoint = goalBasis.loc - viewNorm * minBehindDistance;
+    rayHelper.castRay(goalBasis.loc, backRay);
+    if (backRay.hit)
+    {
+        maxDist = 0.05f + (goalBasis.dist + backRay.hitDist - minBehindDistance);
+        collidedBehind = true;
+    }
+
+
+
+
+    xVec3 up = { 0.0f, 1.0f, 0.0f };
+    xVec3 right;
+    right.cross(viewNorm, up);
+    up.cross(right, viewNorm);
+
+
+
+    F32 deltaTheta = 0.0f;
+    F32 deltaPhi = 0.0f;
+    int deltaThetaCount = 0;
+    int deltaPhiCount = 0;
+
+
+
+    zCamRayHelper::rayInfo rayRight, rayLeft, rayUp, rayDown;
+
+    isOccluded &= castConeRay(0.0f, 1.0f, goalBasis.origin, goalBasis.loc, goalBasis.dist, up, right, rayRight, chaseBlendValues);
+    isOccluded &= castConeRay(0.0f, -1.0f, goalBasis.origin, goalBasis.loc, goalBasis.dist, up, right, rayLeft, chaseBlendValues);
+    isOccluded &= castConeRay(1.0f, 0.0f, goalBasis.origin, goalBasis.loc, goalBasis.dist, up, right, rayUp, chaseBlendValues);
+    isOccluded &= castConeRay(-1.0f, 0.0f, goalBasis.origin, goalBasis.loc, goalBasis.dist, up, right, rayDown, chaseBlendValues);
+
+    if (!isOccluded)
+    {
+        F32 theta, phi;
+        if (rayRight.hit)
+        {
+            zCamHelperNS::accumulateAngleDepenetration(false, false, center.hit, goalBasis, goalBasis.loc, rayRight, viewNorm, up, right, NULL, &theta, NULL);
+            deltaTheta += theta; deltaThetaCount++;
         }
-        if (a7.returnToCenter) {
-            v1 = vmax * 3.0f;
-        } else {
-            v1 = vmax;
+        if (rayLeft.hit)
+        {
+            zCamHelperNS::accumulateAngleDepenetration(true, false, center.hit, goalBasis, goalBasis.loc, rayLeft, viewNorm, up, right, NULL, &theta, NULL);
+            deltaTheta += theta; deltaThetaCount++;
         }
-        v2 = 60.0f * drift_speed * a0;
-        if (v2 >= 1.0f) {
-            v2 = 1.0f;
+        if (rayUp.hit)
+        {
+            zCamHelperNS::accumulateAngleDepenetration(false, false, center.hit, goalBasis, goalBasis.loc, rayUp, viewNorm, up, right, NULL, NULL, &phi);
+            deltaPhi += phi; deltaPhiCount++;
         }
-        t12 = 60.0f * v1 * a0;
-        t13 = v2 * (-1.5707964f - a7.vOffsetMin);
-        if (t13 > t12) {
-            v4 = t12;
-        } else {
-            if (t13 < -t12) {
-                v3 = -t12;
-            } else {
-                v3 = t13;
-            }
-            v4 = v3;
+        if (rayDown.hit)
+        {
+            zCamHelperNS::accumulateAngleDepenetration(false, true, center.hit, goalBasis, goalBasis.loc, rayDown, viewNorm, up, right, NULL, NULL, &phi);
+            deltaPhi += phi; deltaPhiCount++;
         }
-        a7.vOffsetMin = a7.vOffsetMin + v4;
-        v5 = 60.0f * drift_speed * a0;
-        if (v5 >= 1.0f) {
-            v5 = 1.0f;
-        }
-        t14 = 60.0f * v1 * a0;
-        t15 = v5 * (1.5707964f - a7.vOffsetMax);
-        if (t15 > t14) {
-            v6 = t14;
-        } else {
-            if (t15 < -t14) {
-                goalDistOffset = -t14;
-            } else {
-                goalDistOffset = t15;
-            }
-            v6 = goalDistOffset;
-        }
-        t16 = a7.hOffsetMin;
-        a7.vOffsetMax = a7.vOffsetMax + v6;
-        if (t16 >= 0.0f) {
-            t17 = (t16 + a7.hOffsetMax) * 0.5f;
-            t18 = 0.15915494f * t17;
-            if (t18 < 0.0f) {
-                t19 = 6.2831855f * (1.0f + (t18 - (float)ceil(t18)));
-                goal = t19;
-            } else {
-                if (t18 >= 1.0f) {
-                    t20 = 6.2831855f * (t18 - (float)floor(t18));
-                    cosAtChange = t20;
-                } else {
-                    cosAtChange = t17;
+
+        if (collidedBehind)
+        {
+            if (!rayRight.hit && !rayLeft.hit)
+            {
+
+                F32 endPointDist = goalBasis.dist + minBehindDistance;
+                castConeRay(0.0f, 1.0f, goalBasis.origin, backRay.endpoint, endPointDist, up, right, rayRight, chaseBlendValues);
+                castConeRay(0.0f, -1.0f, goalBasis.origin, backRay.endpoint, endPointDist, up, right, rayLeft, chaseBlendValues);
+
+
+                if (rayRight.hit && rayLeft.hit) { bool rightCloser = rayRight.hitDist < rayLeft.hitDist;
+
+                    if (rightCloser)
+                        rayLeft.hit = false;
+                    if (!rightCloser)
+                        rayRight.hit = false;
                 }
-                goal = cosAtChange;
-            }
-            t21 = a7.hOffsetMax;
-            t22 = a7.hOffsetMin;
-            if (t22 < t21) {
-                if (t22 <= goal && goal <= t21) {
-                    v7 = 1;
-                } else {
-                    v7 = 0;
+
+                if (rayRight.hit)
+                {
+                    zCamHelperNS::accumulateAngleDepenetration(false, false, center.hit, goalBasis, goalBasis.loc, rayRight, viewNorm, up, right, NULL, &theta, NULL);
+                    deltaTheta += 3.0f * theta;
+                    deltaThetaCount++;
                 }
-                v9 = v7;
-            } else {
-                if (t22 >= goal && goal >= t21) {
-                    v8 = 0;
-                } else {
-                    v8 = 1;
+                if (rayLeft.hit)
+                {
+                    zCamHelperNS::accumulateAngleDepenetration(true, false, center.hit, goalBasis, goalBasis.loc, rayLeft, viewNorm, up, right, NULL, &theta, NULL);
+                    deltaTheta += 3.0f * theta;
+                    deltaThetaCount++;
                 }
-                v9 = v8;
             }
-            if (v9) {
-                t23 = 3.1415927f + goal;
-                t24 = 0.15915494f * t23;
-                if (t24 < 0.0f) {
-                    t25 = 6.2831855f * (1.0f + (t24 - (float)ceil(t24)));
-                    v11 = t25;
-                } else {
-                    if (t24 >= 1.0f) {
-                        t26 = 6.2831855f * (t24 - (float)floor(t24));
-                        v10 = t26;
-                    } else {
-                        v10 = t23;
-                    }
-                    v11 = v10;
+            else if (rayRight.hit && rayLeft.hit && !rayUp.hit)
+            {
+
+                deltaPhi += DEG2RAD(3);
+                deltaPhiCount++;
+            }
+            if (!rayUp.hit && !rayDown.hit)
+            {
+
+                F32 endPointDist = goalBasis.dist + minBehindDistance;
+                castConeRay(1.0f, 0.0f, goalBasis.origin, backRay.endpoint, endPointDist, up, right, rayUp, chaseBlendValues);
+                castConeRay(-1.0f, 0.0f, goalBasis.origin, backRay.endpoint, endPointDist, up, right, rayDown, chaseBlendValues);
+
+
+                if (rayUp.hit && rayDown.hit) { bool upCloser = rayUp.hitDist < rayDown.hitDist;
+
+                    if (upCloser)
+                        rayDown.hit = false;
+                    if (!upCloser)
+                        rayUp.hit = false;
                 }
-                v12 = v11;
-            } else {
-                v12 = goal;
-            }
-            v13 = 60.0f * drift_speed * a0;
-            if (v13 >= 1.0f) {
-                v13 = 1.0f;
-            }
-            t27 = 60.0f * v1 * a0;
-            t28 = v13 * (v12 - a7.hOffsetMin);
-            if (t28 > t27) {
-                v15 = t27;
-            } else {
-                if (t28 < -t27) {
-                    v14 = -t27;
-                } else {
-                    v14 = t28;
+
+                if (rayUp.hit)
+                {
+                    zCamHelperNS::accumulateAngleDepenetration(false, false, center.hit, goalBasis, goalBasis.loc, rayUp, viewNorm, up, right, NULL, NULL, &phi);
+                    deltaPhi += phi;
+                    deltaPhiCount++;
                 }
-                v15 = v14;
-            }
-            a7.hOffsetMin = a7.hOffsetMin + v15;
-            v16 = 60.0f * drift_speed * a0;
-            if (v16 >= 1.0f) {
-                v16 = 1.0f;
-            }
-            t29 = 60.0f * v1 * a0;
-            t30 = v16 * (v12 - a7.hOffsetMax);
-            if (t30 > t29) {
-                v18 = t29;
-            } else {
-                if (t30 < -t29) {
-                    v17 = -t29;
-                } else {
-                    v17 = t30;
+                if (rayDown.hit)
+                {
+                    zCamHelperNS::accumulateAngleDepenetration(false, true, center.hit, goalBasis, goalBasis.loc, rayDown, viewNorm, up, right, NULL, NULL, &phi);
+                    deltaPhi += phi;
+                    deltaPhiCount++;
                 }
-                v18 = v17;
-            }
-            t31 = a7.hOffsetMin - v12;
-            t32 = a7.hOffsetMax + v18;
-            a7.hOffsetMax = t32;
-            if (fabsf(t31) < 0.01f && fabsf(t32 - v12) < 0.01f) {
-                a7.hOffsetMax = -1.0f;
-                a7.hOffsetMin = -1.0f;
             }
         }
-    }
-    a7.phi = a5.phi;
-    t33 = this->chaseBlendValues;
-    if (t3 > t33->goal.zone_center.speed) {
-        v19 = (t3 - t33->goal.zone_center.speed) / (t33->goal.zone_fast.speed - t33->goal.zone_center.speed);
-    } else {
-        v19 = (t3 - t33->goal.zone_center.speed) / (t33->goal.zone_center.speed - t33->goal.zone_slow.speed);
-    }
-    v20 = v19;
-    if (v20 >= 1.0f) {
-        v20 = 1.0f;
-    }
-    if (-1.0f > v20) {
-        v22 = -1.0f;
-    } else {
-        v21 = v19;
-        if (v21 >= 1.0f) {
-            v21 = 1.0f;
+
+
+        if (deltaThetaCount || deltaPhiCount)
+        {
+            F32 newTheta = goalBasis.theta;
+            if (deltaThetaCount)
+            {
+                deltaTheta /= (F32)deltaThetaCount;
+                newTheta += deltaTheta;
+
+
+
+
+
+
+
+
+
+
+
+                newTheta = xrmod(newTheta);
+
+                if (goalBasis.theta != newTheta)
+                {
+                    if (rayLeft.hit)
+                        adjustRestMinHOffset(newTheta, restConfig);
+                    if (rayRight.hit)
+                        adjustRestMaxHOffset(newTheta, restConfig);
+                    goalBasis.theta = newTheta;
+                }
+            }
+
+
+            F32 newPhi = goalBasis.phi;
+            if (deltaPhiCount)
+            {
+                deltaPhi /= (F32)deltaPhiCount;
+                newPhi += deltaPhi;
+
+
+
+
+
+
+
+
+
+
+
+                newPhi = CLAMP(newPhi, -chaseBlendValues->goal.phi_max, chaseBlendValues->goal.phi_max);
+
+                if (goalBasis.phi != newPhi)
+                {
+
+                    restConfig.phi = newPhi;
+
+                    if (rayUp.hit)
+                        adjustRestMaxVOffset(newPhi, restConfig);
+                    if (rayDown.hit)
+                        adjustRestMinVOffset(newPhi, restConfig);
+                    goalBasis.phi = newPhi;
+                }
+            }
+
+            polar_to_cart(goalBasis);
         }
-        v22 = v21;
     }
-    v23 = 60.0f * t33->rest.drift_speed * a0;
-    if (v23 >= 1.0f) {
-        v23 = 1.0f;
+
+
+
+
+
+
+
+
+
+
+    F32 newDist;
+    xmax3fast(newDist, goalBasis.dist, minDist, absMinDist);
+    xminfast(newDist, newDist, maxDist);
+    if (fabsf(newDist - goalBasis.dist) > 0.00001f)
+    {
+        pc_interp1d(goalBasis.dist, newDist, dt, 0.5f, 0.1f);
+        polar_to_cart(goalBasis);
+
+        zCamHelperNS::adjustRestDist(goalBasis.dist, restConfig);
     }
-    t34 = v23 * (v22 - a7.dOffset) + a7.dOffset;
-    a7.dOffset = t34;
-    t35 = this->chaseBlendValues->goal.zone_center.dist;
-    if (t34 >= 0.0f) {
-        v24 = this->chaseBlendValues->goal.zone_fast.dist - t35;
-    } else {
-        v24 = t35 - this->chaseBlendValues->goal.zone_slow.dist;
+    else if (restConfig.overrideDist && !collidedBehind)
+    {
+        F32 dist = getCurrentDefaultDistance(restConfig.dOffset, chaseBlendValues);
+        pc_interp1d(dist, newDist, dt, 0.5f, 0.1f);
+
+        zCamHelperNS::adjustRestDist(dist, restConfig);
+        if (!rayDown.hit)
+        {
+            restConfig.holdStill = false;
+            restConfig.returnToCenter = true;
+        }
     }
-    a7.dist = t34 * v24 + t35;
+
+
+
+
+    return false;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80096E30, size 0x7F4, line 1183. Compiles, but does not match the original code.
-void zCamChase::post_process(const zCamBasis &basis, const xVec3 &lookLoc, const zCamRestConfig &restConfig) {
-    float t1 = this->chaseBlendValues->goal.zone_fast.blur_factor;
-    float t2 = this->chaseBlendValues->goal.zone_center.blur_factor;
-    float t3 = this->chaseBlendValues->goal.zone_slow.blur_factor;
-    float blur_scale;
-    float blur_zoom;
-    float blur_factor;
-    float v1;
-    if (restConfig.dOffset >= 0.0f) {
-        v1 = t1 - t2;
-    } else {
-        v1 = t2 - t3;
+// 0x800967D0, size 0x658, line 1120
+void zCamChase::update_rest(F32 dt, const zCamTarget **targets, int targetCount, const xVec3 &targetMotion, const zCamBasis &basis, const zCamBasis &goalBasis, const zCamVelocity &inputVel, zCamRestConfig &restConfig)
+{
+
+    F32 speed = targetMotion.length() / dt;
+
+    xVec3 newAt = ((zCamPlayerTarget *)targets[0])->GetPlayer()->frame->mat.at;
+    newAt.normalize();
+
+
+    restConfig.offsetReturnTimer += dt;
+
+    F32 cosAtChange = targetAt.dot(newAt);
+
+    if (speed > chaseBlendValues->goal.follow_threshold_min || cosAtChange < 0.9986295f)
+        restConfig.returnToCenter = true;
+
+    if (restConfig.returnToCenter || restConfig.offsetReturnTimer > 5.0f)
+    {
+        targetAt = newAt;
+
+        F32 vmax = DEG2RAD(5.0f / 60.0f);
+        F32 drift_speed = 0.005f;
+        if (speed > 1.0f)
+        {
+            vmax *= speed;
+            drift_speed *= speed;
+        }
+        if (restConfig.returnToCenter)
+            vmax *= 3.0f;
+
+
+        pc_interp1d(restConfig.vOffsetMin, -0.5f * PI, dt, drift_speed, vmax);
+        pc_interp1d(restConfig.vOffsetMax, 0.5f * PI, dt, drift_speed, vmax);
+
+        if (restConfig.hOffsetMin >= 0.0f)
+        {
+            F32 goal = xrmod((restConfig.hOffsetMin + restConfig.hOffsetMax) / 2.0f);
+            if (thetaInRange(restConfig.hOffsetMin, goal, restConfig.hOffsetMax))
+            {
+
+                goal = xrmod(PI + goal);
+            }
+
+            pc_interp1d(restConfig.hOffsetMin, goal, dt, drift_speed, vmax);
+            pc_interp1d(restConfig.hOffsetMax, goal, dt, drift_speed, vmax);
+
+            if (xabs(restConfig.hOffsetMin - goal) < 0.01f && xabs(restConfig.hOffsetMax - goal) < 0.01f)
+            {
+                restConfig.hOffsetMin = restConfig.hOffsetMax = -1.0f;
+            }
+        }
     }
-    blur_factor = restConfig.dOffset * v1 + t2;
-    float t4 = this->chaseBlendValues->goal.zone_fast.blur_zoom;
-    float t5 = this->chaseBlendValues->goal.zone_center.blur_zoom;
-    float t6 = this->chaseBlendValues->goal.zone_slow.blur_zoom;
-    float v2;
-    if (restConfig.dOffset >= 0.0f) {
-        v2 = t4 - t5;
-    } else {
-        v2 = t5 - t6;
-    }
-    blur_zoom = restConfig.dOffset * v2 + t5;
-    float t7 = this->chaseBlendValues->goal.zone_fast.blur_scale;
-    float t8 = this->chaseBlendValues->goal.zone_center.blur_scale;
-    float t9 = this->chaseBlendValues->goal.zone_slow.blur_scale;
-    float v3;
-    if (restConfig.dOffset >= 0.0f) {
-        v3 = t7 - t8;
-    } else {
-        v3 = t8 - t9;
-    }
-    blur_scale = restConfig.dOffset * v3 + t8;
+
+    restConfig.phi = goalBasis.phi;
+
+    F32 goalDistOffset;
+    inverse_blend3(chaseBlendValues->goal.zone_slow.speed, chaseBlendValues->goal.zone_center.speed, chaseBlendValues->goal.zone_fast.speed, speed, goalDistOffset);
+    pc_interp1d(restConfig.dOffset, goalDistOffset, dt, chaseBlendValues->rest.drift_speed);
+
+    restConfig.dist = getCurrentDefaultDistance(restConfig.dOffset, chaseBlendValues);
+}
+
+// 0x80096E30, size 0x7F4, line 1183
+void zCamChase::post_process(const zCamBasis &basis, const xVec3 &lookLoc, const zCamRestConfig &restConfig)
+{
+
+    F32 blur_scale, blur_zoom, blur_factor;
+    blend3(blur_factor, chaseBlendValues->goal.zone_slow.blur_factor, chaseBlendValues->goal.zone_center.blur_factor, chaseBlendValues->goal.zone_fast.blur_factor, restConfig.dOffset);
+    blend3(blur_zoom, chaseBlendValues->goal.zone_slow.blur_zoom, chaseBlendValues->goal.zone_center.blur_zoom, chaseBlendValues->goal.zone_fast.blur_zoom, restConfig.dOffset);
+    blend3(blur_scale, chaseBlendValues->goal.zone_slow.blur_scale, chaseBlendValues->goal.zone_center.blur_scale, chaseBlendValues->goal.zone_fast.blur_scale, restConfig.dOffset);
+
+
+
+
     Graphics::Viewport::MoBlurSettings settings;
     settings.enabled = true;
     settings.blurAmt = blur_factor;
     settings.zoomAmt = blur_zoom;
     settings.blurCenter.Assign(0.0f, 0.0f);
     settings.blurMaskScale = blur_scale;
-    zViewportGet3DViewport(this->viewportIndex)->AmendMoBlurSettings(settings);
-    zEvePlayer *eve = (zEvePlayer *)xglobals->players.playerArray[this->viewportIndex];
-    if (this->tunnelCurve && !eve->cheatMode) {
-        this->tunnelCurve->UpdateCamera(this->mat.pos);
-        float t10 = this->tunnelCurve->cameraMat.pos.x;
-        this->mat.pos.x = t10;
-        float t11 = this->tunnelCurve->cameraMat.pos.y;
-        this->mat.pos.y = t11;
-        blur_zoom = this->tunnelCurve->cameraMat.pos.z;
-        this->mat.pos.z = blur_zoom;
-        this->mat.at.x = this->tunnelCurve->playerMat.pos.x - this->mat.pos.x;
-        blur_scale = this->tunnelCurve->playerMat.pos.y - this->mat.pos.y;
-        this->mat.at.y = blur_scale;
-        this->mat.at.z = this->tunnelCurve->playerMat.pos.z - blur_zoom;
-        if (!(this->mat.at.z * this->mat.at.z + (this->mat.at.x * this->mat.at.x + blur_scale * blur_scale) < 9.9999994e-11f)) {
-            this->mat.at.Scale(xinvsqrt(this->mat.at.z * this->mat.at.z + (this->mat.at.x * this->mat.at.x + blur_scale * blur_scale)));
-        }
-        float t12 = this->tunnelCurve->cameraMat.up.x;
-        this->mat.up.x = t12;
-        float t13 = this->tunnelCurve->cameraMat.up.y;
-        this->mat.up.y = t13;
-        blur_zoom = this->tunnelCurve->cameraMat.up.z;
-        blur_factor = this->mat.at.x;
-        float v4 = this->mat.at.y * blur_zoom;
-        blur_zoom = blur_zoom * blur_factor - this->mat.at.z * this->mat.up.x;
-        this->mat.right.z = this->mat.up.x * this->mat.at.y - blur_factor * this->mat.up.y;
-        this->mat.right.y = blur_zoom;
-        this->mat.right.x = this->mat.up.y * this->mat.at.z - v4;
-        blur_scale = this->mat.at.z * this->mat.right.x - this->mat.right.z * blur_factor;
-        this->mat.up.y = blur_scale;
-        this->mat.up.x = this->mat.at.y * this->mat.right.z - blur_zoom * this->mat.at.z;
-        this->mat.up.z = blur_factor * blur_zoom - this->mat.right.x * this->mat.at.y;
-        if (!(this->mat.up.z * this->mat.up.z + (this->mat.up.x * this->mat.up.x + blur_scale * blur_scale) < 9.9999994e-11f)) {
-            this->mat.up.Scale(xinvsqrt(this->mat.up.z * this->mat.up.z + (this->mat.up.x * this->mat.up.x + blur_scale * blur_scale)));
-        }
-        blur_scale = this->mat.right.z;
-        float t14 = this->mat.right.x * this->mat.right.x + ((const zCamChase *)this)->mat.right.y * ((const zCamChase *)this)->mat.right.y;
-        float v6;
-        if (blur_scale * blur_scale + t14 < 9.9999994e-11f) {
-            v6 = t14;
-        } else {
-            float t15 = xinvsqrt(blur_scale * blur_scale + t14);
-            float v5 = t15;
-            v6 = ((const zCamChase *)this)->mat.right.x * t15;
-            blur_scale = this->mat.right.y * t15;
-            this->mat.right.assign(v6, blur_scale, ((const zCamChase *)this)->mat.right.z * v5);
-        }
-        float t16 = 3.1415927f + (basis.yaw + this->getCurrentYawOffset(restConfig));
-        float t17 = 0.15915494f * t16;
-        float pitch;
-        if (t17 < 0.0f) {
-            float t18 = 6.2831855f * (1.0f + (t17 - (float)ceil(t17)));
-            pitch = t18;
-        } else if (t17 >= 1.0f) {
-            double t19 = floor(t17);
-            pitch = 6.2831855f * (t17 - (float)t19);
-        } else {
-            pitch = t16;
-        }
-        float yaw = pitch - 3.1415927f;
-        pitch = -basis.pitch - this->getCurrentPitchOffset(restConfig);
+    zViewportGet3DViewport(viewportIndex)->AmendMoBlurSettings(settings);
+
+    zEvePlayer *eve = (zEvePlayer *)xglobals->players.playerArray[viewportIndex];
+    if (tunnelCurve && !eve->cheatMode)
+    {
+
+        tunnelCurve->UpdateCamera(mat.pos);
+
+
+
+
+
+
+        mat.pos = tunnelCurve->cameraMat.pos;
+
+
+
+
+
+
+        xVec3Sub(&mat.at, &tunnelCurve->playerMat.pos, &mat.pos);
+
+
+
+
+
+
+
+
+        xVec3NormalizeSafe(mat.at);
+
+
+
+        mat.up = tunnelCurve->cameraMat.up;
+
+
+
+
+        mat.right.cross(mat.up, mat.at);
+        mat.up.cross(mat.at, mat.right);
+
+        xVec3NormalizeSafe(mat.up);
+        xVec3NormalizeSafe(mat.right);
+
+
+        F32 yaw = xrmod(PI + (basis.yaw + getCurrentYawOffset(restConfig))) - PI;
+        F32 pitch = -basis.pitch - getCurrentPitchOffset(restConfig);
+
+
         xMat3x3 lookOffset;
         xMat3x3Euler(&lookOffset, yaw, pitch, 0.0f);
-        xMat3x3Mul(&this->mat, &lookOffset, &this->mat);
-        xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
-        return;
+        xMat3x3Mul(&mat, &lookOffset, &mat);
+        xQuatFromMat(&spatial.orient.quat, &mat);
     }
-    blur_zoom = lookLoc.x - basis.loc.x;
-    this->mat.at.assign(blur_zoom, lookLoc.y - basis.loc.y, lookLoc.z - basis.loc.z);
-    if (!((lookLoc.z - basis.loc.z) * (lookLoc.z - basis.loc.z) + (blur_zoom * blur_zoom + (lookLoc.y - basis.loc.y) * (lookLoc.y - basis.loc.y)) < 9.9999994e-11f)) {
-        this->mat.at.Scale(xinvsqrt((lookLoc.z - basis.loc.z) * (lookLoc.z - basis.loc.z) + (blur_zoom * blur_zoom + (lookLoc.y - basis.loc.y) * (lookLoc.y - basis.loc.y))));
+    else
+    {
+
+
+
+
+
+
+
+
+
+        xVec3Sub(&mat.at, &lookLoc, &basis.loc);
+        xVec3NormalizeSafe(mat.at);
+
+
+        mat.up = eve->frame->mat.up;
+
+        mat.right.cross(mat.up, mat.at);
+        mat.up.cross(mat.at, mat.right);
+
+        xVec3NormalizeSafe(mat.up);
+        xVec3NormalizeSafe(mat.right);
+
+
+        F32 yaw = xrmod(PI + (basis.yaw + getCurrentYawOffset(restConfig))) - PI;
+        F32 pitch = -basis.pitch - getCurrentPitchOffset(restConfig);
+
+        xMat3x3 lookOffset;
+        xMat3x3Euler(&lookOffset, yaw, pitch, 0.0f);
+        xMat3x3Mul(&mat, &lookOffset, &mat);
+        xQuatFromMat(&spatial.orient.quat, &mat);
     }
-    xEntFrame *t20 = eve->frame;
-    float t21 = t20->mat.up.x;
-    this->mat.up.x = t21;
-    float t22 = t20->mat.up.y;
-    this->mat.up.y = t22;
-    blur_zoom = t20->mat.up.z;
-    blur_factor = this->mat.at.x;
-    float v7 = this->mat.at.y * blur_zoom;
-    blur_zoom = blur_zoom * blur_factor - this->mat.at.z * this->mat.up.x;
-    this->mat.right.z = this->mat.up.x * this->mat.at.y - blur_factor * this->mat.up.y;
-    this->mat.right.y = blur_zoom;
-    this->mat.right.x = this->mat.up.y * this->mat.at.z - v7;
-    blur_scale = this->mat.at.z * this->mat.right.x - this->mat.right.z * blur_factor;
-    this->mat.up.y = blur_scale;
-    this->mat.up.x = this->mat.at.y * this->mat.right.z - blur_zoom * this->mat.at.z;
-    this->mat.up.z = blur_factor * blur_zoom - this->mat.right.x * this->mat.at.y;
-    if (!(this->mat.up.z * this->mat.up.z + (this->mat.up.x * this->mat.up.x + blur_scale * blur_scale) < 9.9999994e-11f)) {
-        this->mat.up.Scale(xinvsqrt(this->mat.up.z * this->mat.up.z + (this->mat.up.x * this->mat.up.x + blur_scale * blur_scale)));
-    }
-    blur_scale = this->mat.right.z;
-    float t23 = this->mat.right.x * this->mat.right.x + ((const zCamChase *)this)->mat.right.y * ((const zCamChase *)this)->mat.right.y;
-    float v9;
-    if (blur_scale * blur_scale + t23 < 9.9999994e-11f) {
-        v9 = t23;
-    } else {
-        float t24 = xinvsqrt(blur_scale * blur_scale + t23);
-        float v8 = t24;
-        v9 = ((const zCamChase *)this)->mat.right.x * t24;
-        blur_scale = this->mat.right.y * t24;
-        this->mat.right.assign(v9, blur_scale, ((const zCamChase *)this)->mat.right.z * v8);
-    }
-    float t25 = 3.1415927f + (basis.yaw + this->getCurrentYawOffset(restConfig));
-    float t26 = 0.15915494f * t25;
-    float v10;
-    if (t26 < 0.0f) {
-        float t27 = 6.2831855f * (1.0f + (t26 - (float)ceil(t26)));
-        v10 = t27;
-    } else if (t26 >= 1.0f) {
-        double t28 = floor(t26);
-        v10 = 6.2831855f * (t26 - (float)t28);
-    } else {
-        v10 = t25;
-    }
-    float yaw_2 = v10 - 3.1415927f;
-    float pitch_2 = -basis.pitch - this->getCurrentPitchOffset(restConfig);
-    xMat3x3 lookOffset_2;
-    xMat3x3Euler(&lookOffset_2, yaw_2, pitch_2, 0.0f);
-    xMat3x3Mul(&this->mat, &lookOffset_2, &this->mat);
-    xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
 }
-#endif
 
 // 0x80097660, size 0xC, line 1288
-float zCamChase::getCurrentDefaultHeight() {
-    return sCamTweakPivotHeightCur;
+F32 zCamChase::getCurrentDefaultHeight()
+{
+    return zCameraTweakGlobal_GetPivotHeight();
 }
 
 // 0x80097670, size 0x48, line 1293
-float zCamChase::getCurrentPitchOffset(const zCamRestConfig &rest) {
-    float pitch = RestOffset__(chaseBlendValues->goal.zone_slow.pitch_offset, chaseBlendValues->goal.zone_center.pitch_offset, chaseBlendValues->goal.zone_fast.pitch_offset, rest.dOffset);
-    return pitch + sCamTweakPitchCur;
+F32 zCamChase::getCurrentPitchOffset(const zCamRestConfig &restConfig)
+{
+    F32 pitch_offset;
+    blend3(pitch_offset, chaseBlendValues->goal.zone_slow.pitch_offset, chaseBlendValues->goal.zone_center.pitch_offset, chaseBlendValues->goal.zone_fast.pitch_offset, restConfig.dOffset);
+
+    return pitch_offset + zCameraTweakGlobal_GetPitch();
 }

@@ -1,216 +1,401 @@
-// 0x80054120, size 0x130, line 282
-namespace {
-void merge_blocks(internal_system &system) {
-    block_info *t1;
-    block_info *s0;
-    block_info *v3;
-    block_info *v7;
-    block_info *s1;
-    block_info *v2;
-    block_info *v5;
-    block_info *v4;
-    block_info **ps0;
-    block_info **v1;
-    block_info *v6;
-    block_info *t2;
-    block_info *second;
-    int t3;
-    block_info *b;
-    block_info *const t4 = system.block_list;
-    t1 = t4->next;
-    if (system.block_list->used < t1->used) {
-        s0 = system.block_list;
-        s1 = t1;
-        ps0 = &system.block_list;
-    } else {
-        s1 = system.block_list;
-        s0 = t1;
-        ps0 = &system.block_list->next;
-    }
-    t2 = t1->next;
-    v1 = ps0;
-    v2 = s1;
-    v3 = s0;
-    second = (block_info *)&t1->next;
-    b = t2;
-    while (b) {
-        if (b->used < v3->used) {
-            v5 = v3;
-            v7 = b;
-            v6 = second;
-        } else {
-            if (b->used < v2->used) {
-                v4 = b;
-            } else {
-                v4 = v2;
-            }
-            v5 = v4;
-            v6 = (block_info *)v1;
-            v7 = v3;
-        }
-        v1 = (block_info **)v6;
-        v2 = v5;
-        v3 = v7;
-        second = (block_info *)&b->next;
-        b = b->next;
-    }
-    if (v3->used + v2->used <= system.units_per_block) {
-        unsigned char *t5 = v2->mem;
-        memcpy(&t5[v2->used * system.stride], v3->mem, v3->used * system.stride);
-        v2->used = v2->used + v3->used;
-        *v1 = v3->next;
-        v3->next = head_free_block;
-        t3 = free_block_count;
-        head_free_block = v3;
-        free_block_count = t3 + 1;
-        system.blocks_used = system.blocks_used - 1;
+// xParticleBatch.cpp: written by hand, 9 of 9 functions match the original (REV0).
+
+namespace
+{
+
+enum { MAX_SYSTEMS = 256 };
+#define MAX_BLOCKS 32
+#define BLOCK_SIZE 2052
+#define MAX_DRAWN 3000
+
+internal_system systems[MAX_SYSTEMS];
+system_bucket buckets[MAX_PGT][MAX_SYSTEMS];
+block_info *head_free_block;
+S32 free_block_count;
+U8 *block_buffer;
+block_info block_info_buffer[MAX_BLOCKS];
+S32 systems_size;
+S32 buckets_size[MAX_PGT];
+S32 lastRenderNum;
+
+block_info *alloc_block()
+{
+    xASSERT_L(105, head_free_block != 0);
+    block_info *b = head_free_block;
+    head_free_block = head_free_block->next;
+    free_block_count--;
+    return b;
+}
+
+void free_block(block_info *b)
+{
+    b->next = head_free_block;
+    head_free_block = b;
+    free_block_count++;
+}
+
+void create_system(internal_system &isys, const xParticleBatchSystem &sys)
+{
+    (xParticleBatchSystem &)isys = sys;
+    isys.block_list = 0;
+    isys.blocks_used = 0;
+    isys.units_used = 0;
+    isys.units_per_block = BLOCK_SIZE / isys.stride;
+    isys.best_block = 0;
+
+    if (!isys.entity)
+    {
+        Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(xUIDMgrFindUID(xStrHash("TestParticleRef")), true);
+        if (goodie)
+            isys.entity = (World::ImmediatePrototypeEntity *)goodie->entityHandle.entity;
     }
 }
+
+void add_to_bucket(internal_system &isys)
+{
+    xASSERT_L(163, (isys.pool_type >= 0) && (isys.pool_type < MAX_PGT));
+
+    S32 &bsize = buckets_size[isys.pool_type];
+    system_bucket *const begin_bucket = buckets[isys.pool_type];
+    system_bucket *const end_bucket = begin_bucket + bsize;
+
+    system_bucket key;
+
+    system_bucket *bucket = binary_find(begin_bucket, end_bucket, key, compare_buckets());
+
+    if (bucket == end_bucket)
+    {
+        xASSERT_L(182, bsize < MAX_SYSTEMS);
+        *bucket = key;
+        bucket->systems = 0;
+        bsize++;
+    }
+
+    isys.next = bucket->systems;
+    bucket->systems = &isys;
+
+    if (bucket == end_bucket)
+        quicksort(begin_bucket, bsize, sizeof(system_bucket), compare_buckets());
+}
+
+// the two blocks with the fewest units become one if they fit
+// 0x80054120, size 0x130, line 282
+void merge_blocks(internal_system &system)
+{
+    xASSERT_L(290, system.blocks_used >= 2);
+
+    block_info *first = system.block_list, *second = first->next;
+    block_info *s0, *s1, **ps0;
+
+    if (first->used < second->used) {
+        s0 = first; s1 = second; ps0 = &system.block_list;
+    } else {
+        s0 = second; s1 = first; ps0 = &first->next;
+    }
+    block_info *b = second->next, **pb = &second->next;
+    for (; b; pb = &b->next, b = b->next)
+    {
+        if (b->used < s0->used) {
+            s1 = s0; s0 = b; ps0 = pb;
+        } else if (b->used < s1->used)
+            s1 = b;
+    }
+
+    S32 total = s0->used + s1->used;
+    if (total <= system.units_per_block)
+    {
+        U8 *tail = s1->mem + s1->used * system.stride;
+        memcpy(tail, s0->mem, s0->used * system.stride);
+        s1->used += s0->used;
+        *ps0 = s0->next;
+        free_block(s0);
+        system.blocks_used--;
+    }
+}
+
+void refresh_blocks(internal_system &system)
+{
+    system.best_block = 0;
+
+    block_info *b = system.block_list;
+    block_info **pb = &system.block_list;
+    for (; b; b = *pb)
+    {
+        if (b->used <= 0)
+        {
+            *pb = b->next;
+            free_block(b);
+            system.blocks_used--;
+        }
+        else
+        {
+            pb = &b->next;
+        }
+    }
+    if (system.blocks_used > 1)
+        merge_blocks(system);
 }
 
 // 0x80054250, size 0xB18, line 347
-// TODO: void @unnamed@WAD00_cpp@::pre_render_buckets(@unnamed@WAD00_cpp@::system_bucket *, @unnamed@WAD00_cpp@::system_bucket *, float)
-//   locals: Math::Matrix43 *viewpMat[4]; unsigned short viewpMask[4]; int numViewp; int parTotal; int i; system_bucket *bu
-//           cket; internal_system *system; int numPar; block_info *endBlock; block_info *block; bool lost_any; int curView
-//           p; ParticleSorter sorter; ParticleGeometry geom; int newused
+void pre_render_buckets(system_bucket *first, system_bucket *last, F32 dt)
+{
+    // the particles are drawn once for every active viewport
+    Math::Matrix43 *viewpMat[4];
+    U16 viewpMask[4];
+    int numViewp = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        if (zViewportGetIsActive(i))
+        {
+            viewpMat[numViewp] = (Math::Matrix43 *)&zViewportGet3DViewport(i)->GetCameraMatrix();
+            viewpMask[numViewp] = zViewportGet3DViewport(i)->GetVisibleMask() & ~1;
+            numViewp++;
+        }
+    }
+
+    int parTotal = 0;
+    for (system_bucket *bucket = first; bucket != last; bucket++)
+    {
+        internal_system *system = bucket->systems;
+        for (; system; system = system->next)
+        {
+            if (system->units_used <= 0)
+                continue;
+
+            bool lost_any = false;
+            block_info *block = system->block_list, *endBlock = NULL;
+            int numPar = system->units_used;
+
+            if (!system->update || !system->entity)
+            {
+                for (; block; block = block->next)
+                    block->used = 0;
+                system->units_used = 0;
+                continue;
+            }
+
+            // too many particles: the blocks at the end of the list are lost
+            if (parTotal + numPar > MAX_DRAWN)
+            {
+                numPar = 0;
+                endBlock = block;
+                for (; block; block = block->next)
+                {
+                    if (parTotal + numPar + block->used <= MAX_DRAWN)
+                    {
+                        numPar += block->used;
+                        endBlock = block->next;
+                    }
+                    else
+                    {
+                        lost_any = true;
+                        system->units_used -= block->used;
+                        block->used = 0;
+                    }
+                }
+            }
+
+            if (numPar <= 0)
+                continue;
+
+            for (int curViewp = 0; curViewp < numViewp; curViewp++)
+            {
+                ParticleGeometry geom(numPar, system->entity);
+                if (!geom.Valid())
+                    continue;
+
+                ParticleSorter sorter;
+                if (system->sorted)
+                {
+                    sorter.Create(numPar);
+                    geom.sorter = &sorter;
+                }
+
+                for (block = system->block_list; block != endBlock; block = block->next)
+                {
+                    if (block->used > 0)
+                    {
+                        int newused = system->update(block->mem, block->used, &geom, curViewp ? 0.0f : dt, system->context, viewpMat[curViewp]);
+
+                        geom.ioffset += block->used * 6;
+                        geom.voffset += block->used * 4;
+
+                        if (curViewp == numViewp - 1)
+                        {
+                            if (newused < block->used)
+                                lost_any = true;
+                            system->units_used += newused - block->used;
+                            block->used = newused;
+                        }
+                    }
+                }
+
+                Graphics::Scene *scene = World::GetPrimaryScene();
+                CommitParticleGeometry(geom, scene, viewpMask[curViewp]);
+            }
+
+            if (lost_any)
+                refresh_blocks(*system);
+
+            parTotal += numPar;
+        }
+    }
+
+    lastRenderNum = parTotal;
+}
+
+inline block_info *grab_best_block(internal_system &isys)
+{
+    if (isys.best_block)
+    {
+        xASSERT_L(255, isys.best_block->used < isys.units_per_block);
+        return isys.best_block;
+    }
+
+    S32 most_used = -1;
+    block_info *b = isys.block_list;
+    for (; b; b = b->next)
+    {
+        if (b->used < isys.units_per_block && most_used < b->used)
+        {
+            isys.best_block = b;
+            most_used = b->used;
+        }
+    }
+    if (isys.best_block)
+        return isys.best_block;
+
+    if (!head_free_block)
+        return 0;
+    isys.best_block = alloc_block();
+    isys.best_block->used = 0;
+    isys.best_block->next = isys.block_list;
+    isys.block_list = isys.best_block;
+
+    isys.blocks_used++;
+    return isys.best_block;
+}
+
+}
 
 // 0x80055260, size 0x1EC, line 515
-// TODO: void xParticleBatchSceneEnter()
+void xParticleBatchSceneEnter()
+{
+    block_buffer = new (eMemStaticType_0, eMemMgrTag_Particle, 0) U8[BLOCK_SIZE * MAX_BLOCKS];
+
+    systems_size = 0;
+    memset(buckets_size, 0, sizeof(buckets_size));
+    xParticleBatchReset();
+}
 
 // 0x80055450, size 0x4, line 525
-void xParticleBatchSceneExit() {
+void xParticleBatchSceneExit()
+{
 }
 
 // 0x80055460, size 0x8C, line 530
-void xParticleBatchReset() {
-    internal_system *sys = (internal_system *)&systems;
-    internal_system *end_sys = sys + systems_size;
-    for (; sys != end_sys; sys = (internal_system *)((char *)sys + 0x34)) {
+void xParticleBatchReset()
+{
+    internal_system *sys = systems, *end_sys = sys + systems_size;
+    for (; sys != end_sys; sys++)
+    {
         sys->block_list = 0;
-        sys->units_used = sys->blocks_used = 0;
+        sys->blocks_used = 0;
+        sys->units_used = 0;
         sys->best_block = 0;
     }
-    block_info *b = (block_info *)&block_info_buffer;
-    head_free_block = b;
-    free_block_count = 32;
-    block_info *endb = (block_info *)((char *)b + 0x174);
-    unsigned char *mem = block_buffer;
-    for (; b != endb; mem += 2052, b = (block_info *)((char *)b + 0xc)) {
-        char *t1 = (char *)b;
+
+    head_free_block = block_info_buffer;
+    free_block_count = MAX_BLOCKS;
+    block_info *b = block_info_buffer, *endb = b + MAX_BLOCKS - 1;
+    U8 *mem = block_buffer;
+    for (; b != endb; b++, mem += BLOCK_SIZE)
+    {
         b->mem = mem;
-        b->next = (block_info *)(t1 + 0xc);
+        b->next = b + 1;
     }
     endb->mem = mem;
     endb->next = 0;
 }
 
 // 0x800554F0, size 0x28, line 556
-void xParticleBatchPreRender() {
-    float dt = xglobals->update_dt;
-    pre_render_buckets((system_bucket *)buckets, (system_bucket *)((char *)buckets + buckets_size[0] * 16), dt);
+void xParticleBatchPreRender()
+{
+    F32 dt = xglobals->update_dt;
+    pre_render_buckets(buckets[PGT_STANDARD], buckets[PGT_STANDARD] + buckets_size[PGT_STANDARD], dt);
 }
 
 // 0x80055520, size 0x244, line 574
-// TODO: int xParticleBatchAddSystem(const xParticleBatchSystem &)
-//   locals: int system_id; internal_system *isys
+int xParticleBatchAddSystem(const xParticleBatchSystem &system)
+{
+    xASSERT_L(525, systems_size < MAX_SYSTEMS);
+
+    S32 system_id = systems_size;
+    systems_size++;
+    internal_system &isys = systems[system_id];
+
+    create_system(isys, system);
+    add_to_bucket(isys);
+
+    return system_id;
+}
 
 // 0x80055770, size 0x148, line 631
-static inline float xParticleBatchRequest_inl1(const int &p1027, float p1028, int p1029, internal_system *p1030) {
-    p1030 = &systems[p1027];
-    internal_system *s;
-    float newBlockUsage = ((float)p1030->units_used + p1028) / (float)p1030->units_per_block;
-    float free_percent;
-    if (p1029 != 0) {
-        float systemFreePercent = 1.0f - newBlockUsage / (float)p1029;
-        if (systemFreePercent < 0.75f) {
-            if (systemFreePercent < 0.0f) {
-                systemFreePercent = (float)(p1030->units_per_block * p1029) - (float)p1030->units_used;
-            } else {
-                systemFreePercent = p1028 * systemFreePercent;
-                systemFreePercent = systemFreePercent / 0.75f;
-            }
-            return systemFreePercent;
+F32 xParticleBatchRequest(int system_id, F32 amount, int max_blocks)
+{
+    F32 throttledAmount = amount;
+    xASSERT_L(580, (system_id >= 0) && (system_id < systems_size));
+    internal_system &s = systems[system_id];
+
+    F32 newBlockUsage = (s.units_used + amount) / s.units_per_block;
+    if (max_blocks != 0)
+    {
+        F32 systemFreePercent = 1.0f - newBlockUsage / max_blocks;
+        if (systemFreePercent < 0.75f)
+        {
+            if (systemFreePercent < 0.0f)
+                throttledAmount = s.units_per_block * max_blocks - (F32)s.units_used;
+            else
+                throttledAmount = amount * systemFreePercent / 0.75f;
+            return throttledAmount;
         }
     }
-    if (p1028 < 1.0f || newBlockUsage <= 0.75f) {
-        ;
-        return p1028;
-    } else {
-        free_percent = (float)free_block_count / 32.0f;
-        if (!(bool)free_block_count || free_percent >= 0.2f) {
-            ;
-            return p1028;
-        }
-        if (!(p1028 * free_percent / 0.2f < p1028)) {
-            return p1028;
-        }
-        return p1028 * free_percent / 0.2f;
-        return p1028;
-    }
-}
-static inline float xParticleBatchRequest_inl2(int p1117, float p1118, int p1119, internal_system *p1120) {
-    float p1116 = xParticleBatchRequest_inl1(p1117, p1118, p1119, p1120);
-    return p1116;
-}
-static inline float xParticleBatchRequest_inl3(int p1841, float p1842, int p1843, internal_system *p1844) {
-    const float p1116 = xParticleBatchRequest_inl2(p1841, p1842, p1843, p1844);
-    return p1116;
-}
-static inline float xParticleBatchRequest_inl4(int p2052, float p2053, int p2054) {
-    internal_system *p387;
-    return xParticleBatchRequest_inl3(p2052, p2053, p2054, p387);
-}
-float xParticleBatchRequest(int a0, float a1, int a2) {
-    return xParticleBatchRequest_inl4(a0, a1, a2);
+
+    if (amount < 1.0f || newBlockUsage <= 0.75f)
+        return throttledAmount;
+
+    F32 free_percent = free_block_count / (F32)MAX_BLOCKS;
+    if (free_block_count == 0 || free_percent >= 0.2f)
+        return throttledAmount;
+
+    F32 newAmount = amount * free_percent / 0.2f;
+    if (newAmount < throttledAmount)
+        throttledAmount = newAmount;
+    return throttledAmount;
 }
 
-#ifdef NON_MATCHING
-// 0x800558C0, size 0x140, line 677. Compiles, but does not match the original code.
-int xParticleBatchEmit(int a0, int a1, unsigned char **a2) {
-    internal_system *isys;
-    int remain;
-    if (!a1) {
+// 0x800558C0, size 0x140, line 677
+int xParticleBatchEmit(int system_id, int amount, U8 **mem)
+{
+    xASSERT_L(625, (system_id >= 0) && (system_id < systems_size));
+
+    if (amount == 0)
         return 0;
-    }
-    isys = &systems[a0];
-    block_info *v1 = isys->best_block;
-    if (!v1) {
-        int v2 = -1;
-        block_info *v3;
-        for (v3 = isys->block_list; v3; v3 = v3->next) {
-            if (v3->used < isys->units_per_block && v2 < v3->used) {
-                isys->best_block = v3;
-                v2 = v3->used;
-            }
-        }
-        v1 = isys->best_block;
-        if (!v1) {
-            block_info *t1 = head_free_block;
-            if (!t1) {
-                v1 = 0;
-            } else {
-                head_free_block = t1->next;
-                free_block_count--;
-                isys->best_block = t1;
-                t1->used = 0;
-                isys->best_block->next = isys->block_list;
-                isys->block_list = isys->best_block;
-                isys->blocks_used++;
-                v1 = isys->best_block;
-            }
-        }
-    }
-    if (!v1) {
+
+    internal_system &isys = systems[system_id];
+    block_info *block = grab_best_block(isys);
+    if (!block)
         return 0;
+
+    S32 remain = isys.units_per_block - block->used;
+    *mem = block->mem + block->used * isys.stride;
+    if (amount >= remain)
+    {
+        amount = remain;
+        isys.best_block = 0;
     }
-    remain = isys->units_per_block - v1->used;
-    *a2 = &v1->mem[v1->used * isys->stride];
-    if (a1 >= remain) {
-        a1 = remain;
-        isys->best_block = 0;
-    }
-    v1->used += a1;
-    isys->units_used += a1;
-    return a1;
+    block->used += amount;
+    isys.units_used += amount;
+
+    return amount;
 }
-#endif

@@ -1,5 +1,8 @@
+// zCamPool.cpp: written by hand, 1 of 1 functions match the original (REV0).
+
 // 0x800A7A00, size 0x8C, line 42
-void zCamPoolBase::StopAllPools() {
+void zCamPoolBase::StopAllPools()
+{
     int v3;
     zCamPoolBase **v1;
     zCamPoolBase *v2;

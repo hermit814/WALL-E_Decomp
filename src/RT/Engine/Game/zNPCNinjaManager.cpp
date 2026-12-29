@@ -1,56 +1,104 @@
+// zNPCNinjaManager.cpp: written by hand, 4 of 4 functions match the original (REV0).
+
 // 0x80126380, size 0x70, line 42
-void zNPCNinjaManager::ModulePrepUse() {
- this->flg_updateWhenPaused = 0;
- this->flg_updateInCinematic = 0;
- this->waitingQueue._size = 0;
- this->waitingQueue.head.next = (node_type *)&this->waitingQueue.tail;
- this->waitingQueue.head.prev = 0;
- this->waitingQueue.tail.prev = (node_type *)&this->waitingQueue.head;
- this->waitingQueue.tail.next = 0;
- node_type *p = this->waitingQueue.buffer; this->waitingQueue.stack = p; node_type *e = p + 31;
- for (; p != e; ++p) p->next = p + 1;
- this->waitingQueue.buffer[31].next = 0;
- this->curAttacker = 0;
- this->remainingAttackTime = 0.0f;
+void zNPCNinjaManager::ModulePrepUse()
+{
+
+    flg_updateWhenPaused = 0;
+    flg_updateInCinematic = 0;
+
+    waitingQueue.reset();
+    curAttacker = NULL;
+    remainingAttackTime = 0.0f;
 }
 
-#ifdef NON_MATCHING
-// 0x801263F0, size 0x98, line 53. Compiles, but does not match the original code.
-void zNPCNinjaManager::Timestep(float a0) {
-    if (this->curAttacker) {
-        float t1 = this->remainingAttackTime;
-        this->remainingAttackTime -= a0;
-        if (this->remainingAttackTime < 0.0f) {
-            this->curAttacker = 0;
-        }
+// 0x801263F0, size 0x98, line 53
+void zNPCNinjaManager::Timestep(F32 dt)
+{
+
+    if (curAttacker)
+    {
+
+        remainingAttackTime -= dt;
+        if (remainingAttackTime < 0.0f)
+            curAttacker = NULL;
     }
-    if (!(int)this->waitingQueue._size) {
+
+    if (waitingQueue.empty())
         return;
+
+
+    fixed_stack_list<NinjaSlot, 32>::iterator it = waitingQueue.begin();
+    while (it != waitingQueue.end())
+    {
+
+        if (!it->requestedThisFrame)
+            it = waitingQueue.erase(it);
+        else
+            it++;
     }
-    node_type *v1 = this->waitingQueue.head.next;
-    while (v1 != (node_type *)&this->waitingQueue.tail) {
-        if (!v1->value.stateID) {
-            node_type *t2 = v1->next;
-            node_type *t3 = v1->prev;
-            t2->prev = t3;
-            t3->next = t2;
-            v1->next = this->waitingQueue.stack;
-            this->waitingQueue.stack = v1;
-            v1 = t2;
-            this->waitingQueue._size--;
-        } else {
-            v1 = v1->next;
-        }
-    }
-    this->_SortWaitingQueue();
+
+
+
+
+
+
+
+
+
+
+
+    _SortWaitingQueue();
 }
-#endif
 
 // 0x80126490, size 0x2F0, line 166
-// TODO: void zNPCNinjaManager::_SortWaitingQueue()
-//   locals: NinjaSortData sortArray[32]; int slotsFilled; zNPCPerception *perception; int i
+void zNPCNinjaManager::_SortWaitingQueue()
+{
+
+
+    NinjaSortData sortArray[32];
+    int slotsFilled = 0;
+
+    fixed_stack_list<NinjaSlot, 32>::iterator it = waitingQueue.begin();
+    while (it != waitingQueue.end())
+    {
+
+        sortArray[slotsFilled].requestor = it->requestor;
+
+
+        zNPCPerception *perception = it->requestor->GetPerception();
+
+        if (perception)
+            sortArray[slotsFilled].distanceSq = perception->GetTargetDistanceSqClosestMatching(Sext::NPCPerceptionAsset::PerceptionType::END_eENUM, true);
+        else
+            sortArray[slotsFilled].distanceSq = FLT_MAX;
+
+        slotsFilled++;
+        ++it;
+    }
+    if (slotsFilled == 0)
+        return;
+    qsort(sortArray, slotsFilled, sizeof(NinjaSortData), _SortCompare);
+
+    waitingQueue.clear();
+
+
+
+
+
+    for (int i = 0; i < slotsFilled; i++)
+    {
+        NinjaSlot slot;
+        slot.requestor = sortArray[i].requestor;
+        slot.requestedThisFrame = 0;
+        waitingQueue.push_back(slot);
+    }
+
+}
 
 // 0x80126780, size 0x24, line 210
-int zNPCNinjaManager::_SortCompare(const void *a0, const void *a1) {
-    return (int)(*(float *)((char *)a0 + 0x4) - *(float *)((char *)a1 + 0x4));
+int zNPCNinjaManager::_SortCompare(const void *a, const void *b)
+{
+    return (int)(((const NinjaSortData *)a)->distanceSq - ((const NinjaSortData *)b)->distanceSq);
+
 }

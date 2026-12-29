@@ -1,18 +1,34 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
-extern const hkClass hkSweptTransformClass;
+//
+// hkSweptTransform
+//
+static void cleanupLoadedObjecthkSweptTransform(void *p) { static_cast<hkSweptTransform *>(p)->~hkSweptTransform(); }
+
 extern const hkTypeInfo hkSweptTransformTypeInfo;
 
-static void cleanupLoadedObjecthkSweptTransform(void *p) {}
+const hkTypeInfo hkSweptTransformTypeInfo("hkSweptTransform", 0, cleanupLoadedObjecthkSweptTransform, 0);
 
 static const hkInternalClassMember hkSweptTransformClass_Members[] = {
-    { "centerOfMass0", 0, 0, 12, 0, 0, 0x0, 0, 0 },
-    { "centerOfMass1", 0, 0, 12, 0, 0, 0x0, 16, 0 },
-    { "rotation0", 0, 0, 13, 0, 0, 0x0, 32, 0 },
-    { "rotation1", 0, 0, 13, 0, 0, 0x0, 48, 0 },
-    { "centerOfMassLocal", 0, 0, 12, 0, 0, 0x0, 64, 0 },
+    { "centerOfMass0", 0, 0, hkClassMember::TYPE_VECTOR4, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkSweptTransform, m_centerOfMass0), 0 },
+    { "centerOfMass1", 0, 0, hkClassMember::TYPE_VECTOR4, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkSweptTransform, m_centerOfMass1), 0 },
+    { "rotation0", 0, 0, hkClassMember::TYPE_QUATERNION, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkSweptTransform, m_rotation0), 0 },
+    { "rotation1", 0, 0, hkClassMember::TYPE_QUATERNION, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkSweptTransform, m_rotation1), 0 },
+    { "centerOfMassLocal", 0, 0, hkClassMember::TYPE_VECTOR4, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkSweptTransform, m_centerOfMassLocal), 0 },
 };
 
-const hkTypeInfo hkSweptTransformTypeInfo("hkSweptTransform", 0, cleanupLoadedObjecthkSweptTransform, 0);
+extern const hkClass hkSweptTransformClass;
+
 const hkClass hkSweptTransformClass(
-    "hkSweptTransform", 0, 80, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkSweptTransformClass_Members), 5, 0, 0, 0);
+    "hkSweptTransform",
+    0, // parent
+    sizeof(hkSweptTransform),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkSweptTransformClass_Members), // members
+    HK_COUNT_OF(hkSweptTransformClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

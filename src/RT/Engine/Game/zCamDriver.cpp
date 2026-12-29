@@ -1,95 +1,193 @@
+// zCamDriver.cpp: written by hand, 13 of 13 functions match the original (REV0).
+
+// zCamDriver.cpp : base class of the cameras that follow the players
+extern zCamRayHelper rayHelper;
+
 // 0x800CC270, size 0x50, line 134
-void zCamDriverNS::zNearFarHitCollector::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
-    float t1 = a1.m_hitFraction;
-    if (!(t1 > this->minDistance)) {
-        return;
-    }
-    float t2 = this->nearDist;
-    this->hitIt = true;
-    if (t2 > t1) {
-        bool t3 = this->allHits;
-        this->nearDist = t1;
-        if (!t3) {
-            this->m_earlyOutHitFraction = t1;
+void zCamDriverNS::zNearFarHitCollector::addRayHit(const hkpCdBody &cdBody, const hkpShapeRayCastCollectorOutput &hitInfo)
+{
+    if (hitInfo.m_hitFraction > minDistance)
+    {
+        hitIt = true;
+
+        if (nearDist > hitInfo.m_hitFraction)
+        {
+            nearDist = hitInfo.m_hitFraction;
+            if (!allHits)
+                m_earlyOutHitFraction = hitInfo.m_hitFraction;
+        }
+        if (farDist < hitInfo.m_hitFraction)
+        {
+            farDist = hitInfo.m_hitFraction;
         }
     }
-    if (!(this->farDist < a1.m_hitFraction)) {
-        return;
-    }
-    this->farDist = a1.m_hitFraction;
 }
 
 // 0x800976C0, size 0x44, line 206
-void zCamRayHelper::castRay(const xVec3 &a0, zCamRayHelper::rayInfo &result) {
-    result.hit = zCamDriver::CastCameraRay(&a0, &result.endpoint, result.hitDist, 0.0f);
+void zCamRayHelper::castRay(const xVec3 &origin, zCamRayHelper::rayInfo &result)
+{
+    result.hit = zCamDriver::CastCameraRay(&origin, &result.endpoint, result.hitDist, 0.0f);
+
+
+
+}
+
+// inlined everywhere, size 0x78
+inline void zCamTargetHistory::addLastKnownToTable()
+{
+    lastIndex++;
+    if (lastIndex >= 32)
+        lastIndex = 0;
+    locations[lastIndex] = lastKnownLoc;
+    if (indexCount <= 32)
+        indexCount++;
+}
+
+// inlined everywhere, size 0x10C
+inline const xVec3 &zCamTargetHistory::get(int index) const
+{
+    if (index > 0 || index <= -indexCount)
+        index = 0;
+    if (index == 0)
+        return lastKnownLoc;
+    index = index + lastIndex + 1;
+    if (index < 0)
+        index += 32;
+    return locations[index];
 }
 
 // 0x80097710, size 0x558, line 235
-// TODO: void zCamTargetHistory::add(const xVec3 &)
-//   locals: int index; xVec3 v1; xVec3 previousPoint; float dist1; float dist2; xVec3 v2; float hitDist
+void zCamTargetHistory::add(const xVec3 &targetLoc)
+{
 
-#ifdef NON_MATCHING
-// 0x80097D50, size 0x1DC, line 356. Compiles, but does not match the original code.
-void zCamDriver::blend_targets(const zCamTarget **a0, int a1, xVec3 &a2, xVec3 &a3, xVec3 &a4) {
-    a2.assign((*a0)->loc.x, (*a0)->loc.y, (*a0)->loc.z);
-    a3.assign((*a0)->loc_unrooted.x, (*a0)->loc_unrooted.y, (*a0)->loc_unrooted.z);
-    a4.assign((*a0)->loc_motion.x, (*a0)->loc_motion.y, (*a0)->loc_motion.z);
-    if (a1 > 1) {
-        const zCamTarget **v1 = a0 + 1;
-        int i;
-        const zCamTarget *v2;
-        for (i = 0; i < a1 - 1; i++) {
-            a2.Add((*v1)->loc);
-            a3.Add((*v1)->loc_unrooted);
-            v2 = *v1;
-            v1++;
-            a4.Add(v2->loc_motion);
+    if (indexCount > 1 && targetLoc.Distance(get(-1)) > 3.0f)
+    {
+        addLastKnownToTable();
+    }
+    else
+    {
+
+        F32 dist1 = 0.0f;
+        xVec3 previousPoint;
+        xVec3 v1;
+        int index = -1;
+
+        while (dist1 < 0.01f && index > -indexCount)
+        {
+            previousPoint = get(index);
+            v1 = lastKnownLoc - previousPoint;
+            dist1 = v1.length();
+            index--;
         }
-        a2.operator/=((float)a1);
-        a3.operator/=((float)a1);
-        a4.operator/=((float)a1);
+
+
+        if (index <= -indexCount)
+            addLastKnownToTable();
+        else
+        {
+
+            xVec3 v2 = targetLoc - lastKnownLoc;
+            F32 dist2 = v2.length();
+            if (dist1 > 0.01f && dist2 > 0.01f)
+            {
+                if (v1.dot(v2) / (dist1 * dist2) < cosangle)
+                    addLastKnownToTable();
+
+                else
+                {
+                    F32 hitDist;
+                    if (zCamDriver::CastCameraRay(&targetLoc, &previousPoint, hitDist, 0.0f))
+                        addLastKnownToTable();
+                }
+            }
+        }
+    }
+
+
+    lastKnownLoc = targetLoc;
+}
+
+// 0x80097D50, size 0x1DC, line 356
+void zCamDriver::blend_targets(const zCamTarget **targets, int targetCount, xVec3 &loc, xVec3 &locUnrooted, xVec3 &locMotion)
+{
+    int ii;
+    loc = targets[0]->loc;
+    locUnrooted = targets[0]->loc_unrooted;
+    locMotion = targets[0]->loc_motion;
+    if (targetCount > 1)
+    {
+        for (ii = 1; ii < targetCount; ii++)
+        {
+            loc += targets[ii]->loc;
+            locUnrooted += targets[ii]->loc_unrooted;
+            locMotion += targets[ii]->loc_motion;
+        }
+        loc /= (F32)targetCount;
+        locUnrooted /= (F32)targetCount;
+        locMotion /= (F32)targetCount;
     }
 }
-#endif
 
 // 0x80097F30, size 0x54, line 378
-void zCamDriver::create() {
-    this->xCam::create();
-    this->flags = this->flags | 258;
-    this->coord_type = (xCamCoordType)2;
-    this->orient_type = (xCamOrientType)0;
-    this->fov = 1.4835298f;
+void zCamDriver::create()
+{
+
+    xCam::create();
+    flags |= 258;
+    coord_type = (xCamCoordType)2;
+    orient_type = (xCamOrientType)0;
+
+
+
+
+
+
+
+
+
+
+
+    fov = DEG2RAD(85);
+}
+
+// line 400, expanded wherever it is used
+inline void zCamDriver::init(xCamGroup &inGroup)
+{
+    mat = *inGroup.GetGroupMatrix();
+    targetCount = 0;
+    int player = -1;
+    while ((player = zViewportGetNextPlayer(viewportIndex, player)) >= 0)
+        AddTarget(player);
+    reset(targetLoc, basis, restConfig);
+    blendedGoalBasis = basis;
+    lookLoc = basis.origin;
 }
 
 // 0x80097F90, size 0x190, line 418
-// TODO: void zCamDriver::start()
+void zCamDriver::start()
+{
+    xCam::start();
 
-#ifdef NON_MATCHING
-// 0x80098120, size 0x2D8, line 426. Compiles, but does not match the original code.
-void zCamDriver::reset(xVec3 &targetLoc, zCamBasis &basis, zCamRestConfig &restConfig) {
-    float t7;
-    float t5;
-    float t4;
-    float t6;
-    int ii;
-    float v1;
-    float v2;
-    float v3;
-    float v4;
-    float v5;
-    float t1;
-    float t2;
-    float t3;
-    if (this->targetCount > 0) {
-        ii = 0;
-        for (; ii < this->targetCount; ii++) {
-            ((VObj_30_0_663C *)this->targets[ii])->f0();
-        }
-        ((VObj_0_18_BF28 *)this)->f18(this->targets);
-    } else {
-        targetLoc.assign(0.0f);
-        this->targetMotion.assign(0.0f);
+
+    init(*group);
+}
+
+// 0x80098120, size 0x2D8, line 426
+void zCamDriver::reset(xVec3 &targetLoc, zCamBasis &basis, zCamRestConfig &restConfig)
+{
+
+    if (targetCount > 0)
+    {
+        for (int ii = 0; ii < targetCount; ii++)
+            targets[ii]->reset();
+        blend_targets((const zCamTarget **)targets, targetCount, targetLoc, targetLocUnrooted, targetMotion);
     }
+    else
+    {
+        targetLoc.assign(0.0f);
+        targetMotion.assign(0.0f);
+    }
+
     restConfig.userPlaced = false;
     restConfig.holdStill = false;
     restConfig.returnToCenter = false;
@@ -102,262 +200,486 @@ void zCamDriver::reset(xVec3 &targetLoc, zCamBasis &basis, zCamRestConfig &restC
     restConfig.offsetReturnTimer = 0.0f;
     restConfig.vOffsetMin = -1.0f;
     restConfig.vOffsetMax = 1.0f;
-    basis.origin.assign(targetLoc.x, targetLoc.y, targetLoc.z);
-    basis.origin.y += ((VObj_0_28_100F *)this)->f28();
-    if (this->resetComponents & 16) {
-        v1 = this->resetBasis.dist;
-    } else {
-        v1 = restConfig.dist;
-    }
-    basis.dist = v1;
-    if (this->resetComponents & 8) {
-        v2 = this->resetBasis.phi;
-    } else {
-        v2 = restConfig.phi;
-    }
-    basis.phi = v2;
-    if (this->resetComponents & 64) {
-        v3 = this->resetBasis.yaw;
-    } else {
-        v3 = 0.0f;
-    }
-    basis.yaw = v3;
-    if (this->resetComponents & 32) {
-        v4 = this->resetBasis.pitch;
-    } else {
-        v4 = 0.0f;
-    }
-    basis.pitch = v4;
-    if (this->resetComponents & 4) {
-        v5 = this->resetBasis.theta;
-    } else {
-        t1 = this->mat.at.z;
-        t2 = this->mat.at.x;
-        t3 = (float)atan2(t2, t1);
-        v5 = 3.1415927f + xAngleClampFast(t3);
-        if (v5 < 0.0f) {
-            v5 = 6.2831855f + v5;
-        } else if (v5 >= 6.2831855f) {
-            v5 -= 6.2831855f;
-        }
-    }
-    basis.theta = v5;
-    this->userVel.theta = 0.0f;
-    this->userVel.phi = 0.0f;
-    this->resetComponents = 0;
-    t4 = basis.phi;
-    t5 = basis.dist;
-    t6 = basis.theta;
-    t7 = t5 * xcos(t4);
-    basis.loc.x = t7 * xsin(t6) + basis.origin.x;
-    basis.loc.y = t5 * xsin(t4) + basis.origin.y;
-    basis.loc.z = t7 * xcos(t6) + basis.origin.z;
-    this->lookLocVel = 0.0f;
-    this->occludeTimer = 0.0f;
-    this->wasOccluded = false;
+
+    basis.origin = targetLoc;
+    basis.origin.y += getCurrentDefaultHeight();
+    basis.dist = (resetComponents & 16) ? resetBasis.dist : restConfig.dist;
+    basis.phi = (resetComponents & 8) ? resetBasis.phi : restConfig.phi;
+    basis.yaw = (resetComponents & 64) ? resetBasis.yaw : 0.0f;
+    basis.pitch = (resetComponents & 32) ? resetBasis.pitch : 0.0f;
+    basis.theta = (resetComponents & 4) ? resetBasis.theta : xClampAngle0_2PI(PI + xatan2(mat.at.x, mat.at.z));
+
+    userVel.phi = userVel.theta = 0.0f;
+
+    resetComponents = 0;
+    polar_to_cart(basis);
+
+    lookLocVel = 0.0f;
+    occludeTimer = 0.0f;
+    wasOccluded = false;
+
+
+
+
+
+
+
+
+
 }
-#endif
 
 // 0x80098410, size 0x800, line 481
-// TODO: void zCamDriver::update(xScene &, float)
-//   locals: bool isCheating; bool teleported; bool noBlend; zCamRayHelper::rayInfo pivotRay; zCamBasis collisionBasis; zCa
-//           mBasis collisionGoalBasis; zCamRayHelper::rayInfo centerRay; bool isOccluded; bool doJumpCut; int ii; xVec3 is
-//           ectDir; xVec3 isectPoint; zCamRayHelper::rayInfo basisRay; xVec3 occludeTarget; zCamBasis occludeGoalBasis; zC
-//           amBasis occludeBasis; float scale; float vmax
+void zCamDriver::update(xScene &scene, F32 dt)
+{
+    bool isCheating = zViewportIsAnyCheating(viewportIndex);
+    bool teleported = false;
+    bool noBlend = false;
+
+
+
+
+
+
+
+
+
+
+
+    if (targetCount == 0)
+        return;
+
+
+
+
+
+    int ii;
+    for (ii = 0; ii < targetCount; ii++)
+    {
+        teleported |= targets[ii]->update(dt, blendValues);
+    }
+
+
+    blend_targets((const zCamTarget **)targets, targetCount, targetLoc, targetLocUnrooted, targetMotion);
+
+
+
+
+    update_input(dt, basis, restConfig, inputVel);
+
+
+
+
+    update_rest(dt, (const zCamTarget **)targets, targetCount, targetMotion, basis, goalBasis, inputVel, restConfig);
+
+
+
+
+    basis.fov = goalBasis.fov = GetFOV();
+    update_goal(dt, basis, restConfig, (const zCamTarget **)targets, targetCount, targetLoc, targetMotion, inputVel, goalBasis);
+
+
+
+
+
+
+
+
+
+    update_position(dt, teleported, goalBasis.origin, targetLocUnrooted, goalBasis.loc);
+
+
+
+
+    zCamRayHelper::rayInfo pivotRay;
+    rayHelper.castRay(targetLocUnrooted, goalBasis.origin, pivotRay);
+    if (pivotRay.hit)
+    {
+
+        xVec3 isectPoint = zCamHelperNS::calcRayIntersection(targetLocUnrooted, pivotRay);
+        xVec3 isectDir = isectPoint - targetLocUnrooted;
+        isectDir *= 0.9f;
+        pivotRay.endpoint = targetLocUnrooted + isectDir;
+    }
+
+    zCamBasis collisionBasis, collisionGoalBasis;
+    collisionBasis.origin = collisionGoalBasis.origin = pivotRay.endpoint;
+    collisionBasis.loc = basis.loc;
+    collisionGoalBasis.loc = goalBasis.loc;
+
+    collisionGoalBasis.pitch = goalBasis.pitch;
+    collisionGoalBasis.yaw = goalBasis.yaw;
+
+    cart_to_polar(collisionBasis);
+    cart_to_polar(collisionGoalBasis);
+
+    zCamRayHelper::rayInfo centerRay;
+    rayHelper.castRay(collisionGoalBasis.origin, collisionGoalBasis.loc, centerRay);
+
+    if (!isCheating && blendValues->goal.constrain_visible)
+    {
+
+        zCamRayHelper::rayInfo basisRay;
+        basisRay.endpoint = collisionGoalBasis.loc;
+        rayHelper.castRay(collisionBasis.loc, basisRay);
+        if (basisRay.hit)
+        {
+
+            xVec3 isectPoint = zCamHelperNS::calcRayIntersection(collisionBasis.loc, basisRay);
+            xVec3 isectDir = isectPoint - collisionBasis.loc;
+            isectDir *= 0.9f;
+            collisionGoalBasis.loc = collisionBasis.loc + isectDir;
+            cart_to_polar(collisionGoalBasis);
+
+
+            centerRay.endpoint = collisionGoalBasis.loc;
+            rayHelper.castRay(collisionGoalBasis.origin, centerRay);
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    bool isOccluded = false;
+    bool doJumpCut = false;
+
+    if (!centerRay.hit)
+        wasOccluded = false;
+
+
+    if (!isCheating && !wasOccluded)
+    {
+
+
+
+
+
+        isOccluded = update_collision(dt, collisionBasis, centerRay, restConfig, collisionGoalBasis, inputVel, noBlend);
+    }
+    if (isOccluded || wasOccluded)
+    {
+
+        inputVel.clear();
+        userVel.clear();
+
+        occludeTimer += dt;
+        if (occludeTimer > blendValues->occlude.restore_time)
+        {
+            wasOccluded = true;
+
+            xVec3 occludeTarget;
+
+
+
+
+
+            doJumpCut = update_occlude(dt, collisionBasis, restConfig, collisionGoalBasis, occludeTarget);
+            if (!doJumpCut)
+            {
+
+                zCamBasis occludeBasis, occludeGoalBasis;
+                occludeBasis.origin = occludeGoalBasis.origin = occludeTarget;
+                occludeBasis.loc = collisionBasis.loc;
+
+
+
+
+
+                occludeGoalBasis.loc = collisionGoalBasis.loc;
+                cart_to_polar(occludeBasis);
+                cart_to_polar(occludeGoalBasis);
+
+
+                centerRay.endpoint = occludeGoalBasis.loc;
+                rayHelper.castRay(collisionGoalBasis.origin, centerRay);
+
+
+
+
+
+
+
+
+
+                update_collision(dt, occludeBasis, centerRay, restConfig, occludeGoalBasis, inputVel, noBlend);
+
+
+                collisionGoalBasis.loc = occludeGoalBasis.loc;
+                cart_to_polar(collisionGoalBasis);
+
+            }
+            else
+                wasOccluded = false;
+        }
+    }
+    else
+        occludeTimer = 0.0f;
+
+
+    goalBasis.loc = collisionGoalBasis.loc;
+    cart_to_polar(goalBasis);
+    goalBasis.pitch = collisionGoalBasis.pitch;
+    goalBasis.yaw = collisionGoalBasis.yaw;
+
+
+
+
+
+
+
+
+
+
+
+    if (teleported || noBlend)
+    {
+        blendedGoalBasis.loc = goalBasis.loc;
+    }
+    else
+    {
+        F32 vmax = isCheating ? blendValues->goal.pos_cheat_vmax : wasOccluded ? blendValues->occlude.blend_vmax : blendValues->goal.blend_vmax;
+
+        F32 scale = wasOccluded ? blendValues->occlude.blend_scale : blendValues->goal.blend_scale;
+        pc_interp3d(blendedGoalBasis.loc, goalBasis.loc, dt, scale, vmax);
+    }
+
+
+
+
+
+    if (doJumpCut || teleported || noBlend)
+        basis.loc = goalBasis.loc;
+    else
+    {
+
+
+
+
+
+
+        F32 vmax = blendValues->goal.pos_vmax;
+
+
+        if (isCheating)
+            vmax = blendValues->goal.pos_cheat_vmax;
+        pc_interp3d(basis.loc, blendedGoalBasis.loc, dt, blendValues->goal.pos_scale, vmax);
+    }
+    basis.origin = goalBasis.origin;
+    cart_to_polar(basis);
+
+
+
+    apply_input(dt, restConfig, basis, inputVel);
+    blendedGoalBasis.origin = basis.origin;
+    cart_to_polar(blendedGoalBasis);
+    apply_input(dt, restConfig, blendedGoalBasis, inputVel);
+
+
+    pc_interp1d(basis.fov, goalBasis.fov, dt, 0.3f);
+
+
+
+
+
+
+
+
+    if (doJumpCut || teleported)
+    {
+        lookLoc = basis.origin;
+    }
+    else if (isCheating)
+    {
+        pc_interp1d(lookLoc.y, basis.origin.y, dt, blendValues->look.look_y_scale, blendValues->goal.pos_cheat_vmax);
+        pc_interpxy(lookLoc, basis.origin, dt, blendValues->look.look_xz_scale, blendValues->goal.pos_cheat_vmax);
+    }
+    else
+    {
+        pc_interp1d(lookLoc.y, basis.origin.y, dt, blendValues->look.look_y_scale, blendValues->look.look_y_vmax);
+        pc_interpxy(lookLoc, basis.origin, dt, blendValues->look.look_xz_scale, blendValues->look.look_xz_vmax);
+    }
+
+
+    pc_interp1d(basis.pitch, goalBasis.pitch, dt, blendValues->look.pitch_scale);
+    pc_interp1d(basis.yaw, goalBasis.yaw, dt, blendValues->look.yaw_scale);
+
+
+
+
+
+
+
+
+
+    apply_basis();
+
+
+    post_process(basis, lookLoc, restConfig);
+}
 
 // 0x80099120, size 0x1E0, line 794
-static inline void update_input_inl1(float p146, const zCamBasis &p147, zCamVelocity &p148, const float &p149, zCamBlendValues *p150, zCamDriver *p151) {
-    float p617 = p149 * p149 + p151->analog.y * p151->analog.y;
+void zCamDriver::update_input(F32 dt, const zCamBasis &basis, zCamRestConfig &restConfig, zCamVelocity &inputVel)
+{
+
+    F32 mag = analog.length2();
     zCamVelocity vel;
-    vel.phi = p150->input.input_phi_max * (p617 * ((const zCamDriver *)p151)->analog.y);
-    float t2 = p150->input.input_theta_max * (p617 * p151->analog.x);
-    vel.theta = t2;
-    if (0 != p150->input.theta_falloff_scale) {
-        if (p147.dist > p150->input.theta_falloff_min_dist) {
-            if (p147.dist > p150->input.theta_falloff_max_dist) {
-                vel.theta = t2 * p150->input.theta_falloff_scale;
-            } else {
-                vel.theta = t2 * (p150->input.theta_falloff_scale + (1.0f - p150->input.theta_falloff_scale) * (p150->input.theta_falloff_max_dist - p147.dist) / (p150->input.theta_falloff_max_dist - p150->input.theta_falloff_min_dist));
-            }
-        }
+
+
+    vel.phi = blendValues->input.input_phi_max * (mag * analog.y);
+
+
+    vel.theta = blendValues->input.input_theta_max * (mag * analog.x);
+
+
+    if (0.0f != blendValues->input.theta_falloff_scale && basis.dist > blendValues->input.theta_falloff_min_dist)
+    {
+        F32 dist = basis.dist;
+        if (dist > blendValues->input.theta_falloff_max_dist)
+            vel.theta *= blendValues->input.theta_falloff_scale;
+        else
+            vel.theta *= blendValues->input.theta_falloff_scale + (1.0f - blendValues->input.theta_falloff_scale) * (blendValues->input.theta_falloff_max_dist - dist) / (blendValues->input.theta_falloff_max_dist - blendValues->input.theta_falloff_min_dist);
     }
-    float t4 = p150->input.blend_vmax;
-    float p889 = p150->input.blend_scale;
-    float p1865 = p889 * 60.0f;
-    float v1 = 60.0f * p889 * p146 < 1.0f ? p1865 * p146 : 1.0f;
-    float p3052 = 60.0f * t4 * p146;
-    float p2178 = p3052;
-    float v2 = (vel.phi - p151->userVel.phi) * v1;
-    float t6 = p2178;
-    if (v2 > t6) {
-        v2 = t6;
-    } else if (v2 < (float)-t6) {
-        float p1988 = (float)-t6;
-        v2 = p1988;
-    }
-    p151->userVel.phi = p151->userVel.phi + v2;
-    float t9 = ((const zCamBlendValues *)p151->blendValues)->input.blend_vmax;
-    float p977 = p151->blendValues->input.blend_scale;
-    float p3053 = p977 * 60.0f * p146;
-    float t8 = vel.theta;
-    float v3 = xmin(p3053, 1.0f);
-    float t11 = (double)(60.0f * t9 * p146);
-    float v4 = v3 * (t8 - p151->userVel.theta);
-    if (v4 > t11) {
-        v4 = t11;
-    } else {
-        float p2744 = -t11;
-        float t12 = p2744;
-        if (v4 < p2744) {
-            v4 = t12;
-        }
-    }
-    p151->userVel.theta += v4;
-    if (fabsf(p151->userVel.phi) < 1e-05f) {
-        p151->userVel.phi = 0.0f;
-    }
-    const double p1544 = (double)p151->userVel.theta;
-    if ((float)fabs(p1544) < 1e-05f) {
-        p151->userVel.theta = 0.0f;
-    }
-    p148.phi = p151->userVel.phi;
-    p148.theta = p151->userVel.theta;
-}
-static inline xVec2 *update_input_inl2(zCamDriver *p618) {
-    xVec2 *const  p152 = &p618->analog;
-    float p2419 = ((const xVec2 *)p152)->x;
-    return &p618->analog;
-}
-void zCamDriver::update_input(const float a0, const zCamBasis &a1, zCamRestConfig &a2, zCamVelocity &a3) {
-    xVec2 *p152 = update_input_inl2(this);
-    zCamBlendValues *p758 = this->blendValues;
-    const xVec2 *p1069 = (const xVec2 *)p152;
-    update_input_inl1(a0, a1, a3, p1069->x, this->blendValues, this);
+
+
+
+
+    pc_interp1d(userVel.phi, vel.phi, dt, blendValues->input.blend_scale, blendValues->input.blend_vmax);
+    pc_interp1d(userVel.theta, vel.theta, dt, blendValues->input.blend_scale, blendValues->input.blend_vmax);
+
+    if (xabs(userVel.phi) < 0.00001f)
+        userVel.phi = 0.0f;
+    if (xabs(userVel.theta) < 0.00001f)
+        userVel.theta = 0.0f;
+
+    inputVel.phi = userVel.phi;
+    inputVel.theta = userVel.theta;
 }
 
-#ifdef NON_MATCHING
-// 0x80099300, size 0x230, line 833. Compiles, but does not match the original code.
-void zCamDriver::update_goal(float a0, const zCamBasis &basis, const zCamRestConfig &restConfig, const zCamTarget **a3, int a4, const xVec3 &a5, const xVec3 &a6, zCamVelocity &a7, zCamBasis &goalBasis) {
-    goalBasis.origin.assign(a5.x, a5.y, a5.z);
-    float t1 = a5.y;
-    float t2 = a5.z;
-    goalBasis.origin.y += this->getCurrentDefaultHeight();
-    goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
-    float t3 = (float)basis.loc.y - goalBasis.origin.y;
-    float t4 = (float)basis.loc.x - goalBasis.origin.x;
-    float t5 = (float)basis.loc.z - goalBasis.origin.z;
-    goalBasis.dist = Math::sqrt(t5 * t5 + (t4 * t4 + t3 * t3));
-    float t6 = xatan2(t4, t5);
-    goalBasis.theta = t6;
-    xasin(t3 / goalBasis.dist);
-    float t7 = restConfig.phi;
-    goalBasis.phi = t7;
-    float t8 = restConfig.dist;
-    goalBasis.dist = t8;
-    float t9 = goalBasis.theta;
-    float t10 = t8 * xcos(t7);
-    goalBasis.loc.x = t10 * xsin(t9) + goalBasis.origin.x;
-    goalBasis.loc.y = t8 * xsin(t7) + goalBasis.origin.y;
-    goalBasis.loc.z = t10 * xcos(t9) + goalBasis.origin.z;
+// 0x80099300, size 0x230, line 833
+void zCamDriver::update_goal(F32 dt, const zCamBasis &basis, const zCamRestConfig &restConfig, const zCamTarget **targets, int targetCount,
+                             const xVec3 &targetLoc, const xVec3 &targetMotion, zCamVelocity &inputVel, zCamBasis &goalBasis)
+{
+
+    goalBasis.origin = targetLoc;
+    goalBasis.origin.y += getCurrentDefaultHeight();
+
+
+    goalBasis.loc = basis.loc;
+    cart_to_polar(goalBasis);
+
+
+    goalBasis.phi = restConfig.phi;
+    goalBasis.dist = restConfig.dist;
+
+
+    polar_to_cart(goalBasis);
+
+
     goalBasis.pitch = 0.0f;
     goalBasis.yaw = 0.0f;
-    return;
-    float v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80099530, size 0x278, line 855. Compiles, but does not match the original code.
-void zCamDriver::apply_input(float dt, const zCamRestConfig &restConfig, zCamBasis &basis, zCamVelocity &a3) {
-    if (0.0f != ((const zCamVelocity &)a3).theta || basis.phi != restConfig.phi) {
-        if (0.0f != a3.theta) {
-            float goalTheta;
-            if (a3.theta < 0.0f) {
-                goalTheta = basis.theta - 3.1415927f;
-            } else {
-                goalTheta = 3.1415927f + basis.theta;
-            }
-            float t1 = this->blendValues->input.input_theta_vmax * fabsf(a3.theta);
-            float v1 = xmin(60.0f * this->blendValues->input.input_theta_scale * dt, 1.0f);
-            float v2 = v1 * (goalTheta - basis.theta);
-            if (v2 > 60.0f * t1 * dt) {
-                v2 = 60.0f * t1 * dt;
-            } else if (v2 < -(60.0f * t1 * dt)) {
-                v2 = -(60.0f * t1 * dt);
-            }
-            float t2 = ((const zCamBasis &)basis).theta;
-            float t3 = t2 + v2;
-            basis.theta = t3;
-            float t4 = 0.15915494f * t3;
-            float v3;
-            if (t4 < 0.0f) {
-                float t5 = 6.2831855f * (1.0f + (t4 - (float)ceil(t4)));
-                v3 = t5;
-            } else if (t4 >= 1.0f) {
-                double t6 = floor(t4);
-                v3 = 6.2831855f * (t4 - (float)t6);
-            } else {
-                v3 = t3;
-            }
-            basis.theta = v3;
-        }
-        if (((const zCamBasis &)basis).phi != restConfig.phi) {
-            zCamDriver::pc_interp1d(basis.phi, restConfig.phi, dt, this->blendValues->rest.phi_scale);
-        }
-        float t7 = basis.phi;
-        dt = basis.dist;
-        float t8 = basis.theta;
-        float t9 = dt * xcos(t7);
-        basis.loc.x = t9 * xsin(t8) + basis.origin.x;
-        basis.loc.y = dt * xsin(t7) + basis.origin.y;
-        basis.loc.z = t9 * xcos(t8) + basis.origin.z;
-    }
-}
-#endif
+// 0x80099530, size 0x278, line 855
+void zCamDriver::apply_input(F32 dt, const zCamRestConfig &restConfig, zCamBasis &basis, zCamVelocity &inputVel)
+{
 
-#ifdef NON_MATCHING
-// 0x800997B0, size 0x214, line 881. Compiles, but does not match the original code.
-void zCamDriver::apply_basis() {
-    this->mat.pos.assign(this->basis.loc.x, this->basis.loc.y, this->basis.loc.z);
-    if (this->basis.fov != this->fov) {
-        this->fov = this->basis.fov;
-    }
-    xVec3 tmp1;
-    tmp1.assign(this->lookLoc.x - this->basis.loc.x, this->lookLoc.y - this->basis.loc.y, this->lookLoc.z - this->basis.loc.z);
-    xVec3Copy(&this->spatial.coord.cart, &this->lookLoc);
-    xMat3x3 tmp2;
-    this->spatial.coord.cylinder.dist = xMat3x3LookVec(&tmp2, &tmp1);
-    xQuatFromMat((xQuat *)&this->spatial.coord.cylinder.height, &tmp2);
-    xVec3 heading;
-    heading.z = 0.0f;
-    heading.x = 0.0f;
-    heading.y = 0.0f;
-    heading.x = this->lookLoc.x - this->mat.pos.x;
-    heading.z = this->lookLoc.z - this->mat.pos.z;
-    float xzdist2 = this->mat.pos.Distance2XZ(this->lookLoc);
-    if (xzdist2 >= 0.001f) {
-        float t1 = xatan2(heading.x, heading.z);
-        float t2 = 3.1415927f + (this->basis.yaw + t1 + this->getCurrentYawOffset(this->restConfig));
-        float yaw = 0.15915494f * t2;
-        float v3;
-        if (yaw < 0.0f) {
-            float t3 = 6.2831855f * (1.0f + (yaw - (float)ceil(yaw)));
-            v3 = t3;
-        } else if (yaw >= 1.0f) {
-            double t4 = floor(yaw);
-            v3 = 6.2831855f * (yaw - (float)t4);
-        } else {
-            v3 = t2;
+    if (0.0f != inputVel.theta || basis.phi != restConfig.phi)
+    {
+
+        if (0.0f != inputVel.theta)
+        {
+            F32 goalTheta;
+            if (inputVel.theta < 0.0f)
+                goalTheta = basis.theta - PI;
+            else
+                goalTheta = PI + basis.theta;
+            pc_interp1d(basis.theta, goalTheta, dt, blendValues->input.input_theta_scale, blendValues->input.input_theta_vmax * xabs(inputVel.theta));
+            basis.theta = xrmod(basis.theta);
         }
-        yaw = v3 - 3.1415927f;
-        float pitch = this->basis.phi - this->basis.pitch - this->getCurrentPitchOffset(this->restConfig);
-        xMat3x3Euler(&this->mat, yaw, pitch, 0.0f);
-        xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
+        if (basis.phi != restConfig.phi)
+        {
+            pc_interp1d(basis.phi, restConfig.phi, dt, blendValues->rest.phi_scale);
+        }
+        polar_to_cart(basis);
     }
 }
-#endif
+
+// 0x800997B0, size 0x214, line 881
+void zCamDriver::apply_basis()
+{
+
+
+
+    mat.pos = basis.loc;
+
+
+
+
+
+
+
+
+
+
+
+    F32 curFov = fov;
+    if (basis.fov != curFov)
+        fov = basis.fov;
+
+    coord_to_local(spatial.coord.sphere, basis.loc, lookLoc);
+
+    xVec3 heading = { lookLoc.x - mat.pos.x, 0.0f, lookLoc.z - mat.pos.z };
+    F32 xzdist2 = heading.length2XZ();
+
+
+
+    if (xzdist2 >= 0.001f)
+    {
+        F32 yaw = xrmod(PI + (basis.yaw + xatan2(heading.x, heading.z) + getCurrentYawOffset(restConfig))) - PI;
+        F32 pitch = basis.phi - basis.pitch - getCurrentPitchOffset(restConfig);
+
+        xMat3x3Euler(&mat, yaw, pitch, 0.0f);
+        xQuatFromMat(&spatial.orient.quat, &mat);
+    }
+}
 
 // 0x800999E0, size 0x238, line 969
-// TODO: bool zCamDriver::CastCameraRay(const xVec3 *, const xVec3 *, float &, float)
-//   locals: hkVector4 rayFrom; hkVector4 rayTo; hkVector4 ray; float rayLength; zCamDriverNS::zNearFarHitCollector nearFar
-//           HitCollector; hkMonitorStream *mStream; hkMonitorStream::TimerCommand *h
+bool zCamDriver::CastCameraRay(const xVec3 *from, const xVec3 *to, F32 &nearDist, F32 minDistance)
+{
+
+
+
+    hkVector4 rayFrom(from->x, from->y, from->z, 0.0f);
+    hkVector4 rayTo(to->x, to->y, to->z, 0.0f);
+
+
+
+    hkVector4 ray; ray.setSub4(rayTo, rayFrom);
+    F32 rayLength = ray.length3();
+    if (rayLength < 0.00001f)
+    {
+        return false;
+    }
+
+    minDistance = minDistance / rayLength;
+
+    zCamDriverNS::zNearFarHitCollector nearFarHitCollector(minDistance, 16, false);
+
+    HK_TIMER_BEGIN("CastCameraRay2", HK_NULL);
+    xHavok_TestRayInSimWorldPerFace(rayFrom, rayTo, nearFarHitCollector, (E_HAVOK_COLLIDE_FILTER_LAYER)16);
+    HK_TIMER_END();
+
+    if (nearFarHitCollector.HitIt())
+    {
+
+        nearDist = rayLength * nearFarHitCollector.NearHitDistance();
+    }
+
+    return nearFarHitCollector.HitIt();
+}

@@ -346,7 +346,7 @@ config.precompiled_headers = [
     {
         "source": "src/walle/game.pch",
         "output": "walle/game.mch",
-        "mw_version": "Wii/0x4201_127_game",
+        "mw_version": "Wii/0x4201_127_gen",
         "cflags": ["-lang=c++", *cflags_game],
     },
 ]
@@ -367,7 +367,8 @@ config.warn_missing_source = False
 # Library name -> (compiler, flags, progress category).
 # The SDK's version strings name its compiler (0x4199_60831, i.e. GC/3.0a5.2).
 LIBS = {
-    "Game": ("Wii/0x4201_127_game", cflags_game, "game"),
+    # The generated game files. The hand-written ones match with Wii/0x4201_127_game, see README.md
+    "Game": ("Wii/0x4201_127_gen", cflags_game, "game"),
     "Havok": ("Wii/1.0a_havok", cflags_havok, "middleware"),
     "Scaleform": ("Wii/1.0a_scaleform", cflags_scaleform, "middleware"),
     "jpeg-6b": ("Wii/1.0a", cflags_jpeg, "middleware"),

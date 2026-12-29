@@ -1,44 +1,67 @@
-// hkpShapeContainerClass.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "hk.h"
 
-#define HK_BODIES
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
-#include "walle/havok_inline.h"
+extern const hkClass hkpShapeClass;
 
-extern const unsigned char pool_0000[11]; const unsigned char pool_0000[11] = { 99, 104, 105, 108, 100, 83, 104, 97, 112, 101, 0 };
-extern const unsigned char pool_0010[24]; const unsigned char pool_0010[24] __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 25, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0 };
-void pool_use_string(const char *);
-void pool_seed_strings_0() {
-    pool_use_string("hkpShapeContainer");
-    pool_use_string("hkpSingleShapeContainer");
+//
+// hkpShapeContainer
+//
+extern const hkClass hkpShapeContainerClass;
+
+const hkClass hkpShapeContainerClass(
+    "hkpShapeContainer",
+    0, // parent
+    sizeof(hkpShapeContainer),
+    0, // interfaces
+    1,
+    0, // enums
+    0,
+    0, // members
+    0,
+    0, // defaults
+    0, // attributes
+    0);
+
+//
+// hkpSingleShapeContainer
+//
+static void finishLoadedObjecthkpSingleShapeContainer(void *p) {
+    hkFinishLoadedObjectFlag f;
+    f.m_finishing = 1;
+    new (p) hkpSingleShapeContainer(f);
 }
-// Functions and globals defined in other units, or later in this one
-struct VObj_0_0_E8EA { virtual void f0(int); };
-extern "C" int __vt__23hkpSingleShapeContainer[];
 
-// 0x8038E0A8, size 0x18, finishLoadedObjecthkpSingleShapeContainer
-extern "C" void finishLoadedObjecthkpSingleShapeContainer__FPv(void *a1) {
-    if (!a1) {
-        return;
-    }
-    *(int *)a1 = (int)__vt__23hkpSingleShapeContainer;
-}
+static void cleanupLoadedObjecthkpSingleShapeContainer(void *p) { static_cast<hkpSingleShapeContainer *>(p)->~hkpSingleShapeContainer(); }
 
-// 0x8038E0C0, size 0x14, cleanupLoadedObjecthkpSingleShapeContainer
-extern "C" void cleanupLoadedObjecthkpSingleShapeContainer__FPv(void *a1) {
-    ((VObj_0_0_E8EA *)a1)->f0(-1);
-}
-
-// 0x8038E0D4, size 0x34, getVtablehkpSingleShapeContainer
-extern "C" void *getVtablehkpSingleShapeContainer__Fv(void) {
-    union { void *ptr __attribute__((aligned(16))); char buf[0x10]; } u;
-    char *p = (char *)hkPlacementNew(u.buf);
-    if (p) {
-        *(int *)p = (int)__vt__23hkpSingleShapeContainer;
-    }
+static const void *getVtablehkpSingleShapeContainer() {
+    union {
+        void *ptr HK_ALIGNED16;
+        char buf[sizeof(hkpSingleShapeContainer)];
+    } u;
+    hkFinishLoadedObjectFlag f;
+    new (u.buf) hkpSingleShapeContainer(f);
     return u.ptr;
 }
 
-// 0x8038E108, size 0xEC, TODO: __sinit_\hkpShapeContainerClass_cpp
+extern const hkTypeInfo hkpSingleShapeContainerTypeInfo;
+
+const hkTypeInfo hkpSingleShapeContainerTypeInfo("hkpSingleShapeContainer", finishLoadedObjecthkpSingleShapeContainer, cleanupLoadedObjecthkpSingleShapeContainer, getVtablehkpSingleShapeContainer());
+
+const hkInternalClassMember hkpSingleShapeContainer::Members[] = {
+    { "childShape", &hkpShapeClass, 0, hkClassMember::TYPE_POINTER, hkClassMember::TYPE_STRUCT, 0, 0, HK_OFFSET_OF(hkpSingleShapeContainer, m_childShape), 0 },
+};
+
+extern const hkClass hkpSingleShapeContainerClass;
+
+const hkClass hkpSingleShapeContainerClass(
+    "hkpSingleShapeContainer",
+    &hkpShapeContainerClass, // parent
+    sizeof(hkpSingleShapeContainer),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpSingleShapeContainer::Members), // members
+    HK_COUNT_OF(hkpSingleShapeContainer::Members),
+    0, // defaults
+    0, // attributes
+    0);

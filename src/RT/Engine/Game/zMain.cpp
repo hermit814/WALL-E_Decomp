@@ -1,460 +1,636 @@
+// zMain.cpp: written by hand, 9 of 9 functions match the original (REV0).
+
+extern "C" int strcmp(const char *, const char *) __attribute__((nothrow)) __attribute__((const));
+
 // 0x800EAD90, size 0x88, line 460
-int GameMain(int argc, char **argv) {
- System::Game game;
- game.buildNumber = 303;
- game.LoadDefaultStartupConfig();
- game.ReadCommandLine(argc, argv);
- gameRoot = System::config->io.mediaIO.contentRoot;
- game.Run();
- return 0;
+int GameMain(int argc, char **argv)
+{
+    System::Game game;
+    game.buildNumber = 303;
+
+    game.LoadDefaultStartupConfig();
+    game.ReadCommandLine(argc, argv);
+
+    gameRoot = System::config->io.mediaIO.contentRoot;
+
+    game.Run();
+    return 0;
 }
 
 // 0x800EAE20, size 0x18, line 547
-void zMainSetNextScene(unsigned int a0, const char *a1) {
-    gameSceneID = a0;
-    strncpy(gameScene, a1, 128);
+void zMainSetNextScene(unsigned int sceneID, const char *scene)
+{
+    gameSceneID = sceneID;
+    ((void)0);
+    strncpy(gameScene, scene, sizeof(gameScene));
 }
 
 // 0x800EAE40, size 0x10, line 562
-void zMainWRSTDone() {
+void zMainWRSTDone()
+{
     wrstDone = true;
 }
 
 // 0x800EAE50, size 0x10, line 569
-void zMainMNLSDone() {
+void zMainMNLSDone()
+{
     mnlsDone = true;
 }
 
 // 0x800EAEA0, size 0x80, line 577
-void DisplayHBMDisallowedIcon() {
-    if (hbmDisallowedIconAsset == 0) {
-        void *t2 = xUIDMgrFindAsset(xStrHash("HBM_Disallowed_reference"), 0);
-        hbmDisallowedIconAsset = (Sext::zScaleformAsset *)t2;
-        if (!t2) {
+void DisplayHBMDisallowedIcon()
+{
+    if (!hbmDisallowedIconAsset)
+    {
+        const char *HBM_DISALLOWED_REFERENCE = "HBM_Disallowed_reference";
+        unsigned int hbmDisallowedHash = xStrHash(HBM_DISALLOWED_REFERENCE);
+        hbmDisallowedIconAsset = (Sext::zScaleformAsset *)xUIDMgrFindAsset(hbmDisallowedHash, NULL);
+
+        if (!hbmDisallowedIconAsset)
             return;
-        }
+
         zScaleform_Init(&hbmDisallowedIcon, hbmDisallowedIconAsset);
         hbmDisallowedIcon.zScaleform::DoSetup();
         World::ScaleformBlobEntity::LoadTextures();
-    } else {
     }
+
     hbmDisallowedIcon.Play();
 }
 
-// 0x800EAF20, size 0xC38, line 599
-// TODO: bool zMainInit()
-//   locals: bool done; char ini[256]; int i; Sext::zScaleformAsset *strapScreenAsset; unsigned int strapScreenHash; char *
-//           WRIST_STRAP_REFERENCE
+inline void zMainOutputMgrSetup() {}
+inline void zMainRegisterDebugModeCallbacks() {}
 
-#ifdef NON_MATCHING
-// 0x800EBB60, size 0x470, line 1136. Compiles, but does not match the original code.
-void zMainParseINIGlobals(xIniFile *ini) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    int t1 = xIniGetInt(ini, "NoDamage", 0);
-    globals.settings.TakeDamage = t1 == 0;
-    float t2 = xIniGetFloat(ini, "g.DamageInvincibility", 0.7f);
-    globals.settings.DamageInvincibility = t2;
-    float t3 = xIniGetFloat(ini, "g.Gravity", 30.0f);
-    globals.settings.Gravity = t3;
-    float t4 = xIniGetFloat(ini, "g.CameraFOV", 99.0f);
-    globals.settings.CameraFOV = 0.017453292f * t4;
-    int t5 = xIniGetInt(ini, "DisableScaleformRenderingInMasterDuringCinematics", 0);
-    globals.settings.DisableScaleformRenderingInMasterDuringCinematics = t5;
-    int t6 = xIniGetInt(ini, "ShowTimecodeDuringCinematics", 0);
-    globals.settings.ShowTimecodeDuringCinematics = t6;
-    int t7 = xIniGetInt(ini, "NoMovies", 0);
-    globals.noMovies = t7;
-    noDTRMovies = t7;
-    int t8 = xIniGetInt(ini, "option_vibration_p1", 0);
-    globals.option_vibration[0] = t8;
-    int t9 = xIniGetInt(ini, "option_subtitles", 0);
-    globals.option_subtitles = t9;
-    int t10 = xIniGetInt(ini, "OXMDemo", 0);
-    OXM_DEMO_PARAM = t10;
-    char *t11 = xIniGetString(ini, "MNUI", "MNUI");
-    int t12 = t11[1] << 16;
-    char *t13 = xIniGetString(ini, "MNUI", "MNUI");
-    int t14 = (*t13 << 24) | t12;
-    char *t15 = xIniGetString(ini, "MNUI", "MNUI");
-    int t16 = (t15[2] << 8) | t14;
-    char *t17 = xIniGetString(ini, "MNUI", "MNUI");
-    SCENE_ID_MNU_INGAME = t17[3] | t16;
-    char *t18 = xIniGetString(ini, "MNUS", "MNUS");
-    SCENE_ID_MNU_START = (t18[3] | (t18[2] << 8)) | ((*t18 << 24) | (t18[1] << 16));
-    char *t19 = xIniGetString(ini, "VideoSystem", "");
-    int t20 = strcmp(t19, "PAL");
-    if (!t20) {
+inline void zMainInitGlobals()
+{
+    globals.sceneFirst = 1;
+    globals.fmvPlaying = false;
+    globals.gameTimer = 0;
+    globals.lastGameTick = 0;
+    globals.curCheckPointUID = 0;
+    globals.maxLevelUnlocked = 0;
+    globals.needAutoSave = false;
+    globals.loadSavedCheckpoint = false;
+    globals.timingGame = false;
+    globals.timeGameAfterPortal = false;
+    globals.saveGameEnabled = true;
+    globals.resettingSave = false;
+}
+
+// 0x800EAF20, size 0xC38, line 599
+bool zMainInit()
+{
+    bool done = false;
+
+    switch (gameInitState)
+    {
+    case eInit:
+        zMainInitGlobals();
+        InitializeTypeList();
+        zCheatInit();
+
+        char ini[256];
+        snprintf(ini, sizeof(ini), "%s%c%s", gameRoot, System::config->io.mediaIO.pathDelim, "game.ini");
+
+        xrand_RandomInit();
+
+        iSystemInit(4);
+
+        zMainOutputMgrSetup();
+
+        var_init();
+
+        zMainReadINI(ini);
+
+        zMainRegisterDebugModeCallbacks();
+
+        xUtilStartup();
+        xSerialStartup(80, g_xser_sizeinfo);
+        zDispatcher_Startup();
+        xSTStartup();
+        zModule::Mgr_Startup();
+
+        zPlayerInputNS::GetPadManager()->zPlayerInputUpdate();
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (xTRCPadGetPadStateIdx(i) == (_tagTRCPadState)1)
+                xTRCPadSetState(i, (_tagTRCState)3);
+
+            xTRCPadSetPortPlayerMap(i, i);
+        }
+
+        xMemPushBase();
+
+        xMemPushBase();
+
+        zMainSetLanguage();
+        xSTSetLocalizationCode(zMainGetConsoleLanguageCode());
+
+        if (globals.showMenuOnBoot)
+        {
+            zSceneLoadPackFile('WRST', 1, false, SCENE_LAYER_WRST);
+            gameInitState = eLoadingStrap;
+        }
+        else
+        {
+            gameInitState = eDoneStrap;
+            break;
+        }
+
+    case eLoadingStrap:
+        if (!zSceneLoadPackFileStep('WRST', 1))
+            break;
+        {
+            const char *WRIST_STRAP_REFERENCE = "WristStrap_reference";
+            unsigned int strapScreenHash = xStrHash(WRIST_STRAP_REFERENCE);
+            Sext::zScaleformAsset *strapScreenAsset = NULL;
+
+            if (strapScreenHash)
+                strapScreenAsset = (Sext::zScaleformAsset *)xUIDMgrFindAsset(strapScreenHash, NULL);
+
+            if (strapScreenAsset)
+            {
+                strapScaleform = new (Memory::GlobalHeap, eMemMgrTag_Scaleform) zScaleform;
+                zScaleform_Init(strapScaleform, strapScreenAsset);
+                strapScaleform->Setup();
+                World::ScaleformBlobEntity::LoadTextures();
+                strapScaleform->Play();
+
+                zUISetPauseType((Sext::ePauseType)4);
+                gameInitState = eShowingStrapScreen;
+            }
+            else
+            {
+                xSTUnLoadSceneMany('WRST', 5);
+                gameInitState = eDoneStrap;
+            }
+        }
+
+    case eShowingStrapScreen:
+        zPlayerInputNS::GetPadManager()->zPlayerInputUpdate();
+        strapScaleform->Update(0.0f);
+
+        if (!wrstDone)
+            break;
+
+        strapScaleform->Stop();
+
+        zUISetPauseType((Sext::ePauseType)0);
+        xSTUnLoadSceneMany('WRST', 5);
+        gameInitState = eDoneStrap;
+
+    case eDoneStrap:
+        if (Domains::IsDomainUnloading())
+            break;
+
+        if (strapScaleform)
+        {
+            Delete(Memory::GlobalHeap, strapScaleform);
+            strapScaleform = NULL;
+        }
+
+        xMemPopBase(-1);
+
+        if (!zMainSetLanguage())
+        {
+            xMemPushBase();
+            zSceneLoadPackFile('MNLS', 1, false, SCENE_LAYER_MNLS);
+            gameInitState = eLoadingMnls;
+        }
+        else
+            gameInitState = eLanguageDone;
+
+        break;
+
+    case eLoadingMnls:
+        if (!zSceneLoadPackFileStep('MNLS', 1))
+            break;
+
+        if (zMainLanguageSelectionSetup())
+        {
+            gameInitState = eLanguageSelect;
+            break;
+        }
+
+        xSTSetLocalizationCode(zMainGetDefaultLanguageCode());
+        xSTUnLoadSceneMany('MNLS', 5);
+        gameInitState = eLanguageUnload;
+        break;
+
+    case eLanguageSelect:
+        zMainLanguageSelectionStep();
+        if (!mnlsDone)
+            break;
+
+        zMainLanguageSelectionEnd();
+
+        xSTUnLoadSceneMany('MNLS', 5);
+        gameInitState = eLanguageUnload;
+
+    case eLanguageUnload:
+        if (Domains::IsDomainUnloading())
+            break;
+        zMainLanguageSelectionCleanup();
+        xMemPopBase(-1);
+        gameInitState = eLanguageDone;
+
+    case eLanguageDone:
+        zSceneLoadPackFile('FONT', 1, false, SCENE_LAYER_FONT);
+        gameInitState = eLoadingFont;
+
+    case eLoadingFont:
+        if (!zSceneLoadPackFileStep('FONT', 1))
+            break;
+
+        HomeMenu::homeMenuModule->SetDisabledIconCB(DisplayHBMDisallowedIcon);
+
+        zSceneStartLoadingScreen();
+
+        xSubTitlesInit();
+        xProjectedTextureStartup();
+
+        zCameraTweakGlobal_Init();
+        zShrapnel_GameInit();
+        zCombatSystemInit();
+        xModelInitOnce();
+
+        xMemPushBase();
+        zSceneLoadPackFile('BULK', 1, false, SCENE_LAYER_BULK);
+        gameInitState = eLoadingBulk;
+
+    case eLoadingBulk:
+        if (!zSceneLoadPackFileStep('BULK', 1))
+            break;
+
+        gameInitState = eLoadingBoot;
+
+    case eLoadingBoot:
+        gNGLoadingScreen.Step();
+
+        gameInitState = eLoadingPlat;
+
+    case eLoadingPlat:
+        gNGLoadingScreen.Step();
+
+        gameInitState = eLoadingMish;
+
+    case eLoadingMish:
+        gNGLoadingScreen.Step();
+
+        xMemPushBase();
+
+        gameInitState = eLoadingMnui;
+
+    case eLoadingMnui:
+        gNGLoadingScreen.Step();
+
+        zMainSetNextScene(globals.sceneStartID, globals.sceneStart);
+
+        xMemPushBase();
+
+        xTRCInitMessages();
+
+        newGameSceneID = gameSceneID;
+        strcpy(newGameScene, gameScene);
+
+        loopMemBaseIdx = xMemPushBase();
+
+        gameInitState = eFinishingMovies;
+        done = !Graphics::HasMovie();
+        break;
+
+    case eFinishingMovies:
+        gNGLoadingScreen.Step();
+
+        done = !Graphics::HasMovie();
+        break;
+    }
+
+    return done;
+}
+
+// 0x800EBB60, size 0x470, line 1136
+void zMainParseINIGlobals(xIniFile *ini)
+{
+    unsigned int noDamage = xIniGetInt(ini, "NoDamage", 0);
+    globals.settings.TakeDamage = !noDamage;
+
+    globals.settings.DamageInvincibility = xIniGetFloat(ini, "g.DamageInvincibility", 0.7f);
+    globals.settings.Gravity = xIniGetFloat(ini, "g.Gravity", 30.0f);
+    globals.settings.CameraFOV = DEG2RAD(xIniGetFloat(ini, "g.CameraFOV", 99.0f));
+    globals.settings.DisableScaleformRenderingInMasterDuringCinematics = xIniGetInt(ini, "DisableScaleformRenderingInMasterDuringCinematics", 0);
+    globals.settings.ShowTimecodeDuringCinematics = xIniGetInt(ini, "ShowTimecodeDuringCinematics", 0);
+
+    globals.noMovies = xIniGetInt(ini, "NoMovies", 0);
+    noDTRMovies = globals.noMovies;
+
+    globals.option_vibration[0] = xIniGetInt(ini, "option_vibration_p1", 0);
+    globals.option_subtitles = xIniGetInt(ini, "option_subtitles", 0);
+
+    OXM_DEMO_PARAM = xIniGetInt(ini, "OXMDemo", 0);
+    SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUI", "MNUI")[0], xIniGetString(ini, "MNUI", "MNUI")[1], xIniGetString(ini, "MNUI", "MNUI")[2], xIniGetString(ini, "MNUI", "MNUI")[3]);
+    const char *SCENE_ID_MNU_START_TEXT = xIniGetString(ini, "MNUS", "MNUS");
+    SCENE_ID_MNU_START = IDTAG(SCENE_ID_MNU_START_TEXT[0], SCENE_ID_MNU_START_TEXT[1], SCENE_ID_MNU_START_TEXT[2], SCENE_ID_MNU_START_TEXT[3]);
+
+    const char *videosys = "";
+    videosys = xIniGetString(ini, "VideoSystem", "");
+
+    if (strcmp(videosys, "PAL") == 0)
+    {
         gVidMode = (_tagGameVidMode)1;
         FB_DEPTH = 24;
         VBLANKS_PER_SEC = 50.0f;
-        SECS_PER_VBLANK = 1.0f / 50.0f;
-    } else {
-        strcmp(t19, "NTSC");
+        SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;
+    }
+    else
+    {
+        if (strcmp(videosys, "NTSC") != 0)
+            ((void)0);
+
         gVidMode = (_tagGameVidMode)0;
         FB_DEPTH = 24;
         VBLANKS_PER_SEC = 60.0f;
-        SECS_PER_VBLANK = 1.0f / 60.0f;
+        SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;
     }
-    unsigned short t21 = xSTGetLocalizationEnum();
-    unsigned int noDamage;
-    if (t21 == 17) {
-        noDamage = 1;
-    } else {
-        noDamage = (t21 & 1023) == 17;
-    }
-    xtextbox::japanese_word_breaking = noDamage;
-    unsigned short t22 = xSTGetLocalizationEnum();
-    bool v1;
-    if (t22 == 18) {
-        v1 = true;
-    } else {
-        v1 = (t22 & 1023) == 18;
-    }
-    if (!v1) {
-        unsigned short t23 = xSTGetLocalizationEnum();
-        bool v2;
-        if (t23 == 97) {
-            v2 = true;
-        } else {
-            v2 = (t23 & 1023) == 97;
-        }
-        if (!v2) {
-            unsigned short t24 = xSTGetLocalizationEnum();
-            bool v3;
-            if (t24 == 17) {
-                v3 = true;
-            } else {
-                v3 = (t24 & 1023) == 17;
-            }
-            if (v3) {
-                globals.option_subtitles = 1;
-            }
-        } else {
-            globals.option_subtitles = 1;
-        }
-    } else {
+
+    xtextbox::set_japanese_word_breaking(IsSubSetOfLanguage(xSTGetLocalizationEnum(), 17));
+
+    if (IsSubSetOfLanguage(xSTGetLocalizationEnum(), 18) || IsSubSetOfLanguage(xSTGetLocalizationEnum(), 97) || IsSubSetOfLanguage(xSTGetLocalizationEnum(), 17))
         globals.option_subtitles = 1;
-    }
+
     SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;
+
     zPlayerResourcesParseScenePlayerMapping(ini);
     zPlayerInventory::ParseINI(ini);
-    int t25 = xIniGetInt(ini, "ShowMenuOnBoot", 1);
-    sShowMenuOnBoot = t25;
-    globals.showMenuOnBoot = t25 != 0;
-    int t26 = xIniGetInt(ini, "AsyncLoadingScreen", 1);
-    globals.asyncLoadingScreen = t26;
-    int t27 = xIniGetInt(ini, "AsyncLoadingFlags", 0);
-    globals.asyncLoadingFlags = t27;
-    int t28 = xIniGetInt(ini, "SkipAnimViewer", 1);
-    globals.skipAnimViewer = t28 != 0;
-    int t29 = xIniGetInt(ini, "SkipAsserts", 0);
-    globals.skipAsserts = t29 != 0;
-    int t30 = xIniGetInt(ini, "DemoType", 0);
-    globals.demoType = (zGlobalDemoType)t30;
-    int t31 = xIniGetInt(ini, "AllowMasterCheats", 0);
-    globals.bAllowMasterCheats = t31 != 0;
-    int t32 = xIniGetInt(ini, "FlashWIP", 0);
-    globals.FlashWIP = t32 != 0;
-    float t33 = xIniGetFloat(ini, "ShortbreadCookieJar", 0.0f);
-    ShortbreadCookieJar = t33;
-    int t34 = xIniGetInt(ini, "AttractModeDuringGameplay", 0);
-    globals.settings.AttractModeDuringGameplay = t34;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x800EBFD0, size 0x420, line 1258. Compiles, but does not match the original code.
-bool zMainLoopBodyFirst() {
-    static bool firstRun = true;
-    int t1 = (int)&Debug::quaternionFormatter + 0x20000;
-    if (sShowMenuOnBoot) {
-        if (!(signed char)*(unsigned char *)((char *)t1 + 0x3d84)) {
-            *(int *)((char *)t1 + 0x3d80) = *(int *)((char *)t1 + 0x34bc);
-            *(unsigned char *)((char *)t1 + 0x3d84) = 1;
-        }
-        switch (*(int *)((char *)t1 + 0x3d74)) {
-        case 0: {
-            if (*(int *)((char *)(t1 + 13512) + 0x3e0) != 0) {
+    sShowMenuOnBoot = xIniGetInt(ini, "ShowMenuOnBoot", 1);
+    globals.showMenuOnBoot = sShowMenuOnBoot != 0;
+    globals.asyncLoadingScreen = xIniGetInt(ini, "AsyncLoadingScreen", 1);
+    globals.asyncLoadingFlags = xIniGetInt(ini, "AsyncLoadingFlags", 0);
+    globals.skipAnimViewer = xIniGetInt(ini, "SkipAnimViewer", 1) != 0;
+    globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 0) != 0;
+
+    globals.demoType = (zGlobalDemoType)xIniGetInt(ini, "DemoType", 0);
+
+    globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 0) != 0;
+
+    globals.FlashWIP = xIniGetInt(ini, "FlashWIP", 0) != 0;
+
+    ShortbreadCookieJar = xIniGetFloat(ini, "ShortbreadCookieJar", 0.0f);
+
+    globals.settings.AttractModeDuringGameplay = xIniGetInt(ini, "AttractModeDuringGameplay", 0);
+}
+
+// 0x800EBFD0, size 0x420, line 1258
+bool zMainLoopBodyFirst()
+{
+    if (sShowMenuOnBoot)
+    {
+        static unsigned int menuModeID = SCENE_ID_MNU_START;
+        static int menuStatus;
+        static const char *nextScenePath;
+        static bool showLoadingScreen;
+
+        switch (menuStatus)
+        {
+        case 0:
+        {
+            showLoadingScreen = globals.asyncLoadingScreen != 0;
+            if (showLoadingScreen)
+            {
                 gNGLoadingScreen.Step();
-                gzAsyncSceneID = *(int *)((char *)t1 + 0x3d80);
+
+                gzAsyncSceneID = menuModeID;
             }
-            char *t2 = SCENE_LAYER_MNUS;
-            int t3 = *(int *)((char *)t1 + 0x3d80);
-            if (firstRun) {
-                sInMenu = 1;
-                firstRun = false;
-            }
-            if (zGameInit(t3, t2)) {
-                firstRun = true;
-            }
-            *(int *)((char *)t1 + 0x3d74) = 1;
-            unsigned char t4 = *(unsigned char *)((char *)(t1 + 13512) + 0x3ca);
-            if (!t4) {
+
+            zMenuInitLoad(menuModeID, SCENE_LAYER_MNUS);
+
+            menuStatus = 1;
+
+            if (!globals.firstStartPressed)
                 xSerialWipeMainBuffer();
-            }
+
             break;
         }
-        case 1: {
-            char *t5 = SCENE_LAYER_MNUS;
-            int t6 = *(int *)((char *)t1 + 0x3d80);
-            if (firstRun) {
-                sInMenu = 1;
-                firstRun = false;
-            }
-            int v1;
-            if (!zGameInit(t6, t5)) {
-                v1 = 0;
-            } else {
-                firstRun = true;
-                v1 = 1;
-            }
-            if (!v1) {
+
+        case 1:
+            if (!zMenuInitLoad(menuModeID, SCENE_LAYER_MNUS))
                 return false;
+
+            zMenuInitSetMode(menuModeID);
+            menuStatus = 2;
+
+        case 2:
+            if (!zMenuSetup())
+                break;
+
+            newGameSceneID = zMenuLoop(FALSE, nextScenePath);
+
+            if (newGameSceneID != 0)
+            {
+                globals.firstStartPressed = true;
+
+                strncpy(newGameScene, nextScenePath, sizeof(newGameScene));
+                menuStatus = 4;
+                zMenuExit();
+                break;
             }
-            zViewportSceneEnter(*(zScene *)*(int *)((char *)(t1 + 13512) + 0x41c));
-            zGameModeSwitch((eGameMode)2);
-            zGameStateSwitch(0);
-            *(int *)((char *)t1 + 0x3d74) = 2;
-        }
-        case 2: {
-            if (zMenuSetup()) {
-                unsigned int t7 = zMenuLoop(0, *(const char **)(t1 + 15740));
-                *(int *)((char *)t1 + 0x3a3c) = t7;
-                if ((int)t7) {
-                    *(unsigned char *)((char *)(t1 + 13512) + 0x3ca) = 1;
-                    strncpy((char *)(t1 + 14912), (const char *)*(int *)((char *)t1 + 0x3d7c), 128);
-                    *(int *)((char *)t1 + 0x3d74) = 4;
-                    int v2;
-                    for (v2 = 0; v2 < xglobals->players.numPlayers; v2++) {
-                        zEntEvent(xglobals->players.playerArray[v2], 0x27858ba2);
-                    }
-                    zGameExtras_SceneExit();
-                    xRumble::Manager::Get()->Reset();
-                    zViewportSceneExit();
-                    Graphics::SceneGraph::ToggleRendering(true);
-                    zSceneExit(0);
-                    World::ScaleformBlobEntity::DisableExtendedMemAllocator();
-                    sInMenu = 0;
-                } else {
-                    *(int *)((char *)t1 + 0x3d74) = 3;
-                }
-            }
-            break;
-        }
-        case 3: {
-            unsigned int t8 = zMenuLoop(0, *(const char **)(t1 + 15740));
-            *(int *)((char *)t1 + 0x3a3c) = t8;
-            if (!(int)t8) {
+
+            menuStatus = 3;
+
+        case 3:
+            newGameSceneID = zMenuLoop(FALSE, nextScenePath);
+
+            if (newGameSceneID == 0)
                 return false;
-            }
-            *(unsigned char *)((char *)(t1 + 13512) + 0x3ca) = 1;
-            strncpy((char *)(t1 + 14912), (const char *)*(int *)((char *)t1 + 0x3d7c), 128);
-            int v3;
-            for (v3 = 0; v3 < xglobals->players.numPlayers; v3++) {
-                zEntEvent(xglobals->players.playerArray[v3], 0x27858ba2);
-            }
-            zGameExtras_SceneExit();
-            xRumble::Manager::Get()->Reset();
-            zViewportSceneExit();
-            Graphics::SceneGraph::ToggleRendering(true);
-            zSceneExit(0);
-            World::ScaleformBlobEntity::DisableExtendedMemAllocator();
-            sInMenu = 0;
-            *(int *)((char *)t1 + 0x3d74) = 4;
+
+            globals.firstStartPressed = true;
+
+            strncpy(newGameScene, nextScenePath, sizeof(newGameScene));
+            zMenuExit();
+
+            menuStatus = 4;
             break;
         }
-        }
-        if (*(int *)((char *)t1 + 0x3d74) != 4) {
+
+        if (menuStatus == 4)
+            menuStatus = 0;
+        else
             return false;
+    }
+    else
+    {
+        sShowMenuOnBoot = TRUE;
+
+        globals.firstStartPressed = true;
+
+        zPlayer *player = xglobals->players.playerArray[0];
+        if (player)
+        {
+            zPlayerInput *pad = player->pad;
+            if (pad)
+                globals.playerPort = zPlayerInputNS::GetGamePort(pad);
         }
-        *(int *)((char *)t1 + 0x3d74) = 0;
-    } else {
-        sShowMenuOnBoot = 1;
-        xGlobals *t9 = xglobals;
-        *(unsigned char *)((char *)(t1 + 13512) + 0x3ca) = 1;
-        if (t9->players.playerArray[0] && t9->players.playerArray[0]->pad) {
-            *(int *)((char *)(t1 + 13512) + 0x4bc) = zPlayerInputNS::GetGamePort(t9->players.playerArray[0]->pad);
-        }
-        if (*(int *)((char *)(t1 + 13512) + 0x4bc) == -1) {
-            *(int *)((char *)(t1 + 13512) + 0x4bc) = 0;
-        }
-        zGameModeSwitch((eGameMode)11);
+
+        if (globals.playerPort == -1)
+            globals.playerPort = 0;
+
+        zGameModeSwitch(eGameMode_Game);
         zGameStateSwitch(0);
     }
-    int t10 = *(int *)((char *)t1 + 0x3a3c);
-    if (!t10) {
+
+    if (newGameSceneID == 0)
+    {
         zVarNewGame();
         iTimeSetGame(0.0f);
-        *(int *)((char *)t1 + 0x3ac0) = *(int *)((char *)(t1 + 13512) + 0x38c);
-        strncpy((char *)(t1 + 15048), (const char *)(t1 + 13512 + 780), 128);
-    } else {
-        *(int *)((char *)t1 + 0x3ac0) = t10;
-        strncpy((char *)(t1 + 15048), (const char *)(t1 + 14912), 128);
+
+        zMainSetNextScene(globals.sceneStartID, globals.sceneStart);
+    }
+    else
+    {
+        zMainSetNextScene(newGameSceneID, newGameScene);
+
         iTimeSetGame(0.0f);
     }
+
     return true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800EC3F0, size 0x8CC, line 1487. Compiles, but does not match the original code.
-static inline void zMainReadINI_l1(xIniFile *ini, unsigned int num_levels) {
-    strcpy(zMainLanguageScreenNS::gDefaultLanguage, xIniGetString(ini, (const char *)(num_levels + 1264), (const char *)(num_levels + 107)));
-    xRegionSetDiscLanguage(zMainLanguageScreenNS::gDefaultLanguage);
-    int v4;
-    if (strcmp(zMainLanguageScreenNS::gDefaultLanguage, (const char *)(num_levels + 1278))) {
-        if (strcmp(zMainLanguageScreenNS::gDefaultLanguage, (const char *)(num_levels + 1284))) {
-            if (strcmp(zMainLanguageScreenNS::gDefaultLanguage, (const char *)(num_levels + 1290)) && strcmp(zMainLanguageScreenNS::gDefaultLanguage, (const char *)(num_levels + 1296))) {
-                v4 = 0;
-            } else {
-                v4 = 1;
-            }
-        } else {
-            v4 = 1;
-        }
-    } else {
-        v4 = 1;
-    }
-    zMainLanguageScreenNS::isNorthAmericanRegion = v4;
-    int tmp1;
-    tmp1 = 0;
-    char *v5;
-    for (v5 = xIniGetString(ini, "LanguageSetting", "", tmp1); tmp1 > 0; v5 = xIniGetString(ini, "LanguageSetting", "", tmp1)) {
-        xRegionSetDiscLanguage(v5);
-        strcpy((char *)&zMainLanguageScreenNS::gLanguages[zMainLanguageScreenNS::gLanguageCount], v5);
-        zMainLanguageScreenNS::gLanguageCount++;
-    }
-}
-void zMainReadINI(const char *a0) {
-    char *str;
+// 0x800EC3F0, size 0x8CC, line 1487
+void zMainReadINI(const char *iniName)
+{
+    const char *str;
+    void *buf = NULL;
     unsigned int size;
     xIniFile *ini;
+    const char *temp_str;
     unsigned int num_levels;
-    int fileSize;
+    int fileSize = 0;
+
     IO::File iniFile;
-    iniFile.stream = 0;
     IO::FileError file_err;
-    if (!iniFile.Open(a0, 17, file_err)) {
-        iniFile.Close(IO::File::okay);
+    if (!iniFile.Open(iniName, 17, file_err))
         return;
-    }
-    unsigned int v2 = (unsigned int)iniFile.stream->ReadAlign(IO::File::okay);
-    if (v2 < 1) {
-        v2 = 1;
-    }
-    void *t1 = Memory::AllocGlobalHeap((unsigned int)iniFile.stream->ReadSize(IO::File::okay), cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), v2, (eMemMgrTag)107, false);
-    IO::FileDevice *t2 = iniFile.stream;
-    int t3 = t2->Read(t1, (unsigned int)iniFile.stream->ReadSize(IO::File::okay), file_err);
+
+    unsigned int readAlign = iniFile.ReadAlign();
+    fileSize = iniFile.ReadSize();
+
+    buf = NewArray<U8>(Memory::GlobalHeap, eMemMgrTag_System, fileSize, readAlign);
+    int bytesRead = iniFile.Read(buf, fileSize, file_err);
     iniFile.Close(file_err);
-    if (t1 && t3 >= 0) {
-        xIniFile *t4 = xIniParse((char *)t1, (unsigned int)iniFile.stream->ReadSize(IO::File::okay));
-        ini = t4;
-        xIniGetString(t4, "PATH", 0);
-        char *t5 = xIniGetString(ini, "BOOT", 0);
-        str = t5;
-        if (t5) {
-            if (!xStricmp(t5, "audiomasher")) {
-                size = 1;
-                enableAudioAnnihilator = size;
-                gSoak = size;
+
+    if (buf && bytesRead >= 0)
+    {
+        ini = xIniParse((char *)buf, fileSize);
+
+        if ((str = xIniGetString(ini, "PATH", NULL)))
+            iFileSetPath(str);
+        if ((str = xIniGetString(ini, "BOOT", NULL)))
+        {
+            if (xStricmp(str, "audiomasher") == 0)
+            {
+                enableAudioAnnihilator = TRUE;
+                gSoak = TRUE;
                 strcpy(globals.sceneStart, allsoaklevels[0]);
                 soaklevels = allsoaklevels;
-            } else {
-                if (!xStricmp(str, "soak")) {
-                    gSoak = 1;
-                    char *t6 = xIniGetString(ini, "SoakLevels", 0);
-                    str = t6;
-                    num_levels = xStrTokCount(t6, " ,", 0);
-                    iSystemEnterCriticalSection();
-                    void *t7 = Memory::AllocGlobalHeap((num_levels + 1) << 2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)8, false);
-                    iSystemLeaveCriticalSection();
-                    soaklevels = (char **)t7;
-                    fileSize = (int)strtok(str, " ,");
-                    str = 0;
-                    while (fileSize) {
-                        int t8 = strlen((const char *)fileSize) + 1;
-                        iSystemEnterCriticalSection();
-                        void *t9 = Memory::AllocGlobalHeap(t8, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)8, false);
-                        iSystemLeaveCriticalSection();
-                        *(int *)((char *)soaklevels + (int)str) = (int)t9;
-                        strcpy((char *)*(int *)((char *)soaklevels + (int)str), (const char *)fileSize);
-                        xStrlwr((char *)*(int *)((char *)soaklevels + (int)str));
-                        str += 4;
-                        fileSize = (int)strtok(0, " ,");
+            }
+            else
+            {
+                if (xStricmp(str, "soak") == 0)
+                {
+                    gSoak = TRUE;
+
+                    str = xIniGetString(ini, "SoakLevels", NULL);
+
+                    num_levels = xStrTokCount(str, " ,", NULL);
+                    soaklevels = (char **)mallocWrapper((num_levels + 1) * sizeof(char *), eMemMgrTag_Debug);
+                    temp_str = strtok((char *)str, " ,");
+                    int level_count = 0;
+                    while (temp_str)
+                    {
+                        soaklevels[level_count] = (char *)mallocWrapper(strlen(temp_str) + 1, eMemMgrTag_Debug);
+                        strcpy(soaklevels[level_count], temp_str);
+                        xStrlwr(soaklevels[level_count]);
+                        level_count++;
+                        temp_str = strtok(NULL, " ,");
                     }
+
                     zScaleform::ResetActivePlayers();
-                } else {
-                    str = xIniGetString(ini, "BOOT", 0);
-                    num_levels = 1;
-                    iSystemEnterCriticalSection();
-                    void *t10 = Memory::AllocGlobalHeap(8, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)8, false);
-                    iSystemLeaveCriticalSection();
-                    soaklevels = (char **)t10;
-                    char *t11 = strtok(str, " .");
-                    char *v3 = t11;
-                    str = t11;
-                    int t12 = strlen(v3) + 1;
-                    iSystemEnterCriticalSection();
-                    void *t13 = Memory::AllocGlobalHeap(t12, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)8, false);
-                    iSystemLeaveCriticalSection();
-                    *soaklevels = (char *)t13;
-                    strcpy(*soaklevels, str);
                 }
-                soaklevels[num_levels] = 0;
-                strcpy(globals.sceneStart, *soaklevels);
+                else
+                {
+                    str = xIniGetString(ini, "BOOT", NULL);
+                    num_levels = 1;
+                    soaklevels = (char **)mallocWrapper((num_levels + 1) * sizeof(char *), eMemMgrTag_Debug);
+                    str = strtok((char *)str, " .");
+                    soaklevels[0] = (char *)mallocWrapper(strlen(str) + 1, eMemMgrTag_Debug);
+                    strcpy(soaklevels[0], str);
+                }
+
+                soaklevels[num_levels] = NULL;
+
+                strcpy(globals.sceneStart, soaklevels[0]);
+
                 xStrlwr(globals.sceneStart);
                 globals.sceneStartID = zScenePathToID(globals.sceneStart);
             }
         }
-        strncpy((char *)globals.profFunc, xIniGetString(ini, "ProfFuncTriangle", ""), 128);
-        globals.profFunc[0][127] = 0;
-        strncpy(globals.profFunc[1], xIniGetString(ini, "ProfFuncSquare", ""), 128);
-        globals.profFunc[1][127] = 0;
-        strncpy(globals.profFunc[2], xIniGetString(ini, "ProfFuncLeft", ""), 128);
-        globals.profFunc[2][127] = 0;
-        strncpy(globals.profFunc[3], xIniGetString(ini, "ProfFuncRight", ""), 128);
-        globals.profFunc[3][127] = 0;
-        strncpy(globals.profFunc[4], xIniGetString(ini, "ProfFuncUp", ""), 128);
-        globals.profFunc[4][127] = 0;
-        strncpy(globals.profFunc[5], xIniGetString(ini, "ProfFuncDown", ""), 128);
-        globals.profFunc[5][127] = 0;
+
+        strncpy(globals.profFunc[0], xIniGetString(ini, "ProfFuncTriangle", ""), sizeof(globals.profFunc[0])); globals.profFunc[0][sizeof(globals.profFunc[0]) - 1] = '\0';
+        strncpy(globals.profFunc[1], xIniGetString(ini, "ProfFuncSquare", ""), sizeof(globals.profFunc[1])); globals.profFunc[1][sizeof(globals.profFunc[1]) - 1] = '\0';
+        strncpy(globals.profFunc[2], xIniGetString(ini, "ProfFuncLeft", ""), sizeof(globals.profFunc[2])); globals.profFunc[2][sizeof(globals.profFunc[2]) - 1] = '\0';
+        strncpy(globals.profFunc[3], xIniGetString(ini, "ProfFuncRight", ""), sizeof(globals.profFunc[3])); globals.profFunc[3][sizeof(globals.profFunc[3]) - 1] = '\0';
+        strncpy(globals.profFunc[4], xIniGetString(ini, "ProfFuncUp", ""), sizeof(globals.profFunc[4])); globals.profFunc[4][sizeof(globals.profFunc[4]) - 1] = '\0';
+        strncpy(globals.profFunc[5], xIniGetString(ini, "ProfFuncDown", ""), sizeof(globals.profFunc[5])); globals.profFunc[5][sizeof(globals.profFunc[5]) - 1] = '\0';
+
         globals.NoMusic = xIniGetInt(ini, "NoMusic", 0) != 0;
         globals.NoSoundFX = xIniGetInt(ini, "NoSoundFX", 0) != 0;
         globals.EnableOneLiner = xIniGetInt(ini, "EnableOneLiner", 0) != 0;
+
         globals.enableWireFrameDebugger = xIniGetInt(ini, "enableWireFrameDebugger", 0) != 0;
         globals.enableWireFrameDebuggerConvexShapes = xIniGetInt(ini, "enableWireFrameDebuggerConvexShapes", 0) != 0;
         globals.wireFrameDebuggerDrawDistance = xIniGetFloat(ini, "wireFrameDebuggerDrawDistance", 15.0f);
+
         globals.ForceMono = xIniGetInt(ini, "ForceMono", 0) != 0;
         globals.NoCutscenes = xIniGetInt(ini, "NoCutscenes", 0) != 0;
         globals.NoPadCheck = xIniGetInt(ini, "NoPadCheck", 0) != 0;
         globals.skippableCutscenes = xIniGetInt(ini, "SkippableCutscenes", 0) != 0;
+
         enableSuperSoaker = xIniGetInt(ini, "SuperSoaker", 0) != 0;
         enableAudioAnnihilator = xIniGetInt(ini, "AudioMasher", 0) != 0;
         enableMenuMasher = xIniGetInt(ini, "MenuMasher", 0) != 0;
-        char *watermark = xIniGetString(ini, "Watermark", 0);
-        if (watermark) {
+
+        const char *watermark = xIniGetString(ini, "Watermark", NULL);
+        if (watermark)
             strcpy(globals.watermark, watermark);
-        }
-        num_levels = (unsigned int)"%d";
-        globals.watermarkAlpha = xIniGetInt(ini, (const char *)(num_levels + 1235), 48);
-        globals.watermarkSize = xIniGetFloat(ini, (const char *)(num_levels + 1250), 40.0f);
-        zMainReadINI_l1(ini, num_levels);
+        globals.watermarkAlpha = xIniGetInt(ini, "WatermarkAlpha", 48);
+        globals.watermarkSize = xIniGetFloat(ini, "WatermarkSize", 40.0f);
+
+        zMainLanguageSelectionINI(ini);
+
         zMainParseINIGlobals(ini);
+
         zDispatcherParseINI(ini);
+
         zTortureChamberManager::Init();
-        num_levels = (unsigned int)"%d";
-        globals.enableHelperAI = xIniGetInt(ini, (const char *)(num_levels + 1318), 0) != 0;
-        globals.enableHelperAIAttack = xIniGetInt(ini, (const char *)(num_levels + 1333), 1) != 0;
-        globals.enableDebugControls = xIniGetInt(ini, (const char *)(num_levels + 1354), 0) != 0;
-        globals.enableFriendlyFly = xIniGetInt(ini, (const char *)(num_levels + 1374), 0) != 0;
-        globals.enableHUD = xIniGetInt(ini, (const char *)(num_levels + 1392), 0) != 0;
-        globals.UnlimitedNukes = xIniGetInt(ini, (const char *)(num_levels + 1402), 0) != 0;
+
+        globals.enableHelperAI = xIniGetInt(ini, "EnableHelperAI", 0) != 0;
+        globals.enableHelperAIAttack = xIniGetInt(ini, "EnableHelperAIAttack", 1) != 0;
+
+        globals.enableDebugControls = xIniGetInt(ini, "EnableDebugControls", 0) != 0;
+
+        globals.enableFriendlyFly = xIniGetInt(ini, "EnableFriendlyFly", 0) != 0;
+
+        globals.enableHUD = xIniGetInt(ini, "EnableHUD", 0) != 0;
+        globals.UnlimitedNukes = xIniGetInt(ini, "UnlimitedNukes", 0) != 0;
+
         zSceneDependency::ParseSceneDependencies(ini);
+
         xIniDestroy(ini);
     }
-    OSGetTime();
-    OSGetTime();
-    DeleteArray((Memory::GlobalHeapEnum)0, (unsigned char *)t1, 1);
-    iniFile.Close(IO::File::okay);
+
+    // (arguments of a message that the release build does not print)
+    (System::GetStartupTime().GetSeconds(), System::GetBaseTime().GetTicks());
+
+    DeleteArray(Memory::GlobalHeap, (U8 *)buf, 1);
 }
-#endif

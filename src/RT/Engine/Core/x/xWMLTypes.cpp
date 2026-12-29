@@ -1,2046 +1,946 @@
-#ifdef NON_MATCHING
-// 0x8006AB90, size 0x5A7C, line 25. Compiles, but does not match the original code.
-int xWMLTypesTIDToPayload(int a0) {
-    switch (a0) {
-    case -1854147054:
-        return 0xe01c07d4;
-    case -1140045264:
-        return 0xe01c07d4;
-    case -1980664860:
-        return 0xe01c07d4;
-    case -1573966972:
-        return 0xe01c07d4;
-    case 651277917:
-        return 0xe01c07d4;
-    case 2029888099:
-        return 0xe01c07d4;
-    case 1864718475:
-        return 0xe01c07d4;
-    case 1295888216:
-        return 0xe01c07d4;
-    case -1462513174:
-        return 0xe01c07d4;
-    case -1365350648:
-        return 0xe01c07d4;
-    case -535136345:
-        return 0xe01c07d4;
-    case -1995297974:
-        return 0xe01c07d4;
-    case 917048273:
-        return 0xe01c07d4;
-    case -1615321701:
-        return 0xe01c07d4;
-    case -920930750:
-        return 0xe01c07d4;
-    case -535187173:
-        return 0xe01c07d4;
-    case -1551935207:
-        return 0xe01c07d4;
-    case 1227340528:
-        return 0xe01c07d4;
-    case -2053090273:
-        return 0xe01c07d4;
-    case -429977651:
-        return 0xe01c07d4;
-    case -1499124065:
-        return 0xe01c07d4;
-    case 661008285:
-        return 0xe01c07d4;
-    case -565805115:
-        return 0xe01c07d4;
-    case 1876407742:
-        return 0xe01c07d4;
-    case -848981411:
-        return 0xe01c07d4;
-    case 600052848:
-        return 0xe01c07d4;
-    case 996738483:
-        return 0xe01c07d4;
-    case 1534053736:
-        return 0xe01c07d4;
-    case 143690682:
-        return 0xe01c07d4;
-    case -283287728:
-        return 0xe01c07d4;
-    case 1415374432:
-        return 0xe01c07d4;
-    case -780544487:
-        return 0xe01c07d4;
-    case -295419790:
-        return 0xe01c07d4;
-    case 1966690517:
-        return 0xe01c07d4;
-    case 1025928463:
-        return 0xe01c07d4;
-    case 892683896:
-        return 0xe01c07d4;
-    case -516568103:
-        return 0xe01c07d4;
-    case -513912648:
-        return 0xe01c07d4;
-    case 61972938:
-        return 0xe01c07d4;
-    case 1120999599:
-        return 0xe01c07d4;
-    case -1377315834:
-        return 0xe01c07d4;
-    case 951451595:
-        return 0xe01c07d4;
-    case -1750726786:
-        return 0xe01c07d4;
-    case 743044095:
-        return 0xe01c07d4;
-    case -719424196:
-        return 0xe01c07d4;
-    case 939882061:
-        return 0xe01c07d4;
-    case -914437126:
-        return 0xe01c07d4;
-    case -1171493595:
-        return 0xe01c07d4;
-    case 1560184827:
-        return 0xe01c07d4;
-    case 2144073730:
-        return 0xe01c07d4;
-    case 813720107:
-        return 0xe01c07d4;
-    case 1413443703:
-        return 0xe01c07d4;
-    case 1450412001:
-        return 0xe01c07d4;
-    case -157841853:
-        return 0xe01c07d4;
-    case -2073646032:
-        return 0xe01c07d4;
-    case 829829766:
-        return 0xe01c07d4;
-    case -1595816947:
-        return 0xe01c07d4;
-    case 844723313:
-        return 0xe01c07d4;
-    case 2059206354:
-        return 0xe01c07d4;
-    case 292963521:
-        return 0xe01c07d4;
-    case 1997759649:
-        return 0xe01c07d4;
-    case 740746221:
-        return 0xe01c07d4;
-    case -1904010442:
-        return 0xe01c07d4;
-    case 1462924101:
-        return 0xe01c07d4;
-    case 1036791173:
-        return 0xe01c07d4;
-    case 446573814:
-        return 0xe01c07d4;
-    case 2075599977:
-        return 0xe01c07d4;
-    case 1826939318:
-        return 0xe01c07d4;
-    case -814230552:
-        return 0xe01c07d4;
-    case 105206298:
-        return 0xe01c07d4;
-    case 1763050839:
-        return 0xe01c07d4;
-    case -90460186:
-        return 0xe01c07d4;
-    case 1027945231:
-        return 0xe01c07d4;
-    case 1676400677:
-        return 0xe01c07d4;
-    case -923331001:
-        return 0xe01c07d4;
-    case -186804214:
-        return 0x223f7e55;
-    case 1451167695:
-        return 0xe01c07d4;
-    case -2107272814:
-        return 0x223f7e55;
-    case -1422564163:
-        return 0xe01c07d4;
-    case -531719554:
-        return 0x223f7e55;
-    case -1589059638:
-        return 0xe01c07d4;
-    case -698215029:
-        return 0x223f7e55;
-    case -1495113675:
-        return 0xe01c07d4;
-    case -758586888:
-        return 0x223f7e55;
-    case 439493021:
-        return 0xe01c07d4;
-    case 1330337630:
-        return 0x223f7e55;
-    case -1142190088:
-        return 0x223f7e55;
-    case 715457610:
-        return 0x223f7e55;
-    case -580593201:
-        return 0x223f7e55;
-    case 1812611488:
-        return 0xe01c07d4;
-    case 1424404272:
-        return 0xe01c07d4;
-    case -734183123:
-        return 0xe01c07d4;
-    case 34934528:
-        return 0xe01c07d4;
-    case 1157347722:
-        return 0xe01c07d4;
-    case 1807709986:
-        return 0xe01c07d4;
-    case 1513165636:
-        return 0xe01c07d4;
-    case -2046597723:
-        return 0xe01c07d4;
-    case 31996236:
-        return 0xe01c07d4;
-    case -1376641158:
-        return 0xe01c07d4;
-    case 314312929:
-        return 0xe01c07d4;
-    case -1744755749:
-        return 0xe01c07d4;
-    case 1237925640:
-        return 0xe01c07d4;
-    case 1968007921:
-        return 0xe01c07d4;
-    case 1790337316:
-        return 0x7697f9cb;
-    case 748488323:
-        return 0x7697f9cb;
-    case 1910778248:
-        return 0x89f173e4;
-    case 663063458:
-        return 0x917bf612;
-    case -1368200731:
-        return 0x89f173e4;
-    case -149881148:
-        return 0x7697f9cb;
-    case 752935928:
-        return 0x7697f9cb;
-    case 949879232:
-        return 0x7697f9cb;
-    case -562320418:
-        return 0x7697f9cb;
-    case -1479662960:
-        return 0x7697f9cb;
-    case -1464258489:
-        return 0x7697f9cb;
-    case 664930307:
-        return 0xc0a50691;
-    case 2008542075:
-        return 0xc0a50691;
-    case -1860191902:
-        return 0x7697f9cb;
-    case 346448002:
-        return 0x7697f9cb;
-    case -71677600:
-        return 0xbc0c4a30;
-    case 915708084:
-        return 0xa22f2b84;
-    case 1418415:
-        return 0x7697f9cb;
-    case 188043506:
-        return 0x7697f9cb;
-    case -1346066435:
-        return 0xa39ec5cc;
-    case -2040336278:
-        return 0x89f173e4;
-    case -2062214554:
-        return 0x7697f9cb;
-    case 181160120:
-        return 0xae9e6708;
-    case -2029276253:
-        return 0xa39ec5cc;
-    case 1380725613:
-        return 0x26d1b65d;
-    case 472259971:
-        return 0x26d1b65d;
-    case -1150407667:
-        return 0xa39ec5cc;
-    case 169869610:
-        return 0xadf21f7a;
-    case 10427:
-        return 0x6f25588b;
-    case 1364959:
-        return 0xbc0c4a30;
-    case 1059560517:
-        return 0xa39ec5cc;
-    case 1363473277:
-        return 0xa39ec5cc;
-    case 134611371:
-        return 0x7697f9cb;
-    case -580791021:
-        return 0xa39ec5cc;
-    case 652687189:
-        return 0xa39ec5cc;
-    case 1245239:
-        return 0xe01a77a7;
-    case 459601111:
-        return 0xe01a77a7;
-    case 9132829:
-        return 0x7697f9cb;
-    case 190258050:
-        return 0xa39ec5cc;
-    case -712400917:
-        return 0xa39ec5cc;
-    case 1740486180:
-        return 0xa39ec5cc;
-    case 349931657:
-        return 0xa39ec5cc;
-    case 1740486171:
-        return 0xa39ec5cc;
-    case -1848643296:
-        return 0xa39ec5cc;
-    case 370421369:
-        return 0xa39ec5cc;
-    case 370421370:
-        return 0xa39ec5cc;
-    case 370422155:
-        return 0xa39ec5cc;
-    case 370422156:
-        return 0xa39ec5cc;
-    case 468078654:
-        return 0xa39ec5cc;
-    case 1090733776:
-        return 0xa39ec5cc;
-    case 370422579:
-        return 0xa39ec5cc;
-    case 232056906:
-        return 0xa39ec5cc;
-    case 148951388:
-        return 0xa39ec5cc;
-    case 249867803:
-        return 0xa39ec5cc;
-    case 1740486161:
-        return 0xa39ec5cc;
-    case 967408312:
-        return 0x7697f9cb;
-    case -2118530986:
-        return 0x7697f9cb;
-    case 2098138292:
-        return 0x7697f9cb;
-    case -2135127879:
-        return 0x7697f9cb;
-    case 150611899:
-        return 0x7697f9cb;
-    case -1744678689:
-        return 0x7697f9cb;
-    case 1260065897:
-        return 0x7697f9cb;
-    case 1859874281:
-        return 0x89f173e4;
-    case 879847977:
-        return 0x7697f9cb;
-    case -704032983:
-        return 0x7697f9cb;
-    case -713635295:
-        return 0x7697f9cb;
-    case 769856619:
-        return 0x7697f9cb;
-    case -642645162:
-        return 0x7697f9cb;
-    case -198703048:
-        return 0x7697f9cb;
-    case -1670750876:
-        return 0x7697f9cb;
-    case -101539140:
-        return 0x7697f9cb;
-    case -148868115:
-        return 0x7697f9cb;
-    case -282207019:
-        return 0x63ebd825;
-    case 462475857:
-        return 0xf4dd980a;
-    case -1457992743:
-        return 0x82659192;
-    case 522389099:
-        return 0xe04e9a7e;
-    case 355893624:
-        return 0xd662158b;
-    case -10639318:
-        return 0xa39ec5cc;
-    case -109306817:
-        return 0xd2c8e1f8;
-    case -1910521013:
-        return 0x4f4b575e;
-    case 1413028599:
-        return 0xc8f71647;
-    case -507440001:
-        return 0x567f0fcf;
-    case -1371943347:
-        return 0xab3564bd;
-    case -1538438822:
-        return 0xa148dfca;
-    case -1506395200:
-        return 0x7697f9cb;
-    case 841245925:
-        return 0xa6e26035;
-    case 490113837:
-        return 0x1a32219d;
-    case 1590790011:
-        return 0x7697f9cb;
-    case 377624557:
-        return 0x7697f9cb;
-    case -1041287313:
-        return 0x305f38b1;
-    case 1744374005:
-        return 0x7697f9cb;
-    case 1080753840:
-        return 0xa39ec5cc;
-    case 1125359212:
-        return 0xa39ec5cc;
-    case 1232948915:
-        return 0x305f38b1;
-    case 154236194:
-        return 0xa39ec5cc;
-    case -118170259:
-        return 0x36a90bd1;
-    case 1785127369:
-        return 0xa37f5919;
-    case -1911867103:
-        return 0xa37f5919;
-    case 1792010755:
-        return 0x7697f9cb;
-    case 1899064857:
-        return 0x7697f9cb;
-    case 692500014:
-        return 0x7697f9cb;
-    case 2078901313:
-        return 0x7697f9cb;
-    case -577951712:
-        return 0x4927baf0;
-    case -1083290833:
-        return 0x85a0541f;
-    case -1387882371:
-        return 0xe65f0fcd;
-    case -1102049843:
-        return 0x27662f9d;
-    case 1638260597:
-        return 0xde467fc5;
-    case 1623225119:
-        return 0x7697f9cb;
-    case -1600329769:
-        return 0xc196425a;
-    case 1071983379:
-        return 0x78fda263;
-    case -1020049311:
-        return 0xa6a52e9f;
-    case -353398439:
-        return 0xa6a52e9f;
-    case -586278068:
-        return 0xa39ec5cc;
-    case 1435987852:
-        return 0xa39ec5cc;
-    case -2038352:
-        return 0xa8d3d1ea;
-    case 156449323:
-        return 0x7697f9cb;
-    case 1826360053:
-        return 0x7697f9cb;
-    case -957343750:
-        return 0x7697f9cb;
-    case 1778476261:
-        return 0x7697f9cb;
-    case -2087225028:
-        return 0x7697f9cb;
-    case -331413888:
-        return 0x23c41470;
-    case -114097697:
-        return 0x7697f9cb;
-    case -1312302347:
-        return 0x7697f9cb;
-    case -1697771746:
-        return 0x7697f9cb;
-    case -1923939571:
-        return 0x7697f9cb;
-    case 1366985685:
-        return 0x7697f9cb;
-    case 113349614:
-        return 0x6fd7b5be;
-    case 1346889139:
-        return 0x7697f9cb;
-    case 778331539:
-        return 0x305f38b1;
-    case -1930711416:
-        return 0x4d3daf58;
-    case 1702215630:
-        return 0x305f38b1;
-    case 1026392494:
-        return 0x7697f9cb;
-    case 176506544:
-        return 0xa39ec5cc;
-    case 1983921666:
-        return 0xa39ec5cc;
-    case 1533168341:
-        return 0xa39ec5cc;
-    case -2050112738:
-        return 0xe01a77a7;
-    case 349936880:
-        return 0x7697f9cb;
-    case 654373345:
-        return 0x305f38b1;
-    case 22589675:
-        return 0x305f38b1;
-    case 2057949822:
-        return 0x305f38b1;
-    case 1794425666:
-        return 0x7697f9cb;
-    case 1780836548:
-        return 0xc196425a;
-    case -256124187:
-        return 0x57327345;
-    case -256124186:
-        return 0x57327345;
-    case -256124185:
-        return 0x57327345;
-    case -1049591242:
-        return 0x57327345;
-    case -1049591241:
-        return 0x57327345;
-    case -1049591240:
-        return 0x57327345;
-    case 1234622820:
-        return 0x57327345;
-    case 1234622821:
-        return 0x57327345;
-    case 1234622822:
-        return 0x57327345;
-    case 441155765:
-        return 0x57327345;
-    case 441155766:
-        return 0x57327345;
-    case 441155767:
-        return 0x57327345;
-    case -2023651945:
-        return 0xa39ec5cc;
-    case -1729152024:
-        return 0xa39ec5cc;
-    case -1434652103:
-        return 0xa39ec5cc;
-    case -2011493320:
-        return 0xa39ec5cc;
-    case -1716993399:
-        return 0xa39ec5cc;
-    case -1422493478:
-        return 0xa39ec5cc;
-    case -259172922:
-        return 0xa39ec5cc;
-    case 35326999:
-        return 0xa39ec5cc;
-    case 329826920:
-        return 0xa39ec5cc;
-    case -247014297:
-        return 0xa39ec5cc;
-    case 47485624:
-        return 0xa39ec5cc;
-    case 341985545:
-        return 0xa39ec5cc;
-    case 575102437:
-        return 0xa39ec5cc;
-    case 575102438:
-        return 0xa39ec5cc;
-    case -1971005374:
-        return 0xa39ec5cc;
-    case -1971245883:
-        return 0xa39ec5cc;
-    case -583185633:
-        return 0xa39ec5cc;
-    case -583185632:
-        return 0xa39ec5cc;
-    case 912080112:
-        return 0xa39ec5cc;
-    case 911839603:
-        return 0xa39ec5cc;
-    case 637532087:
-        return 0x7697f9cb;
-    case -1967237340:
-        return 0xd179d619;
-    case -1328332307:
-        return 0xa39ec5cc;
-    case -296398441:
-        return 0xa39ec5cc;
-    case 190319860:
-        return 0xa39ec5cc;
-    case -1068725933:
-        return 0x305f38b1;
-    case 1562511562:
-        return 0x7697f9cb;
-    case -2051749811:
-        return 0x7697f9cb;
-    case 236796594:
-        return 0x7697f9cb;
-    case -2129283028:
-        return 0x7697f9cb;
-    case 560006429:
-        return 0xa0e1c40d;
-    case 559697384:
-        return 0xa0e1c40d;
-    case -556847848:
-        return 0x7697f9cb;
-    case 126895124:
-        return 0x7697f9cb;
-    case -398318228:
-        return 0xa39ec5cc;
-    case 1601553998:
-        return 0xef1d5f50;
-    case -684223366:
-        return 0x545ce660;
-    case 2015341065:
-        return 0xe135cbd9;
-    case -1174562746:
-        return 0x305f38b1;
-    case -957504051:
-        return 0x8d8c08f2;
-    case -1806886131:
-        return 0xcd65925d;
-    case -953588471:
-        return 0x2aa5044a;
-    case -938099987:
-        return 0x7697f9cb;
-    case 1128653172:
-        return 0x305f38b1;
-    case -215759512:
-        return 0xa39ec5cc;
-    case 884048558:
-        return 0xa39ec5cc;
-    case -546472393:
-        return 0xe019b11b;
-    case 1721868600:
-        return 0x7697f9cb;
-    case 2064013281:
-        return 0x3b6905b3;
-    case -1951889650:
-        return 0x7697f9cb;
-    case -470334716:
-        return 0xa39ec5cc;
-    case -1113239811:
-        return 0xa39ec5cc;
-    case -1136344398:
-        return 0x7697f9cb;
-    case -1174874233:
-        return 0xa39ec5cc;
-    case 1360804062:
-        return 0xa39ec5cc;
-    case 1924441435:
-        return 0xa39ec5cc;
-    case -1184300136:
-        return 0x7697f9cb;
-    case -171902091:
-        return 0x7697f9cb;
-    case -540705533:
-        return 0xa39ec5cc;
-    case -540705532:
-        return 0xa39ec5cc;
-    case -1029732550:
-        return 0x7697f9cb;
-    case -422834192:
-        return 0xa8d3d1ea;
-    case -1099385767:
-        return 0x7697f9cb;
-    case -1052621289:
-        return 0x7697f9cb;
-    case -986981594:
-        return 0x8d8c08f2;
-    case -387166639:
-        return 0xa39ec5cc;
-    case 820881810:
-        return 0xa39ec5cc;
-    case 2101218309:
-        return 0x7697f9cb;
-    case -966465141:
-        return 0x7697f9cb;
-    case 1324586168:
-        return 0x7697f9cb;
-    case -785497982:
-        return 0x7697f9cb;
-    case 984840447:
-        return 0x57327345;
-    case 984840448:
-        return 0x57327345;
-    case 984840449:
-        return 0x57327345;
-    case 1812342529:
-        return 0x32597471;
-    case 1967383270:
-        return 0xdd64d9cf;
-    case 972178926:
-        return 0x57327345;
-    case 972178927:
-        return 0x57327345;
-    case 972178928:
-        return 0x57327345;
-    case -553801999:
-        return 0xa39ec5cc;
-    case 1617359435:
-        return 0xa39ec5cc;
-    case -886616271:
-        return 0xa39ec5cc;
-    case 1847314312:
-        return 0xa39ec5cc;
-    case 569073223:
-        return 0xa39ec5cc;
-    case 586884120:
-        return 0xa39ec5cc;
-    case 1348415955:
-        return 0xa39ec5cc;
-    case -224724801:
-        return 0x7697f9cb;
-    case 625821163:
-        return 0x7697f9cb;
-    case -421307437:
-        return 0x7697f9cb;
-    case -1145336113:
-        return 0x7697f9cb;
-    case -1342679590:
-        return 0xa39ec5cc;
-    case -1661601558:
-        return 0x8908bba;
-    case 1168217699:
-        return 0x7697f9cb;
-    case -1950098187:
-        return 0x7697f9cb;
-    case -2012923743:
-        return 0x7697f9cb;
-    case 1299702116:
-        return 0xcf77d3e8;
-    case 1877208796:
-        return 0x7697f9cb;
-    case 238947151:
-        return 0x305f38b1;
-    case -687488019:
-        return 0x7697f9cb;
-    case -552712156:
-        return 0x7697f9cb;
-    case -793337653:
-        return 0x7697f9cb;
-    case -565501950:
-        return 0xee644072;
-    case 1993547679:
-        return 0x3d266d0f;
-    case -836530787:
-        return 0xa39ec5cc;
-    case 1229743914:
-        return 0x7697f9cb;
-    case -2112305492:
-        return 0x7697f9cb;
-    case 130419680:
-        return 0x8466ac30;
-    case 1923117552:
-        return 0x305f38b1;
-    case 535637580:
-        return 0xa39ec5cc;
-    case 868239087:
-        return 0x7697f9cb;
-    case 1448124256:
-        return 0x7697f9cb;
-    case 961848678:
-        return 0x7697f9cb;
-    case 1234475512:
-        return 0x7697f9cb;
-    case 649188989:
-        return 0x7697f9cb;
-    case 1448970978:
-        return 0x7abcfed2;
-    case -728061071:
-        return 0x117644c1;
-    case 1727677489:
-        return 0x771364a1;
-    case 1972284224:
-        return 0xa39ec5cc;
-    case 2083206995:
-        return 0xae9e6708;
-    case 1823801592:
-        return 0xa39ec5cc;
-    case 916992184:
-        return 0x7697f9cb;
-    case 805146119:
-        return 0x69160557;
-    case 1877560134:
-        return 0x6ce4e1b6;
-    case -1971245608:
-        return 0xa39ec5cc;
-    case 911839878:
-        return 0xa39ec5cc;
-    case 426555797:
-        return 0x3dcc2d85;
-    case 2110118182:
-        return 0x1a9e2cf6;
-    case -1659228632:
-        return 0xa39ec5cc;
-    case -1321310392:
-        return 0xa39ec5cc;
-    case 751103018:
-        return 0x8e831b36;
-    case 751103019:
-        return 0x8e831b36;
-    case 751103020:
-        return 0x8e831b36;
-    case 277351020:
-        return 0xa39ec5cc;
-    case 571850941:
-        return 0xa39ec5cc;
-    case 866350862:
-        return 0xa39ec5cc;
-    case -893635594:
-        return 0xa39ec5cc;
-    case -599135673:
-        return 0xa39ec5cc;
-    case -531138986:
-        return 0x7697f9cb;
-    case 460155800:
-        return 0xa39ec5cc;
-    case 160589906:
-        return 0xe65f0fcd;
-    case 1383959385:
-        return 0x7697f9cb;
-    case 41445536:
-        return 0x7697f9cb;
-    case -1123520353:
-        return 0x7697f9cb;
-    case -1846105470:
-        return 0x7697f9cb;
-    case 1785765572:
-        return 0x7697f9cb;
-    case -1934547905:
-        return 0xa39ec5cc;
-    case -1638522771:
-        return 0xa39ec5cc;
-    case -1387330484:
-        return 0xa39ec5cc;
-    case -929572597:
-        return 0x7697f9cb;
-    case 1820660218:
-        return 0x7697f9cb;
-    case -550152821:
-        return 0x7697f9cb;
-    case -780307114:
-        return 0x7697f9cb;
-    case 1908279828:
-        return 0xa39ec5cc;
-    case 903245766:
-        return 0xa39ec5cc;
-    case -1320391908:
-        return 0x7697f9cb;
-    case -1259404737:
-        return 0x7697f9cb;
-    case -1953918863:
-        return 0x305f38b1;
-    case -105400843:
-        return 0x7697f9cb;
-    case -641137159:
-        return 0xa39ec5cc;
-    case 174844191:
-        return 0xa39ec5cc;
-    case 1840098327:
-        return 0xa39ec5cc;
-    case -2133903550:
-        return 0xa39ec5cc;
-    case 1783519547:
-        return 0x3080622b;
-    case 1344317701:
-        return 0xe019b11b;
-    case -323110788:
-        return 0xe019b11b;
-    case 1020745972:
-        return 0xe019b11b;
-    case 2067797921:
-        return 0xe019b11b;
-    case 1455239277:
-        return 0x7697f9cb;
-    case 1657783285:
-        return 0x7697f9cb;
-    case 299443282:
-        return 0x7697f9cb;
-    case 46803107:
-        return 0xa39ec5cc;
-    case 187226657:
-        return 0xa39ec5cc;
-    case -692301454:
-        return 0xa39ec5cc;
-    case -2085526128:
-        return 0xa39ec5cc;
-    case 116992281:
-        return 0x7bb72469;
-    case 943060400:
-        return 0x7697f9cb;
-    case 1219863998:
-        return 0x7697f9cb;
-    case 1778358013:
-        return 0x7697f9cb;
-    case 1091169161:
-        return 0xa39ec5cc;
-    case 453846642:
-        return 0x305f38b1;
-    case -1894216325:
-        return 0x305f38b1;
-    case 1360314674:
-        return 0xa39ec5cc;
-    case -1730567215:
-        return 0x305f38b1;
-    case 338976490:
-        return 0x7697f9cb;
-    case -2038708198:
-        return 0x7697f9cb;
-    case 1784275011:
-        return 0x305f38b1;
-    case 2125668219:
-        return 0xa39ec5cc;
-    case 328424465:
-        return 0xa39ec5cc;
-    case -620575611:
-        return 0xa39ec5cc;
-    case 1260347995:
-        return 0x7697f9cb;
-    case -691530852:
-        return 0x7697f9cb;
-    case 161398277:
-        return 0x753950d5;
-    case -345143423:
-        return 0xa39ec5cc;
-    case 528692959:
-        return 0xbbeb8ff8;
-    case 2023624588:
-        return 0x305f38b1;
-    case -1124148024:
-        return 0xe15e50b8;
-    case 222702603:
-        return 0x7697f9cb;
-    case -317682633:
-        return 0x7697f9cb;
-    case 1441473633:
-        return 0x7697f9cb;
-    case 1425974498:
-        return 0x8d8c08f2;
-    case -431074057:
-        return 0x7697f9cb;
-    case 1901279450:
-        return 0xa39ec5cc;
-    case -999481107:
-        return 0xa39ec5cc;
-    case 968295818:
-        return 0xa39ec5cc;
-    case -1703553653:
-        return 0xc91bb642;
-    case 2096571643:
-        return 0xade7d406;
-    case 1701130055:
-        return 0x7697f9cb;
-    case 1504370308:
-        return 0xa39ec5cc;
-    case -1532922557:
-        return 0xa39ec5cc;
-    case -187471678:
-        return 0x7697f9cb;
-    case 1814437125:
-        return 0x7697f9cb;
-    case -1325451381:
-        return 0x305f38b1;
-    case 705280947:
-        return 0xa39ec5cc;
-    case -575144109:
-        return 0x7697f9cb;
-    case 615264694:
-        return 0xa39ec5cc;
-    case -824714:
-        return 0xa39ec5cc;
-    case 575102439:
-        return 0xa39ec5cc;
-    case 575102440:
-        return 0xa39ec5cc;
-    case -583185631:
-        return 0xa39ec5cc;
-    case -583185630:
-        return 0xa39ec5cc;
-    case -540705531:
-        return 0xa39ec5cc;
-    case -540705530:
-        return 0xa39ec5cc;
-    case -191194826:
-        return 0x31763286;
-    case -1271096723:
-        return 0xa39ec5cc;
-    case -1483220338:
-        return 0x7697f9cb;
-    case -1999009980:
-        return 0xa39ec5cc;
-    case 1883017435:
-        return 0xa39ec5cc;
-    case -39839370:
-        return 0x1e8394c;
-    case 888604972:
-        return 0xa39ec5cc;
-    case 1675080259:
-        return 0xa39ec5cc;
-    case -234569741:
-        return 0x7697f9cb;
-    case -381856719:
-        return 0xa39ec5cc;
-    case 891562680:
-        return 0xa39ec5cc;
-    case -2136037240:
-        return 0x7697f9cb;
-    case -1189135915:
-        return 0xa39ec5cc;
-    case 1629427442:
-        return 0x7697f9cb;
-    case -378273667:
-        return 0x2c26e3ed;
-    case -418579158:
-        return 0x645521a;
-    case -438386045:
-        return 0xcf77d3e8;
-    case -989506356:
-        return 0xd51e753c;
-    case 1378748404:
-        return 0xcf77d3e8;
-    case -1398289747:
-        return 0xa39ec5cc;
-    case 2058966103:
-        return 0xa39ec5cc;
-    case -2096333467:
-        return 0x305f38b1;
-    case -1089308589:
-        return 0xf6978643;
-    case -1909504194:
-        return 0xcd65925d;
-    case -126301215:
-        return 0xa39ec5cc;
-    case 1288535265:
-        return 0x7697f9cb;
-    case 840176625:
-        return 0x567387e1;
-    case -1075692901:
-        return 0xa39ec5cc;
-    case 1783304613:
-        return 0xa39ec5cc;
-    case 1717553935:
-        return 0xa39ec5cc;
-    case 1906327074:
-        return 0xa39ec5cc;
-    case 1350641799:
-        return 0x7697f9cb;
-    case 120889292:
-        return 0x7697f9cb;
-    case 628879527:
-        return 0xa39ec5cc;
-    case -1089475234:
-        return 0xa39ec5cc;
-    case -1071664337:
-        return 0xa39ec5cc;
-    case -1173067112:
-        return 0xa39ec5cc;
-    case -159129440:
-        return 0xa39ec5cc;
-    case -159129449:
-        return 0xa39ec5cc;
-    case -1155742604:
-        return 0xa39ec5cc;
-    case -1035800003:
-        return 0xa39ec5cc;
-    case -159129459:
-        return 0xa39ec5cc;
-    case -294997884:
-        return 0xa39ec5cc;
-    case 628878317:
-        return 0xa39ec5cc;
-    case 628878318:
-        return 0xa39ec5cc;
-    case 628879103:
-        return 0xa39ec5cc;
-    case 628879104:
-        return 0xa39ec5cc;
-    case -2066841054:
-        return 0xa22f2b84;
-    case -520885213:
-        return 0x7697f9cb;
-    case 1036399371:
-        return 0x5cfe87fb;
-    case 338781490:
-        return 0x7fcbf802;
-    case -2022018992:
-        return 0x7697f9cb;
-    case -1158540859:
-        return 0x7697f9cb;
-    case -274619845:
-        return 0xa39ec5cc;
-    case -1015528546:
-        return 0xa39ec5cc;
-    case -1756437247:
-        return 0xa39ec5cc;
-    case 1797621348:
-        return 0xa39ec5cc;
-    case 358185497:
-        return 0xa39ec5cc;
-    case -382723204:
-        return 0xa39ec5cc;
-    case -1123631905:
-        return 0xa39ec5cc;
-    case -1864540606:
-        return 0xa39ec5cc;
-    case -1095240140:
-        return 0xa39ec5cc;
-    case 1528215326:
-        return 0xa39ec5cc;
-    case 260685561:
-        return 0xa39ec5cc;
-    case -158002046:
-        return 0xa39ec5cc;
-    case -953675198:
-        return 0xa39ec5cc;
-    case -945231450:
-        return 0xa39ec5cc;
-    case 1107358330:
-        return 0xa39ec5cc;
-    case 1674024752:
-        return 0xa39ec5cc;
-    case -1939903504:
-        return 0xa39ec5cc;
-    case 1659741737:
-        return 0x7697f9cb;
-    case -1617165527:
-        return 0x7697f9cb;
-    case 753566644:
-        return 0x7697f9cb;
-    case -17465049:
-        return 0x7697f9cb;
-    case 648220564:
-        return 0x7697f9cb;
-    case 915127845:
-        return 0xa39ec5cc;
-    case -682614627:
-        return 0x7697f9cb;
-    case -142928664:
-        return 0x7697f9cb;
-    case 1843559967:
-        return 0x305f38b1;
-    case 1725517306:
-        return 0x3b1a1ca;
-    case 1164866005:
-        return 0xba2c6d25;
-    case -660304760:
-        return 0xa39ec5cc;
-    case -1013555325:
-        return 0xa39ec5cc;
-    case -1715012385:
-        return 0xa39ec5cc;
-    case -639417750:
-        return 0xa39ec5cc;
-    case -252626837:
-        return 0xa39ec5cc;
-    case 2138055316:
-        return 0xa39ec5cc;
-    case -374778849:
-        return 0x223f7e55;
-    case 1859699886:
-        return 0x7697f9cb;
-    case -1091655642:
-        return 0x7697f9cb;
-    case -1555223450:
-        return 0x7697f9cb;
-    case 1202376112:
-        return 0x6c0a41a0;
-    case 1391408116:
-        return 0x54e6af30;
-    case -1018725635:
-        return 0x3805764d;
-    case -167049686:
-        return 0xc97ecbfa;
-    case 1464527156:
-        return 0xa39ec5cc;
-    case 514772268:
-        return 0x980123db;
-    case 560776825:
-        return 0x7697f9cb;
-    case -1532507014:
-        return 0x7697f9cb;
-    case -560845797:
-        return 0xa39ec5cc;
-    case 1307175401:
-        return 0xa39ec5cc;
-    case -870374232:
-        return 0x35354678;
-    case -1679971333:
-        return 0x38b5ffcb;
-    case 1981523246:
-        return 0x97a6077e;
-    case -375975793:
-        return 0x2c49f3ff;
-    case 1432922307:
-        return 0x7697f9cb;
-    case 1377316936:
-        return 0x7697f9cb;
-    case 1435085447:
-        return 0x305f38b1;
-    case 1051851267:
-        return 0x305f38b1;
-    case -282666835:
-        return 0x305f38b1;
-    case 1996524567:
-        return 0x305f38b1;
-    case 748813139:
-        return 0x305f38b1;
-    case 326535073:
-        return 0x305f38b1;
-    case -598252583:
-        return 0xa39ec5cc;
-    case 1554090048:
-        return 0x7697f9cb;
-    case -576529857:
-        return 0x7697f9cb;
-    case -1239390771:
-        return 0x7697f9cb;
-    case -552958350:
-        return 0x7697f9cb;
-    case -502824695:
-        return 0xe01a77a7;
-    case 1138636198:
-        return 0xe01a77a7;
-    case 222943002:
-        return 0xa39ec5cc;
-    case -730374038:
-        return 0xa39ec5cc;
-    case -1174558366:
-        return 0xa39ec5cc;
-    case -684292641:
-        return 0x42d118af;
-    case 1229134912:
-        return 0xa39ec5cc;
-    case -1150738936:
-        return 0xa39ec5cc;
-    case -425920870:
-        return 0x7697f9cb;
-    case 1740932056:
-        return 0x7697f9cb;
-    case -551143089:
-        return 0x7697f9cb;
-    case -2060866172:
-        return 0x7697f9cb;
-    case -273725751:
-        return 0x89122b4a;
-    case -1300435014:
-        return 0x7697f9cb;
-    case -112305959:
-        return 0x7697f9cb;
-    case -1106013090:
-        return 0x7697f9cb;
-    case -217652039:
-        return 0x7697f9cb;
-    case -1274817577:
-        return 0xa39ec5cc;
-    case 1781132068:
-        return 0x9fb8259b;
-    case -827162700:
-        return 0x7697f9cb;
-    case -253652989:
-        return 0x7697f9cb;
-    case 759447901:
-        return 0xa39ec5cc;
-    case 1585014139:
-        return 0xe019b11b;
-    case 1478489927:
-        return 0x7697f9cb;
-    case -1807504494:
-        return 0x7697f9cb;
-    case -1888150154:
-        return 0xa39ec5cc;
-    case -619411058:
-        return 0x7697f9cb;
-    case 757863071:
-        return 0x3d45330f;
-    case 1001477560:
-        return 0xa39ec5cc;
-    case 844107806:
-        return 0xa39ec5cc;
-    case 13149454:
-        return 0xa39ec5cc;
-    case -2090638878:
-        return 0x7697f9cb;
-    case -2090638877:
-        return 0x7697f9cb;
-    case -2090638876:
-        return 0x7697f9cb;
-    case -2090638875:
-        return 0x7697f9cb;
-    case -2099528276:
-        return 0x7697f9cb;
-    case -2099528275:
-        return 0x7697f9cb;
-    case -2099528274:
-        return 0x7697f9cb;
-    case -2099528273:
-        return 0x7697f9cb;
-    case -2099528272:
-        return 0x7697f9cb;
-    case -2072688472:
-        return 0x7697f9cb;
-    case -2072688471:
-        return 0x7697f9cb;
-    case -2072688470:
-        return 0x7697f9cb;
-    case -2072688469:
-        return 0x7697f9cb;
-    case -1509373679:
-        return 0x7697f9cb;
-    case -1509373678:
-        return 0x7697f9cb;
-    case -1509373677:
-        return 0x7697f9cb;
-    case -2072717913:
-        return 0x7697f9cb;
-    case -2072894404:
-        return 0x7697f9cb;
-    case -2072894403:
-        return 0x7697f9cb;
-    case -2072894402:
-        return 0x7697f9cb;
-    case -2072894401:
-        return 0x7697f9cb;
-    case 2026046541:
-        return 0xe019b11b;
-    case 1319632855:
-        return 0x7697f9cb;
-    case -596309199:
-        return 0x627279bb;
-    case 1778761999:
-        return 0x627279bb;
-    case 430178837:
-        return 0xa39ec5cc;
-    case -1823176809:
-        return 0x7697f9cb;
-    case -1868392410:
-        return 0x7697f9cb;
-    case -837048113:
-        return 0x7697f9cb;
-    case -1642326103:
-        return 0x7697f9cb;
-    case -396355671:
-        return 0x7697f9cb;
-    case 670186764:
-        return 0x7697f9cb;
-    case 1001399947:
-        return 0x7697f9cb;
-    case -1755207715:
-        return 0xd43d412d;
-    case -2006778415:
-        return 0xa39ec5cc;
-    case -894968287:
-        return 0xa39ec5cc;
-    case -847352577:
-        return 0xa39ec5cc;
-    case 860348278:
-        return 0xa39ec5cc;
-    case -2039537269:
-        return 0xa39ec5cc;
-    case 948008682:
-        return 0x7697f9cb;
-    case 1100510860:
-        return 0x7697f9cb;
-    case 1382680593:
-        return 0x12bc08e1;
-    case 732420107:
-        return 0x7697f9cb;
-    case 1235736784:
-        return 0x7697f9cb;
-    case 1696192136:
-        return 0x7697f9cb;
-    case -96115179:
-        return 0x7697f9cb;
-    case 557381874:
-        return 0x7697f9cb;
-    case -2111489698:
-        return 0x7697f9cb;
-    case -1425057277:
-        return 0x7697f9cb;
-    case -52123377:
-        return 0x7697f9cb;
-    case 2135552226:
-        return 0x49c93f08;
-    case 850389900:
-        return 0x7697f9cb;
-    case 1608781925:
-        return 0x7697f9cb;
-    case 1357772545:
-        return 0x754d6af1;
-    case 1364655931:
-        return 0x7697f9cb;
-    case -268910252:
-        return 0x7697f9cb;
-    case 1330848619:
-        return 0x7697f9cb;
-    case 85555344:
-        return 0x2150f00;
-    case 1858330802:
-        return 0x6bbf7722;
-    case -726411723:
-        return 0x7697f9cb;
-    case -726411722:
-        return 0x7697f9cb;
-    case -726411721:
-        return 0x7697f9cb;
-    case -726411720:
-        return 0x7697f9cb;
-    case -726411719:
-        return 0x7697f9cb;
-    case 369296342:
-        return 0x7697f9cb;
-    case 1133180070:
-        return 0x7697f9cb;
-    case 1133180075:
-        return 0x7697f9cb;
-    case 1133180201:
-        return 0x7697f9cb;
-    case 1133180206:
-        return 0x7697f9cb;
-    case -933553862:
-        return 0x44fbb98a;
-    case 22489508:
-        return 0x44fbb98a;
-    case -1710405916:
-        return 0x7697f9cb;
-    case 902930260:
-        return 0x5a311344;
-    case -1560212166:
-        return 0x7697f9cb;
-    case 1638134197:
-        return 0x860365a5;
-    case 885649840:
-        return 0x7697f9cb;
-    case 857202574:
-        return 0x7697f9cb;
-    case -1776264385:
-        return 0x7697f9cb;
-    case 2085802633:
-        return 0x7697f9cb;
-    case 2085802634:
-        return 0x7697f9cb;
-    case 2085802635:
-        return 0x7697f9cb;
-    case 2085802636:
-        return 0x7697f9cb;
-    case 2085802637:
-        return 0x7697f9cb;
-    case -1945604309:
-        return 0x7697f9cb;
-    case -1945604308:
-        return 0x7697f9cb;
-    case -1945604306:
-        return 0x7697f9cb;
-    case -1945604305:
-        return 0x7697f9cb;
-    case -1945604304:
-        return 0x7697f9cb;
-    case -1945604303:
-        return 0x7697f9cb;
-    case -1945604179:
-        return 0x7697f9cb;
-    case 401160995:
-        return 0x7697f9cb;
-    case 2055002516:
-        return 0x7697f9cb;
-    case -1588329630:
-        return 0x7697f9cb;
-    case -1077661104:
-        return 0x7697f9cb;
-    case -1077661103:
-        return 0x7697f9cb;
-    case -1077661102:
-        return 0x7697f9cb;
-    case -1077661101:
-        return 0x7697f9cb;
-    case -405347526:
-        return 0x7697f9cb;
-    case -405347525:
-        return 0x7697f9cb;
-    case -405347524:
-        return 0x7697f9cb;
-    case -405347523:
-        return 0x7697f9cb;
-    case -588094235:
-        return 0x7697f9cb;
-    case -588094234:
-        return 0x7697f9cb;
-    case -588094233:
-        return 0x7697f9cb;
-    case -588094232:
-        return 0x7697f9cb;
-    case 802182257:
-        return 0x7697f9cb;
-    case 802182258:
-        return 0x7697f9cb;
-    case 802182259:
-        return 0x7697f9cb;
-    case 802182260:
-        return 0x7697f9cb;
-    case -530721028:
-        return 0x1e8394c;
-    case -449461549:
-        return 0xc196425a;
-    case 205051457:
-        return 0x7697f9cb;
-    case -1941714423:
-        return 0x7697f9cb;
-    case 1561552959:
-        return 0x7697f9cb;
-    case 1222548094:
-        return 0x7697f9cb;
-    default:
-        return 0;
+// xWMLTypes.cpp: written by hand, 2 of 2 functions match the original (REV0).
+
+// 0x8006AB90, size 0x5A7C, line 25
+int xWMLTypesTIDToPayload(int tid)
+{
+
+    switch (tid)
+    {
+    // the list of the event types (in the original generated from the type descriptions): event -> type of its parameters
+    case HASH_EventActionVisible: return HASH_EventActionNew;
+    case HASH_EventActionToggle: return HASH_EventActionNew;
+    case HASH_EventActionDestructableFlag: return HASH_EventActionNew;
+    case HASH_EventActionTeleportPlayer: return HASH_EventActionNew;
+    case HASH_EventActionMount: return HASH_EventActionNew;
+    case HASH_EventActionDrivenBy: return HASH_EventActionNew;
+    case HASH_EventActionOn: return HASH_EventActionNew;
+    case HASH_EventActionSwitch: return HASH_EventActionNew;
+    case HASH_EventActionViewport: return HASH_EventActionNew;
+    case HASH_EventActionPlay: return HASH_EventActionNew;
+    case HASH_EventActionHit: return HASH_EventActionNew;
+    case HASH_EventActionGiveHealthOverTime: return HASH_EventActionNew;
+    case HASH_EventActionStoreCheckPoint: return HASH_EventActionNew;
+    case HASH_EventActionMovePoint: return HASH_EventActionNew;
+    case HASH_EventActionFollowPath: return HASH_EventActionNew;
+    case HASH_EventActionEnt: return HASH_EventActionNew;
+    case HASH_EventActionAnimPlay: return HASH_EventActionNew;
+    case HASH_EventActionAnimPlayRandom: return HASH_EventActionNew;
+    case HASH_EventActionAnimPlayMaybe: return HASH_EventActionNew;
+    case HASH_EventActionSetSpeed: return HASH_EventActionNew;
+    case HASH_EventActionChangeSpeed: return HASH_EventActionNew;
+    case HASH_EventActionAccelerate: return HASH_EventActionNew;
+    case HASH_EventActionMoveToTarget: return HASH_EventActionNew;
+    case HASH_EventActionSetSkyDome: return HASH_EventActionNew;
+    case HASH_EventActionSetCount: return HASH_EventActionNew;
+    case HASH_EventActionPlayMovie: return HASH_EventActionNew;
+    case HASH_EventActionDirection: return HASH_EventActionNew;
+    case HASH_EventActionCreditsStart: return HASH_EventActionNew;
+    case HASH_EventActionCreditsSetDest: return HASH_EventActionNew;
+    case HASH_EventActionLightKit: return HASH_EventActionNew;
+    case HASH_EventActionLightKitScene: return HASH_EventActionNew;
+    case HASH_EventActionShrapnel: return HASH_EventActionNew;
+    case HASH_EventActionSetZPlaneParams: return HASH_EventActionNew;
+    case HASH_EventActionSetFogStartEnd: return HASH_EventActionNew;
+    case HASH_EventActionSetFogColor: return HASH_EventActionNew;
+    case HASH_EventActionSetGravity: return HASH_EventActionNew;
+    case HASH_EventActionSetOpacity: return HASH_EventActionNew;
+    case HASH_EventActionSetPlayerPosition: return HASH_EventActionNew;
+    case HASH_EventActionSetShadowCastDepth: return HASH_EventActionNew;
+    case HASH_EventActionSetIdleAnimNum: return HASH_EventActionNew;
+    case HASH_EventActionPlayCustomAnim: return HASH_EventActionNew;
+    case HASH_EventActionSetSplitScreenMode: return HASH_EventActionNew;
+    case HASH_EventActionDisableSpecialCamera: return HASH_EventActionNew;
+    case HASH_EventActionEnableSpecialCamera: return HASH_EventActionNew;
+    case HASH_EventActionMakeTransparent: return HASH_EventActionNew;
+    case HASH_EventActionSetPlayerAsPhysicsObject: return HASH_EventActionNew;
+    case HASH_EventActionUnSetPlayerAsPhysicsObject: return HASH_EventActionNew;
+    case HASH_EventActionAllowDeviceLostSelection: return HASH_EventActionNew;
+    case HASH_EventActionAllowAllPadActiveOnPressStart: return HASH_EventActionNew;
+    case HASH_EventActionResetPadStatus: return HASH_EventActionNew;
+    case HASH_EventActionSwitchWallNet: return HASH_EventActionNew;
+    case 0x543F7077: return HASH_EventActionNew;
+    case HASH_EventActionCompactTrashStart: return HASH_EventActionNew;
+    case HASH_EventActionSetOption: return HASH_EventActionNew;
+    case HASH_EventActionDamagePlayer: return HASH_EventActionNew;
+    case HASH_EventActionAwardAchievement: return HASH_EventActionNew;
+    case HASH_EventActionTimer: return HASH_EventActionNew;
+    case HASH_EventActionTriggerAnim: return HASH_EventActionNew;
+    case HASH_EventActionSetColorIntensity: return HASH_EventActionNew;
+    case HASH_EventActionStartLightEffect: return HASH_EventActionNew;
+    case HASH_EventActionStopLightEffect: return HASH_EventActionNew;
+    case HASH_EventActionSaveInfoToTextDepot: return HASH_EventActionNew;
+    case HASH_EventActionScale: return HASH_EventActionNew;
+    case HASH_EventActionPlatformMotion: return HASH_EventActionNew;
+    case HASH_EventActionRotSetOrientation: return HASH_EventActionNew;
+    case HASH_EventActionRotGotoOrientation: return HASH_EventActionNew;
+    case HASH_EventActionTransToAbsoluteDirection: return HASH_EventActionNew;
+    case HASH_EventActionDispatcher_SetPauseType: return HASH_EventActionNew;
+    case HASH_EventActionPortal: return HASH_EventActionNew;
+    case HASH_EventActionDispatcher_SetPlayerCharacter: return HASH_EventActionNew;
+    case HASH_EventActionActivate: return HASH_EventActionNew;
+    case HASH_EventActionGuideInvokeDeviceSelect: return HASH_EventActionNew;
+    case HASH_EventActionSetGlobalReverb: return HASH_EventActionNew;
+    case HASH_EventActionDispatcher_PadCfg_Preset: return HASH_EventActionNew;
+    case HASH_EventActionDispatcher_SetIntroState: return HASH_EventActionNew;
+    case HASH_EventNotifyDispatcher_IntroState: return HASH_EventNotifyNew;
+    case HASH_EventActionDispatcher_SetTitleState: return HASH_EventActionNew;
+    case HASH_EventNotifyDispatcher_TitleState: return HASH_EventNotifyNew;
+    case HASH_EventActionDispatcher_SetLoadState: return HASH_EventActionNew;
+    case HASH_EventNotifyDispatcher_LoadState: return HASH_EventNotifyNew;
+    case HASH_EventActionDispatcher_SetSaveState: return HASH_EventActionNew;
+    case HASH_EventNotifyDispatcher_SaveState: return HASH_EventNotifyNew;
+    case HASH_EventActionDispatcher_SetPauseState: return HASH_EventActionNew;
+    case HASH_EventNotifyDispatcher_PauseState: return HASH_EventNotifyNew;
+    case HASH_EventActionDispatcher_SetGameState: return HASH_EventActionNew;
+    case HASH_EventNotifyDispatcher_GameState: return HASH_EventNotifyNew;
+    case HASH_EventNotifyCinematicDone: return HASH_EventNotifyNew;
+    case HASH_EventNotifyCountIs: return HASH_EventNotifyNew;
+    case HASH_EventNotifyTriggeredAnimDone: return HASH_EventNotifyNew;
+    case HASH_EventActionEnteredTunnelArea: return HASH_EventActionNew;
+    case HASH_EventActionDirectedChevronBoost: return HASH_EventActionNew;
+    case HASH_EventActionTextboxSetString: return HASH_EventActionNew;
+    case HASH_EventActionInvokeMultiplayerASFunc: return HASH_EventActionNew;
+    case HASH_EventActionInvokeASFunc: return HASH_EventActionNew;
+    case HASH_EventActionSetMultiplayerHoldTimer: return HASH_EventActionNew;
+    case HASH_EventActionShowMPCollectible: return HASH_EventActionNew;
+    case HASH_EventActionShowCACollectible: return HASH_EventActionNew;
+    case 0x01E8394C: return HASH_EventActionNew;
+    case HASH_EventActionKill: return HASH_EventActionNew;
+    case HASH_EventActionSetDoF: return HASH_EventActionNew;
+    case HASH_EventActionContextSwitchLever: return HASH_EventActionNew;
+    case HASH_EventActionOnOff: return HASH_EventActionNew;
+    case HASH_EventActionPlayerAnimSeqPlay: return HASH_EventActionNew;
+    case eEventUnknownEvent: return 0x7697F9CB;
+    case eEventEnable: return 0x7697F9CB;
+    case eEventDisable: return HASH_EventActionDestructableFlag;
+    case eEventVisible: return HASH_EventActionVisible;
+    case eEventInvisible: return HASH_EventActionDestructableFlag;
+    case eEventUVAnimStart: return 0x7697F9CB;
+    case eEventUVAnimStop: return 0x7697F9CB;
+    case eEventDebugReset: return 0x7697F9CB;
+    case eEventControlOff: return 0x7697F9CB;
+    case eEventControlOn: return 0x7697F9CB;
+    case eEventReset: return 0x7697F9CB;
+    case eEventIncrement: return 0xC0A50691;
+    case eEventDecrement: return 0xC0A50691;
+    case eEventTextureAnimStart: return 0x7697F9CB;
+    case eEventTextureAnimStop: return 0x7697F9CB;
+    case eEventToggle: return HASH_EventActionToggle;
+    case eEventTeleportPlayer: return HASH_EventActionTeleportPlayer;
+    case eEventRun: return 0x7697F9CB;
+    case eEventStop: return 0x7697F9CB;
+    case eEventExpired: return HASH_EventNotifyLegacy;
+    case eEventDestroy: return HASH_EventActionDestructableFlag;
+    case eEventPause: return 0x7697F9CB;
+    case eEventPlay: return HASH_EventActionPlay;
+    case eEventArrive: return HASH_EventNotifyLegacy;
+    case eEventMount: return HASH_EventActionMount;
+    case eEventDismount: return HASH_EventActionMount;
+    case eEventKilled: return HASH_EventNotifyLegacy;
+    case eEventKill: return HASH_EventActionKill;
+    case eEventOn: return HASH_EventActionOn;
+    case eEventOff: return HASH_EventActionToggle;
+    case eEventLeverSwitchTurnedOn: return HASH_EventNotifyLegacy;
+    case eEventLeverSwitchTurnedOff: return HASH_EventNotifyLegacy;
+    case eEventNPCRespawn: return 0x7697F9CB;
+    case eEventPlayerDeath: return HASH_EventNotifyLegacy;
+    case eEventArriveHalfway: return HASH_EventNotifyLegacy;
+    case eEventHit: return HASH_EventActionHit;
+    case 0x1B64F4D7: return HASH_EventActionHit;
+    case eEventEvaluate: return 0x7697F9CB;
+    case eEventTrue: return HASH_EventNotifyLegacy;
+    case eEventFalse: return HASH_EventNotifyLegacy;
+    case eEventPadPressX: return HASH_EventNotifyLegacy;
+    case eEventPadPressSquare: return HASH_EventNotifyLegacy;
+    case eEventPadPressO: return HASH_EventNotifyLegacy;
+    case eEventPadPressTriangle: return HASH_EventNotifyLegacy;
+    case eEventPadPressL1: return HASH_EventNotifyLegacy;
+    case eEventPadPressL2: return HASH_EventNotifyLegacy;
+    case eEventPadPressR1: return HASH_EventNotifyLegacy;
+    case eEventPadPressR2: return HASH_EventNotifyLegacy;
+    case eEventPadPressStart: return HASH_EventNotifyLegacy;
+    case eEventPadPressSelect: return HASH_EventNotifyLegacy;
+    case eEventPadPressUp: return HASH_EventNotifyLegacy;
+    case eEventPadPressDown: return HASH_EventNotifyLegacy;
+    case eEventPadPressRight: return HASH_EventNotifyLegacy;
+    case eEventPadPressLeft: return HASH_EventNotifyLegacy;
+    case eEventPadPressE: return HASH_EventNotifyLegacy;
+    case eEventFontBackdropOn: return 0x7697F9CB;
+    case eEventFontBackdropOff: return 0x7697F9CB;
+    case eEventUISelect: return 0x7697F9CB;
+    case eEventUIUnselect: return 0x7697F9CB;
+    case eEventUIFocusOn: return 0x7697F9CB;
+    case eEventUIFocusOff: return 0x7697F9CB;
+    case eEventCollisionOn: return 0x7697F9CB;
+    case eEventCollisionOff: return HASH_EventActionDestructableFlag;
+    case eEventCollision_Visible_On: return 0x7697F9CB;
+    case eEventCollision_Visible_Off: return 0x7697F9CB;
+    case eEventSceneBegin: return 0x7697F9CB;
+    case eEventSceneEnd: return 0x7697F9CB;
+    case eEventRoomBegin: return 0x7697F9CB;
+    case eEventRoomEnd: return 0x7697F9CB;
+    case eEventPreSceneBegin: return 0x7697F9CB;
+    case eEventUIFocusOn_Select: return 0x7697F9CB;
+    case eEventUIFocusOff_Unselect: return 0x7697F9CB;
+    case eEventDispatcher_PadCfg_Preset: return HASH_EventActionDispatcher_PadCfg_Preset;
+    case eEventDispatcher_IntroState: return HASH_EventNotifyDispatcher_IntroState;
+    case eEventDispatcher_TitleState: return HASH_EventNotifyDispatcher_TitleState;
+    case eEventDispatcher_LoadState: return HASH_EventNotifyDispatcher_LoadState;
+    case eEventDispatcher_SaveState: return HASH_EventNotifyDispatcher_SaveState;
+    case eEventDispatcher_OptionsState_Options: return HASH_EventNotifyLegacy;
+    case eEventDispatcher_PauseState: return HASH_EventNotifyDispatcher_PauseState;
+    case eEventDispatcher_GameState: return HASH_EventNotifyDispatcher_GameState;
+    case eEventDispatcher_SetIntroState: return HASH_EventActionDispatcher_SetIntroState;
+    case eEventDispatcher_SetTitleState: return HASH_EventActionDispatcher_SetTitleState;
+    case eEventDispatcher_SetLoadState: return HASH_EventActionDispatcher_SetLoadState;
+    case eEventDispatcher_SetSaveState: return HASH_EventActionDispatcher_SetSaveState;
+    case eEventDispatcher_SetOptionsState_Options: return 0x7697F9CB;
+    case eEventDispatcher_SetPauseState: return HASH_EventActionDispatcher_SetPauseState;
+    case eEventDispatcher_SetGameState: return HASH_EventActionDispatcher_SetGameState;
+    case eEventDispatcher_SLCancel: return 0x7697F9CB;
+    case eEventDispatcher_SLOkay: return 0x7697F9CB;
+    case eEventUIAddChar: return HASH_EventActionLegacy;
+    case eEventUIDelChar: return 0x7697F9CB;
+    case eEventUIStringEmpty: return HASH_EventNotifyLegacy;
+    case eEventUIStringFull: return HASH_EventNotifyLegacy;
+    case eEventUISetMaxChars: return HASH_EventActionLegacy;
+    case eEventDone: return HASH_EventNotifyLegacy;
+    case eEventDispatcher_StoreCheckPoint: return HASH_EventActionStoreCheckPoint;
+    case eEventAnimPlay: return HASH_EventActionAnimPlay;
+    case eEventAnimPlayLoop: return HASH_EventActionAnimPlay;
+    case eEventAnimStop: return 0x7697F9CB;
+    case eEventAnimPause: return 0x7697F9CB;
+    case eEventAnimResume: return 0x7697F9CB;
+    case eEventAnimTogglePause: return 0x7697F9CB;
+    case eEventAnimPlayRandom: return HASH_EventActionAnimPlayRandom;
+    case eEventAnimPlayMaybe: return HASH_EventActionAnimPlayMaybe;
+    case eEventSetSpeed: return HASH_EventActionSetSpeed;
+    case eEventAccelerate: return HASH_EventActionAccelerate;
+    case eEventMoveToTarget: return HASH_EventActionMoveToTarget;
+    case eEventUIReset: return 0x7697F9CB;
+    case eEventSetScaleFactor: return HASH_EventActionOneFloat;
+    case eEventDrivenBy: return HASH_EventActionDrivenBy;
+    case eEventIncreaseSpeed: return HASH_EventActionChangeSpeed;
+    case eEventDecreaseSpeed: return HASH_EventActionChangeSpeed;
+    case eEventStartMoving: return HASH_EventNotifyLegacy;
+    case eEventStopMoving: return HASH_EventNotifyLegacy;
+    case eEventStartRumbleEffect: return HASH_EventActionViewport;
+    case eEventEmit: return 0x7697F9CB;
+    case eEventDisableGroupContents: return 0x7697F9CB;
+    case eEventDispatcher_FadeOut: return 0x7697F9CB;
+    case eEventScriptNoop: return 0x7697F9CB;
+    case eEventScriptReset: return 0x7697F9CB;
+    case eEventPlayMovie: return HASH_EventActionPlayMovie;
+    case eEventDispatcher_SetGameState_GameStats: return 0x7697F9CB;
+    case eEventForward: return 0x7697F9CB;
+    case eEventReverse: return 0x7697F9CB;
+    case eEventDispatcherScreenAdjustON: return 0x7697F9CB;
+    case eEventDispatcherScreenAdjustOFF: return 0x7697F9CB;
+    case eEventSetSkyDome: return HASH_EventActionSetSkyDome;
+    case eEventConnectToChild: return 0x7697F9CB;
+    case eEventSetText: return HASH_EventActionLegacy;
+    case eEventSwitch: return HASH_EventActionSwitch;
+    case eEventAddText: return HASH_EventActionLegacy;
+    case eEventClearText: return 0x7697F9CB;
+    case eEventHit_Melee: return HASH_EventNotifyLegacy;
+    case eEventHit_Swipe: return HASH_EventNotifyLegacy;
+    case eEventHit_Chili: return HASH_EventNotifyLegacy;
+    case eEventHit_Throw: return HASH_EventActionHit;
+    case eEventGenerateBoulder: return 0x7697F9CB;
+    case eEventLaunchBoulderAtWidget: return HASH_EventActionLegacy;
+    case eEventLaunchBoulderAtPoint: return HASH_EventActionLegacy;
+    case eEventLaunchBoulderAtPlayer: return HASH_EventActionLegacy;
+    case eEventGroupUpdateTogether: return 0x7697F9CB;
+    case eEventSetUpdateDistance: return HASH_EventActionOneFloat;
+    case eEventTranslLocalX: return HASH_EventActionPlatformMotion;
+    case eEventTranslLocalY: return HASH_EventActionPlatformMotion;
+    case eEventTranslLocalZ: return HASH_EventActionPlatformMotion;
+    case eEventTranslWorldX: return HASH_EventActionPlatformMotion;
+    case eEventTranslWorldY: return HASH_EventActionPlatformMotion;
+    case eEventTranslWorldZ: return HASH_EventActionPlatformMotion;
+    case eEventRotLocalX: return HASH_EventActionPlatformMotion;
+    case eEventRotLocalY: return HASH_EventActionPlatformMotion;
+    case eEventRotLocalZ: return HASH_EventActionPlatformMotion;
+    case eEventRotWorldX: return HASH_EventActionPlatformMotion;
+    case eEventRotWorldY: return HASH_EventActionPlatformMotion;
+    case eEventRotWorldZ: return HASH_EventActionPlatformMotion;
+    case eEventTranslLocalXDone: return HASH_EventNotifyLegacy;
+    case eEventTranslLocalYDone: return HASH_EventNotifyLegacy;
+    case eEventTranslLocalZDone: return HASH_EventNotifyLegacy;
+    case eEventTranslWorldXDone: return HASH_EventNotifyLegacy;
+    case eEventTranslWorldYDone: return HASH_EventNotifyLegacy;
+    case eEventTranslWorldZDone: return HASH_EventNotifyLegacy;
+    case eEventRotLocalXDone: return HASH_EventNotifyLegacy;
+    case eEventRotLocalYDone: return HASH_EventNotifyLegacy;
+    case eEventRotLocalZDone: return HASH_EventNotifyLegacy;
+    case eEventRotWorldXDone: return HASH_EventNotifyLegacy;
+    case eEventRotWorldYDone: return HASH_EventNotifyLegacy;
+    case eEventRotWorldZDone: return HASH_EventNotifyLegacy;
+    case eEventEnterP1: return HASH_EventNotifyLegacy;
+    case eEventEnterP2: return HASH_EventNotifyLegacy;
+    case eEventEnterOne: return HASH_EventNotifyLegacy;
+    case eEventEnterAll: return HASH_EventNotifyLegacy;
+    case eEventExitP1: return HASH_EventNotifyLegacy;
+    case eEventExitP2: return HASH_EventNotifyLegacy;
+    case eEventExitOne: return HASH_EventNotifyLegacy;
+    case eEventExitAll: return HASH_EventNotifyLegacy;
+    case eEventKillQuietly: return 0x7697F9CB;
+    case eEventLaunchShrapnel: return HASH_EventActionShrapnel;
+    case eEventLevelBegin: return HASH_EventNotifyLegacy;
+    case eEventSceneReset: return HASH_EventNotifyLegacy;
+    case eEventSceneEnter: return HASH_EventNotifyLegacy;
+    case eEventUIChangeTexture: return HASH_EventActionLegacy;
+    case eEventFastVisible: return 0x7697F9CB;
+    case eEventFastInvisible: return 0x7697F9CB;
+    case eEventCameraCollideOff: return 0x7697F9CB;
+    case eEventCameraCollideOn: return 0x7697F9CB;
+    case eEventTimerSet: return HASH_EventActionTimer;
+    case eEventTimerAdd: return HASH_EventActionTimer;
+    case eEventCreditsStart: return 0x7697F9CB;
+    case eEventCreditsStop: return 0x7697F9CB;
+    case eEventCreditsEnded: return HASH_EventNotifyLegacy;
+    case eEventSetLightKit: return HASH_EventActionLightKit;
+    case eEventSetLightKitScene: return HASH_EventActionLightKitScene;
+    case eEventSetOpacity: return HASH_EventActionSetOpacity;
+    case eEventScale: return HASH_EventActionLegacy;
+    case eEventSetReference: return HASH_EventActionOneWidget;
+    case eEventSetCount: return HASH_EventActionSetCount;
+    case eEventCountIs: return HASH_EventNotifyCountIs;
+    case eEventDispatcherAssert: return 0x7697F9CB;
+    case eEventUISetMotion: return HASH_EventActionLegacy;
+    case eEventUIMotionFinished: return HASH_EventNotifyLegacy;
+    case eEventUIMotionLoop: return HASH_EventNotifyLegacy;
+    case eEventStaticCameraStart: return HASH_EventActionEnt;
+    case eEventStaticCameraEnd: return 0x7697F9CB;
+    case eEventSetCameraStartOrientation: return HASH_EventActionDirection;
+    case eEventStartFade: return 0x7697F9CB;
+    case eEventFadeDownDone: return HASH_EventNotifyLegacy;
+    case eEventFadeUpDone: return HASH_EventNotifyLegacy;
+    case eEventStart: return 0x7697F9CB;
+    case eEventSuccess: return HASH_EventNotifyLegacy;
+    case eEventFAILURE: return HASH_EventNotifyLegacy;
+    case eEventMemberKilled: return HASH_EventNotifyLegacy;
+    case eEventKillMember: return 0x7697F9CB;
+    case eEventSpawnMember: return 0x7697F9CB;
+    case eEventMemberKilledByP1: return HASH_EventNotifyLegacy;
+    case eEventMemberKilledByP2: return HASH_EventNotifyLegacy;
+    case eEventForceSceneReset: return 0x7697F9CB;
+    case eEventStopRumbleEffect: return HASH_EventActionViewport;
+    case eEventUIVisible_FocusOn_Select: return 0x7697F9CB;
+    case eEventUIFocusOff_Unselect_Invisible: return 0x7697F9CB;
+    case eEventCopyReference: return HASH_EventActionOneWidget;
+    case eEventUIMotionFinishedIn: return HASH_EventNotifyLegacy;
+    case eEventUIMotionFinishedOut: return HASH_EventNotifyLegacy;
+    case eEventUIResetMotion: return 0x7697F9CB;
+    case eEventUIBrighten: return 0x7697F9CB;
+    case eEventUIUnbrighten: return 0x7697F9CB;
+    case eEventEvaluateCounterValue: return 0x7697F9CB;
+    case eEventRotToAbsoluteX: return HASH_EventActionPlatformMotion;
+    case eEventRotToAbsoluteY: return HASH_EventActionPlatformMotion;
+    case eEventRotToAbsoluteZ: return HASH_EventActionPlatformMotion;
+    case eEventTriggerAnim: return HASH_EventActionTriggerAnim;
+    case eEventTriggeredAnimDone: return HASH_EventNotifyTriggeredAnimDone;
+    case eEventTransToAbsoluteX: return HASH_EventActionPlatformMotion;
+    case eEventTransToAbsoluteY: return HASH_EventActionPlatformMotion;
+    case eEventTransToAbsoluteZ: return HASH_EventActionPlatformMotion;
+    case eEventEnterCamera: return HASH_EventNotifyLegacy;
+    case eEventExitCamera: return HASH_EventNotifyLegacy;
+    case eEventUIAutoMenuRun: return HASH_EventNotifyLegacy;
+    case eEventUIAutoMenuRunUp: return HASH_EventNotifyLegacy;
+    case eEventUIAutoMenuRunDown: return HASH_EventNotifyLegacy;
+    case eEventUIAutoMenuRunLeft: return HASH_EventNotifyLegacy;
+    case eEventUIAutoMenuRunRight: return HASH_EventNotifyLegacy;
+    case eEventVisibilityCullOn: return 0x7697F9CB;
+    case eEventVisibilityCullOff: return 0x7697F9CB;
+    case eEventUIXboxDemoExitToLauncher: return 0x7697F9CB;
+    case eEventSpawn: return 0x7697F9CB;
+    case eEventSpawned: return HASH_EventNotifyLegacy;
+    case eEventCreditsSetDest: return HASH_EventActionCreditsSetDest;
+    case eEventAllowAttractMode: return 0x7697F9CB;
+    case eEventDisallowAttractMode: return 0x7697F9CB;
+    case eEventCollisionReset: return 0x7697F9CB;
+    case eEventAutoSave: return HASH_EventActionPortal;
+    case eEventDispatcher_PauseGame_Safe: return 0x7697F9CB;
+    case eEventOverrideFreqency: return HASH_EventActionLegacy;
+    case eEventResetFrequency: return 0x7697F9CB;
+    case eEventDispatcher_PauseGame: return 0x7697F9CB;
+    case 0xD0B6A0CB: return 0x7697F9CB;
+    case eEventSetZPlaneParams: return HASH_EventActionSetZPlaneParams;
+    case eEventSetFogColor: return HASH_EventActionSetFogColor;
+    case eEventFirstLedgeGrab: return HASH_EventNotifyLegacy;
+    case eEventDispatcher_SubtitlesOn: return 0x7697F9CB;
+    case eEventDispatcher_SubtitlesOff: return 0x7697F9CB;
+    case eEventDamagePlayer: return HASH_EventActionDamagePlayer;
+    case eEventNoDamage: return HASH_EventActionLegacy;
+    case eEventFirstHealthPickup: return HASH_EventNotifyLegacy;
+    case eEventUIFlipVisibility: return 0x7697F9CB;
+    case eEventDrivenbyOff: return 0x7697F9CB;
+    case eEventDrivenbyOn: return 0x7697F9CB;
+    case eEventDispatcher_DisableAutoSave: return 0x7697F9CB;
+    case eEventUnpause: return 0x7697F9CB;
+    case eEventSetColorIntensity: return HASH_EventActionSetColorIntensity;
+    case eEventStartLightEffect: return HASH_EventActionStartLightEffect;
+    case eEventStopLightEffect: return HASH_EventActionStopLightEffect;
+    case eEventNPCGotHit: return HASH_EventNotifyLegacy;
+    case eEventCameraTransitionBegin: return HASH_EventActionPlay;
+    case eEventCameraTransitionDone: return HASH_EventNotifyLegacy;
+    case eEventDeactivate: return 0x7697F9CB;
+    case eEventActivate: return HASH_EventActionActivate;
+    case eEventDispatcher_SetPauseType: return HASH_EventActionDispatcher_SetPauseType;
+    case eEventEnterAny: return HASH_EventNotifyLegacy;
+    case eEventExitAny: return HASH_EventNotifyLegacy;
+    case eEventRotSetOrientation: return HASH_EventActionRotSetOrientation;
+    case eEventRotGotoOrientation: return HASH_EventActionRotGotoOrientation;
+    case eEventRotGotoOrientationDone: return HASH_EventNotifyLegacy;
+    case eEventScaleDone: return HASH_EventNotifyLegacy;
+    case eEventScaleX: return HASH_EventActionScale;
+    case eEventScaleY: return HASH_EventActionScale;
+    case eEventScaleZ: return HASH_EventActionScale;
+    case eEventScaleXDone: return HASH_EventNotifyLegacy;
+    case eEventScaleYDone: return HASH_EventNotifyLegacy;
+    case eEventScaleZDone: return HASH_EventNotifyLegacy;
+    case eEventCameraTransitionToADone: return HASH_EventNotifyLegacy;
+    case eEventCameraTransitionToBDone: return HASH_EventNotifyLegacy;
+    case eEventEnableGroupContents: return 0x7697F9CB;
+    case eEventStartMovingHalfway: return HASH_EventNotifyLegacy;
+    case eEventSetLightEffectSpeed: return HASH_EventActionSetSpeed;
+    case eEventAvailable: return 0x7697F9CB;
+    case eEventUnavailable: return 0x7697F9CB;
+    case eEventCheckpointActivate: return 0x7697F9CB;
+    case eEventCameraYTrackingOn: return 0x7697F9CB;
+    case eEventCameraYTrackingReset: return 0x7697F9CB;
+    case eEventTaskWasCompleted: return HASH_EventNotifyLegacy;
+    case eEventTaskWasFailed: return HASH_EventNotifyLegacy;
+    case eEventTaskWasMadeAvailable: return HASH_EventNotifyLegacy;
+    case eEventTaskFail: return 0x7697F9CB;
+    case eEventTaskComplete: return 0x7697F9CB;
+    case eEventTaskIncomplete: return 0x7697F9CB;
+    case eEventTimedChallengeEnded: return 0x7697F9CB;
+    case eEventMissionWasUnlocked: return HASH_EventNotifyLegacy;
+    case eEventMissionWasCompleted: return HASH_EventNotifyLegacy;
+    case eEventMissionUnlock: return 0x7697F9CB;
+    case eEventMissionLock: return 0x7697F9CB;
+    case eEventHUDCompassSwapTexture: return HASH_EventActionLegacy;
+    case eEventPickupUseStartAction: return 0x7697F9CB;
+    case eEventHighRateThreshold: return HASH_EventNotifyLegacy;
+    case eEventMedRateThreshold: return HASH_EventNotifyLegacy;
+    case eEventLowRateThreshold: return HASH_EventNotifyLegacy;
+    case eEventNoRateThreshold: return HASH_EventNotifyLegacy;
+    case eEventSwitchWallNet: return HASH_EventActionSwitchWallNet;
+    case eEventEnableAttractor: return HASH_EventActionEnt;
+    case eEventEnableRepeller: return HASH_EventActionEnt;
+    case eEventDisableAttractor: return HASH_EventActionEnt;
+    case eEventDisableRepeller: return HASH_EventActionEnt;
+    case eEventSetMagneticOn: return 0x7697F9CB;
+    case eEventSetMagneticOff: return 0x7697F9CB;
+    case eEventMissionStart: return 0x7697F9CB;
+    case eEventEnterThreshold: return HASH_EventNotifyLegacy;
+    case eEventExitThreshold: return HASH_EventNotifyLegacy;
+    case 0xD6BC5172: return HASH_EventNotifyLegacy;
+    case 0x83B16590: return HASH_EventNotifyLegacy;
+    case eEventTransToAbsoluteDirection: return HASH_EventActionTransToAbsoluteDirection;
+    case eEventFMOD_playSound: return 0x7697F9CB;
+    case eEventFMOD_stopSound: return 0x7697F9CB;
+    case eEventMissionEvaluate: return 0x7697F9CB;
+    case eEventTaskWasNotMadeAvailable: return HASH_EventNotifyLegacy;
+    case eEventUIGroupActivate: return HASH_EventActionLegacy;
+    case eEventUIGroupDeactivate: return HASH_EventActionLegacy;
+    case eEventUIGroupFinishDeactivate: return HASH_EventNotifyLegacy;
+    case eEventUIGroupSetNextGroup: return HASH_EventActionLegacy;
+    case eEventUIGroupGoToNextGroup: return 0x7697F9CB;
+    case eEventUIGroupGoToPreviousGroup: return 0x7697F9CB;
+    case eEventUIGroupSetTransitions: return HASH_EventActionLegacy;
+    case eEventTaskWasAlreadyCompleted: return HASH_EventNotifyLegacy;
+    case eEventContextMounted: return HASH_EventNotifyLegacy;
+    case 0xDB02C485: return HASH_EventNotifyLegacy;
+    case eEventMissionBeaconHideAll: return 0x7697F9CB;
+    case eEventMissionBeaconShowAll: return 0x7697F9CB;
+    case eEventSetFogStartEnd: return HASH_EventActionSetFogStartEnd;
+    case eEventContextDismounted: return HASH_EventNotifyLegacy;
+    case eEventCinematicDone: return HASH_EventNotifyCinematicDone;
+    case 0x789E0F8C: return HASH_EventActionLegacy;
+    case eEventSetPlayerPosition: return HASH_EventActionSetPlayerPosition;
+    case 0x0D462C0B: return 0x7697F9CB;
+    case 0xED108C37: return 0x7697F9CB;
+    case eEventSaveLoad_Request_Save: return 0x7697F9CB;
+    case eEventSaveLoad_Request_Load: return HASH_EventActionOneWidget;
+    case eEventSaveLoad_Request_Reset: return 0x7697F9CB;
+    case eEventSaveLoad_Done: return HASH_EventNotifyLegacy;
+    case eEventSaveLoad_Failed: return HASH_EventNotifyLegacy;
+    case eEventCarryableKilled: return HASH_EventNotifyLegacy;
+    case eEventNPCFollowPath: return HASH_EventActionFollowPath;
+    case eEventPlayCustomanimation: return HASH_EventActionPlayCustomAnim;
+    case eEventGiveNPCDamage: return 0x7697F9CB;
+    case eEventCarryablePickedUp: return HASH_EventNotifyLegacy;
+    case eEventCarryableDropped: return HASH_EventNotifyLegacy;
+    case eEventNPC_Hide_NPC: return 0x7697F9CB;
+    case eEventNPC_Show_NPC: return 0x7697F9CB;
+    case eEventNPC_Teleport_NPC: return HASH_EventActionLegacy;
+    case 0x2A09BBB3: return HASH_EventNotifyLegacy;
+    case eEventConveyorReverse: return 0x7697F9CB;
+    case eEventChiliBombActivated: return HASH_EventNotifyLegacy;
+    case eEventChiliBombExploded: return HASH_EventNotifyLegacy;
+    case eEventEnterP3: return HASH_EventNotifyLegacy;
+    case eEventEnterP4: return HASH_EventNotifyLegacy;
+    case eEventExitP3: return HASH_EventNotifyLegacy;
+    case eEventExitP4: return HASH_EventNotifyLegacy;
+    case eEventMemberKilledByP3: return HASH_EventNotifyLegacy;
+    case eEventMemberKilledByP4: return HASH_EventNotifyLegacy;
+    case eEventAwardAchievement: return HASH_EventActionAwardAchievement;
+    case 0xB43C9A6D: return HASH_EventNotifyLegacy;
+    case 0xA797DA8E: return 0x7697F9CB;
+    case 0x88D98744: return HASH_EventNotifyLegacy;
+    case 0x703C90DB: return HASH_EventNotifyLegacy;
+    case eEventGuideInvokeDeviceSelect: return HASH_EventActionGuideInvokeDeviceSelect;
+    case 0x34F7092C: return HASH_EventNotifyLegacy;
+    case 0x63D7B243: return HASH_EventNotifyLegacy;
+    case 0xF204BFF3: return 0x7697F9CB;
+    case 0xE93D5431: return HASH_EventNotifyLegacy;
+    case 0x35242AB8: return HASH_EventNotifyLegacy;
+    case eEventGuideClosed: return 0x7697F9CB;
+    case 0xB91F39D5: return HASH_EventNotifyLegacy;
+    case eEventSaveLoad_Request_Refresh_Info: return 0x7697F9CB;
+    case eEventSaveInfoToTextDepot: return HASH_EventActionSaveInfoToTextDepot;
+    case eEventDispatcher_SetPlayerCharacter: return HASH_EventActionDispatcher_SetPlayerCharacter;
+    case 0xE5DEC283: return HASH_EventActionPortal;
+    case eEventMakeTransparent: return HASH_EventActionMakeTransparent;
+    case eEventSaveLoad_Request_AutoSave: return HASH_EventActionPortal;
+    case 0xACA7CAAD: return HASH_EventNotifyLegacy;
+    case 0x7AB95457: return HASH_EventNotifyLegacy;
+    case eEventGiveCharms: return HASH_EventActionLegacy;
+    case eEventSetOption: return HASH_EventActionSetOption;
+    case 0x8E2F473E: return HASH_EventActionSetCount;
+    case eEventCountChanged: return HASH_EventNotifyLegacy;
+    case 0x4CCD7CE1: return 0x7697F9CB;
+    case eEventCompactTrashStart: return HASH_EventActionCompactTrashStart;
+    case 0xBFE23A9B: return HASH_EventNotifyLegacy;
+    case 0x6A4B11A5: return HASH_EventNotifyLegacy;
+    case 0x665FCB0F: return HASH_EventNotifyLegacy;
+    case 0x71A03E22: return HASH_EventNotifyLegacy;
+    case eEventCompactTrashStop: return 0x7697F9CB;
+    case eEventEnable_AutoSave: return 0x7697F9CB;
+    case eEventPadReleaseUp: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseDown: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseLeft: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseRight: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseX: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseO: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseTriangle: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseSquare: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseE: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseSelect: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseL1: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseL2: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseR1: return HASH_EventNotifyLegacy;
+    case eEventPadReleaseR2: return HASH_EventNotifyLegacy;
+    case eEventTeleportResumeGame: return HASH_EventActionTeleportPlayer;
+    case eEventResetInPlace: return 0x7697F9CB;
+    case eEventAllowAllPadActiveOnPressStart: return HASH_EventActionAllowAllPadActiveOnPressStart;
+    case eEventResetPadStatus: return HASH_EventActionResetPadStatus;
+    case eEventCarryableEnableRespawn: return 0x7697F9CB;
+    case eEventCarryableDisableRespawn: return 0x7697F9CB;
+    case eEventPad1Activated: return HASH_EventNotifyLegacy;
+    case eEventPad2Activated: return HASH_EventNotifyLegacy;
+    case eEventPad3Activated: return HASH_EventNotifyLegacy;
+    case eEventPad4Activated: return HASH_EventNotifyLegacy;
+    case eEventPad1Unplugged: return HASH_EventNotifyLegacy;
+    case eEventPad2Unplugged: return HASH_EventNotifyLegacy;
+    case eEventPad3Unplugged: return HASH_EventNotifyLegacy;
+    case eEventPad4Unplugged: return HASH_EventNotifyLegacy;
+    case 0xBEB7F634: return HASH_EventNotifyLegacy;
+    case 0x5B16B71E: return HASH_EventNotifyLegacy;
+    case 0x0F89BEF9: return HASH_EventNotifyLegacy;
+    case 0xF6951482: return HASH_EventNotifyLegacy;
+    case 0xC7281242: return HASH_EventNotifyLegacy;
+    case 0xC7A8E9A6: return HASH_EventNotifyLegacy;
+    case 0x4200F27A: return HASH_EventNotifyLegacy;
+    case eEventStart_System_Message: return HASH_EventNotifyLegacy;
+    case eEventStop_System_Message: return HASH_EventNotifyLegacy;
+    case eEventOutLineOn: return 0x7697F9CB;
+    case eEventOutLineOff: return 0x7697F9CB;
+    case 0x2CEA83B4: return 0x7697F9CB;
+    case 0xFEF58127: return 0x7697F9CB;
+    case 0x26A30F94: return 0x7697F9CB;
+    case 0x368BBE25: return HASH_EventNotifyLegacy;
+    case eEventClearXSerializer: return 0x7697F9CB;
+    case 0xF77B14E8: return 0x7697F9CB;
+    case 0x6DE27E1F: return HASH_EventActionLegacy;
+    case eEventSetShadowCastDepth: return HASH_EventActionSetShadowCastDepth;
+    case eEventAllowDeviceLostSelection: return HASH_EventActionAllowDeviceLostSelection;
+    case 0xD8A48C88: return HASH_EventNotifyLegacy;
+    case 0xC3965F83: return HASH_EventNotifyLegacy;
+    case 0x99C6FCDF: return HASH_EventNotifyLegacy;
+    case 0xD9E3426A: return HASH_EventNotifyLegacy;
+    case 0xF0F1386B: return HASH_EventNotifyLegacy;
+    case 0x7F702294: return HASH_EventNotifyLegacy;
+    case 0xE9A9541F: return HASH_EventNotifyNew;
+    case eEventBSPVisibilityIncrement: return 0x7697F9CB;
+    case eEventBSPVisibilityDecrement: return 0x7697F9CB;
+    case eEventEnteredOpenArea: return 0x7697F9CB;
+    case eEventEnteredTunnelArea: return HASH_EventActionEnteredTunnelArea;
+    case eEventActivateChevron: return HASH_EventActionDirectedChevronBoost;
+    case eEventSetPlayerAsPhysicsObject: return HASH_EventActionSetPlayerAsPhysicsObject;
+    case eEventUnSetPlayerAsPhysicsObject: return HASH_EventActionUnSetPlayerAsPhysicsObject;
+    case eEventStorkJumped: return HASH_EventNotifyLegacy;
+    case 0x1EAECD2C: return HASH_EventActionContextSwitchLever;
+    case 0x216CC679: return 0x7697F9CB;
+    case 0xA4A7CC7A: return 0x7697F9CB;
+    case eEventEnterWeightThreshold: return HASH_EventNotifyLegacy;
+    case eEventExitWeightThreshold: return HASH_EventNotifyLegacy;
+    case eEventSetGravity: return HASH_EventActionSetGravity;
+    case eEventSetSplitScreenMode: return HASH_EventActionSetSplitScreenMode;
+    case eEventDisableSpecialCamera: return HASH_EventActionDisableSpecialCamera;
+    case eEventEnableSpecialCamera: return HASH_EventActionEnableSpecialCamera;
+    case eEventTriggerEnable: return 0x7697F9CB;
+    case eEventTriggerDisable: return 0x7697F9CB;
+    case eEventCatapultLaunch: return HASH_EventActionLegacy;
+    case eEventCatapultSetDistance: return HASH_EventActionLegacy;
+    case eEventCatapultSetHeight: return HASH_EventActionLegacy;
+    case 0x77008C17: return HASH_EventActionLegacy;
+    case 0x2CA1FB53: return HASH_EventActionLegacy;
+    case 0x137687A1: return HASH_EventActionLegacy;
+    case eEventCatapultLaunchDone: return HASH_EventNotifyLegacy;
+    case 0x5CA18840: return 0x7697F9CB;
+    case 0xDDA2DA3F: return 0x7697F9CB;
+    case eEventShowEveGun: return 0x7697F9CB;
+    case eEventHideEveGun: return 0x7697F9CB;
+    case eEventHit_POWERSURGE: return HASH_EventActionHit;
+    case eEventHit_BATTERYCUBE: return HASH_EventActionHit;
+    case eEventKeyStewardKilled: return HASH_EventNotifyLegacy;
+    case eEventAllKeyStewardsInGroupKilled: return HASH_EventNotifyLegacy;
+    case eEventSpawnAnimDone: return HASH_EventNotifyLegacy;
+    case eEventSetIdleAnimNum: return HASH_EventActionSetIdleAnimNum;
+    case eEventCustomAnimDone: return HASH_EventNotifyLegacy;
+    case eEventNPCArrived: return HASH_EventNotifyLegacy;
+    case 0xE69CF69A: return 0x7697F9CB;
+    case 0x67C483D8: return 0x7697F9CB;
+    case 0xDF26394F: return 0x7697F9CB;
+    case 0x8529AD84: return 0x7697F9CB;
+    case 0xEFAF46C9: return HASH_EventActionGiveHealthOverTime;
+    case 0xB27CEFBA: return 0x7697F9CB;
+    case eEventNPCPerceptionAlways: return 0x7697F9CB;
+    case eEventNPCPerceptionNever: return 0x7697F9CB;
+    case eEventNPCPerceptionNormal: return 0x7697F9CB;
+    case eEventNPCTeleported: return HASH_EventNotifyLegacy;
+    case eEventNPCTeleport: return HASH_EventActionMovePoint;
+    case eEventEnableProjectileSpawner: return 0x7697F9CB;
+    case eEventDisableProjectileSpawner: return 0x7697F9CB;
+    case eEventProjectileSpawned: return HASH_EventNotifyLegacy;
+    case eEventNPCLookAt: return HASH_EventActionEnt;
+    case eEventNPCLookEnd: return 0x7697F9CB;
+    case eEventQueryAnimEnd: return 0x7697F9CB;
+    case eEventAnimEnd: return HASH_EventNotifyLegacy;
+    case eEventOutOfBounds: return 0x7697F9CB;
+    case eEventSetGlobalReverb: return HASH_EventActionSetGlobalReverb;
+    case eEventHitPlayer: return HASH_EventNotifyLegacy;
+    case eEventKilledPlayer: return HASH_EventNotifyLegacy;
+    case eEventProjectileKilled: return HASH_EventNotifyLegacy;
+    case 0x836361E2: return 0x7697F9CB;
+    case 0x836361E3: return 0x7697F9CB;
+    case 0x836361E4: return 0x7697F9CB;
+    case 0x836361E5: return 0x7697F9CB;
+    case 0x82DBBDAC: return 0x7697F9CB;
+    case 0x82DBBDAD: return 0x7697F9CB;
+    case 0x82DBBDAE: return 0x7697F9CB;
+    case 0x82DBBDAF: return 0x7697F9CB;
+    case 0x82DBBDB0: return 0x7697F9CB;
+    case 0x847548A8: return 0x7697F9CB;
+    case 0x847548A9: return 0x7697F9CB;
+    case 0x847548AA: return 0x7697F9CB;
+    case 0x847548AB: return 0x7697F9CB;
+    case 0xA608C911: return 0x7697F9CB;
+    case 0xA608C912: return 0x7697F9CB;
+    case 0xA608C913: return 0x7697F9CB;
+    case 0x8474D5A7: return 0x7697F9CB;
+    case 0x8472243C: return 0x7697F9CB;
+    case 0x8472243D: return 0x7697F9CB;
+    case 0x8472243E: return 0x7697F9CB;
+    case 0x8472243F: return 0x7697F9CB;
+    case eEventAttachDriver: return HASH_EventActionEnt;
+    case eEventDetachDriver: return 0x7697F9CB;
+    case eEventPlaySoundByName: return HASH_EventActionOneString;
+    case eEventStopSoundByName: return HASH_EventActionOneString;
+    case 0x19A40215: return HASH_EventNotifyLegacy;
+    case eEventDropProjectiles: return 0x7697F9CB;
+    case eEventPhysicsActivate: return 0x7697F9CB;
+    case eEventPhysicsDeactivate: return 0x7697F9CB;
+    case eEventTextboxOn: return 0x7697F9CB;
+    case eEventTextboxOff: return 0x7697F9CB;
+    case eEventTextboxExpand: return 0x7697F9CB;
+    case eEventTextboxRetract: return 0x7697F9CB;
+    case eEventTextboxSetString: return HASH_EventActionTextboxSetString;
+    case eEventTextboxTurnedOn: return HASH_EventNotifyLegacy;
+    case eEventTextboxTurnedOff: return HASH_EventNotifyLegacy;
+    case eEventTextboxExpanded: return HASH_EventNotifyLegacy;
+    case eEventTextboxRetracted: return HASH_EventNotifyLegacy;
+    case eEventKilled_Explosive: return HASH_EventNotifyLegacy;
+    case 0x388176EA: return 0x7697F9CB;
+    case 0x4198768C: return 0x7697F9CB;
+    case eEventSetDoF: return HASH_EventActionSetDoF;
+    case eEventShowOverheadHammer: return 0x7697F9CB;
+    case eEventHideOverheadHammer: return 0x7697F9CB;
+    case eEventSwingOverheadHammer: return 0x7697F9CB;
+    case eEventShowFlamethrower: return 0x7697F9CB;
+    case eEventHideFlamethrower: return 0x7697F9CB;
+    case eEventShowShield: return 0x7697F9CB;
+    case eEventHideShield: return 0x7697F9CB;
+    case eEventUpgradeLASER: return 0x7697F9CB;
+    case eEventAIPlayerFollow: return HASH_EventActionOnOff;
+    case 0x32AFEB8C: return 0x7697F9CB;
+    case 0x5FE41065: return 0x7697F9CB;
+    case eEventPlayerAnimSeqPlay: return HASH_EventActionPlayerAnimSeqPlay;
+    case eEventPlayerAnimSeqStop: return 0x7697F9CB;
+    case 0xEFF8C154: return 0x7697F9CB;
+    case eEventPlayerAnimSeqDone: return 0x7697F9CB;
+    case eEventInvokeMultiplayerASFunc: return HASH_EventActionInvokeMultiplayerASFunc;
+    case eEventSetMultiplayerHoldTimer: return HASH_EventActionSetMultiplayerHoldTimer;
+    case 0xD4B3D635: return 0x7697F9CB;
+    case 0xD4B3D636: return 0x7697F9CB;
+    case 0xD4B3D637: return 0x7697F9CB;
+    case 0xD4B3D638: return 0x7697F9CB;
+    case 0xD4B3D639: return 0x7697F9CB;
+    case 0x160303D6: return 0x7697F9CB;
+    case 0x438AF4A6: return 0x7697F9CB;
+    case 0x438AF4AB: return 0x7697F9CB;
+    case 0x438AF529: return 0x7697F9CB;
+    case 0x438AF52E: return 0x7697F9CB;
+    case eEventInvokeASFunc: return HASH_EventActionInvokeASFunc;
+    case eEventSetASVariable: return HASH_EventActionInvokeASFunc;
+    case eEventInitialize: return 0x7697F9CB;
+    case eEventShowMPCollectible: return HASH_EventActionShowMPCollectible;
+    case 0xA3010D3A: return 0x7697F9CB;
+    case eEventShowCACollectible: return HASH_EventActionShowCACollectible;
+    case eEventSetSplitHorizontal: return 0x7697F9CB;
+    case 0x3317DF8E: return 0x7697F9CB;
+    case eEventMowbotDistracted: return 0x7697F9CB;
+    case 0x7C52D289: return 0x7697F9CB;
+    case 0x7C52D28A: return 0x7697F9CB;
+    case 0x7C52D28B: return 0x7697F9CB;
+    case 0x7C52D28C: return 0x7697F9CB;
+    case 0x7C52D28D: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND02: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND03: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND05: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND06: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND07: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND08: return 0x7697F9CB;
+    case eEventSaveLoad_Wii_NAND11: return 0x7697F9CB;
+    case eEventSaveLoad_Request_Delete: return 0x7697F9CB;
+    case eEventGameFinished: return 0x7697F9CB;
+    case eEventInitEndOfLevelScreen: return 0x7697F9CB;
+    case eEventNunchukConnectedP1: return 0x7697F9CB;
+    case eEventNunchukConnectedP2: return 0x7697F9CB;
+    case eEventNunchukConnectedP3: return 0x7697F9CB;
+    case eEventNunchukConnectedP4: return 0x7697F9CB;
+    case eEventNunchukDisconnectedP1: return 0x7697F9CB;
+    case eEventNunchukDisconnectedP2: return 0x7697F9CB;
+    case eEventNunchukDisconnectedP3: return 0x7697F9CB;
+    case eEventNunchukDisconnectedP4: return 0x7697F9CB;
+    case eEventWiiRemoteConnectedP1: return 0x7697F9CB;
+    case eEventWiiRemoteConnectedP2: return 0x7697F9CB;
+    case eEventWiiRemoteConnectedP3: return 0x7697F9CB;
+    case eEventWiiRemoteConnectedP4: return 0x7697F9CB;
+    case eEventWiiRemoteDisconnectedP1: return 0x7697F9CB;
+    case eEventWiiRemoteDisconnectedP2: return 0x7697F9CB;
+    case eEventWiiRemoteDisconnectedP3: return 0x7697F9CB;
+    case eEventWiiRemoteDisconnectedP4: return 0x7697F9CB;
+    case 0xE05DD6FC: return 0x01E8394C;
+    case eEventEveSetMinimumSpeed: return HASH_EventActionOneFloat;
+    case 0x0C38D641: return 0x7697F9CB;
+    case 0x8C43CA09: return 0x7697F9CB;
+    case eEventEnablePause: return 0x7697F9CB;
+    case eEventDisablePause: return 0x7697F9CB;
     }
+    return 0;
+
 }
-#endif
 
 // 0x80070610, size 0x16A0, line 38
-void Sext::FixWmlType(long addrOffset, int a1, void *a2) {
-    switch (a1) {
-    case -2083284290:
-        ((Sext::SoundBankSource *)a2)->Fix(addrOffset);
-        return;
-    case -915518070:
-        ((Sext::SoundSourcesPhysics *)a2)->Fix(addrOffset);
-        return;
-    case 1329244266:
-        ((Sext::SoundNamed *)a2)->Fix(addrOffset);
-        return;
-    case 1462919013:
-        ((Sext::zSoundsNamedAsset *)a2)->Fix(addrOffset);
-        return;
-    case 307163269:
-        ((Sext::zSoundFXAsset *)a2)->Fix(addrOffset);
-        return;
-    case -244783328:
-        ((Sext::OneLinerAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1576197354:
-        ((Sext::PhysicsDataStruct *)a2)->Fix(addrOffset);
-        return;
-    case -1431069676:
-        ((Sext::DestructibleAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1292565195:
-        ((Sext::Decal *)a2)->Fix(addrOffset);
-        return;
-    case -1928903963:
-        ((Sext::DecalEmitter *)a2)->Fix(addrOffset);
-        return;
-    case -1593085436:
-        ((Sext::RibbonEmitter *)a2)->Fix(addrOffset);
-        return;
-    case -1661178237:
-        ((Sext::FXScriptAsset *)a2)->Fix(addrOffset);
-        return;
-    case -474210262:
-        ((Sext::Locator *)a2)->Fix(addrOffset);
-        return;
-    case 388863570:
-        ((Sext::FXScriptSpawnPtAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1776085875:
-        ((Sext::AnimList *)a2)->Fix(addrOffset);
-        return;
-    case 1636349426:
-        ((Sext::AnimationSet *)a2)->Fix(addrOffset);
-        return;
-    case 1143579:
-        ((Sext::BSP *)a2)->Fix(addrOffset);
-        return;
-    case 1392418029:
-        ((Sext::xCamAsset *)a2)->Fix(addrOffset);
-        return;
-    case -939020975:
-        ((Sext::zMG2PCamAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1790980296:
-        ((Sext::CurveCamera *)a2)->Fix(addrOffset);
-        return;
-    case 160305452:
-        ((Sext::CharacterAssets *)a2)->Fix(addrOffset);
-        return;
-    case -1114381414:
-        ((Sext::zCondAsset *)a2)->Fix(addrOffset);
-        return;
-    case -953588996:
-        ((Sext::xCounterAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1550835501:
-        ((Sext::Curve *)a2)->Fix(addrOffset);
-        return;
-    case -1970398356:
-        ((Sext::RaftingBeads *)a2)->Fix(addrOffset);
-        return;
-    case -616682125:
-        ((Sext::zSaveLoadAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1088551191:
-        ((Sext::zDispatcherAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1194413:
-        ((Sext::xEnvAsset *)a2)->Fix(addrOffset);
-        return;
-    case -379631693:
-        ((Sext::xGroupAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1748178859:
-        ((Sext::xMovePointAsset *)a2)->Fix(addrOffset);
-        return;
-    case -667493863:
-        ((Sext::xEntPlayerAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1654696689:
-        ((Sext::xPlatformAsset *)a2)->Fix(addrOffset);
-        return;
-    case -2004290421:
-        ((Sext::ProjectileAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1872028443:
-        ((Sext::RuntimeEntityAsset *)a2)->Fix(addrOffset);
-        return;
-    case 789270519:
-        ((Sext::Script *)a2)->Fix(addrOffset);
-        return;
-    case -1353883103:
-        ((Sext::xSimpleObjAsset *)a2)->Fix(addrOffset);
-        return;
-    case -866369251:
-        ((Sext::xTimerAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1799419295:
-        ((Sext::TriggerPhantomAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1378505423:
-        ((Sext::TriggerOGBase *)a2)->Fix(addrOffset);
-        return;
-    case -1467754764:
-        ((Sext::zTriggerAsset *)a2)->Fix(addrOffset);
-        return;
-    case 997483627:
-        ((Sext::TriggerEntityAsset *)a2)->Fix(addrOffset);
-        return;
-    case -87682670:
-        ((Sext::UIDModelReference *)a2)->Fix(addrOffset);
-        return;
-    case 1614268447:
-        ((Sext::SurfaceGamePlay *)a2)->Fix(addrOffset);
-        return;
-    case 65271747:
-        ((Sext::zDirectionAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1728246988:
-        ((Sext::zMissionBeaconAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1551229258:
-        ((Sext::zContextObjectPointJumpAsset *)a2)->Fix(addrOffset);
-        return;
-    case 181110582:
-        ((Sext::zContextObjectPipeAsset *)a2)->Fix(addrOffset);
-        return;
-    case 457372719:
-        ((Sext::zTunnelCurveAsset *)a2)->Fix(addrOffset);
-        return;
-    case 254137112:
-        ((Sext::xPortalAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1171363154:
-        ((Sext::zScenePackageAsset *)a2)->Fix(addrOffset);
-        return;
-    case 305003357:
-        ((Sext::xEntBoulderAsset *)a2)->Fix(addrOffset);
-        return;
-    case 387806969:
-        ((Sext::EventArrayElement *)a2)->Fix(addrOffset);
-        return;
-    case 295328922:
-        ((Sext::zEventSpyAsset *)a2)->Fix(addrOffset);
-        return;
-    case -359438917:
-        ((Sext::zPolygonalVolumeAsset *)a2)->Fix(addrOffset);
-        return;
-    case 161084103:
-        ((Sext::zGustAsset *)a2)->Fix(addrOffset);
-        return;
-    case 613627457:
-        ((Sext::zDebrisPileAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1020066002:
-        ((Sext::zFloatingCollectibleAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1622271528:
-        ((Sext::zBreakawayPlatformAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1753168175:
-        ((Sext::ParticleSink *)a2)->Fix(addrOffset);
-        return;
-    case 113975486:
-        ((Sext::zCinematicAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1055134755:
-        ((Sext::zTortureChamberAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1197889025:
-        ((Sext::GradientCurve *)a2)->Fix(addrOffset);
-        return;
-    case 1155000491:
-        ((Sext::zPOWObjectAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1983842095:
-        ((Sext::zPOWGroupAsset *)a2)->Fix(addrOffset);
-        return;
-    case 282948824:
-        ((Sext::LensFlare *)a2)->Fix(addrOffset);
-        return;
-    case -1676345364:
-        ((Sext::zBeaconAsset *)a2)->Fix(addrOffset);
-        return;
-    case 759447915:
-        ((Sext::ProjectileSpawner *)a2)->Fix(addrOffset);
-        return;
-    case 576485256:
-        ((Sext::ExplosiveObject *)a2)->Fix(addrOffset);
-        return;
-    case -1383906355:
-        ((Sext::AnimPackage *)a2)->Fix(addrOffset);
-        return;
-    case 1063760762:
-        ((Sext::zLeverAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1063452113:
-        ((Sext::Ledge *)a2)->Fix(addrOffset);
-        return;
-    case 628819333:
-        ((Sext::LedgeGrab *)a2)->Fix(addrOffset);
-        return;
-    case -970567065:
-        ((Sext::RussellDanglePoint *)a2)->Fix(addrOffset);
-        return;
-    case 1407121242:
-        ((Sext::CarlLedgeHoist *)a2)->Fix(addrOffset);
-        return;
-    case -710399701:
-        ((Sext::PushPull *)a2)->Fix(addrOffset);
-        return;
-    case 1563962107:
-        ((Sext::RenderedPhysicsModelAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1119726864:
-        ((Sext::zBugSpawnerAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1471946119:
-        ((Sext::PlayerAnimSeq *)a2)->Fix(addrOffset);
-        return;
-    case -734183123:
-        ((Sext::EventActionTextboxSetString *)a2)->Fix(addrOffset);
-        return;
-    case 34934528:
-        ((Sext::EventActionInvokeMultiplayerASFunc *)a2)->Fix(addrOffset);
-        return;
-    case 1157347722:
-        ((Sext::EventActionInvokeASFunc *)a2)->Fix(addrOffset);
-        return;
-    case -596309199:
-        ((Sext::PlaySoundByName *)a2)->Fix(addrOffset);
-        return;
-    case 1778761999:
-        ((Sext::StopSoundByName *)a2)->Fix(addrOffset);
-        return;
-    case -1755207715:
-        ((Sext::TextboxSetString *)a2)->Fix(addrOffset);
-        return;
-    case 85555344:
-        ((Sext::InvokeMultiplayerASFunc *)a2)->Fix(addrOffset);
-        return;
-    case -933553862:
-        ((Sext::InvokeASFunc *)a2)->Fix(addrOffset);
-        return;
-    case 22489508:
-        ((Sext::SetASVariable *)a2)->Fix(addrOffset);
-        return;
-    case -496942199:
-        ((Sext::xEntAsset *)a2)->Fix(addrOffset);
-        return;
-    case 563527989:
-        ((Sext::Pointer *)a2)->Fix(addrOffset);
-        return;
-    case -319975300:
-        ((Sext::Button_Masher_Widget *)a2)->Fix(addrOffset);
-        return;
-    case -742710952:
-        ((Sext::HUD_Compass_System *)a2)->Fix(addrOffset);
-        return;
-    case 1354099020:
-        ((Sext::HUD_Compass_Object *)a2)->Fix(addrOffset);
-        return;
-    case -1662914716:
-        ((Sext::camera_param_asset *)a2)->Fix(addrOffset);
-        return;
-    case -1844335714:
-        ((Sext::Flythrough *)a2)->Fix(addrOffset);
-        return;
-    case 1743972558:
-        ((Sext::Camera_Tweak *)a2)->Fix(addrOffset);
-        return;
-    case 642581713:
-        ((Sext::text_box *)a2)->Fix(addrOffset);
-        return;
-    case 1561778354:
-        ((Sext::BoulderGenerator *)a2)->Fix(addrOffset);
-        return;
-    case 290927295:
-        ((Sext::RubbleGenerator *)a2)->Fix(addrOffset);
-        return;
-    case -276237678:
-        ((Sext::SwitchLever *)a2)->Fix(addrOffset);
-        return;
-    case 733611131:
-        ((Sext::Launch *)a2)->Fix(addrOffset);
-        return;
-    case -1945243183:
-        ((Sext::Player_Location_Platform_Connector *)a2)->Fix(addrOffset);
-        return;
-    case 304866275:
-        ((Sext::Reference *)a2)->Fix(addrOffset);
-        return;
-    case -1783340654:
-        ((Sext::StringReference *)a2)->Fix(addrOffset);
-        return;
-    case 1761871372:
-        ((Sext::Function_Generator *)a2)->Fix(addrOffset);
-        return;
-    case 127336933:
-        ((Sext::zTaskAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1005176940:
-        ((Sext::zMissionAsset *)a2)->Fix(addrOffset);
-        return;
-    case 1190240396:
-        ((Sext::UI_Text *)a2)->Fix(addrOffset);
-        return;
-    case 1228989402:
-        ((Sext::UI_User_String *)a2)->Fix(addrOffset);
-        return;
-    case -1919241520:
-        ((Sext::UI_Image *)a2)->Fix(addrOffset);
-        return;
-    case -736694426:
-        ((Sext::UI_Model *)a2)->Fix(addrOffset);
-        return;
-    case -1860024348:
-        ((Sext::UI_Box *)a2)->Fix(addrOffset);
-        return;
-    case -986784485:
-        ((Sext::UI_Controller *)a2)->Fix(addrOffset);
-        return;
-    case 2039357403:
-        ((Sext::zScaleformAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1981650723:
-        ((Sext::UI_Motion *)a2)->Fix(addrOffset);
-        return;
-    case 1798208488:
-        ((Sext::UI_Group *)a2)->Fix(addrOffset);
-        return;
-    case -1378318244:
-        ((Sext::LoadingScreenElement *)a2)->Fix(addrOffset);
-        return;
-    case 1698248788:
-        ((Sext::LoadingScreen *)a2)->Fix(addrOffset);
-        return;
-    case 1562577683:
-        ((Sext::Conversation *)a2)->Fix(addrOffset);
-        return;
-    case 1859156693:
-        ((Sext::Rumble *)a2)->Fix(addrOffset);
-        return;
-    case 831323220:
-        ((Sext::Rumble_Box_Emitter *)a2)->Fix(addrOffset);
-        return;
-    case -1849081434:
-        ((Sext::Rumble_Spherical_Emitter *)a2)->Fix(addrOffset);
-        return;
-    case -1286521084:
-        ((Sext::Lens_Flare_Params *)a2)->Fix(addrOffset);
-        return;
-    case -1677102839:
-        ((Sext::Lens_Flare_Source *)a2)->Fix(addrOffset);
-        return;
-    case -352513714:
-        ((Sext::Lens_Flare_Element *)a2)->Fix(addrOffset);
-        return;
-    case 1579111592:
-        ((Sext::ScreenFade *)a2)->Fix(addrOffset);
-        return;
-    case -1339768142:
-        ((Sext::particle_generator *)a2)->Fix(addrOffset);
-        return;
-    case 961156738:
-        ((Sext::ShrapnelAssetDef *)a2)->Fix(addrOffset);
-        return;
-    case 568131015:
-        ((Sext::object_generator *)a2)->Fix(addrOffset);
-        return;
-    case 1072496106:
-        ((Sext::LightAsset *)a2)->Fix(addrOffset);
-        return;
-    case 929721443:
-        ((Sext::Light_Effect_Flicker *)a2)->Fix(addrOffset);
-        return;
-    case -856508802:
-        ((Sext::Light_Effect_Strobe *)a2)->Fix(addrOffset);
-        return;
-    case -1065476767:
-        ((Sext::JSP_Extra_Data *)a2)->Fix(addrOffset);
-        return;
-    case -525637985:
-        ((Sext::NPCPerceptionAsset *)a2)->Fix(addrOffset);
-        return;
-    case -205833502:
-        ((Sext::NPCGroupAsset *)a2)->Fix(addrOffset);
-        return;
-    case -736274403:
-        ((Sext::NPCGroupCentipede *)a2)->Fix(addrOffset);
-        return;
-    case 2867682:
-        ((Sext::NPCGroupCircle *)a2)->Fix(addrOffset);
-        return;
-    case 641723106:
-        ((Sext::NPCGroupSpaceInvaders *)a2)->Fix(addrOffset);
-        return;
-    case 748767651:
-        ((Sext::NPCAsset *)a2)->Fix(addrOffset);
-        return;
-    case 2011886809:
-        ((Sext::SwarmMean *)a2)->Fix(addrOffset);
-        return;
-    case 1195444:
-        ((Sext::Eve *)a2)->Fix(addrOffset);
-        return;
-    case -659632975:
-        ((Sext::AxiomHuman *)a2)->Fix(addrOffset);
-        return;
-    case 1538195659:
-        ((Sext::AnimViewer *)a2)->Fix(addrOffset);
-        return;
-    case -2013338758:
-        ((Sext::Charger *)a2)->Fix(addrOffset);
-        return;
-    case 490718550:
-        ((Sext::Mowbot *)a2)->Fix(addrOffset);
-        return;
-    case -465765348:
-        ((Sext::Steward *)a2)->Fix(addrOffset);
-        return;
-    case -2091357982:
-        ((Sext::TrapProjectile *)a2)->Fix(addrOffset);
-        return;
-    case -636080289:
-        ((Sext::DetectorHuman *)a2)->Fix(addrOffset);
-        return;
-    case 2016572344:
-        ((Sext::Puppet *)a2)->Fix(addrOffset);
-        return;
-    case -1174493840:
-        ((Sext::Scene *)a2)->Fix(addrOffset);
-        return;
-    case 1623714843:
-        ((Sext::transition_time *)a2)->Fix(addrOffset);
-        return;
-    case -1122959124:
-        ((Sext::binary_poi *)a2)->Fix(addrOffset);
-        return;
-    case 770157464:
-        ((Sext::zCheckpointAsset *)a2)->Fix(addrOffset);
-        return;
-    case -302082892:
-        ((Sext::Tightrope *)a2)->Fix(addrOffset);
-        return;
-    case 149566707:
-        ((Sext::Beam *)a2)->Fix(addrOffset);
-        return;
-    case 679850431:
-        ((Sext::Pole_Swing *)a2)->Fix(addrOffset);
-        return;
-    case -19426899:
-        ((Sext::Springboard *)a2)->Fix(addrOffset);
-        return;
-    case 1860548230:
-        ((Sext::Climbable_Rope *)a2)->Fix(addrOffset);
-        return;
-    case -1048131830:
-        ((Sext::Pushable_Object *)a2)->Fix(addrOffset);
-        return;
-    case -605549387:
-        ((Sext::Carryable_Object *)a2)->Fix(addrOffset);
-        return;
-    case 487725717:
-        ((Sext::Generic_Use_Property *)a2)->Fix(addrOffset);
-        return;
-    case -879129353:
-        ((Sext::Use_Property_Attract *)a2)->Fix(addrOffset);
-        return;
-    case 1711073430:
-        ((Sext::Use_Property_Repel *)a2)->Fix(addrOffset);
-        return;
-    case 2045920296:
-        ((Sext::Use_Property_Swipe *)a2)->Fix(addrOffset);
-        return;
-    case -1648652704:
-        ((Sext::Use_Property_Hide *)a2)->Fix(addrOffset);
-        return;
-    case -1512809329:
-        ((Sext::Use_Property_Glide *)a2)->Fix(addrOffset);
-        return;
-    case -1626067773:
-        ((Sext::Use_Property_Roll *)a2)->Fix(addrOffset);
-        return;
-    case -1662037108:
-        ((Sext::Use_Property_Bomb *)a2)->Fix(addrOffset);
-        return;
-    case 377956871:
-        ((Sext::CarryableType *)a2)->Fix(addrOffset);
-        return;
-    case 596260854:
-        ((Sext::Cooking_Station_Node *)a2)->Fix(addrOffset);
-        return;
-    case 1679884003:
-        ((Sext::MGD_Link *)a2)->Fix(addrOffset);
-        return;
-    case -1512832165:
-        ((Sext::Pour_Widget *)a2)->Fix(addrOffset);
-        return;
-    case 27562787:
-        ((Sext::Twiddler *)a2)->Fix(addrOffset);
-        return;
-    case 1694596388:
-        ((Sext::Analog_Deflection *)a2)->Fix(addrOffset);
-        return;
-    case -503691652:
-        ((Sext::Analog_Direction *)a2)->Fix(addrOffset);
-        return;
-    case -1699570958:
-        ((Sext::Ribbon *)a2)->Fix(addrOffset);
-        return;
-    case 628162293:
-        ((Sext::Option *)a2)->Fix(addrOffset);
-        return;
-    case -1794113892:
-        ((Sext::FMVReference *)a2)->Fix(addrOffset);
-        return;
-    case -688205224:
-        ((Sext::ExplosiveProperties *)a2)->Fix(addrOffset);
-        return;
-    case 674073324:
-        ((Sext::Catapult *)a2)->Fix(addrOffset);
-        return;
-    case 2022832498:
-        ((Sext::zUIFlashOnScreenTextAsset *)a2)->Fix(addrOffset);
-        return;
-    case -1698207878:
-        ((Sext::BugCollection *)a2)->Fix(addrOffset);
-        return;
-    default:
-        return;
+void Sext::FixWmlType(long addrOffset, int tid, void *data)
+{
+    switch (tid)
+    {
+    // the lists of the types whose data contains pointers (in the original generated from the type descriptions)
+    case HASH_SoundBankSource: ((SoundBankSource *)data)->Fix(addrOffset); return;
+    case HASH_SoundSourcesPhysics: ((SoundSourcesPhysics *)data)->Fix(addrOffset); return;
+    case HASH_SoundNamed: ((SoundNamed *)data)->Fix(addrOffset); return;
+    case HASH_SoundsNamed: ((zSoundsNamedAsset *)data)->Fix(addrOffset); return;
+    case HASH_SoundFX: ((zSoundFXAsset *)data)->Fix(addrOffset); return;
+    case HASH_OneLiner: ((OneLinerAsset *)data)->Fix(addrOffset); return;
+    case HASH_PhysicsDataStruct: ((PhysicsDataStruct *)data)->Fix(addrOffset); return;
+    case HASH_Destructible: ((DestructibleAsset *)data)->Fix(addrOffset); return;
+    case HASH_Decal: ((Decal *)data)->Fix(addrOffset); return;
+    case HASH_DecalEmitter: ((DecalEmitter *)data)->Fix(addrOffset); return;
+    case HASH_RibbonEmitter: ((RibbonEmitter *)data)->Fix(addrOffset); return;
+    case HASH_FXScriptAsset: ((FXScriptAsset *)data)->Fix(addrOffset); return;
+    case HASH_Locator: ((Locator *)data)->Fix(addrOffset); return;
+    case HASH_FXScriptSpawnPtAsset: ((FXScriptSpawnPtAsset *)data)->Fix(addrOffset); return;
+    case HASH_AnimList: ((AnimList *)data)->Fix(addrOffset); return;
+    case HASH_AnimationSet: ((AnimationSet *)data)->Fix(addrOffset); return;
+    case HASH_BSP: ((BSP *)data)->Fix(addrOffset); return;
+    case HASH_Camera: ((xCamAsset *)data)->Fix(addrOffset); return;
+    case HASH_MG2PCamera: ((zMG2PCamAsset *)data)->Fix(addrOffset); return;
+    case HASH_CurveCamera: ((CurveCamera *)data)->Fix(addrOffset); return;
+    case HASH_CharacterAssets: ((CharacterAssets *)data)->Fix(addrOffset); return;
+    case HASH_Conditional: ((zCondAsset *)data)->Fix(addrOffset); return;
+    case HASH_Counter: ((xCounterAsset *)data)->Fix(addrOffset); return;
+    case HASH_Curve: ((Curve *)data)->Fix(addrOffset); return;
+    case HASH_RaftingBeads: ((RaftingBeads *)data)->Fix(addrOffset); return;
+    case HASH_SaveLoad: ((zSaveLoadAsset *)data)->Fix(addrOffset); return;
+    case HASH_Dispatcher: ((zDispatcherAsset *)data)->Fix(addrOffset); return;
+    case HASH_Env: ((xEnvAsset *)data)->Fix(addrOffset); return;
+    case HASH_Group: ((xGroupAsset *)data)->Fix(addrOffset); return;
+    case HASH_MovePoint: ((xMovePointAsset *)data)->Fix(addrOffset); return;
+    case HASH_Player: ((xEntPlayerAsset *)data)->Fix(addrOffset); return;
+    case HASH_Platform: ((xPlatformAsset *)data)->Fix(addrOffset); return;
+    case HASH_ProjectileAsset: ((ProjectileAsset *)data)->Fix(addrOffset); return;
+    case HASH_RuntimeEntityAsset: ((RuntimeEntityAsset *)data)->Fix(addrOffset); return;
+    case HASH_Script: ((Script *)data)->Fix(addrOffset); return;
+    case HASH_SimpleObject: ((xSimpleObjAsset *)data)->Fix(addrOffset); return;
+    case HASH_Timer: ((xTimerAsset *)data)->Fix(addrOffset); return;
+    case HASH_TriggerPhantom: ((TriggerPhantomAsset *)data)->Fix(addrOffset); return;
+    case HASH_TriggerOGBase: ((TriggerOGBase *)data)->Fix(addrOffset); return;
+    case HASH_TriggerOG: ((zTriggerAsset *)data)->Fix(addrOffset); return;
+    case HASH_TriggerEnt: ((TriggerEntityAsset *)data)->Fix(addrOffset); return;
+    case HASH_UIDModelReference: ((UIDModelReference *)data)->Fix(addrOffset); return;
+    case HASH_SurfaceGamePlay: ((SurfaceGamePlay *)data)->Fix(addrOffset); return;
+    case HASH_Direction: ((zDirectionAsset *)data)->Fix(addrOffset); return;
+    case HASH_MissionBeacon: ((zMissionBeaconAsset *)data)->Fix(addrOffset); return;
+    case HASH_PointJump: ((zContextObjectPointJumpAsset *)data)->Fix(addrOffset); return;
+    case HASH_Pipe: ((zContextObjectPipeAsset *)data)->Fix(addrOffset); return;
+    case HASH_TunnelCurve: ((zTunnelCurveAsset *)data)->Fix(addrOffset); return;
+    case HASH_Portal: ((xPortalAsset *)data)->Fix(addrOffset); return;
+    case HASH_ScenePackage: ((zScenePackageAsset *)data)->Fix(addrOffset); return;
+    case HASH_Boulder: ((xEntBoulderAsset *)data)->Fix(addrOffset); return;
+    case HASH_EventArrayElement: ((EventArrayElement *)data)->Fix(addrOffset); return;
+    case HASH_EventSpy: ((zEventSpyAsset *)data)->Fix(addrOffset); return;
+    case HASH_PolygonalVolume: ((zPolygonalVolumeAsset *)data)->Fix(addrOffset); return;
+    case HASH_Gust: ((zGustAsset *)data)->Fix(addrOffset); return;
+    case HASH_DebrisPile: ((zDebrisPileAsset *)data)->Fix(addrOffset); return;
+    case HASH_FloatingCollectible: ((zFloatingCollectibleAsset *)data)->Fix(addrOffset); return;
+    case HASH_BreakawayPlatform: ((zBreakawayPlatformAsset *)data)->Fix(addrOffset); return;
+    case HASH_ParticleSink: ((ParticleSink *)data)->Fix(addrOffset); return;
+    case HASH_CinematicPlayer: ((zCinematicAsset *)data)->Fix(addrOffset); return;
+    case HASH_TortureChamber: ((zTortureChamberAsset *)data)->Fix(addrOffset); return;
+    case HASH_GradientCurve: ((GradientCurve *)data)->Fix(addrOffset); return;
+    case HASH_POWObject: ((zPOWObjectAsset *)data)->Fix(addrOffset); return;
+    case HASH_POWGroup: ((zPOWGroupAsset *)data)->Fix(addrOffset); return;
+    case HASH_LensFlare: ((LensFlare *)data)->Fix(addrOffset); return;
+    case HASH_Beacon: ((zBeaconAsset *)data)->Fix(addrOffset); return;
+    case HASH_ProjectileSpawner: ((ProjectileSpawner *)data)->Fix(addrOffset); return;
+    case HASH_ExplosiveObject: ((ExplosiveObject *)data)->Fix(addrOffset); return;
+    case HASH_AnimPackage: ((AnimPackage *)data)->Fix(addrOffset); return;
+    case HASH_Lever: ((zLeverAsset *)data)->Fix(addrOffset); return;
+    case HASH_Ledge: ((Ledge *)data)->Fix(addrOffset); return;
+    case HASH_LedgeGrab: ((LedgeGrab *)data)->Fix(addrOffset); return;
+    case HASH_RussellDanglePoint: ((RussellDanglePoint *)data)->Fix(addrOffset); return;
+    case HASH_CarlLedgeHoist: ((CarlLedgeHoist *)data)->Fix(addrOffset); return;
+    case HASH_PushPull: ((PushPull *)data)->Fix(addrOffset); return;
+    case 0x5D382AFB: ((RenderedPhysicsModelAsset *)data)->Fix(addrOffset); return;
+    case HASH_BugSpawner: ((zBugSpawnerAsset *)data)->Fix(addrOffset); return;
+    case HASH_PlayerAnimSeq: ((PlayerAnimSeq *)data)->Fix(addrOffset); return;
+    case HASH_EventActionTextboxSetString: ((EventActionTextboxSetString *)data)->Fix(addrOffset); return;
+    case HASH_EventActionInvokeMultiplayerASFunc: ((EventActionInvokeMultiplayerASFunc *)data)->Fix(addrOffset); return;
+    case HASH_EventActionInvokeASFunc: ((EventActionInvokeASFunc *)data)->Fix(addrOffset); return;
+    case HASH_PlaySoundByName: ((PlaySoundByName *)data)->Fix(addrOffset); return;
+    case HASH_StopSoundByName: ((StopSoundByName *)data)->Fix(addrOffset); return;
+    case HASH_TextboxSetString: ((TextboxSetString *)data)->Fix(addrOffset); return;
+    case HASH_InvokeMultiplayerASFunc: ((InvokeMultiplayerASFunc *)data)->Fix(addrOffset); return;
+    case HASH_InvokeASFunc: ((InvokeASFunc *)data)->Fix(addrOffset); return;
+    case HASH_SetASVariable: ((SetASVariable *)data)->Fix(addrOffset); return;
+    case HASH_xEntAsset: ((xEntAsset *)data)->Fix(addrOffset); return;
+    case HASH_Pointer: ((Pointer *)data)->Fix(addrOffset); return;
+    case HASH_Button_Masher_Widget: ((Button_Masher_Widget *)data)->Fix(addrOffset); return;
+    case HASH_HUD_Compass_System: ((HUD_Compass_System *)data)->Fix(addrOffset); return;
+    case HASH_HUD_Compass_Object: ((HUD_Compass_Object *)data)->Fix(addrOffset); return;
+    case HASH_camera_param_asset: ((camera_param_asset *)data)->Fix(addrOffset); return;
+    case HASH_Flythrough: ((Flythrough *)data)->Fix(addrOffset); return;
+    case HASH_Camera_Tweak: ((Camera_Tweak *)data)->Fix(addrOffset); return;
+    case HASH_text_box: ((text_box *)data)->Fix(addrOffset); return;
+    case HASH_BoulderGenerator: ((BoulderGenerator *)data)->Fix(addrOffset); return;
+    case HASH_RubbleGenerator: ((RubbleGenerator *)data)->Fix(addrOffset); return;
+    case HASH_SwitchLever: ((SwitchLever *)data)->Fix(addrOffset); return;
+    case HASH_Launch: ((Launch *)data)->Fix(addrOffset); return;
+    case HASH_Player_Location_Platform_Connector: ((Player_Location_Platform_Connector *)data)->Fix(addrOffset); return;
+    case HASH_Reference: ((Reference *)data)->Fix(addrOffset); return;
+    case HASH_StringReference: ((StringReference *)data)->Fix(addrOffset); return;
+    case HASH_Function_Generator: ((Function_Generator *)data)->Fix(addrOffset); return;
+    case HASH_TaskOG: ((zTaskAsset *)data)->Fix(addrOffset); return;
+    case HASH_MissionOG: ((zMissionAsset *)data)->Fix(addrOffset); return;
+    case HASH_UI_Text: ((UI_Text *)data)->Fix(addrOffset); return;
+    case HASH_UI_User_String: ((UI_User_String *)data)->Fix(addrOffset); return;
+    case HASH_UI_Image: ((UI_Image *)data)->Fix(addrOffset); return;
+    case HASH_UI_Model: ((UI_Model *)data)->Fix(addrOffset); return;
+    case HASH_UI_Box: ((UI_Box *)data)->Fix(addrOffset); return;
+    case HASH_UI_Controller: ((UI_Controller *)data)->Fix(addrOffset); return;
+    case HASH_ScaleformPlayer: ((zScaleformAsset *)data)->Fix(addrOffset); return;
+    case HASH_UI_Motion: ((UI_Motion *)data)->Fix(addrOffset); return;
+    case HASH_UI_Group: ((UI_Group *)data)->Fix(addrOffset); return;
+    case HASH_LoadingScreenElement: ((LoadingScreenElement *)data)->Fix(addrOffset); return;
+    case HASH_LoadingScreen: ((LoadingScreen *)data)->Fix(addrOffset); return;
+    case HASH_Conversation: ((Conversation *)data)->Fix(addrOffset); return;
+    case HASH_Rumble: ((Rumble *)data)->Fix(addrOffset); return;
+    case HASH_Rumble_Box_Emitter: ((Rumble_Box_Emitter *)data)->Fix(addrOffset); return;
+    case HASH_Rumble_Spherical_Emitter: ((Rumble_Spherical_Emitter *)data)->Fix(addrOffset); return;
+    case HASH_Lens_Flare_Params: ((Lens_Flare_Params *)data)->Fix(addrOffset); return;
+    case HASH_Lens_Flare_Source: ((Lens_Flare_Source *)data)->Fix(addrOffset); return;
+    case HASH_Lens_Flare_Element: ((Lens_Flare_Element *)data)->Fix(addrOffset); return;
+    case HASH_ScreenFade: ((ScreenFade *)data)->Fix(addrOffset); return;
+    case HASH_particle_generator: ((particle_generator *)data)->Fix(addrOffset); return;
+    case HASH_ShrapnelAssetDef: ((ShrapnelAssetDef *)data)->Fix(addrOffset); return;
+    case HASH_object_generator: ((object_generator *)data)->Fix(addrOffset); return;
+    case HASH_Light: ((LightAsset *)data)->Fix(addrOffset); return;
+    case HASH_Light_Effect_Flicker: ((Light_Effect_Flicker *)data)->Fix(addrOffset); return;
+    case HASH_Light_Effect_Strobe: ((Light_Effect_Strobe *)data)->Fix(addrOffset); return;
+    case HASH_JSP_Extra_Data: ((JSP_Extra_Data *)data)->Fix(addrOffset); return;
+    case HASH_NPC_Perception: ((NPCPerceptionAsset *)data)->Fix(addrOffset); return;
+    case HASH_NPCGroupAsset: ((NPCGroupAsset *)data)->Fix(addrOffset); return;
+    case HASH_NPCGroupCentipede: ((NPCGroupCentipede *)data)->Fix(addrOffset); return;
+    case HASH_NPCGroupCircle: ((NPCGroupCircle *)data)->Fix(addrOffset); return;
+    case HASH_NPCGroupSpaceInvaders: ((NPCGroupSpaceInvaders *)data)->Fix(addrOffset); return;
+    case HASH_NPCAsset: ((NPCAsset *)data)->Fix(addrOffset); return;
+    case HASH_SwarmMean: ((SwarmMean *)data)->Fix(addrOffset); return;
+    case HASH_Eve: ((Eve *)data)->Fix(addrOffset); return;
+    case HASH_AxiomHuman: ((AxiomHuman *)data)->Fix(addrOffset); return;
+    case HASH_AnimViewer: ((AnimViewer *)data)->Fix(addrOffset); return;
+    case HASH_Charger: ((Charger *)data)->Fix(addrOffset); return;
+    case HASH_Mowbot: ((Mowbot *)data)->Fix(addrOffset); return;
+    case HASH_Steward: ((Steward *)data)->Fix(addrOffset); return;
+    case HASH_TrapProjectile: ((TrapProjectile *)data)->Fix(addrOffset); return;
+    case HASH_DetectorHuman: ((DetectorHuman *)data)->Fix(addrOffset); return;
+    case HASH_Puppet: ((Puppet *)data)->Fix(addrOffset); return;
+    case HASH_Scene: ((Scene *)data)->Fix(addrOffset); return;
+    case HASH_transition_time: ((transition_time *)data)->Fix(addrOffset); return;
+    case HASH_binary_poi: ((binary_poi *)data)->Fix(addrOffset); return;
+    case HASH_Checkpoint: ((zCheckpointAsset *)data)->Fix(addrOffset); return;
+    case HASH_Tightrope: ((Tightrope *)data)->Fix(addrOffset); return;
+    case HASH_Beam: ((Beam *)data)->Fix(addrOffset); return;
+    case HASH_Pole_Swing: ((Pole_Swing *)data)->Fix(addrOffset); return;
+    case HASH_Springboard: ((Springboard *)data)->Fix(addrOffset); return;
+    case HASH_Climbable_Rope: ((Climbable_Rope *)data)->Fix(addrOffset); return;
+    case HASH_Pushable_Object: ((Pushable_Object *)data)->Fix(addrOffset); return;
+    case HASH_Carryable_Object: ((Carryable_Object *)data)->Fix(addrOffset); return;
+    case HASH_Generic_Use_Property: ((Generic_Use_Property *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Attract: ((Use_Property_Attract *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Repel: ((Use_Property_Repel *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Swipe: ((Use_Property_Swipe *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Hide: ((Use_Property_Hide *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Glide: ((Use_Property_Glide *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Roll: ((Use_Property_Roll *)data)->Fix(addrOffset); return;
+    case HASH_Use_Property_Bomb: ((Use_Property_Bomb *)data)->Fix(addrOffset); return;
+    case HASH_CarryableType: ((CarryableType *)data)->Fix(addrOffset); return;
+    case HASH_Cooking_Station_Node: ((Cooking_Station_Node *)data)->Fix(addrOffset); return;
+    case HASH_MGD_Link: ((MGD_Link *)data)->Fix(addrOffset); return;
+    case HASH_Pour_Widget: ((Pour_Widget *)data)->Fix(addrOffset); return;
+    case HASH_Twiddler: ((Twiddler *)data)->Fix(addrOffset); return;
+    case 0x65017D24: ((Analog_Deflection *)data)->Fix(addrOffset); return;
+    case 0xE1FA467C: ((Analog_Direction *)data)->Fix(addrOffset); return;
+    case HASH_Ribbon: ((Ribbon *)data)->Fix(addrOffset); return;
+    case HASH_Option: ((Option *)data)->Fix(addrOffset); return;
+    case HASH_FMVReference: ((FMVReference *)data)->Fix(addrOffset); return;
+    case HASH_ExplosiveProperties: ((ExplosiveProperties *)data)->Fix(addrOffset); return;
+    case HASH_Catapult: ((Catapult *)data)->Fix(addrOffset); return;
+    case HASH_UI_Flash_On_Screen_Text: ((zUIFlashOnScreenTextAsset *)data)->Fix(addrOffset); return;
+    case HASH_BugCollection: ((BugCollection *)data)->Fix(addrOffset); return;
     }
 }

@@ -1,166 +1,236 @@
-// 0x8017DB90, size 0x184, line 91
-void zPowerSurge::Update(float a0) {
-    float t1 = this->time + a0;
-    this->time = t1;
-    float adjustedDT;
-    adjustedDT = a0;
-    if (t1 > 3.5f) {
-        adjustedDT = t1 - 3.5f;
-    }
-    float t3 = this->expansionSpeed * adjustedDT + this->currentRadius;
-    this->currentRadius = t3;
-    if (t3 > zPowerSurgeNS::MAX_RADIUS) {
-        this->currentRadius = zPowerSurgeNS::MAX_RADIUS;
-    }
-    if (this->time > 1.0f && (int)this->spawnPtHold->state) {
-        this->spawnPtHold->Cleanup();
-        zFXScriptSpawnPt *t4 = this->spawnPtHold;
-        t4->driver = this->owner;
-        t4->attachBone = t4->asset->Entity.bone;
-        this->spawnPtHold->model = this->owner->model;
-        this->spawnPtHold->InitDriverMat();
-        this->spawnPtHold->AdjustMat(0);
-        this->spawnPtHold->Setup();
-        this->spawnPtHold->Run();
-    }
-    if (this->currentRadius >= zPowerSurgeNS::MAX_RADIUS) {
-        this->spawnPtCharge->Stop();
-        this->spawnPtCharge->Cleanup();
-        this->spawnPtHold->Stop();
-        this->spawnPtHold->Cleanup();
-        this->spawnPtDischarge->Cleanup();
-        zFXScriptSpawnPt *t5 = this->spawnPtDischarge;
-        t5->driver = this->owner;
-        t5->attachBone = t5->asset->Entity.bone;
-        this->spawnPtDischarge->model = this->owner->model;
-        this->spawnPtDischarge->InitDriverMat();
-        this->spawnPtDischarge->AdjustMat(0);
-        this->spawnPtDischarge->Setup();
-        this->spawnPtDischarge->Run();
-        this->Emit();
-        this->discharged = true;
-    }
-    this->Emit();
+// zPowerSurge.cpp: written by hand, 2 of 2 functions match the original (REV0).
+
+// zPowerSurge.cpp : the power surge of EVE: a sphere that grows around her and hits everything in it
+
+// inlined everywhere, size 0x1D0
+void zPowerSurge::Init(xEnt *ent)
+{
+    owner = ent;
+    originOffset = xVec3::m_Null;
+    spawnPtCharge = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_PLYE_Effects_Eve_PowerSurgeCharge")));
+    spawnPtDischarge = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_PLYE_Effects_Eve_PowerSurgeDischarge")));
+    spawnPtHold = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_PLYE_Effects_Eve_PowerSurgeHold")));
 }
 
-#ifdef NON_MATCHING
-// 0x8017DD20, size 0x5B4, line 161. Compiles, but does not match the original code.
-void zPowerSurge::Emit() {
-    int t2;
-    zNPCEntity *t4;
-    xBase *t9;
-    zNPCBase **t3;
-    unsigned short i_2;
-    int i;
-    zScene *s;
-    xEntFrame *t5;
-    float r2;
-    float t1;
-    float dist2;
-    int i1;
-    int v1;
-    float t6;
-    float t7;
-    int t8;
-    float dist2_2;
-    int i2;
-    int v2;
-    int t10;
-    xVec3 pos;
-    r2 = this->currentRadius * this->currentRadius;
-    t1 = this->originOffset.dot(this->originOffset);
-    pos.assign(*(int *)((char *)((const xEnt *)this->owner)->frame + 0x30), *(int *)((char *)((const xEnt *)this->owner)->frame + 0x34), *(int *)((char *)((const xEnt *)this->owner)->frame + 0x38));
-    if (!(t1 >= -1e-05f) || t1 > 1e-05f) {
-        xMat4x3ToWorld(&pos, &this->owner->frame->mat, &this->originOffset);
-    }
-    t2 = zNPCManager::Manager()->numberOfAllNPCs;
-    i = 0;
-    t3 = zNPCManager::Manager()->AllNPCs;
-    for (; i < t2; i++) {
-        t4 = t3[i]->npcEntity;
-        if (t4 && t4->type->npcTypeEnum != 2) {
-            t5 = t4->frame;
-            dist2 = t4->GetDistance2(&pos);
-            if (dist2 < r2) {
-                for (i1 = 0; i1 < this->numChargedEnts; i1++) {
-                    if (this->chargedEnts[i1] == (xEnt *)t4) {
-                        v1 = 1;
-                        goto lab12_2;
-                    }
-                }
-                v1 = 0;
-                lab12_2:;
-                if (!v1) {
-                    xVec3 targetDir;
-                    targetDir.Sub(((const zPowerSurge *)this)->owner->frame->mat.pos, t5->mat.pos);
-                    if (targetDir.normalize() < 1e-05f) {
-                        targetDir.assign(xVec3::m_UnitAxisX.x, xVec3::m_UnitAxisX.y, xVec3::m_UnitAxisX.z);
-                    }
-                    zCombatDamageInfo damageInfo;
-                    damageInfo.flags = 0;
-                    damageInfo.from = this->owner;
-                    damageInfo.damage = 6.0f;
-                    damageInfo.source = (zHitSource)12;
-                    damageInfo.target = (zHitTarget)0;
-                    damageInfo.knockback.assign(targetDir.x, targetDir.y, targetDir.z);
-                    damageInfo.hitLocation.assign(t5->mat.pos.x, t5->mat.pos.y, t5->mat.pos.z);
-                    t6 = t5->mat.pos.y;
-                    t7 = t5->mat.pos.z;
-                    damageInfo.direction.assign(damageInfo.knockback.x, damageInfo.knockback.y, damageInfo.knockback.z);
-                    zCombatDamage(t4, damageInfo);
-                    if (this->numChargedEnts < 50) {
-                        t8 = this->numChargedEnts + 1;
-                        this->chargedEnts[this->numChargedEnts] = t4;
-                        this->numChargedEnts = t8;
-                    }
-                }
-            }
-        }
-    }
-    s = globals.sceneCur;
-    if (s) {
-        i_2 = 0;
-        for (; i_2 < s->num_base; i_2++) {
-            t9 = s->base[i_2 & 65535];
-            switch (t9->baseType) {
-            case 1233453056:
-            case 1233649664:
-            case 1238630400: {
-                if (((const xBase *)t9)->baseFlags & 32 && t9->baseFlags & 1 && (*(unsigned int *)((char *)(xEnt *)t9 + 0x2c) >> 24) & 1) {
-                    if (!((xEnt *)t9)->pRigidBody || ((xEnt *)t9)->pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo != 31) {
-                        if (((xEnt *)t9)->collisionOn) {
-                            dist2_2 = pos.Distance2(((xEnt *)t9)->frame->mat.pos);
-                            if (dist2_2 < r2) {
-                                for (i2 = 0; i2 < this->numChargedEnts; i2++) {
-                                    if (this->chargedEnts[i2] == (xEnt *)t9) {
-                                        v2 = 1;
-                                        goto lab37_4;
-                                    }
-                                }
-                                v2 = 0;
-                                lab37_4:;
-                                if (!v2) {
-                                    Sext::EventActionHit params;
-                                    params.param0 = 0.0f;
-                                    params.param1 = 12.0f;
-                                    params.param2 = 0.0f;
-                                    params.param3 = 0.0f;
-                                    params.SentByDestructable = false;
-                                    zEntEvent(this->owner, t9, 0xe2078109, &params);
-                                    if (this->numChargedEnts < 50) {
-                                        t10 = this->numChargedEnts + 1;
-                                        this->chargedEnts[this->numChargedEnts] = (xEnt *)t9;
-                                        this->numChargedEnts = t10;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                break;
-            }
-            }
-        }
-    }
+// inlined everywhere, size 0xF0
+void zPowerSurge::Start()
+{
+    expansionSpeed = (zPowerSurgeNS::MAX_RADIUS - zPowerSurgeNS::MIN_RADIUS) / 0.5f;
+    currentRadius = zPowerSurgeNS::MIN_RADIUS;
+    time = 0.0f;
+    discharged = false;
+    numChargedEnts = 0;
+    started = true;
+    spawnPtCharge->Cleanup();
+    spawnPtCharge->SetDriver(owner, -1);
+    spawnPtCharge->SetModel(owner->model);
+    spawnPtCharge->InitDriverMat();
+    spawnPtCharge->AdjustMat(NULL);
+    spawnPtCharge->Setup();
+    spawnPtCharge->Run();
 }
-#endif
+
+// 0x8017DB90, size 0x184, line 91
+void zPowerSurge::Update(F32 dt)
+{
+
+    time += dt;
+
+
+    F32 adjustedDT = dt;
+
+
+    if (time > 3.5f) adjustedDT = time - 3.5f;
+
+
+
+    currentRadius += expansionSpeed * adjustedDT;
+    if (currentRadius > zPowerSurgeNS::MAX_RADIUS)
+        currentRadius = zPowerSurgeNS::MAX_RADIUS;
+
+
+    if (time > 1.0f && spawnPtHold->state != 0)
+    {
+        spawnPtHold->Cleanup();
+        spawnPtHold->SetDriver(owner, -1);
+        spawnPtHold->SetModel(owner->model);
+        spawnPtHold->InitDriverMat();
+        spawnPtHold->AdjustMat(NULL);
+        spawnPtHold->Setup();
+        spawnPtHold->Run();
+    }
+
+
+
+
+
+
+
+
+
+
+
+    if (currentRadius >= zPowerSurgeNS::MAX_RADIUS)
+        Discharge();
+
+
+    Emit();
+}
+
+// inlined everywhere, size 0xA4
+void zPowerSurge::Discharge()
+{
+    spawnPtCharge->Stop();
+    spawnPtCharge->Cleanup();
+    spawnPtHold->Stop();
+    spawnPtHold->Cleanup();
+    spawnPtDischarge->Cleanup();
+    spawnPtDischarge->SetDriver(owner, -1);
+    spawnPtDischarge->SetModel(owner->model);
+    spawnPtDischarge->InitDriverMat();
+    spawnPtDischarge->AdjustMat(NULL);
+    spawnPtDischarge->Setup();
+    spawnPtDischarge->Run();
+    Emit();
+    discharged = true;
+}
+
+// 0x8017DD20, size 0x5B4, line 161
+void zPowerSurge::Emit()
+{
+    const xEnt *ent = owner; xVec3 pos = ent->frame->mat.pos;
+    F32 r2 = currentRadius * currentRadius;
+
+
+    if (!xfeq0(originOffset.length2()))
+        xMat4x3ToWorld(&pos, &owner->frame->mat, &originOffset);
+
+
+
+
+
+
+    int numNPCs = zNPCManager::GetNumberOfNPCs();
+    zNPCBase **npcs = zNPCManager::GetNPCs();
+
+    for (int i = 0; i < numNPCs; i++)
+    {
+        zNPCEntity *npc = npcs[i]->GetEntity();
+
+
+        if (!npc)
+            continue;
+
+
+        if (npc->GetTypeEnum() == 2)
+            continue;
+
+        xVec3 *targetPos = &npc->frame->mat.pos;
+        F32 dist2 = pos.Distance2(*targetPos);
+        if (dist2 < r2 && !IsCharged(npc))
+        {
+            xVec3 targetDir;
+            GetDirection(*targetPos, targetDir);
+
+
+
+
+
+
+            zCombatDamageInfo damageInfo;
+            damageInfo.flags = 0;
+            damageInfo.from = owner;
+            damageInfo.damage = 6.0f;
+            damageInfo.source = (zHitSource)12;
+            damageInfo.target = (zHitTarget)0;
+            damageInfo.knockback = targetDir;
+            damageInfo.hitLocation = *targetPos;
+            damageInfo.direction = targetDir;
+
+            zCombatDamage(npc, damageInfo);
+
+            AddCharged(npc);
+        }
+    }
+
+
+
+
+
+
+    zScene *s = globals.sceneCur;
+    if (s)
+    {
+        for (U16 i = 0; i < s->num_base; i++)
+        {
+            xBase *base = s->base[i];
+
+
+
+
+            if (base->baseType != eBaseTypeStatic && base->baseType != eBaseTypePlatform && base->baseType != eBaseTypeExplosiveObject)
+                continue;
+
+
+
+
+            if (!xBaseIsEntity(base) || !(((xEnt *)base)->baseFlags & k_XBASE_IS_ENABLED))
+                continue;
+
+            xEnt *ent = (xEnt *)base;
+
+
+            if (!(ent->flags & 1) || (ent->pRigidBody && ent->pRigidBody->getCollidable()->getCollisionFilterInfo() == eNoCollisionLayer) || !ent->collisionOn)
+                continue;
+
+            xVec3 *targetPos = &ent->frame->mat.pos;
+            F32 dist2 = pos.Distance2(*targetPos);
+            if (dist2 < r2 && !IsCharged(ent))
+            {
+
+
+
+
+
+
+
+
+
+
+
+                Sext::EventActionHit params;
+                params.param0 = 0.0f;
+                params.param1 = 12.0f;
+                params.param2 = 0.0f;
+                params.param3 = 0.0f;
+                params.SentByDestructable = false;
+                zEntEvent(owner, 0, ent, eEventHit_POWERSURGE, (Sext::EventAny *)&params, FE_NO);
+
+                AddCharged(ent);
+            }
+        } }
+
+}
+
+// inlined everywhere, size 0x58
+void zPowerSurge::GetDirection(const xVec3 &targetPos, xVec3 &targetDir)
+{
+    targetDir.Sub(owner->frame->mat.pos, targetPos);
+    targetDir.safe_normalize(xVec3::m_UnitAxisX);
+}
+
+// inlined everywhere, size 0x3C
+bool zPowerSurge::IsCharged(const xEnt *ent)
+{
+    for (int i = 0; i < numChargedEnts; i++)
+        if (chargedEnts[i] == ent)
+            return true;
+    return false;
+}
+
+// inlined everywhere, size 0xC0
+void zPowerSurge::AddCharged(xEnt *ent)
+{
+    if (numChargedEnts < 50)
+        chargedEnts[numChargedEnts++] = ent;
+}

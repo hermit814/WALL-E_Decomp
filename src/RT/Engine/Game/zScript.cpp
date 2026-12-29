@@ -1,212 +1,411 @@
-// 0x801BB6D0, size 0x10, line 34
-void World::_OGScriptEntity::Deactivate() {
-    this->Destroy();
-}
+// zScript.cpp: written by hand, 10 of 10 functions match the original (REV0).
 
-// 0x801BB6E0, size 0x50, line 34
-void World::_OGScriptEntity::Destroy() {
-    this->~_OGScriptEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
+// WALL-E (Wii) decompilation: scripts, lists of events that are sent at given times
 
-// 0x801BB790, size 0x8, line 34
-void World::_OGScriptSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
 
-// 0x801BB7A0, size 0x4C, line 34
-World::EntityStub *World::_OGScriptSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
 
-// 0x801BB7F0, size 0x18, line 34
-void World::_OGScriptSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
 
-// 0x801BB810, size 0x64, line 34
-World::Entity *World::_OGScriptSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World15_OGScriptEntity;
-        *(int *)t1 = 0x49890000;
-    }
-    return (World::Entity *)t1;
-}
 
+
+
+
+
+
+
+OG_ASSET_TYPE(Script, eBaseTypeScript)
+
+
+
+
+
+
+
+
+
+
+
+static S32 sScriptTypeIndex = -1;
+
+void zScriptReset(zScript *t);
+
+enum
+{
+    k_ZSCRIPT_STATE_STOPPED,
+    k_ZSCRIPT_STATE_RUNNING,
+    k_ZSCRIPT_STATE_PAUSED
+};
+
+
+
+
+
+// size 0x4
 // 0x801BB8C0, size 0x4, line 60
-void zScriptInit(void *a0, void *a1) {
-    zScriptInit((xBase *)a0, (Sext::Script *)a1);
+void zScriptInit(void *b, void *tasset)
+{
+    zScriptInit((xBase *)b, (Sext::Script *)tasset);
 }
-
+// size 0x11C
 // 0x801BB8D0, size 0x11C, line 65
-void zScriptInit(xBase *b, Sext::Script *tasset) {
+void zScriptInit(xBase *b, Sext::Script *tasset)
+{
+    xASSERT(b);
+    xASSERT(tasset);
+
+
     xBaseInit(b, tasset);
+
+
+    zScript *t = (zScript *)b;
+
+
     b->eventFunc = zScriptEventCB;
-    *(Sext::Script **)((char *)b + 0x20) = tasset;
-    *(unsigned char *)((char *)b + 0x29) = tasset->RunWhenPaused;
-    *(unsigned char *)((char *)b + 0x2a) = tasset->RunInCinematic;
-    unsigned int t1 = tasset->eventCount << 2;
-    float time = 0.0f;
-    *(void **)((char *)b + 0x34) = xMemAlloc((Memory::GlobalHeapEnum)0, t1, 0, (eMemMgrTag)53);
-    unsigned int i = 0;
-    while (i < tasset->eventCount) {
-        float t2 = time + *(float *)((char *)tasset->ScriptList.data._p + i * 56);
-        *(float *)((char *)*(int *)((char *)b + 0x34) + i * 4) = t2;
-        time = t2;
-        i++;
+    t->tasset = tasset;
+    t->runWhenPaused = tasset->RunWhenPaused;
+    t->runInCinematic = tasset->RunInCinematic;
+
+
+
+
+
+
+
+
+
+    F32 time = 0.0f;
+    t->absoluteEventTimes = (F32 *)xMemAlloc(Memory::GlobalHeapMain, tasset->eventCount * sizeof(F32), 0, eMemMgrTag_Scene);
+
+    for (U32 i = 0; i < tasset->eventCount; i++)
+    {
+
+
+        time += tasset->ScriptList[i].Time;
+        t->absoluteEventTimes[i] = time;
     }
-    b->linkArray = &tasset->EventLinksNew;
-    xBaseReset(b, (xBaseAsset *)*(int *)((char *)b + 0x20));
-    *(float *)((char *)b + 0x2c) = 0.0f;
-    int t3 = *(int *)((char *)b + 0x20);
-    *(int *)((char *)b + 0x24) = 0;
-    *(unsigned char *)((char *)b + 0x28) = 0;
-    *(float *)((char *)b + 0x30) = *(float *)((char *)t3 + 0x10);
-    if (sScriptTypeIndex < 0) {
-        sScriptTypeIndex = GetAssetTypeIndex(0x49890000);
-    }
+
+
+    t->linkArray = &tasset->EventLinksNew;
+
+    zScriptReset(t);
+
+
+    if (sScriptTypeIndex < 0) sScriptTypeIndex = GetAssetTypeIndex(eBaseTypeScript);
 }
 
+
+
+
+
+// expanded everywhere, debug size 0x12C
+void zScriptReset(zScript *t)
+{
+    xASSERT(t);
+    xASSERT(t->tasset);
+
+    xBaseReset(t, t->tasset);
+
+    t->time = 0.0f;
+    t->currentIndex = 0;
+    t->state = k_ZSCRIPT_STATE_STOPPED;
+    t->scaleFactor = t->tasset->ScaleFactor;
+}
+
+// expanded everywhere, debug size 0x130
+F32 zScriptGetTotalTime(const zScript *t)
+{
+    xASSERT(t);
+    xASSERT(t->tasset);
+
+    return t->tasset->eventCount ? t->absoluteEventTimes[t->tasset->eventCount] / t->scaleFactor : 0.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+// expanded everywhere, debug size 0x108
+void zScriptSave(zScript *ent, xSerial *s)
+{
+    xBaseSave(ent, s);
+
+    xASSERT(ent);
+    xASSERT(s);
+}
+
+
+
+
+
+
+
+
+
+
+
+// expanded everywhere, debug size 0x108
+void zScriptLoad(zScript *ent, xSerial *s)
+{
+    xBaseLoad(ent, s);
+
+    xASSERT(ent);
+    xASSERT(s);
+}
+
+
+
+
+
+
+
+
+
+
+
+static bool zScriptExecuteEvents(zScript *t, F32 start, F32 end);
+
+// size 0x274
 // 0x801BB9F0, size 0x274, line 195
-void zScriptEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    switch ((int)a2) {
-    case 1418415:
-        ((zScript *)a1)->state = 1;
-        if (0.0f == ((zScript *)a1)->time) {
-            zScriptExecuteEvents((zScript *)a1, 0.0f, 1e-09f);
-            if (((zScript *)a1)->state == 1) {
-                ((zScript *)a1)->time = 1e-09f;
+void zScriptEventCB(xBase *from, xBase *to, U32 toEvent, Sext::EventAny *genericParams)
+{
+    zScript *t = (zScript *)to;
+
+    xASSERT(to);
+    xASSERT(to->baseType == eBaseTypeScript);
+
+
+    switch (toEvent)
+    {
+    default:
+        break;
+    case eEventRun:
+
+
+
+
+
+
+    {
+        t->state = k_ZSCRIPT_STATE_RUNNING;
+        if (t->time == 0.0f)
+        {
+
+            zScriptExecuteEvents(t, 0.0f, 0.000000001f);
+
+
+
+
+            if (t->state == k_ZSCRIPT_STATE_RUNNING)
+            {
+                t->time = 0.000000001f;
             }
         }
         break;
-    case 188043506:
-        if ((unsigned char)(((zScript *)a1)->state + 255) <= 1) {
-            ((zScript *)a1)->state = 0;
+    }
+
+    case eEventStop:
+        if (t->state == k_ZSCRIPT_STATE_RUNNING || t->state == k_ZSCRIPT_STATE_PAUSED)
+        {
+            t->state = k_ZSCRIPT_STATE_STOPPED;
         }
         break;
-    case 560006429:
-        if (a3) {
-            ((zScript *)a1)->time = *(float *)a3;
-            ((zScript *)a1)->currentIndex = 0;
+
+    case eEventTimerSet:
+    {
+        EventActionTimer *params = (EventActionTimer *)genericParams;
+        if (params)
+        {   t->time = params->param0;
+            t->currentIndex = 0;
+        }
+
+        break;
+    }
+
+    case eEventExpired:
+        zScriptReset(t);
+
+
+        xBaseEnable(t);
+        if (t->tasset->Loop)
+        {
+            t->state = k_ZSCRIPT_STATE_RUNNING;
         }
         break;
-    case -1346066435:
-        xBaseReset(a1, ((zScript *)a1)->tasset);
-        ((zScript *)a1)->time = 0.0f;
-        ((zScript *)a1)->currentIndex = 0;
-        ((zScript *)a1)->state = 0;
-        ((zScript *)a1)->scaleFactor = ((zScript *)a1)->tasset->ScaleFactor;
-        a1->baseFlags |= 1;
-        if (((zScript *)a1)->tasset->Loop) {
-            ((zScript *)a1)->state = 1;
+
+    case eEventScriptReset:
+        zScriptReset(t);
+        break;
+
+    case eEventReset:
+    case eEventDebugReset:
+        zScriptReset(t);
+        break;
+
+    case eEventSetScaleFactor:
+    {
+        EventActionOneFloat *params = (EventActionOneFloat *)genericParams;
+        if (params)
+            t->scaleFactor = params->param0;
+
+
+        break;
+    }
+    case eEventPause: if (t->state == k_ZSCRIPT_STATE_RUNNING)
+        {
+            t->state = k_ZSCRIPT_STATE_PAUSED;
         }
         break;
-    case -2087225028:
-        xBaseReset(a1, ((zScript *)a1)->tasset);
-        ((zScript *)a1)->time = 0.0f;
-        ((zScript *)a1)->currentIndex = 0;
-        ((zScript *)a1)->state = 0;
-        ((zScript *)a1)->scaleFactor = ((zScript *)a1)->tasset->ScaleFactor;
-        break;
-    case -1464258489:
-    case 949879232:
-        xBaseReset(a1, ((zScript *)a1)->tasset);
-        ((zScript *)a1)->time = 0.0f;
-        ((zScript *)a1)->currentIndex = 0;
-        ((zScript *)a1)->state = 0;
-        ((zScript *)a1)->scaleFactor = ((zScript *)a1)->tasset->ScaleFactor;
-        break;
-    case -1600329769:
-        if (a3) {
-            ((zScript *)a1)->scaleFactor = *(float *)a3;
-        }
-        break;
-    case -2062214554:
-        if (((zScript *)a1)->state == 1) {
-            ((zScript *)a1)->state = 2;
-        }
-        break;
-    case 649188989:
-        if (((zScript *)a1)->state == 2) {
-            ((zScript *)a1)->state = 1;
+
+    case eEventUnpause: if (t->state == k_ZSCRIPT_STATE_PAUSED)
+        {
+            t->state = k_ZSCRIPT_STATE_RUNNING;
         }
         break;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801BBC70, size 0x204, line 294. Compiles, but does not match the original code.
-bool zScriptExecuteEvents(zScript *t, float start, float end) {
-    float lastAbsTime;
-    unsigned int t1;
-    int t2;
-    int t3;
-    unsigned long long v5;
-    int v3;
-    int i;
-    xBase *v4;
-    int v6;
-    while ((unsigned int)t->currentIndex != t->tasset->eventCount) {
-        t1 = t->tasset->ScriptList.data._p + ((const zScript *)t)->currentIndex * 56;
-        t2 = ((const zScript *)t)->currentIndex;
-        lastAbsTime = t->absoluteEventTimes[t2];
-        if (lastAbsTime >= start) {
-            if (!(lastAbsTime < end)) {
+// size 0x204
+// 0x801BBC70, size 0x204, line 294
+static bool zScriptExecuteEvents(zScript *t, F32 start, F32 end)
+{
+    xASSERT(t);
+    xASSERT(t->tasset);
+
+
+
+
+
+
+
+
+
+
+
+    F32 lastAbsTime = 0.0f;
+
+    for (; t->currentIndex != t->tasset->eventCount; t->currentIndex++)
+    {
+
+
+
+        ScriptEntry &current = t->tasset->ScriptList[t->currentIndex];
+        if (lastAbsTime > t->absoluteEventTimes[t->currentIndex])
+        {
+            // the script is not in order
+            if (t->currentIndex == 0)
+            {
+                xFAIL();
+            }
+            else
+            {
+                xFAIL();
+            }
+        }
+
+        lastAbsTime = t->absoluteEventTimes[t->currentIndex];
+        if (t->absoluteEventTimes[t->currentIndex] >= start)
+        {
+            if (t->absoluteEventTimes[t->currentIndex] < end)
+            {
+                if (current.Event.type != eEventScriptNoop && current.Enabled)
+                {
+                    U64 widget;
+                    if (current.Widget.Get() == HASH_THIS_PLYR)
+                    {
+                        widget = gThisPlayer;
+                        xASSERT(t->absoluteEventTimes[t->currentIndex] == 0.0f);
+                    }
+                    else
+                    {
+
+
+                        widget = current.Widget.Get();
+                    }
+
+                    xBase *b = zSceneFindObject(widget);
+                    if (b)
+                    {   if (b != t)
+                        {
+
+
+
+
+
+
+
+
+
+
+
+                            zEntEvent(t, 0, b, current.Event.type, (Sext::EventAny *)current.Event.v.Get(), FE_NO);
+                        }
+                        else
+                        {   t->currentIndex++;
+
+
+
+
+
+
+
+
+
+
+
+                            zEntEvent(t, 0, t, current.Event.type, (Sext::EventAny *)current.Event.v.Get(), FE_NO);
+
+                            return true;
+                        }
+                    }
+                }
+                if (t->state == k_ZSCRIPT_STATE_STOPPED)
+                {
+
+
+
+
+
+
+
+
+
+
+
+                    return true;
+                }
+            }
+            else
+            {
                 return false;
             }
-            t3 = *(int *)((char *)t1 + 0x2c);
-            if ((unsigned int)t3 != 0x6a0164e5 && *(unsigned char *)((char *)t1 + 0x34)) {
-                v5 = *(unsigned long long *)((char *)t1 + 0x8);
-                if (!(((unsigned int)v5 ^ 0x6f7ec01e) | (unsigned int)(v5 >> 32))) {
-                    v5 = *(unsigned long long *)&gThisPlayer;
-                }
-                v3 = (unsigned int)v5 & (scobj_size - 1);
-                for (i = 0; i < scobj_size; i++) {
-                    if (!scobj_idbps[v3].base) {
-                        v4 = 0;
-                        goto lab16_2;
-                    }
-                    if (!(scobj_idbps[v3].base->id != v5)) {
-                        v4 = scobj_idbps[v3].base;
-                        goto lab16_2;
-                    }
-                    if (v3 + 1 == scobj_size) {
-                        v6 = 0;
-                    } else {
-                        v6 = v3 + 1;
-                    }
-                    v3 = v6;
-                }
-                v4 = 0;
-                lab16_2:;
-                if (v4) {
-                    if (v4 == (xBase *)t) {
-                        t->currentIndex++;
-                        zEntEvent(t, 0, t, *(int *)((char *)t1 + 0x2c), (Sext::EventAny *)*(int *)((char *)t1 + 0x30), (ForceEvent)1);
-                        return true;
-                    }
-                    zEntEvent(t, 0, v4, t3, (Sext::EventAny *)*(int *)((char *)t1 + 0x30), (ForceEvent)1);
-                }
-            }
-            if (!t->state) {
-                return true;
-            }
         }
-        t->currentIndex++;
+
     }
-    zEntEvent(t, 0xafc4a7fd);
+
+    zEntEvent(t, eEventExpired);
     return true;
 }
-#endif
+
+// expanded in zSceneUpdate, debug size 0x2A4
+void zScriptUpdate(xBase *to, xScene *sc, F32 dt)
+{
+    xASSERT(to);
+    xASSERT(sc);
+
+    zScript *t = (zScript *)to;
+    xASSERT(t->baseType == eBaseTypeScript);
+
+    if (t->state == k_ZSCRIPT_STATE_RUNNING)
+    {
+        if (!zScriptExecuteEvents(t, t->time, t->time + dt))
+        {
+            xASSERT(t->scaleFactor);
+            t->time += dt / t->scaleFactor;
+        }
+    }
+}

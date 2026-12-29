@@ -1,371 +1,663 @@
-char zz_bss_2601;
-char zz_bss_2602;
-char zz_bss_2603;
-char zz_bss_2604[228];
+// Scene.cpp: written by hand, 17 of 26 functions match the original (REV0).
+// Only the machine-written version matches (src/generated/NG/Source/Engine/Graphics/Scene.cpp):
+//   Graphics::Scene::AttachAll, Graphics::Scene::StepBegin, Graphics::Scene::Update, Graphics::Scene::StepEnd,
+//   Graphics::Scene::RenderFrameBegin, Graphics::Scene::RenderFrameEnd
+// Not matching yet:
+//   Graphics::Scene::Create, Graphics::Scene::AddRenderable, Graphics::Scene::RemoveRenderable
+
+extern int gperf_shadows;
+
+namespace
+{
+// takes an object out of an array, its place gets the last one
+template<class T> void EraseUnique(Util::PoolArray<T *> &array, T *object)
+{
+    int end = array.Size();
+    int i;
+    for (i = 0; i < end; i++)
+    {
+        if (array[i] == object)
+            break;
+    }
+    if (i != end - 1 && i < end)
+        array[i] = array[end - 1];
+    array.PopBack();
+}
+}
+
 
 // 0x80265D08, size 0x44, line 81
-namespace {
-RelativePriority *SceneModule::GetPriority(int &a0) const {
-    static RelativePriority priority[2] = { { (PriorityOrder)1, Graphics::sceneGraphModule, 1 }, { (PriorityOrder)0, Graphics::sceneGraphModule, 2 } };
-    a0 = 2;
+RelativePriority *SceneModule::GetPriority(int &count) const
+{
+    static RelativePriority priority[] =
+    {
+        { PRIORITY_AFTER, Graphics::sceneGraphModule, 1 << System::Module::EventStartup },
+        { PRIORITY_BEFORE, Graphics::sceneGraphModule, 1 << System::Module::EventShutdown },
+    };
+    count = ARRAY_LENGTH(priority);
     return priority;
-}
 }
 
 // 0x80265D4C, size 0x4, line 91
-namespace {
-void SceneModule::Startup(int a0) {
-}
+void SceneModule::Startup(int stage)
+{
+
+
+
+
+
+
+
+
+
+
+
 }
 
 // 0x80265D50, size 0x4, line 111
-namespace {
-void SceneModule::Shutdown(int a0) {
-}
+void SceneModule::Shutdown(int stage)
+{
+
 }
 
 // 0x80265D54, size 0x1C, line 137
-int Graphics::Scene::GetCreateSize(int a0, int a1, int a2) {
-    return (a0 << 2) + a1 * 48 + (a2 << 2) + 8000;
+int Graphics::Scene::GetCreateSize(int maxViews, int maxRenderables, int maxLights)
+{
+    return maxViews * sizeof(Graphics::View *) +
+        maxRenderables * sizeof(Graphics::RenderableSceneRef) +
+        maxLights * sizeof(Graphics::LightPointSpot *) +
+        MAX_DEBUG_DRAW * sizeof(Graphics::Renderable *);
+
+
+
+
+
+
+
+
+
+
+
 }
 
-// 0x80265D70, size 0x3BC, line 155
-// TODO: void Graphics::Scene::Create(void *, int, int, int, int)
-//   locals: Memory::StackAllocator allocator; int i; unsigned long i
+// 0x80265D70, size 0x3BC, line 155 (does not match yet)
+void Graphics::Scene::Create(void *mem, int size, int maxViews, int maxRenderables, int maxLights)
+{
+
+
+
+    autoRefresh = true;
+    needRefresh = true;
+
+    Memory::StackAllocator allocator(mem, size);
+
+
+
+
+
+
+
+
+
+
+
+    views.SetPool(NewArray<Graphics::View *>(allocator, eMemMgrTag_Graphics, maxViews), maxViews);
+    renderables.SetPool(NewArray<Graphics::RenderableSceneRef>(allocator, eMemMgrTag_Graphics, maxRenderables), maxRenderables);
+    lightsPointSpot.SetPool(NewArray<Graphics::LightPointSpot *>(allocator, eMemMgrTag_Graphics, maxLights), maxLights);
+    renderThreadDebugDraw.SetPool(NewArray<Graphics::Renderable *>(allocator, eMemMgrTag_Graphics, MAX_DEBUG_DRAW), MAX_DEBUG_DRAW);
+
+
+    components.Clear();
+    dynamicCount = 0;
+
+
+    initialKit.ambientColor.Assign(0.45f, 0.45f, 0.45f, 1.0f);
+    for (int i = 0; i < 3; i++) {
+        initialKit.directionalColor[i].Assign(0.0f, 0.0f, 0.0f, 0.0f);
+        initialKit.directionalVec[i].Assign(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+    initialKit.specDirectional[0].Assign(0.45f, 0.45f, 0.45f, 1.0f);
+    initialKit.specDirectional[1].Assign(0.44022545f, 0.17609018f, -0.8804509f, 1.0f);
+    for (unsigned long i = 0; i < ARRAY_LENGTH(kitArray); i++)
+        SetDefaultLightKit((Sext::lightMaskType)i, initialKit);
+
+
+    for (unsigned long i = 0; i < ARRAY_LENGTH(kitArray); i++)
+        LightKitManager::Instance()->AddLightKit(&kitArray[i]);
+
+
+
+
+
+
+
+    lightKitSceneApplied = 0;
+}
 
 // 0x8026612C, size 0x5C, line 212
-void Graphics::Scene::Destroy() {
-    Graphics::LightKitData *v1;
-    unsigned long i;
-    int t1;
-    i = 0;
-    v1 = this->kitArray;
-    do {
-        Graphics::LightKitManager::g_instance->RemoveLightKit(v1);
-        t1 = i + 1;
-        i = t1;
-        v1 = (Graphics::LightKitData *)((char *)v1 + 0xa0);
-    } while ((unsigned int)i < 5);
+void Graphics::Scene::Destroy()
+{
+
+    NGASSERT(views.Empty());
+
+    NGASSERT(renderables.Empty());
+
+
+    for (unsigned long i = 0; i < ARRAY_LENGTH(kitArray); i++)
+        LightKitManager::Instance()->RemoveLightKit(&kitArray[i]);
+
+
+
 }
 
-// 0x80266188, size 0x80, line 226
-void Graphics::Scene::AttachAll() {
-    Graphics::SceneGraph::AddUpdateScene(this);
-    this->updateThread = true;
-    this->attached = true;
-    this->RenderAttach();
-    Util::NodeListBase::NodeHeader *t1 = this->components.tail.next;
-    Util::NodeListBase::NodeHeader *v1;
-    for (v1 = t1; v1 != (Util::NodeListBase::NodeHeader *)&this->components; v1 = v1->next) {
-        ((VObj_0_1_663C *)((char *)v1 + -0x4))->f1();
+// 0x80266188, size 0x80, line 226 (does not match yet)
+void Graphics::Scene::AttachAll()
+{
+    SceneGraph::AddUpdateScene(this);
+    Attach();
+
+
+    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    {
+        Component *component = Component::GetComponent(it.GetNode());
+        component->Attach();
     }
 }
 
 // 0x80266208, size 0x4, line 250
-void Graphics::Scene::RenderAttach() {
-    Graphics::SceneGraph::AddRenderScene(this);
+void Graphics::Scene::RenderAttach()
+{
+    NGASSERT(IsRenderThread());
+    SceneGraph::AddRenderScene(this);
 }
 
 // 0x8026620C, size 0x4, line 255
-void Graphics::Scene::RenderDetach() {
-    Graphics::SceneGraph::RemoveRenderScene(this);
+void Graphics::Scene::RenderDetach()
+{
+    NGASSERT(IsRenderThread());
+    SceneGraph::RemoveRenderScene(this);
 }
 
-// 0x80266210, size 0x58, line 260
-void Graphics::Scene::StepBegin() {
-    Util::NodeListBase::NodeHeader *t1 = this->components.tail.next;
-    Util::NodeListBase::NodeHeader *v1;
-    for (v1 = t1; v1 != (Util::NodeListBase::NodeHeader *)&this->components; v1 = v1->next) {
-        ((VObj_0_3_663C *)((char *)v1 + -0x4))->f3();
+// 0x80266210, size 0x58, line 260 (does not match yet)
+void Graphics::Scene::StepBegin()
+{
+
+
+    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    {
+        Component *component = Component::GetComponent(it.GetNode());
+        component->StepBegin();
     }
 }
 
-// 0x80266268, size 0x58, line 270
-void Graphics::Scene::Update() {
-    Util::NodeListBase::NodeHeader *t1 = this->components.tail.next;
-    Util::NodeListBase::NodeHeader *v1;
-    for (v1 = t1; v1 != (Util::NodeListBase::NodeHeader *)&this->components; v1 = v1->next) {
-        ((VObj_0_4_663C *)((char *)v1 + -0x4))->f4();
+// 0x80266268, size 0x58, line 270 (does not match yet)
+void Graphics::Scene::Update()
+{
+
+
+    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    {
+        Component *component = Component::GetComponent(it.GetNode());
+        component->Update();
     }
 }
 
-// 0x802662C0, size 0x58, line 280
-void Graphics::Scene::StepEnd() {
-    Util::NodeListBase::NodeHeader *t1 = this->components.tail.next;
-    Util::NodeListBase::NodeHeader *v1;
-    for (v1 = t1; v1 != (Util::NodeListBase::NodeHeader *)&this->components; v1 = v1->next) {
-        ((VObj_0_5_663C *)((char *)v1 + -0x4))->f5();
+// 0x802662C0, size 0x58, line 280 (does not match yet)
+void Graphics::Scene::StepEnd()
+{
+
+
+
+
+    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    {
+        Component *component = Component::GetComponent(it.GetNode());
+        component->StepEnd();
     }
 }
 
-// 0x80266318, size 0x58, line 292
-void Graphics::Scene::RenderFrameBegin() {
-    Util::NodeListBase::NodeHeader *t1 = this->components.tail.next;
-    Util::NodeListBase::NodeHeader *v1;
-    for (v1 = t1; v1 != (Util::NodeListBase::NodeHeader *)&this->components; v1 = v1->next) {
-        ((VObj_0_6_663C *)((char *)v1 + -0x4))->f6();
+// 0x80266318, size 0x58, line 292 (does not match yet)
+void Graphics::Scene::RenderFrameBegin()
+{
+
+
+    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    {
+        Component *component = Component::GetComponent(it.GetNode());
+        component->RenderFrameBegin();
     }
 }
 
-// 0x80266370, size 0x58, line 302
-void Graphics::Scene::RenderFrameEnd() {
-    Util::NodeListBase::NodeHeader *t1 = this->components.tail.next;
-    Util::NodeListBase::NodeHeader *v1;
-    for (v1 = t1; v1 != (Util::NodeListBase::NodeHeader *)&this->components; v1 = v1->next) {
-        ((VObj_0_7_663C *)((char *)v1 + -0x4))->f7();
+// 0x80266370, size 0x58, line 302 (does not match yet)
+void Graphics::Scene::RenderFrameEnd()
+{
+
+
+    for (VoidList::Iterator end = components.End(), it = components.Begin(); it != end; ++it)
+    {
+        Component *component = Component::GetComponent(it.GetNode());
+        component->RenderFrameEnd();
     }
 }
 
 // 0x802663C8, size 0x13C, line 313
-// TODO: void Graphics::Scene::GetMaxBatchSize(int &)
-//   locals: int i; Graphics::View *view
+void Graphics::Scene::GetMaxBatchSize(int &viewBatchSize)
+{
+    viewBatchSize = 0;
+    for (int i = 0; i < views.Size(); i++)
+    {
+        View *view = views[i];
+        if (!view->GetReady())
+            continue;
 
-// 0x80266504, size 0x2B4, line 363
-// TODO: void Graphics::Scene::GetBatches(Util::PoolArray<Graphics::Scene::ViewBatch> &, Util::PoolArray<Graphics::Space::RenderEntry> &, Util::PoolArray<Graphics::Renderable *> &)
-//   locals: unk::StackPoolArray sortedViewArray; int i; Graphics::View *view; int addedEntries
 
-// 0x802667B8, size 0x20, line 443
-void Graphics::Scene::AddView(Graphics::View *a0) {
-    int t1 = this->views.size + 1;
-    this->views.size = t1;
-    this->views.pool[t1 - 1] = a0;
+        if (Util::IsType<ShadowMapView>(view->GetTypeID()) && gperf_shadows != 0 && gperf_shadows != 2)
+            continue;
+
+
+        if (Util::IsType<ProjectShadowView>(view->GetTypeID()) && gperf_shadows != 1 && gperf_shadows != 3)
+            continue;
+
+
+
+        VoidList &spaces = view->GetSpaces();
+        if (spaces.Empty())
+            continue;
+        VoidList &viewports = view->GetViewports();
+        if (viewports.Empty())
+            continue;
+
+
+
+        for (VoidList::Iterator space_it = spaces.Begin(), space_end = spaces.End(); space_it != space_end; ++space_it)
+        {
+
+            Graphics::RenderTarget *target = Space::GetSpace(space_it.GetNode())->GetRenderTarget();
+            target->Refresh();
+
+            for (VoidList::Iterator it = viewports.Begin(), end = viewports.End(); it != end; ++it)
+
+            {
+                Graphics::Viewport *viewport = Viewport::GetViewport(it.GetNode());
+
+                if (viewport->GetRendering())
+                {
+
+                    viewport->Refresh(target);
+
+                    viewBatchSize++;
+                }   }
+        }
+    }
 }
 
-// 0x802667D8, size 0x300, line 455
-// TODO: void Graphics::Scene::AddRenderable(Graphics::Renderable *)
-//   locals: bool isDynamic; Graphics::Renderable3D *rend3d; int foundIndex; unsigned short lightMask; int i
+// 0x80266504, size 0x2B4, line 363
+void Graphics::Scene::GetBatches(Util::PoolArray<Graphics::Scene::ViewBatch> &viewBatchList, Util::PoolArray<Graphics::Space::RenderEntry> &renderEntries, Util::PoolArray<Graphics::Renderable *> &dynamicList)
+{
 
-// 0x80266AE0, size 0x1F8, line 526
-// TODO: void Graphics::Scene::RemoveRenderable(Graphics::Renderable *)
-//   locals: Graphics::RenderableSceneRef *cur; bool isDynamic; Graphics::LightKitData *kit; Graphics::Renderable3D *rend3d
+    if (!needRefresh && !autoRefresh)
+        return;
+
+    Util::StackPoolArray<SortedViewEntry> sortedViewArray(views.Size());
+    sortedViewArray.Resize(views.Size());
+    for (int i = 0; i < views.Size(); i++)
+    {
+        sortedViewArray[i].order = views[i]->hackRenderOrder;
+        sortedViewArray[i].view = views[i];
+    }
+    Util::QuickSortInt(sortedViewArray.GetPool(), sortedViewArray.Size(), sizeof(SortedViewEntry), 0);
+
+    for (int i = 0; i < sortedViewArray.Size(); i++)
+    {
+        View *view = sortedViewArray[i].view;
+        if (!view->GetReady())
+            continue;
+
+
+        if (Util::IsType<ShadowMapView>(view->GetTypeID()) && gperf_shadows != 0 && gperf_shadows != 2)
+            continue;
+
+
+        if (Util::IsType<ProjectShadowView>(view->GetTypeID()) && gperf_shadows != 1 && gperf_shadows != 3)
+            continue;
+
+
+
+        VoidList &spaces = view->GetSpaces();
+        if (spaces.Empty())
+            continue;
+        VoidList &viewports = view->GetViewports();
+        if (viewports.Empty())
+            continue;
+        for (VoidList::Iterator space_it = spaces.Begin(), space_end = spaces.End(); space_it != space_end; ++space_it)
+        {
+            Graphics::Space *space = Space::GetSpace(space_it.GetNode());
+
+            for (VoidList::Iterator it = viewports.Begin(), end = viewports.End(); it != end; ++it)
+            {
+                Graphics::Viewport *viewport = Viewport::GetViewport(it.GetNode());
+
+                if (viewport->GetRendering())
+                {
+
+                    viewport->UpdateLightArrays(this);
+
+                    viewBatchList.PushBack();
+                    ViewBatch &batch = viewBatchList.Back();
+                    batch.viewport = viewport;
+                    batch.space = space;
+                    batch.scene = this;
+                    int startEntry = renderEntries.Size();
+
+                    space->GetBatches(viewport, renderEntries, dynamicList, renderables.GetPool(), renderables.Size(), viewport->GetVisibleMask(), viewBatchList.Size() == viewBatchList.MaxSize() ? 0xEBFFFFFF : 0xFFFFFFFF);
+
+
+
+                    int addedEntries = renderEntries.Size() - startEntry;
+                    if (addedEntries)
+                    {
+
+                        Util::QuickSortUint64(&renderEntries[startEntry], addedEntries, sizeof(Space::RenderEntry), 0);
+                    }
+
+
+
+
+
+
+                    batch.entryList = addedEntries ? &renderEntries[startEntry] : NULL;
+                    batch.entryCount = addedEntries;
+                }   }
+        }
+    }
+}
+
+// 0x802667B8, size 0x20, line 443
+void Graphics::Scene::AddView(Graphics::View *view)
+{
+    NGASSERT(IsRenderThread());
+    NGASSERT(view);
+    views.PushBack(view);
+}
+
+// 0x802667D8, size 0x300, line 455 (does not match yet)
+void Graphics::Scene::AddRenderable(Graphics::Renderable *renderable)
+{
+    NGASSERT(IsRenderThread());
+
+    NGASSERT(renderable);
+
+    NGASSERT(renderable->sceneRef == NULL);
+
+
+    bool isDynamic = renderable->GetGeometry()->IsDynamic();
+    if (isDynamic && dynamicCount != renderables.Size())
+    {   renderables.PushBack(renderables[dynamicCount]);
+        renderables.Back().rend->sceneRef = &renderables.Back();
+        renderables[dynamicCount].rend = renderable;
+        renderable->sceneRef = &renderables[dynamicCount];
+    }
+    else
+    {
+        renderables.PushBack(RenderableSceneRef(renderable));
+        renderable->sceneRef = &renderables.Back();
+    }
+
+
+    if (isDynamic)
+
+
+
+
+
+
+
+
+
+        dynamicCount++;
+
+
+    renderable->scene = this;
+    renderable->sceneRef->UpdateAll(renderable->GetViewportVisibleMask(), *renderable->GetViewAttrib(), renderable->GetColorMultiplierW());
+
+
+    if (Util::IsType<Renderable3D>(renderable->GetTypeID()))
+    {
+        Renderable3D *rend3d = (Renderable3D *)renderable;
+        if (!rend3d->GetLightState()->kit[0])
+        {
+
+            int foundIndex = 0;
+            if (rend3d->GetGeometry()->GetMaterial()->GetMaterialFlags() & 1)
+            {   unsigned short lightMask = rend3d->GetLightState()->lightMask;
+                for (int i = 0; i < 4; i++)
+                    if (lightMask & (1 << i)) {
+                        foundIndex = i + 1;
+                        break;
+                    }
+
+            }
+
+
+
+
+
+            rend3d->SetLightKit(&kitArray[foundIndex], 255);
+        }
+
+
+
+        if (rend3d->parentInstance)
+            rend3d->parentInstance->sceneRefCount++;
+
+    }
+}
+
+// 0x80266AE0, size 0x1F8, line 526 (does not match yet)
+void Graphics::Scene::RemoveRenderable(Graphics::Renderable *renderable)
+{
+    NGASSERT(IsRenderThread());
+
+    NGASSERT(renderable);
+    NGASSERT(renderable->scene == this);
+    NGASSERT(renderable->sceneRef);
+    NGASSERT(renderable->sceneRef->rend == renderable);
+
+
+    RenderableSceneRef &last = renderables.Back();
+    RenderableSceneRef *cur = renderable->sceneRef;
+    bool isDynamic = (cur->flags & RenderableSceneRef::FLAG_DYNAMIC) != 0;
+    if (cur != &last)
+    {
+
+        if (isDynamic)
+        {   RenderableSceneRef &lastDynamic = renderables[dynamicCount - 1];
+            if (cur != &lastDynamic)
+            {   *cur = lastDynamic;
+                cur->rend->sceneRef = cur;
+                cur = &lastDynamic;
+            }
+        }
+
+        *cur = last;
+        cur->rend->sceneRef = cur;
+    }
+    if (isDynamic)
+
+
+
+
+
+
+        dynamicCount--;
+
+    renderables.PopBack();
+    renderable->scene = NULL;
+    renderable->sceneRef = NULL;
+
+    if (Util::IsType<Renderable3D>(renderable->GetTypeID()))
+    {
+
+        Renderable3D *rend3d = (Renderable3D *)renderable;
+        const LightKitData *kit = rend3d->GetLightState()->kit[0];
+        if (kit >= &kitArray[0] && kit < &kitArray[ARRAY_LENGTH(kitArray)])
+            rend3d->ClearLightKit();
+
+
+
+        rend3d->links.RendUnlinkAll();
+        rend3d->projectShadowCache = 0;
+        if (rend3d->parentInstance)
+        {   rend3d->parentInstance->sceneRefCount--;
+            if (rend3d->parentInstance->sceneRefCount <= 0)
+                rend3d->parentInstance->simpleShadowCastOn.Clear();
+        }
+
+    }
+}
 
 // 0x80266CD8, size 0x24, line 644
-void Graphics::Scene::AddLightPointSpot(Graphics::LightPointSpot *light) {
+void Graphics::Scene::AddLightPointSpot(Graphics::LightPointSpot *light)
+{
+    NGASSERT(IsRenderThread());
+    NGASSERT(light);
+    NGASSERT(light->scene == NULL);
     light->scene = this;
     lightsPointSpot.PushBack(light);
 }
 
 // 0x80266CFC, size 0x74, line 652
-// TODO: void Graphics::Scene::RemoveLightPointSpot(Graphics::LightPointSpot *)
+void Graphics::Scene::RemoveLightPointSpot(Graphics::LightPointSpot *light)
+{
+    NGASSERT(IsRenderThread());
+    NGASSERT(light->scene == this);
+    light->scene = NULL;
+    EraseUnique(lightsPointSpot, light);
+}
 
 // 0x80266D70, size 0x1B0, line 660
-void Graphics::Scene::ApplyLightKitScene(const World::LightKitSceneEntity *a0) {
-    const World::LightKitSceneEntity *v3;
-    Graphics::Scene *v2;
-    Graphics::LightKitData *v1;
-    char i;
-    World::LightKitEntity *t1;
-    this->lightKitSceneApplied = this->lightKitSceneApplied + 1;
-    v1 = this->kitArray;
-    v2 = this;
-    v3 = a0;
-    for (i = 0; i < 5; i++) {
-        t1 = v3->lightKits[0];
-        if (t1) {
-            Graphics::LightKitData &t2 = v2->kitArray[0];
-            t2.ambientColor = t1->lightKit.data.ambientColor;
-            (*(v2->kitArray + 0)).specDirectional[0] = t1->lightKit.data.specDirectional[0];
-            t2.specDirectional[1] = t1->lightKit.data.specDirectional[1];
-            t2.directionalColor[0] = t1->lightKit.data.directionalColor[0];
-            t2.directionalColor[1] = t1->lightKit.data.directionalColor[1];
-            t2.directionalColor[2] = t1->lightKit.data.directionalColor[2];
-            t2.directionalVec[0] = t1->lightKit.data.directionalVec[0];
-            t2.directionalVec[1] = t1->lightKit.data.directionalVec[1];
-            t2.directionalVec[2] = t1->lightKit.data.directionalVec[2];
-            if (t2.lookup) {
-                t2.lookup->InitPixels(*v1);
-            }
-        }
-        v1 = (Graphics::LightKitData *)((char *)v1 + 0xa0);
-        v3 = (const World::LightKitSceneEntity *)((char *)v3 - -4);
-        v2 = (Graphics::Scene *)&v2->initialKit.directionalColor[1].data.w;
+void Graphics::Scene::ApplyLightKitScene(const World::LightKitSceneEntity *lightKitScene)
+{
+    lightKitSceneApplied++;
+    for (int i = 0; i < 5; i++)
+    {   if (lightKitScene->lightKits[i])
+            SetDefaultLightKit((Sext::lightMaskType)i, lightKitScene->lightKits[i]->lightKit.data);
+
+
+
+
     }
 }
 
 // 0x80266F20, size 0x1A4, line 673
-void Graphics::Scene::UnapplyLightKitScene() {
-    Graphics::Scene *v2;
-    Graphics::LightKitData *v1;
-    int i;
-    int t2;
-    int t1;
-    t1 = this->lightKitSceneApplied - 1;
-    this->lightKitSceneApplied = t1;
-    if (!t1) {
-        i = 0;
-        v1 = this->kitArray;
-        v2 = this;
-        do {
-            v2->kitArray[0].ambientColor = this->initialKit.ambientColor;
-            v2->kitArray[0].specDirectional[0] = this->initialKit.specDirectional[0];
-            v2->kitArray[0].specDirectional[1] = this->initialKit.specDirectional[1];
-            v2->kitArray[0].directionalColor[0] = this->initialKit.directionalColor[0];
-            v2->kitArray[0].directionalColor[1] = this->initialKit.directionalColor[1];
-            v2->kitArray[0].directionalColor[2] = this->initialKit.directionalColor[2];
-            v2->kitArray[0].directionalVec[0] = this->initialKit.directionalVec[0];
-            v2->kitArray[0].directionalVec[1] = this->initialKit.directionalVec[1];
-            v2->kitArray[0].directionalVec[2] = this->initialKit.directionalVec[2];
-            if (v2->kitArray[0].lookup) {
-                v2->kitArray[0].lookup->InitPixels(*v1);
-            }
-            t2 = i + 1;
-            i = t2;
-            v1 = (Graphics::LightKitData *)((char *)v1 + 0xa0);
-            v2 = (Graphics::Scene *)&v2->initialKit.directionalColor[1].data.w;
-        } while (i < 5);
-    }
+void Graphics::Scene::UnapplyLightKitScene()
+{
+    NGASSERT(lightKitSceneApplied > 0);
+    lightKitSceneApplied--;
+    if (lightKitSceneApplied == 0)
+        for (int i = 0; i < 5; i++)
+            SetDefaultLightKit((Sext::lightMaskType)i, initialKit);
+
+
+
+
+
+
 }
 
 // 0x802670C4, size 0xC8, line 688
-void Graphics::Scene::UpdateDynamicBounds() {
-    unsigned char *t2 = NewArray<unsigned char>((Memory::ThreadStackEnum)0, (eMemMgrTag)0, 8192);
-    int i = 0;
-    Graphics::Renderable3D *rend3D;
-    for (; i < this->dynamicCount; i++) {
-        if (*(int *)((char *)this->renderables.pool + i * 48) & 3) {
-            rend3D = (Graphics::Renderable3D *)*(int *)((char *)this->renderables.pool + i * 48 + 0x4);
-            if ((rend3D->geom->type & 0xfffff800) == 0x84221000) {
-                ((Graphics::SkinGeometry *)rend3D->geom)->ComputeBounds(*(Math::Vector4 *)(((char *)this->renderables.pool + i * 48) + 16), rend3D->worldBound, *(const Math::Matrix43 *)rend3D->xform, (Math::Vector4 *)t2, 512);
+void Graphics::Scene::UpdateDynamicBounds()
+{
+
+    Math::Vector4 *workBuffer = NewArray<Math::Vector4>(Memory::ThreadStack, eMemMgrTag_Graphics, 512);
+
+    for (int i = 0; i < dynamicCount; i++)
+    {   RenderableSceneRef &ref = renderables[i];
+        if (ref.flags & (Viewport::VISIBILITY_MASK_DEFAULT | Viewport::VISIBILITY_MASK_UI))
+        {   Renderable3D *rend3D = (Renderable3D *)ref.rend;
+            Graphics::Geometry *geometry = rend3D->GetGeometry();
+            if (Util::IsType<SkinGeometry>(geometry->GetTypeID()))
+            {
+
+
+
+
+
+
+
+
+
+
+
+                ((SkinGeometry *)geometry)->ComputeBounds(ref.boundSphere, rend3D->worldBound, rend3D->GetWorldMatrix(), workBuffer, 512);
+
             }
         }
     }
-    Memory::StaticStackAllocator *t3 = Memory::GetThreadStackAllocator();
-    t3->mark += 0xffffe000;
+
+
+
+    DeleteArray(Memory::ThreadStack, workBuffer, 512);
 }
 
-#ifdef NON_MATCHING
-// 0x8026718C, size 0xC4, line 771. Compiles, but does not match the original code.
-void Graphics::Scene::UpdateLightArrays() {
-int d__ __attribute__((aligned(16))); (void)d__;
-    int t3;
-    int t6;
-    int t7;
-    int t9;
-    int t10;
-    int t5;
-    int t8;
-    int v1;
-    Graphics::Scene *v2;
-    t3 = this->lightsPointSpot.size;
-    if (t3 <= 0) {
-        return;
-    }
-    v1 = 0;
-    v2 = this;
-    for (int i4 = 0; i4 < t3; i4++) {
-        t5 = *(int *)((char *)this->lightsPointSpot.pool + v1);
-        t6 = *(int *)((char *)t5 + 0x1c);
-        *(int *)((char *)v2 + 0x414) = *(int *)((char *)t5 + 0x18);
-        *(int *)((char *)v2 + 0x418) = t6;
-        t7 = *(int *)((char *)t5 + 0x24);
-        *(int *)((char *)v2 + 0x41c) = *(int *)((char *)t5 + 0x20);
-        *(int *)((char *)v2 + 0x420) = t7;
-        t8 = *(int *)((char *)this->lightsPointSpot.pool + v1);
-        t9 = *(int *)((char *)t8 + 0x2c);
-        *(int *)((char *)v2 + 0x424) = *(int *)((char *)t8 + 0x28);
-        *(int *)((char *)v2 + 0x428) = t9;
-        t10 = *(int *)((char *)t8 + 0x34);
-        *(int *)((char *)v2 + 0x42c) = *(int *)((char *)t8 + 0x30);
-        *(int *)((char *)v2 + 0x430) = t10;
-        v2->pointSpotData[0].spotDirection.data.x = -(*(float *)((char *)*(int *)((char *)this->lightsPointSpot.pool + v1) + 0x38));
-        v2->pointSpotData[0].spotDirection.data.y = -(*(float *)((char *)*(int *)((char *)this->lightsPointSpot.pool + v1) + 0x3c));
-        v2->pointSpotData[0].spotDirection.data.z = -(*(float *)((char *)*(int *)((char *)this->lightsPointSpot.pool + v1) + 0x40));
-        v2->pointSpotData[0].spotDirection.data.w = *(float *)((char *)*(int *)((char *)this->lightsPointSpot.pool + v1) + 0x44);
-        v1 += 4;
-        v2 = (Graphics::Scene *)&v2->lightsPointSpot.pool;
+// 0x8026718C, size 0xC4, line 771
+void Graphics::Scene::UpdateLightArrays()
+{
+    for (int i = 0, end = lightsPointSpot.Size(); i < end; i++)
+    {   pointSpotData[i].color = lightsPointSpot[i]->data.color;
+        pointSpotData[i].posInvRadius = lightsPointSpot[i]->data.posInvRadius;
+        pointSpotData[i].spotDirection.x() = -lightsPointSpot[i]->data.spotDirection.x();
+        pointSpotData[i].spotDirection.y() = -lightsPointSpot[i]->data.spotDirection.y();
+        pointSpotData[i].spotDirection.z() = -lightsPointSpot[i]->data.spotDirection.z();
+        pointSpotData[i].spotDirection.w() = lightsPointSpot[i]->data.spotDirection.w();
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80267250, size 0x2F0, line 819. Compiles, but does not match the original code.
-void Graphics::RenderableSceneRef::UpdateAll(unsigned short a0, const Graphics::Space::RenderAttrib &a1, float a2) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    int t1 = *(int *)((char *)this + 0x4);
-    *(int *)this = (((a0 & 0xfff8ffff) | ((*(unsigned char *)&a1 & 0x7) << 16)) & 0xf807ffff) | ((*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x1c) + 0x54) + 0x18) & 0xff) << 19);
-    *(int *)((char *)this + 0x8) = *(int *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x1c) + 0x50) + 0x14) + (*(unsigned char *)((char *)t1 + 0x2b) << 7);
-    if ((unsigned int)(*(int *)((char *)t1 + 0x4) & 0xfffff800) == 0x84228800) {
-        *(int *)this = ((((a0 & 0xfff8ffff) | ((*(unsigned char *)&a1 & 0x7) << 16)) & 0xf807ffff) | ((*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x1c) + 0x54) + 0x18) & 0xff) << 19)) | 0x2300000;
-        if (*(int *)((char *)t1 + 0xac)) {
-            *(float *)((char *)this + 0x10) = 0.0f;
-            *(float *)((char *)this + 0x14) = 0.0f;
-            *(float *)((char *)this + 0x18) = 0.0f;
-            *(float *)((char *)this + 0x1c) = 1e+38f;
-        } else {
-            int t2 = *(int *)((char *)t1 + 0x1c);
-            int t3 = *(int *)((char *)t1 + 0xc0);
-            float t4 = *(float *)((char *)t3 + 0x3c);
-            if (*(unsigned char *)((char *)t2 + 0x40)) {
-                int t5 = *(int *)((char *)t2 + 0x30);
-                *(int *)((char *)this + 0x14) = *(int *)((char *)t2 + 0x34);
-                *(int *)((char *)this + 0x10) = t5;
-                int t6 = *(int *)((char *)t2 + 0x38);
-                *(int *)((char *)this + 0x1c) = *(int *)((char *)t2 + 0x3c);
-                *(int *)((char *)this + 0x18) = t6;
-            } else {
-                float t7 = t4 * *(float *)((char *)t2 + 0x3c);
-                PSMTXMultVec((void *)t3, (void *)(t2 + 48), &this->boundSphere);
-                *(float *)((char *)this + 0x1c) = t7;
-            }
-        }
-        int t8 = *(int *)((char *)t1 + 0x30);
-        *(int *)((char *)this + 0x24) = *(int *)((char *)t1 + 0x34);
-        *(int *)((char *)this + 0x20) = t8;
-        int t9 = *(int *)((char *)t1 + 0x38);
-        *(int *)((char *)this + 0x2c) = *(int *)((char *)t1 + 0x3c);
-        *(int *)((char *)this + 0x28) = t9;
-        bool v2;
-        if ((*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x24) | (*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0xc) | *(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x1c))) | (*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x20) | (*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x8) | *(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x18)))) {
-            v2 = false;
-        } else {
-            bool v1;
-            if ((*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x14) ^ *(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x28)) | ((*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x4) | *(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x10)) | (*(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x2c) | (*(int *)*(int *)((char *)t1 + 0xc0) ^ *(int *)((char *)*(int *)((char *)t1 + 0xc0) + 0x14))))) {
-                v1 = false;
-            } else {
-                v1 = *(int *)*(int *)((char *)t1 + 0xc0) == 0x3f800000;
-            }
-            v2 = v1;
-        }
-        if (v2) {
-            *(int *)this = *(int *)this | 0x40000000;
-        }
-    } else {
-        *(float *)((char *)this + 0x10) = 0.0f;
-        *(float *)((char *)this + 0x14) = 0.0f;
-        *(float *)((char *)this + 0x18) = 0.0f;
-        *(float *)((char *)this + 0x1c) = 1e+38f;
-        if (0.0f == 0.0f) {
-            *(float *)((char *)this + 0x2c) = 1e+38f;
-            *(float *)((char *)this + 0x20) = 0.0f;
-            *(float *)((char *)this + 0x24) = 1.0f;
-        } else {
-            float v3;
-            if (0.0f < 4.0f) {
-                v3 = 4.1f;
-            } else {
-                v3 = 0.0f;
-            }
-            float t10 = v3 * v3;
-            float t11 = v3 - 4.0f;
-            float t12 = t11 * t11 - t10;
-            float t13 = 1.0f / t12;
-            *(float *)((char *)this + 0x20) = t13;
-            *(float *)((char *)this + 0x2c) = 0.001953125f * t12 + t10;
-            *(float *)((char *)this + 0x24) = -t10 * t13;
-        }
-        *(float *)((char *)this + 0x28) = 1e+38f;
+// 0x80267250, size 0x2F0, line 819
+void Graphics::RenderableSceneRef::UpdateAll(unsigned short viewportVisibleMask, const Graphics::Space::RenderAttrib &viewAttrib, float colorMulW)
+{
+    flags = ((viewportVisibleMask & ~0x70000 | viewAttrib.spaceFilter << 16) & ~0x7F80000) | rend->GetGeometry()->GetMaterial()->skipDepthFirst << 19;
+
+
+
+    UpdateTechnique();
+
+
+    if (Util::IsType<Renderable3D>(rend->GetTypeID()))
+    {
+        Renderable3D *rend3D = (Renderable3D *)rend;
+
+
+
+        flags |= 0x2300000;
+
+
+        rend3D->ComputeBoundSphere(boundSphere);
+
+
+        lodData = rend3D->GetLodData();
+
+
+        if (rend3D->GetWorldMatrix().IsIdentity())
+            flags |= 0x40000000;
     }
-    int t14 = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x1c);
-    if (((VObj_0_3_005A *)t14)->f3()) {
-        *(int *)this = *(int *)this | 0x8000000;
+
+    else
+    {
+        boundSphere.Assign(0.0f, 0.0f, 0.0f, 1e38f);
+
+
+        FrustumPlanes::InitLodData(lodData, 0.0f, 4.0f, 1e19f);
     }
-    int t15 = *(int *)this | 0x1000000;
-    *(int *)((char *)this + 0xc) = *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x4) + 0x1c) + 0x54) + 0x14) + 4;
-    *(int *)this = t15;
-    if (1.0f == a2) {
-        *(int *)this = t15 & 0xdfffffff;
-    } else {
-        *(int *)this = t15 | 0x20000000;
-    }
+    if (rend->GetGeometry()->IsDynamic())
+        flags |= 0x8000000;
+
+    passes = rend->GetGeometry()->GetMaterial()->matLookup->passes;
+
+
+
+    flags |= 0x1000000;
+
+
+    if (colorMulW == 1.0f) flags &= ~0x20000000; else flags |= 0x20000000;
 }
-#endif

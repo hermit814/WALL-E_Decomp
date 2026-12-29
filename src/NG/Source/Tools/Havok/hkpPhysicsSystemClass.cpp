@@ -1,49 +1,70 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
-struct hkpPhysicsSystem : public hkReferencedObject { // size 0x44
-    hkpPhysicsSystem(hkFinishLoadedObjectFlag f) : hkReferencedObject(f) {}
-    virtual ~hkpPhysicsSystem();
-    char pad_8[60];
-    static const hkInternalClassMember Members[];
-};
-extern const hkClass hkReferencedObjectClass;
-extern const hkClass hkpActionClass;
-extern const hkClass hkpConstraintInstanceClass;
-extern const hkClass hkpPhantomClass;
-extern const hkClass hkpPhysicsSystemClass;
-extern const hkTypeInfo hkpPhysicsSystemTypeInfo;
 extern const hkClass hkpRigidBodyClass;
+extern const hkClass hkpConstraintInstanceClass;
+extern const hkClass hkpActionClass;
+extern const hkClass hkpPhantomClass;
+extern const hkClass hkReferencedObjectClass;
 
+//
+// hkpPhysicsSystem
+//
 static void finishLoadedObjecthkpPhysicsSystem(void *p) {
-    new (p) hkpPhysicsSystem(hkFinishLoadedObjectFlag());
-}
-static void cleanupLoadedObjecthkpPhysicsSystem(void *p) {
-    static_cast<hkpPhysicsSystem *>(p)->~hkpPhysicsSystem();
-}
-static __attribute__((noinline)) const void *getVtablehkpPhysicsSystem() {
-    union {
-        char buf[sizeof(hkpPhysicsSystem)];
-    } u __attribute__((aligned(16)));
-    hkpPhysicsSystem *p = new (u.buf) hkpPhysicsSystem(hkFinishLoadedObjectFlag());
-    return *reinterpret_cast<const void *const *>(p);
+    hkFinishLoadedObjectFlag f;
+    f.m_finishing = 1;
+    new (p) hkpPhysicsSystem(f);
 }
 
-const hkInternalClassMember hkpPhysicsSystem::Members[] = {
-    { "rigidBodies", &hkpRigidBodyClass, 0, 22, 20, 0, 0x0, 8, 0 },
-    { "constraints", &hkpConstraintInstanceClass, 0, 22, 20, 0, 0x0, 20, 0 },
-    { "actions", &hkpActionClass, 0, 22, 20, 0, 0x0, 32, 0 },
-    { "phantoms", &hkpPhantomClass, 0, 22, 20, 0, 0x0, 44, 0 },
-    { "name", 0, 0, 29, 0, 0, 0x0, 56, 0 },
-    { "userData", 0, 0, 30, 0, 0, 0x0, 60, 0 },
-    { "active", 0, 0, 1, 0, 0, 0x0, 64, 0 },
-};
-namespace {
-struct hkpPhysicsSystem_DefaultStruct {
-    int s_defaults[8];
-};
-const hkpPhysicsSystem_DefaultStruct hkpPhysicsSystem_Default = { { -1, -1, -1, -1, -1, -1, 28, 16777216 } };
+static void cleanupLoadedObjecthkpPhysicsSystem(void *p) { static_cast<hkpPhysicsSystem *>(p)->~hkpPhysicsSystem(); }
+
+static const void *getVtablehkpPhysicsSystem() {
+    union {
+        void *ptr HK_ALIGNED16;
+        char buf[sizeof(hkpPhysicsSystem)];
+    } u;
+    hkFinishLoadedObjectFlag f;
+    new (u.buf) hkpPhysicsSystem(f);
+    return u.ptr;
 }
+
+extern const hkTypeInfo hkpPhysicsSystemTypeInfo;
 
 const hkTypeInfo hkpPhysicsSystemTypeInfo("hkpPhysicsSystem", finishLoadedObjecthkpPhysicsSystem, cleanupLoadedObjecthkpPhysicsSystem, getVtablehkpPhysicsSystem());
+
+const hkInternalClassMember hkpPhysicsSystem::Members[] = {
+    { "rigidBodies", &hkpRigidBodyClass, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_POINTER, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_rigidBodies), 0 },
+    { "constraints", &hkpConstraintInstanceClass, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_POINTER, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_constraints), 0 },
+    { "actions", &hkpActionClass, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_POINTER, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_actions), 0 },
+    { "phantoms", &hkpPhantomClass, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_POINTER, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_phantoms), 0 },
+    { "name", 0, 0, hkClassMember::TYPE_CSTRING, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_name), 0 },
+    { "userData", 0, 0, hkClassMember::TYPE_ULONG, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_userData), 0 },
+    { "active", 0, 0, hkClassMember::TYPE_BOOL, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpPhysicsSystem, m_active), 0 },
+};
+
+namespace {
+struct hkpPhysicsSystem_DefaultStruct {
+    int s_defaultOffsets[7];
+    typedef signed char _hkBool;
+    _hkBool m_active;
+};
+const hkpPhysicsSystem_DefaultStruct hkpPhysicsSystem_Default = {
+    { -1, -1, -1, -1, -1, -1, HK_OFFSET_OF(hkpPhysicsSystem_DefaultStruct, m_active) },
+    1
+};
+}
+
+extern const hkClass hkpPhysicsSystemClass;
+
 const hkClass hkpPhysicsSystemClass(
-    "hkpPhysicsSystem", &hkReferencedObjectClass, 68, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkpPhysicsSystem::Members), 7, &hkpPhysicsSystem_Default, 0, 0);
+    "hkpPhysicsSystem",
+    &hkReferencedObjectClass, // parent
+    sizeof(hkpPhysicsSystem),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpPhysicsSystem::Members), // members
+    HK_COUNT_OF(hkpPhysicsSystem::Members),
+    &hkpPhysicsSystem_Default, // defaults
+    0, // attributes
+    0);

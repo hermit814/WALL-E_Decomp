@@ -1,67 +1,120 @@
-// hkpMoppCodeClass.cpp
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+#include "hk.h"
 
-#define HK_BODIES
-#define INLINE_DTORS
-#include "walle/types.h"
-#include "walle/types_anon.h"
-#include "walle/havok_inline.h"
+extern const hkClass hkReferencedObjectClass;
 
-extern const unsigned char pool_0000[13]; const unsigned char pool_0000[13] = { 111, 114, 105, 103, 83, 104, 97, 112, 101, 75, 101, 121, 0 };
-extern const unsigned char pool_0010[18]; const unsigned char pool_0010[18] __attribute__((aligned(4))) = { 114, 101, 105, 110, 100, 101, 120, 101, 100, 83, 104, 97, 112, 101, 75, 101, 121, 0 };
-extern const unsigned char pool_0028[48]; const unsigned char pool_0028[48] __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0 };
-extern const unsigned char pool_0058[29]; const unsigned char pool_0058[29] = { 66, 85, 73, 76, 84, 95, 87, 73, 84, 72, 95, 67, 72, 85, 78, 75, 95, 83, 85, 66, 68, 73, 86, 73, 83, 73, 79, 78, 0 };
-extern const unsigned char pool_0078[32]; const unsigned char pool_0078[32] __attribute__((aligned(4))) = { 66, 85, 73, 76, 84, 95, 87, 73, 84, 72, 79, 85, 84, 95, 67, 72, 85, 78, 75, 95, 83, 85, 66, 68, 73, 86, 73, 83, 73, 79, 78, 0 };
-extern const unsigned char pool_0098[16]; const unsigned char pool_0098[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 };
-extern const unsigned char pool_00A8[10]; const unsigned char pool_00A8[10] = { 66, 117, 105, 108, 100, 84, 121, 112, 101, 0 };
-extern const unsigned char pool_00B4[20]; const unsigned char pool_00B4[20] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0 };
-extern const unsigned char pool_00C8[7]; const unsigned char pool_00C8[7] = { 111, 102, 102, 115, 101, 116, 0 };
-extern const unsigned char pool_00D0[24]; const unsigned char pool_00D0[24] __attribute__((aligned(2))) = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-extern const unsigned char pool_00E8[5]; const unsigned char pool_00E8[5] = { 105, 110, 102, 111, 0 };
-extern const unsigned char pool_00F0[5]; const unsigned char pool_00F0[5] __attribute__((aligned(4))) = { 100, 97, 116, 97, 0 };
-extern const unsigned char pool_00F8[10]; const unsigned char pool_00F8[10] __attribute__((aligned(4))) = { 98, 117, 105, 108, 100, 84, 121, 112, 101, 0 };
-extern const unsigned char pool_0104[13]; const unsigned char pool_0104[13] __attribute__((aligned(4))) = { 104, 107, 66, 97, 115, 101, 79, 98, 106, 101, 99, 116, 0 };
-void pool_use_string(const char *);
-void pool_seed_strings_0() {
-    pool_use_string("hkpMoppCodeReindexedTerminal");
-    pool_use_string("hkpMoppCodeCodeInfo");
-    pool_use_string("hkpMoppCode");
+//
+// hkpMoppCodeReindexedTerminal
+//
+static void cleanupLoadedObjecthkpMoppCodeReindexedTerminal(void *p) { static_cast<hkpMoppCodeReindexedTerminal *>(p)->~hkpMoppCodeReindexedTerminal(); }
+
+extern const hkTypeInfo hkpMoppCodeReindexedTerminalTypeInfo;
+
+const hkTypeInfo hkpMoppCodeReindexedTerminalTypeInfo("hkpMoppCodeReindexedTerminal", 0, cleanupLoadedObjecthkpMoppCodeReindexedTerminal, 0);
+
+static const hkInternalClassMember hkpMoppCodeReindexedTerminalClass_Members[] = {
+    { "origShapeKey", 0, 0, hkClassMember::TYPE_UINT32, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpMoppCodeReindexedTerminal, m_origShapeKey), 0 },
+    { "reindexedShapeKey", 0, 0, hkClassMember::TYPE_UINT32, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpMoppCodeReindexedTerminal, m_reindexedShapeKey), 0 },
+};
+
+extern const hkClass hkpMoppCodeReindexedTerminalClass;
+
+const hkClass hkpMoppCodeReindexedTerminalClass(
+    "hkpMoppCodeReindexedTerminal",
+    0, // parent
+    sizeof(hkpMoppCodeReindexedTerminal),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpMoppCodeReindexedTerminalClass_Members), // members
+    HK_COUNT_OF(hkpMoppCodeReindexedTerminalClass_Members),
+    0, // defaults
+    0, // attributes
+    0);
+
+//
+// hkpMoppCode::CodeInfo
+//
+static const hkInternalClassEnumItem hkpMoppCodeBuildTypeEnumItems[] = {
+    { 0, "BUILT_WITH_CHUNK_SUBDIVISION" },
+    { 1, "BUILT_WITHOUT_CHUNK_SUBDIVISION" },
+};
+
+static const hkInternalClassEnum hkpMoppCodeEnums[] = {
+    { "BuildType", hkpMoppCodeBuildTypeEnumItems, 2, 0, 0 },
+};
+
+const hkClassEnum *hkpMoppCodeBuildTypeEnum = reinterpret_cast<const hkClassEnum *>(&hkpMoppCodeEnums[0]);
+
+static void cleanupLoadedObjecthkpMoppCodeCodeInfo(void *p) { static_cast<hkpMoppCode::CodeInfo *>(p)->~CodeInfo(); }
+
+extern const hkTypeInfo hkpMoppCodeCodeInfoTypeInfo;
+
+const hkTypeInfo hkpMoppCodeCodeInfoTypeInfo("hkpMoppCodeCodeInfo", 0, cleanupLoadedObjecthkpMoppCodeCodeInfo, 0);
+
+static const hkInternalClassMember hkpMoppCode_CodeInfoClass_Members[] = {
+    { "offset", 0, 0, hkClassMember::TYPE_VECTOR4, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpMoppCode::CodeInfo, m_offset), 0 },
+};
+
+extern const hkClass hkpMoppCodeCodeInfoClass;
+
+const hkClass hkpMoppCodeCodeInfoClass(
+    "hkpMoppCodeCodeInfo",
+    0, // parent
+    sizeof(hkpMoppCode::CodeInfo),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkpMoppCode_CodeInfoClass_Members), // members
+    HK_COUNT_OF(hkpMoppCode_CodeInfoClass_Members),
+    0, // defaults
+    0, // attributes
+    0);
+
+//
+// hkpMoppCode
+//
+static void finishLoadedObjecthkpMoppCode(void *p) {
+    hkFinishLoadedObjectFlag f;
+    f.m_finishing = 1;
+    new (p) hkpMoppCode(f);
 }
-// Functions and globals defined in other units, or later in this one
-struct VObj_0_0_E8EA { virtual void f0(int); };
-extern "C" int __vt__11hkpMoppCode[];
 
-// 0x8042CFB0, size 0x4, cleanupLoadedObjecthkpMoppCodeReindexedTerminal
-extern "C" void cleanupLoadedObjecthkpMoppCodeReindexedTerminal__FPv(void *a1) {
-}
+static void cleanupLoadedObjecthkpMoppCode(void *p) { static_cast<hkpMoppCode *>(p)->~hkpMoppCode(); }
 
-// 0x8042CFB4, size 0x4, cleanupLoadedObjecthkpMoppCodeCodeInfo
-extern "C" void cleanupLoadedObjecthkpMoppCodeCodeInfo__FPv(void *a1) {
-}
-
-// 0x8042CFB8, size 0x20, finishLoadedObjecthkpMoppCode
-extern "C" void finishLoadedObjecthkpMoppCode__FPv(void *a1) {
-    if (!a1) {
-        return;
-    }
-    *(unsigned short *)((char *)a1 + 0x6) = 1;
-    *(int *)a1 = (int)__vt__11hkpMoppCode;
-}
-
-// 0x8042CFD8, size 0x14, cleanupLoadedObjecthkpMoppCode
-extern "C" void cleanupLoadedObjecthkpMoppCode__FPv(void *a1) {
-    ((VObj_0_0_E8EA *)a1)->f0(-1);
-}
-
-// 0x8042CFEC, size 0x3C, getVtablehkpMoppCode
-extern "C" void *getVtablehkpMoppCode__Fv(void) {
-    union { void *ptr __attribute__((aligned(16))); char buf[0x30]; } u;
-    char *p = (char *)hkPlacementNew(u.buf);
-    if (p) {
-        *(short *)(p + 0x6) = 1;
-        *(int *)p = (int)__vt__11hkpMoppCode;
-    }
+static const void *getVtablehkpMoppCode() {
+    union {
+        void *ptr HK_ALIGNED16;
+        char buf[sizeof(hkpMoppCode)];
+    } u;
+    hkFinishLoadedObjectFlag f;
+    new (u.buf) hkpMoppCode(f);
     return u.ptr;
 }
 
-// 0x8042D028, size 0x18C, TODO: __sinit_\hkpMoppCodeClass_cpp
+extern const hkTypeInfo hkpMoppCodeTypeInfo;
+
+const hkTypeInfo hkpMoppCodeTypeInfo("hkpMoppCode", finishLoadedObjecthkpMoppCode, cleanupLoadedObjecthkpMoppCode, getVtablehkpMoppCode());
+
+static const hkInternalClassMember hkpMoppCodeClass_Members[] = {
+    { "info", &hkpMoppCodeCodeInfoClass, 0, hkClassMember::TYPE_STRUCT, hkClassMember::TYPE_VOID, 0, 0, HK_OFFSET_OF(hkpMoppCode, m_info), 0 },
+    { "data", 0, 0, hkClassMember::TYPE_ARRAY, hkClassMember::TYPE_UINT8, 0, 0, HK_OFFSET_OF(hkpMoppCode, m_data), 0 },
+    { "buildType", 0, hkpMoppCodeBuildTypeEnum, hkClassMember::TYPE_ENUM, hkClassMember::TYPE_INT8, 0, 0, HK_OFFSET_OF(hkpMoppCode, m_buildType), 0 },
+};
+
+extern const hkClass hkpMoppCodeClass;
+
+const hkClass hkpMoppCodeClass(
+    "hkpMoppCode",
+    &hkReferencedObjectClass, // parent
+    sizeof(hkpMoppCode),
+    0, // interfaces
+    0,
+    reinterpret_cast<const hkClassEnum *>(hkpMoppCodeEnums), // enums
+    1,
+    reinterpret_cast<const hkClassMember *>(hkpMoppCodeClass_Members), // members
+    HK_COUNT_OF(hkpMoppCodeClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

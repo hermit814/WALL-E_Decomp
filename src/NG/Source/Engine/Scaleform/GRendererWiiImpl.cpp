@@ -1,1402 +1,2098 @@
+// GRendererWiiImpl.cpp: written by hand, 42 of 43 functions match the original (REV0).
+// Not matching yet:
+//   GRendererWiiImpl::DrawLineStrip
+
+#define FILL_STYLE 0
+#define LINE_STYLE 1
+#define BITMAP_STYLE 2
+
+inline GTextureWiiImpl::GTextureWiiImpl(GRendererWiiImpl *prenderer) : GTextureWii(&prenderer->Textures)
+{
+    pRenderer = prenderer;
+    Width = Height = 0;
+    pTexData = 0;
+    pAlphaTexData = 0;
+}
+
+inline void GTextureWiiImpl::ReleaseTexture()
+{
+    if (pTexData)
+        GFREE_ALIGN(pTexData);
+    if (pAlphaTexData)
+        GFREE_ALIGN(pAlphaTexData);
+    pTexData = 0;
+    pAlphaTexData = 0;
+    Width = Height = 0;
+}
+
+inline void GTextureWiiImpl::RemoveFromRenderer()
+{
+    ReleaseTexture();
+    pRenderer = 0;
+    AddRef();
+    CallHandlers(ChangeHandler::Event_RendererReleased);
+    if (pNext) // it may have been removed by a handler
+        RemoveNode();
+    Release();
+}
+
+inline void GTextureWiiImpl::SetWrapMode(_GXTexWrapMode mode)
+{
+    GXInitTexObjWrapMode(&Tex, mode, mode);
+    if (IsTransparent)
+        GXInitTexObjWrapMode(&AlphaTex, mode, mode);
+}
+
+inline GRendererWiiImpl::GFxFillStyle::GFxFillStyle()
+{
+    Mode = FM_None;
+    HasNonzeroAdditiveCxform = false;
+    HasNonzeroBitmapAdditiveColor = false;
+}
+
+inline GRendererWiiImpl::GRendererWiiImpl()
+{
+    ModeSet = 0;
+    EnableAntialias = 0;
+    pVertexData = 0;
+    pIndexData = 0;
+    IndexBufferSize = 0;
+    VertexBufferSize = 0;
+    IndexFmt = 0;
+    VertexFmt = (GRenderer::VertexFormat)0;
+    StencilCounter = 0;
+    DrawingMasks = 0;
+    BlendModeStack.set_size_policy(std::garray<GRenderer::BlendType>::Buffer_NoShrink);
+}
+
+
 // 0x802C39C8, size 0x238, line 215
-// TODO: GRendererWiiImpl::~GRendererWiiImpl()
+inline GRendererWiiImpl::~GRendererWiiImpl()
+{
+
+    while (Textures.pFirst != &Textures)
+        ((GTextureWiiImpl *)Textures.pFirst)->RemoveFromRenderer();
+
+    CacheList.ReleaseList();
+
+    if (ModeSet)
+        ResetVideoMode();
+}
+
+inline void GRendererWiiImpl::SetTexgenState(GTexture *ptexture, const GMatrix2D &matrix, unsigned int texCoord, unsigned int texMtx)
+{
+    GASSERT(ptexture);
+    GTextureWiiImpl *ptex = (GTextureWiiImpl *)ptexture;
+    float InvWidth = 1.0f / ptex->Width;
+    float InvHeight = 1.0f / ptex->Height;
+    float TexMatrix[2][4];
+
+    TexMatrix[0][0] = matrix.M_[0][0] * InvWidth;
+    TexMatrix[0][1] = matrix.M_[0][1] * InvWidth;
+    TexMatrix[0][2] = 0.0f;
+    TexMatrix[0][3] = matrix.M_[0][2] * InvWidth;
+    TexMatrix[1][0] = matrix.M_[1][0] * InvHeight;
+    TexMatrix[1][1] = matrix.M_[1][1] * InvHeight;
+    TexMatrix[1][2] = 0.0f;
+    TexMatrix[1][3] = matrix.M_[1][2] * InvHeight;
+
+    GXLoadTexMtxImm(TexMatrix, texMtx, GX_MTX2x4);
+    GXSetTexCoordGen(texCoord, GX_TG_MTX2x4, GX_TG_POS, texMtx);
+}
+
+inline void GRendererWiiImpl::GFxFillStyle::Disable()
+{
+    Mode = FM_None;
+    Fill.pTexture = 0;
+}
+
+inline void GRendererWiiImpl::GFxFillStyle::SetColor(GColor color)
+{
+    Mode = FM_Color;
+    Color = color;
+}
+
+inline void GRendererWiiImpl::GFxFillStyle::SetCxform(const GRenderer::Cxform &colorTransform)
+{
+    BitmapColorTransform = colorTransform;
+
+    if (BitmapColorTransform.M_[0][1] > 1.0f || BitmapColorTransform.M_[1][1] > 1.0f || BitmapColorTransform.M_[2][1] > 1.0f || BitmapColorTransform.M_[3][1] > 1.0f)
+        HasNonzeroAdditiveCxform = true;
+    else
+        HasNonzeroAdditiveCxform = false;
+}
+
+inline void GRendererWiiImpl::GFxFillStyle::SetBitmap(const GRenderer::FillTexture *pfill, const GRenderer::Cxform &colorTransform)
+{
+    Mode = FM_Bitmap;
+    Fill = *pfill;
+    Color = GColor(0xFFFFFFFF);
+    SetCxform(colorTransform);
+}
+
+inline void GRendererWiiImpl::GFxFillStyle::SetGouraudFill(GRenderer::GouraudFillType gfill, const GRenderer::FillTexture *ptexture0, const GRenderer::FillTexture *ptexture1, const GRenderer::FillTexture *ptexture2, const GRenderer::Cxform &colorTransform)
+{
+    if (ptexture0 || ptexture1 || ptexture2)
+    {
+        const GRenderer::FillTexture *p = ptexture0;
+        if (!p)
+            p = ptexture1;
+        SetBitmap(p, colorTransform);
+        if (ptexture1)
+            Fill2 = *ptexture1;
+    }
+    else
+    {
+        SetCxform(colorTransform);
+        Fill.pTexture = 0;
+    }
+
+    Mode = FM_Gouraud;
+    GouraudType = gfill;
+}
+
+// Writes a constant alpha for the shape of a mask
+inline void GRendererWiiImpl::GFxFillStyle::ApplyDrawMask(GRendererWiiImpl *prenderer) const
+{
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+
+    _GXColor maskColor;
+    maskColor.r = maskColor.g = maskColor.b = 0;
+    maskColor.a = 10;
+    GXSetTevColor(GX_TEVREG0, maskColor);
+
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+}
+
+inline unsigned int GRendererWiiImpl::GFxFillStyle::SetupBasicTevStages_Color(unsigned int stage, GRendererWiiImpl *prenderer) const
+{
+    GXSetNumChans(1);
+    GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
+    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    prenderer->ApplyColor(Color);
+    return stage + 1;
+}
+
+// previous * factor in register 1 + sum in register 0
+inline void GRendererWiiImpl::GFxFillStyle::ApplyCxform(unsigned int stage, _GXTevColorArg colorArg, _GXTevAlphaArg alphaArg) const
+{
+    _GXColor mult;
+    mult.r = (unsigned char)(255.0f * BitmapColorTransform.M_[0][0]);
+    mult.g = (unsigned char)(255.0f * BitmapColorTransform.M_[1][0]);
+    mult.b = (unsigned char)(255.0f * BitmapColorTransform.M_[2][0]);
+    mult.a = (unsigned char)(255.0f * BitmapColorTransform.M_[3][0]);
+
+    _GXColorS10 add;
+    add.r = (short)BitmapColorTransform.M_[0][1];
+    add.g = (short)BitmapColorTransform.M_[1][1];
+    add.b = (short)BitmapColorTransform.M_[2][1];
+    add.a = (short)BitmapColorTransform.M_[3][1];
+
+    GXSetTevColorS10(GX_TEVREG0, add);
+    GXSetTevColor(GX_TEVREG1, mult);
+    GXSetTevColorIn(stage, GX_CC_ZERO, colorArg, GX_CC_C1, GX_CC_C0);
+    GXSetTevAlphaIn(stage, GX_CA_ZERO, alphaArg, GX_CA_A1, GX_CA_A0);
+    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+}
+
+inline unsigned int GRendererWiiImpl::GFxFillStyle::SetupBasicTevStages_Bitmap(unsigned int stage, GRendererWiiImpl *prenderer) const
+{
+    GXSetTevOrder(stage, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    ApplyCxform(stage, ((GTextureWiiImpl *)Fill.pTexture)->IsAlpha ? GX_CC_ONE : GX_CC_TEXC, GX_CA_TEXA);
+    return stage + 1;
+}
+
+inline unsigned int GRendererWiiImpl::GFxFillStyle::SetupBasicTevStages_BitmapText(unsigned int stage, GRendererWiiImpl *prenderer) const
+{
+    GXSetTevOrder(stage, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
+    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    stage++;
+    GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    ApplyCxform(stage, GX_CC_CPREV, GX_CA_APREV);
+    return stage + 1;
+}
+
+inline unsigned int GRendererWiiImpl::GFxFillStyle::SetTevStage_FactorA(unsigned int stage, GRendererWiiImpl *prenderer) const
+{
+    GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR1A1);
+    GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_APREV, GX_CA_RASA, GX_CA_ZERO);
+    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    return ++stage;
+}
+
+inline unsigned int GRendererWiiImpl::GFxFillStyle::SetupTevStagesForBlendMode(unsigned int stage, GRendererWiiImpl *prenderer) const
+{
+    if (prenderer->BlendMode == GRenderer::Blend_Subtract || prenderer->BlendMode == GRenderer::Blend_Multiply || (prenderer->RenderMode & GViewport::View_AlphaComposite))
+    {
+        GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_APREV, GX_CC_ZERO);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        stage++;
+    }
+    return stage;
+}
+
+inline void GRendererWiiImpl::ApplyColor(GColor c)
+{
+    _GXColor matColor = {c.Channels.Red, c.Channels.Green, c.Channels.Blue, c.Channels.Alpha};
+    GXSetChanMatColor(GX_COLOR0A0, matColor);
+    GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+}
+
+inline void GRendererWiiImpl::ApplyBlendMode(GRenderer::BlendType mode)
+{
+    struct BlendModeDesc
+    {
+        int type;
+        int srcFactor;
+        int dstFactor;
+        int op;
+    };
+    static const BlendModeDesc blendModes[16] = {
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // None
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // Normal
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // Layer
+        {GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_INVSRCALPHA, GX_LO_COPY},      // Multiply
+        {GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},     // Screen
+        {GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},     // Lighten
+        {GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},     // Darken
+        {GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},     // Difference
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY},            // Add
+        {GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_COPY},              // Subtract
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // Invert
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // Alpha
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // Erase
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // Overlay
+        {GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY},    // HardLight
+        {GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY},                 // for the masks
+    };
+
+    GASSERT((unsigned int)mode < 16);
+    if ((unsigned int)mode >= 16)
+        mode = GRenderer::Blend_None;
+
+    const BlendModeDesc &desc = blendModes[mode];
+    if (RenderMode & GViewport::View_AlphaComposite)
+    {
+        if (desc.srcFactor == GX_BL_SRCALPHA)
+            GXSetBlendMode(desc.type, GX_BL_ONE, desc.dstFactor, desc.op);
+        else
+            GXSetBlendMode(desc.type, desc.srcFactor, desc.dstFactor, desc.op);
+        if (!DrawingMasks)
+            GXSetAlphaUpdate(BlendMode != GRenderer::Blend_Add);
+    }
+    else
+        GXSetBlendMode(desc.type, desc.srcFactor, desc.dstFactor, desc.op);
+}
+
 
 // 0x802BEFB0, size 0x16E8, line 571
-// TODO: void GRendererWiiImpl::GFxFillStyle::Apply(GRendererWiiImpl *, const GMatrix2D &) const
-//   locals: unsigned long nTexMap; unsigned long nTexGen; unsigned long nTevStage; _GXColor constAlphaColor; GMatrix2D mat
-//           ; float TexMatrix[2][4]
+inline void GRendererWiiImpl::GFxFillStyle::Apply(GRendererWiiImpl *pRenderer, const GMatrix2D &TransformMatrix) const
+{
+
+    GASSERT(pRenderer);
+
+    if (pRenderer->DrawingMasks > 0)
+    {
+        GXSetNumChans(1);
+        GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+
+        ApplyDrawMask(pRenderer);
+    }
+
+    else
+    {
+        unsigned long nTevStage = 0;
+        unsigned long nTexGen = 0;
+        unsigned long nTexMap = 0;
+
+        if (Mode == FM_Color)
+        {
+            GXSetNumChans(1);
+            GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+            nTevStage = SetupBasicTevStages_Color(nTevStage, pRenderer);
+        }
+        else if (Mode == FM_Bitmap)
+        {
+            GXSetNumChans(1);
+            GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+
+            if (Fill.pTexture)
+            {
+                nTexGen = 1;
+                nTexMap = 1;
+                nTevStage = SetupBasicTevStages_Bitmap(nTevStage, pRenderer);
+                GASSERT(Fill.pTexture);
+                if (Fill.WrapMode == Wrap_Clamp)
+                {
+                    ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_CLAMP);
+                }
+
+                else
+                {
+                    ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_REPEAT);
+                }
+                GASSERT(Fill.pTexture);
+                GXLoadTexObj(&((GTextureWiiImpl *)Fill.pTexture)->Tex, GX_TEXMAP0);
+
+                SetTexgenState(Fill.pTexture, Fill.TextureMatrix, GX_TEXCOORD0, GX_TEXMTX0);
+            }
+        }
+        else if (Mode == FM_BitmapText)
+        {
+            GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+
+
+            GXSetNumChans(1);
+            GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+
+            if (Fill.pTexture)
+            {
+                nTexGen = 1;
+                nTexMap = 1;
+                nTevStage = SetupBasicTevStages_BitmapText(nTevStage, pRenderer);
+                GASSERT(Fill.pTexture);
+                ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_CLAMP);
+                GASSERT(Fill.pTexture);
+                GXLoadTexObj(&((GTextureWiiImpl *)Fill.pTexture)->Tex, GX_TEXMAP0);
+                GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+            }
+        }
+        else if (Mode == FM_Gouraud)
+        {
+            GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+
+            GXSetChanCtrl(GX_COLOR1A1, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+
+
+            if (!Fill.pTexture)
+            {
+                GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+                GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+                ApplyCxform(GX_TEVSTAGE0, GX_CC_RASC, GX_CA_RASA);
+                nTevStage += 1;
+
+                if (pRenderer->VertexFmt == GRenderer::Vertex_XY16iC32)
+                {
+
+
+
+
+
+                    GXSetNumChans(1);
+                }
+                else
+                {
+                    GXSetNumChans(2);
+                    nTevStage = SetTevStage_FactorA(nTevStage, pRenderer);
+                }
+            }
+            else if (GouraudType == GRenderer::GFill_1Texture || GouraudType == GRenderer::GFill_1TextureColor)
+            {
+                nTexGen = 1;
+                nTexMap = 1;
+                GXSetNumChans(2);
+                GASSERT(Fill.pTexture);
+                if (Fill.WrapMode == Wrap_Clamp)
+                    ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_CLAMP);
+
+
+                else
+                    ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_REPEAT);
+                GASSERT(Fill.pTexture);
+                GXLoadTexObj(&((GTextureWiiImpl *)Fill.pTexture)->Tex, GX_TEXMAP0);
+                SetTexgenState(Fill.pTexture, Fill.TextureMatrix, GX_TEXCOORD0, GX_TEXMTX0);
+
+
+                GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+                GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+                GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
+                GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                nTevStage += 1;
+
+                GASSERT(Fill.pTexture);
+                unsigned int colorArg = ((GTextureWiiImpl *)Fill.pTexture)->IsAlpha ? GX_CC_ONE : GX_CC_TEXC;
+
+                GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP1, GX_TEV_SWAP0);
+                GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR1A1);
+                GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_CPREV, colorArg, GX_CC_RASC, GX_CC_ZERO);
+                GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_APREV, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
+                GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                nTevStage += 1;
+
+                if (((GTextureWiiImpl *)Fill.pTexture)->IsTransparent)
+                {
+                    GXLoadTexObj(&((GTextureWiiImpl *)Fill.pTexture)->AlphaTex, GX_TEXMAP1);
+                    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR1A1);
+                    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+                    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
+                    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                    nTevStage += 1;
+                    nTexMap += 1;
+                }
+
+
+                GXSetTevOrder(nTevStage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+                ApplyCxform(nTevStage, GX_CC_CPREV, GX_CA_APREV);
+                nTevStage += 1;
+
+                nTevStage = SetTevStage_FactorA(nTevStage, pRenderer);
+            }
+            else
+            {
+                nTexGen = 2;
+                nTexMap = 2;
+                GXSetNumChans(2);
+                GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP1, GX_TEV_SWAP0);
+                GASSERT(Fill.pTexture);
+                if (Fill.WrapMode == Wrap_Clamp)
+                    ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_CLAMP);
+
+
+                else
+                    ((GTextureWiiImpl *)Fill.pTexture)->SetWrapMode(GX_REPEAT);
+                GASSERT(Fill.pTexture);
+                GXLoadTexObj(&((GTextureWiiImpl *)Fill.pTexture)->Tex, GX_TEXMAP0);
+                SetTexgenState(Fill.pTexture, Fill.TextureMatrix, GX_TEXCOORD0, GX_TEXMTX0);
+                GASSERT(Fill2.pTexture);
+                if (Fill2.WrapMode == Wrap_Clamp)
+                    ((GTextureWiiImpl *)Fill2.pTexture)->SetWrapMode(GX_CLAMP);
+
+
+                else
+                    ((GTextureWiiImpl *)Fill2.pTexture)->SetWrapMode(GX_REPEAT);
+
+                GXLoadTexObj(&((GTextureWiiImpl *)Fill2.pTexture)->Tex, GX_TEXMAP1);
+                SetTexgenState(Fill2.pTexture, Fill2.TextureMatrix, GX_TEXCOORD1, GX_TEXMTX1);
+
+
+                unsigned int colorArg0 = ((GTextureWiiImpl *)Fill.pTexture)->IsAlpha ? GX_CC_ONE : GX_CC_TEXC;
+                GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+                GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, colorArg0);
+                GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+                GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                nTevStage += 1;
+
+
+
+                unsigned int colorArg1 = ((GTextureWiiImpl *)Fill2.pTexture)->IsAlpha ? GX_CC_ONE : GX_CC_TEXC;
+                GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR1A1);
+                GXSetTevColorIn(GX_TEVSTAGE1, colorArg1, GX_CC_CPREV, GX_CC_RASC, GX_CC_ZERO);
+                GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_TEXA, GX_CA_APREV, GX_CA_RASA, GX_CA_ZERO);
+                GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                nTevStage += 1;
+
+
+                GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+                ApplyCxform(GX_TEVSTAGE2, GX_CC_CPREV, GX_CA_APREV);
+                nTevStage += 1;
+            }
+        }
+
+
+        if (pRenderer->StencilCounter > 0)
+        {
+            {
+            float TexMatrix[2][4];
+            GMatrix2D mat(pRenderer->ViewportMatrix2);
+            mat *= TransformMatrix;
+
+            TexMatrix[0][0] = mat.M_[0][0];
+            TexMatrix[0][1] = mat.M_[0][1];
+            TexMatrix[0][2] = 0.0f;
+            TexMatrix[0][3] = mat.M_[0][2];
+
+            TexMatrix[1][0] = mat.M_[1][0];
+            TexMatrix[1][1] = mat.M_[1][1];
+            TexMatrix[1][2] = 0.0f;
+            TexMatrix[1][3] = mat.M_[1][2];
+
+            GXLoadTexMtxImm(TexMatrix, GX_TEXMTX7, GX_MTX2x4);
+            GXSetTexCoordGen(nTexGen, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX7);
+            }
+
+
+
+
+            GXLoadTexObj(&pRenderer->AlphaTexture, nTexMap);
+            GXSetTevOrder(nTevStage, nTexGen, nTexMap, GX_COLOR0A0);
+
+
+
+            _GXColor constAlphaColor;
+            constAlphaColor.r = 207; constAlphaColor.g = constAlphaColor.b = 0;
+            constAlphaColor.a = pRenderer->StencilCounter * 10;
+            GXSetTevColor(GX_TEVREG2, constAlphaColor);
+
+            GXSetTevColorIn(nTevStage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+            GXSetTevColorOp(nTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GXSetTevAlphaIn(nTevStage, GX_CA_TEXA, GX_CA_A2, GX_CA_APREV, GX_CA_ZERO);
+            GXSetTevAlphaOp(nTevStage, GX_TEV_COMP_A8_EQ, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+
+            GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+
+            nTevStage += 1;
+            nTexGen += 1;
+        }
+
+
+        nTevStage = SetupTevStagesForBlendMode(nTevStage, pRenderer);
+        GXSetNumTevStages(nTevStage);
+        GXSetNumTexGens(nTexGen);
+    }
+}
 
 // 0x802BEEC0, size 0xE8, line 857
-// GRendererWiiImpl::GFxFillStyle::SetBitmapText(GTexture *, const GRenderer::Cxform &): defined inline in a header, emitted at the end of WAD02.cpp
+inline void GRendererWiiImpl::GFxFillStyle::SetBitmapText(GTexture *ptexture, const GRenderer::Cxform &colorTransform)
+{
+    Mode = FM_BitmapText;
+    Color = GColor(0xFFFFFFFF);
+
+    Fill.pTexture = ptexture;
+    Fill.SampleMode = Sample_Linear;
+    Fill.WrapMode = Wrap_Clamp;
+    Fill.TextureMatrix.SetIdentity();
+
+    SetCxform(colorTransform);
+}
 
 // 0x802C38FC, size 0xCC, line 915
-GTextureWii *GRendererWiiImpl::CreateTexture() {
-    void *t1 = GMemory::Alloc(136);
-    if (t1) {
-        *(int *)t1 = 0x56471e89;
-        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
-    }
-    if (t1) {
-        __ct__17GRefCountBaseImplFv(t1);
-        *(int *)((char *)t1 + 0xc) = (int)__vt__8GTexture;
-        char *t2 = (char *)t1;
-        *(GRendererNode **)(t2 + 0x14) = this->Textures.pNext;
-        *(GRendererNode **)(t2 + 0x10) = &this->Textures;
-        this->Textures.pNext->pPrev = (GRendererNode *)(t2 + 0x10);
-        this->Textures.pNext = (GRendererNode *)(t2 + 0x10);
-        *(int *)(t2 + 0x18) = 0;
-        *(unsigned char *)(t2 + 0x1c) = 0;
-        *(int *)(t2 + 0x20) = 0;
-        *(int *)(t2 + 0xc) = (int)__vt__15GTextureWiiImpl;
-        *(GRendererWiiImpl **)(t2 + 0x24) = this;
-        *(int *)(t2 + 0x2c) = 0;
-        *(int *)(t2 + 0x28) = 0;
-        *(int *)(t2 + 0x30) = 0;
-        *(int *)(t2 + 0x34) = 0;
-    }
-    return (GTextureWii *)t1;
+inline GTextureWii *GRendererWiiImpl::CreateTexture()
+{
+    GTextureWiiImpl *ptexture = new GTextureWiiImpl(this);
+    return ptexture;
 }
 
 // 0x802C38BC, size 0x40, line 922
-// TODO: bool GRendererWiiImpl::GetRenderCaps(GRenderer::RenderCaps *)
+inline bool GRendererWiiImpl::GetRenderCaps(GRenderer::RenderCaps *pcaps)
+{
+    if (!ModeSet)
+    {
+        GFC_DEBUG_WARNING(1, "GRendererWiiImpl::GetRenderCaps fails - video mode not set");
+        return false;
+    }
+
+    RenderCapBits capBits = (RenderCapBits)(Cap_NestedMasks | 0xC | Cap_Index16);
+
+
+
+    pcaps->BlendModes = (1 << Blend_None) | (1 << Blend_Normal) | (1 << Blend_Multiply) | (1 << Blend_Add) | (1 << Blend_Subtract);
+
+    pcaps->VertexFormats = (1 << Vertex_None) | (1 << Vertex_XY16i) | (1 << Vertex_XY16iC32) | (1 << Vertex_XY16iCF32);
+    pcaps->CapBits = capBits | Cap_FillGouraud | Cap_FillGouraudTex | Cap_CxformAdd;
+
+    pcaps->MaxTextureSize = 1024;
+
+    return true;
+}
 
 // 0x802C2F24, size 0x998, line 956
-// TODO: void GRendererWiiImpl::BeginDisplay(GColor, const GViewport &, float, float, float, float)
-//   locals: float dx; float dy; float clipX0; float clipX1; float clipY0; float clipY1; float idm[3][4]; _GXColor WHITE; f
-//           loat nFar; float nNear; float oProjection[4][4]; int i
+inline void GRendererWiiImpl::BeginDisplay(GColor backgroundColor, const GViewport &viewport, float x0, float x1, float y0, float y1)
+
+
+
+{
+    if (!ModeSet)
+    {
+        GFC_DEBUG_WARNING(1, "GRendererWiiImpl::BeginDisplay fails - video mode not set");
+        return;
+    }
+
+    RenderMode = viewport.Flags & GViewport::View_AlphaComposite;
+    Viewport = viewport;
+
+
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT2, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT2, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT3, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT3, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT3, GX_VA_CLR1, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT1, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT6, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_BLUE);
+
+
+
+    float dx = x1 - x0;
+    float dy = y1 - y0;
+    if (dx < 1) dx = 1;
+    if (dy < 1) dy = 1;
+
+    float clipX0 = -1;
+    float clipX1 = 1;
+    float clipY0 = -1;
+    float clipY1 = 1;
+
+
+    ViewportMatrix.SetIdentity();
+
+    ViewportMatrix.M_[0][0] = 2 / dx;
+    ViewportMatrix.M_[1][1] = 2 / dy;
+
+    ViewportMatrix.M_[0][2] = -1 - ViewportMatrix.M_[0][0] * x0;
+    ViewportMatrix.M_[1][2] = -1 - ViewportMatrix.M_[1][1] * y0;
+
+    ViewportMatrix *= UserMatrix;
+
+
+    Viewport.Left = Viewport.Left & ~1;
+    Viewport.Top = Viewport.Top & ~1;
+    Viewport.Width = (Viewport.Width + viewport.Left + 1 - Viewport.Left) & ~1;
+    Viewport.Height = (Viewport.Height + viewport.Top + 1 - Viewport.Top) & ~1;
+
+
+
+
+
+
+    ViewportMatrix2.SetIdentity();
+    ViewportMatrix2.M_[0][0] = (float)Viewport.Width / (float)AlphaTexWidth / dx;
+    ViewportMatrix2.M_[1][1] = (float)Viewport.Height / (float)AlphaTexHeight / dy;
+    ViewportMatrix2.M_[0][2] = (float)(viewport.Left - Viewport.Left) / (float)AlphaTexWidth - ViewportMatrix2.M_[0][0] * x0;
+    ViewportMatrix2.M_[1][2] = (float)(viewport.Top - Viewport.Top) / (float)AlphaTexHeight - ViewportMatrix2.M_[1][1] * y0;
+
+
+    {
+        float oProjection[4][4];
+        float nNear = 0, nFar = 255;
+
+        C_MTXOrtho(oProjection, -1, 1, -1, 1, nNear, nFar);
+        GXSetProjection(oProjection, GX_ORTHOGRAPHIC);
+    }
+
+    if (pRmode->field_rendering && !(viewport.Flags & GViewport::View_IsRenderTexture))
+        GXSetViewportJitter(viewport.Left, viewport.Top, viewport.Width, viewport.Height, 0, 1, VIGetNextField());
+
+    else
+        GXSetViewport(viewport.Left, viewport.Top, viewport.Width, viewport.Height, 0, 1);
+
+    float idm[3][4];
+    PSMTXIdentity(idm);
+    GXLoadPosMtxImm(idm, GX_PNMTX2);
+
+
+    GXSetCurrentMtx(GX_PNMTX2);
+
+
+    BlendModeStack.clear();
+    BlendModeStack.reserve(16);
+    BlendMode = Blend_None;
+    ApplyBlendMode(BlendMode);
+
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+
+    _GXColor BLACK = {0, 0, 0, 0};
+    _GXColor WHITE = {255, 255, 255, 255};
+
+    GXSetFog(GX_FOG_NONE, 0, 1, 0, 1, BLACK);
+    GXSetClipMode(GX_CLIP_DISABLE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetCullMode(GX_CULL_NONE);
+
+    GXSetScissor(viewport.Left, viewport.Top, viewport.Width, viewport.Height);
+
+
+    StencilCounter = 0;
+    DrawingMasks = 0;
+
+
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1A1, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanAmbColor(GX_COLOR0A0, WHITE);
+    GXSetChanAmbColor(GX_COLOR1A1, WHITE);
+    GXSetChanMatColor(GX_COLOR0A0, WHITE);
+    GXSetChanMatColor(GX_COLOR1A1, WHITE);
+
+
+    GXSetNumTexGens(0);
+    GXSetNumIndStages(0);
+
+    for (int i = 0; i < 8; i++)
+    {
+        GXSetTevDirect(i);
+        GXSetTevSwapMode(i, GX_TEV_SWAP0, GX_TEV_SWAP0);
+        GXEnableTexOffsets(i, GX_DISABLE, GX_DISABLE);
+        GXSetTexCoordGen(i, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+
+        GXSetTexCoordScaleManually(i, GX_FALSE, 1, 1);
+        GXSetTexCoordCylWrap(i, GX_FALSE, GX_FALSE);
+    }
+
+
+    if (backgroundColor.GetAlpha() > 0)
+    {
+
+
+
+        ApplyColor(backgroundColor.Raw);
+
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+
+        GXSetNumTevStages(1);
+        GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+
+        GXBegin(GX_QUADS, GX_VTXFMT1, 4);
+        int left = -1, right = 1, bottom = -1, top = 1;
+        GXPosition2f32(right, top);
+        GXPosition2f32(right, bottom);
+        GXPosition2f32(left, bottom);
+        GXPosition2f32(left, top);
+        GXEnd();
+    }
+
+}
 
 // 0x802C2EB4, size 0x70, line 1120
-void GRendererWiiImpl::EndDisplay() {
-    GXSetCurrentMtx(0);
+inline void GRendererWiiImpl::EndDisplay()
+{
+    GXSetCurrentMtx(GX_PNMTX0);
     GXSetNumTevStages(1);
-    GXSetTevOrder(0, 0, 0, 4);
-    GXSetTevOp(0, 0);
-    GXSetClipMode(0);
-    GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetClipMode(GX_CLIP_ENABLE);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 }
 
 // 0x802C2E80, size 0x34, line 1131
-void GRendererWiiImpl::SetMatrix(const GMatrix2D &a0) {
-    this->CurrentMatrix.M_[0][0] = a0.M_[0][0];
-    this->CurrentMatrix.M_[0][1] = a0.M_[0][1];
-    this->CurrentMatrix.M_[0][2] = a0.M_[0][2];
-    this->CurrentMatrix.M_[1][0] = a0.M_[1][0];
-    this->CurrentMatrix.M_[1][1] = a0.M_[1][1];
-    this->CurrentMatrix.M_[1][2] = a0.M_[1][2];
+inline void GRendererWiiImpl::SetMatrix(const GMatrix2D &m)
+{
+    CurrentMatrix = m;
 }
 
 // 0x802C2E4C, size 0x34, line 1136
-void GRendererWiiImpl::SetUserMatrix(const GMatrix2D &a0) {
-    this->UserMatrix.M_[0][0] = a0.M_[0][0];
-    this->UserMatrix.M_[0][1] = a0.M_[0][1];
-    this->UserMatrix.M_[0][2] = a0.M_[0][2];
-    this->UserMatrix.M_[1][0] = a0.M_[1][0];
-    this->UserMatrix.M_[1][1] = a0.M_[1][1];
-    this->UserMatrix.M_[1][2] = a0.M_[1][2];
+inline void GRendererWiiImpl::SetUserMatrix(const GMatrix2D &m)
+{
+    UserMatrix = m;
 }
 
 // 0x802C2E08, size 0x44, line 1142
-void GRendererWiiImpl::SetCxform(const GRenderer::Cxform &a0) {
-    this->CurrentCxform = a0;
+inline void GRendererWiiImpl::SetCxform(const GRenderer::Cxform &cx)
+{
+    CurrentCxform = cx;
 }
 
-#ifdef NON_MATCHING
-// 0x802C2BE8, size 0x220, line 1212. Compiles, but does not match the original code.
-void GRendererWiiImpl::PushBlendMode(GRenderer::BlendType mode) {
-    unsigned long t1 = this->BlendModeStack.BufferSize;
-    int t2 = this->BlendModeStack.Size + 1;
-    unsigned long t3 = t1 & 0x3fffffff;
-    this->BlendModeStack.Size = t2;
-    if (!t2) {
-        if (t1 >> 30) {
-            if (!((t1 >> 30) & 2) || !t3) {
-                if (!((t1 >> 30) & 1)) {
-                    this->BlendModeStack.BufferSize &= 0xc0000000;
-                    if (this->BlendModeStack.Buffer) {
-                        GMemory::Free(this->BlendModeStack.Buffer);
-                    }
-                    this->BlendModeStack.Buffer = 0;
-                }
-            }
-        } else {
-            this->BlendModeStack.BufferSize &= 0xc0000000;
-            if (this->BlendModeStack.Buffer) {
-                GMemory::Free(this->BlendModeStack.Buffer);
-            }
-            this->BlendModeStack.Buffer = 0;
-        }
-    } else if ((unsigned int)t2 > t3 || (unsigned int)t2 <= t3 >> 1) {
-        unsigned int t4 = this->BlendModeStack.Size + (this->BlendModeStack.Size >> 2);
-        if (t1 >> 30) {
-            if (!((t1 >> 30) & 2) || t4 >= t3) {
-                if (!((t1 >> 30) & 1) || t4) {
-                    this->BlendModeStack.BufferSize = (this->BlendModeStack.BufferSize & 0xc0000000) | t4;
-                    if (!t4) {
-                        if (this->BlendModeStack.Buffer) {
-                            GMemory::Free(this->BlendModeStack.Buffer);
-                        }
-                        this->BlendModeStack.Buffer = 0;
-                    } else {
-                        GColor *t5 = this->BlendModeStack.Buffer;
-                        if (t5) {
-                            unsigned int t6 = t4 << 2;
-                            this->BlendModeStack.Buffer = (GColor *)GMemory::Realloc(t5, t6);
-                        } else {
-                            unsigned int t7 = t4 << 2;
-                            void *t8 = GMemory::Alloc(t7);
-                            this->BlendModeStack.Buffer = (GColor *)t8;
-                            memset(t8, 0, t7);
-                        }
-                    }
-                }
-            }
-        } else {
-            this->BlendModeStack.BufferSize = (this->BlendModeStack.BufferSize & 0xc0000000) | t4;
-            if (!t4) {
-                if (this->BlendModeStack.Buffer) {
-                    GMemory::Free(this->BlendModeStack.Buffer);
-                }
-                this->BlendModeStack.Buffer = 0;
-            } else {
-                GColor *t9 = this->BlendModeStack.Buffer;
-                if (t9) {
-                    unsigned int t10 = t4 << 2;
-                    this->BlendModeStack.Buffer = (GColor *)GMemory::Realloc(t9, t10);
-                } else {
-                    unsigned int t11 = t4 << 2;
-                    void *t12 = GMemory::Alloc(t11);
-                    this->BlendModeStack.Buffer = (GColor *)t12;
-                    memset(t12, 0, t11);
-                }
-            }
-        }
-    }
-    this->BlendModeStack.Buffer[t2 - 1].Raw = this->BlendMode;
-    if (mode > 2 && this->BlendMode != mode) {
-        this->BlendMode = mode;
-        if ((unsigned int)mode >= 16) {
-            mode = (GRenderer::BlendType)0;
-        }
-        if (this->RenderMode & 2) {
-            int t13 = *(int *)((char *)"" + mode * 16 + 0x4);
-            if (t13 == 4) {
-                GXSetBlendMode(*(int *)((char *)"" + mode * 16), 1, *(int *)((char *)"" + mode * 16 + 0x8), *(int *)((char *)"" + mode * 16 + 0xc));
-            } else {
-                GXSetBlendMode(*(int *)((char *)"" + mode * 16), t13, *(int *)((char *)"" + mode * 16 + 0x8), *(int *)((char *)"" + mode * 16 + 0xc));
-            }
-            if (!this->DrawingMasks) {
-                GXSetAlphaUpdate((unsigned int)((8 - this->BlendMode) | (this->BlendMode - 8)) >> 31);
-            }
-        } else {
-            GXSetBlendMode(*(int *)((char *)"" + mode * 16), *(int *)((char *)"" + mode * 16 + 0x4), *(int *)((char *)"" + mode * 16 + 0x8), *(int *)((char *)"" + mode * 16 + 0xc));
-        }
+// 0x802C2BE8, size 0x220, line 1212
+inline void GRendererWiiImpl::PushBlendMode(GRenderer::BlendType mode)
+{
+
+
+
+
+
+
+
+
+
+    BlendModeStack.push_back(BlendMode);
+
+    if (mode > Blend_Layer && BlendMode != mode)
+    {
+        BlendMode = mode;
+        ApplyBlendMode(BlendMode);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C29AC, size 0x23C, line 1233. Compiles, but does not match the original code.
-void GRendererWiiImpl::PopBlendMode() {
-    if ((int)this->BlendModeStack.Size) {
-        GRenderer::BlendType newBlendMode = (GRenderer::BlendType)0;
-        int i = this->BlendModeStack.Size - 1;
-        GRenderer::BlendType v1 = newBlendMode;
-        int v2 = i << 2;
-        int i1;
-        for (i1 = 0; i1 < i + 1; i1++) {
-            if (*(int *)((char *)this->BlendModeStack.Buffer + v2) > 2) {
-                newBlendMode = (GRenderer::BlendType)*(int *)((char *)this->BlendModeStack.Buffer + v2);
-                v1 = newBlendMode;
+// 0x802C29AC, size 0x23C, line 1233
+inline void GRendererWiiImpl::PopBlendMode()
+{
+    if (BlendModeStack.size() != 0)
+    {
+
+        BlendType newBlendMode = Blend_None;
+
+        for (int i = BlendModeStack.size() - 1; i >= 0; i--)
+            if (BlendModeStack[i] > Blend_Layer)
+            {
+                newBlendMode = BlendModeStack[i];
                 break;
             }
-            v2 -= 4;
-        }
-        unsigned long t1 = this->BlendModeStack.Size;
-        unsigned long t2 = this->BlendModeStack.BufferSize;
-        unsigned long t3 = t2 & 0x3fffffff;
-        this->BlendModeStack.Size--;
-        if (!this->BlendModeStack.Size) {
-            unsigned int t4 = t2 >> 30;
-            if (t4) {
-                if (!(t4 & 2) || !t3) {
-                    if (!(t4 & 1)) {
-                        this->BlendModeStack.BufferSize &= 0xc0000000;
-                        if (this->BlendModeStack.Buffer) {
-                            GMemory::Free(this->BlendModeStack.Buffer);
-                        }
-                        this->BlendModeStack.Buffer = 0;
-                    }
-                }
-            } else {
-                GColor *t5 = this->BlendModeStack.Buffer;
-                unsigned long t6 = this->BlendModeStack.BufferSize;
-                this->BlendModeStack.BufferSize &= 0xc0000000;
-                if (t5) {
-                    GMemory::Free(t5);
-                }
-                this->BlendModeStack.Buffer = 0;
-            }
-        } else if (this->BlendModeStack.Size > t3 || this->BlendModeStack.Size <= t3 >> 1) {
-            unsigned int t7 = t2 >> 30;
-            unsigned int t8 = this->BlendModeStack.Size + (this->BlendModeStack.Size >> 2);
-            if (t7) {
-                if (!(t7 & 2) || t8 >= t3) {
-                    if (!(t7 & 1) || t8) {
-                        this->BlendModeStack.BufferSize = (this->BlendModeStack.BufferSize & 0xc0000000) | t8;
-                        if (!t8) {
-                            if (this->BlendModeStack.Buffer) {
-                                GMemory::Free(this->BlendModeStack.Buffer);
-                            }
-                            this->BlendModeStack.Buffer = 0;
-                        } else if (this->BlendModeStack.Buffer) {
-                            this->BlendModeStack.Buffer = (GColor *)GMemory::Realloc(this->BlendModeStack.Buffer, t8 << 2);
-                        } else {
-                            unsigned int t9 = t8 << 2;
-                            this->BlendModeStack.Buffer = (GColor *)GMemory::Alloc(t9);
-                            memset(this->BlendModeStack.Buffer, 0, t9);
-                        }
-                    }
-                }
-            } else {
-                unsigned long t10 = this->BlendModeStack.BufferSize;
-                this->BlendModeStack.BufferSize = (t10 & 0xc0000000) | t8;
-                if (!t8) {
-                    GColor *t11 = this->BlendModeStack.Buffer;
-                    if (t11) {
-                        GMemory::Free(t11);
-                    }
-                    this->BlendModeStack.Buffer = 0;
-                } else {
-                    GColor *t12 = this->BlendModeStack.Buffer;
-                    if (t12) {
-                        this->BlendModeStack.Buffer = (GColor *)GMemory::Realloc(t12, t8 << 2);
-                    } else {
-                        unsigned int t13 = t8 << 2;
-                        this->BlendModeStack.Buffer = (GColor *)GMemory::Alloc(t13);
-                        memset(this->BlendModeStack.Buffer, 0, t13);
-                    }
-                }
-            }
-        }
-        if (v1 != this->BlendMode) {
-            this->BlendMode = v1;
-            if ((unsigned int)v1 >= 16) {
-                newBlendMode = (GRenderer::BlendType)0;
-            } else {
-                newBlendMode = v1;
-            }
-            if (this->RenderMode & 2) {
-                int t14 = *(int *)((char *)"" + newBlendMode * 16 + 0x4);
-                if (t14 == 4) {
-                    GXSetBlendMode(*(int *)((char *)"" + newBlendMode * 16), 1, *(int *)((char *)"" + newBlendMode * 16 + 0x8), *(int *)((char *)"" + newBlendMode * 16 + 0xc));
-                } else {
-                    GXSetBlendMode(*(int *)((char *)"" + newBlendMode * 16), t14, *(int *)((char *)"" + newBlendMode * 16 + 0x8), *(int *)((char *)"" + newBlendMode * 16 + 0xc));
-                }
-                if (!this->DrawingMasks) {
-                    GXSetAlphaUpdate(this->BlendMode != 8);
-                }
-            } else {
-                GXSetBlendMode(*(int *)((char *)"" + newBlendMode * 16), *(int *)((char *)"" + newBlendMode * 16 + 0x4), *(int *)((char *)"" + newBlendMode * 16 + 0x8), *(int *)((char *)"" + newBlendMode * 16 + 0xc));
-            }
+
+        BlendModeStack.pop_back();
+
+        if (newBlendMode != BlendMode)
+        {
+            BlendMode = newBlendMode;
+            ApplyBlendMode(BlendMode);
         }
     }
+    else
+    {
+
+        GFC_DEBUG_WARNING(1, "GRendererWiiImpl::PopBlendMode - blend mode stack is empty");
+    }
 }
-#endif
 
 // 0x802C076C, size 0xBC, line 1264
-// TODO: void GRendererWiiImpl::ApplyMatrix(const GMatrix2D &)
-//   locals: float modelViewMatrix[3][4]; GMatrix2D m
+inline void GRendererWiiImpl::ApplyMatrix(const GMatrix2D &matIn)
+{
+    float modelViewMatrix[3][4];
+    PSMTXIdentity(modelViewMatrix);
+
+    GMatrix2D m(ViewportMatrix);
+    m *= matIn;
+
+
+    modelViewMatrix[0][0] = m.M_[0][0];
+    modelViewMatrix[0][1] = m.M_[0][1];
+    modelViewMatrix[0][3] = m.M_[0][2];
+
+    modelViewMatrix[1][0] = m.M_[1][0];
+    modelViewMatrix[1][1] = m.M_[1][1];
+    modelViewMatrix[1][3] = m.M_[1][2];
+
+    GXLoadPosMtxImm(modelViewMatrix, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+}
 
 // 0x802C0698, size 0xD4, line 1286
-// TODO: void GRendererWiiImpl::ApplyMatrix(const GMatrix2D &, float)
-//   locals: float modelViewMatrix[3][4]; GMatrix2D m
+inline void GRendererWiiImpl::ApplyMatrix(const GMatrix2D &matIn, float z)
+{
+    float modelViewMatrix[3][4];
+    PSMTXIdentity(modelViewMatrix);
+
+    GMatrix2D m(ViewportMatrix);
+    m *= matIn;
+
+
+    modelViewMatrix[0][0] = m.M_[0][0];
+    modelViewMatrix[0][1] = m.M_[0][1];
+    modelViewMatrix[0][3] = m.M_[0][2];
+
+    modelViewMatrix[1][0] = m.M_[1][0];
+    modelViewMatrix[1][1] = m.M_[1][1];
+    modelViewMatrix[1][3] = m.M_[1][2];
+
+    modelViewMatrix[2][3] = z;
+
+    GXLoadPosMtxImm(modelViewMatrix, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+}
 
 // 0x802C299C, size 0x10, line 1325
-void GRendererWiiImpl::FillStyleDisable() {
-    this->CurrentStyles[0].Mode = (FillMode)0;
-    this->CurrentStyles[0].Fill.pTexture = 0;
+inline void GRendererWiiImpl::FillStyleDisable()
+{
+    CurrentStyles[FILL_STYLE].Disable();
 }
 
 // 0x802C298C, size 0x10, line 1331
-void GRendererWiiImpl::LineStyleDisable() {
-    this->CurrentStyles[1].Mode = (FillMode)0;
-    this->CurrentStyles[1].Fill.pTexture = 0;
+inline void GRendererWiiImpl::LineStyleDisable()
+{
+    CurrentStyles[LINE_STYLE].Disable();
 }
 
 // 0x802C293C, size 0x50, line 1339
-// TODO: void GRendererWiiImpl::FillStyleColor(GColor)
+inline void GRendererWiiImpl::FillStyleColor(GColor color)
+{
+    CurrentStyles[FILL_STYLE].SetColor(CurrentCxform.Transform(color));
+}
 
 // 0x802C28EC, size 0x50, line 1347
-// TODO: void GRendererWiiImpl::LineStyleColor(GColor)
+inline void GRendererWiiImpl::LineStyleColor(GColor color)
+{
+    CurrentStyles[LINE_STYLE].SetColor(CurrentCxform.Transform(color));
+}
 
 // 0x802C27EC, size 0x100, line 1352
-void GRendererWiiImpl::FillStyleBitmap(const GRenderer::FillTexture *a0) {
-    *(int *)((char *)this + 0x19c) = *(int *)((char *)this + 0x88);
-    GRendererWiiImpl::GFxFillStyle *t1 = this->CurrentStyles + 0;
-    t1->Mode = (FillMode)2;
-    t1->Fill.pTexture = a0->pTexture;
-    GMatrix2D &t2 = t1->Fill.TextureMatrix;
-    t2.M_[0][0] = a0->TextureMatrix.M_[0][0];
-    t2.M_[0][1] = a0->TextureMatrix.M_[0][1];
-    t2.M_[0][2] = a0->TextureMatrix.M_[0][2];
-    t2.M_[1][0] = a0->TextureMatrix.M_[1][0];
-    t2.M_[1][1] = a0->TextureMatrix.M_[1][1];
-    t2.M_[1][2] = a0->TextureMatrix.M_[1][2];
-    t1->Fill.WrapMode = a0->WrapMode;
-    t1->Fill.SampleMode = a0->SampleMode;
-    t1->Color.Raw = -1;
-    *(int *)((char *)this + 0x198) = *(int *)((char *)this + 0x84);
-    *(int *)((char *)this + 0x1a0) = *(int *)((char *)this + 0x8c);
-    *(int *)((char *)this + 0x1a4) = *(int *)((char *)this + 0x90);
-    *(int *)((char *)this + 0x1a8) = *(int *)((char *)this + 0x94);
-    *(int *)((char *)this + 0x1ac) = *(int *)((char *)this + 0x98);
-    *(int *)((char *)this + 0x1b0) = *(int *)((char *)this + 0x9c);
-    *(int *)((char *)this + 0x1b4) = *(int *)((char *)this + 0xa0);
-    if (t1->BitmapColorTransform.M_[0][1] > 1.0f || t1->BitmapColorTransform.M_[1][1] > 1.0f || t1->BitmapColorTransform.M_[2][1] > 1.0f || t1->BitmapColorTransform.M_[3][1] > 1.0f) {
-        t1->HasNonzeroAdditiveCxform = true;
-    } else {
-        t1->HasNonzeroAdditiveCxform = false;
-    }
+inline void GRendererWiiImpl::FillStyleBitmap(const GRenderer::FillTexture *pfill)
+{
+    CurrentStyles[FILL_STYLE].SetBitmap(pfill, CurrentCxform);
 }
 
-#ifdef NON_MATCHING
-// 0x802C25D4, size 0x218, line 1358. Compiles, but does not match the original code.
-void GRendererWiiImpl::FillStyleGouraud(GRenderer::GouraudFillType a0, const GRenderer::FillTexture *a1, const GRenderer::FillTexture *a2, const GRenderer::FillTexture *a3) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    if ((a1 || a2) || a3) {
-        const GRenderer::FillTexture *v1;
-        if (!a1) {
-            v1 = a2;
-        } else {
-            v1 = a1;
-        }
-        this->CurrentStyles[0].Mode = (FillMode)2;
-        float t1 = *(int *)((char *)this + 0x88);
-        this->CurrentStyles[0].Fill = *v1;
-        *(int *)((char *)this + 0x19c) = t1;
-        float t2 = this->CurrentStyles[0].BitmapColorTransform.M_[0][1];
-        this->CurrentStyles[0].Color.Raw = -1;
-        *(int *)((char *)this + 0x198) = *(int *)((char *)this + 0x84);
-        *(int *)((char *)this + 0x1a0) = *(int *)((char *)this + 0x8c);
-        *(int *)((char *)this + 0x1a4) = *(int *)((char *)this + 0x90);
-        *(int *)((char *)this + 0x1a8) = *(int *)((char *)this + 0x94);
-        *(int *)((char *)this + 0x1ac) = *(int *)((char *)this + 0x98);
-        *(int *)((char *)this + 0x1b0) = *(int *)((char *)this + 0x9c);
-        *(int *)((char *)this + 0x1b4) = *(int *)((char *)this + 0xa0);
-        if (((t2 > 1.0f || this->CurrentStyles[0].BitmapColorTransform.M_[1][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[2][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[3][1] > 1.0f) {
-            this->CurrentStyles[0].HasNonzeroAdditiveCxform = true;
-        } else {
-            this->CurrentStyles[0].HasNonzeroAdditiveCxform = false;
-        }
-        if (a2) {
-            this->CurrentStyles[0].Fill2 = *a2;
-        }
-    } else {
-        this->CurrentStyles[0].BitmapColorTransform = this->CurrentCxform;
-        if (((this->CurrentStyles[0].BitmapColorTransform.M_[0][1] > 1.0f || this->CurrentStyles[0].BitmapColorTransform.M_[1][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[2][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[3][1] > 1.0f) {
-            this->CurrentStyles[0].HasNonzeroAdditiveCxform = true;
-        } else {
-            this->CurrentStyles[0].HasNonzeroAdditiveCxform = false;
-        }
-        this->CurrentStyles[0].Fill.pTexture = 0;
-    }
-    this->CurrentStyles[0].Mode = (FillMode)3;
-    this->CurrentStyles[0].GouraudType = a0;
+// 0x802C25D4, size 0x218, line 1358
+inline void GRendererWiiImpl::FillStyleGouraud(GRenderer::GouraudFillType gfill, const GRenderer::FillTexture *ptexture0, const GRenderer::FillTexture *ptexture1, const GRenderer::FillTexture *ptexture2)
+
+
+
+{
+    CurrentStyles[FILL_STYLE].SetGouraudFill(gfill, ptexture0, ptexture1, ptexture2, CurrentCxform);
 }
-#endif
 
 // 0x802C25C8, size 0xC, line 1366
-void GRendererWiiImpl::SetVertexData(const void *a0, int a1, GRenderer::VertexFormat a2, GRenderer::CacheProvider *a3) {
-    this->pVertexData = (void *)a0;
-    this->VertexFmt = a2;
+inline void GRendererWiiImpl::SetVertexData(const void *pvertices, int numVertices, GRenderer::VertexFormat vf, GRenderer::CacheProvider *pcache)
+{
+    pVertexData = (void *)pvertices;
+    VertexFmt = vf;
+
+
+
+    CacheList.VerifyCachedData(this, pcache, CacheNode::Buffer_Vertex, (pvertices != 0), numVertices, ((pvertices && numVertices > 0) ? *((short *)pvertices) : 0));
+
 }
 
 // 0x802C25BC, size 0xC, line 1377
-void GRendererWiiImpl::SetIndexData(const void *a0, int a1, GRenderer::IndexFormat a2, GRenderer::CacheProvider *a3) {
-    this->pIndexData = (void *)a0;
-    this->IndexFmt = a2;
+inline void GRendererWiiImpl::SetIndexData(const void *pindices, int numIndices, GRenderer::IndexFormat idxf, GRenderer::CacheProvider *pcache)
+{
+    pIndexData = (void *)pindices;
+    IndexFmt = idxf;
+
+
+
+    CacheList.VerifyCachedData(this, pcache, CacheNode::Buffer_Index, (pindices != 0), numIndices, ((pindices && numIndices > 0) ? *((short *)pindices) : 0));
+
 }
 
 // 0x802C25B8, size 0x4, line 1388
-void GRendererWiiImpl::ReleaseCachedData(GRenderer::CachedData *a0, GRenderer::CachedDataType a1) {
+inline void GRendererWiiImpl::ReleaseCachedData(GRenderer::CachedData *pdata, GRenderer::CachedDataType type)
+{
+
+    CacheList.ReleaseCachedData(pdata, type);
 }
 
-#ifdef NON_MATCHING
-// 0x802C21CC, size 0x3DC, line 1397. Compiles, but does not match the original code.
-void GRendererWiiImpl::DrawIndexedTriList(int a0, int a1, int a2, int a3, int a4) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    GColor c1;
-    GColor tmp1;
-    GColor c;
-    unsigned char t5;
-    unsigned char t8;
-    unsigned char t13;
-    unsigned char t22;
-    unsigned char t25;
-    unsigned char t30;
-    unsigned char t39;
-    unsigned char t42;
-    unsigned char t47;
-    unsigned char t6;
-    unsigned char t9;
-    unsigned char t14;
-    unsigned char t23;
-    unsigned char t26;
-    unsigned char t31;
-    unsigned char t40;
-    unsigned char t43;
-    unsigned char t48;
-    int t2;
-    int t19;
-    int t36;
-    int t1;
-    int t18;
-    int t35;
-    int t4;
-    unsigned char t7;
-    unsigned char t10;
-    int t12;
-    unsigned char t15;
-    int t16;
-    int t21;
-    unsigned char t24;
-    unsigned char t27;
-    int t29;
-    unsigned char t32;
-    int t33;
-    int t38;
-    unsigned char t41;
-    unsigned char t44;
-    int t46;
-    unsigned char t49;
-    int t50;
-    int t3;
-    int t11;
-    int v3;
-    int t20;
-    int t28;
-    int v6;
-    int t37;
-    int t45;
-    int v9;
-    unsigned short i;
-    int v2;
-    int v4;
-    int v5;
-    int v7;
-    int v8;
-    int t17;
-    int t34;
-    int t51;
-    if (!*(int *)((char *)this + 0xfc) && *(int *)((char *)this + 0xf8) > 0) {
+// 0x802C21CC, size 0x3DC, line 1397
+inline void GRendererWiiImpl::DrawIndexedTriList(int baseVertexIndex, int minVertexIndex, int numVertices, int startIndex, int triangleCount)
+
+{
+
+    if (!DrawingMasks && StencilCounter > 0)
+
         GXInvalidateTexAll();
+
+
+    if (!ModeSet)
+        return;
+
+
+    if (!pVertexData || !pIndexData || !IndexFmt || IndexFmt == Index_32)
+    {
+        GFC_DEBUG_WARNING(!pVertexData, "GRendererWiiImpl::DrawIndexedTriList failed, vertex data not specified");
+        GFC_DEBUG_WARNING(!pIndexData, "GRendererWiiImpl::DrawIndexedTriList failed, index data not specified");
+        GFC_DEBUG_WARNING(!IndexFmt, "GRendererWiiImpl::DrawIndexedTriList failed, index buffer format not specified");
+        GFC_DEBUG_WARNING(IndexFmt == Index_32, "GRendererWiiImpl::DrawIndexedTriList failed, 32 bit indices are not supported");
+        return;
     }
-    if (*(unsigned char *)((char *)this + 0x11) && *(int *)((char *)this + 0xe4) && *(int *)((char *)this + 0xe0) && *(int *)((char *)this + 0xf4)) {
-        if (*(int *)((char *)this + 0xf4) != 2) {
-            if (*(int *)((char *)this + 0xf0) != 1) {
-                if (*(int *)((char *)this + 0xf0) != 3) {
-                    if (*(int *)((char *)this + 0xf0) == 4) {
-                        t1 = *(int *)((char *)this + 0xe0) + (a3 << 1);
-                        t2 = *(int *)((char *)this + 0xe4) + a0 * 12;
-                        ((GRendererWiiImpl::GFxFillStyle *)this->CurrentStyles)->Apply(this, this->CurrentMatrix);
-                        if (*(int *)((char *)this + 0xfc) > 0) {
-                            this->ApplyMatrix(this->CurrentMatrix, (float)(-(*(int *)((char *)this + 0xf8)) * 10));
-                        } else {
-                            this->ApplyMatrix(this->CurrentMatrix);
-                        }
-                        GXClearVtxDesc();
-                        DCFlushRange((void *)t2, a2 * 12);
-                        GXInvalidateVtxCache();
-                        if (*(int *)((char *)this + 0xf0) != 1) {
-                            if (*(int *)((char *)this + 0xf0) != 3) {
-                                if (*(int *)((char *)this + 0xf0) == 4) {
-                                    GXSetVtxDesc(9, 1);
-                                    GXSetVtxDesc(11, 1);
-                                    GXSetVtxDesc(12, 1);
-                                    t3 = (a4 << 2) - a4;
-                                    GXBegin(144, 3, (unsigned short)t3);
-                                    i = 0;
-                                    while (i < t3) {
-                                        t4 = t2 + *(unsigned short *)((char *)t1 + (i & 65535) * 2) * 12;
-                                        GXPosition2s16(*(short *)((char *)t2 + *(unsigned short *)((char *)t1 + (i & 65535) * 2) * 12), *(short *)((char *)t4 + 0x2));
-                                        __ct__6GColorFUl(&tmp1, *(int *)((char *)t4 + 0x4));
-                                        __ct__6GColorFUl(&c1, *(int *)((char *)t4 + 0x8));
-                                        t5 = tmp1.GetAlpha();
-                                        t6 = tmp1.GetRed();
-                                        t7 = tmp1.GetGreen();
-                                        GXColor4u8(tmp1.GetBlue(), t7, t6, t5);
-                                        t8 = c1.GetAlpha();
-                                        t9 = c1.GetRed();
-                                        t10 = c1.GetGreen();
-                                        GXColor4u8(c1.GetBlue(), t10, t9, t8);
-                                        i++;
-                                    }
-                                    GXEnd();
-                                }
-                            } else {
-                                GXSetVtxDesc(9, 1);
-                                GXSetVtxDesc(11, 1);
-                                t11 = (a4 << 2) - a4;
-                                GXBegin(144, 3, (unsigned short)t11);
-                                v2 = 0;
-                                while ((unsigned short)v2 < t11) {
-                                    t12 = t2 + (*(unsigned short *)((char *)t1 + (v2 & 65535) * 2) << 3);
-                                    GXPosition2s16(*(short *)((char *)t2 + *(unsigned short *)((char *)t1 + (v2 & 65535) * 2) * 8), *(short *)((char *)t12 + 0x2));
-                                    __ct__6GColorFUl(&c, *(int *)((char *)t12 + 0x4));
-                                    t13 = c.GetAlpha();
-                                    t14 = c.GetRed();
-                                    t15 = c.GetGreen();
-                                    GXColor4u8(c.GetBlue(), t15, t14, t13);
-                                    v2++;
-                                }
-                                GXEnd();
-                            }
-                        } else {
-                            GXSetVtxDesc(9, 1);
-                            t16 = (a4 << 2) - a4;
-                            GXBegin(144, 3, (unsigned short)t16);
-                            v3 = 0;
-                            while ((unsigned short)v3 < t16) {
-                                GXPosition2s16(*(short *)((char *)t2 + *(unsigned short *)((char *)t1 + (v3 & 65535) * 2) * 4), *(short *)((char *)(t2 + (*(unsigned short *)((char *)t1 + (v3 & 65535) * 2) << 2)) + 0x2));
-                                v3++;
-                            }
-                            GXEnd();
-                        }
-                        t17 = *(int *)((char *)this + 0xdc);
-                        *(int *)((char *)this + 0xd4) = *(int *)((char *)this + 0xd4) + a4;
-                        *(int *)((char *)this + 0xdc) = t17 + 1;
-                        GXSetAlphaCompare(7, 0, 0, 7, 0);
-                    }
-                } else {
-                    t18 = *(int *)((char *)this + 0xe0) + (a3 << 1);
-                    t19 = *(int *)((char *)this + 0xe4) + a0 * 8;
-                    ((GRendererWiiImpl::GFxFillStyle *)this->CurrentStyles)->Apply(this, this->CurrentMatrix);
-                    if (*(int *)((char *)this + 0xfc) > 0) {
-                        this->ApplyMatrix(this->CurrentMatrix, (float)(-(*(int *)((char *)this + 0xf8)) * 10));
-                    } else {
-                        this->ApplyMatrix(this->CurrentMatrix);
-                    }
-                    GXClearVtxDesc();
-                    DCFlushRange((void *)t19, a2 * 8);
-                    GXInvalidateVtxCache();
-                    if (*(int *)((char *)this + 0xf0) != 1) {
-                        if (*(int *)((char *)this + 0xf0) != 3) {
-                            if (*(int *)((char *)this + 0xf0) == 4) {
-                                GXSetVtxDesc(9, 1);
-                                GXSetVtxDesc(11, 1);
-                                GXSetVtxDesc(12, 1);
-                                t20 = (a4 << 2) - a4;
-                                GXBegin(144, 2, (unsigned short)t20);
-                                v4 = 0;
-                                while ((unsigned short)v4 < t20) {
-                                    t21 = t19 + *(unsigned short *)((char *)t18 + (v4 & 65535) * 2) * 12;
-                                    GXPosition2s16(*(short *)((char *)t19 + *(unsigned short *)((char *)t18 + (v4 & 65535) * 2) * 12), *(short *)((char *)t21 + 0x2));
-                                    __ct__6GColorFUl(&tmp1, *(int *)((char *)t21 + 0x4));
-                                    __ct__6GColorFUl(&c1, *(int *)((char *)t21 + 0x8));
-                                    t22 = tmp1.GetAlpha();
-                                    t23 = tmp1.GetRed();
-                                    t24 = tmp1.GetGreen();
-                                    GXColor4u8(tmp1.GetBlue(), t24, t23, t22);
-                                    t25 = c1.GetAlpha();
-                                    t26 = c1.GetRed();
-                                    t27 = c1.GetGreen();
-                                    GXColor4u8(c1.GetBlue(), t27, t26, t25);
-                                    v4++;
-                                }
-                                GXEnd();
-                            }
-                        } else {
-                            GXSetVtxDesc(9, 1);
-                            GXSetVtxDesc(11, 1);
-                            t28 = (a4 << 2) - a4;
-                            GXBegin(144, 2, (unsigned short)t28);
-                            v5 = 0;
-                            while ((unsigned short)v5 < t28) {
-                                t29 = t19 + (*(unsigned short *)((char *)t18 + (v5 & 65535) * 2) << 3);
-                                GXPosition2s16(*(short *)((char *)t19 + *(unsigned short *)((char *)t18 + (v5 & 65535) * 2) * 8), *(short *)((char *)t29 + 0x2));
-                                __ct__6GColorFUl(&c, *(int *)((char *)t29 + 0x4));
-                                t30 = c.GetAlpha();
-                                t31 = c.GetRed();
-                                t32 = c.GetGreen();
-                                GXColor4u8(c.GetBlue(), t32, t31, t30);
-                                v5++;
-                            }
-                            GXEnd();
-                        }
-                    } else {
-                        GXSetVtxDesc(9, 1);
-                        t33 = (a4 << 2) - a4;
-                        GXBegin(144, 2, (unsigned short)t33);
-                        v6 = 0;
-                        while ((unsigned short)v6 < t33) {
-                            GXPosition2s16(*(short *)((char *)t19 + *(unsigned short *)((char *)t18 + (v6 & 65535) * 2) * 4), *(short *)((char *)(t19 + (*(unsigned short *)((char *)t18 + (v6 & 65535) * 2) << 2)) + 0x2));
-                            v6++;
-                        }
-                        GXEnd();
-                    }
-                    t34 = *(int *)((char *)this + 0xdc);
-                    *(int *)((char *)this + 0xd4) = *(int *)((char *)this + 0xd4) + a4;
-                    *(int *)((char *)this + 0xdc) = t34 + 1;
-                    GXSetAlphaCompare(7, 0, 0, 7, 0);
-                }
-            } else {
-                t35 = *(int *)((char *)this + 0xe0) + (a3 << 1);
-                t36 = *(int *)((char *)this + 0xe4) + a0 * 4;
-                ((GRendererWiiImpl::GFxFillStyle *)this->CurrentStyles)->Apply(this, this->CurrentMatrix);
-                if (*(int *)((char *)this + 0xfc) > 0) {
-                    this->ApplyMatrix(this->CurrentMatrix, (float)(-(*(int *)((char *)this + 0xf8)) * 10));
-                } else {
-                    this->ApplyMatrix(this->CurrentMatrix);
-                }
-                GXClearVtxDesc();
-                DCFlushRange((void *)t36, a2 * 4);
-                GXInvalidateVtxCache();
-                if (*(int *)((char *)this + 0xf0) != 1) {
-                    if (*(int *)((char *)this + 0xf0) != 3) {
-                        if (*(int *)((char *)this + 0xf0) == 4) {
-                            GXSetVtxDesc(9, 1);
-                            GXSetVtxDesc(11, 1);
-                            GXSetVtxDesc(12, 1);
-                            t37 = (a4 << 2) - a4;
-                            GXBegin(144, 0, (unsigned short)t37);
-                            v7 = 0;
-                            while ((unsigned short)v7 < t37) {
-                                t38 = t36 + *(unsigned short *)((char *)t35 + (v7 & 65535) * 2) * 12;
-                                GXPosition2s16(*(short *)((char *)t36 + *(unsigned short *)((char *)t35 + (v7 & 65535) * 2) * 12), *(short *)((char *)t38 + 0x2));
-                                __ct__6GColorFUl(&tmp1, *(int *)((char *)t38 + 0x4));
-                                __ct__6GColorFUl(&c1, *(int *)((char *)t38 + 0x8));
-                                t39 = tmp1.GetAlpha();
-                                t40 = tmp1.GetRed();
-                                t41 = tmp1.GetGreen();
-                                GXColor4u8(tmp1.GetBlue(), t41, t40, t39);
-                                t42 = c1.GetAlpha();
-                                t43 = c1.GetRed();
-                                t44 = c1.GetGreen();
-                                GXColor4u8(c1.GetBlue(), t44, t43, t42);
-                                v7++;
-                            }
-                            GXEnd();
-                        }
-                    } else {
-                        GXSetVtxDesc(9, 1);
-                        GXSetVtxDesc(11, 1);
-                        t45 = (a4 << 2) - a4;
-                        GXBegin(144, 0, (unsigned short)t45);
-                        v8 = 0;
-                        while ((unsigned short)v8 < t45) {
-                            t46 = t36 + (*(unsigned short *)((char *)t35 + (v8 & 65535) * 2) << 3);
-                            GXPosition2s16(*(short *)((char *)t36 + *(unsigned short *)((char *)t35 + (v8 & 65535) * 2) * 8), *(short *)((char *)t46 + 0x2));
-                            __ct__6GColorFUl(&c, *(int *)((char *)t46 + 0x4));
-                            t47 = c.GetAlpha();
-                            t48 = c.GetRed();
-                            t49 = c.GetGreen();
-                            GXColor4u8(c.GetBlue(), t49, t48, t47);
-                            v8++;
-                        }
-                        GXEnd();
-                    }
-                } else {
-                    GXSetVtxDesc(9, 1);
-                    t50 = (a4 << 2) - a4;
-                    GXBegin(144, 0, (unsigned short)t50);
-                    v9 = 0;
-                    while ((unsigned short)v9 < t50) {
-                        GXPosition2s16(*(short *)((char *)t36 + *(unsigned short *)((char *)t35 + (v9 & 65535) * 2) * 4), *(short *)((char *)(t36 + (*(unsigned short *)((char *)t35 + (v9 & 65535) * 2) << 2)) + 0x2));
-                        v9++;
-                    }
-                    GXEnd();
-                }
-                t51 = *(int *)((char *)this + 0xdc);
-                *(int *)((char *)this + 0xd4) = *(int *)((char *)this + 0xd4) + a4;
-                *(int *)((char *)this + 0xdc) = t51 + 1;
-                GXSetAlphaCompare(7, 0, 0, 7, 0);
-            }
+
+
+
+    unsigned short vertexStride;
+    _GXVtxFmt vf;
+    switch (VertexFmt)
+    {
+    case Vertex_XY16i:
+
+        vertexStride = 2 * sizeof(short);
+        vf = GX_VTXFMT0;
+        break;
+
+    case Vertex_XY16iC32:
+
+        vertexStride = 2 * sizeof(short) + 4;
+        vf = GX_VTXFMT2;
+        break;
+
+    case Vertex_XY16iCF32:
+
+        vertexStride = 2 * sizeof(short) + 8;
+        vf = GX_VTXFMT3;
+        break;
+
+    default:
+        GFC_DEBUG_WARNING(1, "GRendererWiiImpl::DrawIndexedTriList failed, unsupported vertex format");
+        return;
+    }
+
+
+    short *pVerts16 = (short *)((unsigned char *)pVertexData + baseVertexIndex * vertexStride);
+
+
+
+    unsigned short *pindices16 = (unsigned short *)pIndexData + startIndex;
+
+
+    CurrentStyles[FILL_STYLE].Apply(this, CurrentMatrix);
+
+
+    if (DrawingMasks > 0)
+        ApplyMatrix(CurrentMatrix, -StencilCounter * 10);
+    else
+        ApplyMatrix(CurrentMatrix);
+
+
+
+
+    GXClearVtxDesc();
+    DCFlushRange(pVerts16, numVertices * vertexStride);
+    GXInvalidateVtxCache();
+
+    switch (VertexFmt)
+    {
+    case Vertex_XY16i:
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+
+        GXBegin(GX_TRIANGLES, vf, triangleCount * 3);
+        for (unsigned short i = 0; i < triangleCount * 3; i++)
+        {
+            unsigned short index = pindices16[i];
+            GXPosition2s16(pVerts16[index * 2], pVerts16[index * 2 + 1]);
         }
+        GXEnd();
+        break;
+
+    case Vertex_XY16iC32:
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+
+        GXBegin(GX_TRIANGLES, vf, triangleCount * 3);
+        for (unsigned short i = 0; i < triangleCount * 3; i++)
+        {
+            unsigned short index = pindices16[i];
+            GXPosition2s16(((VertexXY16iC32 *)pVerts16)[index].x, ((VertexXY16iC32 *)pVerts16)[index].y);
+            GColor c(((VertexXY16iC32 *)pVerts16)[index].Color);
+            GXColor4u8(c.GetBlue(), c.GetGreen(), c.GetRed(), c.GetAlpha());
+        }
+        GXEnd();
+        break;
+
+    case Vertex_XY16iCF32:
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_CLR1, GX_DIRECT);
+
+        GXBegin(GX_TRIANGLES, vf, triangleCount * 3);
+        for (unsigned short i = 0; i < triangleCount * 3; i++)
+        {
+            unsigned short index = pindices16[i];
+            GXPosition2s16(((VertexXY16iCF32 *)pVerts16)[index].x, ((VertexXY16iCF32 *)pVerts16)[index].y);
+            GColor c(((VertexXY16iCF32 *)pVerts16)[index].Color);
+            GColor c1(((VertexXY16iCF32 *)pVerts16)[index].FactorsColor);
+            GXColor4u8(c.GetBlue(), c.GetGreen(), c.GetRed(), c.GetAlpha());
+            GXColor4u8(c1.GetBlue(), c1.GetGreen(), c1.GetRed(), c1.GetAlpha());
+        }
+        GXEnd();
+        break;
     }
+
+    RenderStats.Triangles += triangleCount;
+    RenderStats.Primitives++;
+
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
-#endif
 
-// 0x802C0880, size 0x194C, line 1527
-// TODO: void GRendererWiiImpl::DrawLineStrip(int, int)
-//   locals: short *pVerts16; unsigned short nIdx
+// 0x802C0880, size 0x194C, line 1527 (does not match yet)
+inline void GRendererWiiImpl::DrawLineStrip(int baseVertexIndex, int lineCount)
+{
+    if (!ModeSet)
+        return;
 
-#ifdef NON_MATCHING
-// 0x802BEB78, size 0x344, line 1585. Compiles, but does not match the original code.
-void GRendererWiiImpl::DrawBitmaps(GRenderer::BitmapDesc *a0, int a1, int a2, int a3, const GTexture *a4, const GMatrix2D &a5, GRenderer::CacheProvider *a6) {
-int d__ __attribute__((aligned(16))); (void)d__;
-    if (*(unsigned char *)((char *)this + 0x11) && a0) {
-        if (a4) {
-            if (a4) {
-                int v1 = 0;
-                if (a0 && a1) {
-                    v1 = 1;
-                }
-                int v2 = 0;
-                if (v1) {
-                    v2 = (int)*(float *)a0;
-                }
-                this->CacheList.VerifyCachedData(this, a6, (CacheNode::BufferType)3, a0 != 0, a1, v2);
-                if (!*(int *)((char *)this + 0xfc) && *(int *)((char *)this + 0xf8) > 0) {
-                    GXInvalidateTexAll();
-                }
-                SetBitmapText__Q216GRendererWiiImpl12GFxFillStyleFP8GTextureRCQ29GRenderer6Cxform(&this->CurrentStyles[2], (void *)a4, &this->CurrentCxform);
-                this->CurrentStyles[2].Apply(this, a5);
-                if (*(int *)((char *)this + 0xfc) > 0) {
-                    this->ApplyMatrix(a5, (float)(-(*(int *)((char *)this + 0xf8)) * 10));
-                } else {
-                    this->ApplyMatrix(a5);
-                }
-                GXClearVtxDesc();
-                GXSetVtxDesc(9, 1);
-                GXSetVtxDesc(11, 1);
-                GXSetVtxDesc(13, 1);
-                GXBegin(128, 4, (a3 & 16383) << 2);
-                int ibitmap = 0;
-                while (ibitmap < a3) {
-                    int t1 = ibitmap + a2;
-                    GXPosition2f32(*(float *)&a0[t1], *(float *)((char *)&a0[t1] + 0x4));
-                    unsigned char t2 = a0[t1].Color.GetAlpha();
-                    unsigned char t3 = a0[t1].Color.GetBlue();
-                    unsigned char t4 = a0[t1].Color.GetGreen();
-                    GXColor4u8(a0[t1].Color.GetRed(), t4, t3, t2);
-                    GXTexCoord2f32(*(float *)((char *)&a0[t1] + 0x10), *(float *)((char *)&a0[t1] + 0x14));
-                    GXPosition2f32(*(float *)((char *)&a0[t1] + 0x8), *(float *)((char *)&a0[t1] + 0x4));
-                    unsigned char t5 = a0[t1].Color.GetAlpha();
-                    unsigned char t6 = a0[t1].Color.GetBlue();
-                    unsigned char t7 = a0[t1].Color.GetGreen();
-                    GXColor4u8(a0[t1].Color.GetRed(), t7, t6, t5);
-                    GXTexCoord2f32(*(float *)((char *)&a0[t1] + 0x18), *(float *)((char *)&a0[t1] + 0x14));
-                    GXPosition2f32(*(float *)((char *)&a0[t1] + 0x8), *(float *)((char *)&a0[t1] + 0xc));
-                    unsigned char t8 = a0[t1].Color.GetAlpha();
-                    unsigned char t9 = a0[t1].Color.GetBlue();
-                    unsigned char t10 = a0[t1].Color.GetGreen();
-                    GXColor4u8(a0[t1].Color.GetRed(), t10, t9, t8);
-                    GXTexCoord2f32(*(float *)((char *)&a0[t1] + 0x18), *(float *)((char *)&a0[t1] + 0x1c));
-                    GXPosition2f32(*(float *)&a0[t1], *(float *)((char *)&a0[t1] + 0xc));
-                    unsigned char t11 = a0[t1].Color.GetAlpha();
-                    unsigned char t12 = a0[t1].Color.GetBlue();
-                    unsigned char t13 = a0[t1].Color.GetGreen();
-                    GXColor4u8(a0[t1].Color.GetRed(), t13, t12, t11);
-                    GXTexCoord2f32(*(float *)((char *)&a0[t1] + 0x10), *(float *)((char *)&a0[t1] + 0x1c));
-                    ibitmap++;
-                }
-                GXEnd();
-                int t14 = *(int *)((char *)this + 0xd4);
-                *(int *)((char *)this + 0xdc) = *(int *)((char *)this + 0xdc) + 1;
-                *(int *)((char *)this + 0xd4) = t14 + (a3 << 1);
-                GXSetAlphaCompare(7, 0, 0, 7, 0);
-            }
-        }
+
+    if (!pVertexData)
+    {
+        GFC_DEBUG_WARNING(!pVertexData, "GRendererWiiImpl::DrawLineStrip failed, vertex data not specified");
+        return;
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802BE98C, size 0x1E8, line 1675. Compiles, but does not match the original code.
-void GRendererWiiImpl::BeginSubmitMask(GRenderer::SubmitMaskMode maskMode) {
-    if (this->ModeSet) {
-        GXSetColorUpdate(0);
-        GXSetAlphaUpdate(0);
-        switch (maskMode) {
-        case (GRenderer::SubmitMaskMode)0:
-            GXSetZMode(1, 7, 1);
-            GXSetCurrentMtx(60);
-            GXSetNumTevStages(1);
-            GXSetNumTexGens(0);
-            GXSetTevOrder(0, 255, 255, 4);
-            GXSetTevColorIn(0, 15, 15, 15, 12);
-            GXSetTevColorOp(0, 0, 0, 0, 0, 0);
-            GXSetTevKAlphaSel(0, 0);
-            GXSetTevAlphaIn(0, 7, 7, 7, 6);
-            GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
-            GXClearVtxDesc();
-            GXSetVtxDesc(9, 1);
-            GXBegin(128, 6, 4);
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -320;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -240;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -254;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = 320;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -240;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -254;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = 320;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = 240;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -254;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -320;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = 240;
-            *(unsigned short *)((char *)0xcc010000 - 0x8000) = -254;
-            GXSetDstAlpha(0, 0);
-            this->BlendMode = (GRenderer::BlendType)15;
-            this->StencilCounter = 1;
-            break;
-        case (GRenderer::SubmitMaskMode)1:
-            GXSetZMode(1, 4, 1);
-            this->StencilCounter++;
-            break;
-        case (GRenderer::SubmitMaskMode)2:
-            GXSetZMode(0, 7, 0);
-            this->StencilCounter--;
-            break;
-        }
-        this->DrawingMasks = 1;
+
+    CurrentStyles[LINE_STYLE].Apply(this, CurrentMatrix);
+
+    ApplyMatrix(CurrentMatrix);
+
+
+
+
+
+    if (VertexFmt != Vertex_XY16i)
+    {
+        GFC_DEBUG_WARNING(1, "GRendererWiiImpl::DrawLineStrip failed, unsupported vertex format");
+        return;
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802BE834, size 0x158, line 1779. Compiles, but does not match the original code.
-void GRendererWiiImpl::EndSubmitMask() {
-    if (this->ModeSet) {
-        this->DrawingMasks = 0;
-        GXSetColorUpdate(1);
-        GXSetAlphaUpdate(1);
-        GXSetZMode(0, 7, 0);
-        this->BlendMode = (GRenderer::BlendType)0;
-        int v1 = 0;
-        if ((unsigned int)0 >= 16) {
-            v1 = 0;
-        }
-        if (this->RenderMode & 2) {
-            int t1 = *(int *)((char *)"" + v1 * 16 + 0x4);
-            if (t1 == 4) {
-                GXSetBlendMode(*(int *)((char *)"" + v1 * 16), 1, *(int *)((char *)"" + v1 * 16 + 0x8), *(int *)((char *)"" + v1 * 16 + 0xc));
-            } else {
-                GXSetBlendMode(*(int *)((char *)"" + v1 * 16), t1, *(int *)((char *)"" + v1 * 16 + 0x8), *(int *)((char *)"" + v1 * 16 + 0xc));
-            }
-            if (!this->DrawingMasks) {
-                GXSetAlphaUpdate(this->BlendMode != 8);
-            }
-        } else {
-            GXSetBlendMode(*(int *)((char *)"" + v1 * 16), *(int *)((char *)"" + v1 * 16 + 0x4), *(int *)((char *)"" + v1 * 16 + 0x8), *(int *)((char *)"" + v1 * 16 + 0xc));
-        }
-        GXSetTexCopySrc((unsigned short)this->Viewport.Left, (unsigned short)this->Viewport.Top, (unsigned short)this->Viewport.Width, (unsigned short)this->Viewport.Height);
-        GXSetTexCopyDst((unsigned short)this->AlphaTexWidth, (unsigned short)this->AlphaTexHeight, 17, 0);
-        GXCopyTex(this->AlphaBuffer, 0);
-        GXPixModeSync();
+
+
+
+
+
+
+
+
+    short *pVerts16 = (short *)pVertexData + baseVertexIndex * 2;
+
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+
+
+    GXBegin(GX_LINESTRIP, GX_VTXFMT6, lineCount + 1);
+    for (unsigned short nIdx = 0; nIdx < lineCount + 1; nIdx++)
+    {
+        GXPosition3s16(pVerts16[nIdx * 2], pVerts16[nIdx * 2 + 1], 0);
+    }
+    GXEnd();
+
+    RenderStats.Lines += lineCount;
+    RenderStats.Primitives++;
+}
+
+// 0x802BEB78, size 0x344, line 1585
+inline void GRendererWiiImpl::DrawBitmaps(GRenderer::BitmapDesc *pbitmapList, int listSize, int startIndex, int count, const GTexture *pti, const GMatrix2D &m, GRenderer::CacheProvider *pcache)
+
+
+{
+    if (!ModeSet || !pbitmapList || !pti)
+        return;
+
+
+    if (!pti)
+        return;
+
+
+
+
+
+
+
+
+    CacheList.VerifyCachedData(this, pcache, CacheNode::Buffer_BitmapList, pbitmapList != 0, listSize, (pbitmapList && listSize) ? (int)pbitmapList->Coords.Left : 0);
+
+
+
+
+    if (!DrawingMasks && StencilCounter > 0)
+
         GXInvalidateTexAll();
+
+
+    CurrentStyles[BITMAP_STYLE].SetBitmapText((GTexture *)pti, CurrentCxform);
+    CurrentStyles[BITMAP_STYLE].Apply(this, m);
+
+
+    if (DrawingMasks > 0)
+        ApplyMatrix(m, -StencilCounter * 10);
+    else
+        ApplyMatrix(m);
+
+
+
+
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+
+    GXBegin(GX_QUADS, GX_VTXFMT4, count * 4);
+    for (int ibitmap = 0; ibitmap < count; ibitmap++)
+    {
+        BitmapDesc &bd = pbitmapList[ibitmap + startIndex];
+
+        GXPosition2f32(bd.Coords.Left, bd.Coords.Top);
+        GXColor4u8(bd.Color.GetRed(), bd.Color.GetGreen(), bd.Color.GetBlue(), bd.Color.GetAlpha());
+        GXTexCoord2f32(bd.TextureCoords.Left, bd.TextureCoords.Top);
+        GXPosition2f32(bd.Coords.Right, bd.Coords.Top);
+        GXColor4u8(bd.Color.GetRed(), bd.Color.GetGreen(), bd.Color.GetBlue(), bd.Color.GetAlpha());
+        GXTexCoord2f32(bd.TextureCoords.Right, bd.TextureCoords.Top);
+        GXPosition2f32(bd.Coords.Right, bd.Coords.Bottom);
+        GXColor4u8(bd.Color.GetRed(), bd.Color.GetGreen(), bd.Color.GetBlue(), bd.Color.GetAlpha());
+        GXTexCoord2f32(bd.TextureCoords.Right, bd.TextureCoords.Bottom);
+        GXPosition2f32(bd.Coords.Left, bd.Coords.Bottom);
+        GXColor4u8(bd.Color.GetRed(), bd.Color.GetGreen(), bd.Color.GetBlue(), bd.Color.GetAlpha());
+        GXTexCoord2f32(bd.TextureCoords.Left, bd.TextureCoords.Bottom);
     }
+    GXEnd();
+    RenderStats.Primitives++;
+
+    RenderStats.Triangles += count * 2;
+
+
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
-#endif
+
+// 0x802BE98C, size 0x1E8, line 1675
+inline void GRendererWiiImpl::BeginSubmitMask(GRenderer::SubmitMaskMode maskMode)
+{
+    if (!ModeSet)
+        return;
+
+    GXSetColorUpdate(GX_FALSE);
+
+
+
+
+
+
+
+
+
+
+    GXSetAlphaUpdate(GX_FALSE);
+
+
+    switch (maskMode)
+    {
+    case Mask_Clear:
+
+
+
+
+        GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+
+
+
+
+        GXSetCurrentMtx(GX_IDENTITY);
+
+        GXSetNumTevStages(1);
+        GXSetNumTexGens(0);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ONE);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+
+        GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_1);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+
+
+        GXBegin(GX_QUADS, GX_VTXFMT6, 4);
+
+
+
+
+
+
+        GXPosition3s16(-320, -240, -254);
+        GXPosition3s16(320, -240, -254);
+        GXPosition3s16(320, 240, -254);
+        GXPosition3s16(-320, 240, -254);
+        GXEnd();
+
+
+        GXSetDstAlpha(GX_FALSE, 0);
+
+
+        BlendMode = (BlendType)15;
+        StencilCounter = 1;
+        break;
+
+    case Mask_Increment:
+
+
+
+        GXSetZMode(GX_TRUE, GX_GREATER, GX_TRUE);
+
+
+
+
+
+        StencilCounter++;
+        break;
+
+    case Mask_Decrement:
+
+
+
+        GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+
+
+
+
+
+        StencilCounter--;
+        break;
+    }
+
+
+
+
+
+
+    DrawingMasks = 1;
+}
+
+// 0x802BE834, size 0x158, line 1779
+inline void GRendererWiiImpl::EndSubmitMask()
+{
+    if (!ModeSet)
+        return;
+
+    DrawingMasks = 0;
+
+
+
+    GXSetColorUpdate(GX_TRUE);
+
+    GXSetAlphaUpdate(GX_TRUE);
+
+
+
+
+
+
+
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+
+
+
+    BlendMode = Blend_None;
+    ApplyBlendMode(BlendMode);
+
+
+    GXSetTexCopySrc(Viewport.Left, Viewport.Top, Viewport.Width, Viewport.Height);
+
+
+
+    GXSetTexCopyDst(AlphaTexWidth, AlphaTexHeight, GX_TF_Z8, GX_FALSE);
+
+    GXCopyTex(AlphaBuffer, GX_FALSE);
+    GXPixModeSync();
+    GXInvalidateTexAll();
+}
 
 // 0x802BE7CC, size 0x68, line 1818
-void GRendererWiiImpl::DisableMask() {
-    if (this->ModeSet) {
-        this->StencilCounter = 0;
-        GXSetZMode(0, 7, 0);
-        GXSetColorUpdate(1);
-        if (!(this->RenderMode & 2)) {
-            GXSetAlphaUpdate(0);
-        }
-    }
+inline void GRendererWiiImpl::DisableMask()
+{
+    if (!ModeSet)
+        return;
+
+
+    StencilCounter = 0;
+
+
+
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+
+
+    GXSetColorUpdate(GX_TRUE);
+    if (!(RenderMode & GViewport::View_AlphaComposite))
+        GXSetAlphaUpdate(GX_FALSE);
 }
 
 // 0x802BE768, size 0x64, line 1837
-void GRendererWiiImpl::GetRenderStats(GRenderer::Stats *a0, bool a1) {
-    if (a0) {
-        memcpy(a0, &this->RenderStats, 12);
-    }
-    if (a1) {
-        this->RenderStats.Triangles = 0;
-        this->RenderStats.Lines = 0;
-        this->RenderStats.Primitives = 0;
-    }
+inline void GRendererWiiImpl::GetRenderStats(GRenderer::Stats *pstats, bool resetStats)
+{
+    if (pstats)
+        memcpy(pstats, &RenderStats, sizeof(Stats));
+    if (resetStats)
+        RenderStats.Clear();
 }
 
 // 0x802BE6B0, size 0xB8, line 1847
-bool GRendererWiiImpl::SetDependentVideoMode(_GXRenderModeObj *a0, int a1, int a2) {
-    this->pRmode = a0;
-    this->ModeSet = true;
-    int v1;
-    if (a1) {
-        v1 = a1;
-    } else {
-        v1 = a0->fbWidth;
-    }
-    this->AlphaTexWidth = v1;
-    int v2;
-    if (a2) {
-        v2 = a2;
-    } else {
-        v2 = a0->efbHeight;
-    }
-    this->AlphaTexHeight = v2;
-    unsigned int tsize = this->AlphaTexWidth;
-    unsigned long t1 = GXGetTexBufferSize((unsigned short)tsize, (unsigned short)v2, 17, 0, 0);
-    void *t2 = GMemory::AllocAligned(t1, 32, 0);
-    this->AlphaBuffer = (unsigned char *)t2;
-    GXInitTexObj(&this->AlphaTexture, t2, (unsigned short)this->AlphaTexWidth, (unsigned short)this->AlphaTexHeight, 17, 0, 0, 0);
+inline bool GRendererWiiImpl::SetDependentVideoMode(_GXRenderModeObj *prmode, int alphaTexWidth, int alphaTexHeight)
+{
+    pRmode = prmode;
+    ModeSet = 1;
+
+
+    AlphaTexWidth = alphaTexWidth ? alphaTexWidth : prmode->fbWidth;
+    AlphaTexHeight = alphaTexHeight ? alphaTexHeight : prmode->efbHeight;
+
+
+    unsigned int tsize = GXGetTexBufferSize(AlphaTexWidth, AlphaTexHeight, GX_TF_Z8, GX_FALSE, 0);
+    AlphaBuffer = (unsigned char *)GALLOC_ALIGN(tsize, 32);
+    GXInitTexObj(&AlphaTexture, AlphaBuffer, AlphaTexWidth, AlphaTexHeight, GX_TF_Z8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+
+
+
+
+
+
+
+
     return true;
 }
 
 // 0x802BE650, size 0x60, line 1871
-bool GRendererWiiImpl::ResetVideoMode() {
-    bool v1;
-    if (!this->ModeSet) {
-        v1 = true;
-    } else {
-        this->pRmode = 0;
-        this->ModeSet = false;
-        GMemory::FreeAligned(this->AlphaBuffer);
-        this->AlphaBuffer = 0;
-        v1 = true;
-    }
-    return v1;
+inline bool GRendererWiiImpl::ResetVideoMode()
+{
+    if (!ModeSet)
+        return true;
+
+    pRmode = 0;
+    ModeSet = 0;
+    GFREE_ALIGN(AlphaBuffer);
+    AlphaBuffer = 0;
+    return true;
 }
 
 // 0x802BE640, size 0x10, line 1883
-DisplayStatus GRendererWiiImpl::CheckDisplayStatus() const {
-    return (DisplayStatus)(this->ModeSet == 0);
+inline DisplayStatus GRendererWiiImpl::CheckDisplayStatus() const
+{
+
+
+
+
+
+
+    return ModeSet ? DisplayStatus_Ok : DisplayStatus_NoModeSet;
 }
 
-#ifdef NON_MATCHING
-// 0x802AA95C, size 0x17C, line 1908. Compiles, but does not match the original code.
-GTextureWiiImpl::~GTextureWiiImpl() {
-    if (this->pTexData) {
-        GMemory::FreeAligned(this->pTexData);
-    }
-    if (this->pAlphaTexData) {
-        GMemory::FreeAligned(this->pAlphaTexData);
-    }
-    this->pTexData = 0;
-    this->pAlphaTexData = 0;
-    this->Height = 0;
-    this->Width = 0;
-    if (this && this) {
-        GTexture::ChangeHandler *t1 = this->pHandler;
-        if (t1 && this->HandlerArrayFlag && t1) {
-            if (t1) {
-                *(int *)((char *)t1 + 0x4) = 0;
-                if ((unsigned int)*(int *)((char *)t1 + 0x8) >> 30) {
-                    if (!(((unsigned int)*(int *)((char *)t1 + 0x8) >> 30) & 2) || !(*(int *)((char *)t1 + 0x8) & 0x3fffffff)) {
-                        if (!(((unsigned int)*(int *)((char *)t1 + 0x8) >> 30) & 1)) {
-                            *(int *)((char *)t1 + 0x8) &= 0xc0000000;
-                            if (*(int *)t1) {
-                                GMemory::Free((void *)*(int *)t1);
-                            }
-                            *(int *)t1 = 0;
-                        }
-                    }
-                } else {
-                    int t2 = *(int *)((char *)t1 + 0x8);
-                    *(int *)((char *)t1 + 0x8) &= 0xc0000000;
-                    int t3 = *(int *)t1;
-                    if (t3) {
-                        GMemory::Free((void *)t3);
-                    }
-                    *(int *)t1 = 0;
-                }
-                if (*(int *)t1) {
-                    GMemory::Free((void *)*(int *)t1);
-                }
-            }
-            GMemory::Free(t1);
-        }
-        if (this->pNext) {
-            this->pPrev->pNext = this->pNext;
-            this->pNext->pPrev = this->pPrev;
-            this->pPrev = 0;
-            this->pNext = 0;
-        }
-        if (this && this) {
-        }
-    }
+// 0x802AA95C, size 0x17C, line 1908
+GTextureWiiImpl::~GTextureWiiImpl()
+{
+    ReleaseTexture();
 }
-#endif
 
 // 0x802AAAD8, size 0x8, line 1914
-GRenderer *GTextureWiiImpl::GetRenderer() const {
-    return this->pRenderer;
+GRenderer *GTextureWiiImpl::GetRenderer() const
+{
+    return pRenderer;
 }
 
 // 0x802AAAE0, size 0x14, line 1918
-bool GTextureWiiImpl::IsDataValid() const {
-    return (unsigned int)(-this->Width | this->Width) >> 31;
+bool GTextureWiiImpl::IsDataValid() const
+{
+    return Width != 0;
 }
 
 // 0x802AAAF4, size 0x1B4, line 1949
-static inline bool InitTexture_inl1(bool t2, _GXTexObj *t3, GTextureWiiImpl *t4) {
-    t4->IsAlpha = t2;
-    if (t3) {
-        t4->AlphaTex = *t3;
-        t4->IsTransparent = true;
-    } else {
-        t4->IsTransparent = false;
+bool GTextureWiiImpl::InitTexture(_GXTexObj *pTex, int width, int height, bool isalpha, _GXTexObj *pAlphaTex)
+{
+    ReleaseTexture();
+
+    Tex = *pTex;
+    pTexData = 0;
+    pAlphaTexData = 0;
+    Width = width;
+    Height = height;
+    IsAlpha = isalpha;
+
+    if (pAlphaTex)
+    {
+        AlphaTex = *pAlphaTex;
+        IsTransparent = true;
     }
-    GRenderer *t1 = t4->GetRenderer();
-    if (t4->HandlerArrayFlag) {
-        for (unsigned int v1 = 0; v1 < *(int *)((char *)t4->pHandler + 0x4); v1++) {
-            ((VObj_0_1_BC27 *)*(int *)((char *)*(int *)t4->pHandler + (v1 << 2)))->f1(t1, 0);
-        }
-    } else if (t4->pHandler) {
-        ((VObj_0_1_BC27 *)t4->pHandler)->f1(t1, 0);
+    else
+    {
+        IsTransparent = false;
     }
+
+    CallHandlers(ChangeHandler::Event_DataChange);
+
     return true;
 }
-bool GTextureWiiImpl::InitTexture(_GXTexObj *pTex, int width, int height, bool isalpha, _GXTexObj *pAlphaTex) {
-    if (this->pTexData) {
-        GMemory::FreeAligned(this->pTexData);
-    }
-    if (this->pAlphaTexData) {
-        GMemory::FreeAligned(this->pAlphaTexData);
-    }
-    this->pAlphaTexData = this->pTexData = 0;
-    this->Width = this->Height = 0;
-    this->Tex = *pTex;
-    this->pAlphaTexData = this->pTexData = 0;
-    this->Width = width;
-    this->Height = height;
-    return InitTexture_inl1(isalpha, pAlphaTex, this);
-}
 
-#ifdef NON_MATCHING
-// 0x802AACA8, size 0x248, line 1974. Compiles, but does not match the original code.
-unsigned char *LoadTextureTile(unsigned char *a0, const unsigned char *a1, unsigned int a2, unsigned int a3, int a4, int a5) {
-    if (a4 == 4) {
-        unsigned int j = 0;
-        int i;
-        int jt;
-        int it;
-        unsigned char *v1;
-        unsigned char *v2;
-        int v3;
-        int v4;
-        int v5;
-        for (v1 = a0; j < a3; j += 4, v1 = v2) {
-            i = 0;
-            v2 = v1;
-            for (int i1 = 0; i1 < (a2 + 3) >> 2; i1++) {
-                jt = 0;
-                for (v3 = 0; jt < 4 && j + jt < a3; jt++, v3 += 8) {
-                    it = 0;
-                    for (v4 = 0; it < 4 && (unsigned int)(i + it) < a2; it++) {
-                        (&v2[v3])[v4] = (&(&a1[a5 * (j + jt)])[v5])[3];
-                        (&(&v2[v3])[v4])[1] = (&a1[a5 * (j + jt)])[v5];
-                        (&(&v2[v3])[v4])[32] = (&(&a1[a5 * (j + jt)])[v5])[1];
-                        (&(&v2[v3])[v4])[33] = (&(&a1[a5 * (j + jt)])[v5])[2];
-                        v4 += 2;
-                        v5 = (i + it) << 2;
+// 0x802AACA8, size 0x248, line 1974
+static unsigned char *LoadTextureTile(unsigned char *pdest, const unsigned char *psrc, unsigned int w, unsigned int h, int bpp, int srcPitch)
+{
+    if (bpp == 4)
+        for (int j = 0; j < h; j += 4)
+            for (int i = 0; i < w; i += 4, pdest += 64)
+            {
+                for (int jt = 0; jt < 4 && j + jt < h; jt++)
+                    for (int it = 0; it < 4 && i + it < w; it++)
+                    {
+                        pdest[jt * 8 + it * 2] = psrc[(j + jt) * srcPitch + (i + it) * 4 + 3];
+                        pdest[jt * 8 + it * 2 + 1] = psrc[(j + jt) * srcPitch + (i + it) * 4];
+                        pdest[jt * 8 + it * 2 + 32] = psrc[(j + jt) * srcPitch + (i + it) * 4 + 1];
+                        pdest[jt * 8 + it * 2 + 33] = psrc[(j + jt) * srcPitch + (i + it) * 4 + 2];
                     }
-                }
-                i += 4;
-                v2 += 64;
             }
-        }
-        return v1;
-    }
-    unsigned char *v6;
-    if (a4 == 2) {
-        unsigned int j_2 = 0;
-        int i_2;
-        int jt_2;
-        int it_2;
-        unsigned char *v7;
-        int v8;
-        const unsigned char *v9;
-        int v10;
-        for (v6 = a0; j_2 < a3; j_2 += 4, v6 = v7) {
-            i_2 = 0;
-            v7 = v6;
-            for (int i2 = 0; i2 < (a2 + 3) >> 2; i2++) {
-                jt_2 = 0;
-                for (v8 = 0; jt_2 < 4 && j_2 + jt_2 < a3; jt_2++, v8 += 8) {
-                    it_2 = 0;
-                    for (v9 = &(&a1[i_2])[a5 * (j_2 + jt_2)], v10 = 0; it_2 < 4 && (unsigned int)(i_2 + it_2) < a2; it_2++) {
-                        (&v7[v8])[v10] = *v9;
-                        (&(&v7[v8])[v10])[1] = 255;
-                        v9++;
-                        v10 += 2;
+    else if (bpp == 2)
+        for (int j = 0; j < h; j += 4)
+            for (int i = 0; i < w; i += 4, pdest += 32)
+            {
+                for (int jt = 0; jt < 4 && j + jt < h; jt++)
+                    for (int it = 0; it < 4 && i + it < w; it++)
+                    {
+                        pdest[jt * 8 + it * 2] = psrc[(j + jt) * srcPitch + i + it];
+                        pdest[jt * 8 + it * 2 + 1] = 255;
                     }
-                }
-                i_2 += 4;
-                v7 += 32;
             }
-        }
-    } else {
-        if (a4 != 1) {
-            return a0;
-        }
-        return v6;
-        }
-        unsigned int j_3 = 0;
-        int i_3;
-        int jt_3;
-        int it_3;
-        unsigned char *v11;
-        unsigned char *v12;
-        int v13;
-        const unsigned char *v14;
-        unsigned char *v15;
-        for (v11 = a0; j_3 < a3; j_3 += 4, v11 = v12) {
-            i_3 = 0;
-            v12 = v11;
-            for (int i3 = 0; i3 < (a2 + 7) >> 3; i3++) {
-                jt_3 = 0;
-                for (v13 = 0; jt_3 < 4 && j_3 + jt_3 < a3; jt_3++, v13 += 8) {
-                    it_3 = 0;
-                    for (v14 = &(&a1[i_3])[a5 * (j_3 + jt_3)], v15 = &v12[v13]; it_3 < 8 && (unsigned int)(i_3 + it_3) < a2; it_3++) {
-                        *v15 = *v14;
-                        v14++;
-                        v15++;
+    else if (bpp == 1)
+        for (int j = 0; j < h; j += 4)
+            for (int i = 0; i < w; i += 8, pdest += 32)
+            {
+                for (int jt = 0; jt < 4 && j + jt < h; jt++)
+                    for (int it = 0; it < 8 && i + it < w; it++)
+                    {
+                        pdest[jt * 8 + it] = psrc[(j + jt) * srcPitch + i + it];
                     }
-                }
-                i_3 += 8;
-                v12 += 32;
             }
-        }
-        return v11;
+
+
+
+
+    return pdest;
 }
-#endif
 
 // 0x802AAEF0, size 0x1AC, line 2016
-// TODO: unsigned char * LoadTextureDxt(unsigned char *, const unsigned char *, unsigned int, unsigned int)
-//   locals: unsigned int sw; unsigned int sh; int j; int i; int jt; int it; unsigned int dst; unsigned int src; int c; int
-//            v
+static unsigned char *LoadTextureDxt(unsigned char *pdest, const unsigned char *psrc, unsigned int w, unsigned int h)
+{
+    unsigned int sw = (w + 3) >> 2;
+    unsigned int sh = (h + 3) >> 2;
+
+    for (int j = 0; j < sh; j += 2)
+        for (int i = 0; i < sw; i += 2, pdest += 32)
+        {
+            for (int jt = 0; jt < 2 && j + jt < sh; jt++)
+                for (int it = 0; it < 8 && i + it < sw; it += 4)
+                {
+                    unsigned int src = i * 8 + it * 2 + (j + jt) * sw * 8;
+                    unsigned int dst = jt * 16 + it * 2;
+
+                    pdest[dst] = psrc[src + 1];
+                    pdest[dst + 1] = psrc[src];
+                    pdest[dst + 2] = psrc[src + 3];
+                    pdest[dst + 3] = psrc[src + 2];
+
+                    pdest[dst + 8] = psrc[src + 9];
+                    pdest[dst + 9] = psrc[src + 8];
+                    pdest[dst + 10] = psrc[src + 11];
+                    pdest[dst + 11] = psrc[src + 10];
+
+                    for (int c = 4; c < 8; c++)
+                    {
+                        int v = psrc[src + c];
+                        pdest[dst + c] = ((v & 0xC0) >> 6) | ((v & 0x30) >> 2) | (((v & 3) << 6) | ((v & 0xC) << 2));
+
+                        v = psrc[src + c + 8];
+                        pdest[dst + c + 8] = ((v & 0xC0) >> 6) | ((v & 0x30) >> 2) | (((v & 3) << 6) | ((v & 0xC) << 2));
+                    }
+                }
+        }
+
+
+    return pdest;
+}
+
+inline unsigned int GetTextureSize(int w, int h, int bpp)
+{
+    if (bpp == 1)
+        return ((w + 7) & ~7) * ((h + 3) & ~3);
+    else if (bpp == 0)
+        return ((w + 7) >> 3) * ((h + 7) >> 3) * 32;
+    else
+        return bpp * ((w + 3) & ~3) * ((h + 3) & ~3);
+}
+
+
+// Halves the picture for the next mipmap level, in place
+inline int GRendererWiiImpl::MakeNextMiplevel(unsigned int *pw, unsigned int *ph, unsigned char *pdata, int bpp)
+{
+    unsigned int newW = *pw >> 1;
+    unsigned int newH = *ph >> 1;
+    if (newW < 1) newW = 1;
+    if (newH < 1) newH = 1;
+
+    if (newW * 2 != *pw || newH * 2 != *ph)
+    {
+        // one of the dimensions is 1 already: average of two pixels
+        if (bpp == 1)
+        {
+            unsigned char *pout = pdata, *pin = pdata;
+            for (unsigned int i = 0; i < newW * newH; i++)
+            {
+                int a = pin[0] + pin[1];
+                pout[0] = a >> 1;
+                pout++;
+                pin += 2;
+            }
+        }
+        else if (bpp == 3)
+        {
+            unsigned char *pout = pdata, *pin = pdata;
+            for (unsigned int i = 0; i < newW * newH; i++)
+            {
+                int a = pin[0] + pin[3], b = pin[1] + pin[4], c = pin[2] + pin[5];
+                pout[0] = a >> 1;
+                pout[1] = b >> 1;
+                pout[2] = c >> 1;
+                pout += 3;
+                pin += 6;
+            }
+        }
+        else
+        {
+            unsigned char *pout = pdata, *pin = pdata;
+            for (unsigned int i = 0; i < newW * newH; i++)
+            {
+                int a = pin[0] + pin[4], b = pin[1] + pin[5], c = pin[2] + pin[6], d = pin[3] + pin[7];
+                pout[0] = a >> 1;
+                pout[1] = b >> 1;
+                pout[2] = c >> 1;
+                pout[3] = d >> 1;
+                pout += 4;
+                pin += 8;
+            }
+        }
+    }
+    else
+    {
+        // average of four pixels
+        if (bpp == 1)
+        {
+            for (unsigned int j = 0; j < newH; j++)
+            {
+                unsigned char *pout = pdata + j * newW;
+                unsigned char *pin = pdata + (j << 1) * *pw;
+                for (unsigned int i = 0; i < newW; i++)
+                {
+                    int a = pin[0] + pin[1] + (pin + *pw)[0] + (pin + *pw)[1];
+                    pout[0] = a >> 2;
+                    pout++;
+                    pin += 2;
+                }
+            }
+        }
+        else if (bpp == 3)
+        {
+            for (unsigned int j = 0; j < newH; j++)
+            {
+                unsigned char *pout = pdata + j * (newW * 3);
+                unsigned char *pin = pdata + (j << 1) * (*pw * 3);
+                for (unsigned int i = 0; i < newW; i++)
+                {
+                    int a = pin[0] + pin[3] + (pin + *pw * 3)[0] + (pin + *pw * 3)[3], b = pin[1] + pin[4] + (pin + *pw * 3)[1] + (pin + *pw * 3)[4], c = pin[2] + pin[5] + (pin + *pw * 3)[2] + (pin + *pw * 3)[5];
+                    pout[0] = a >> 2;
+                    pout[1] = b >> 2;
+                    pout[2] = c >> 2;
+                    pout += 3;
+                    pin += 6;
+                }
+            }
+        }
+        else
+        {
+            for (unsigned int j = 0; j < newH; j++)
+            {
+                unsigned char *pout = pdata + j * (newW * 4);
+                unsigned char *pin = pdata + (j << 1) * (*pw * 4);
+                for (unsigned int i = 0; i < newW; i++)
+                {
+                    int a = pin[0] + pin[4] + (pin + *pw * 4)[0] + (pin + *pw * 4)[4], b = pin[1] + pin[5] + (pin + *pw * 4)[1] + (pin + *pw * 4)[5], c = pin[2] + pin[6] + (pin + *pw * 4)[2] + (pin + *pw * 4)[6], d = pin[3] + pin[7] + (pin + *pw * 4)[3] + (pin + *pw * 4)[7];
+                    pout[0] = a >> 2;
+                    pout[1] = b >> 2;
+                    pout[2] = c >> 2;
+                    pout[3] = d >> 2;
+                    pout += 4;
+                    pin += 8;
+                }
+            }
+        }
+    }
+
+    *pw = newW;
+    *ph = newH;
+    return 1;
+}
+
+inline unsigned char *SoftwareResample(int format, int srcWidth, int srcHeight, int srcPitch, unsigned char *psrcData, int dstWidth, int dstHeight)
+{
+    unsigned char *prescaled;
+
+    switch (format)
+    {
+    case GImageBase::Image_RGB_888:
+        prescaled = (unsigned char *)GALLOC(dstWidth * dstHeight * 4);
+        GRenderer::ResizeImage(prescaled, dstWidth, dstHeight, dstWidth * 4, psrcData, srcWidth, srcHeight, srcPitch, GRenderer::ResizeRgbToRgba);
+        break;
+    case GImageBase::Image_ARGB_8888:
+        prescaled = (unsigned char *)GALLOC(dstWidth * dstHeight * 4);
+        GRenderer::ResizeImage(prescaled, dstWidth, dstHeight, dstWidth * 4, psrcData, srcWidth, srcHeight, srcPitch, GRenderer::ResizeRgbaToRgba);
+        break;
+    case GImageBase::Image_A_8:
+        prescaled = (unsigned char *)GALLOC(dstWidth * dstHeight);
+        GRenderer::ResizeImage(prescaled, dstWidth, dstHeight, dstWidth, psrcData, srcWidth, srcHeight, srcPitch, GRenderer::ResizeGray);
+        break;
+    }
+    return prescaled;
+}
+
 
 // 0x802AB09C, size 0x1AFC, line 2065
-// TODO: bool GTextureWiiImpl::InitTexture(GImageBase *, int, int)
-//   locals: unsigned int bytesPerPixel; unsigned int destBpp; _GXTexFmt texfmt; unsigned int w; unsigned int h; unsigned l
-//           ong tsize; unsigned int wtmp; unsigned int htmp; unsigned int levels; unsigned char *pdest; unsigned int mipH;
-//            unsigned int mipW; int i; unsigned int level; unsigned char *pdata; unsigned int mipPitch
+bool GTextureWiiImpl::InitTexture(GImageBase *pim, int targetWidth, int targetHeight)
+{
+
+    ReleaseTexture();
+    if (!pim)
+    {
+
+        CallHandlers(ChangeHandler::Event_DataChange);
+        return true;
+    }
+
+
+    unsigned int bytesPerPixel = 0, destBpp;
+
+    _GXTexFmt texfmt;
+
+    if (pim->Format == GImageBase::Image_ARGB_8888)
+    {
+        bytesPerPixel = 4;
+        texfmt = GX_TF_RGBA8;
+        destBpp = 4;
+        IsAlpha = false;
+    }
+    else if (pim->Format == GImageBase::Image_RGB_888)
+    {
+        bytesPerPixel = 3;
+
+        texfmt = GX_TF_RGBA8;
+        destBpp = 4;
+        IsAlpha = false;
+    }
+    else if (pim->Format == GImageBase::Image_A_8)
+    {
+        bytesPerPixel = 1;
+        texfmt = GX_TF_I8;
+        destBpp = 1;
+        IsAlpha = true;
+    }
+    else if (pim->Format == GImageBase::Image_DXT1)
+    {
+        bytesPerPixel = 1;
+        texfmt = GX_TF_CMPR;
+        destBpp = 0;
+        IsAlpha = false;
+    }
+    else
+    {
+        GASSERT(0);
+    }
+
+
+    Width = (targetWidth == 0) ? pim->Width : targetWidth;
+    Height = (targetHeight == 0) ? pim->Height : targetHeight;
+
+
+    unsigned int w = 1; while (w < pim->Width && w <= 512) { w <<= 1; }
+    unsigned int h = 1; while (h < pim->Height && h <= 512) { h <<= 1; }
+
+
+    unsigned long tsize = GetTextureSize(w, h, destBpp);
+
+    unsigned int wtmp = w, htmp = h;
+    unsigned int levels = (pim->MipMapCount > 1) ? pim->MipMapCount : 0;
+
+    if (levels)
+        do
+        {
+            wtmp >>= 1; htmp >>= 1;
+            if (wtmp < 1) wtmp = 1;
+            if (htmp < 1) htmp = 1;
+
+            tsize += GetTextureSize(wtmp, htmp, destBpp);
+
+            levels++;
+        } while (wtmp > 1 || htmp > 1);
+
+
+    pTexData = GALLOC_ALIGN(tsize, 32);
+    unsigned char *pdest = (unsigned char *)pTexData;
+
+    if (!pim->IsDataCompressed() && (w != pim->Width || h != pim->Height || destBpp != bytesPerPixel))
+    {
+
+
+
+        unsigned char *prescaled = SoftwareResample(pim->Format, pim->Width, pim->Height, pim->Pitch, pim->pData, w, h);
+
+        pdest = LoadTextureTile(pdest, prescaled, w, h, destBpp, w * destBpp);
+
+        unsigned int mipW = w, mipH = h;
+        for (int i = 1; i < levels; i++)
+        {
+            GRendererWiiImpl::MakeNextMiplevel(&mipW, &mipH, prescaled, destBpp);
+            pdest = LoadTextureTile(pdest, prescaled, mipW, mipH, destBpp, mipW * destBpp);
+        }
+
+        GFREE(prescaled);
+    }
+    else if (pim->MipMapCount <= 1 && !pim->IsDataCompressed())
+    {
+        pdest = LoadTextureTile(pdest, pim->pData, w, h, bytesPerPixel, pim->Pitch);
+        unsigned int mipW = w, mipH = h;
+
+        for (int i = 1; i < levels; i++)
+        {
+            GRendererWiiImpl::MakeNextMiplevel(&mipW, &mipH, pim->pData, bytesPerPixel);
+            pdest = LoadTextureTile(pdest, pim->pData, mipW, mipH, bytesPerPixel, mipW * bytesPerPixel);
+        }
+    }
+    else
+    {
+
+        unsigned int level = 0;
+        do
+        {
+            unsigned int mipW, mipH, mipPitch;
+            unsigned char *pdata = pim->GetMipMapLevelData(level, &mipW, &mipH, &mipPitch);
+            if (!pdata)
+                break;
+
+
+
+            if (pim->IsDataCompressed())
+
+
+
+
+
+                pdest = LoadTextureDxt(pdest, pdata, mipW, mipH); else pdest = LoadTextureTile(pdest, pdata, mipW, mipH, bytesPerPixel, mipPitch);
+
+        } while (++level < pim->MipMapCount);
+
+        levels = pim->MipMapCount;
+    }
+
+
+    if (levels)
+    {
+        GXInitTexObj(&Tex, pTexData, w, h, texfmt, GX_CLAMP, GX_CLAMP, GX_TRUE);
+        GXInitTexObjLOD(&Tex, GX_LIN_MIP_LIN, GX_LINEAR, 0, levels - 1, -0.5f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+
+        if (IsTransparent)
+        {
+            GXInitTexObj(&AlphaTex, pAlphaTexData, w, h, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_TRUE);
+            GXInitTexObjLOD(&AlphaTex, GX_LIN_MIP_LIN, GX_LINEAR, 0, levels - 1, -0.5f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        }
+
+    }
+    else
+    {
+        GXInitTexObj(&Tex, pTexData, w, h, texfmt, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        if (IsTransparent)
+        {
+            GXInitTexObj(&AlphaTex, pAlphaTexData, w, h, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        }
+    }
+
+    DCFlushRange(pTexData, tsize);
+
+    CallHandlers(ChangeHandler::Event_DataChange);
+    return true;
+}
 
 // 0x802ACB98, size 0x8, line 2228
-bool GTextureWiiImpl::InitTextureFromFile(const char *a0, int a1, int a2) {
+bool GTextureWiiImpl::InitTextureFromFile(const char *pfilename, int targetWidth, int targetHeight)
+{
+
     return false;
 }
 
-#ifdef NON_MATCHING
-// 0x802ACBA0, size 0x3FC, line 2244. Compiles, but does not match the original code.
-bool GTextureWiiImpl::InitTexture(int w, int h, GImageBase::ImageFormat format, int mipmaps, int targetWidth, int targetHeight) {
-    if (w > 1024 || h > 1024) {
+// 0x802ACBA0, size 0x3FC, line 2244
+bool GTextureWiiImpl::InitTexture(int w, int h, GImageBase::ImageFormat format, int mipmaps, int targetWidth, int targetHeight)
+
+{
+    if (w > 1024 || h > 1024)
+    {
+        GFC_DEBUG_WARNING(1, "GTextureWiiImpl::InitTexture failed, the texture is too large");
         return false;
     }
-    if (this->pTexData) {
-        GMemory::FreeAligned(this->pTexData);
-    }
-    if (this->pAlphaTexData) {
-        GMemory::FreeAligned(this->pAlphaTexData);
-    }
-    this->pTexData = 0;
-    this->pAlphaTexData = 0;
-    this->Height = 0;
-    this->Width = 0;
+
+
+    ReleaseTexture();
+
+
     unsigned int destBpp;
     _GXTexFmt texfmt;
-    unsigned int v1;
-    _GXTexFmt v2;
-    if (format == 1) {
-        texfmt = (_GXTexFmt)6;
+
+    if (format == GImageBase::Image_ARGB_8888)
+    {
+        texfmt = GX_TF_RGBA8;
         destBpp = 4;
-        v1 = destBpp;
-        v2 = texfmt;
-        this->IsAlpha = false;
-    } else if (format == 2) {
-        texfmt = (_GXTexFmt)6;
+        IsAlpha = false;
+    }
+    else if (format == GImageBase::Image_RGB_888)
+    {
+        texfmt = GX_TF_RGBA8;
         destBpp = 4;
-        this->IsAlpha = false;
-    } else if (format == 9) {
-        texfmt = (_GXTexFmt)1;
+        IsAlpha = false;
+    }
+    else if (format == GImageBase::Image_A_8)
+    {
+        texfmt = GX_TF_I8;
         destBpp = 1;
-        this->IsAlpha = texfmt;
+        IsAlpha = true;
     }
-    if (!targetWidth) {
-        targetWidth = w;
-    }
-    this->Width = targetWidth;
-    if (!targetHeight) {
-        targetHeight = h;
-    }
-    this->Height = targetHeight;
-    unsigned long tsize;
-    if (v1 == 1) {
-        tsize = ((w + 7) & 0xfffffff8) * ((h + 3) & 0xfffffffc);
-    } else if (!v1) {
-        tsize = ((w + 7) >> 3) * ((h + 7) >> 3) << 5;
-    } else {
-        tsize = ((h + 3) & 0xfffffffc) * v1 * ((w + 3) & 0xfffffffc);
-    }
-    unsigned int wtmp = w;
-    unsigned int htmp = h;
-    int i;
-    for (i = 0; i < mipmaps; i++) {
+
+
+
+
+
+
+    Width = (targetWidth == 0) ? w : targetWidth;
+    Height = (targetHeight == 0) ? h : targetHeight;
+
+
+    unsigned long tsize = GetTextureSize(w, h, destBpp);
+
+    unsigned int wtmp = w, htmp = h;
+
+    for (int i = 0; i < mipmaps; i++)
+    {
         wtmp >>= 1;
         htmp >>= 1;
-        if (wtmp < 1) {
-            wtmp = 1;
-        }
-        if (htmp < 1) {
-            htmp = 1;
-        }
-        if (v1 == 1) {
-            i = ((wtmp + 7) & 0xfffffff8) * ((htmp + 3) & 0xfffffffc);
-        } else if (!v1) {
-            i = ((int)(wtmp + 7) >> 3) * ((int)(htmp + 7) >> 3) << 5;
-        } else {
-            i = ((htmp + 3) & 0xfffffffc) * v1 * ((wtmp + 3) & 0xfffffffc);
-        }
-        tsize += i;
+        if (wtmp < 1) wtmp = 1;
+        if (htmp < 1) htmp = 1;
+
+        tsize += GetTextureSize(wtmp, htmp, destBpp);
     }
-    this->pTexData = GMemory::AllocAligned(tsize, 32, 0);
-    this->TexSize = tsize;
-    this->TexWidth = w;
-    this->TexHeight = h;
-    if (v2 == 3 || format == 2) {
-        memset(this->pTexData, 255, tsize);
-    }
-    if (mipmaps) {
-        GXInitTexObj(&this->Tex, this->pTexData, (unsigned short)w, (unsigned short)h, v2, 0, 0, 1);
-        GXInitTexObjLOD(&this->Tex, 5, 1, 0.0f, (float)mipmaps, -0.5f, 0, 0, 0);
-        if (this->IsTransparent) {
-            GXInitTexObj(&this->AlphaTex, this->pAlphaTexData, (unsigned short)w, (unsigned short)h, 1, 0, 0, 1);
-            GXInitTexObjLOD(&this->AlphaTex, 5, 1, 0.0f, (float)mipmaps, -0.5f, 0, 0, 0);
+
+
+
+    pTexData = GALLOC_ALIGN(tsize, 32);
+    TexSize = tsize;
+    TexWidth = w;
+    TexHeight = h;
+
+    if (texfmt == GX_TF_IA8 || format == GImageBase::Image_RGB_888)
+        memset(pTexData, 255, tsize);
+
+    if (mipmaps)
+    {
+        GXInitTexObj(&Tex, pTexData, w, h, texfmt, GX_CLAMP, GX_CLAMP, GX_TRUE);
+        GXInitTexObjLOD(&Tex, GX_LIN_MIP_LIN, GX_LINEAR, 0, mipmaps, -0.5f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+
+        if (IsTransparent)
+        {
+            GXInitTexObj(&AlphaTex, pAlphaTexData, w, h, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_TRUE);
+            GXInitTexObjLOD(&AlphaTex, GX_LIN_MIP_LIN, GX_LINEAR, 0, mipmaps, -0.5f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         }
-    } else {
-        GXInitTexObj(&this->Tex, this->pTexData, (unsigned short)w, (unsigned short)h, v2, 0, 0, 0);
-        if (this->IsTransparent) {
-            GXInitTexObj(&this->AlphaTex, this->pAlphaTexData, (unsigned short)w, (unsigned short)h, 1, 0, 0, 0);
+
+    }
+    else
+    {
+        GXInitTexObj(&Tex, pTexData, w, h, texfmt, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        if (IsTransparent)
+        {
+            GXInitTexObj(&AlphaTex, pAlphaTexData, w, h, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
         }
     }
-    GRenderer *t1 = this->GetRenderer();
-    if (this->HandlerArrayFlag) {
-        unsigned int v3;
-        for (v3 = 0; v3 < *(int *)((char *)this->pHandler + 0x4); v3++) {
-            ((VObj_0_1_BC27 *)*(int *)((char *)*(int *)this->pHandler + v3 * 4))->f1(t1, 0);
-        }
-    } else if (this->pHandler) {
-        ((VObj_0_1_BC27 *)this->pHandler)->f1(t1, 0);
-    }
+
+    CallHandlers(ChangeHandler::Event_DataChange);
     return true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802ACF9C, size 0x4E8, line 2337. Compiles, but does not match the original code.
-void GTextureWiiImpl::Update(int level, int n, const GTexture::UpdateRect *rects, const GImageBase *pim) {
+// 0x802ACF9C, size 0x4E8, line 2337
+void GTextureWiiImpl::Update(int level, int n, const UpdateRect *rects, const GImageBase *pim)
+{
     unsigned int bpp = 0;
-    if (pim->Format == 1) {
+
+    if (pim->Format == GImageBase::Image_ARGB_8888)
         bpp = 4;
-    } else if (pim->Format == 2) {
+    else if (pim->Format == GImageBase::Image_RGB_888)
         bpp = 4;
-    } else if (pim->Format == 9) {
+    else if (pim->Format == GImageBase::Image_A_8)
         bpp = 1;
-    }
+
+
+
     GXDrawDone();
-    unsigned char *plevel = (unsigned char *)this->pTexData;
-    int w = this->TexWidth;
-    int h = this->TexHeight;
-    int tw = (w + 3) & 0xfffffffc;
-    if (bpp == 1) {
-        tw = w + 7;
-        tw &= 0xfffffff8;
-    }
-    int th = (h + 3) & 0xfffffffc;
-    int i;
-    int v1 = tw;
-    int v2 = th;
-    for (i = 0; i < level; i++) {
-        plevel += v2 * bpp * v1;
+
+    unsigned char *plevel = (unsigned char *)pTexData;
+
+    int w = TexWidth, h = TexHeight;
+    int tw = (bpp == 1) ? ((w + 7) & ~7) : ((w + 3) & ~3), th = (h + 3) & ~3;
+    for (int i = 0; i < level; i++)
+    {
+        plevel += bpp * tw * th;
         w >>= 1;
-        if (w < 1) {
-            w = 1;
-        }
+
+        if (w < 1) w = 1;
         h >>= 1;
-        if (h < 1) {
-            h = 1;
-        }
-        tw = (w + 3) & 0xfffffffc;
-        if (bpp == 1) {
-            tw = (w + 7) & 0xfffffff8;
-        }
-        th = (h + 3) & 0xfffffffc;
-        v1 = tw;
-        v2 = th;
+
+        if (h < 1) h = 1;
+        tw = (bpp == 1) ? ((w + 7) & ~7) : ((w + 3) & ~3);
+        th = (h + 3) & ~3;
     }
-    if (bpp == 4 && pim->Format == 1) {
-        if (n > 0) {
-            int i_2;
-            int j;
-            int k;
-            int x;
-            int y;
-            int ofs;
-            int v3;
-            for (i_2 = 0; i_2 < n; i_2++) {
-                j = 0;
-                for (; j < rects->src.Bottom - rects->src.Top; j++) {
-                    k = 0;
-                    for (; k < rects->src.Right - rects->src.Left; k++) {
-                        x = k + rects->dest.x;
-                        y = j + rects->dest.y;
-                        ofs = ((y & 0xfffffffc) * v1 << 2) + (((x & 0xffffffc) << 4) + (((x & 3) << 1) + ((y & 3) << 3)));
-                        plevel[ofs] = *(unsigned char *)((char *)&pim->pData[pim->Pitch * (j + rects->src.Top)] + (k + rects->src.Left) * 4 + 0x3);
-                        v3 = (k + rects->src.Left) << 2;
-                        (&plevel[ofs])[1] = (&pim->pData[pim->Pitch * (j + rects->src.Top)])[v3];
-                        (&plevel[ofs])[32] = (&(&pim->pData[pim->Pitch * (j + rects->src.Top)])[v3])[1];
-                        (&plevel[ofs])[33] = (&(&pim->pData[pim->Pitch * (j + rects->src.Top)])[v3])[2];
-                    }
+
+    if (bpp == 4 && pim->Format == GImageBase::Image_ARGB_8888)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < rects[i].src.Height(); j++)
+                for (int k = 0; k < rects[i].src.Width(); k++)
+                {
+                    int x = k + rects[i].dest.x;
+                    int y = j + rects[i].dest.y;
+                    int ofs = (y & ~3) * tw * 4 + (x & ~3) * 16 + (y & 3) * 8 + (x & 3) * 2;
+
+
+
+
+                    plevel[ofs] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 4 + 3];
+                    plevel[ofs + 1] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 4];
+                    plevel[ofs + 32] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 4 + 1];
+                    plevel[ofs + 33] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 4 + 2];
                 }
-                rects = (const GTexture::UpdateRect *)((char *)rects + 0x18);
-            }
-        }
-    } else if (bpp == 4 && pim->Format == 2) {
-        if (n > 0) {
-            int i_3;
-            int j_2;
-            int k_2;
-            int x_2;
-            int y_2;
-            int ofs_2;
-            unsigned char *v4;
-            for (i_3 = 0; i_3 < n; i_3++) {
-                j_2 = 0;
-                for (; j_2 < rects->src.Bottom - rects->src.Top; j_2++) {
-                    k_2 = 0;
-                    for (; k_2 < rects->src.Right - rects->src.Left; k_2++) {
-                        x_2 = k_2 + rects->dest.x;
-                        y_2 = j_2 + rects->dest.y;
-                        ofs_2 = ((y_2 & 0xfffffffc) * v1 << 2) + (((x_2 & 0xffffffc) << 4) + (((x_2 & 3) << 1) + ((y_2 & 3) << 3)));
-                        (&plevel[ofs_2])[1] = (&pim->pData[pim->Pitch * (j_2 + rects->src.Top)])[((k_2 + rects->src.Left) << 2) - (k_2 + rects->src.Left)];
-                        v4 = &(&pim->pData[pim->Pitch * (j_2 + rects->src.Top)])[((k_2 + rects->src.Left) << 2) - (k_2 + rects->src.Left)];
-                        (&plevel[ofs_2])[32] = v4[1];
-                        (&plevel[ofs_2])[33] = v4[2];
-                    }
-                }
-                rects = (const GTexture::UpdateRect *)((char *)rects + 0x18);
-            }
-        }
-    } else if (bpp == 2) {
-        if (n > 0) {
-            int i_4;
-            int j_3;
-            int k_3;
-            int x_3;
-            int y_3;
-            unsigned char *v5;
-            for (i_4 = 0; i_4 < n; i_4++) {
-                j_3 = 0;
-                for (; j_3 < rects->src.Bottom - rects->src.Top; j_3++) {
-                    k_3 = 0;
-                    for (; k_3 < rects->src.Right - rects->src.Left; k_3++) {
-                        x_3 = k_3 + rects->dest.x;
-                        y_3 = j_3 + rects->dest.y;
-                        v5 = &pim->pData[k_3 + rects->src.Left];
-                        *(unsigned char *)((char *)(((x_3 & 0x1ffffffc) << 3) + (((y_3 & 3) << 3) + (int)((char *)plevel + (x_3 & 3) * 2))) + ((y_3 & 0xfffffffc) * v1) * 2) = v5[pim->Pitch * (j_3 + rects->src.Top)];
-                    }
-                }
-                rects = (const GTexture::UpdateRect *)((char *)rects + 0x18);
-            }
-        }
-    } else if (bpp == 1 && n > 0) {
-        int i_5;
-        int j_4;
-        int k_4;
-        int x_4;
-        int y_4;
-        unsigned char *v6;
-        for (i_5 = 0; i_5 < n; i_5++) {
-            j_4 = 0;
-            for (; j_4 < rects->src.Bottom - rects->src.Top; j_4++) {
-                k_4 = 0;
-                for (; k_4 < rects->src.Right - rects->src.Left; k_4++) {
-                    x_4 = k_4 + rects->dest.x;
-                    y_4 = j_4 + rects->dest.y;
-                    v6 = &pim->pData[k_4 + rects->src.Left];
-                    *(unsigned char *)((char *)(((x_4 & 0x3ffffff8) << 2) + (int)((char *)&plevel[x_4 & 7] + (y_4 & 3) * 8)) + ((y_4 & 0xfffffffc) * v1)) = v6[pim->Pitch * (j_4 + rects->src.Top)];
-                }
-            }
-            rects = (const GTexture::UpdateRect *)((char *)rects + 0x18);
         }
     }
-    DCFlushRange(plevel, v2 * bpp * v1);
+    else if (bpp == 4 && pim->Format == GImageBase::Image_RGB_888)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < rects[i].src.Height(); j++)
+                for (int k = 0; k < rects[i].src.Width(); k++)
+                {
+                    int x = k + rects[i].dest.x;
+                    int y = j + rects[i].dest.y;
+                    int ofs = (y & ~3) * tw * 4 + (x & ~3) * 16 + (y & 3) * 8 + (x & 3) * 2;
+
+                    plevel[ofs + 1] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 3];
+                    plevel[ofs + 32] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 3 + 1];
+                    plevel[ofs + 33] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + (k + rects[i].src.Left) * 3 + 2];
+                }
+        }
+    }
+    else if (bpp == 2)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < rects[i].src.Height(); j++)
+                for (int k = 0; k < rects[i].src.Width(); k++)
+                {
+                    int x = k + rects[i].dest.x;
+                    int y = j + rects[i].dest.y;
+
+
+                    plevel[(y & ~3) * tw * 2 + (x & ~3) * 8 + (y & 3) * 8 + (x & 3) * 2] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + k + rects[i].src.Left];
+                }
+        }
+    }
+    else if (bpp == 1)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < rects[i].src.Height(); j++)
+                for (int k = 0; k < rects[i].src.Width(); k++)
+                {
+                    int x = k + rects[i].dest.x;
+                    int y = j + rects[i].dest.y;
+
+
+                    plevel[(y & ~3) * tw + (x & ~7) * 4 + (y & 3) * 8 + (x & 7)] = pim->pData[(j + rects[i].src.Top) * pim->Pitch + k + rects[i].src.Left];
+                }
+        }
+    }
+
+
+
+    DCFlushRange(plevel, bpp * tw * th);
     GXInvalidateTexAll();
-    GRenderer *t1 = this->GetRenderer();
-    if (this->HandlerArrayFlag) {
-        unsigned int v7;
-        for (v7 = 0; v7 < *(int *)((char *)this->pHandler + 0x4); v7++) {
-            ((VObj_0_1_BC27 *)*(int *)((char *)*(int *)this->pHandler + v7 * 4))->f1(t1, 0);
-        }
-        return;
-    }
-    if (this->pHandler) {
-        ((VObj_0_1_BC27 *)this->pHandler)->f1(t1, 0);
-    }
+    CallHandlers(ChangeHandler::Event_DataChange);
 }
-#endif
+
+GRendererWii *GRendererWii::CreateRenderer()
+{
+    return new GRendererWiiImpl;
+}

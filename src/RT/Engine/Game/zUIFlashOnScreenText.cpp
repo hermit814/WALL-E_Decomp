@@ -1,101 +1,236 @@
-// 0x80210400, size 0x10, line 27
-void World::_OGUI_Flash_On_Screen_TextEntity::Deactivate() {
-    this->Destroy();
-}
+// zUIFlashOnScreenText.cpp: written by hand, 11 of 11 functions match the original (REV0).
 
-// 0x80210410, size 0x50, line 27
-void World::_OGUI_Flash_On_Screen_TextEntity::Destroy() {
-    this->~_OGUI_Flash_On_Screen_TextEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
+// a text box of the Flash user interface: a tutorial, an objective, a counter or a timer
+OG_ASSET_TYPE(UI_Flash_On_Screen_Text, eBaseTypeUIFlashOnScreenText)
 
-// 0x802104C0, size 0x8, line 27
-void World::_OGUI_Flash_On_Screen_TextSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
 
-// 0x802104D0, size 0x4C, line 27
-World::EntityStub *World::_OGUI_Flash_On_Screen_TextSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
 
-// 0x80210520, size 0x18, line 27
-void World::_OGUI_Flash_On_Screen_TextSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x80210540, size 0x64, line 27
-World::Entity *World::_OGUI_Flash_On_Screen_TextSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World32_OGUI_Flash_On_Screen_TextEntity;
-        *(int *)t1 = 0x49d50000;
-    }
-    return (World::Entity *)t1;
-}
 
 // 0x802105F0, size 0x110, line 33
-void zUIFlashOnScreenText::init(xDynAsset &dynAsset) {
+void zUIFlashOnScreenText::init(xDynAsset &dynAsset)
+{
     xBaseInit(this, &dynAsset);
-    this->eventFunc = zUIFlashOnScreenText_StaticHandleEvent;
-    this->asset = (Sext::zUIFlashOnScreenTextAsset *)&dynAsset;
-    int t1 = *(int *)((char *)&dynAsset + 0xb8);
-    this->type = (OSTType)t1;
-    this->animationType = (TutorialAnimationType)*(int *)((char *)&dynAsset + 0xc0);
-    this->linkArray = (LinkAsset *)((char *)&dynAsset + 0xe0);
-    this->text = (char *)*(int *)((char *)&dynAsset + 0xbc);
-    this->curCounterValue = 0;
-    this->minutesStr[0] = 0;
-    this->secondsStr[0] = 0;
-    switch (t1) {
-    case 4:
-        if (*(unsigned long long *)((char *)&dynAsset + 0xc8) != 0) {
-            this->counterUID = *(unsigned long long *)((char *)&dynAsset + 0xc8);
-            this->totalCounterNum = *(int *)((char *)&dynAsset + 0xd0);
+    eventFunc = zUIFlashOnScreenText_StaticHandleEvent;
+
+
+    asset = (Sext::zUIFlashOnScreenTextAsset *)&dynAsset;
+    type = asset->Type;
+    animationType = asset->AnimationType;
+    linkArray = &asset->EventLinksNew;
+    text = (char *)asset->Text.Get();
+    curCounterValue = 0;
+    minutesStr[0] = 0;
+    secondsStr[0] = 0;
+
+
+    switch (type)
+    {
+    case Counter:
+        if (asset->counter.TextboxCounter.Get())
+        {
+            counterUID = asset->counter.TextboxCounter.Get();
+            totalCounterNum = asset->counter.TotalCounterNum;
         }
         break;
-    case 3:
-        if (*(unsigned long long *)((char *)&dynAsset + 0xc8) != 0) {
-            this->timerUID = *(unsigned long long *)((char *)&dynAsset + 0xc8);
+
+    case Timer:
+        if (asset->timer.TextboxTimer.Get())
+        {
+            timerUID = asset->timer.TextboxTimer.Get();
         }
         break;
-    case 5:
-        if (*(unsigned long long *)((char *)&dynAsset + 0xc8) != 0) {
-            this->counterUID = *(unsigned long long *)((char *)&dynAsset + 0xc8);
-            this->totalCounterNum = *(int *)((char *)&dynAsset + 0xd0);
+
+    case TimerCounter:
+        if (asset->timerCounter.TextboxCounter.Get())
+        {
+            counterUID = asset->timerCounter.TextboxCounter.Get(); totalCounterNum = asset->timerCounter.TotalCounterNum;
         }
-        if (this->asset->timerCounter.TextboxTimer.internalUid != 0) {
-            this->timerUID = this->asset->timerCounter.TextboxTimer.internalUid;
+        if (asset->timerCounter.TextboxTimer.Get())
+        {
+            timerUID = asset->timerCounter.TextboxTimer.Get();
         }
         break;
     }
+
+}
+
+// expanded everywhere, debug size 0x104
+void zUIFlashOnScreenText::updateTime()
+{
+    S32 time = (S32)floor(0.5 + curTimerValue);
+    S32 minutes = time / 60;
+    S32 seconds = time % 60;
+
+    if (minutes > 99)
+        minutes = 99;
+
+    sprintf(minutesStr, "%d", minutes);
+    World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetMinutes, minutesStr);
+
+    if (seconds > 9)
+        sprintf(secondsStr, "%d", seconds);
+    else
+        sprintf(secondsStr, "0%d", seconds);
+    World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetSeconds, secondsStr);
 }
 
 // 0x80210700, size 0x4E4, line 107
-// TODO: void zUIFlashOnScreenText::doHandleEvent(xBase *, unsigned int, Sext::EventAny *)
-//   locals: xCounter *counter; xTimer *timer
+void zUIFlashOnScreenText::doHandleEvent(xBase *from, U32 toEvent, Sext::EventAny *genericParams)
+{
+    xCounter *counter;
+    xTimer *timer;
+
+    switch (toEvent)
+    {
+    case eEventTextboxOn:
+
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetType, (F32)type);
+        switch (type)
+        {
+        case Tutorial: World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetAnimationType, (F32)animationType);
+            break;
+
+        case Counter:
+            counter = (xCounter *)zSceneFindObject(counterUID);
+            if (counter)
+                curCounterValue = counter->count;
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetCounter, (F32)curCounterValue);
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetTotalCounter, (F32)totalCounterNum);
+            break;
+
+        case Timer:
+            timer = (xTimer *)zSceneFindObject(timerUID);
+            if (timer)
+                curTimerValue = timer->secondsLeft;
+            updateTime();
+            break;
+
+        case TimerCounter:
+            counter = (xCounter *)zSceneFindObject(counterUID);
+            if (counter)
+                curCounterValue = counter->count;
+            timer = (xTimer *)zSceneFindObject(timerUID);
+            if (timer)
+                curTimerValue = timer->secondsLeft;
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetCounter, (F32)curCounterValue);
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetTotalCounter, (F32)totalCounterNum);
+            updateTime();
+            break;
+        }
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetString, text);
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxOn);
+
+        zEntEvent(this, this, eEventTextboxTurnedOn);
+        break;
+
+
+    case eEventTextboxOff:
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetType, (F32)type);
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxOff);
+
+        zEntEvent(this, this, eEventTextboxTurnedOff);
+        break;
+
+
+    case eEventTextboxExpand:
+        if (type == Tutorial)
+        {
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetType, (F32)type);
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxExpand);
+            zEntEvent(this, this, eEventTextboxExpanded);
+        }
+        break;
+
+
+    case eEventTextboxRetract:
+        if (type == Tutorial)
+        {
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetType, (F32)type);
+            World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxRetract);
+            zEntEvent(this, this, eEventTextboxRetracted);
+        }
+        break;
+
+
+    case eEventTextboxSetString:
+
+        text = (char *)((Sext::EventActionTextboxSetString *)genericParams)->Text.Get();
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetType, (F32)type);
+        World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetString, text);
+        break;
+    }
+}
 
 // 0x80210BF0, size 0x30C, line 195
-// TODO: void zUIFlashOnScreenText::Update(float)
-//   locals: xCounter *counter; xTimer *timer
+void zUIFlashOnScreenText::Update(F32 dt)
+{
+    xCounter *counter;
+    xTimer *timer;
+
+    switch (type)
+    {
+    case Counter:
+
+        counter = (xCounter *)zSceneFindObject(counterUID);
+        if (counter)
+        {
+            if (curCounterValue != counter->count)
+            {
+                curCounterValue = counter->count;
+                World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetCounter, (F32)curCounterValue);
+
+
+
+                World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetTotalCounter, (F32)totalCounterNum);
+            }
+        }
+        break;
+
+
+    case Timer:
+        timer = (xTimer *)zSceneFindObject(timerUID);
+        if (timer)
+        {
+            if (curTimerValue != timer->secondsLeft)
+            {
+                curTimerValue = timer->secondsLeft;
+                updateTime();
+            }
+        }
+        break;
+
+    case TimerCounter:
+        counter = (xCounter *)zSceneFindObject(counterUID);
+        timer = (xTimer *)zSceneFindObject(timerUID);
+        if (counter && timer)
+        {
+            if (curCounterValue != counter->count)
+            {
+                curCounterValue = counter->count;
+                World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetCounter, (F32)curCounterValue);
+
+
+
+                World::ScaleformBlobEntity::BroadcastEvent(World::eSFEvent_TextboxSetTotalCounter, (F32)totalCounterNum);
+            }
+            if (curTimerValue != timer->secondsLeft)
+            {
+                curTimerValue = timer->secondsLeft;
+                updateTime();
+            }
+        }
+    }
+}
 
 // 0x80210F00, size 0x10, line 256
-void zUIFlashOnScreenText_StaticHandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    ((zUIFlashOnScreenText *)a1)->doHandleEvent(a0, a2, a3);
+void zUIFlashOnScreenText_StaticHandleEvent(xBase *from, xBase *to, U32 toEvent, Sext::EventAny *genericParams)
+{
+    ((zUIFlashOnScreenText *)to)->doHandleEvent(from, toEvent, genericParams);
 }
 
 // 0x80210F10, size 0x4, line 262
-void zUIFlashOnScreenText_Init(xBase &base, xDynAsset &asset, unsigned long size) {
+void zUIFlashOnScreenText_Init(xBase &base, xDynAsset &asset, size_t size)
+{
+
     ((zUIFlashOnScreenText &)base).init(asset);
 }

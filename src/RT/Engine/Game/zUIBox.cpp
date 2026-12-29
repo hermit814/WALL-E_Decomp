@@ -1,86 +1,121 @@
-// 0x8020EC70, size 0x10, line 15
-void World::_OGUI_BoxEntity::Deactivate() {
-    this->Destroy();
-}
+// zUIBox.cpp: written by hand, 12 of 12 functions match the original (REV0).
 
-// 0x8020EC80, size 0x50, line 15
-void World::_OGUI_BoxEntity::Destroy() {
-    this->~_OGUI_BoxEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
+// a frame of nine textures (the corners, the sides and the center)
+OG_ASSET_TYPE(UI_Box, eBaseTypeUIBox)
 
-// 0x8020ED30, size 0x8, line 15
-void World::_OGUI_BoxSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
 
-// 0x8020ED40, size 0x4C, line 15
-World::EntityStub *World::_OGUI_BoxSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
 
-// 0x8020ED90, size 0x18, line 15
-void World::_OGUI_BoxSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
 
-// 0x8020EDB0, size 0x68, line 15
-World::Entity *World::_OGUI_BoxSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World15_OGUI_BoxEntity;
-        *(int *)t1 = 0x498104a0;
-    }
-    return (World::Entity *)t1;
-}
+
+
+
+
+
+
 
 // 0x8020EE60, size 0x44, line 73
-void zUIBox::DoInit() {
-    this->zUI::DoInit();
-    this->linkArray = (LinkAsset *)((char *)this->asset + 0x2d0);
-    this->curRotation = 0.0f;
+void zUIBox::DoInit()
+{
+    zUI::DoInit();
+    linkArray = &GetAsset()->EventLinksNew;
+    curRotation = 0.0f;
 }
 
 // 0x8020EEB0, size 0x104, line 80
-void zUIBox::DoReset() {
-    this->zUI::DoReset();
-    ((xTextureHandle *)this->textures)->Reference(*(unsigned long long *)((char *)this->asset + 0xb8), false);
-    this->textures[1].Reference(*(unsigned long long *)((char *)this->asset + 0xf0), false);
-    this->textures[2].Reference(*(unsigned long long *)((char *)this->asset + 0x128), false);
-    this->textures[3].Reference(*(unsigned long long *)((char *)this->asset + 0x160), false);
-    this->textures[4].Reference(*(unsigned long long *)((char *)this->asset + 0x198), false);
-    this->textures[5].Reference(*(unsigned long long *)((char *)this->asset + 0x1d0), false);
-    this->textures[6].Reference(*(unsigned long long *)((char *)this->asset + 0x208), false);
-    this->textures[7].Reference(*(unsigned long long *)((char *)this->asset + 0x240), false);
-    this->textures[8].Reference(*(unsigned long long *)((char *)this->asset + 0x278), false);
+void zUIBox::DoReset()
+{
+    zUI::DoReset();
+
+
+    RefreshTextures();
 }
 
 // 0x8020EFC0, size 0x38, line 88
-void zUIBox::DoResetMotion() {
-    this->zUI::DoResetMotion();
-    this->curRotation = 0.0f;
+void zUIBox::DoResetMotion()
+{
+    zUI::DoResetMotion();
+    curRotation = 0.0f;
 }
 
 // 0x8020F000, size 0x178, line 94
-// TODO: void zUIBox::DoHandleEvent(xBase *, unsigned int, Sext::EventAny *)
-//   locals: int which; EventActionLegacy *params; RwTexture *pTexture; int i
+void zUIBox::DoHandleEvent(xBase *from, U32 toEvent, Sext::EventAny *genericParams)
+{
+    if (toEvent == eEventUIChangeTexture)
+    {
 
-// 0x8020F180, size 0x40, line 134
-void zUIBox::DoApplyMotionFrame(const zUIMotionFrame *frame) {
-    this->zUI::DoApplyMotionFrame(frame);
-    this->curRotation = frame->rotation;
+
+        RwTexture *pTexture = NULL;
+        EventActionLegacy *params = (EventActionLegacy *)genericParams;
+        if (params && params->paramWidgetAssetID.Get())
+        {
+            pTexture = (RwTexture *)zSceneFindObject(params->paramWidgetAssetID.Get());
+
+            if (!pTexture) pTexture = (RwTexture *)xSTFindAsset(params->paramWidgetAssetID.Get(), NULL);
+        }
+
+        S32 which = params->param0;
+        if (which != 0)
+        {
+            if (pTexture)
+                textures[which - 1].Reference(pTexture);
+            else
+                textures[which - 1].Reference(params->paramWidgetAssetID.Get(), params->param0 != 0.0f);
+        }
+        else for (S32 i = 0; i < 9; i++)
+            if (pTexture)
+                textures[i].Reference(pTexture);
+            else
+                textures[i].Reference(params->paramWidgetAssetID.Get(), params->param0 != 0.0f);
+
+
+    }
+    else
+    {
+
+        zUI::DoHandleEvent(from, toEvent, genericParams);
+    }
+
+
 }
 
+// 0x8020F180, size 0x40, line 134
+void zUIBox::DoApplyMotionFrame(const zUIMotionFrame *frame)
+{
+    zUI::DoApplyMotionFrame(frame);
+    curRotation = frame->rotation;
+}
+
+// expanded everywhere, debug size 0x190
+void zUIBox::RefreshTextures()
+{
+    SetTexture(0, GetAsset()->parts[0].image.Get(), false);
+    SetTexture(1, GetAsset()->parts[1].image.Get(), false);
+    SetTexture(2, GetAsset()->parts[2].image.Get(), false);
+    SetTexture(3, GetAsset()->parts[3].image.Get(), false);
+    SetTexture(4, GetAsset()->parts[4].image.Get(), false);
+    SetTexture(5, GetAsset()->parts[5].image.Get(), false);
+    SetTexture(6, GetAsset()->parts[6].image.Get(), false);
+    SetTexture(7, GetAsset()->parts[7].image.Get(), false);
+    SetTexture(8, GetAsset()->parts[8].image.Get(), false);
+}
+
+// expanded everywhere, debug size 0x2C
+void zUIBox::SetTexture(S32 index, U64 textureID, bool cached)
+{
+    textures[index].Reference(textureID, cached);
+}
+
+void zUIBox_Init(zUIBox *box, Sext::UI_Box *asset);
+
 // 0x8020F1C0, size 0x74, line 196
-// TODO: void zUIBox_Init(xBase &, xDynAsset &, unsigned long)
+void zUIBox_Init(xBase &data, xDynAsset &asset, size_t)
+{
+    zUIBox_Init((zUIBox *)&data, (Sext::UI_Box *)&asset);
+}
+
+// expanded everywhere, debug size 0x58
+void zUIBox_Init(zUIBox *box, Sext::UI_Box *asset)
+{
+    new (box) zUIBox;
+    zUI_Init(box, asset);
+}

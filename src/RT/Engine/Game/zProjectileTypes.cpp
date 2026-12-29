@@ -1,73 +1,84 @@
-// 0x8018E840, size 0x10, line 34
-void World::_OGProjectileAssetEntity::Deactivate() {
-    this->Destroy();
-}
+// zProjectileTypes.cpp: written by hand, 7 of 7 functions match the original (REV0).
 
-// 0x8018E850, size 0x50, line 34
-void World::_OGProjectileAssetEntity::Destroy() {
-    this->~_OGProjectileAssetEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
-    }
-}
+OG_ASSET_TYPE(ProjectileAsset, eBaseTypeProjectileAsset)
 
-// 0x8018E900, size 0x8, line 34
-void World::_OGProjectileAssetSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
+// lines 36 to 270: the parts of each type of projectile
+static zProjectileTypesTable gProjectileTypesTable[] = {
+    { eProjectileType_DefaultSphere_Straight, "Default_Sphere_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_DefaultSphere_Lob, "Default_Sphere_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_DefaultSphere_Static, "Default_Sphere_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_Chaser_Lob, "Default_Sphere_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_Chaser_Straight, "Default_Sphere_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_GenericFloatingItem, NULL, zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_RangerCat_Hairball, "Ranger_Cat_Hairball_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_RangerLobster_Rubberband, "Ranger_Lobster_Rubberband_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_TrapProjectile, "ProjectileTrap_BB_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create, zCreator<17, zProjectileCollDetect, zProjectileCollDetect>::Create },
+    { eProjectileType_WALLE_Cube_Heavy, "Cube_Heavy_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Magnetic_Attractive, "Cube_Magnetic_Attract_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Energy, "Cube_Energy_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Basic, "Cube_Variety_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Heavy_Multiplayer, "Cube_Heavy_Multiplayer_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Heavy_Flag_Red, "Cube_CTF_Red_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Heavy_Flag_Blue, "Cube_CTF_Blue_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Super_Heavy, "Cube_Super_Heavy_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Magnetic_Repulsive, "Cube_Magnetic_Repel_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Super_Energy, "Cube_Super_Energy_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_WALLE_Cube_Super_Heavy_Cluster_Bomb, "Cube_HeavyCluster_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_Eve_Laser_Basic, "Laser_Basic_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_Eve_Laser_Power_Up_C, "Laser_Power_Up_C_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileType_Eve_Laser_Reflect, "Laser_Reflect_Ref", zCreator<14, zProjectileEntity, zProjectileEntity>::Create },
+    { eProjectileTypeCount },
+};
 
-// 0x8018E910, size 0x4C, line 34
-World::EntityStub *World::_OGProjectileAssetSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x8018E960, size 0x18, line 34
-void World::_OGProjectileAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x8018E980, size 0x64, line 34
-World::Entity *World::_OGProjectileAssetSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World24_OGProjectileAssetEntity;
-        *(int *)t1 = 0x49bd0000;
-    }
-    return (World::Entity *)t1;
+// inlined everywhere, size 0x98
+zProjectileTypesTable *zProjectileTypes_GetTableEntry(eProjectileType type)
+{
+    xASSERT(type >= eProjectileType_First && type < eProjectileTypeCount);
+    return &gProjectileTypesTable[type];
 }
 
 // 0x8018EA30, size 0xA0, line 307
-void zProjectileTypes_Prepare() {
+void zProjectileTypes_Prepare()
+{
     zProjectileTypesTable *projectileTypesTableEntry = gProjectileTypesTable;
-    while (projectileTypesTableEntry->projectileType != 23) {
-        char *t1 = projectileTypesTableEntry->projectileAssetName;
-        void *v1;
-        if (!t1) {
-            projectileTypesTableEntry->asset = 0;
-            v1 = ((char *)projectileTypesTableEntry + 0x28);
-        } else {
-            unsigned int t2 = xStrHash(t1);
-            unsigned long long t3 = xUIDMgrFindUID(t2);
-            projectileTypesTableEntry->modelInstanceUID = t3;
-            if (t3 != 0) {
-                projectileTypesTableEntry->asset = (Sext::ProjectileAsset *)xSTFindAsset(t3, 0);
-            }
-            if (projectileTypesTableEntry->asset) {
-                projectileTypesTableEntry->modelInstanceAsset = (World::ModelInstanceAsset *)projectileTypesTableEntry->asset;
-            } else {
-                projectileTypesTableEntry->modelInstanceAsset = 0;
-            }
-            v1 = ((char *)projectileTypesTableEntry + 0x28);
+
+
+
+
+
+
+
+
+
+
+
+    // find the assets of the projectiles
+
+    while (projectileTypesTableEntry->projectileType != eProjectileTypeCount)
+    {
+        if (!projectileTypesTableEntry->projectileAssetName)
+        {
+
+            projectileTypesTableEntry->asset = NULL;
+            projectileTypesTableEntry++;
+            continue;
         }
-        projectileTypesTableEntry = (zProjectileTypesTable *)v1;
+
+
+        projectileTypesTableEntry->modelInstanceUID = xUIDMgrFindUID(xStrHash(projectileTypesTableEntry->projectileAssetName));
+        if (projectileTypesTableEntry->modelInstanceUID)
+            projectileTypesTableEntry->asset = (Sext::ProjectileAsset *)xSTFindAsset(projectileTypesTableEntry->modelInstanceUID, NULL);
+
+
+        if (projectileTypesTableEntry->asset)
+        {
+            projectileTypesTableEntry->modelInstanceAsset = &projectileTypesTableEntry->asset->ModelInstance;
+        }
+        else
+        {
+            projectileTypesTableEntry->modelInstanceAsset = NULL;
+        }
+
+        projectileTypesTableEntry++;
     }
 }

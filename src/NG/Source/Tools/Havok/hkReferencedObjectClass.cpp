@@ -1,28 +1,49 @@
-#include "Common/Base/Reflection/hkClass.h"
+#include "hk.h"
 
 extern const hkClass hkBaseObjectClass;
-extern const hkClass hkReferencedObjectClass;
+
+//
+// hkReferencedObject
+//
+static void finishLoadedObjecthkReferencedObject(void *p) {
+    hkFinishLoadedObjectFlag f;
+    f.m_finishing = 1;
+    new (p) hkReferencedObject(f);
+}
+
+static void cleanupLoadedObjecthkReferencedObject(void *p) { static_cast<hkReferencedObject *>(p)->~hkReferencedObject(); }
+
+static const void *getVtablehkReferencedObject() {
+    union {
+        void *ptr HK_ALIGNED16;
+        char buf[sizeof(hkReferencedObject)];
+    } u;
+    hkFinishLoadedObjectFlag f;
+    new (u.buf) hkReferencedObject(f);
+    return u.ptr;
+}
+
 extern const hkTypeInfo hkReferencedObjectTypeInfo;
 
-static void finishLoadedObjecthkReferencedObject(void *p) {
-    new (p) hkReferencedObject(hkFinishLoadedObjectFlag());
-}
-static void cleanupLoadedObjecthkReferencedObject(void *p) {
-    static_cast<hkReferencedObject *>(p)->~hkReferencedObject();
-}
-static __attribute__((noinline)) const void *getVtablehkReferencedObject() {
-    union {
-        char buf[sizeof(hkReferencedObject)];
-    } u __attribute__((aligned(16)));
-    hkReferencedObject *p = new (u.buf) hkReferencedObject(hkFinishLoadedObjectFlag());
-    return *reinterpret_cast<const void *const *>(p);
-}
+const hkTypeInfo hkReferencedObjectTypeInfo("hkReferencedObject", finishLoadedObjecthkReferencedObject, cleanupLoadedObjecthkReferencedObject, getVtablehkReferencedObject());
 
 static const hkInternalClassMember hkReferencedObjectClass_Members[] = {
-    { "memSizeAndFlags", 0, 0, 6, 0, 0, 0x400, 4, 0 },
-    { "referenceCount", 0, 0, 5, 0, 0, 0x400, 6, 0 },
+    { "memSizeAndFlags", 0, 0, hkClassMember::TYPE_UINT16, hkClassMember::TYPE_VOID, 0, hkClassMember::SERIALIZE_IGNORED, HK_OFFSET_OF(hkReferencedObject, m_memSizeAndFlags), 0 },
+    { "referenceCount", 0, 0, hkClassMember::TYPE_INT16, hkClassMember::TYPE_VOID, 0, hkClassMember::SERIALIZE_IGNORED, HK_OFFSET_OF(hkReferencedObject, m_referenceCount), 0 },
 };
 
-const hkTypeInfo hkReferencedObjectTypeInfo("hkReferencedObject", finishLoadedObjecthkReferencedObject, cleanupLoadedObjecthkReferencedObject, getVtablehkReferencedObject());
+extern const hkClass hkReferencedObjectClass;
+
 const hkClass hkReferencedObjectClass(
-    "hkReferencedObject", &hkBaseObjectClass, 8, 0, 0, 0, 0, reinterpret_cast<const hkClassMember *>(hkReferencedObjectClass_Members), 2, 0, 0, 0);
+    "hkReferencedObject",
+    &hkBaseObjectClass, // parent
+    sizeof(hkReferencedObject),
+    0, // interfaces
+    0,
+    0, // enums
+    0,
+    reinterpret_cast<const hkClassMember *>(hkReferencedObjectClass_Members), // members
+    HK_COUNT_OF(hkReferencedObjectClass_Members),
+    0, // defaults
+    0, // attributes
+    0);

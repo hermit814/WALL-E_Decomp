@@ -1,8 +1,8 @@
 # Wall-e Wii Decomp
 
 <!-- headline -->
-**Progress: 86.1% of the functions (19,652 of 22,823) and 59.7% of the code by size match the
-original byte for byte.** State of 26 December 2026, see the [progress report](#progress-report-26-december-2026).
+**Progress: 92.6% of the functions (21,135 of 22,823) and 79.7% of the code by size match the
+original byte for byte.** State of 28 December 2026, see the [progress report](#progress-report-28-december-2026).
 <!-- end of the headline -->
 
 A work-in-progress decompilation of WALL-E for Wii, based on
@@ -23,29 +23,35 @@ different symbols and no debug info.
 source is linked from the original object code that dtk splits out of the DOL.
 
 <!-- progress report: written by the decompilation tools, replaced at every checkpoint -->
-## Progress report (26 December 2026)
+## Progress report (28 December 2026)
 
-**19,652 of 22,823 functions (86.1%) compile to exactly the original bytes.** They are 59.67% of
-the code by size. At the last checkpoint (24 December, 12:48) it was 16,902 functions and 34.73%.
+**21,135 of 22,823 functions (92.6%) compile to exactly the original bytes.** They are 79.71% of
+the code by size. At the last checkpoint (26 December, 10:12) it was 19,652 functions and 59.67%.
 
-| REV0 | Matching functions | | Matching code | |
-| --- | --- | --- | --- | --- |
-| Game and engine (`RT`, `NG/Source/Engine`) | 7,637 of 9,684 | 78.9% | 878 KB of 2.84 MB | 31.0% |
-| Scaleform, with libjpeg and zlib | 4,661 of 4,665 | 99.9% | 1.58 MB of 1.59 MB | 99.1% |
-| Havok | 2,393 of 3,486 | 68.6% | 321 KB of 1.14 MB | 28.2% |
-| FMOD | 1,991 of 1,995 | 99.8% | 595 KB of 600 KB | 99.2% |
-| Bink | 166 of 166 | 100.0% | 76 KB of 76 KB | 100.0% |
-| Revolution SDK | 2,002 of 2,019 | 99.2% | 514 KB of 529 KB | 97.1% |
-| Home Menu library | 479 of 483 | 99.2% | 124 KB of 131 KB | 94.1% |
-| C library and runtime | 185 of 185 | 100.0% | 66 KB of 66 KB | 100.0% |
-| Debugger stub (TRK) | 138 of 140 | 98.6% | 20 KB of 21 KB | 96.4% |
-| **All** | **19,652 of 22,823** | **86.1%** | **4.17 MB of 6.99 MB** | **59.7%** |
+| REV0 | Matching functions | | Matching code | | Counted by the build |
+| --- | --- | --- | --- | --- | --- |
+| Game and engine (`RT`, `NG/Source/Engine`) | 8,995 of 9,684 | 92.9% | 2.25 MB of 2.84 MB | 79.3% | 7,637 |
+| Scaleform, with libjpeg and zlib | 4,661 of 4,665 | 99.9% | 1.58 MB of 1.59 MB | 99.1% | 4,661 |
+| Havok | 2,518 of 3,486 | 72.2% | 351 KB of 1.14 MB | 30.8% | 2,518 |
+| FMOD | 1,991 of 1,995 | 99.8% | 595 KB of 600 KB | 99.2% | 1,991 |
+| Bink | 166 of 166 | 100.0% | 76 KB of 76 KB | 100.0% | 166 |
+| Revolution SDK | 2,002 of 2,019 | 99.2% | 514 KB of 529 KB | 97.1% | 2,002 |
+| Home Menu library | 479 of 483 | 99.2% | 124 KB of 131 KB | 94.1% | 479 |
+| C library and runtime | 185 of 185 | 100.0% | 66 KB of 66 KB | 100.0% | 185 |
+| Debugger stub (TRK) | 138 of 140 | 98.6% | 20 KB of 21 KB | 96.4% | 138 |
+| **All** | **21,135 of 22,823** | **92.6%** | **5.57 MB of 6.99 MB** | **79.7%** | **19,777** |
+
+**The build itself counts 19,777 functions so far**, and that is the number `ninja` prints. The other
+1,358 are in the hand-written game files. The decompilation tools compare those with the original one
+file at a time. They are not hooked up to this build yet, see [Hand-written game files](#hand-written-game-files).
 
 477 of 992 units match completely, data included, and are linked from C/C++.
 
 What is done:
 
 - All three revisions build, and `main.dol` is byte-identical to the original each time.
+- 329 files of the game are written by hand, with 4,621 matching functions: players, enemies, cameras,
+  projectiles, menus, scenes, sound, the memory manager and much of the engine.
 - The C library and the runtime are complete (185 of 185 functions), and so is Bink (166 of 166).
 - These libraries are nearly complete: Scaleform (4,661 of 4,665), FMOD (1,991 of 1,995), the Revolution SDK
   (2,002 of 2,019), the Home Menu library (479 of 483) and the debugger stub (138 of 140).
@@ -56,27 +62,29 @@ What is done:
 
 What is left:
 
-- **3,171 functions**, which hold 40% of the code: 1,781 of them are larger than 512 bytes. Nearly all of
-  them belong to the game (2,047) and to Havok (1,093). They are drafts under `NON_MATCHING`, or marked
-  `TODO`, or marked as not matching yet.
+- **1,688 functions**, which hold 20% of the code. Nearly all of them belong to Havok
+  (968) and to the game (689). They are drafts under `NON_MATCHING`, or marked `TODO`, or marked as
+  not matching yet.
+- The hand-written game files have to become part of the build.
 - Most of Havok is still decompiled function by function. Its small units are being rewritten with
-  the real classes, 36 of 370 so far.
+  the real classes, 150 of 370 so far.
 - Most of the data of the game (tables, class descriptions, constants). It still comes from the
   original.
 - A unit can only be linked from source when all its functions and data match, so that number
   grows last.
 
 How it is counted: a function counts when the compiler (see [Compilers](#compilers)) turns the source
-into the same bytes. The build checks this with [objdiff](https://github.com/encounter/objdiff) for every function. Matching
-source is not always the original source text: names and types are only as good as the debug info,
-and some functions still address fields by offset (see [Reading the source](#reading-the-source)).
+into the same bytes. The build checks this with [objdiff](https://github.com/encounter/objdiff) for every function it
+compiles. Matching source is not always the original source text: names and types are only as good
+as the debug info, and some functions still address fields by offset (see
+[Reading the source](#reading-the-source)).
 <!-- end of the progress report -->
 
 <!-- hourly progress log: written by the decompilation tools, new rows are added at the end -->
 ## Hourly progress log
 
 The state of the work about every hour, as a share of all 22,823 functions and of the 6.99 MB of
-code. The checkpoint rows are counted by the build of this repository, the others in the workspace
+code. The checkpoint rows up to 6 are counted by the build of this repository, the others in the workspace
 of the decompilation tools, which can be slightly ahead. Figures marked ≈ are approximate: they were
 worked out afterwards from the dates of the result files. The rest was counted at the time. Times
 are Pacific Standard Time, 2026.
@@ -162,6 +170,60 @@ are Pacific Standard Time, 2026.
 | 26 Dec, 07:42 | 19,524 | 85.5% | 59.6% | Scaleform: ActionScript interpreter, loader, selection, mesh and glyph cache finished |
 | 26 Dec, 08:41 | 19,611 | 85.9% | 59.7% | Last large Scaleform functions; Havok: first small units as natural C++ |
 | 26 Dec, 10:12 | 19,652 | 86.1% | 59.7% | **Checkpoint 6**, this repository: everything above built and checked in all three versions |
+| 26 Dec, 10:48 | 19,661 | 86.1% | 59.7% | Project copy (checkpoint 6), 168 more units linked; Havok: matrix, rotation, transform and quaternion classes finished |
+| 26 Dec, 11:47 | 19,769 | 86.6% | 60.1% | Havok: class descriptions (73 files), matrices, strings, memory |
+| 26 Dec, 12:46 | 19,796 | 86.7% | 60.2% | names from the Evil Engine repositories for the placeholders of the game; first functions from their source text (xSpline complete); Havok constraint atoms, sphere shape |
+| 26 Dec, 13:44 | 19,838 | 86.9% | 60.8% | Evil Engine files: xAnim, xRand, xSpline, xEntMotion, xMath3 |
+| 26 Dec, 14:43 | 19,867 | 87.0% | 61.1% | xEnt.cpp almost complete (32 of 33 functions); finished functions are now seen by the other files of a unit |
+| 26 Dec, 15:44 | 19,901 | 87.2% | 61.4% | natural files xFFX, xString, xTextureManager, xTRC, xRumbleManager; debug information of own compiles compared with the original |
+| 26 Dec, 16:43 | 19,926 | 87.3% | 61.7% | Camera transitions, camera header, serializer, ordered arrays; assert macros of the release build found |
+| 26 Dec, 17:38 | 19,943 | 87.4% | 61.9% | names of about 300 more events and object types from their hash values; carryable objects as natural C++ |
+| 26 Dec, 18:36 | 19,964 | 87.5% | 62.1% | simple objects and carryable objects (cubes, bombs, gliders, magnets), search over the forms of vector calls |
+| 26 Dec, 19:32 | 19,992 | 87.6% | 62.8% | effect scripts, spawn points, floating collectibles |
+| 26 Dec, 20:28 | 20,012 | 87.7% | 63.0% | decals, ribbons, ribbon effects, immediate drawing class |
+| 26 Dec, 21:24 | 20,027 | 87.7% | 63.1% | particle/object generators, screen fade, FX scripts, particle batches, std::sort |
+| 26 Dec, 22:25 | 20,044 | 87.8% | 63.4% | animation effects finished, decal system |
+| 26 Dec, 23:26 | 20,047 | 87.8% | 63.5% | decals, class for immediate drawing |
+| 27 Dec, 00:22 | 20,065 | 87.9% | 63.5% | scene and portal code, FMOD headers for the game |
+| 27 Dec, 01:20 | 20,087 | 88.0% | 63.8% | scene portals, sound files, shrapnel; fast square root and aligned physics vectors solved |
+| 27 Dec, 02:16 | 20,113 | 88.1% | 64.1% | zTrigger, zTriggerEntity, zShrapnel, zSceneDependency, zSoundsNamed, zTortureChamber, zPlayerResources, zObjectSystemUber |
+| 27 Dec, 03:14 | 20,128 | 88.2% | 64.4% | scene exit, setup, save and load, UI groups, references, player input |
+| 27 Dec, 04:12 | 20,133 | 88.2% | 64.7% | zScene.cpp complete (scene update, init, reset); register allocation viewer |
+| 27 Dec, 05:10 | 20,167 | 88.4% | 65.2% | zPlatform.cpp and zScript.cpp complete, xGameFont.cpp written (122 of 132 functions) |
+| 27 Dec, 06:01 | 20,186 | 88.4% | 65.5% | xGameFont.cpp complete (132 functions), image and matrix functions of the graphics engine, zUI.cpp rewritten, exact rules of the compiler's inliner for nested calls |
+| 27 Dec, 07:06 | 20,203 | 88.5% | 65.7% | User interface files finished in readable form (zUI, zUIText, zUIModel, zUIController); alignment marks and mutable fields found as reasons for code differences |
+| 27 Dec, 08:03 | 20,232 | 88.6% | 66.0% | matrix/vector library of the graphics engine, viewport functions; compiler difference found (duplicate stores are kept) |
+| 27 Dec, 09:18 | 20,233 | 88.7% | 66.0% | the compiler: two more differences of the original build found and corrected (stores that are overwritten, entry of unrolled loops), whole project checked with it |
+| 27 Dec, 10:08 | 20,247 | 88.7% | 66.3% | zLaser, particle batches, decal clipping, player camera |
+| 27 Dec, 11:03 | 20,285 | 88.9% | 66.8% | Player code: zPlayer.cpp, zCamPlayer.cpp and zPlayerInventory.cpp complete, last open functions of zCommonPlayer.cpp |
+| 27 Dec, 11:58 | 20,338 | 89.1% | 67.5% | boulders, second player camera, screen warp, zInteraction, xstransvc, zContextObject, zDispatcher |
+| 27 Dec, 12:59 | 20,346 | 89.1% | 67.7% | zMain.cpp complete (start-up sequence, game.ini reader, menu loop), zModuleMgr.cpp natural, zViewportInit |
+| 27 Dec, 13:59 | 20,379 | 89.3% | 68.2% | zMenu, zGame, zGameState, zBomb, zDestructibles, zExplosiveObject, zCombat, zCamMarker, curve cameras |
+| 27 Dec, 14:57 | 20,410 | 89.4% | 68.4% | checkpoints, camera tweaks, conditionals/variables, missions, timers, springboards, enemy base code |
+| 27 Dec, 15:59 | 20,445 | 89.6% | 68.8% | enemy manager, enemy state machine, one-liner sounds, enemy base and combat |
+| 27 Dec, 16:57 | 20,512 | 89.9% | 69.6% | enemy states (generic, standard, base classes), ninja manager, level of detail, wall nets, new steering |
+| 27 Dec, 17:55 | 20,562 | 90.1% | 70.3% | older steering system, swarm and flocking code, shared enemy states, a sixth difference of the compiler |
+| 27 Dec, 18:54 | 20,594 | 90.2% | 70.8% | enemy states, senses and effects finished; zero-point beam states |
+| 27 Dec, 19:55 | 20,634 | 90.4% | 71.4% | zero-point beam states, steward robots, centipede group, extra models, move points, factory functions, puppet characters |
+| 27 Dec, 20:52 | 20,693 | 90.7% | 72.0% | puppet characters, axiom humans, turrets, chargers, mowbot |
+| 27 Dec, 21:46 | 20,724 | 90.8% | 72.6% | Bug swarms, shared character class, object factory, line of stewards; EVE as companion (63 of 77 functions) |
+| 27 Dec, 22:45 | 20,738 | 90.9% | 72.7% | EVE as companion character finished (77 functions), NPC headers, projectile files written |
+| 27 Dec, 23:43 | 20,795 | 91.1% | 73.5% | WALL-E's cubes and other projectiles finished except one function, reactions to physics contacts (friction, hit/scrape/roll sounds) for objects, WALL-E and EVE |
+| 28 Dec, 00:43 | 20,818 | 91.2% | 73.8% | WALL-E's cube manager and the targeting code finished, trigger volumes begun |
+| 28 Dec, 01:41 | 20,866 | 91.4% | 74.7% | Trigger volumes, laser shots, loose physics objects (zPhysicsObject, zPOWGroup, zPOWManager), EVE's scanner |
+| 28 Dec, 02:39 | 20,909 | 91.6% | 75.3% | Breakaway platforms, cutscene playback, junk piles, cutscene effect markers, first-person and two-player mini-game camera, camera helpers, base class of the follow cameras |
+| 28 Dec, 03:38 | 20,933 | 91.7% | 75.8% | cameras: chase, follow, tail, aiming, fixed |
+| 28 Dec, 04:37 | 20,953 | 91.8% | 76.2% | main camera control, tunnel curve, power surge, EVE as a player (part) |
+| 28 Dec, 05:37 | 20,967 | 91.9% | 76.5% | EVE as a player |
+| 28 Dec, 06:34 | 21,002 | 92.0% | 77.2% | WALL-E as a player |
+| 28 Dec, 07:34 | 21,022 | 92.1% | 78.1% | WALL-E as a player, Flash menu link |
+| 28 Dec, 08:33 | 21,022 | 92.1% | 78.1% | Flash menus, engine side (list class) |
+| 28 Dec, 09:30 | 21,036 | 92.2% | 78.2% | graphics engine is built with -O3; menu event code, memory manager |
+| 28 Dec, 10:29 | 21,058 | 92.3% | 78.5% | memory manager finished, movie control code 43 of 54, number of error checks per function read from the debug map |
+| 28 Dec, 11:29 | 21,083 | 92.4% | 78.8% | movie updating module, text lookup, performance timers, Wii renderer of the Flash library |
+| 28 Dec, 12:28 | 21,103 | 92.5% | 79.2% | Wii renderer of the menu movies (42 of 43), movie loading function, shared sorting code |
+| 28 Dec, 13:26 | 21,124 | 92.6% | 79.6% | module manager, world, game loop, threads, scene graph |
+| 28 Dec, 13:54 | 21,135 | 92.6% | 79.7% | **Checkpoint 7**; 1,358 of these functions are in the hand-written game files, which the build does not count yet |
 <!-- end of the hourly progress log -->
 
 ## Building
@@ -185,12 +247,14 @@ CodeWarrior, as an independent check of the split. It does not use the C++ sourc
 ## Compilers
 
 Every library uses the CodeWarrior build and flags that reproduce its functions (`LIBS` in
-`configure.py`). Four of these builds are not stock. The game, Havok, Scaleform and the C library
+`configure.py`). Some of these builds are not stock. The game, Havok, Scaleform and the C library
 were made with CodeWarrior versions that are not archived. They behave like `Wii/0x4201_127` and
-`Wii/1.0a`, except for four details: the offset range of `psq_l`/`psq_st`, when such an offset is
-folded, when a store that is overwritten later is removed, and how structures are copied.
-`tools/patch_compilers.py` changes the few bytes concerned in copies of the stock compilers and
-describes each change. The build runs it by itself.
+`Wii/1.0a`, except for a few details such as the offset range of `psq_l`/`psq_st`, stores that are
+overwritten later, and how structures are copied. `tools/patch_compilers.py` changes the few bytes
+concerned in copies of the stock compilers and describes each change. The build runs it by itself.
+
+There are two variants for the game. `Wii/0x4201_127_game` is the one that reproduces the
+hand-written files. The machine-written ones still use an older state of it, `Wii/0x4201_127_gen`.
 
 The compiler can also differ inside a library. The Bluetooth stack of the SDK was built with
 `GC/3.0a5`, the rest of the SDK with `GC/3.0a5.2` (`SDK_GC_3_0A5` in `configure.py`).
@@ -212,9 +276,32 @@ the compiler that was used.
 - `src/walle/game.pch` - precompiled header of the game units, made from the headers above.
 - `src/` - same paths as the original source tree. `src/RT/Engine/WAD/WAD00.cpp` and the other
   `WAD` files are unity builds: they include the other game files.
+- `src/generated/` - machine-written versions of the game files that also exist written by hand.
+  The unity builds include these for now.
+- `include/engine/` - headers of the hand-written game files.
+- `docs/names.md`, `docs/names_mine.tsv` - where the names come from, and the ones that were chosen
+  for this project.
 - `src/RT/Engine/WAD/WAD0x_pool.inc` - scaffolding, not original code. The original units share
   one pool of constants and strings, addressed by offset. Until every function is written, these
   files emit the pool in its original order (`pool_*` arrays and functions) so the offsets match.
+
+## Hand-written game files
+
+329 files of the game and its engine (`src/RT`, `src/NG/Source/Engine`) are written by hand, with the
+real classes, macros and inline functions. The first line of such a file says how many of its
+functions match. The comment above a function gives its address, size and line in REV0, and says so
+when the function does not match yet. Functions that are missing in the file are listed at its top.
+
+**The build does not compile these files yet.** It still uses the machine-written versions in
+`src/generated`. The hand-written files were checked one at a time: compiled with what stands in
+front of them in their unity build (inline functions, objects, the shared constant pool) and
+compared with the original function by function. That setup has to move into this repository before
+`ninja` can count them. They need:
+
+- the compiler `Wii/0x4201_127_game` with the flags of `cflags_game`; the files under
+  `src/NG/Source/Engine` need `-O3,p` instead of `-O4,p`, and `-func_align 4`;
+- the headers in `include/engine`. `game.h` has the event numbers and macros, `engine.h` the
+  inline functions, `types.h` the classes.
 
 ## Libraries
 
@@ -241,6 +328,12 @@ the compiler that was used.
 - `asm` functions are only used where the original is hand-written assembler too (cache and
   register access, context switches, paired singles).
 
+## Credits
+
+WALL-E's engine is a later version of the Evil Engine. The decompilations of the Evil Engine games
+were the reference for many names and macros, and for functions that both engines share:
+bfbb, evilengine, incredibles, n100f, rat, rotu, spatula-reforged-decomp and tssm-decomp-fork.
+
 ## Reading the source
 
 - Functions written out normally compile to the original REV0 bytes.
@@ -251,8 +344,14 @@ the compiler that was used.
 - In the libraries that are natural C and C++, functions that differ are not left out. A comment above
   them says "Does not match the original code yet".
 - Addresses in comments are REV0 addresses.
-- Names of functions, types, fields and most parameters are original. Names such as `a0`, `t1`
-  and `v1` are placeholders.
+- Names of functions, types and fields are original where symbols or debug info give them. The debug
+  info of the game also names about a third of the parameters and many local variables.
+- In the machine-written files, names such as `a0`, `t1` and `v1` are placeholders. Many of them were
+  not variables in the original, only intermediate results.
+- In the hand-written game files, a name comes from the debug info if it has one, then from the Evil
+  Engine decompilations, and otherwise it was chosen for this project. [docs/names.md](docs/names.md)
+  explains this, and [docs/names_mine.tsv](docs/names_mine.tsv) lists the chosen names. A few hundred
+  placeholders are still among them.
 - Return types of functions without debug info are guesses, and so are the names of virtual
   functions called `__vfN`.
 
@@ -270,5 +369,6 @@ the compiler that was used.
   make the compiler emit inline functions and members of class templates that the original unit
   contains as well.
 
-Most of the game code was decompiled automatically, so expect control flow that is correct but
-less natural than the original.
+The game code in `src/generated`, and the game files that do not exist written by hand yet, were
+decompiled automatically. Expect control flow there that is correct but less natural than the
+original.
