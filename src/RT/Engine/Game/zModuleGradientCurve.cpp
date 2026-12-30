@@ -48,7 +48,8 @@ void zModuleGradientCurve::SceneExit()
 // 0x800EF920, size 0x44, line 89
 zGradientCurve *zModuleGradientCurve::GetCurve(unsigned long long id) const
 {
-    for (zGradientCurve *c = curves; c != curves + numCurves; c++)
+    zGradientCurve *c = curves, *end = curves + numCurves;
+    for (; c != end; c++)
     {
         if (c->GetID() == id)
             return c;

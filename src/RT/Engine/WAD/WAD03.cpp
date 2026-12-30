@@ -871,7 +871,7 @@ bool zViewportWorldToScreen(int, const xVec3 &, xVec2 &);
 #include "PowerPC_EABI_Support/Msl/Msl_C/PPC_EABI/Include/math_ppc.h"
 #include "RT/Engine/Game/zParticleGenerator.h"
 #include "RT/Engine/Game/zViewport.h"
-#include "RT/Engine/Game/zPerformanceDisplay.cpp"
+#include "generated/RT/Engine/Game/zPerformanceDisplay.cpp"
 #include "NG/Source/Engine/Memory/Global.h"
 #include "generated/RT/Engine/Game/zPhysicsObject.cpp"
 #include "NG/Source/Tools/Havok/source/Physics/Collide/Filter/Group/hkpGroupFilter.inl"

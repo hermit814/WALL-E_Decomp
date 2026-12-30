@@ -524,7 +524,6 @@ inline void zPlayer::Set_wasUpdated(bool on) { if (on) zPlayerFlags |= (1 << 10)
 inline zPlayerInput *zPlayer::GetPlayerInput() { return playerInput; }
 inline zPlayerInput *zPlayer::GetPad() { return pad; }
 inline bool zPlayerInput::IsPadDisabled() { return isDisabled; }
-inline void xBaseEnableUpdateCullBSP(xBase *xb) { xb->baseFlags &= (U16)~(1 << 10); }
 inline int Graphics::View::GetViewportCount(Graphics::Viewport::ViewportIndex index)
 {
     int count = 0;
@@ -5481,6 +5480,7 @@ template <class T> bool IsType(unsigned int type);
 template <> inline bool IsType<Graphics::Renderable3D>(unsigned int type) { return (type & 0xFFFFF800) == 0x84228800; }
 template <> inline bool IsType<Graphics::GenericShader>(unsigned int type) { return (type & 0xFFFFFE00) == 0x84240200; }
 template <> inline bool IsType<Graphics::SkinGeometry>(unsigned int type) { return (type & 0xFFFFF800) == 0x84221000; }
+template <> inline bool IsType<Graphics::StaticGeometry>(unsigned int type) { return (type & 0xFFFFF800) == 0x84220800; }
 template <> inline bool IsType<Graphics::ShadowMapView>(unsigned int type) { return (type & 0xFFFFF000) == 0x8426B000; }
 template <> inline bool IsType<Graphics::ProjectShadowView>(unsigned int type) { return (type & 0xFFFFF000) == 0x8426C000; }
 template <> inline bool IsType<Graphics::DepthTextureRenderTarget>(unsigned int type) { return (type & 0xFFFFF000) == 0x84232000; }
@@ -6248,8 +6248,13 @@ inline void Graphics::SimpleShadow::FlushQueue(Graphics::Scene *scene, unsigned 
 #endif
 namespace Graphics {
 namespace RenderState {
-// stateHandlerTable of RenderState.cpp (the constant object must not appear in other files; only the supported states)
+// stateHandlerTable of RenderState.cpp: the files in front of it know its values at compile time (the constant object must not
+// appear there; only the supported states), the ones behind it load them
+#ifdef AFTER_RenderState
+#define COMPOUND_FLAG(id) stateHandlerTable[id].compoundFlag
+#else
 #define COMPOUND_FLAG(id) (id == 0 ? 0x4 : id == 1 ? 0x40 : id == 2 ? 0x8 : id == 3 ? 0x10 : id == 4 ? 0x20 : id == 6 ? 0x80 : id == 7 ? 0x100 : id == 8 ? 0x1 : id == 21 ? 0x200 : id == 26 ? 0x2 : id == 39 ? 0x400 : 0)
+#endif
 inline unsigned char WiiConvertPointSize(float size)
 {
     return (unsigned char)Math::min(size * 6.0f, 255.0f);
@@ -6313,7 +6318,9 @@ inline void EndApplyState(int *pDevice)
         };
         NGASSERT(stateNodes[RS_SRCBLEND].value.i < NUM_FACTORS);
         NGASSERT(stateNodes[RS_DSTBLEND].value.i < NUM_FACTORS);
-        GXSetBlendMode((_GXBlendMode)stateNodes[RS_ALPHABLEND].value.i, blendFactorTable[stateNodes[RS_SRCBLEND].value.i], blendFactorTable[stateNodes[RS_DSTBLEND].value.i], GX_LO_NOOP);
+        int srcFactor = stateNodes[RS_SRCBLEND].value.i;
+        int dstFactor = stateNodes[RS_DSTBLEND].value.i;
+        GXSetBlendMode((_GXBlendMode)stateNodes[RS_ALPHABLEND].value.i, blendFactorTable[srcFactor], blendFactorTable[dstFactor], GX_LO_NOOP);
     }
     if (flags & COMPOUND_ALPHATEST)
     {
@@ -6371,3 +6378,195 @@ inline void SetStateImmediate(int *pDevice, RenderStateID id, unsigned int value
 }
 
 namespace Graphics { namespace Display { inline Graphics::Viewport *GetViewport() { return activeViewport; } } }
+// (SimpleShadow.h) is this the highest triangle below the caster so far?
+inline bool Graphics::ShadowSimpleCache::LeafWorldTri(float &curPolyDepth, const Math::Vector &v0, const Math::Vector &v1, const Math::Vector &v2)
+{
+    if (Math::TriBoxOverlap(boundCenter, boundHalf, v0, v1, v2))
+    {
+        Math::Vector side1, side2, normal;
+        side1 = v1 - v0;
+        side2 = v2 - v0;
+        Math::Cross(normal, side1, side2);
+        float lengthSqr = normal.LengthSqr();
+        if (lengthSqr < 1e-12f)
+            return false;
+        normal *= Math::rsqrt(lengthSqr);
+        if (normal.y() < 0.08716f) // cos(85 degrees)
+            return false;
+
+        // height of the plane below the caster
+        float dydx = -normal.x() / normal.y();
+        float dydz = -normal.z() / normal.y();
+        float dist = v0.y() + (dydx * (rayStart.x() - v0.x()) + dydz * (rayStart.z() - v0.z()));
+        curPolyDepth = dist;
+
+        // the three edges seen from above
+        float x0 = v0.z() - v1.z(), z0 = v1.x() - v0.x(), edge0 = x0 * (rayStart.x() - v0.x()) + z0 * (rayStart.z() - v0.z());
+        float x1 = v1.z() - v2.z(), z1 = v2.x() - v1.x(), edge1 = x1 * (rayStart.x() - v1.x()) + z1 * (rayStart.z() - v1.z());
+        float x2 = v2.z() - v0.z(), z2 = v0.x() - v2.x(), edge2 = x2 * (rayStart.x() - v2.x()) + z2 * (rayStart.z() - v2.z());
+
+        if (edge0 <= 1e-5f && edge1 <= 1e-5f && edge2 <= 1e-5f && dist < boundUpperY && dist > shadowHeight)
+        {
+            shadowHeight = dist;
+            return true;
+        }
+    }
+    return false;
+}
+inline bool Graphics::ShadowSimpleCache::LeafLine(Math::CollKDTree::Triangle *tri, Graphics::Renderable3D *rend)
+{
+    while (true)
+    {
+        Math::Vector v0(tri->v0[0]);
+        Math::Vector v1(tri->v0[tri->v1]);
+        Math::Vector v2(tri->v0[tri->v2]);
+        Math::Mul(v0, v0, rend->GetWorldMatrix());
+        Math::Mul(v1, v1, rend->GetWorldMatrix());
+        Math::Mul(v2, v2, rend->GetWorldMatrix());
+
+        float curPolyDepth;
+        if (LeafWorldTri(curPolyDepth, v0, v1, v2))
+        {
+            if (castOnPtr->GetLink() != rend)
+                castOnPtr->SetLink(rend);
+            Math::Vector p0(tri->v0[0]);
+            Math::Vector p1(tri->v0[tri->v1]);
+            Math::Vector p2(tri->v0[tri->v2]);
+            poly.vert[0] = p0;
+            poly.vert[1] = p1;
+            poly.vert[2] = p2;
+            Math::Vector side1, side2;
+            side1 = poly.vert[1] - poly.vert[0];
+            side2 = poly.vert[2] - poly.vert[0];
+            Math::Cross(poly.norm, side1, side2);
+            poly.norm.Normalize();
+        }
+
+        if (!(tri->flags & 1))
+            break;
+        tri++;
+    }
+    return true;
+}
+inline Math::Matrix43 *Graphics::Model::NextJointMatrices(bool &swapped)
+{
+    NGASSERT(joints);
+    unsigned int updateFrame = Globals::ReadUpdateFrameNumber();
+    if (joints->updateFrame != updateFrame)
+    {
+        swapped = true;
+        joints = joints->next;
+        joints->updateFrame = updateFrame;
+    }
+    else
+    {
+        swapped = false;
+    }
+    return joints->data;
+}
+// (Skeleton.h) joints of a skin: from the space of the parent into the one of the model; the parent stands in front
+inline void Graphics::Skeleton::Flatten(Math::Matrix43 *mat, int firstJoint, int jointCount, const unsigned char *parentIndices, const Math::Vector *tran, const Math::Quaternion *quat)
+{
+    for (int i = firstJoint, lastJoint = firstJoint + jointCount; i < lastJoint; i++)
+    {
+        Math::Matrix43 local;
+        local.MakeQuaternion(quat[i]);
+        Math::Mul(local, local, Math::MatrixOpTranslate, tran[i]);
+        int parent = parentIndices[i];
+        NGASSERT((parent < i) || (parent == 255));
+        if (parent != 255)
+            Math::Mul(mat[i], local, mat[parent]);
+        else
+            mat[i] = local;
+    }
+}
+inline void Graphics::Skeleton::Flatten(Math::Matrix43 *mat, Math::Matrix33 *descaleMat, int firstJoint, int jointCount, const unsigned char *parentIndices, const Math::Vector *tran, const Math::Quaternion *quat, const Math::Vector *scale)
+{
+    if (descaleMat)
+    {
+        for (int i = firstJoint, lastJoint = firstJoint + jointCount; i < lastJoint; i++)
+        {
+            Math::Matrix43 scaled, local;
+            local.MakeQuaternion(quat[i]);
+            Math::Mul(local, local, Math::MatrixOpTranslate, tran[i]);
+            Math::Mul(scaled, Math::MatrixOpScale, local, scale[i]);
+            Math::Mul(local, Math::MatrixOpScale, local, Math::recip(scale[i]));
+            int parent = parentIndices[i];
+            NGASSERT((parent < i) || (parent == 255));
+            if (parent != 255)
+            {
+                Math::Matrix43 parentMat;
+                Math::Matrix33 parentDescale;
+                Math::Mul(parentMat, Math::MatrixOpScale, mat[parent], Math::recip(scale[parent]));
+                Math::Mul(parentDescale, Math::MatrixOpScale, descaleMat[parent], scale[parent]);
+                Math::Mul(descaleMat[i], local, parentDescale);
+                Math::Mul(mat[i], scaled, parentMat);
+                Math::Vector pos;
+                Math::Mul(pos, scaled.GetPos(), mat[parent]);
+                mat[i].SetPos(pos);
+            }
+            else
+            {
+                descaleMat[i] = local;
+                mat[i] = scaled;
+            }
+        }
+    }
+    else
+    {
+        for (int i = firstJoint, lastJoint = firstJoint + jointCount; i < lastJoint; i++)
+        {
+            Math::Matrix43 local;
+            local.MakeQuaternion(quat[i]);
+            Math::Mul(local, local, Math::MatrixOpTranslate, tran[i]);
+            Math::Mul(local, Math::MatrixOpScale, local, scale[i]);
+            int parent = parentIndices[i];
+            NGASSERT((parent < i) || (parent == 255));
+            if (parent != 255)
+            {
+                Math::Matrix43 parentMat;
+                Math::Mul(parentMat, Math::MatrixOpScale, mat[parent], Math::recip(scale[parent]));
+                Math::Mul(mat[i], local, parentMat);
+                Math::Vector pos;
+                Math::Mul(pos, local.GetPos(), mat[parent]);
+                mat[i].SetPos(pos);
+            }
+            else
+            {
+                mat[i] = local;
+            }
+        }
+    }
+}
+inline int Graphics::Model::GetChildTransformCount() const { return childTransformCount; }
+inline U32 xALIGN(U32 base, U32 align) { return (base + align - 1) & ~(align - 1); }
+inline void xMemoryCopyUpA128(void *dest, const void *source, U32 count)
+{
+    count /= sizeof(U32);
+
+    U32 *destIterator = (U32 *)dest;
+    const U32 *sourceIterator = (const U32 *)source;
+    while (count--)
+        *destIterator++ = *sourceIterator++;
+}
+inline void xMemoryCopyDownA128(void *dest, const void *source, U32 count)
+{
+    count /= sizeof(U32);
+
+    U32 *destIterator = (U32 *)dest + count - 1;
+    const U32 *sourceIterator = (const U32 *)source + count - 1;
+    while (count--)
+        *destIterator-- = *sourceIterator--;
+}
+inline xMemoryManagerGeneral::FreeNode *xMemoryManagerGeneral::NextBlockOfMemory(FreeNode *node) const
+{
+    return dir == Up ? (FreeNode *)((U8 *)(node + 1) + node->size) : (FreeNode *)((U8 *)(node - 1) - node->size);
+}
+inline U32 xMat3x3Equals(const xMat3x3 *a, const xMat3x3 *b)
+{
+    return xVec3Equals(&a->right, &b->right) && xVec3Equals(&a->up, &b->up) && xVec3Equals(&a->at, &b->at);
+}
+inline U32 xMat4x3Equals(const xMat4x3 *a, const xMat4x3 *b)
+{
+    return xMat3x3Equals(a, b) && xVec3Equals(&a->pos, &b->pos);
+}

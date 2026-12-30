@@ -1,155 +1,560 @@
-// 0x8007C920, size 0x10, line 22
-void World::_OGAnimationSetEntity::Deactivate() {
-    this->Destroy();
-}
+// AnimSetup.cpp: written by hand, 9 of 9 functions match the original (REV0).
 
-// 0x8007C930, size 0x50, line 22
-void World::_OGAnimationSetEntity::Destroy() {
-    this->~_OGAnimationSetEntity();
-    if (this) {
-        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+// AnimSetup: builds the animation tables of a character or an object from its animation set
+OG_ASSET_TYPE(AnimationSet, eBaseTypeAnimationSet)
+
+namespace
+{
+    // the sound effects that were created by animation sets
+    zQueue_t<AnimSoundEntry, 1024> sSAQueue;
+
+    // inlined everywhere, debug size 0xc0
+    void AddToSAQueue(AnimSoundEntry &entry)
+    {
+        xASSERT_L(31, sSAQueue.get_size_queue() < 1024);
+        sSAQueue.add_queue(entry);
+    }
+
+    // inlined everywhere, debug size 0x12c
+    void UnregisterAnimSounds(Sext::AnimationSet *animset)
+    {
+        if (System::gSoundReadyToExit)
+        {
+            sSAQueue.clear_queue();
+            return;
+        }
+
+        for (int i = 0; i < sSAQueue.get_size_queue(); i++)
+        {
+            AnimSoundEntry entry;
+            sSAQueue.fetch_queue_copy_offset(entry, i);
+            if (entry.animset == animset)
+            {
+                zSoundAsset_Unregister(entry.sasset);
+                sSAQueue.get_queue(entry, i);
+                i--;
+            }
+        }
     }
 }
 
-// 0x8007C9E0, size 0x8, line 22
-void World::_OGAnimationSetSchema::Fix(World::Asset *a0, long a1, int a2) {
-    World::xOGEntity::FixAsset(this->typeWML, a0, a1, a2);
-}
-
-// 0x8007C9F0, size 0x4C, line 22
-World::EntityStub *World::_OGAnimationSetSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(int *)t1 = this->typeIndex;
-    }
-    return (World::EntityStub *)t1;
-}
-
-// 0x8007CA40, size 0x18, line 22
-void World::_OGAnimationSetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
-    if (!a1) {
-        return;
-    }
-    Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
-}
-
-// 0x8007CA60, size 0x64, line 22
-World::Entity *World::_OGAnimationSetSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World21_OGAnimationSetEntity;
-        *(int *)t1 = 0x49be0000;
-    }
-    return (World::Entity *)t1;
-}
 
 // 0x8007CB10, size 0xBC, line 75
-void AnimationSoundsSceneExit() {
-    int v1;
-    zSoundAsset *v2;
-    int t2;
-    int i;
-    if (System::gSoundReadyToExit) {
-        sSAQueue.first = 0;
-        sSAQueue.size = 0;
-    } else {
-        t2 = sSAQueue.size;
-        i = 0;
-        while (i < t2) {
-            if (sSAQueue.size > 0) {
-                v2 = sSAQueue.data[(sSAQueue.first + i) % 1024].sasset;
-            } else {
-                v2 = (zSoundAsset *)v1;
-            }
-            if (v2->event) {
-                v2->event->stop(false);
-            }
-            v2->pos = 0;
-            i++;
-            v1 = (int)v2;
+void AnimationSoundsSceneExit()
+{
+
+    if (System::gSoundReadyToExit)
+    {
+        sSAQueue.clear_queue();
+        return;
+    }
+
+    int count = sSAQueue.get_size_queue();
+    for (int i = 0; i < count; i++)
+    {
+        AnimSoundEntry entry;
+        sSAQueue.fetch_queue_copy_offset(entry, i);
+
+        if (entry.sasset->event)
+        {
+            entry.sasset->event->stop(false);
         }
+        entry.sasset->ResetPosition();
+
     }
 }
+
+// inlined everywhere, debug size 0x328
+inline void *GetAnimationData(U64 animID, const char *stateName, U64 animSetID, U32 *size, U32 &index)
+{
+    if (animID == 0)
+    {
+        return NULL;
+    }
+    else
+    {
+        Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(animID, true);
+        if (goodie)
+        {
+            return (void *)goodie->GetAsset();
+        }
+        return NULL;
+    }
+}
+
 
 // 0x8007CBD0, size 0x10D8, line 140
-// TODO: void * AnimationSetRead(void *, unsigned long long, void *, unsigned int, unsigned int *)
-//   locals: Sext::AnimationSet *animationSet; unsigned int i; unsigned int j; void **rawAnimData; unsigned int row; unsign
-//           ed int col; unsigned int slice; unsigned int maxFiles; xAnimFile **animFileList; Sext::AnimationSet::eAnimSetT
-//           ype animSetType; xAnimTable *tables[4]; int tableCount; xAnimState *astate; bool AnimLoadSuccessful; int k; in
-//           t effectsCount; int vfxCount; unsigned int subStateID; int j; xAnimVFX_Effect *effect; zSoundAsset *sasset; xA
-//           nimFile *foundFile
+void *AnimationSetRead(void *userdata, unsigned long long assetID, void *inData, unsigned int inSize, unsigned int *outSize)
+{
+    Sext::AnimationSet *animationSet = (Sext::AnimationSet *)inData;
+    U32 i, j;
+    void **rawAnimData;
+    U32 row, col, slice;
 
-#ifdef NON_MATCHING
-// 0x8007DCB0, size 0x268, line 585. Compiles, but does not match the original code.
-void AnimationSetUnload(void *userdata, unsigned long long aid) {
-    if (System::gSoundReadyToExit) {
-        sSAQueue.first = 0;
-        sSAQueue.size = 0;
-    } else {
-        int v1;
-        Sext::AnimationSet *v2;
-        zSoundAsset *v3;
-        for (v1 = 0; v1 < sSAQueue.size; v1++) {
-            if (sSAQueue.size > 0) {
-                v2 = sSAQueue.data[(sSAQueue.first + v1) % 1024].animset;
-                v3 = sSAQueue.data[(sSAQueue.first + v1) % 1024].sasset;
+
+
+
+
+
+
+
+
+    // how many files does the biggest animation have?
+    U32 maxFiles = 0;
+
+    for (i = 0; i < animationSet->Animations.size(); i++)
+    {
+
+
+
+
+        switch (animationSet->Animations[i].AnimType)
+        {
+        case Sext::AnimationSet::AnimData::ANIM_SINGLE:
+            col = 1;
+            row = 1;
+            slice = 1;
+            break;
+
+        case Sext::AnimationSet::AnimData::ANIM_BLEND:
+            col = 2;
+            row = 1;
+            slice = 1;
+            break;
+
+        case Sext::AnimationSet::AnimData::ANIM_BLEND_3:
+            col = 3;
+            row = 1;
+            slice = 1;
+            break;
+
+        case Sext::AnimationSet::AnimData::ANIM_BLEND_3X2:
+            col = 3;
+            row = 2;
+            slice = 1;
+            break;
+
+        case Sext::AnimationSet::AnimData::ANIM_GENERIC:
+            col = animationSet->Animations[i].Generic.Columns;
+            row = animationSet->Animations[i].Generic.Rows;
+            slice = animationSet->Animations[i].Generic.Slices;
+            break;
+        default:
+            col = 0;
+            row = 0;
+            slice = 0;
+
+            break;
+        }
+
+
+
+        if (maxFiles < col * row * slice) maxFiles = col * row * slice;
+    }
+
+    xAnimFile **animFileList;
+
+
+    gxAnimUseGrowAlloc = 1;
+
+
+    animFileList = (xAnimFile **)mallocWrapper(animationSet->Animations.size() * sizeof(xAnimFile *), eMemMgrTag_Anim);
+    rawAnimData = (void **)mallocWrapper(maxFiles * sizeof(void *), eMemMgrTag_Anim);
+
+    for (i = 0; i < animationSet->Animations.size(); i++)
+    {
+
+        const char *animName = animationSet->Animations[i].StateName.Get();
+
+
+        switch (animationSet->Animations[i].AnimType)
+        {
+
+        case Sext::AnimationSet::AnimData::ANIM_SINGLE:
+        {
+
+            rawAnimData[0] = GetAnimationData(animationSet->Animations[i].Anims[0].Get(), animName, assetID, NULL, j);
+
+
+            if (rawAnimData[0])
+                animFileList[i] = xAnimFileNewBilinear(rawAnimData, animName, xStrHash(animName), 0, NULL, 1, 1, 1);
+            else
+                animFileList[i] = NULL;
+            break;
+        }
+
+        case Sext::AnimationSet::AnimData::ANIM_BLEND:
+        {
+
+            rawAnimData[0] = GetAnimationData(animationSet->Animations[i].Anims[0].Get(), animName, assetID, NULL, j);
+            rawAnimData[1] = GetAnimationData(animationSet->Animations[i].Anims[1].Get(), animName, assetID, NULL, j);
+
+
+            if (rawAnimData[0] && rawAnimData[1])
+                animFileList[i] = xAnimFileNewBilinear(rawAnimData, animName, xStrHash(animName), 0, NULL, 2, 1, 1);
+            else
+                animFileList[i] = NULL;
+            break;
+        }
+
+        case Sext::AnimationSet::AnimData::ANIM_BLEND_3:
+        {
+
+            rawAnimData[0] = GetAnimationData(animationSet->Animations[i].Anims[0].Get(), animName, assetID, NULL, j);
+            rawAnimData[1] = GetAnimationData(animationSet->Animations[i].Anims[1].Get(), animName, assetID, NULL, j);
+            rawAnimData[2] = GetAnimationData(animationSet->Animations[i].Anims[2].Get(), animName, assetID, NULL, j);
+
+
+            if (rawAnimData[0] && rawAnimData[1] && rawAnimData[2])
+                animFileList[i] = xAnimFileNewBilinear(rawAnimData, animName, xStrHash(animName), 0, NULL, 3, 1, 1);
+            else
+                animFileList[i] = NULL;
+            break;
+        }
+
+        case Sext::AnimationSet::AnimData::ANIM_BLEND_3X2:
+        {
+
+            rawAnimData[0] = GetAnimationData(animationSet->Animations[i].Anims[0].Get(), animName, assetID, NULL, j);
+            rawAnimData[1] = GetAnimationData(animationSet->Animations[i].Anims[1].Get(), animName, assetID, NULL, j);
+            rawAnimData[2] = GetAnimationData(animationSet->Animations[i].Anims[2].Get(), animName, assetID, NULL, j);
+
+            rawAnimData[3] = GetAnimationData(animationSet->Animations[i].Anims[3].Get(), animName, assetID, NULL, j);
+            rawAnimData[4] = GetAnimationData(animationSet->Animations[i].Anims[4].Get(), animName, assetID, NULL, j);
+            rawAnimData[5] = GetAnimationData(animationSet->Animations[i].Anims[5].Get(), animName, assetID, NULL, j);
+
+
+            if (rawAnimData[0] && rawAnimData[1] && rawAnimData[2] && rawAnimData[3] && rawAnimData[4] && rawAnimData[5])
+                animFileList[i] = xAnimFileNewBilinear(rawAnimData, animName, xStrHash(animName), 0, NULL, 3, 2, 1);
+            else
+                animFileList[i] = NULL;
+            break;
+        }
+        case Sext::AnimationSet::AnimData::ANIM_GENERIC:
+        {
+            col = animationSet->Animations[i].Generic.Columns;
+            row = animationSet->Animations[i].Generic.Rows;
+            slice = animationSet->Animations[i].Generic.Slices;
+            bool AnimLoadSuccessful = true;
+            for (j = 0; j < row * col * slice; j++)
+            {
+                rawAnimData[j] = GetAnimationData(animationSet->Animations[i].Generic.AnimList[j].Get(), animName, assetID, NULL, j);
+                if (!rawAnimData[j])
+                    AnimLoadSuccessful = false;
             }
-            if (v2 == userdata) {
-                zSoundAsset_Unregister(v3);
-                int t1 = sSAQueue.size;
-                if (t1 < 2) {
-                    if (t1 == 1) {
-                        v2 = sSAQueue.data[sSAQueue.first].animset;
-                        v3 = sSAQueue.data[sSAQueue.first].sasset;
-                        sSAQueue.first = (sSAQueue.first + 1) % 1024;
-                        sSAQueue.size--;
-                        if (!sSAQueue.size) {
-                            sSAQueue.first = 0;
-                        }
-                    }
-                } else {
-                    int t2 = (sSAQueue.first + v1) % 1024;
-                    int t3 = (sSAQueue.first + t1 - 1) % 1024;
-                    Sext::AnimationSet *t4 = sSAQueue.data[t2].animset;
-                    zSoundAsset *t5 = sSAQueue.data[t2].sasset;
-                    sSAQueue.data[t2].animset = sSAQueue.data[t3].animset;
-                    sSAQueue.data[t2].sasset = sSAQueue.data[t3].sasset;
-                    sSAQueue.data[t3].animset = t4;
-                    sSAQueue.data[t3].sasset = t5;
-                    int t6 = sSAQueue.size;
-                    if (t6 > 0) {
-                        v2 = sSAQueue.data[(sSAQueue.first + t6 - 1) % 1024].animset;
-                        v3 = sSAQueue.data[(sSAQueue.first + t6 - 1) % 1024].sasset;
-                        sSAQueue.size--;
-                        if (!sSAQueue.size) {
-                            sSAQueue.first = 0;
-                        }
+            if (AnimLoadSuccessful)
+                animFileList[i] = xAnimFileNewBilinear(rawAnimData, animName, xStrHash(animName), 0, NULL, col, row, slice);
+            else
+                animFileList[i] = NULL;
+
+            break;
+        }
+
+        default:
+
+
+            animFileList[i] = NULL;
+            break;
+
+        }
+
+    }
+
+    *outSize = inSize;
+
+
+
+
+
+
+    // the table comes from the class that uses the animations
+    Sext::AnimationSet::eAnimSetType animSetType = (Sext::AnimationSet::eAnimSetType)animationSet->AnimSetType;
+
+
+    xAnimTable *tables[4];
+    int tableCount = 0;
+
+    switch (animSetType)
+    {
+
+    case Sext::AnimationSet::TYPE_UNKNOWN:
+
+        break;
+
+
+
+
+
+
+
+    case Sext::AnimationSet::PLAYER_TYPE_EVE_CORE:
+    case Sext::AnimationSet::PLAYER_TYPE_WALLE_CORE:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_REMY:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_EMILE:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_CELINE:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_GIT:
+
+
+        tableCount = zPlayerResourcesCreatePlayers(animSetType, tables);
+        break;
+
+    case Sext::AnimationSet::OBJ_TYPE_SPRINGBOARD:
+
+        tables[0] = zSpringboard::CreateAnimTable(assetID);
+        tableCount = 1;
+        break;
+
+    case Sext::AnimationSet::OBJ_TYPE_CARRYABLE:
+    case Sext::AnimationSet::OBJ_TYPE_CARRYABLE_FULLANIM:
+
+        tables[0] = zCarryableObject::CreateAnimTable(assetID, animSetType);
+        tableCount = 1;
+        break;
+
+    case Sext::AnimationSet::OBJ_TYPE_LAUNCH:
+
+        tables[0] = zLaunch::CreateAnimTable(assetID);
+        tableCount = 1;
+        break;
+
+    case Sext::AnimationSet::OBJ_TYPE_BREAKAWAY:
+
+        tables[0] = zBreakawayPlatform::CreateAnimTable(assetID);
+        tableCount = 1;
+        break;
+
+    default:
+        tables[0] = zNPCManager::CreateAnimTable(animSetType, assetID);
+        tableCount = 1;
+        break;
+
+    }
+
+
+    xAnimState *astate;
+    for (i = 0; tables != NULL && i < animationSet->Animations.size(); i++)
+    {
+        if (animFileList[i])
+        {
+
+            for (int k = 0; k < tableCount && tables[k]; k++)
+            {
+                const char *stateName = animationSet->Animations[i].StateName.Get();
+                const char *subState = animationSet->Animations[i].SubState.Get();
+                if (*subState && *subState != ' ')
+                {
+                    U32 subStateID;
+                    if (subState[1] && subState[0] == '/' && subState[1] == '@')
+                        subStateID = atoi(subState + 2);
+                    else
+                        subStateID = xStrHash(subState);
+
+                    astate = xAnimTableAddFileID(tables[k], animFileList[i], xStrHash(stateName), subStateID, 3);
+                }
+                else
+                    astate = xAnimTableAddFileID(tables[k], animFileList[i], xStrHash(stateName), 0, 0);
+
+                if (!astate)
+                {
+
+                    continue;
+                }
+
+
+                int vfxCount = animationSet->Animations[i].VFX.size();
+                if (vfxCount)
+                {
+                    astate->VFXEffects = (xAnimVFX_Effect *)xMEMALLOC(vfxCount * sizeof(xAnimVFX_Effect), 0, eMemMgrTag_Anim, 0);
+                    for (int j = 0; j < vfxCount; j++)
+                    {
+                        xAnimVFX_Effect *effect = &astate->VFXEffects[j];
+
+                        if (j == vfxCount - 1)
+                            effect->Next = NULL;
+                        else
+                            effect->Next = &astate->VFXEffects[j + 1];
+
+                        effect->spawnSource = (AnimVFX *)&animationSet->Animations[i].VFX[j];
+                        effect->flags = 0;
                     }
                 }
-                v1--;
+                else
+                {
+                    astate->VFXEffects = NULL;
+                }
+
+
+
+
+
+                int effectsCount = animationSet->Animations[i].Sounds.size();
+                if (effectsCount)
+                {
+                    astate->SoundEffects = (xAnimSoundEffect *)xMEMALLOC(effectsCount * sizeof(xAnimSoundEffect), 0, eMemMgrTag_Anim, 0);
+                    for (int j = 0; j < effectsCount; j++)
+                    {   xAnimSoundEffect *soundEffect = &astate->SoundEffects[j];
+                        zSoundAsset *sasset = &soundEffect->SoundAsset;
+                        Sext::AnimationSet::AnimSound &animSound = animationSet->Animations[i].Sounds[j];
+
+
+                        if (j == effectsCount - 1)
+                            soundEffect->Next = NULL;
+                        else
+                            soundEffect->Next = &astate->SoundEffects[j + 1];
+
+
+                        soundEffect->setStartTime(animSound.StartTime);
+                        soundEffect->setEndTime(animSound.EndTime);
+                        soundEffect->totalTime = 0.0f;
+                        soundEffect->surfaceTypeID = 0;
+
+
+
+
+
+
+
+                        soundEffect->bIsPlaying = false;
+
+
+                        if (!globals.NoSoundFX)
+                        {
+                            sasset->Init(animSound.Name.Get(), animSound.Indices.Get(), animSound.Streamed);
+                        }
+
+
+
+
+
+                        AnimSoundEntry entry;
+                        entry.animset = animationSet;
+                        entry.sasset = sasset;
+                        AddToSAQueue(entry);
+                    }
+                }
+                else
+                {
+                    astate->SoundEffects = NULL;
+                }
+
+
+
+                astate->Speed = animationSet->Animations[i].Speed;
+
             }
         }
     }
-    Sext::AnimationSet::eAnimSetType animSetType = (Sext::AnimationSet::eAnimSetType)((Sext::AnimationSet *)userdata)->AnimSetType;
-    switch (animSetType) {
-    case (Sext::AnimationSet::eAnimSetType)23:
+
+
+    freeWrapper(rawAnimData);
+    freeWrapper(animFileList);
+
+
+
+
+
+
+
+
+
+
+    // states without a file of their own play the first one of the table
+    if (tables != NULL)
+    {
+        for (int k = 0; k < tableCount; k++)
+        {
+            xAnimFile *foundFile = NULL;
+            astate = tables[k]->StateList;
+            while (astate)
+            {
+
+                if (!foundFile && astate->Data)
+                {
+                    foundFile = astate->Data;
+                }
+                astate = astate->Next;
+            }
+
+            astate = tables[k]->StateList;
+            while (astate)
+            {
+
+                if (!astate->Data)
+                {
+                    astate->Data = foundFile;
+                    astate->UserFlags |= 0x40000000;
+                }
+                else
+                {
+
+
+                    astate->UserFlags &= ~0x40000000;
+                }
+                astate = astate->Next;
+            }
+        }
+    }
+
+
+    gxAnimUseGrowAlloc = 0;
+
+    return inData;
+}
+
+// 0x8007DCB0, size 0x268, line 585
+void AnimationSetUnload(void *userdata, unsigned long long aid)
+{
+
+    Sext::AnimationSet *animationSet = (Sext::AnimationSet *)userdata;
+
+    UnregisterAnimSounds(animationSet);
+
+    Sext::AnimationSet::eAnimSetType animSetType = (Sext::AnimationSet::eAnimSetType)animationSet->AnimSetType;
+
+
+
+    switch (animSetType)
+    {
+
+    case Sext::AnimationSet::OBJ_TYPE_SPRINGBOARD:
         zSpringboard::RemoveAnimTable(aid);
         break;
-    case (Sext::AnimationSet::eAnimSetType)24:
-    case (Sext::AnimationSet::eAnimSetType)25:
+
+    case Sext::AnimationSet::OBJ_TYPE_CARRYABLE:
+    case Sext::AnimationSet::OBJ_TYPE_CARRYABLE_FULLANIM:
+
         zCarryableObject::RemoveAnimTable(aid);
         break;
-    case (Sext::AnimationSet::eAnimSetType)27:
+
+    case Sext::AnimationSet::OBJ_TYPE_BREAKAWAY:
+
         zBreakawayPlatform::RemoveAnimTable(aid);
         break;
-    case (Sext::AnimationSet::eAnimSetType)26:
+
+    case Sext::AnimationSet::OBJ_TYPE_LAUNCH:
+
         zLaunch::RemoveAnimTable(aid);
         break;
+
+
+
+
+
+
+
+    case Sext::AnimationSet::PLAYER_TYPE_EVE_CORE:
+    case Sext::AnimationSet::PLAYER_TYPE_WALLE_CORE:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_REMY:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_EMILE:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_CELINE:
+    case Sext::AnimationSet::PLAYER_TYPE_MP_GIT:
+
+        break;
+
+
+
     default:
-        zNPCManager::Manager()->_DestroyAnimTable(animSetType, aid);
+        zNPCManager::DestroyAnimTable(animSetType, aid);
         break;
     }
 }
-#endif

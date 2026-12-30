@@ -1,7 +1,7 @@
 # Wall-e Wii Decomp
 
 <!-- headline -->
-**Progress: 93.7% of the functions (21,394 of 22,823) and 81.9% of the code by size match the
+**Progress: 94.1% of the functions (21,468 of 22,823) and 83.0% of the code by size match the
 original byte for byte.** State of 29 December 2026, see the [progress report](#progress-report-29-december-2026).
 <!-- end of the headline -->
 
@@ -25,13 +25,13 @@ source is linked from the original object code that dtk splits out of the DOL.
 <!-- progress report: written by the decompilation tools, replaced at every checkpoint -->
 ## Progress report (29 December 2026)
 
-**21,394 of 22,823 functions (93.7%) compile to exactly the original bytes.** They are 81.95% of
-the code by size. At the last checkpoint (29 December, 02:20) the
-build counted 21,289 functions and 80.48%.
+**21,468 of 22,823 functions (94.1%) compile to exactly the original bytes.** They are 83.05% of
+the code by size. At the last checkpoint (29 December, 12:58) the
+build counted 21,394 functions and 81.95%.
 
 | REV0 | Matching functions | | Matching code | |
 | --- | --- | --- | --- | --- |
-| Game and engine (`RT`, `NG/Source/Engine`) | 9,254 of 9,684 | 95.6% | 2.40 MB of 2.84 MB | 84.8% |
+| Game and engine (`RT`, `NG/Source/Engine`) | 9,328 of 9,684 | 96.3% | 2.48 MB of 2.84 MB | 87.5% |
 | Scaleform, with libjpeg and zlib | 4,661 of 4,665 | 99.9% | 1.58 MB of 1.59 MB | 99.1% |
 | Havok | 2,518 of 3,486 | 72.2% | 351 KB of 1.14 MB | 30.8% |
 | FMOD | 1,991 of 1,995 | 99.8% | 595 KB of 600 KB | 99.2% |
@@ -40,11 +40,11 @@ build counted 21,289 functions and 80.48%.
 | Home Menu library | 479 of 483 | 99.2% | 124 KB of 131 KB | 94.1% |
 | C library and runtime | 185 of 185 | 100.0% | 66 KB of 66 KB | 100.0% |
 | Debugger stub (TRK) | 138 of 140 | 98.6% | 20 KB of 21 KB | 96.4% |
-| **All** | **21,394 of 22,823** | **93.7%** | **5.73 MB of 6.99 MB** | **81.9%** |
+| **All** | **21,468 of 22,823** | **94.1%** | **5.80 MB of 6.99 MB** | **83.0%** |
 
-These are the numbers that `ninja` prints. Of the 9,254 matching functions of the game, 5,538 come from
-the 427 files that are written by hand, the others from machine-written versions, see
-[Hand-written game files](#hand-written-game-files). Another 100 functions match apart from
+These are the numbers that `ninja` prints. Of the 9,328 matching functions of the game, 5,753 come from
+the 444 files that are written by hand, the others from machine-written versions, see
+[Hand-written game files](#hand-written-game-files). Another 110 functions match apart from
 the offsets of their data and do not count yet: their file does not define all its data in the
 original order.
 
@@ -53,7 +53,7 @@ original order.
 What is done:
 
 - All three revisions build, and `main.dol` is byte-identical to the original each time.
-- 427 files of the game are written by hand: players, enemies, cameras, projectiles, menus, scenes,
+- 444 files of the game are written by hand: players, enemies, cameras, projectiles, menus, scenes,
   sound, the memory manager and much of the engine.
 - The C library and the runtime are complete (185 of 185 functions), and so is Bink (166 of 166).
 - These libraries are nearly complete: Scaleform (4,661 of 4,665), FMOD (1,991 of 1,995), the Revolution SDK
@@ -65,8 +65,8 @@ What is done:
 
 What is left:
 
-- **1,429 functions**, which hold 18% of the code. Nearly all of them belong to Havok
-  (968) and to the game (430). They are drafts under `NON_MATCHING`, or marked `TODO`, or marked as
+- **1,355 functions**, which hold 17% of the code. Nearly all of them belong to Havok
+  (968) and to the game (356). They are drafts under `NON_MATCHING`, or marked `TODO`, or marked as
   not matching yet.
 - The hand-written game files are compiled one at a time so far. When all of them are complete, the
   unity builds can include them directly.
@@ -88,7 +88,7 @@ as the debug info, and some functions still address fields by offset (see
 ## Hourly progress log
 
 The state of the work about every hour, as a share of all 22,823 functions and of the 6.99 MB of
-code. The checkpoint rows 3 to 6 and 8 to 11 are counted by the build of this repository, the others in the
+code. The checkpoint rows 3 to 6 and 8 to 12 are counted by the build of this repository, the others in the
 workspace of the decompilation tools, which is slightly ahead. Figures marked ≈ are approximate: they were
 worked out afterwards from the dates of the result files. The rest was counted at the time. Times
 are Pacific Standard Time, 2026.
@@ -255,6 +255,11 @@ are Pacific Standard Time, 2026.
 | 29 Dec, 11:52 | 21,474 | 94.1% | 83.6% | projected shadows: the function that gathers the shadow casters |
 | 29 Dec, 12:50 | 21,478 | 94.1% | 83.8% | DrawReceivers (ProjectShadow.cpp complete), ImmediateInstanceArticle::Create, ImmediateContext<VertexUV> |
 | 29 Dec, 12:58 | 21,394 | 93.7% | 82.0% | **Checkpoint 11**, counted by the build |
+| 29 Dec, 13:49 | 21,488 | 94.2% | 83.9% | SimpleShadow.cpp, Collide.h (line test), Geometry.h, Skeleton.cpp (4 of 5) |
+| 29 Dec, 14:44 | 21,510 | 94.2% | 84.4% | skinning code, skeleton, xParabola, xBSP |
+| 29 Dec, 15:39 | 21,526 | 94.3% | 84.6% | film player, lens flares, wall climbing |
+| 29 Dec, 16:35 | 21,555 | 94.4% | 84.9% | Loading screen, lens flares, saved games, pipes and beams, object locator, performance display |
+| 29 Dec, 16:51 | 21,468 | 94.1% | 83.0% | **Checkpoint 12**, counted by the build |
 <!-- end of the hourly progress log -->
 
 ## Building
@@ -321,7 +326,7 @@ the compiler that was used.
 
 ## Hand-written game files
 
-427 files of the game and its engine (`src/RT`, `src/NG/Source/Engine`) are written by hand, with the
+444 files of the game and its engine (`src/RT`, `src/NG/Source/Engine`) are written by hand, with the
 real classes, macros and inline functions. The first line of such a file says how many of its
 functions match. The comment above a function gives its address, size and line in REV0, and says so
 when the function does not match yet. Functions that are missing in the file are listed at its top.

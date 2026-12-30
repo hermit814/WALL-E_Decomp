@@ -1,6 +1,4 @@
-// xUpdateCull.cpp: written by hand, 6 of 7 functions match the original (REV0).
-// Not matching yet:
-//   xUpdateCull_Init
+// xUpdateCull.cpp: written by hand, 7 of 7 functions match the original (REV0).
 
 // 0x80069740, size 0x84, line 32
 void xUpdateCull_Swap(xUpdateCullMgr *m, unsigned int a, unsigned int b)
@@ -100,6 +98,178 @@ unsigned int xUpdateCull_DistanceSquaredCB(void *ent, void *cbdata)
     return result;
 }
 
+// 0x800698D0, size 0x694, line 126
+xUpdateCullMgr *xUpdateCull_Init(void **ent, U32 entCount, xGroup **group, U32 groupCount)
+{
+
+    // entities that must not be culled are left out
+    void **tempEnt = NULL;
+    U32 tempCount = 0;
+    if (entCount > 0)
+    {
+        tempEnt = (void **)mallocWrapper(sizeof(void *) * entCount, eMemMgrTag_UpdateCullMgr);
+        for (U32 idx = 0; idx < entCount; idx++)
+        {
+            if (!(((xBase *)ent[idx])->baseFlags & 0x80))
+            {
+                tempEnt[tempCount++] = ent[idx];
+            }
+        }
+    }
+
+    ent = tempEnt;
+    entCount = tempCount;
+
+
+
+
+    U32 i, j, k, entsInThisGroup, entsInGroups = 0, nonEmptyGroups = 0;
+    U32 x;
+
+    bool *inGroupArray = (bool *)mallocWrapper(sizeof(bool) * entCount, eMemMgrTag_UpdateCullMgr);
+    memset(inGroupArray, 0, sizeof(bool) * entCount);
+
+    for (i = 0; i < groupCount; i++)
+    {
+        entsInThisGroup = 0;
+        U32 gcnt = xGroupGetCount(group[i]);
+        for (j = 0; j < gcnt; j++) {
+            xBase *base = xGroupGetItemPtr(group[i], j);
+            for (k = 0; k < entCount; k++)
+                if (base == ent[k]) {
+                    inGroupArray[k] = true; entsInGroups++;
+                    entsInThisGroup++;
+
+                }
+        }
+        if (entsInThisGroup)
+            nonEmptyGroups++;
+
+    }
+
+
+    U32 mgrCount = entsInGroups;
+    for (i = 0; i < entCount; i++)
+    {
+        if (!inGroupArray[i]) mgrCount++;
+
+    }
+
+
+    U32 memsize = sizeof(xUpdateCullMgr) + sizeof(void *) * entCount + sizeof(xUpdateCullEnt *) * entCount + sizeof(xUpdateCullEnt) * mgrCount + sizeof(xUpdateCullGroup) * nonEmptyGroups;
+
+
+
+
+
+
+
+    xUpdateCullMgr *m;
+    m = (xUpdateCullMgr *)xMEMALLOC(memsize, 0, eMemMgrTag_UpdateCullMgr, 0);
+    m->ent = (void **)(m + 1);
+    m->mgr = (xUpdateCullEnt **)(m->ent + entCount);
+    m->mgrList = (xUpdateCullEnt *)(m->mgr + entCount);
+    m->grpList = nonEmptyGroups ? (xUpdateCullGroup *)(m->mgrList + mgrCount) : NULL;
+    memset(m->mgr, 0, sizeof(xUpdateCullEnt *) * entCount);
+
+
+    m->entCount = entCount;
+    m->entActive = entCount;
+    m->mgrCount = mgrCount;
+    m->mgrCurr = 0;
+    m->grpCount = nonEmptyGroups;
+
+
+    m->activateCB = NULL;
+    m->deactivateCB = NULL;
+
+
+    memcpy(m->ent, ent, sizeof(void *) * entCount);
+
+
+    U32 grpIndex = 0, mgrIndex = 0, startIndex;
+    for (i = 0; i < groupCount; i++) {
+        startIndex = mgrIndex;
+        entsInThisGroup = 0;
+        U32 gcnt = xGroupGetCount(group[i]);
+        for (j = 0; j < gcnt; j++) {
+            xBase *base = xGroupGetItemPtr(group[i], j);
+            for (k = 0; k < entCount; k++)
+                if (base == ent[k])
+                {
+
+                    m->mgrList[mgrIndex].index = k;
+                    m->mgrList[mgrIndex].groupIndex = grpIndex;
+                    m->mgrList[mgrIndex].update_cull_cb = xUpdateCull_AlwaysTrueCB;
+                    m->mgrList[mgrIndex].cbdata = NULL;
+                    m->mgrList[mgrIndex].nextInGroup = NULL;
+                    m->mgr[k] = &m->mgrList[mgrIndex];
+
+
+
+                    xUpdateCullEnt **prevPtr = NULL;
+                    for (x = 0; x < mgrIndex; x++)
+                        if (k == m->mgrList[x].index) {
+                            if (m->mgrList[mgrIndex].nextInGroup == NULL)
+                            {
+
+                                m->mgrList[mgrIndex].nextInGroup = &m->mgrList[x];
+                            }
+
+
+                            prevPtr = &m->mgrList[x].nextInGroup; }
+
+
+                    if (prevPtr)
+                        *prevPtr = &m->mgrList[mgrIndex];
+
+
+
+                    mgrIndex++;
+                    entsInThisGroup++;
+                }
+        }
+        if (entsInThisGroup)
+        {
+
+            m->grpList[grpIndex].active = 1;
+            m->grpList[grpIndex].startIndex = startIndex;
+            m->grpList[grpIndex].endIndex = mgrIndex - 1;
+            m->grpList[grpIndex].groupObject = group[i];
+            grpIndex++;
+        }
+    }
+
+
+    for (i = 0; i < entCount; i++)
+        if (!inGroupArray[i])
+        {
+
+            m->mgrList[mgrIndex].index = i;
+            m->mgrList[mgrIndex].groupIndex = -1;
+            m->mgrList[mgrIndex].update_cull_cb = xUpdateCull_AlwaysTrueCB;
+            m->mgrList[mgrIndex].cbdata = NULL;
+            m->mgrList[mgrIndex].nextInGroup = NULL;
+            m->mgr[i] = &m->mgrList[mgrIndex];
+            mgrIndex++;
+        }
+
+
+
+
+
+
+
+
+
+
+    freeWrapper(inGroupArray);
+    if (tempEnt)
+        freeWrapper(tempEnt);
+
+
+    return m;
+}
 
 // 0x80069F70, size 0x32C, line 297
 // !! not matching yet, text of rat xUpdateCull.cpp:216

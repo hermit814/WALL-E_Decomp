@@ -1,6 +1,44 @@
-// xScene.cpp: written by hand, 6 of 7 functions match the original (REV0).
-// Not matching yet:
-//   xSceneInit
+// xScene.cpp: written by hand, 7 of 7 functions match the original (REV0).
+
+// 0x80058ED0, size 0x690, line 40
+void xSceneInit(xScene *sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16 numDyns, U16 numNpcs)
+{
+
+
+    sc->flags = 0;
+
+
+    sc->numTrigsAllocd = numTrigs;
+    sc->trigs = (xEnt **)xMEMALLOC((U32)numTrigs * sizeof(xEnt *), 0, eMemMgrTag_Trigger, 0);
+
+
+
+
+
+
+
+
+
+
+    sc->numEntsAllocd = numTrigs + numSpecialTrigs + numStats + numDyns + numNpcs;
+
+    sc->numActEnts = 0;
+    sc->actEnts = (xEnt **)xMEMALLOC(sc->numEntsAllocd * sizeof(xEnt *), 0, eMemMgrTag_Scene, 0);
+
+
+    sc->numTrigs = 0;
+
+    sc->resolvID = NULL;
+
+    xAnimInit();
+    xModelInit();
+
+    xAnimPoolInit(&sc->mempool, 50, 1, 1, 4);
+
+
+
+    xModelPoolInit(1201);
+}
 
 // 0x80059560, size 0x4, line 80
 void xSceneExit(xScene *sc)

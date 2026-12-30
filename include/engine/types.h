@@ -296,6 +296,7 @@ inline void GXColor1u32(unsigned long clr) { GXWGFifo.u32 = clr; }
 inline void GXTexCoord2f32(const float s, const float t) { GXWGFifo.f32 = s; GXWGFifo.f32 = t; }
 inline void GXTexCoord2s16(short s, short t) { GXWGFifo.s16 = s; GXWGFifo.s16 = t; }
 inline void GXTexCoord2u16(unsigned short s, unsigned short t) { GXWGFifo.u16 = s; GXWGFifo.u16 = t; }
+inline void GXTexCoord1x8(unsigned char index) { GXWGFifo.u8 = index; }
 inline void GXSetTexCoordGen(int dst_coord, int func, int src_param, unsigned long mtx) { GXSetTexCoordGen2(dst_coord, func, src_param, mtx, GX_FALSE, GX_PTIDENTITY); }
 }
 #endif
@@ -3054,7 +3055,6 @@ struct zUIFlashOnScreenTextAsset;
 }
 struct ShaderAsset;
 struct ShaderVec4;
-struct ShadowSimpleCollisionQueue;
 struct ShadowSimplePoly;
 struct Shake_Type;
 struct ShapeInheritance;
@@ -3068,7 +3068,9 @@ struct SingleBufferAllocator;
 struct SingleCurveType;
 struct SkeletonBlobAsset;
 struct SkinGeometryAsset;
+#ifndef HK_BODIES
 struct SkinIdentityPosNormTan;
+#endif
 struct SkinOutputNormal;
 struct SkinOutputTangent;
 struct SkyDomeInfo;
@@ -4359,7 +4361,6 @@ struct _GXTexObj;
 struct _Timing;
 struct __AngularSpeedRange__;
 struct __AngularSpeed__;
-struct __Animations__;
 struct __AttractorsList__;
 struct __BeadValues__;
 struct __ChamberCells__;
@@ -4410,7 +4411,6 @@ struct __partial_array_destructor;
 struct __points__;
 struct __requiredMissionUID__;
 struct __requiredTask__;
-struct __spots__;
 struct __srcEvent__;
 struct __startTime__;
 struct __stopTime__;
@@ -7338,6 +7338,10 @@ struct System { // size 0x1
         long long ticks;
         Time() { ticks = 0; }
         Time(long long t) { ticks = t; }
+#ifdef HK_BODIES
+        explicit Time(float seconds) { SetSeconds(seconds); }
+        void SetSeconds(float seconds) { ticks = (long long)(seconds / TimePrivate::secondsPerTick); }
+#endif
         static long long GetSystemTicksPerSec();
         long long GetTicks() const { return ticks; }
         void SetTicks(long long t) { ticks = t; }
@@ -7563,6 +7567,10 @@ struct Vector : public Math::Vector4 { // size 0x10
     void Assign(float, float, float);
 #ifdef HK_BODIES
     explicit Vector(float value) { Assign(value); }
+#ifdef HK_BODIES
+    explicit Vector(const float *p) { Assign(p); }
+    void CopyToArray(float *p) const { p[0] = data.x; p[1] = data.y; p[2] = data.z; }
+#endif
     void Assign(float value) { data.x = data.y = data.z = value; }
 #endif
     float &x();
@@ -7588,9 +7596,9 @@ struct Vector : public Math::Vector4 { // size 0x10
     // inline members, names from the debug build's map file
     Vector(const Math::Vector3 &v);
     Vector(const Math::Vector4 &v);
-    float GetScalarX() const { return Vector4::GetScalarX(); }
-    float GetScalarY() const { return Vector4::GetScalarY(); }
-    float GetScalarZ() const { return Vector4::GetScalarZ(); }
+    float GetScalarX() const { ((void)0); return Vector4::GetScalarX(); }
+    float GetScalarY() const { ((void)0); return Vector4::GetScalarY(); }
+    float GetScalarZ() const { ((void)0); return Vector4::GetScalarZ(); }
 #ifdef HK_BODIES
     float Dot(const Math::Vector &v) const;
     Math::Vector &Cross(const Math::Vector &a, const Math::Vector &b);
@@ -7602,6 +7610,7 @@ struct Vector : public Math::Vector4 { // size 0x10
     float LengthSqr() const;
     float DistanceTo(const Math::Vector &v) const;
     float DistanceToSqr(const Math::Vector &v) const;
+    float SafeNormalize(const Math::Vector &safe, float eps);
 #endif
 };
 #ifdef HK_BODIES
@@ -7929,6 +7938,9 @@ struct CollKDTree { // size 0x10
         float dydz;
         LineGradient(const Math::Vector &, const Math::Vector &);
         void PlaneIntersectCapsule(Math::Vector &, const Math::Vector &, const Math::Vector &, unsigned int, float) const;
+#ifdef HK_BODIES
+        void PlaneIntersect(Math::Vector &out, const Math::Vector &start, const Math::Vector &end, unsigned int axis, float value) const;
+#endif
     };
     struct Triangle { // size 0x10
         Math::Vector3 *v0;
@@ -15563,6 +15575,7 @@ struct zSoundAsset { // size 0x74
     bool IsPlaying() const;
     bool IsPaused() const;
     bool IsInitialized() const;
+    void ResetPosition() { pos = 0; }
 };
 
 struct FXScriptResource { // size 0x7C
@@ -24489,6 +24502,7 @@ struct Matrix33 { // size 0x30
     Math::Vector GetRow1() const;
     Math::Vector GetRow2() const;
     Math::Vector GetForward() const;
+    Math::Vector GetLeft() const { return GetRow0(); }
 #ifdef HK_BODIES
     static int RowsOrdered(int row0, int row1)
     {
@@ -25130,6 +25144,10 @@ struct Model { // size 0x58
     void DetachRenderables();
     void DetachGeometries();
     Graphics::ModelPrototype *GetModelPrototype() const { return modelProto; }
+#ifdef HK_BODIES
+    Graphics::Geometry **GetGeometries() { return geoms; }
+    Math::Matrix43 *NextJointMatrices(bool &swapped);
+#endif
     void AttachRenderables();
     int GetChildTransformCount() const;
     void SetChildTransform(int, const Math::Matrix43 &);
@@ -25626,15 +25644,19 @@ struct View : public Graphics::Node { // size 0x28
 };
 }
 
-struct ShadowSimpleCollisionQueue { // size 0xC
-    Graphics::ShadowSimpleCache *cache;
-    unsigned int priority;
-    Graphics::Renderable3D *castRend;
-};
-
 namespace Graphics {
 struct SimpleShadow { // size 0x33C
+    struct ShadowSimpleCollisionQueue { // size 0xC
+        Graphics::ShadowSimpleCache *cache;
+        unsigned int priority;
+        Graphics::Renderable3D *castRend;
 #ifdef HK_BODIES
+        ShadowSimpleCollisionQueue &operator=(const ShadowSimpleCollisionQueue &o) { cache = o.cache; priority = o.priority; castRend = o.castRend; return *this; }
+#endif
+    };
+#ifdef HK_BODIES
+    static unk::EntityHandle *GetDefaultTexture();
+    int AddToCollisionQueue(Graphics::ShadowSimpleCache *cache, Graphics::Renderable3D *castRend, const Math::Matrix43 *mat, int, Graphics::Scene *, unsigned int);
     void Create();
     void ResetRenderQueue() { nextDrawIdx = 0; }
     void AddToRenderQueue(Graphics::ShadowSimpleCache *cache, bool);
@@ -26090,6 +26112,10 @@ struct SceneGraphModule : public System::Module { // size 0x98
 namespace Graphics {
 struct ScreenRenderTarget : public Graphics::RenderTarget { // size 0x214
     Basic::ColorF backgroundColor;
+#ifdef HK_BODIES
+    void SetBackgroundColor(const Basic::ColorF &color) { backgroundColor = color; }
+    Basic::ColorF GetBackgroundColor() const { return backgroundColor; }
+#endif
     Graphics::TextureRenderTarget screenRenderTarget;
     Graphics::Texture HDRtexture[5];
     unsigned char *HDRtexData[5];
@@ -26179,6 +26205,10 @@ struct ShadowSimpleCache { // size 0xCC
     Math::Vector boundCenter;
     Math::Vector boundHalf;
     Math::Vector4 rayStart;
+#ifdef HK_BODIES
+    bool LeafLine(Math::CollKDTree::Triangle *tri, Graphics::Renderable3D *rend);
+    bool LeafWorldTri(float &depth, const Math::Vector &v0, const Math::Vector &v1, const Math::Vector &v2);
+#endif
 };
 }
 
@@ -26271,6 +26301,10 @@ struct Skeleton : public Graphics::Node { // size 0x3C
 #ifdef HK_BODIES
     Skeleton() : Graphics::Node(0x84270000) {}
     int GetEvaluatorCount() const { return evalCount; }
+    static void Flatten(Math::Matrix43 *mat, int firstJoint, int jointCount, const unsigned char *parentIndices, const Math::Vector *tran, const Math::Quaternion *quat);
+    static void Flatten(Math::Matrix43 *mat, Math::Matrix33 *descaleMat, int firstJoint, int jointCount, const unsigned char *parentIndices, const Math::Vector *tran, const Math::Quaternion *quat, const Math::Vector *scale);
+    bool StreamHasScale(bool *evalHasScale, const Animate::ComboStream *comboStream) const;
+    void SetSkinMatrices(Math::Matrix43 *skinMat, Graphics::SkinGeometry *const *geoms) const;
 #endif
     void Create(const Graphics::Skeleton::EvaluatorInfo *, int, const Graphics::Skeleton::EvaluatorCallback *, const Graphics::Skeleton::GroupNode *, int, const Graphics::Skeleton::SkinCluster *, int, int, const signed char *);
     void Evaluate(Math::Matrix43 *, Math::Matrix43 *, Math::Matrix33 *, const Animate::ComboStream *, float, bool, const bool *) const;
@@ -26413,6 +26447,13 @@ struct SkinBuilder : public Graphics::Builder { // size 0xE4
     void AmendStaticBuffers(unsigned short **indexLists, void **vertexLists);
     Graphics::FixedVertexBuffer *GetStaticVertexBuffers() const { return staticVertexBuffers; }
     int GetStaticVertexBufferCount() const { return staticVertexBufferCount; }
+    void UnbindBuffers();
+    void CompleteBuffer(Graphics::SkinGeometry *geom, Graphics::VertexBuffer &buffer, int index, int size) const;
+    void CompleteBuffers(Graphics::SkinGeometry *geom) const;
+    void DestroyBuffers(Graphics::SkinGeometry *geom) const;
+    Math::Vector4 *GetAnimBoundSphereData() const { return animBoundSphereData; }
+    unsigned char GetAnimBoundDataCount() const { return animBoundDataCount; }
+    unsigned char *GetAnimBoundBoneIndexData() const { return animBoundBoneIndexData; }
 #endif
     virtual ~SkinBuilder() DTOR;
     virtual void RenderAttach();
@@ -26456,6 +26497,14 @@ struct SkinGeometry : public Graphics::Geometry { // size 0xD8
     virtual void RenderDetach();
     virtual bool IsDynamic() const;
     void ComputeBounds(Math::Vector4 &, Graphics::BroadBound &, const Math::Matrix43 &, Math::Vector4 *, int);
+#ifdef HK_BODIES
+    void SetSkinMatrices(const Math::Matrix43 *mat) { NGASSERT(mat); NGASSERT(NODE_THREAD_OK); skinMat = (Math::Matrix43 *)mat; }
+    SkinGeometry() : Graphics::Geometry(0x84221000) {}
+    void Create(Graphics::SkinBuilder *newBuilder, const Graphics::Effect *effect, const Graphics::Material *material, Graphics::Effect::ParamData *paramData, Graphics::Shader::GeometryContext **contextList,
+        Graphics::PrimitiveType primType, int vertexCount, int primCount, int triCount, int indexCount, Graphics::VertexBuffer *vertexBuffers, int vertexBufferCount,
+        const Graphics::BroadBound &newBound, const Math::Vector4 &sphere, float newOffDist, float newVertLodDist);
+    void Destroy() { NGASSERT(!attached); }
+#endif
 };
 }
 
@@ -26586,6 +26635,20 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
 }
 
 #ifdef HK_BODIES
+inline void Graphics::SkinGeometry::Create(Graphics::SkinBuilder *newBuilder, const Graphics::Effect *effect, const Graphics::Material *material, Graphics::Effect::ParamData *paramData, Graphics::Shader::GeometryContext **contextList,
+    Graphics::PrimitiveType primType, int vertexCount, int primCount, int triCount, int indexCount, Graphics::VertexBuffer *vertexBuffers, int vertexBufferCount,
+    const Graphics::BroadBound &newBound, const Math::Vector4 &sphere, float newOffDist, float newVertLodDist)
+{
+    NGASSERT(effect);
+    Graphics::Geometry::Create(newBuilder, effect, material, paramData, contextList, primType, vertexCount, primCount, triCount, indexCount, vertexBuffers, vertexBufferCount);
+    skinMat = 0;
+    bbound = newBound;
+    boundSphere = sphere;
+    degenerateBound = false;
+    offDist = newOffDist;
+    vertLodDist = newVertLodDist;
+    posMem = 0;
+}
 inline void Graphics::StaticGeometry::Create(Graphics::StaticBuilder *newBuilder, const Graphics::Effect *effect, const Graphics::Material *material, Graphics::Effect::ParamData *paramData, Graphics::Shader::GeometryContext **contextList,
     Graphics::PrimitiveType primType, Graphics::VertexBuffer *vertexBuffers, int vertexBufferCount, const World::GeometryAsset::BoundAABB &aabb, const Math::Vector4 &sphere,
     float newOffDist, float newVertLodDist, unsigned int sectorLight)
@@ -26782,6 +26845,7 @@ struct HomeMenuModule : public System::Module { // size 0x98
 #ifdef HK_BODIES
     HomeMenuModule();
     bool IsAllowed() const { return isAllowed; }
+    void Allow(bool allow) { isAllowed = allow; }
 #endif
 };
 }
@@ -30325,6 +30389,17 @@ struct SaveData { // size 0x2B0
     void SetupImages();
     void Destroy();
     SaveDataHeader *GetHeaderInfoForFile(int);
+    // names from the debug build's map file
+    bool IsSaving() { return isSaving; }
+    int GetCurRequest() { return curRequest; }
+    void SetWorking() { stepDone = false; }
+    void SetNeedToSaveBanner(bool need) { needToSaveBanner = need; }
+    void CreateBuffers();
+    void DeleteBuffers();
+    void ForceNextSave();
+    void RequestFail(int);
+    void RequestComplete();
+    void SetNextState(sSaveDataRequest);
 };
 
 struct ScaledShape { // size 0x20
@@ -30872,14 +30947,64 @@ struct AnimViewer { // layout not in debug info
 };
 }
 
-struct __Animations__ { // size 0x8
-    unsigned int count;
-    Pointer32<unsigned long long *> data;
-};
-
 namespace Sext {
 struct AnimationSet { // size 0xC
     enum eAnimSetType { TYPE_UNKNOWN = 0, PLAYER_TYPE_EVE_CORE = 1, PLAYER_TYPE_WALLE_CORE = 2, PLAYER_TYPE_MP_REMY = 3, PLAYER_TYPE_MP_EMILE = 4, PLAYER_TYPE_MP_CELINE = 5, PLAYER_TYPE_MP_GIT = 6, PLAYER_TYPE_MP_CORE = 7, PLAYER_TYPE_CARL_CORE = 8, PLAYER_TYPE_RUSSELL_CORE = 9, PLAYER_TYPE_DUG_CORE = 10, PLAYER_TYPE_KEVIN_CORE = 11, PLAYER_TYPE_HOUSE_CORE = 12, NPC_TYPE_ANIMVIEWER = 13, NPC_TYPE_CHARGER = 14, NPC_TYPE_TRAP_PROJECTILE = 15, NPC_TYPE_DETECTOR_HUMAN = 16, NPC_TYPE_EVE = 17, NPC_TYPE_AXIOM_HUMAN = 18, NPC_TYPE_SWARMER = 19, NPC_TYPE_PUPPET = 20, NPC_TYPE_STEWARD = 21, NPC_TYPE_MOWBOT = 22, OBJ_TYPE_SPRINGBOARD = 23, OBJ_TYPE_CARRYABLE = 24, OBJ_TYPE_CARRYABLE_FULLANIM = 25, OBJ_TYPE_LAUNCH = 26, OBJ_TYPE_BREAKAWAY = 27, END_eAnimSetTypeENUM = 28 };
+    struct AnimSound { // size 0x14 (names of the members mine)
+        float StartTime;
+        float EndTime;
+        bool Streamed;
+        Pointer32<const char *> Name;
+        Pointer32<int *> Indices;
+    };
+    struct AnimVFX { // size 0x8
+        Sext::uid FXScriptSpawn;
+    };
+    struct AnimData { // size 0x58 (the structure is known from the code, names of the members mine)
+        enum eAnimType { ANIM_SINGLE = 0, ANIM_BLEND = 1, ANIM_BLEND_3 = 2, ANIM_BLEND_3X2 = 3, ANIM_GENERIC = 4 };
+        struct __Sounds__ { // size 0x8
+            unsigned int count;
+            Pointer32<AnimSound *> data;
+            unsigned int size() const { return count; }
+            AnimSound &operator[](unsigned int i) { return data.Get()[i]; }
+        };
+        struct __VFX__ { // size 0x8
+            unsigned int count;
+            Pointer32<AnimVFX *> data;
+            unsigned int size() const { return count; }
+            AnimVFX &operator[](unsigned int i) { return data.Get()[i]; }
+        };
+        struct AnimGeneric { // size 0xC
+            char Columns;
+            char Rows;
+            char Slices;
+            struct __AnimList__ { // size 0x8
+                unsigned int count;
+                Pointer32<Sext::uid *> data;
+                unsigned int size() const { return count; }
+                Sext::uid &operator[](unsigned int i) { return data.Get()[i]; }
+            };
+            __AnimList__ AnimList;
+        };
+        Pointer32<const char *> StateName;
+        Pointer32<const char *> SubState;
+        float Speed;
+        unsigned char unkC[4];
+        Pointer32<const char *> unk10;
+        char AnimType;
+        union {
+            Sext::uid Anims[6];
+            AnimGeneric Generic;
+        };
+        __Sounds__ Sounds;
+        __VFX__ VFX;
+    };
+    struct __Animations__ { // size 0x8
+        unsigned int count;
+        Pointer32<AnimData *> data;
+        unsigned int size() const { return count; }
+        AnimData &operator[](unsigned int i) { return data.Get()[i]; }
+    };
     unsigned int AnimSetType;
     __Animations__ Animations;
     void Fix(long);
@@ -31668,13 +31793,22 @@ struct LedgeGrab { // layout not in debug info
 };
 }
 
-struct __spots__ { // size 0x8
-    unsigned int count;
-    Pointer32<unsigned long long *> data;
-};
-
 namespace Sext {
 struct LensFlare : public xBaseAsset { // size 0x18
+    struct SpotData { // size 0x38 (not in the debug info: names of the members mine)
+        Sext::uid entity;
+        unsigned char unk8[0x10];
+        Sext::uid sizeCurve;
+        unsigned char unk20[8];
+        Sext::uid rotCurve;
+        unsigned char unk30[8];
+    };
+    struct __spots__ { // size 0x8
+        unsigned int count;
+        Pointer32<SpotData *> data;
+        unsigned int size() const { return count; }
+        SpotData &operator[](unsigned int i) { return data.Get()[i]; }
+    };
     __spots__ spots;
     void Fix(long);
 };
@@ -31792,7 +31926,9 @@ struct LinkAssetBaseNew { // size 0x28
 
 struct __uiElements__ { // size 0x8
     unsigned int count;
-    Pointer32<unsigned long long *> data;
+    Pointer32<Sext::uid *> data;
+    unsigned int size() const { return count; }
+    Sext::uid &operator[](unsigned int i) { return data.Get()[i]; }
 };
 
 namespace Sext {
@@ -31800,9 +31936,9 @@ struct LoadingScreen : public xDynAsset__v2 { // size 0x50
     struct __elements__;
     struct __elements__ { // size 0x8
         unsigned int count;
-        Pointer32<unsigned long long *> data;
-        unsigned int size() const;
-        Sext::LoadingScreenElement *operator[](unsigned int);
+        Pointer32<Sext::LoadingScreenElement *> data;
+        unsigned int size() const { return count; }
+        Sext::LoadingScreenElement &operator[](unsigned int);
     };
     __uiElements__ uiElements;
     Sext::LoadingScreen::__elements__ elements;
@@ -33378,6 +33514,13 @@ struct __OrientationBeads__ { // size 0x8
 
 namespace Sext {
 struct zContextObjectPipeAsset : public xBaseAsset { // size 0x30
+    struct CurveBeads { float U; float Roll; };
+    struct __OrientationBeads__ { // size 0x8
+        unsigned int count;
+        Pointer32<Sext::zContextObjectPipeAsset::CurveBeads *> data;
+        unsigned int size() const { return count; }
+        CurveBeads &operator[](unsigned int i) { return data.Get()[i]; }
+    };
     Sext::uid CurveID;
     __OrientationBeads__ OrientationBeads;
     unsigned char flags;
@@ -34107,9 +34250,13 @@ struct SkinGeometryAsset : public World::GeometryAsset { // size 0x80
 }
 #endif
 
+#ifndef HK_BODIES
 struct SkinIdentityPosNormTan { // layout not in debug info
     void Transform(Graphics::SkinOutputPosNormTan *, const void *, const Graphics::SkinSection *, int);
 };
+#else
+namespace SkinIdentityPosNormTan { void Transform(Graphics::SkinOutputPosNormTan *, const void *, const Graphics::SkinSection *, int); }
+#endif
 
 struct SkyDomeInfo { // size 0x14
     xEnt *ent;
@@ -35446,6 +35593,8 @@ struct BasicObjectSchema : public World::Schema { // size 0x18
 
 namespace World {
 struct BeamEntity : public EntityD2 { // layout not in debug info
+    const Sext::Beam *asset;
+    zContextObjectBeam *widget;
     virtual ~BeamEntity() DTOR;
     virtual void Deactivate();
     virtual bool PollActivate();
@@ -36634,6 +36783,8 @@ struct ModelPrototypeSchema : public World::Schema { // size 0x18
 
 namespace World {
 struct PipeEntity : public EntityD2 { // layout not in debug info
+    const Sext::zContextObjectPipeAsset *asset;
+    zContextObjectPipe *widget;
     virtual ~PipeEntity() DTOR;
     virtual void Deactivate();
     virtual bool PollActivate();
@@ -42979,7 +43130,11 @@ struct hkpBoxShape : public hkpConvexShape { // size 0x30
     virtual void getCentreImpl(hkVector4 &) const;
     hkpBoxShape(const hkVector4 &, float = hkConvexShapeDefaultRadius);
     int setHalfExtents(const hkVector4 &);
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    const hkVector4 &getHalfExtents() const { return m_halfExtents; }
+#else
     const hkVector4 &getHalfExtents() const;
+#endif
 #ifdef HK_BODIES
     virtual int calcSizeForSpu(const CalcSizeForSpuInput &input, int spuBufferSizeLeft) const;
 #else
@@ -44933,6 +45088,9 @@ struct hkpConvexListShape : public hkpConvexShape, public hkpShapeContainer { //
 
 struct hkpSingleShapeContainer : public hkpShapeContainer { // size 0x8
     hkpShape *m_childShape;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    const hkpShape *getChild() const { return m_childShape; }
+#endif
 #ifdef HK_LIB_BODIES
     virtual ~hkpSingleShapeContainer();
 #else
@@ -45023,7 +45181,11 @@ struct hkpConvexTranslateShape : public hkpConvexShape { // layout from the refl
     virtual void getCentreImpl(hkVector4 &) const;
     hkpConvexTranslateShape(const hkpConvexShape *, const hkVector4 &);
     const hkVector4 &getTranslation() const;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    const hkpConvexShape *getChildShape() const { return static_cast<const hkpConvexShape *>(m_childShape.getChild()); }
+#else
     const hkpShape * getChildShape() const;
+#endif
     hkVector4 &getTranslation();
 #ifdef HK_LIB_BODIES
     HK_DECLARE_CLASS_ALLOCATOR
@@ -45676,6 +45838,10 @@ struct hkpExtendedMeshShape : public hkpShapeCollection { // size 0xC0
 #else
 #endif // HK_BODIES
     };
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    TrianglesSubpart &getTrianglesSubpartAt(int i) { ((void)0); return m_trianglesSubparts[i]; }
+    int getNumTrianglesSubparts() const { return m_numTrianglesSubparts; }
+#endif
     int m_numBitsForSubpartIndex;
     hkVector4 m_scaling;
     hkVector4 m_aabbHalfExtents;
@@ -46563,6 +46729,9 @@ struct hkpMoppAssemblerNodeInfo { // layout from the reflection data and the cod
 struct hkpMoppBvTreeShape : public hkMoppBvTreeShapeBase { // size 0x40
     hkpSingleShapeContainer m_child;
     int m_childSize;
+#if defined(HK_BODIES) && !defined(HK_LIB_BODIES)
+    const hkpShapeCollection *getShapeCollection() const { return static_cast<const hkpShapeCollection *>(m_child.getChild()); }
+#endif
     virtual ~hkpMoppBvTreeShape();
     virtual void calcStatistics(hkStatisticsCollector *) const;
     virtual void castRayWithCollector(const hkpShapeRayCastInput &, const hkpCdBody &, hkpRayHitCollector &) const;
@@ -50315,6 +50484,8 @@ struct xAnimEffectTiming { // size 0xC
     // inline members, names from the debug build's map file
     float getEndTime() const { return endTime; }
     float getStartTime() const { return startTime; }
+    void setEndTime(float t) { endTime = t; }
+    void setStartTime(float t) { startTime = t; }
 };
 
 struct xAnimFile { // size 0x24
@@ -50936,7 +51107,7 @@ struct xNurbs { // size 0x4C
     float start() const;
     float end() const;
     xVec3 evaluate(float, int) const;
-    xVec3 project_point(const xVec3 &, float *, float *, float, float, float) const;
+    xVec3 project_point(const xVec3 &, float *, float *, float, float = -1.0f, float = -1.0f) const;
     xNurbs();
     void getBoundBox(xBox &) const;
     void DrawCrossSection(int, float) const;
@@ -51843,6 +52014,7 @@ struct xMemoryManagerGeneral : public xMemoryManager { // size 0x34
     virtual void *DoReallocate(void *, unsigned int, unsigned int);
     virtual unsigned int DoGetBlockSize(void *) const;
     void MergeNodes(xMemoryManagerGeneral::FreeNode *);
+    xMemoryManagerGeneral::FreeNode *NextBlockOfMemory(xMemoryManagerGeneral::FreeNode *) const;
     xMemoryManagerGeneral::AllocatedNode *ShortenNode(xMemoryManagerGeneral::AllocatedNode *, unsigned int);
 };
 
@@ -55025,6 +55197,7 @@ struct zContextObjectBeam : public zContextObject { // size 0x90
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     zContextObjectBeam(zContextObjectBeamAsset *);
     static void Init(xBase &, xDynAsset &, unsigned long);
+    void Draw() const;
     static void SceneExit();
     void Setup();
     bool CanMount(zCommonPlayer *, zContextObject::MountData &, zContextObjectPriority &) const;
@@ -55035,6 +55208,7 @@ struct zContextObjectBeamAsset : public xDynAsset { // size 0x38
     unsigned long long objectID;
     bool fallBelow;
     unsigned char flags;
+    bool NoRender() const { return (flags & 0x1) != 0; }
 };
 
 struct zContextObjectPipe : public zContextObject { // size 0xA8
@@ -55051,6 +55225,9 @@ struct zContextObjectPipe : public zContextObject { // size 0xA8
     virtual void Init(Sext::zContextObjectPipeAsset *);
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     bool CanMount(zCommonPlayer *, zContextObject::MountData &, zContextObjectPriority &) const;
+    bool NoRender() const { return (asset->flags & 0x1) != 0; }
+    void Draw() const;
+    void DebugDraw() const;
     static void SceneExit();
     void CalculateBeadDirections();
     void Setup();
@@ -56306,6 +56483,7 @@ struct zFloatingCollectible : public xBase { // size 0x1A0
     void Collect();
     void UpdateToBeCollected(float);
     void UpdateIdle(float);
+    bool Collected() { return collected; }
     void SetVisible(bool);
     bool IsScannable();
     xVec3 *GetPosition() { return &position; }
@@ -56771,10 +56949,12 @@ struct zLensFlareSpawnPt : public xBase { // size 0x48
     bool visible;
     GradientCurve::zGradientCurve *alphaFalloffCurve;
     virtual ~zLensFlareSpawnPt() DTOR;
+    void SetVisible(bool vis) { visible = vis; }
     static void Init(void *, void *);
     void Init(Sext::LensFlareSpawnPt *);
     static void UpdateAll(float);
     bool ComputeLensFlare(int, bool);
+    void Update(float, bool);
 };
 
 struct zLever : public xEnt { // size 0x198
@@ -57112,6 +57292,7 @@ struct zNGLoadingScreen { // size 0x1F0
     zNGLoadingScreen();
     void Start(Sext::LoadingScreen *);
     bool IsFlash() const;
+    zUI *GetUIElement(unsigned long long id);
     void SetNextLoadingScreenID(unsigned long long id) { nextLoadingScreenID = id; }
     unsigned long long GetNextLoadingScreenID() { return nextLoadingScreenID; }
     bool IsActive() const;
@@ -58782,6 +58963,8 @@ struct zNPCManager : public zModule { // size 0x140
     bool _IsNPCInsideCylinderByType(eNPCType, xVec3 *, float, float, float);
     xAnimTable *_CreateAnimTable(Sext::AnimationSet::eAnimSetType, unsigned long long);
     void _DestroyAnimTable(Sext::AnimationSet::eAnimSetType, unsigned long long);
+    static xAnimTable *CreateAnimTable(Sext::AnimationSet::eAnimSetType animSetType, unsigned long long animSetID) { return Manager()->_CreateAnimTable(animSetType, animSetID); }
+    static void DestroyAnimTable(Sext::AnimationSet::eAnimSetType animSetType, unsigned long long animSetID) { Manager()->_DestroyAnimTable(animSetType, animSetID); }
     bool _RemoveAnimTable(unsigned long long);
     static int GetNumberOfNPCsByType(eNPCType);
     static zNPCBase **GetNPCsByType(eNPCType);
@@ -60093,8 +60276,8 @@ struct zObjectLocator { // size 0x8
         zObjectLocator *owner;
         Sext::object_generator *asset;
         zObjectGeneratorSpawnPt *spt;
-        void (*update_attach)(zObjectLocator::activity_data *, float);
-        void (*get_offset)(xVec3 *, ObjectLocator::obj_volume_data *);
+        void (*update_attach)(zObjectLocator::activity_data &, float);
+        void (*get_offset)(xVec3 &, ObjectLocator::obj_volume_data &);
         attach_data attach;
         ObjectLocator::obj_volume_data volume;
         xEnt *attach_to;
@@ -60112,6 +60295,7 @@ struct zObjectLocator { // size 0x8
     void deactivate();
     void update(float);
     void make_locations(void *, int, int, int);
+    bool active() const { return activity != 0; }
     void set_frame(const xMat4x3 &);
 };
 
@@ -60367,8 +60551,8 @@ struct zParticleLocator { // size 0x8
         zParticleLocator *owner;
         Sext::particle_generator *asset;
         zParticleGeneratorSpawnPt *spt;
-        void (*update_attach)(zParticleLocator::activity_data *, float);
-        void (*get_offset)(xVec3 *, volume_data *);
+        void (*update_attach)(zParticleLocator::activity_data &, float);
+        void (*get_offset)(xVec3 &, volume_data &);
         attach_data attach;
         volume_data volume;
         xEnt *attach_to;
@@ -61074,7 +61258,7 @@ struct zPlayerInputPadMgr { // size 0x128
     zPlayerInput *GetDebugPad();
     zPlayer *GetPadOwner(zPlayerInput *);
     bool GetUpdatePadStatus() { return updatePadStatus; }
-    void SetUpdatePadStatus(bool update) { updatePadStatus = update; }
+    void UpdatePadStatus(bool update) { updatePadStatus = update; }
 };
 namespace zPlayerInputNS { zPlayer *GetPadOwner(zPlayerInput *); }
 
@@ -65016,10 +65200,9 @@ inline void Graphics::FixedVertexBuffer::Destroy() {
 }
 //@ Destroy__Q28Graphics16FixedIndexBufferFv
 inline void Graphics::FixedIndexBuffer::Destroy() {
-    if (ownBufferSize > 0) Memory::FreePhysicalMemory2(bufferObj.handle.displayList);
-    bufferObj.handle.displayList = 0;
-    bufferObj.handle.headerAndSize = 0;
-    buffer = 0;
+    NGASSERT(!buffer);
+    NGASSERT(!Bound());
+    NGASSERT(!ownBufferSize);
 }
 // ---- Scaleform: reference counting
 namespace GMemory { void Free(void *); void *Alloc(unsigned long); }
@@ -69211,21 +69394,19 @@ inline void Graphics::Renderable3D::SetLightKit(const Graphics::LightKitData *a0
     this->lightState.kitScale.val[1] = 0;
 }
 //@ SetLink__Q28Graphics16Renderable3DLinkFPQ28Graphics12Renderable3D
-inline void Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *a0) {
-    if (this->rend) {
-        Graphics::Renderable3DLink *t1 = this->rendPrev;
-        this->rend = 0;
-        t1->rendNext = this->rendNext;
-        this->rendNext->rendPrev = this->rendPrev;
+inline void Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *newRend) {
+    if (rend) {
+        rend = 0;
+        rendPrev->rendNext = rendNext;
+        rendNext->rendPrev = rendPrev;
     }
-    if (!a0) {
-        return;
+    if (newRend) {
+        rend = newRend;
+        rendPrev = newRend->links.rendPrev;
+        rendNext = &newRend->links;
+        newRend->links.rendPrev->rendNext = this;
+        newRend->links.rendPrev = this;
     }
-    this->rend = a0;
-    this->rendPrev = a0->links.rendPrev;
-    this->rendNext = &a0->links;
-    a0->links.rendPrev->rendNext = this;
-    a0->links.rendPrev = this;
 }
 //@ SetMoBlurSettings__Q28Graphics8ViewportFRCQ38Graphics8Viewport14MoBlurSettings
 inline void Graphics::Viewport::SetMoBlurSettings(const Graphics::Viewport::MoBlurSettings &a0) {
@@ -69448,8 +69629,8 @@ inline float &Math::Vector::operator[](int a0) {
 //@ __vc__Q24Math7Vector4Fi
 inline float &Math::Vector4::operator[](int i) { float *f = (float *)this; return f[i]; }
 //@ __vc__Q34Sext13LoadingScreen12__elements__FUi
-inline Sext::LoadingScreenElement *Sext::LoadingScreen::__elements__::operator[](unsigned int a0) {
-    return (Sext::LoadingScreenElement *)(this->data._p + (a0 << 5));
+inline Sext::LoadingScreenElement &Sext::LoadingScreen::__elements__::operator[](unsigned int i) {
+    return data.Get()[i];
 }
 #ifndef HK_BODIES
 //@ add4__9hkVector4FRC9hkVector4
@@ -69682,13 +69863,9 @@ inline void hkVector4::sub4(const hkVector4 &a0) {
 }
 #endif
 //@ xBaseDisableUpdateCullBSP__FP5xBase
-inline void xBaseDisableUpdateCullBSP(xBase *a0) {
-    a0->baseFlags = a0->baseFlags | 512;
-}
+inline void xBaseDisableUpdateCullBSP(xBase *xb) { xb->baseFlags |= 1 << 9; }
 //@ xBaseEnableUpdateCullBSP__FP5xBase
-inline void xBaseEnableUpdateCullBSP(xBase *a0) {
-    a0->baseFlags = a0->baseFlags & 65023;
-}
+inline void xBaseEnableUpdateCullBSP(xBase *xb) { xb->baseFlags &= (unsigned short)~(1 << 9); }
 //@ xBaseIsEnabled__FPC5xBase
 inline bool xBaseIsEnabled(const xBase *xb) { return (xb->baseFlags & 0x1) != 0; }
 //@ xBaseIsEntity__FPC5xBase
@@ -69823,6 +70000,9 @@ inline void Sub(Vector4 &r, const Vector4 &v, float f) { r.data.x = v.data.x - f
 inline void AddMul(Vector4 &r, const Vector4 &a, const Vector4 &b, const Vector4 &c) { r.data.x = a.data.x + b.data.x * c.data.x; r.data.y = a.data.y + b.data.y * c.data.y; r.data.z = a.data.z + b.data.z * c.data.z; r.data.w = a.data.w + b.data.w * c.data.w; }
 inline void SubMul(Vector4 &r, const Vector4 &a, const Vector4 &b, const Vector4 &c) { r.data.x = a.data.x - b.data.x * c.data.x; r.data.y = a.data.y - b.data.y * c.data.y; r.data.z = a.data.z - b.data.z * c.data.z; r.data.w = a.data.w - b.data.w * c.data.w; }
 inline void AddMul(Vector4 &r, const Vector4 &a, const Vector4 &b, float f) { r.data.x = a.data.x + b.data.x * f; r.data.y = a.data.y + b.data.y * f; r.data.z = a.data.z + b.data.z * f; r.data.w = a.data.w + b.data.w * f; }
+#ifdef HK_BODIES
+inline void AddMul(Vector &r, const Vector &a, const Vector &b, float f) { AddMul((Vector4 &)r, (const Vector4 &)a, (const Vector4 &)b, f); }
+#endif
 inline void Negate(Vector4 &r, const Vector4 &v) { r.data.x = -v.data.x; r.data.y = -v.data.y; r.data.z = -v.data.z; r.data.w = -v.data.w; }
 inline void Normalize4(Vector4 &r, const Vector4 &v) { Mul(r, v, rsqrt(LengthSqr4(v))); }
 inline void Normalize3(Vector4 &r, const Vector4 &v) { Mul(r, v, rsqrt(LengthSqr3(v))); }
@@ -69838,6 +70018,25 @@ inline float Dot2(const Vector2 &a, const Vector2 &b) { return a.data.x * b.data
 inline float Dot(const Vector2 &a, const Vector2 &b) { return Dot2(a, b); }
 inline float LengthSqr2(const Vector2 &v) { return Dot(v, v); }
 inline float Length2(const Vector2 &v) { return sqrt(LengthSqr2(v)); }
+inline float Dot2(const Vector4 &a, const Vector4 &b) { return a.data.x * b.data.x + a.data.y * b.data.y; }
+inline float LengthSqr2(const Vector4 &v) { return Dot2(v, v); }
+inline float Length2(const Vector4 &v) { return sqrt(LengthSqr2(v)); }
+inline float Length2(const Vector &v) { return Length2((const Vector4 &)v); }
+inline float SafeNormalize3(Vector4 &r, const Vector4 &v, const Vector4 &safe, float eps)
+{
+    NGASSERT(eps >= 0.0f);
+    float len = Length3(v);
+    if (len <= eps)
+        r = safe;
+    else
+    {
+        float invLen = 1.0f / len;
+        Mul(r, v, invLen);
+    }
+    return len;
+}
+inline float SafeNormalize3(Vector &r, const Vector &v, const Vector &safe, float eps) { return SafeNormalize3((Vector4 &)r, (const Vector4 &)v, (const Vector4 &)safe, eps); }
+inline float Vector::SafeNormalize(const Vector &safe, float eps) { return SafeNormalize3(*this, *this, safe, eps); }
 inline float SafeNormalize2(Vector2 &r, const Vector2 &v, const Vector2 &safe, float eps)
 {
     NGASSERT(eps >= 0.0f);
@@ -69870,12 +70069,9 @@ inline Matrix43 &Matrix43::operator=(const Matrix43POD &m)
 }
 inline void Matrix33::SetRowInternal(int i, const Vector &vec)
 {
-    const float &x = vec.GetScalarX(); // (three references: the size of this function decides where MakeEuler is expanded)
-    v[0].SetScalar(i, x);
-    const float &y = vec.GetScalarY();
-    v[1].SetScalar(i, y);
-    const float &z = vec.GetScalarZ();
-    v[2].SetScalar(i, z);
+    v[0].SetScalar(i, vec.GetScalarX());
+    v[1].SetScalar(i, vec.GetScalarY());
+    v[2].SetScalar(i, vec.GetScalarZ());
 }
 inline void Matrix33::SetRowInternal(int i, float x, float y, float z)
 {
@@ -69949,7 +70145,8 @@ extern const Math::Matrix43 _matZero;
 inline Matrix33 &Matrix33::operator=(const Matrix33 &m)
 {
     for (int i = 0; i < 3; i++)
-        v[i] = m.GetV(i);
+        v[i] = m.v[i];
+    TrashEndRow();
     return *this;
 }
 inline Matrix43 &Matrix43::operator=(const Matrix43 &m)
@@ -69974,7 +70171,7 @@ inline Matrix43::Matrix43(float m00, float m01, float m02, float m10, float m11,
     Assign(m00, m01, m02, m10, m11, m12, m20, m21, m22, m30, m31, m32);
 }
 inline const Matrix33 &Matrix33::Zero() { return _matZero; }
-inline const Matrix33 &Matrix33::Identity() { return _matIdentity; }
+inline const Matrix33 &Matrix33::Identity() { return *(const Matrix33 *)&_matIdentity; } // (the conversion is needed: the address gets a temporary of its own)
 inline void Matrix33::MakeZero() { *this = Zero(); TrashEndRow(); }
 inline void Matrix33::MakeIdentity() { *this = Identity(); TrashEndRow(); }
 inline void Matrix43::MakeIdentity() { *this = Identity(); }
@@ -69997,7 +70194,7 @@ inline void Matrix43::MakeScale(float x, float y, float z)
     v[1] = y * Vector4::OneY();
     v[2] = z * Vector4::OneZ();
 }
-inline void Matrix43::MakeScale(const Vector &scale) { MakeScale(scale.x(), scale.y(), scale.z()); }
+inline void Matrix43::MakeScale(const Vector &scale) { MakeScale(scale.GetScalarX(), scale.GetScalarY(), scale.GetScalarZ()); }
 inline void Matrix43::MakeScale(float scale)
 {
     v[0] = scale * Vector4::OneX();
@@ -70008,6 +70205,12 @@ inline void Matrix43::MakeTranslate(float x, float y, float z) { Matrix33::MakeI
 inline void Negate(Vector &r, const Vector &v) { Negate((Vector4 &)r, (const Vector4 &)v); }
 }
 inline Math::Vector operator-(const Math::Vector &v) { Math::Vector r; Math::Negate(r, v); return r; }
+#ifdef HK_BODIES
+namespace Math { inline void Add(Vector &r, const Vector &v, float f) { Add((Vector4 &)r, (const Vector4 &)v, f); }
+inline void Sub(Vector &r, const Vector &v, float f) { Sub((Vector4 &)r, (const Vector4 &)v, f); } }
+inline Math::Vector operator+(const Math::Vector &v, float f) { Math::Vector r; Math::Add(r, v, f); return r; }
+inline Math::Vector operator-(const Math::Vector &v, float f) { Math::Vector r; Math::Sub(r, v, f); return r; }
+#endif
 inline float Math::Matrix33::GetMaxScale() const
 {
     float lenSqr0, lenSqr1, lenSqr2, lenMax;
@@ -70135,6 +70338,7 @@ inline void Invert(Matrix43 &o, const Matrix43 &a, HintOrthonormalEnum)
 }
 inline void Invert(Matrix43 &o, const Matrix43 &a, HintOrthogonalEnum)
 {
+    NGASSERT(a.CheckHint(HintOrthogonal));
     Vector rscale = a.GetRecipScaleSqr();
     Vector ipos = a.GetPos();
     Transpose(o.As33(), a.As33());
@@ -70186,7 +70390,7 @@ struct Vector4OneYType : public Vector4 {};
 inline const VectorOneXType &Vector::OneX() { return (const VectorOneXType &)Vector4::OneX(); }
 inline const VectorOneZType &Vector::OneZ() { return (const VectorOneZType &)Vector4::OneZ(); }
 inline float Dot3(const Vector &a, const Vector &b) { return Dot3((const Vector4 &)a, (const Vector4 &)b); }
-inline float Dot(const Vector &a, const Vector &b) { ((void)0); return Dot3(a, b); }
+inline float Dot(const Vector &a, const Vector &b) { return Dot3(a, b); }
 inline float LengthSqr3(const Vector &v) { return LengthSqr3((const Vector4 &)v); }
 inline float Vector::LengthSqr() const { return LengthSqr3(*this); }
 inline float Vector::DistanceTo(const Vector &v) const { return Math::Length(v - *this); }

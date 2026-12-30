@@ -274,7 +274,9 @@ inline void Graphics::RenderState::EndApplyState(int *pDevice)
         };
         NGASSERT(stateNodes[RS_SRCBLEND].value.i < NUM_FACTORS);
         NGASSERT(stateNodes[RS_DSTBLEND].value.i < NUM_FACTORS);
-        GXSetBlendMode((_GXBlendMode)stateNodes[RS_ALPHABLEND].value.i, blendFactorTable[stateNodes[RS_SRCBLEND].value.i], blendFactorTable[stateNodes[RS_DSTBLEND].value.i], GX_LO_NOOP);
+        int srcFactor = stateNodes[RS_SRCBLEND].value.i;
+        int dstFactor = stateNodes[RS_DSTBLEND].value.i;
+        GXSetBlendMode((_GXBlendMode)stateNodes[RS_ALPHABLEND].value.i, blendFactorTable[srcFactor], blendFactorTable[dstFactor], GX_LO_NOOP);
     }
     if (flags & COMPOUND_ALPHATEST)
     {

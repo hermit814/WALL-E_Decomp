@@ -540,7 +540,7 @@ bool zViewportIsAnyCheating(int);
 #include "RT/Engine/Game/zCommonPlayerContextActions.h"
 #include "RT/Engine/Game/zCompLogicAnimViewer.cpp"
 #include "generated/RT/Engine/Game/zConditional.cpp"
-#include "RT/Engine/Game/zContextObjectBeam.cpp"
+#include "generated/RT/Engine/Game/zContextObjectBeam.cpp"
 #include "RT/Engine/Game/zContextObjectBeam.h"
 #include "generated/RT/Engine/Game/zDebrisPile.cpp"
 #include "RT/Engine/Game/zDebrisPile.h"

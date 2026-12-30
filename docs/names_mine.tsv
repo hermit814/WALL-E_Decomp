@@ -1,4 +1,22 @@
 file	function	kind	type	name
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AddToSAQueue	param	AnimSoundEntry&	entry
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	UnregisterAnimSounds	param	Sext::AnimationSet*	animset
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	UnregisterAnimSounds	local	int	i
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	UnregisterAnimSounds	local	AnimSoundEntry	entry
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSoundsSceneExit	local	AnimSoundEntry	entry
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	GetAnimationData	param	U64	animID
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	GetAnimationData	param	const char*	stateName
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	GetAnimationData	param	U64	animSetID
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	GetAnimationData	param	U32*	size
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	GetAnimationData	param	U32&	index
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	GetAnimationData	local	Overseer :: Goodie*	goodie
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	param	void*	userdata
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	local	const char*	animName
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	local	const char*	stateName
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	local	const char*	subState
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	local	xAnimSoundEffect*	soundEffect
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	local	Sext :: AnimationSet :: AnimSound&	animSound
+src/RT/Engine/Core/x/Animate/AnimSetup.cpp	AnimationSetRead	local	AnimSoundEntry	entry
 src/NG/Source/Engine/Entities/Basic3DEntity.cpp	World::Basic3DSchema::Fix	param	World::Asset*	baseAsset
 src/NG/Source/Engine/Entities/Basic3DEntity.cpp	World::Basic3DSchema::Fix	param	long	addrOffset
 src/NG/Source/Engine/Entities/Basic3DEntity.cpp	World::Basic3DSchema::Fix	param	int	size
@@ -135,8 +153,25 @@ src/NG/Source/Engine/Entities/Blobs/CinematicBlobEntity.cpp	World::CinematicBlob
 src/NG/Source/Engine/Entities/Blobs/CinematicBlobEntity.cpp	World::CinematicBlobEntity::GetTotalCinematicTime	local	const CinematicAsset :: CinematicChunkHeader*	header
 src/NG/Source/Engine/Entities/Blobs/CinematicBlobEntity.cpp	World::CinematicBlobEntity::AdvanceTime	param	float	dt
 src/NG/Source/Engine/Entities/Blobs/CinematicBlobEntity.cpp	World::CinematicBlobEntity::AdvanceTime	local	int	size
+src/NG/Source/Engine/Math/Collide.cpp	Math::CollKDTree::FixVerts	param	const Vector3*	verts
+src/NG/Source/Engine/Math/Collide.cpp	Math::CollKDTree::UnfixVerts	param	const Vector3*	verts
+src/NG/Source/Engine/Math/Collide.cpp	Math::PlaneBoxOverlap	param	const Vector&	normal
+src/NG/Source/Engine/Math/Collide.cpp	Math::PlaneBoxOverlap	param	float	d
+src/NG/Source/Engine/Math/Collide.cpp	Math::PlaneBoxOverlap	param	const Vector&	halfSize
+src/NG/Source/Engine/Math/Collide.cpp	Math::PlaneBoxOverlap	local	Vector	r
+src/NG/Source/Engine/Math/Collide.cpp	Math::TriBoxOverlap	param	const Vector&	center
+src/NG/Source/Engine/Math/Collide.cpp	Math::TriBoxOverlap	param	const Vector&	halfSize
+src/NG/Source/Engine/Math/Collide.cpp	Math::TriBoxOverlap	param	const Vector&	a
+src/NG/Source/Engine/Math/Collide.cpp	Math::TriBoxOverlap	param	const Vector&	b
+src/NG/Source/Engine/Math/Collide.cpp	Math::TriBoxOverlap	param	const Vector&	c
 src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::LineGradient	param	const Math::Vector&	start
 src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::LineGradient	param	const Math::Vector&	end
+src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersect	param	Math::Vector&	out
+src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersect	param	const Math::Vector&	start
+src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersect	param	const Math::Vector&	end
+src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersect	param	unsigned int	axis
+src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersect	param	float	value
+src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersect	local	float	delta
 src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersectCapsule	param	Math::Vector&	out
 src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersectCapsule	param	const Math::Vector&	start
 src/NG/Source/Engine/Math/Collide.h.cpp	Math::CollKDTree::LineGradient::PlaneIntersectCapsule	param	const Math::Vector&	end
@@ -994,6 +1029,12 @@ src/NG/Source/Engine/Entities/GeometryEntity.cpp	World::GeometryEntity::CreateBu
 src/NG/Source/Engine/Entities/GeometryEntity.cpp	World::GeometryEntity::DeactivateBuilderData	param	World::EntityHandleBase*	handle
 src/NG/Source/Engine/Entities/GeometryEntity.cpp	World::GeometryEntity::DestroyBuilderData	param	World::GeometryEntity::BuilderData&	data
 src/NG/Source/Engine/Entities/GeometryEntity.cpp	World::GeometryEntity::DestroyBuilderData	param	World::EntityHandleBase*	handle
+src/NG/Source/Engine/Graphics/Geometry_NG01.h.cpp	Graphics::BroadBound::Overlap	param	const Graphics::BroadBound&	bound
+src/NG/Source/Engine/Graphics/Geometry_NG01.h.cpp	Graphics::BroadBound::OverlapSphere	param	const Math::Vector4&	sphere
+src/NG/Source/Engine/Graphics/Geometry_NG01.h.cpp	emit_Geometry_NG01	param	const Graphics::BroadBound&	a
+src/NG/Source/Engine/Graphics/Geometry_NG01.h.cpp	emit_Geometry_NG01	param	const Graphics::BroadBound&	b
+src/NG/Source/Engine/Graphics/Geometry_NG01.h.cpp	emit_Geometry_NG01	param	const Math::Vector4&	sphere
+src/NG/Source/Engine/Graphics/Geometry_NG01.h.cpp	emit_Geometry_NG01	param	Graphics::Geometry*	geom
 src/NG/Source/Engine/Entities/GlobalFXEntity.cpp	World::GlobalFXEntity::Create	param	unsigned long long	id
 src/NG/Source/Engine/Entities/GlobalFXEntity.cpp	World::GlobalFXEntity::Create	param	int	size
 src/NG/Source/Engine/Entities/GlobalFXEntity.cpp	World::GlobalFXEntity::Create	local	GlobalFXEntity*	entity
@@ -2148,6 +2189,8 @@ src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::ApplyState	
 src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	param	int*	pDevice
 src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	local	unsigned int	flags
 src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	static	static _GXBlendFactor	blendFactorTable
+src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	local	int	srcFactor
+src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	local	int	dstFactor
 src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	local	int	dstBlendAlpha
 src/NG/Source/Engine/Graphics/RenderState.cpp	Graphics::RenderState::EndApplyState	local	int	colorWrite
 src/NG/Source/Engine/Graphics/RenderState.cpp	LoadState	param	unsigned int&	value
@@ -2252,6 +2295,48 @@ src/NG/Source/Engine/Scaleform/SFUpdateModule.cpp	Scaleform::SFUpdateModule::sfP
 src/NG/Source/Engine/Scaleform/SFUpdateModule.cpp	Scaleform::SFUpdateModule::applyEvents	param	Util::PoolList<SFEventNode*>*	eventList
 src/NG/Source/Engine/Scaleform/SFUpdateModule.cpp	Scaleform::SFUpdateModule::applyEvents	local	Util :: PoolList < SFEventNode * > :: Iterator	iter
 src/NG/Source/Engine/Scaleform/SFUpdateModule.cpp	Scaleform::SFUpdateModule::applyEvents	local	Util :: PoolList < SFEventNode * > :: Iterator	end
+src/RT/Engine/Core/Wii/SaveData.cpp	std::ceil	param	float	x
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::SaveData	local	int	i
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::CreateBuffers	local	const int	size
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::SetupImages	local	U64	id
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::SetupImages	local	World :: TextureResourceEntity*	textureEntity
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::RequestFail	param	int	reason
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Update	param	float	dt
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Update	local	int	bannerSize
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::GetHeaderInfoForFile	param	int	index
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Write	param	SaveDataHeader	header
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Write	param	void*	buffer
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Write	param	int	buffSize
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Write	param	void(*)(int,void*,bool)	fpCallback
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::Write	param	void*	_callBackData
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveData::SetNextState	param	sSaveDataRequest	request
+src/RT/Engine/Core/Wii/SaveData.cpp	NANDEvalRetVal	param	int	rv
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveFileExistsCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveFileExistsCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveCheckFreeSpaceCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveCheckFreeSpaceCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveCreateCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveCreateCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveOpenCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveOpenCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveWriteCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveCloseCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	SaveCloseCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadFileExistsCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadFileExistsCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadOpenCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadOpenCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadReadCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadCloseCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	LoadCloseCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	DeleteCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	DeleteCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	ChkfreeFileExistsCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	ChkfreeFileExistsCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	ChkfreeSpaceCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	ChkfreeSpaceCB	param	NANDCommandBlock*	block
+src/RT/Engine/Core/Wii/SaveData.cpp	CancelCB	param	long	result
+src/RT/Engine/Core/Wii/SaveData.cpp	CancelCB	param	NANDCommandBlock*	block
 src/NG/Source/Engine/AssetManager/Overseer/ScadMgr.cpp	Overseer::ScadMgrModule::Startup	param	int	stage
 src/NG/Source/Engine/AssetManager/Overseer/ScadMgr.cpp	Overseer::ScadMgrModule::Shutdown	param	int	stage
 src/NG/Source/Engine/AssetManager/Overseer/ScadMgr.cpp	Overseer::ScadMgr::KillGoodiePool	local	Util :: PoolList < Goodie > :: Iterator	it
@@ -2672,6 +2757,62 @@ src/NG/Source/Engine/Graphics/ShadowMapView.cpp	Graphics::ShadowMap::HackShadowM
 src/NG/Source/Engine/Graphics/ShadowMapView.cpp	Graphics::ShadowMap::HackCreateShadowMapSurfaces	local	int	lightIndex
 src/NG/Source/Engine/Graphics/ShadowMapView.cpp	Graphics::ShadowMap::HackShadowMapAttach	param	Scene*	scene
 src/NG/Source/Engine/Graphics/ShadowMapView.cpp	Graphics::ShadowMap::HackShadowMapAttach	local	int	lightIndex
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::CalcCorners	local	Renderable3D*	castOnRend
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::UpdateSimpleShadow	param	Scene*	scene
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::UpdateSimpleShadow	param	unsigned int	visibleMask
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::UpdateSimpleShadow	local	ShadowSimpleCache*	cache
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::UpdateSimpleShadow	local	const Math :: Matrix43*	mat
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::UpdateSimpleShadow	local	int	added
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::AddToCollisionQueue	param	ShadowSimpleCache*	cache
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::AddToCollisionQueue	param	Renderable3D*	castRend
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::AddToCollisionQueue	param	const Math::Matrix43*	mat
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::AddToCollisionQueue	local	int	i
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::AddToCollisionQueue	local	int	j
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	param	Renderable3D*	castRend
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	param	Scene*	scene
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	local	ShadowSimpleCache*	cache
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	local	Renderable3D*	rend3D
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	local	const Geometry*	geometry
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	local	StaticBuilder*	builder
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::SceneCollide	local	Math :: CollKDTree*	colltree
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::NudgeIt	local	Renderable3D*	castOnRend
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::NudgeIt	local	Math :: Vector*	v0
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::AddToRenderQueue	param	ShadowSimpleCache*	cache
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::FlushQueue	param	Scene*	scene
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::FlushQueue	param	unsigned int	visibleMask
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::FlushQueue	local	int	i
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::FlushQueue	local	const Math :: Matrix43*	mat
+src/NG/Source/Engine/Graphics/SimpleShadow.cpp	Graphics::SimpleShadow::Draw	param	Viewport*	viewp
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	const EvaluatorInfo*	evals
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	int	evalCount
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	const EvaluatorCallback*	evalCBs
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	const GroupNode*	groups
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	int	groupCount
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	const SkinCluster*	skins
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Create	param	int	skinCount
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Memory :: ThreadStackMarkSentry	sentry
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Math :: Vector*	evalTran
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Math :: Quaternion*	evalQuat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	const World :: ComboAnimBlobAssetV2*	asset
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Math :: Matrix33*	descaleMat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Memory :: ThreadStackMarkSentry	sentry
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	bool*	evalHasScale
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	bool	streamHasScale
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	bool	needScale
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Math :: Matrix43*	groupMat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::Evaluate	local	Math :: Matrix43*	skinMat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::StreamHasScale	param	bool*	evalHasScale
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::StreamHasScale	param	const Animate::ComboStream*	comboStream
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::StreamHasScale	local	bool	hasScale
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::AmendSkinMatrices	param	Math::Matrix43*	skinMat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::AmendSkinMatrices	param	Model*	model
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	param	Math::Matrix43*	skinMat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	param	SkinGeometry*const*	geoms
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	local	const SkinCluster*	skin
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	local	const SkinCluster*	skinEnd
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	local	const Math :: Matrix43*	mat
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	local	const unsigned char*	geomIndex
+src/NG/Source/Engine/Graphics/Skeleton.cpp	Graphics::Skeleton::SetSkinMatrices	local	const unsigned char*	geomIndexEnd
 src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobSchema::Fix	param	World::Asset*	baseAsset
 src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobSchema::Fix	param	long	addrOffset
 src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobSchema::Fix	param	int	size
@@ -2695,6 +2836,78 @@ src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobEn
 src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobEntity::ReplaceAsset	param	const World::Asset*	newAsset
 src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobEntity::Destroy	local	void*	mem
 src/NG/Source/Engine/Entities/Blobs/SkeletonBlobEntity.cpp	World::SkeletonBlobEntity::Destroy	local	int	memSize
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	const Effect*	effect
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	const Material*	material
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	Effect::ParamData*	geomParamData
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	Shader::GeometryContext**	contextList
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	PrimitiveType	primType
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	int	vertexCount
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	int	vertexBufferCount
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	float	offDist
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Create	param	float	vertLodDist
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Destroy	local	int	i
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::UnbindBuffers	local	int	i
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CompleteBuffer	param	SkinGeometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CompleteBuffer	param	VertexBuffer&	buffer
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CompleteBuffer	param	int	index
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CompleteBuffer	param	int	size
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CompleteBuffers	param	SkinGeometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::DestroyBuffers	param	SkinGeometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Build	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::HackCompleteBuild	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Unbuild	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::Unbuild	local	SkinGeometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::GetCreateGeometrySize	param	int&	align
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateGeometry	param	void*	mem
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateGeometry	param	int	memSize
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateGeometry	param	Memory::StackAllocator&	allocator
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateGeometry	local	SkinGeometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateGeometry	local	VertexBuffer*	vertexBuffers
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::AttachGeometry	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::AttachTemporaryGeometry	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::AttachTemporaryGeometry	param	void(*)(Node*)	callback
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::DetachGeometry	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::DestroyGeometry	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::DestroyGeometry	local	SkinGeometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::GetCreateRenderableSize	param	int&	align
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	param	void*	mem
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	param	int	memSize
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	param	Geometry*	geom
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	param	const Effect::ParamData*	paramData
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	param	Memory::StackAllocator&	allocator
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	param	const Effect::ParamData*	paramData
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	local	Renderable3D*	rend
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	local	int	size
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::CreateRenderable	local	Effect :: ParamData*	newParamData
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::DestroyRenderable	param	Renderable*	renderable
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::AsyncBuild	param	Renderable*	rend
+src/NG/Source/Engine/Graphics/Builders/SkinBuilder.cpp	Graphics::SkinBuilder::AsyncBuild	param	Geometry*	geometry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	PackPosition	param	Graphics::SkinOutputPosition*	o
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	PackPosition	param	Math::Vector	pos
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	PackNormal	param	SkinOutputNormal*	o
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	PackNormal	param	Math::Vector	norm
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	PackTangent	param	SkinOutputTangent*	o
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	PackTangent	param	Math::Vector4	tan
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderPC.inl.cpp	SkinPosNormTan::Transform	param	const void*	ivertPos
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR5	param	register U32	type
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR5	param	register U32	scale
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR5	local	register U32	val
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR6	param	register U32	type
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR6	param	register U32	scale
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR6	local	register U32	val
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR7	param	register U32	type
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR7	param	register U32	scale
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	OSSetGQR7	local	register U32	val
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPos::Transform	param	Graphics::SkinOutputPosition*	overtPos
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPos::Transform	local	WiiWriteGatherSentry	sentry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPosNorm::Transform	param	Graphics::SkinOutputPosNorm*	overtPos
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPosNorm::Transform	local	WiiWriteGatherSentry	sentry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPosNormTan::Transform	param	Graphics::SkinOutputPosNormTan*	overtPos
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPosNormTan::Transform	param	const void*	ivertPos
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPosNormTan::Transform	param	const Graphics::SkinSection*	sections
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinIdentityPosNormTan::Transform	param	int	sectionCount
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinPos::Transform	local	WiiWriteGatherSentry	sentry
+src/NG/Source/Engine/Graphics/Builders/SkinBuilderWii.cpp	SkinPosNorm::Transform	local	WiiWriteGatherSentry	sentry
 src/NG/Source/Engine/Entities/SkinGeometryEntity.cpp	World::SkinGeometrySchema::Fix	param	World::Asset*	baseAsset
 src/NG/Source/Engine/Entities/SkinGeometryEntity.cpp	World::SkinGeometrySchema::Fix	param	long	addrOffset
 src/NG/Source/Engine/Entities/SkinGeometryEntity.cpp	World::SkinGeometrySchema::Fix	param	int	size
@@ -3140,17 +3353,21 @@ src/RT/Engine/Core/x/iCameraNG.cpp	iCamera::SetViewport	param	Graphics::Viewport
 src/RT/Engine/Core/x/iCameraNG.cpp	iCamera::SetFOV	param	float	fov
 src/RT/Engine/Core/x/iCameraNG.cpp	iCamera::SetFOV	local	int	count
 src/RT/Engine/Core/x/iCameraNG.cpp	iCamera::SetMatrix	param	const xMat4x3&	mat
-src/RT/Engine/Core/Wii/iFMV.cpp	MemAlloc	param	unsigned int	a0
-src/RT/Engine/Core/Wii/iFMV.cpp	MemAlloc	local	unsigned char*	mark2
-src/RT/Engine/Core/Wii/iFMV.cpp	FreeMem	param	void*	a0
-src/RT/Engine/Core/Wii/iFMV.cpp	AllocAudioMem	param	unsigned int	a0
-src/RT/Engine/Core/Wii/iFMV.cpp	AllocAudioMem	local	unsigned char*	mark2
-src/RT/Engine/Core/Wii/iFMV.cpp	FreeAudioMem	param	void*	a0
-src/RT/Engine/Core/Wii/iFMV.cpp	iFMV_Play	param	Graphics::MovieData*	movieData
-src/RT/Engine/Core/Wii/iFMV.cpp	iFMV_Open	param	const char*	a0
-src/RT/Engine/Core/Wii/iFMV.cpp	iFMV_Open	param	iRect&	a1
-src/RT/Engine/Core/Wii/iFMV.cpp	iFMV_Open	param	iRect&	a2
-src/RT/Engine/Core/Wii/iFMV.cpp	iFMV_Open	param	BINK*&	a3
+src/RT/Engine/Core/Wii/iFMV.cpp	iFileExists	local	S32	entrynum
+src/RT/Engine/Core/Wii/iFMV.cpp	MemAlloc	param	U32	size
+src/RT/Engine/Core/Wii/iFMV.cpp	AllocAudioMem	param	U32	size
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVClose	param	BINK*	hBinkMovie
+src/RT/Engine/Core/Wii/iFMV.cpp	HaveTrack	param	BINK*	hBinkMovie
+src/RT/Engine/Core/Wii/iFMV.cpp	HaveTrack	param	S32	trackID
+src/RT/Engine/Core/Wii/iFMV.cpp	HaveTrack	local	bool	found
+src/RT/Engine/Core/Wii/iFMV.cpp	HaveTrack	local	S32	i
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	param	S32	localeID
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	local	int	LCID
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	local	U32	ISO3166
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	local	System :: Time	startTime
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	local	System :: Time	curTime
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	local	const bool	cropped
+src/RT/Engine/Core/Wii/iFMV.cpp	iFMVPlay	local	System :: Time	minTime
 src/RT/Engine/Core/Wii/iMath3.cpp	iSphereInitBoundBox_inl1	local	float	p416
 src/RT/Engine/Core/Wii/iMath3.cpp	iSphereInitBoundBox_inl2	param	xSphere*const&	p2119
 src/RT/Engine/Core/Wii/iMath3.cpp	iSphereInitBoundBox_inl3	param	xSphere*	p2489
@@ -3263,6 +3480,14 @@ src/RT/Engine/Core/x/xAssetTypeIDs.cpp	CmpTypeList	param	const void*	b
 src/RT/Engine/Core/x/xAssetTypeIDs.cpp	GetAssetTypeIndex	param	U32	type
 src/RT/Engine/Core/x/xAssetTypeIDs.cpp	GetAssetTypeEntryByType	param	U32	type
 src/RT/Engine/Core/x/xAssetTypeIDs.cpp	GetAssetTypeEntryByType	local	int	index
+src/RT/Engine/Core/x/xBSP.cpp	xBSPEventCB	param	xBase*	from
+src/RT/Engine/Core/x/xBSP.cpp	xBSPEventCB	param	xBase*	to
+src/RT/Engine/Core/x/xBSP.cpp	xBSPEventCB	param	U32	toEvent
+src/RT/Engine/Core/x/xBSP.cpp	xBSPEventCB	param	Sext::EventAny*	toParam
+src/RT/Engine/Core/x/xBSP.cpp	xBSPUpdateVisibilityRefGroup	local	xBase*	base
+src/RT/Engine/Core/x/xBSP.cpp	xBSPInit	param	void*	b
+src/RT/Engine/Core/x/xBSP.cpp	xBSPInit	local	int	bodyCount
+src/RT/Engine/Core/x/xBSP.cpp	xBSPSceneExit	local	S32	tidx
 src/RT/Engine/Core/x/xBound.cpp	xBoundBoxFromNGModel	local	dxTriMeshData*	triMesh
 src/RT/Engine/Core/x/xBound.cpp	xBoundBoxFromNGModel	local	Graphics :: Model&	ngModel
 src/RT/Engine/Core/x/xBound.cpp	xBoundBoxFromNGModel	local	const Graphics :: BroadBound&	b
@@ -3652,6 +3877,8 @@ src/RT/Engine/Core/x/xFFX.cpp	xFFXShakeUpdateEnt	local	float	t5
 src/RT/Engine/Core/x/xFFX.cpp	xFFXShakeUpdateEnt	local	xFFX**	v1
 src/RT/Engine/Core/x/xFFX.cpp	xFFXShakeUpdateEnt	local	xFFX*	next2
 src/RT/Engine/Core/x/xFFX.cpp	xFFXShakeUpdateEnt	local	xFFX*	t4
+src/RT/Engine/Core/x/xFMV.cpp	xFMVGetBinkCompliantVolume	static	static const F32	binkFullVolume
+src/RT/Engine/Core/x/xFMV.cpp	xFMVGetBinkCompliantVolume	static	static F32	volumeScale
 src/RT/Engine/Core/x/xFX.cpp	xFX::lerp	param	F32	v0
 src/RT/Engine/Core/x/xFX.cpp	xFX::lerp	param	F32	v1
 src/RT/Engine/Core/x/xFX.cpp	xFX::lerp	param	U8	v0
@@ -4057,6 +4284,9 @@ src/RT/Engine/Core/x/xMovePoint.cpp	xMovePoint::EventCB	param	Sext::EventAny*	ge
 src/RT/Engine/Core/x/xMovePoint.cpp	xMovePoint::NetworkGetClosestPathXZ	param	const xVec3&	pos
 src/RT/Engine/Core/x/xMovePoint.cpp	xMovePointPathPoint::SetClosestToXZ	local	F32	length
 src/RT/Engine/Core/x/xOneLiner.cpp	xOneLiner::UpdateSounds	local	xOneLiner*	line
+src/RT/Engine/Core/x/xParabola.cpp	xParabola::GenerateParabolaFromLaunchVelocity	param	const xVec3*	targetPos
+src/RT/Engine/Core/x/xParabola.cpp	xParabola::GenerateParabolaFromLaunchVelocity	param	bool	allowMinVelocity
+src/RT/Engine/Core/x/xParabola.cpp	xParabola::GenerateMinVelocityParabola	param	const xVec3*	targetPos
 src/RT/Engine/Core/x/xParticleBatch.cpp	create_system	local	Overseer :: Goodie*	goodie
 src/RT/Engine/Core/x/xParticleBatch.cpp	pre_render_buckets	local	Graphics :: Scene*	scene
 src/RT/Engine/Core/x/xRegionSupport.cpp	xRegionSetDiscLanguage	local	int	t1
@@ -4900,6 +5130,30 @@ src/RT/Engine/Game/zContextObject.cpp	zContextObjectManager::BeginUpdate	param	F
 src/RT/Engine/Game/zContextObject.cpp	AttemptMount	param	S32	typeIndex
 src/RT/Engine/Game/zContextObject.cpp	AttemptMount	local	zContextObject*	result
 src/RT/Engine/Game/zContextObject.cpp	zContextObjectManager::Update	local	zContextObject*	object
+src/RT/Engine/Game/zContextObjectBeam.cpp	World::BeamEntity::RegisterContext	param	World::xOGEntityContext*	ogEntityContext
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::Draw	local	F32	t
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::Draw	local	S32	increments
+src/RT/Engine/Game/zContextObjectBeam.cpp	BeamEventWrapper	param	xBase*	to
+src/RT/Engine/Game/zContextObjectBeam.cpp	BeamEventWrapper	param	U32	toEvent
+src/RT/Engine/Game/zContextObjectBeam.cpp	BeamEventWrapper	param	Sext::EventAny*	genericParams
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::Init	param	xBase&	data
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::Init	param	xDynAsset&	asset
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::Mount	param	zContextObject::MountData&	mountData
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::HandleEvent	param	xBase*	from
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::HandleEvent	param	U32	toEvent
+src/RT/Engine/Game/zContextObjectBeam.cpp	zContextObjectBeam::HandleEvent	param	Sext::EventAny*	genericParams
+src/RT/Engine/Game/zContextObjectPipe.cpp	World::PipeEntity::RegisterContext	param	World::xOGEntityContext*	ogEntityContext
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::Draw	local	F32	t
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::Draw	local	S32	increments
+src/RT/Engine/Game/zContextObjectPipe.cpp	PipeEventWrapper	param	xBase*	to
+src/RT/Engine/Game/zContextObjectPipe.cpp	PipeEventWrapper	param	U32	toEvent
+src/RT/Engine/Game/zContextObjectPipe.cpp	PipeEventWrapper	param	Sext::EventAny*	genericParams
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::UpdateFacingVec	param	F32	u
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::Advance	param	bool	upright
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::RestoreChkby	param	U8	prevValue
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::HandleEvent	param	xBase*	from
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::HandleEvent	param	U32	toEvent
+src/RT/Engine/Game/zContextObjectPipe.cpp	zContextObjectPipe::HandleEvent	param	Sext::EventAny*	genericParams
 src/RT/Engine/Game/zContextObjectPoleSwing.cpp	zContextObjectPoleSwing::Init	param	xDynAsset&	dynasset
 src/RT/Engine/Game/zDebrisPile.cpp	DebrisPileEventWrapper	param	xBase*	to
 src/RT/Engine/Game/zDebrisPile.cpp	DebrisPileEventWrapper	param	U32	toEvent
@@ -5296,6 +5550,41 @@ src/RT/Engine/Game/zLaserScanner.cpp	zLaserScanner::LockOn	param	xBase*	obj
 src/RT/Engine/Game/zLaserScanner.cpp	zLaserScanner::SetScanOriginLocalOffset	param	const xVec3&	offset
 src/RT/Engine/Game/zLaserScanner.cpp	zLaserScanner::HasObjectWithinRange	param	F32	range
 src/RT/Engine/Game/zLaserScanner.cpp	zLaserScanner::getScanPolygon	local	const xVec3*	right
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::Init	param	void*	ent
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::Init	param	void*	asset
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::Init	local	zLensFlare*	lensFlare
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::Init	local	sSpot&	spot
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::DrawLensFlare	param	int	viewportIdx
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::DrawLensFlare	param	const xVec2&	screenPt
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::DrawLensFlare	param	F32	alpha
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	param	int	viewportIdx
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	param	const xVec2&	screenPt
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	int	i
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	dist
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	size
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	scaledSize
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	x0
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	x1
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	y0
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlare::GetPixelArea	local	F32	y1
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::Init	param	void*	ent
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::Init	param	void*	asset
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::Init	local	zLensFlareSpawnPt*	spawnPt
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::UpdateAll	param	F32	dt
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::UpdateAll	static	static int	typeIndex
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::UpdateAll	static	static int	lastIdx
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::Update	param	F32	dt
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::Update	param	bool	doRayTests
+src/RT/Engine/Game/zLensFlare.cpp	zLensFlareSpawnPt::Update	local	int	i
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	param	int	viewportIdx
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	param	const xVec3&	lightPos
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	const xVec3&	camPos
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	hkVector4	from
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	hkVector4	to
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	hkVector4	hitPos
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	F32	hitDistance
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	void*	hitOwner
+src/RT/Engine/Game/zLensFlare.cpp	RayCheck	local	bool	hit
 src/RT/Engine/Game/zLever.cpp	LeverEventWrapper	param	xBase*	to
 src/RT/Engine/Game/zLever.cpp	LeverEventWrapper	param	U32	toEvent
 src/RT/Engine/Game/zLever.cpp	LeverEventWrapper	param	Sext::EventAny*	genericParams
@@ -5389,6 +5678,22 @@ src/RT/Engine/Game/zModuleGradientCurve.cpp	GradientCurve::zModuleGradientCurve:
 src/RT/Engine/Game/zModuleMgr.cpp	OrdTest_moduleID	param	const void*	vkey
 src/RT/Engine/Game/zModuleMgr.cpp	OrdTest_moduleID	param	void*	vitem
 src/RT/Engine/Game/zModuleMgr.cpp	OrdTest_moduleID	local	zModule*	item
+src/RT/Engine/Game/zNGLoadingScreen.cpp	CustomSignalHandler	param	unsigned long long	toID
+src/RT/Engine/Game/zNGLoadingScreen.cpp	CustomSignalHandler	param	Sext::EventAny*	genericParams
+src/RT/Engine/Game/zNGLoadingScreen.cpp	FollowLinks	param	xBase*	base
+src/RT/Engine/Game/zNGLoadingScreen.cpp	FollowLinks	param	U32	event
+src/RT/Engine/Game/zNGLoadingScreen.cpp	FollowLinks	local	U32	i
+src/RT/Engine/Game/zNGLoadingScreen.cpp	FollowLinks	local	Sext :: LinkAssetBaseNew&	link
+src/RT/Engine/Game/zNGLoadingScreen.cpp	zNGLoadingScreen::CustomSignal	param	xBase*	from
+src/RT/Engine/Game/zNGLoadingScreen.cpp	zNGLoadingScreen::CustomSignal	param	unsigned long long	toID
+src/RT/Engine/Game/zNGLoadingScreen.cpp	zNGLoadingScreen::CustomSignal	param	Sext::EventAny*	genericParams
+src/RT/Engine/Game/zNGLoadingScreen.cpp	zNGLoadingScreen::GetUIElement	param	unsigned long long	id
+src/RT/Engine/Game/zNGLoadingScreen.cpp	zNGLoadingScreen::GetUIElement	local	U32	i
+src/RT/Engine/Game/zNGLoadingScreen.cpp	zNGLoadingScreen::GetUIElement	local	U32	j
+src/RT/Engine/Game/zNGLoadingScreen.cpp	UIGroupUIDLookup	param	unsigned long long	uid
+src/RT/Engine/Game/zNGLoadingScreen.cpp	UIGroupEventHandler	param	xBase*	to
+src/RT/Engine/Game/zNGLoadingScreen.cpp	UIGroupEventHandler	param	unsigned int	toEvent
+src/RT/Engine/Game/zNGLoadingScreen.cpp	UIGroupEventHandler	param	Sext::EventAny*	genericParams
 src/RT/Engine/Game/zNPCAnimViewer.cpp	zNPCAnimViewer::Type::CreateAnimTable	param	xAnimTable*	table
 src/RT/Engine/Game/zNPCAnimViewer.cpp	zNPCAnimViewer::Render	local	zNPCEntity*	entityComponent
 src/RT/Engine/Game/zNPCAxiomHuman.cpp	zNPCAxiomHuman::CheckSceneSetupValidity	local	Sext :: AxiomHuman*	npcassAxiomHuman
@@ -6343,6 +6648,24 @@ src/RT/Engine/Game/zObjectGeneratorSpawnPt.cpp	zObjectGeneratorSpawnPt::Unregist
 src/RT/Engine/Game/zObjectGeneratorSpawnPt.cpp	zObjectGeneratorSpawnPt::SetCullDistance	param	F32	distance
 src/RT/Engine/Game/zObjectGeneratorSpawnPt.cpp	zObjectGeneratorSpawnPt::SetCullDistance	param	S32	priority
 src/RT/Engine/Game/zObjectGeneratorSpawnPt.cpp	zObjectGeneratorSpawnPt::SetState	param	U8	newState
+src/RT/Engine/Game/zObjectLocator.cpp	alloc_activity_object	local	zObjectLocator :: activity_data*	activity
+src/RT/Engine/Game/zObjectLocator.cpp	setup_attach_fixed	param	zObjectGeneratorSpawnPt&	spawnPt
+src/RT/Engine/Game/zObjectLocator.cpp	setup_attach_entity	param	zObjectGeneratorSpawnPt&	spawnPt
+src/RT/Engine/Game/zObjectLocator.cpp	obj_get_offset_point	param	xVec3&	offset
+src/RT/Engine/Game/zObjectLocator.cpp	setup_volume_model	local	World :: CollisionMeshBlobEntity*	collisionMesh
+src/RT/Engine/Game/zObjectLocator.cpp	setup_volume_model	local	const hkpShape*	shape
+src/RT/Engine/Game/zObjectLocator.cpp	setup_volume_model	local	hkpExtendedMeshShape*	mesh
+src/RT/Engine/Game/zObjectLocator.cpp	edge_emit_curve	param	zObjectLocator::activity_data&	activity
+src/RT/Engine/Game/zObjectLocator.cpp	edge_emit_curve	param	bool	edge_only
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::activate	param	const Sext::object_generator&	asset
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::activate	param	zObjectGeneratorSpawnPt&	spawnPt
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::activate	param	xEnt*	attach_to
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::update	param	F32	dt
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::make_locations	param	void*	data
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::make_locations	param	S32	elements
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::make_locations	param	S32	loc_offset
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::set_frame	param	const xMat4x3&	frame
+src/RT/Engine/Game/zObjectLocator.cpp	zObjectLocator::set_frame	local	bool	need_update
 src/RT/Engine/Game/zObjectSystemUber.cpp	zObjectSystemCreateAll	local	zObjectSystem**	systems
 src/RT/Engine/Game/zObjectSystemUber.cpp	ObjectSystemUber::Evaluate	param	const GradientCurve::zGradientCurve*	curve
 src/RT/Engine/Game/zObjectSystemUber.cpp	ObjectSystemUber::Evaluate	param	F32	t
@@ -6470,91 +6793,32 @@ src/RT/Engine/Game/zParticleGeneratorSpawnPt.cpp	zParticleGeneratorSpawnPt::Unre
 src/RT/Engine/Game/zParticleGeneratorSpawnPt.cpp	zParticleGeneratorSpawnPt::SetCullDistance	param	F32	distance
 src/RT/Engine/Game/zParticleGeneratorSpawnPt.cpp	zParticleGeneratorSpawnPt::SetCullDistance	param	S32	priority
 src/RT/Engine/Game/zParticleGeneratorSpawnPt.cpp	zParticleGeneratorSpawnPt::SetState	param	U8	newState
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_sphere	param	bool	a1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_capsule_edge_inl2	param	double	p616
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_capsule_edge_inl3	param	xVec3&	p1607
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_capsule_edge_inl3	param	float	p1608
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_capsule_edge_inl3	param	double&	p1609
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_capsule_edge_inl3	param	float	p1610
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder_edge	local	float	t8
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder_edge	local	unsigned int	t1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder_edge	local	float	t10
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder_edge	local	double	t11
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_line	param	bool	a1
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_line	local	float	radius2
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_line	local	Sext :: particle_generator*	asset2
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_box	param	bool	a1
+src/RT/Engine/Game/zParticleLocator.cpp	setup_attach_fixed	param	zParticleGeneratorSpawnPt&	spawnPt
+src/RT/Engine/Game/zParticleLocator.cpp	setup_attach_entity	param	zParticleGeneratorSpawnPt&	spawnPt
+src/RT/Engine/Game/zParticleLocator.cpp	BoxShapeGetVertex	param	hkpBoxShape*	box
+src/RT/Engine/Game/zParticleLocator.cpp	BoxShapeGetVertex	param	int	index
+src/RT/Engine/Game/zParticleLocator.cpp	BoxShapeGetVertex	param	xVec3&	vertex
+src/RT/Engine/Game/zParticleLocator.cpp	get_offset_model_vert	local	const hkpShape*	shape
+src/RT/Engine/Game/zParticleLocator.cpp	get_offset_model_vert	local	hkpExtendedMeshShape*	mesh
+src/RT/Engine/Game/zParticleLocator.cpp	get_offset_model_vert	local	const hkpExtendedMeshShape :: TrianglesSubpart&	part
+src/RT/Engine/Game/zParticleLocator.cpp	get_offset_model_vert	local	const hkpConvexShape*	child
+src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_model	local	const hkpShape*	shape
+src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_model	local	hkpExtendedMeshShape*	mesh
 src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_curve	param	zParticleLocator::activity_data&	activity
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_curve	param	bool	a1
-src/RT/Engine/Game/zParticleLocator.cpp	setup_attach_fixed	param	zParticleGeneratorSpawnPt&	spt
-src/RT/Engine/Game/zParticleLocator.cpp	setup_attach_fixed	local	xMat4x3*	buffer_mat2
-src/RT/Engine/Game/zParticleLocator.cpp	update_attach_entity	param	float	a1
-src/RT/Engine/Game/zParticleLocator.cpp	update_attach_entity_bone	param	float	a1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_point	param	volume_data&	a1
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_point	param	const Sext::particle_generator&	asset
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_sphere	local	float	y
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_sphere	local	unsigned int	t1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_sphere	local	unsigned int	t2
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_sphere	local	float	ur
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_sphere	local	float	f
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_sphere	local	float	x
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_sphere	local	float	radius2
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	float	t9
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	float	xRadius2
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	unsigned int	t1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	double	t8
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	double	t10
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	float	t11
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_edge	local	float	t12
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_cylinder	local	unsigned int	t1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_cylinder	local	float	t3
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_cylinder	local	float	y
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_circle_cylinder	local	float	x
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_circle_inl1	param	zParticleLocator::activity_data&	t1
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_circle_inl1	param	bool	t2
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_circle_inl1	param	float	t3
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_circle_inl1	local	float	t4
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_circle	param	bool	a1
-src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_circle	local	float	height2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle_inl1	param	float	p3492
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle_inl1	param	volume_data*	p3493
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle_inl2	param	float	p3533
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle_inl2	param	float	p3534
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	p127
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	volume_data*	p2260
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	height2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	yRadius2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	t4
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	const CircleVolume*	p3024
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	radius2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	v1
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	const CircleVolume*	p2813
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	const SphereVolume&	p4222
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	p2974
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	float	p2973
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_circle	local	volume_data&	p2472
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_line	local	float	ang_delta2
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_line	local	float	t3
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	unsigned int	t1
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	float	t2
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	unsigned int	t3
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	float	ang_delta2
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	float	t5
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	float	x
-src/RT/Engine/Game/zParticleLocator.cpp	get_offset_cylinder	local	float	y
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	arc_length2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	t8
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	t6
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	height2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	yRadius2
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	t1
-src/RT/Engine/Game/zParticleLocator.cpp	setup_volume_line	local	float	v1
-src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::scene_enter	local	void*	mem
+src/RT/Engine/Game/zParticleLocator.cpp	edge_emit_curve	param	bool	edge_only
+src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::activate	param	zParticleGeneratorSpawnPt&	spawnPt
 src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::set_frame	param	const xMat4x3&	frame
-src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::set_frame	local	int	t1
-src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::set_frame	local	int	t2
-src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::set_frame	local	int	v1
-src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::set_frame	local	int	t3
+src/RT/Engine/Game/zParticleLocator.cpp	zParticleLocator::set_frame	local	bool	need_update
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderPercent	param	unsigned char	r
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderPercent	param	unsigned char	g
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderPercent	param	unsigned char	b
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderPercent	local	float	width
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderBar	param	float	time
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderBar	param	const char*	name
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderTick	param	float	percent
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderStat	param	const char*	name
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderStat	param	float	value
+src/RT/Engine/Game/zPerformanceDisplay.cpp	PerfDisplay::RenderStats	local	int	x
 src/RT/Engine/Game/zPhysicsObject.cpp	zPhysicsObject::SetupPhysicsObject	param	zPOWGroup*	owner
 src/RT/Engine/Game/zPhysicsObject.cpp	zPhysicsObject::SetupPhysicsObject	param	World::ModelInstanceAsset*	asset
 src/RT/Engine/Game/zPhysicsObject.cpp	zPhysicsObject::SetupPhysicsObject	param	xVec3*	position
@@ -6642,6 +6906,7 @@ src/RT/Engine/Game/zPlayerAction.cpp	zPlayerActionManager::Reset	local	unsigned 
 src/RT/Engine/Game/zPlayerAction.cpp	zPlayerActionManager::AddTransitionsTo	param	unsigned int(*)(xAnimTransition*,xAnimSingle*,void*)	exitCondition
 src/RT/Engine/Game/zPlayerAction.cpp	zPlayerActionManager::AddTransitionsTo	param	unsigned int(*)(xAnimTransition*,xAnimSingle*,void*)	exitCallback
 src/RT/Engine/Game/zPlayerActionWallClimb.cpp	zPlayerActionWallClimb::AddTransitionsFrom	param	zPlayerAction::SpecialActions	specialAction
+src/RT/Engine/Game/zPlayerActionWallClimb.cpp	zPlayerActionWallClimb::UpdateDrive	param	xVec3&	dpos
 src/RT/Engine/Game/zPlayerActionWallClimb.cpp	zPlayerActionWallClimb::Begin	local	zPlayer*	player2
 src/RT/Engine/Game/zPlayerActionWallClimb.cpp	zPlayerActionWallClimb::Begin	local	xEntFrame*	frame2
 src/RT/Engine/Game/zPlayerActionWallClimb.cpp	zPlayerActionWallClimb::NotifyCollision	param	const xVec3&	currentDir
@@ -7913,7 +8178,6 @@ include/engine/engine.h	zPlayer::Set_useBaseSphere	param	bool	on
 include/engine/engine.h	zPlayer::Set_visible	param	bool	on
 include/engine/engine.h	zPlayer::Set_wasRendered	param	bool	on
 include/engine/engine.h	zPlayer::Set_wasUpdated	param	bool	on
-include/engine/engine.h	xBaseEnableUpdateCullBSP	param	xBase*	xb
 include/engine/engine.h	Graphics::View::GetViewportCount	param	Graphics::Viewport::ViewportIndex	index
 include/engine/engine.h	Graphics::View::GetViewportCount	local	int	count
 include/engine/engine.h	Graphics::View::GetViewportCount	local	VoidList :: Iterator	it
@@ -9258,8 +9522,73 @@ include/engine/engine.h	Graphics::RenderState::ApplyState	local	int	compoundFlag
 include/engine/engine.h	Graphics::RenderState::EndApplyState	param	int*	pDevice
 include/engine/engine.h	Graphics::RenderState::EndApplyState	local	unsigned int	flags
 include/engine/engine.h	Graphics::RenderState::EndApplyState	static	static _GXBlendFactor	blendFactorTable
+include/engine/engine.h	Graphics::RenderState::EndApplyState	local	int	srcFactor
+include/engine/engine.h	Graphics::RenderState::EndApplyState	local	int	dstFactor
 include/engine/engine.h	Graphics::RenderState::EndApplyState	local	int	dstBlendAlpha
 include/engine/engine.h	Graphics::RenderState::EndApplyState	local	int	colorWrite
 include/engine/engine.h	Graphics::RenderState::SetStateImmediate	param	int*	pDevice
 include/engine/engine.h	Graphics::RenderState::SetStateImmediate	param	RenderStateID	id
 include/engine/engine.h	Graphics::RenderState::SetStateImmediate	param	unsigned int	value
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	param	float&	curPolyDepth
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	param	const Math::Vector&	v0
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	param	const Math::Vector&	v1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	param	const Math::Vector&	v2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	Math :: Vector	side1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	Math :: Vector	side2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	Math :: Vector	normal
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	lengthSqr
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	dydx
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	dydz
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	dist
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	x0
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	z0
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	edge0
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	x1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	z1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	edge1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	x2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	z2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafWorldTri	local	float	edge2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	param	Math::CollKDTree::Triangle*	tri
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	param	Graphics::Renderable3D*	rend
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	v0
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	v1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	v2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	float	curPolyDepth
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	p0
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	p1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	p2
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	side1
+include/engine/engine.h	Graphics::ShadowSimpleCache::LeafLine	local	Math :: Vector	side2
+include/engine/engine.h	Graphics::Model::NextJointMatrices	param	bool&	swapped
+include/engine/engine.h	Graphics::Model::NextJointMatrices	local	unsigned int	updateFrame
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	Math::Matrix43*	mat
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	int	firstJoint
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	int	jointCount
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const unsigned char*	parentIndices
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const Math::Vector*	tran
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const Math::Quaternion*	quat
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	int	i
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	int	lastJoint
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	Math :: Matrix43	local
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	int	parent
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	Math::Matrix43*	mat
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	Math::Matrix33*	descaleMat
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	int	firstJoint
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	int	jointCount
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const unsigned char*	parentIndices
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const Math::Vector*	tran
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const Math::Quaternion*	quat
+include/engine/engine.h	Graphics::Skeleton::Flatten	param	const Math::Vector*	scale
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	int	i
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	int	lastJoint
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	Math :: Matrix43	scaled
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	Math :: Matrix43	local
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	int	parent
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	Math :: Matrix43	parentMat
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	Math :: Matrix33	parentDescale
+include/engine/engine.h	Graphics::Skeleton::Flatten	local	Math :: Vector	pos
+include/engine/engine.h	xMat3x3Equals	param	const xMat3x3*	a
+include/engine/engine.h	xMat3x3Equals	param	const xMat3x3*	b
+include/engine/engine.h	xMat4x3Equals	param	const xMat4x3*	a
+include/engine/engine.h	xMat4x3Equals	param	const xMat4x3*	b

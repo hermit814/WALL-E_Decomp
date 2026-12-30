@@ -896,7 +896,7 @@ void zViewportUpdate(float);
 #include "generated/RT/Engine/Game/zLaserScanner.cpp"
 #include "RT/Engine/Core/x/xVec3Inlines.h"
 #include "RT/Engine/Game/zFloatingCollectible.h"
-#include "RT/Engine/Game/zLensFlare.cpp"
+#include "generated/RT/Engine/Game/zLensFlare.cpp"
 #include "NG/Source/Engine/Math/CRTMathOverride.h"
 #include "NG/Source/Engine/Basic/Color.h"
 #include "NG/Source/Engine/Math/Matrix.h"

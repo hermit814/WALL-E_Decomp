@@ -253,6 +253,12 @@ static bool _xCheckAnimName(const char *name, const char *pattern, char *extra)
 }
 
 
+// inlined everywhere, debug size 0xec
+void xAnimInit()
+{
+    memset(&sxAnimTempTranPool, 0, sizeof(xMemPool));
+    memset(&sxAnimTempStatePool, 0, sizeof(xMemPool));
+}
 
 
 // inlined everywhere, debug size 0x30

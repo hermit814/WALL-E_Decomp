@@ -610,7 +610,7 @@ char *xTagParserKludgeParse(const char *, char *, unsigned long);
 #include "NG/Source/Engine/IO/LFDevice.h"
 #include "NG/Source/Engine/IO/File.h"
 #include "generated/NG/Source/Engine/IO/LFDevice.cpp"
-#include "NG/Source/Engine/Math/Collide.cpp"
+#include "generated/NG/Source/Engine/Math/Collide.cpp"
 #include "NG/Source/Engine/Math/Math.cpp"
 #include "generated/NG/Source/Engine/Math/Matrix.cpp"
 #include "NG/Source/Engine/Math/QuaternionPC.inl"

@@ -1498,3 +1498,89 @@ Constructor matches (generated); open `Refresh` (line 139, 4,264 B) and `AddSpec
 - SetStateImmediate & Co. stand in eng.h (block of SetStateImmediate NG01) for the other files of the unit; COMPOUND_FLAG(id) replaces the table there.
 - **Checkpoint 11** (29 Dec 12:58): 21,394 functions counted by the build (81.95 %), 427 hand-written files, 100 functions match apart from the offsets of their data (tools/cp/offcnt.py).
 - A const table that is indexed with a constant (`stateHandlerTable[id].compoundFlag`) is folded only in functions that are compiled BEFORE the table is written out (= before the first function of the unit that reads it at run time): ProjectShadow.cpp folds it, SimpleShadow.cpp (behind RenderState.cpp) loads it.
+
+### 29 Dec 12:45 - 13:50: SimpleShadow.cpp, Collide.h complete, Geometry.h, Skeleton.cpp
+- **Order of the objects decides between text forms of an inline accessor**: `v[i] = m.GetV(i)` leaves the result temporary of GetV as pointer variable (late group, program order), `v[i] = m.v[i]` puts the address straight into the loads (code generator temporary, coloured first when its degree is high). Matrix33::operator= is `for (..) v[i] = m.v[i]; TrashEndRow(); return *this;` (28 debug words); `Matrix33::Identity()` returns the object through a type conversion (`*(const Matrix33 *)&_matIdentity`): then the address gets a temporary of its own; `Zero()` has none.
+- `TrashEndRow()` is an empty function: 2 debug words per call; the missing 2 words of an operator/setter can be this call.
+- **B mode in SimpleShadow::Draw**: `float gFloatTex[8] __attribute__((aligned(32)))` is used in the function -> IR optimiser off. Signs of B mode: two `b` to the same place one behind the other (unreachable `b` of an empty else), `slwi` strength reduced as an index of its own (`add r9,this,r3; lwz r5,24(r9)`), const tables loaded at run time.
+- `(srcFactor < N)`-assertions on the array element, then `int srcFactor = stateNodes[..].value.i;` as locals: gives the order of the two loads' registers (EndApplyState).
+- `AFTER_X` in a block of eng.h: dfm defines the macro when the file stands behind X.cpp in its unit (AFTER_RenderState: COMPOUND_FLAG loads stateHandlerTable).
+- `static T *Get() { if (x) return x; .. return x; }` (early return) = `beq; b` pair + reload at the end.
+- Constants: 0x2EDBE6FE is `EPSILON * EPSILON` (1e-5f * 1e-5f), not 1e-10f.
+- Mark of the thread stack = `Memory::ThreadStackMarkSentry sentry;` (scalarised struct member = highest virtual number: coloured last / first spill slot); its destructor code has the line of the last statement.
+- `Skeleton::Evaluate(Model *)` calls AmendSkinMatrices (ordinary functions of the file that are defined later are expanded, too).
+- Three Vector copies `Vector p0(tri->v0[0]); p1; p2;` first, then the three assignments: loads of all three in front of the stores.
+- Vector::x()/y()/z() const with a second (empty) statement = 3 more raw instructions in MakeScale(const Vector &): needed for Skeleton::Evaluate (block cut); checked with a full gmopen (see below).
+
+## 29 Dec 13:51 - 14:36: SkinBuilder.cpp 23/23, SkinBuilderWii.cpp 5/5, SkinBuilderPC.inl 1/1, Skeleton 5/5, Collide.cpp 4/4
+- **THE DEBUG MAP PROVES WHICH ACCESSOR A FUNCTION USES**: `Vector::x() const` is emitted for the first time at entry 546 of the link, MakeScale(const Vector &) stands at 389 and SetRowInternal(int, const Vector &) at 375 -> both use GetScalarX/Y/Z (376..386). Before inventing hidden statements look at the entry numbers (`dmsz.py REGEX` prints entry number, size, name).
+- `Vector::GetScalarX/Y/Z() const { ((void)0); return Vector4::GetScalarX(); }` (a second statement = the result gets a temporary); then SetRowInternal is natural (`v[0].SetScalar(i, vec.GetScalarX()); ..`) and `Math::Dot(const Vector &, const Vector &)` is just `return Dot3(a, b);` (the statement there was a wrong repair). sk2_types undone by sk3_types; sk4_types = Dot. SetRowInternal(int, float, float, float) still needs the three `const float &`.
+- `Flatten` with scale: `Mul(descaleMat[i], local, parentDescale)` without As33() (an As33() call = 2 debug words) -> debug size exact.
+- `const unsigned char *p; unsigned char b = p[i];` gives LBZX + RLWINM (conversion const unsigned char -> unsigned char), `unsigned char *p` or `const unsigned char b` loads directly. The same for `const Vector4 *` -> `(const Vector &)p[i]` as argument.
+- An accessor that returns another type than the member (int GetX() of an unsigned char member) makes a temporary: the variable is then no longer a named one (register order). GetAnimBoundDataCount returns unsigned char.
+- `Vector v(f)` stores z, y, x (`data.x = data.y = data.z = f`), `Vector v(f, f, f)` x, y, z.
+- Parity again: `Math::Length(a - b)` 14 lines, `Length3`, `v.Length()`, `v.DistanceTo(w)` 0 lines.
+- `v0 = a - center` is 3 debug words bigger than `Sub(v0, a, center)`; +18 = six of them (TriBoxOverlap).
+- `if (abs(d) > r) return false; return true;` in an inline function + `if (!F()) return false; return true;` keeps mfcr/rlwinm./beq; `return !(abs(d) > r)` is folded to cntlzw.
+- **Paired singles (SkinBuilderWii.cpp):** register variables + one `asm { }` per instruction in macros; the addresses are folded, the instructions scheduled as usual. The pointer of the write gather pipe must be `register volatile void *` (otherwise earlier psq_st to the same place are removed as dead). In the STORE macros all ps_merge stand in front of all psq_st. A class with nothing but a destructor (`WiiWriteGatherSentry`) gives the call at every `return;`. `if (n == 1) { for (end = p + n; p < end; ) { .. cur++, p += 2; } sect++; if (sect >= count) return; }`. SkinPos with 2 bones: the weight is missing in the branch for equal matrices (error of the original).
+- Pattern files: tools/once/mk_skinwii.py, mk_skinpc.py write the repeated parts.
+- ImmediateContext assertions: Commit `state == STATE_Constructed` (26), AddToScene `rend` (4) and `state == STATE_Committed` (24), destructor 44 characters (`state == STATE_ERROR || state == STATE_Added`). AllocUpdateFrame(size, align): 1 assertion (15 characters, file "Memory.h"); SingleBufferAllocator::Alloc 2 (15; 20 + message 62), in namespace Memory. ALIGN_ADDR should be `(T)(((A)addr + align - 1) & ~(align - 1))` (5 debug words, ours 6).
+- A declaration has the line of its LAST row in the DWARF, the code of its arguments the line of the first row. `SECS=60 python3 sched/rord.py UNIT FUNC list|BLOCK` works on game objects. The set of injected functions of a DEBUG compile depends on Python's hash seed (PYTHONHASHSEED=0..7).
+
+## 29 Dec 14:36 - 15:36 (xBSP, xUpdateCull, xScene, xMemoryManagerGeneral, iFMV, xFMV, zLensFlare, zPlayerActionWallClimb: all complete)
+- `mallocWrapper(size, tag)` / `freeWrapper(ptr)` (blocks of eng.h): when several allocations of a function use the SAME constant object (`@24950` for all allocations, `@24955` for all frees in RT WAD00) the calls go through these wrappers; each direct `NewArray(Memory::GlobalHeap, ..)` has a constant object of its own (3 or more -> base register). `xMEMALLOC(size, align, tag, id)` = natural xMemAlloc of xMemMgr.cpp, expanded with the memWatermark code.
+- Many natural files still contain `#if 0 // !! (10140) undefined identifier 'X'` with the rat/rotu text: list them (`grep -n "^#if 0 // !!" gmsrc/*.cpp`) and enable them by adding the missing helper; texts of header functions: /root/ee/rat/src/rt/Engine/Core/x/*.h.
+- `wDir.up_normalize()` instead of `safe_normalize(xVec3::m_UnitAxisY)` (parity); sums: `(dy2 + dw2) / dm + dy * gravity + 0.25f * (g2 * dm)`.
+- xBSPInit: the "take-back of all expansions" of the inliner comes by itself with a natural text; also zPlayerActionWallClimb::Move (all xVec3 functions are calls). A switch with 4 cases = compares in source order, 8 cases = binary search. `flags & 1` is not xEntIsVisible (= `(flags & 5) == 1`). A name defined in types.h and in eng.h gives "context: redefined": keep one text.
+- **A local variable that is assigned in a statement of its own decides about `x == -1` folding**: `S32 entrynum = DVDConvertPathToEntrynum(..); return entrynum != -1;` (iFileExists) = `cmpwi r3,-1; bne`, every other form = subfic/addi/or/srwi.
+- **Scopes of expanded functions**: a function with its local variables at the top level gives NO scope in the caller, one with `for (T *c = ..;..)` gives an empty scope. zModuleGradientCurve::GetCurve = `zGradientCurve *c = curves, *end = curves + numCurves; for (; c != end; c++)` (debug size and scopes exact, repairs the registers of the callers).
+- **Loops with a time**: `Time curTime = GetStartupTime(); while (curTime.GetTicks() < startTime.GetTicks() + 200) curTime = GetStartupTime();`. 64-bit variables and class objects in register pairs do not appear in the DWARF.
+- `bool found = false; for (..) if (..) { found = true; break; } return found;` = `li r6,0 .. li r6,1` in front of the loop; `return true` inside the loop has the `li 0` behind it.
+- A function that is called although it has 4 bytes (zLensFlare::DrawLensFlare/GetPixelArea): the text stands behind `return;` (its variables are in the DWARF); more than 15 statements = not expanded. zPlayerActionWallClimb::ValidLimbPos: `hit` is always false, the rest of the text (`if (isObject) ..`) makes it too long to be expanded. One statement more or less decides (test with `((void)0);`): zLensFlare::Init(asset) has 16 with a reference variable.
+- min/max with `?:`: `Width <= width ? Width : width` = `mr rD,width; cmplw Width,width; bgt; mr rD,Width`. `(U32)width < Width ? 0 : (width - Width) >> 1` = subfe/andc, `Width > width ? (Width - width) >> 1 : 0` = subfe/and.
+- `i < 4U` with an int = cmplwi. Order of nested declarations: the DWARF lists `refWorld, offset` for `xVec3 offset, refWorld;`.
+- **New directives (tools/dfm.py):** `//@front NAME ..` = functions of files in front that must stand in front of the text (they own static objects); `//@local TYPE NAME` = the static local variable NAME of such a function gets its original place in .bss/.data (used: iFMV.cpp, volumeScale of xFMVGetBinkCompliantVolume). `//@pool 0A9C 0AA8` + `namespace { const xVec3 A = {..}, B = {..}; }` on one line = own constant objects at their offsets.
+- New tool: tools/ee/ourtx.py FILE [REGEX [LINES]] (complete text that is compiled for a natural file). inl.py/inlt.py understand GMTEXT.
+- Math::clamp<T>(lo, value, hi). `NewArray<sSpot>(eMemStaticType_0, tag, numSpots * sizeof(sSpot))` (bytes instead of a count: mistake of the original, 144 bytes per spot).
+
+## 29 Dec 15:36 - 16:05 (SaveData, AnimSetup complete)
+- **Register order with a model instead of trying** (AnimationSetRead, 4,312 B): all structure equal, one variable in r16 instead of r18. `/tmp/gsim.py` (copy: tools/once/gra_example2.py) moved the rank of single virtual registers in gra.simulate: "ids must be numbered in front of the name" = the 64-bit ids are results of SINGLE-return functions (late group) -> `.Get()` of Sext::uid instead of `.internalUid`. Always ask the model first: `rank=lambda v: r if v==X else v`.
+- `int bannerSize = CONST;` (not const) + `(float)bannerSize / 16384.0f` = `li; xoris; ..` is not folded; `const int` and the literal are folded by the front end. `size = X; size = ALIGN(size)` directly in a MEMBER is not folded either (`addi r0,r5,21999; clrrwi`).
+- `f(a) + f(b)`: the right operand is evaluated first. `a * b * c` of U32 variables is emitted as `(c * a) * b`.
+- `array != NULL` (local array) stays as `addic. r0,r1,24; beq`; `if (array)` is folded, a pointer variable too.
+- `if (!astate) { continue; }` instead of `if (astate) { .. }`: the following declarations stand in the block of the loop body (compare the scopes with dwblk.py).
+- Variables of type `const char *` that are replaced by the result of a single-return function do not appear in the DWARF (neither in the original nor in ours); `T *const` do appear in ours.
+- Strings in the initialiser of a global array of pointers are objects of their own in .rodata: `//@pool 1DA4 1DB8 ..` (one key per string) in front of the array.
+- xMemAlloc contains the memset; `mallocWrapper(count * sizeof(T), tag)` / `freeWrapper(p)` in AnimationSetRead.
+- zQueue_t (types.h) with the texts of the debug map (add_queue, fetch_queue_copy_offset, get_queue(elem, offs), get_queue_last, swap) is right for AnimSoundEntry; std::ceil(float) is an own inline function (`ceil__3stdFf`).
+
+## 29 Dec 16:05 - 16:40: loading screen, pipe/beam, performance display, object/particle locator
+- **Finished (natural, all functions match):** zNGLoadingScreen 15/15, zContextObjectPipe 16/16, zContextObjectBeam 11/11, zPerformanceDisplay 8/8,
+  zObjectLocator 41/41, zParticleLocator 43/43. bodies/*.py of these six files correspond to gmsrc.
+- **Type scripts applied to h/types.h (never rerun):** tools/once/nls_types.py, cop_types.py, obl_types.py, pal_types.py. eng.h got xMat3x3Equals/xMat4x3Equals.
+- **Lessons**
+  - `default: xASSERT(..); break;` (= `((void)0)`) in a switch inside a loop changes the order in which the loop constants (lis of the case values) are hoisted.
+    When only the order of `lis` of case constants differs, try the default case with an assertion first (`default: break;` without it changes nothing).
+  - `if (Flash) { ((void)0); }  else {` gives `beq +8; b end` (a jump over a jump); the text without ((void)0) gives one inverted branch.
+  - An own `operator=` for a plain struct (Basic::ColorF) broke another function (UI::TextureFont::Draw): scheduling of loads. Leave the implicit one.
+  - rat's xTWEAKABLE values are `const F32 X = ..` in the release build.
+  - Aggregate with a call: `zContextObjectPriority p = { GetType(), dist2, pos };` = zeroes first, then the three values.
+  - `v.safe_normalize(v)` = the pattern with `len < 1e-5f` and an empty then branch; xVec3NormalizeSafe(v) = the one with 1e-10.
+  - `int x = 85, y;` (not const, also when used for all calls): the conversion to float of a propagated constant stays in the code; a literal 85 is folded.
+  - `sum *= 1000.0f;` as its own statement gives `fmuls f1,f1,f0`; `sum * 1000.0f` in the argument gives `fmuls f1,f0,f1`.
+  - A compare whose result is not used (fcmpo + cror without a branch) = `if (a <= b) return;` followed by a dead float statement and ((void)0)s.
+  - `.GetScalarX()` instead of `.x()` changed the load order (1.0f / m).
+  - `vertex = (xVec3 &)hkVectors[i];` = lfsx + two lfs; hkVector4 with negated components = constructor with four values (ps_merge00), not setNeg4.
+  - zObjectLocator.cpp is a copy of zParticleLocator.cpp (rat has the ancestor); PL_RAND_SCALE/OBJ_RAND_SCALE are not const.
+- **Small things left in these files:** make_locations: p/endp are function level variables in the original (`U8 *p = .., *endp = ..; for (; p != endp; p += stride)`),
+  setup_volume_model/get_offset_model_vert: no variable `shape` in the DWARF (write it into the switch), Start of the loading screen debug -475 of 949 (many assertions).
+
+### PLACE TO CONTINUE
+1. Whole files next (method "WRITE THE WHOLE FILE"): xCamSupport, xSplineAsset, zCommonPlayerActionPushPull, zPlayerHeadTracker, zCommonPlayerContextActions,
+   zWallePlayerActions, xUtil.h, zParticleSystemUber, zPolygonalVolume, zPlayerConstrainer, zGust, xDecal, xFX render_strip, xAnim.
+2. Near misses with the new methods (gra.py ranks, default assertion, scopes): InsertBlobloid, DrawLineStrip, Multithread Acquire, PoolAllocatorBase::Reset, InstanceParamLookup ...
+3. Havok game glue: xHavokInterface, HavokShapeBuilder, zWallePlayerCharacterProxyCollisionListener; then the Havok library (exact headers first).
+4. Names pass (274 candidates in names.tsv), send the user the numbers. 100+ functions with own data offsets (offcnt.py), linking more units.
+5. Hourly report again as soon as work goes on (last one sent 16:37, 21,555 functions).
+- **Checkpoint 12 (29 Dec 16:51):** all three main.dol OK; REV0 21,468 of 22,823 counted by the build (83.05 % by size), REV1 21,149 of 22,871 (78.99 %), REV2 21,095 of 22,875 (77.99 %); repcmp lost 0;
+  110 functions match apart from data offsets; the working copy counts 21,562 (94.47 %, 84.99 % by size); gmn.pkl 5,880; names: 25,729 in 8,351 functions, 9,778 mine, 12,920 debug info, 3,031 repos, 271 of mine with a candidate.

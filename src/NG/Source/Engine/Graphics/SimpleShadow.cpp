@@ -1,416 +1,503 @@
+// SimpleShadow.cpp: written by hand, 6 of 6 functions match the original (REV0).
+
+// Simple shadows: a dark round texture on the ground below the object. A ray finds the polygon below the object, and only two
+// objects per frame get a new ray; the others move their shadow on the polygon that they know.
+
+// maximum number of rays per frame
+#define MAX_COLL_QUEUE 2
+// maximum number of shadows per frame
+#define MAX_DRAW_QUEUE 200
+
+// flags of ShadowSimpleCache
+#define k_XSHADOWSIMPLE_FIRST_ADD 0x1
+#define k_XSHADOWSIMPLE_ORIENTED 0x2
+#define k_XSHADOWSIMPLE_TOLERANCE 0x8
+
+unk::EntityHandle *Graphics::SimpleShadow::defaultShadowTexture;
+
+namespace Graphics
+{
+// texture coordinates of the four corners
+float gFloatTex[8] __attribute__((aligned(32))) = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
+
+
 // 0x8026DB18, size 0x100, line 30
-void Graphics::SimpleShadow_CacheInit(Graphics::ShadowSimpleCache *cache, World::ModelInstanceArticle *article, float radius) {
-    World::Entity *t3;
-    World::EntityHandleBase *t2;
-    unk::EntityHandle *v1;
-    Overseer::ScadMgr *t1;
-    Overseer::Goodie *t4;
-    memset(cache, 0, 204);
-    cache->shadowHeight = 1e+38f;
-    cache->flags = 1;
+void SimpleShadow_CacheInit(ShadowSimpleCache *cache, World::ModelInstanceArticle *article, float radius)
+{
+
+    memset(cache, 0, sizeof(ShadowSimpleCache));
+    cache->shadowHeight = HUGE;
+    cache->flags = k_XSHADOWSIMPLE_FIRST_ADD;
     cache->radius = radius;
-    if (Graphics::SimpleShadow::defaultShadowTexture) {
-        v1 = Graphics::SimpleShadow::defaultShadowTexture;
-    } else {
-        t1 = Overseer::GetScadManager();
-        t2 = t1->FindEntity(0x590000f774ULL);
-        Graphics::SimpleShadow::defaultShadowTexture = (unk::EntityHandle *)t2;
-        if (!t2->rc.count) {
-            t3 = t2->entity;
-            t4 = t2->goodie;
-            t2->entity = t4->ActivateEntity(t2, (World::EntityStub *)t3);
-            t2->goodie->DestroyStub(t2, (World::EntityStub *)t3);
-        }
-        t2->rc.count++;
-        v1 = Graphics::SimpleShadow::defaultShadowTexture;
-    }
-    cache->textureHandle = v1;
+    cache->textureHandle = SimpleShadow::GetDefaultTexture();
     cache->castOnPtr = &article->simpleShadowCastOn;
 }
 
-#ifdef NON_MATCHING
-// 0x8026DC18, size 0x328, line 134. Compiles, but does not match the original code.
-bool Graphics::SimpleShadow::CalcCorners(Graphics::ShadowSimpleCache *cache, const Math::Matrix43 *mat) {
+// inlined everywhere, size 0xD8 in the debug build
+unk::EntityHandle *SimpleShadow::GetDefaultTexture()
+{
+    if (defaultShadowTexture)
+        return defaultShadowTexture;
+    defaultShadowTexture = (unk::EntityHandle *)Overseer::GetScadManager()->FindEntity(0x590000F774ULL);
+    NGASSERT(defaultShadowTexture);
+    defaultShadowTexture->Activate(Util::Referrer(NULL, "SimpleShadow", false));
+    return defaultShadowTexture;
+}
+
+// inlined everywhere, size 0x28 in the debug build
+void SimpleShadow::Create()
+{
+    memset(sCollQueue, 0, sizeof(sCollQueue));
+}
+
+// 0x8026DC18, size 0x328, line 134
+bool SimpleShadow::CalcCorners(ShadowSimpleCache *cache, const Math::Matrix43 *mat)
+{
+
     float ecc = 1.0f;
-    if (1e+38f == cache->shadowHeight) {
+
+    NGASSERT(cache);
+    NGASSERT(mat);
+
+    if (cache->shadowHeight == HUGE)
         return false;
-    }
-    if (!cache->castOnPtr->rend) {
+
+
+    Renderable3D *castOnRend = cache->castOnPtr->GetLink();
+    if (!castOnRend)
         return false;
-    }
+
     Math::Vector tempnorm;
-    PSMTXMultVecSR(cache->castOnPtr->rend->xform, &cache->poly.norm, &tempnorm);
-    float lenSqr = tempnorm.data.y;
-    if (tempnorm.data.z * tempnorm.data.z + (tempnorm.data.x * tempnorm.data.x + lenSqr * lenSqr) >= 9.9999994e-11f) {
-        float t1 = xrsqrt(tempnorm.data.z * tempnorm.data.z + (tempnorm.data.x * tempnorm.data.x + lenSqr * lenSqr));
-        ((xVec3 *)&tempnorm)->Scale(t1);
-        tempnorm.data.w *= t1;
+    Math::Mul(tempnorm, cache->poly.norm, castOnRend->GetWorldMatrix().As33());
+    float lenSqr = tempnorm.LengthSqr();
+    if (lenSqr >= EPSILON * EPSILON)
+        tempnorm *= Math::rsqrt(lenSqr);
+    if (tempnorm.y() < EPSILON)
+    {
+        cache->dydx = -tempnorm.x();
+        cache->dydz = -tempnorm.z();
     }
-    float t2 = tempnorm.data.y;
-    if (t2 < 1e-05f) {
-        cache->dydx = -tempnorm.data.x;
-        cache->dydz = -tempnorm.data.z;
-    } else {
-        cache->dydx = -tempnorm.data.x / t2;
-        cache->dydz = -tempnorm.data.z / tempnorm.data.y;
+    else
+    {
+        cache->dydx = -tempnorm.x() / tempnorm.y();
+        cache->dydz = -tempnorm.z() / tempnorm.y();
     }
+
+
     Math::Vector shadowRight;
     Math::Vector shadowAt;
-    if (cache->flags & 2) {
-        shadowRight.data.x = ecc * (cache->radius * mat->v[0].data.x);
-        shadowRight.data.z = ecc * (cache->radius * mat->v[2].data.x);
-        lenSqr = cache->dydz;
-        shadowRight.data.y = cache->dydx * (ecc * (cache->radius * mat->v[0].data.x)) + lenSqr * (ecc * (cache->radius * mat->v[2].data.x));
-        shadowAt.data.x = cache->radius * mat->v[0].data.z;
-        shadowAt.data.z = cache->radius * mat->v[2].data.z;
-        shadowAt.data.y = cache->dydx * (cache->radius * mat->v[0].data.z) + lenSqr * (cache->radius * mat->v[2].data.z);
+    if (cache->flags & k_XSHADOWSIMPLE_ORIENTED)
+    {
+        shadowRight.x() = mat->GetLeft().x() * cache->radius * ecc;
+        shadowRight.z() = mat->GetLeft().z() * cache->radius * ecc;
+        shadowRight.y() = shadowRight.x() * cache->dydx + shadowRight.z() * cache->dydz;
+        shadowAt.x() = mat->GetForward().x() * cache->radius;
+        shadowAt.z() = mat->GetForward().z() * cache->radius;
+        shadowAt.y() = shadowAt.x() * cache->dydx + shadowAt.z() * cache->dydz;
     } else {
-        shadowRight.data.x = cache->radius * ecc;
-        shadowRight.data.z = 0.0f;
-        shadowRight.data.y = cache->dydx * (cache->radius * ecc);
-        shadowAt.data.x = 0.0f;
-        shadowAt.data.z = cache->radius;
-        shadowAt.data.y = cache->dydz * cache->radius;
+        shadowRight.x() = cache->radius * ecc;
+        shadowRight.z() = 0.0f;
+        shadowRight.y() = shadowRight.x() * cache->dydx;
+        shadowAt.x() = 0.0f;
+        shadowAt.z() = cache->radius;
+        shadowAt.y() = shadowAt.z() * cache->dydz;
     }
-    ecc = cache->boundCenter.data.x;
-    float t3 = shadowRight.data.x;
-    cache->corner[0].data.x = ecc + t3;
-    cache->corner[0].data.y = 0.02f + (cache->shadowHeight + shadowRight.data.y);
-    float t4 = shadowRight.data.z;
-    cache->corner[0].data.z = cache->boundCenter.data.z + t4;
-    float t5 = shadowAt.data.x;
-    cache->corner[1].data.x = ecc + t5;
-    lenSqr = shadowAt.data.y;
-    cache->corner[1].data.y = 0.02f + (cache->shadowHeight + lenSqr);
-    float t6 = shadowAt.data.z;
-    cache->corner[1].data.z = cache->boundCenter.data.z + t6;
-    cache->corner[2].data.x = ecc - t5;
-    cache->corner[2].data.y = 0.02f + (cache->shadowHeight - lenSqr);
-    cache->corner[2].data.z = cache->boundCenter.data.z - t6;
-    cache->corner[3].data.x = ecc - t3;
-    float t7 = cache->shadowHeight - shadowRight.data.y;
-    cache->corner[3].data.y = 0.02f + t7;
-    cache->corner[3].data.z = cache->boundCenter.data.z - t4;
+
+    cache->corner[0].x() = cache->boundCenter.x() + shadowRight.x();
+    cache->corner[0].y() = cache->shadowHeight + shadowRight.y() + 0.02f;
+    cache->corner[0].z() = cache->boundCenter.z() + shadowRight.z();
+    cache->corner[1].x() = cache->boundCenter.x() + shadowAt.x();
+    cache->corner[1].y() = cache->shadowHeight + shadowAt.y() + 0.02f;
+    cache->corner[1].z() = cache->boundCenter.z() + shadowAt.z();
+    cache->corner[2].x() = cache->boundCenter.x() - shadowAt.x();
+    cache->corner[2].y() = cache->shadowHeight - shadowAt.y() + 0.02f;
+    cache->corner[2].z() = cache->boundCenter.z() - shadowAt.z();
+    cache->corner[3].x() = cache->boundCenter.x() - shadowRight.x();
+    cache->corner[3].y() = cache->shadowHeight - shadowRight.y() + 0.02f;
+    cache->corner[3].z() = cache->boundCenter.z() - shadowRight.z();
+
+
+
+
+
+
+
     return true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8026DF40, size 0x5E4, line 208. Compiles, but does not match the original code.
-void Graphics::SimpleShadow::UpdateSimpleShadow(Graphics::Renderable3D *castRend, Graphics::Scene *a1, unsigned int a2) {
-    int v3;
-    Graphics::ShadowSimpleCache *t1;
-    Graphics::Renderable3DTransform *t2;
-    unsigned int ownerMoved;
-    int t3;
-    int t4;
-    float t5;
-    float t6;
-    float t7;
-    int v4;
-    int v5;
-    int v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
-    Graphics::SimpleShadow *v12;
-    int i;
-    char *v13;
-    int i1;
-    Graphics::ShadowSimpleCache *t8;
-    int t9;
-    int t10;
-    int t11;
-    t1 = castRend->simpleShadowCachePtr;
-    t2 = castRend->xform;
-    Math::Vector ownerPos;
-    if (t1->flags & 1) {
-        t1->flags &= 65534;
-        t1->poly.vert[0].data.x = 1e+38f;
-        this->SceneCollide(castRend, a1, a2);
-        if (this->CalcCorners(t1, (const Math::Matrix43 *)t2) && this->nextDrawIdx < 200) {
-            t3 = this->nextDrawIdx + 1;
-            this->sDrawQueue[this->nextDrawIdx] = t1;
-            this->nextDrawIdx = t3;
-        }
+// 0x8026DF40, size 0x5E4, line 208
+void SimpleShadow::UpdateSimpleShadow(Renderable3D *castRend, Scene *scene, unsigned int visibleMask)
+{
+    ShadowSimpleCache *cache = castRend->GetSimpleShadowCachePtr();
+    const Math::Matrix43 *mat = &castRend->GetWorldMatrix();
+
+
+    if (cache->flags & k_XSHADOWSIMPLE_FIRST_ADD) {
+        cache->flags &= (unsigned short)~k_XSHADOWSIMPLE_FIRST_ADD;
+        cache->poly.vert[0].x() = HUGE;
+        SceneCollide(castRend, scene, visibleMask);
+        if (CalcCorners(cache, mat))
+            AddToRenderQueue(cache, true);
     } else {
-        if (!t1->castOnPtr->rend) {
-            t1->castOnEnt = 0;
+
+
+        if (!cache->castOnPtr->GetLink())
+        {
+            cache->castOnEnt = 0;
         }
-        ownerPos.data.x = castRend->worldBound.lower.data.x * 0.5f + castRend->worldBound.upper.data.x * 0.5f;
-        ownerPos.data.y = castRend->worldBound.lower.data.y * 0.5f + castRend->worldBound.upper.data.y * 0.5f;
-        ownerPos.data.z = castRend->worldBound.lower.data.z * 0.5f + castRend->worldBound.upper.data.z * 0.5f;
-        ownerPos.data.w = castRend->worldBound.lower.data.w * 0.5f + castRend->worldBound.upper.data.w * 0.5f;
-        t4 = ((const Graphics::ShadowSimpleCache *)t1)->flags & 8;
-        if (t4) {
-            t5 = t1->boundCenter.data.y - ownerPos.data.y;
-            t6 = t1->boundCenter.data.w;
-            t7 = t1->boundCenter.data.z - ownerPos.data.z;
+
+
+        unsigned int ownerMoved;
+        Math::Vector ownerPos;
+        Math::Lerp(ownerPos, castRend->GetWorldBound().lower, castRend->GetWorldBound().upper, 0.5f);
+        if (cache->flags & k_XSHADOWSIMPLE_TOLERANCE)
+        {
             Math::Vector delta;
-            delta.data.x = t1->boundCenter.data.x - ownerPos.data.x;
-            delta.data.y = t5;
-            delta.data.z = t7;
-            delta.data.w = t6 - ownerPos.data.w;
-            ownerMoved = (delta.data.x * delta.data.x + t5 * t5) * xrsqrt(delta.data.x * delta.data.x + t5 * t5) > t1->tol_movement * t1->tol_movement;
+            Math::Sub(delta, cache->boundCenter, ownerPos);
+            float ds2_moved = Math::Length2(delta);
+            ownerMoved = (ds2_moved > cache->tol_movement * cache->tol_movement);
         } else {
-            ownerMoved = 0;
-            if (t1->boundCenter.data.x != ownerPos.data.x || t1->boundCenter.data.z != ownerPos.data.z) {
-                ownerMoved = 1;
-            }
+
+
+
+
+
+
+
+
+            ownerMoved = (cache->boundCenter.x() != ownerPos.x() || cache->boundCenter.z() != ownerPos.z());
         }
-        t1->boundCenter = ownerPos;
-        Math::Vector tmp1;
-        if (t1->flags & 8) {
-            if (!ownerMoved && !t1->castOnEnt) {
-                if (1e+38f != t1->shadowHeight) {
-                    if (ownerMoved || t1->castOnEnt) {
-                        tmp1 = ownerPos;
-                        this->NudgeIt(t1, tmp1);
-                    }
-                }
-            } else {
-                this->NudgeIt(t1, ownerPos);
-            }
-        } else if (1e+38f != t1->shadowHeight) {
-            if (ownerMoved || t1->castOnEnt) {
-                tmp1 = ownerPos;
-                this->NudgeIt(t1, tmp1);
-            }
+
+
+        cache->boundCenter = ownerPos;
+
+
+        if ((cache->flags & k_XSHADOWSIMPLE_TOLERANCE) && (ownerMoved || cache->castOnEnt))
+        {
+
+
+            NudgeIt(cache, ownerPos);
         }
-        if (ownerMoved) {
-            t1->collPriority += 6;
-        } else if (t1->castOnEnt) {
-            t1->collPriority += 3;
-        } else {
-            t1->collPriority += 2;
+        else if (cache->shadowHeight != HUGE && (ownerMoved || cache->castOnEnt))
+        {
+
+
+
+            NudgeIt(cache, ownerPos);
         }
-        for (v3 = 0; v3 < 2; v3++) {
-            t8 = this->sCollQueue[v3].cache;
-            if (!t8) {
-                v4 = 1;
-                this->sCollQueue[v3].cache = t1;
-                this->sCollQueue[v3].priority = t1->collPriority;
-                this->sCollQueue[v3].castRend = castRend;
-                goto lab60_1;
-            }
-            if (t1->collPriority > t8->collPriority) {
-                if (this->sCollQueue[1].cache) {
-                    if (this->CalcCorners(this->sCollQueue[1].cache, (const Math::Matrix43 *)t2) && this->nextDrawIdx < 200) {
-                        t9 = this->nextDrawIdx + 1;
-                        this->sDrawQueue[this->nextDrawIdx] = this->sCollQueue[1].cache;
-                        this->nextDrawIdx = t9;
-                    }
-                }
-                if (v3 <= 0) {
-                    t10 = v3 + 8;
-                    if (1 - v3 > 8) {
-                        v5 = 0;
-                        v6 = 0;
-                        v7 = 0;
-                        v8 = 0;
-                        if (v3 <= 0 && v3 >= 0x80000001) {
-                            v8 = 1;
-                        }
-                        if (v8 && (unsigned int)v3 != 0x80000000) {
-                            v7 = 1;
-                        }
-                        if (v7) {
-                            v9 = 1;
-                            if (!(-v3 & 0x80000000) && -v3 & 0x80000000) {
-                                v9 = 0;
-                            }
-                            if (v9) {
-                                v6 = 1;
-                            }
-                        }
-                        if (v6) {
-                            v10 = 1;
-                            if (!(-v3 & 0x80000000) && (1 - v3) & 0x80000000) {
-                                v10 = 0;
-                            }
-                            if (v10) {
-                                v5 = 1;
-                            }
-                        }
-                        if (v5 && t10 <= 0) {
-                            v11 = 0;
-                            v12 = this;
-                            for (i = 0; i < (int)((unsigned int)(8 - t10) >> 3); i++) {
-                                v12->sCollQueue[1] = v12->sCollQueue[0];
-                                v12->sCollQueue[0].cache = (Graphics::ShadowSimpleCache *)*(int *)((char *)v12 - 0xc);
-                                v12->sCollQueue[0].priority = *(int *)((char *)v12 - 0x8);
-                                v12->sCollQueue[0].castRend = (Graphics::Renderable3D *)*(int *)((char *)v12 - 0x4);
-                                *(int *)((char *)v12 - 0xc) = *(int *)((char *)v12 - 0x18);
-                                *(int *)((char *)v12 - 0x8) = *(int *)((char *)v12 - 0x14);
-                                *(int *)((char *)v12 - 0x4) = *(int *)((char *)v12 - 0x10);
-                                *(int *)((char *)v12 - 0x18) = *(int *)((char *)v12 - 0x24);
-                                *(int *)((char *)v12 - 0x14) = *(int *)((char *)v12 - 0x20);
-                                *(int *)((char *)v12 - 0x10) = *(int *)((char *)v12 - 0x1c);
-                                *(int *)((char *)v12 - 0x24) = *(int *)((char *)v12 - 0x30);
-                                *(int *)((char *)v12 - 0x20) = *(int *)((char *)v12 - 0x2c);
-                                *(int *)((char *)v12 - 0x1c) = *(int *)((char *)v12 - 0x28);
-                                *(int *)((char *)v12 - 0x30) = *(int *)((char *)v12 - 0x3c);
-                                *(int *)((char *)v12 - 0x2c) = *(int *)((char *)v12 - 0x38);
-                                *(int *)((char *)v12 - 0x28) = *(int *)((char *)v12 - 0x34);
-                                *(int *)((char *)v12 - 0x3c) = *(int *)((char *)v12 - 0x48);
-                                *(int *)((char *)v12 - 0x38) = *(int *)((char *)v12 - 0x44);
-                                *(int *)((char *)v12 - 0x34) = *(int *)((char *)v12 - 0x40);
-                                *(int *)((char *)v12 - 0x48) = *(int *)((char *)v12 - 0x54);
-                                *(int *)((char *)v12 - 0x44) = *(int *)((char *)v12 - 0x50);
-                                *(int *)((char *)v12 - 0x40) = *(int *)((char *)v12 - 0x4c);
-                                v11 -= 8;
-                                v12 = (Graphics::SimpleShadow *)((char *)v12 + -0x60);
-                            }
-                        } else {
-                            v11 = 0;
-                        }
-                    } else {
-                        v11 = 0;
-                    }
-                    v13 = ((char *)this + v11 * 12);
-                    for (i1 = 0; i1 < v11 + 1 - v3; i1++) {
-                        *(int *)((char *)v13 + 0xc) = *(int *)v13;
-                        *(int *)((char *)v13 + 0x10) = *(int *)((char *)v13 + 0x4);
-                        *(int *)((char *)v13 + 0x14) = *(int *)((char *)v13 + 0x8);
-                        v13 += -12;
-                    }
-                }
-                v4 = 1;
-                this->sCollQueue[v3].cache = t1;
-                this->sCollQueue[v3].priority = t1->collPriority;
-                this->sCollQueue[v3].castRend = castRend;
-                goto lab60_1;
-            }
-        }
-        v4 = 0;
-        lab60_1:;
-        if (!v4) {
-            if (this->CalcCorners(t1, (const Math::Matrix43 *)castRend->xform) && this->nextDrawIdx < 200) {
-                t11 = this->nextDrawIdx + 1;
-                this->sDrawQueue[this->nextDrawIdx] = t1;
-                this->nextDrawIdx = t11;
-            }
+
+
+        if (ownerMoved)
+            cache->collPriority += 6;
+        else if (cache->castOnEnt)
+            cache->collPriority += 3;
+        else
+            cache->collPriority += 2;
+
+
+        int added = AddToCollisionQueue(cache, castRend, mat, cache->collPriority, scene, visibleMask);
+        if (!added)
+        {
+
+
+
+            if (CalcCorners(cache, &castRend->GetWorldMatrix()))
+                AddToRenderQueue(cache, true);
         }
     }
+
+
+
+
+
+
+
 }
-#endif
+
+// inlined everywhere, size 0x140 in the debug build
+inline int SimpleShadow::AddToCollisionQueue(ShadowSimpleCache *cache, Renderable3D *castRend, const Math::Matrix43 *mat, int, Scene *, unsigned int)
+{
+    for (int i = 0; i < MAX_COLL_QUEUE; i++)
+    {
+        if (!sCollQueue[i].cache)
+        {
+            sCollQueue[i].cache = cache;
+            sCollQueue[i].priority = sCollQueue[i].cache->collPriority;
+            sCollQueue[i].castRend = castRend;
+            return 1;
+        }
+
+        if (cache->collPriority > sCollQueue[i].cache->collPriority)
+        {
+            if (sCollQueue[1].cache)
+            {
+                if (CalcCorners(sCollQueue[1].cache, mat))
+                    AddToRenderQueue(sCollQueue[1].cache, true);
+            }
+            for (int j = 0; j >= i; j--)
+                sCollQueue[j + 1] = sCollQueue[j];
+            sCollQueue[i].cache = cache;
+            sCollQueue[i].priority = sCollQueue[i].cache->collPriority;
+            sCollQueue[i].castRend = castRend;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // 0x8026E524, size 0x710, line 337
-// TODO: void Graphics::SimpleShadow::SceneCollide(Graphics::Renderable3D *, Graphics::Scene *, unsigned int)
-//   locals: float depth; Graphics::BroadBound bound; Math::CollKDTree::LineGradient grad; Graphics::RenderableSceneRef *in
-//           ; int insize; int i; unsigned int refFlags; Math::CollKDTree::LineGradient xformGrad; Math::Matrix43 invMat; M
-//           ath::Vector xformLineEnd; Math::Vector xformLineStart
+void SimpleShadow::SceneCollide(Renderable3D *castRend, Scene *scene, unsigned int anyVisibleMask)
+{
 
-// 0x8026FAD4, size 0x2F8, line 453
-// TODO: void Graphics::SimpleShadow::NudgeIt(Graphics::ShadowSimpleCache *, const Math::Vector)
-//   locals: Math::Vector *vert; Math::Vector xformvert[3]; Math::Vector xformnorm; float nx; float nz; float pdot; float p
-//           oo; int i; Math::Vector *v1
+    ShadowSimpleCache *cache = castRend->GetSimpleShadowCachePtr();
 
-#ifdef NON_MATCHING
-// 0x8026FDCC, size 0x448, line 538. Compiles, but does not match the original code.
-void Graphics::SimpleShadow::Draw(Graphics::Viewport *a0, _GXTexObj *a1) {
-    _GXColor shadowColor_;
-    if (this->nextDrawIdx > 0) {
-        *(int *)((char *)Graphics::RenderState::stateNodes + 0x74) = 0;
-        dirtyCompoundFlags = *(int *)((char *)stateHandlerTable + 0x38);
-        if (!*(int *)((char *)stateHandlerTable + 0x38)) {
-            xVec3 tmp2;
-            GXGetViewportv(&tmp2);
-            float loc_1c[1];
-            GXSetScissor((unsigned int)tmp2.x, (unsigned int)tmp2.y, (unsigned int)tmp2.z, (unsigned int)loc_1c[0]);
-        }
-        int t1 = dirtyCompoundFlags;
-        if (t1 & 7) {
-            GXSetZMode((unsigned char)*(int *)((char *)Graphics::RenderState::stateNodes + 0x44), *(int *)((char *)Graphics::RenderState::stateNodes + 0xd4), (unsigned char)Graphics::RenderState::stateNodes[0].value.i);
-        }
-        if (t1 & 56) {
-            GXSetBlendMode(*(int *)((char *)Graphics::RenderState::stateNodes + 0x14), *(int *)((char *)"" + *(int *)((char *)Graphics::RenderState::stateNodes + 0x1c) * 4), *(int *)((char *)"" + *(int *)((char *)Graphics::RenderState::stateNodes + 0x24) * 4), 5);
-        }
-        if (t1 & 448) {
-            if (*(int *)((char *)Graphics::RenderState::stateNodes + 0xc)) {
-                GXSetAlphaCompare(*(int *)((char *)Graphics::RenderState::stateNodes + 0x34), (unsigned char)*(int *)((char *)Graphics::RenderState::stateNodes + 0x3c), 0, 7, 0);
-                GXSetZCompLoc(0);
-            } else {
-                GXSetAlphaCompare(7, 0, 1, 7, 0);
-                GXSetZCompLoc(1);
-            }
-        }
-        if (t1 & 1536) {
-            int t2 = *(int *)((char *)Graphics::RenderState::stateNodes + 0xac);
-            int t3 = *(int *)((char *)Graphics::RenderState::stateNodes + 0x13c);
-            GXSetColorUpdate(t2 & 1);
-            if (t2 & 8) {
-                if (!t3) {
-                    GXSetAlphaUpdate(1);
-                    GXSetDstAlpha(1, 0);
-                } else if (t3 == 1) {
-                    GXSetAlphaUpdate(0);
-                } else if (t3 == 5) {
-                    GXSetAlphaUpdate(1);
-                    GXSetDstAlpha(0, 0);
+
+    cache->castOnPtr->Clear();
+    cache->castOnEnt = 0;
+    cache->collPriority = 0;
+    cache->shadowHeight = -HUGE;
+
+
+    float depth = castRend->shadowCastDepth;
+    Math::Lerp(cache->boundCenter, castRend->GetWorldBound().lower, castRend->GetWorldBound().upper, 0.5f);
+    BroadBound bound;
+    bound.upper = cache->boundCenter;
+    bound.upper.y() += 0.1f;
+    bound.lower = cache->boundCenter;
+    bound.lower.y() -= depth;
+    Math::CollKDTree::LineGradient grad(bound.upper, bound.lower);
+    cache->boundHalf.Assign(0.0f, 0.5f * depth, 0.0f);
+    cache->rayStart.Assign(bound.upper.x(), bound.upper.y(), bound.upper.z(), 0.0f);
+    cache->boundUpperY = bound.upper.y();
+
+
+
+
+
+    const RenderableSceneRef *in = scene->renderables.GetPool();
+    int insize = scene->renderables.Size();
+
+    for (int i = 0; i < insize; i++)
+    {
+
+
+
+
+        unsigned int refFlags = in[i].flags;
+        if (!(refFlags & RenderableSceneRef::FLAG_LINKED) || !(refFlags & anyVisibleMask) || !(refFlags & 0x300000))
+            continue;
+
+
+
+        Renderable3D *rend3D = Util::ForceCast<Renderable3D *>(in[i].rend);
+
+
+        if (!bound.OverlapSphere(in[i].boundSphere))
+            continue;
+
+
+
+        if (!(rend3D->projectShadowFlags & 0x30))
+            continue;
+
+
+
+        if (!(rend3D->GetViewAttrib()->spaceFilter & 1))
+            continue;
+
+
+
+        if (refFlags & RenderableSceneRef::FLAG_COLOR_MUL)
+            continue;
+
+
+
+        if (cache == rend3D->GetSimpleShadowCachePtr())
+            continue;
+
+
+
+        const Geometry *geometry = rend3D->GetGeometry();
+        if (Util::IsType<StaticGeometry>(geometry->GetTypeID()))
+        {
+
+            StaticBuilder *builder = (StaticBuilder *)geometry->GetBuilder();
+            Math::CollKDTree *colltree = builder->GetCollTree();
+            if (colltree->triangleCount)
+            {
+                if (refFlags & RenderableSceneRef::FLAG_IDENTITY)
+                    Math::CollKDTree_CollideLine(*colltree, bound.upper, bound.lower, grad, *cache, rend3D);
+                else
+                {
+
+                    Math::Vector xformLineStart, xformLineEnd;
+                    Math::Matrix43 invMat;
+                    Math::Invert(invMat, rend3D->GetWorldMatrix(), Math::HintOrthogonal);
+                    Math::Mul(xformLineStart, bound.upper, invMat);
+                    Math::Mul(xformLineEnd, bound.lower, invMat);
+                    Math::CollKDTree::LineGradient xformGrad(xformLineStart, xformLineEnd);
+                    Math::CollKDTree_CollideLine(*colltree, xformLineStart, xformLineEnd, xformGrad, *cache, rend3D);
                 }
-            } else {
-                GXSetAlphaUpdate(0);
             }
         }
-        GXSetNumChans(0);
-        GXSetNumTexGens(1);
-        GXSetTevSwapModeTable(0, 0, 1, 2, 0);
-        GXSetTevSwapMode(0, 0, 0);
-        GXSetNumTevStages(1);
-        GXSetTevOrder(0, 0, 0, 255);
-        GXSetTevColorIn(0, 15, 15, 15, 14);
-        GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-        GXSetTevAlphaIn(0, 7, 4, 6, 7);
-        GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-        GXClearVtxDesc();
-        GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-        GXSetVtxAttrFmt(0, 13, 1, 4, 0);
-        GXSetVtxDesc(9, 1);
-        GXSetVtxDesc(13, 2);
-        GXSetArray(13, Graphics::gFloatTex, 8);
-        shadowColor_.r = 0;
-        shadowColor_.g = 0;
-        shadowColor_.b = 0;
-        shadowColor_.a = 96;
-        GXSetTevKColor(0, shadowColor_);
-        GXSetTevKColorSel(0, 12);
-        GXSetTevKAlphaSel(0, 28);
-        GXLoadPosMtxImm(&Graphics::Display::activeViewport->invCameraMat, 0);
-        GXInvalidateTexAll();
-        GXLoadTexObj((const void *)*(int *)((char *)*(int *)((char *)(World::SimpleObjectEntity *)this->sDrawQueue[0]->textureHandle->entity + 0x10) + 0x10), 0);
-        GXBegin(128, 0, (this->nextDrawIdx & 16383) << 2);
-        int i = 0;
-        char *v3;
-        for (; i < this->nextDrawIdx; i++) {
-            float t4 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x88);
-            float t5 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x84);
-            v3 = ((char *)this + i * 4);
-            *(float *)((char *)0xcc010000 - 0x8000) = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x80);
-            *(float *)((char *)0xcc010000 - 0x8000) = t5;
-            *(float *)((char *)0xcc010000 - 0x8000) = t4;
-            *(unsigned char *)((char *)0xcc010000 - 0x8000) = 0;
-            float t6 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x94);
-            float t7 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x90);
-            *(float *)((char *)0xcc010000 - 0x8000) = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x8c);
-            *(float *)((char *)0xcc010000 - 0x8000) = t7;
-            *(float *)((char *)0xcc010000 - 0x8000) = t6;
-            *(unsigned char *)((char *)0xcc010000 - 0x8000) = 1;
-            float t8 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x7c);
-            float t9 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x78);
-            *(float *)((char *)0xcc010000 - 0x8000) = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x74);
-            *(float *)((char *)0xcc010000 - 0x8000) = t9;
-            *(float *)((char *)0xcc010000 - 0x8000) = t8;
-            *(unsigned char *)((char *)0xcc010000 - 0x8000) = 2;
-            float t10 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x70);
-            float t11 = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x6c);
-            *(float *)((char *)0xcc010000 - 0x8000) = *(float *)((char *)*(int *)((char *)v3 + 0x18) + 0x68);
-            *(float *)((char *)0xcc010000 - 0x8000) = t11;
-            *(float *)((char *)0xcc010000 - 0x8000) = t10;
-            *(unsigned char *)((char *)0xcc010000 - 0x8000) = 3;
+        if (cache->castOnPtr->GetLink() == rend3D)
+        {
+            if (refFlags & RenderableSceneRef::FLAG_IDENTITY)
+                cache->castOnEnt = 0;
+            else
+                cache->castOnEnt = 1;
         }
+
+
+
+
+
+
+
     }
 }
-#endif
+
+// 0x8026FAD4, size 0x2F8, line 453
+void SimpleShadow::NudgeIt(ShadowSimpleCache *cache, Math::Vector ownerPos)
+{
+
+    Math::Vector *vert; Math::Vector xformvert[3]; Math::Vector xformnorm;
+    Renderable3D *castOnRend = cache->castOnPtr->GetLink();
+    if (castOnRend)
+    {
+        Math::Mul(xformvert[0], cache->poly.vert[0], castOnRend->GetWorldMatrix());
+        Math::Mul(xformvert[1], cache->poly.vert[1], castOnRend->GetWorldMatrix());
+        Math::Mul(xformvert[2], cache->poly.vert[2], castOnRend->GetWorldMatrix());
+        Math::Mul(xformnorm, cache->poly.norm, castOnRend->GetWorldMatrix().As33());
+        xformnorm.SafeNormalize(Math::Vector::Zero(), 0.0001f);
+
+        if (Math::abs(xformnorm.y()) > EPSILON)
+        {
+            cache->dydx = -xformnorm.x() / xformnorm.y();
+            cache->dydz = -xformnorm.z() / xformnorm.y();
+        }
+        else
+        {
+            float poo = (xformnorm.y() > 0.0f) ? EPSILON : -EPSILON;
+            cache->dydx = -xformnorm.x() / poo;
+            cache->dydz = -xformnorm.z() / poo;
+        }
+        vert = &xformvert[0];
+    } else {
+        vert = &cache->poly.vert[0];
+
+        if (vert->x() == HUGE)
+            return;
+    }
+
+
+    float nx, nz, pdot;
+    for (int i = 0; i < 3; i++) {
+        Math::Vector *v0, *v1;
+        v0 = &vert[i];
+        v1 = &vert[i == 2 ? 0 : i + 1];
+        nx = v0->z() - v1->z();
+        nz = v1->x() - v0->x();
+        pdot = nx * (ownerPos.x() - v0->x()) + nz * (ownerPos.z() - v0->z());
+
+        if (pdot > EPSILON)
+        {
+
+            cache->collPriority += 20;
+            break;
+        }
+    }
+
+
+    cache->shadowHeight = cache->dydx * (ownerPos.x() - vert->x()) + vert->y() + cache->dydz * (ownerPos.z() - vert->z());
+
+
+
+
+}
+
+// inlined everywhere, size 0x28 in the debug build
+void SimpleShadow::AddToRenderQueue(ShadowSimpleCache *cache, bool)
+{
+    if (nextDrawIdx < MAX_DRAW_QUEUE)
+        sDrawQueue[nextDrawIdx++] = cache;
+}
+
+// inlined everywhere, size 0xC8 in the debug build
+void SimpleShadow::FlushQueue(Scene *scene, unsigned int visibleMask)
+{
+    for (int i = 0; i < MAX_COLL_QUEUE; i++)
+    {
+        if (sCollQueue[i].cache)
+        {
+            const Math::Matrix43 *mat = &sCollQueue[i].castRend->GetWorldMatrix();
+            SceneCollide(sCollQueue[i].castRend, scene, visibleMask);
+            if (CalcCorners(sCollQueue[i].cache, mat))
+                AddToRenderQueue(sCollQueue[i].cache, true);
+        }
+        sCollQueue[i].cache = 0;
+    }
+}
+
+// 0x8026FDCC, size 0x448, line 538
+void SimpleShadow::Draw(Viewport *viewp, _GXTexObj *)
+{
+    if (nextDrawIdx <= 0)
+        return;
+
+    RenderState::SetStateImmediate(NULL, RS_SCISSOR, 0);
+
+    GXSetNumChans(0);
+    GXSetNumTexGens(1);
+
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_RED);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_KONST);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1, GX_TEVPREV);
+
+
+    GXClearVtxDesc();
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+    GXSetArray(GX_VA_TEX0, gFloatTex, 2 * sizeof(float));
+
+    GXColor shadowColor;
+    shadowColor.r = 0;
+    shadowColor.g = 0;
+    shadowColor.b = 0;
+    shadowColor.a = 96;
+    GXSetTevKColor(GX_KCOLOR0, shadowColor);
+    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
+    GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_K0_A);
+
+    const Math::Matrix43 *invCamMat = &Display::GetViewport()->GetInverseCameraMat();
+    GXLoadPosMtxImm((float (*)[4])invCamMat, GX_PNMTX0);
+
+    GXInvalidateTexAll();
+    Texture *texture = ((World::TextureResourceEntity *)sDrawQueue[0]->textureHandle->GetEntity())->GetTexture();
+    GXLoadTexObj((_GXTexObj *)texture->GetHandle(), GX_TEXMAP0);
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, nextDrawIdx * 4);
+    for (int i = 0; i < nextDrawIdx; i++)
+    {
+        GXPosition3f32(sDrawQueue[i]->corner[2].x(), sDrawQueue[i]->corner[2].y(), sDrawQueue[i]->corner[2].z());
+        GXTexCoord1x8(0);
+        GXPosition3f32(sDrawQueue[i]->corner[3].x(), sDrawQueue[i]->corner[3].y(), sDrawQueue[i]->corner[3].z());
+        GXTexCoord1x8(1);
+        GXPosition3f32(sDrawQueue[i]->corner[1].x(), sDrawQueue[i]->corner[1].y(), sDrawQueue[i]->corner[1].z());
+        GXTexCoord1x8(2);
+        GXPosition3f32(sDrawQueue[i]->corner[0].x(), sDrawQueue[i]->corner[0].y(), sDrawQueue[i]->corner[0].z());
+        GXTexCoord1x8(3);
+    }
+    GXEnd();
+
+}
+
+}

@@ -1,5 +1,10 @@
 // xModel.cpp: written by hand, 17 of 17 functions match the original (REV0).
 
+#define ALIGN_SIZE(size, align) (((size) + (align) - 1) & ~((align) - 1))
+
+
+
+
 // 0x8004E380, size 0x100, line 401
 void xModelInstanceFree(xModelInstance *modelInst, bool animFree)
 {
@@ -37,12 +42,36 @@ void xModelInstanceFree(xModelInstance *modelInst, bool animFree)
     }
 }
 
+// inlined everywhere, debug size 0x44
+void xModelInit()
+{
+    sxModelPoolList = NULL;
+}
+
 // 0x8004E060, size 0x4, line 115
 void xModelInitOnce()
 {
 
 }
 
+// inlined everywhere, debug size 0x15c
+void xModelPoolInit(U32 count)
+{
+    S32 i;
+    U8 *buffer;
+    xModelInstance *inst;
+
+    buffer = (U8 *)xMEMALLOC(ALIGN_SIZE(sizeof(xModelPool), 16) + count * sizeof(xModelInstance), 0, eMemMgrTag_Model, 0);
+    sxModelPoolList = (xModelPool *)buffer;
+    inst = (xModelInstance *)(buffer + ALIGN_SIZE(sizeof(xModelPool), 16));
+    for (i = 0; i < (S32)count; i++)
+    {
+        inst[i].Next = &inst[i + 1];
+        inst[i].Pool = sxModelPoolList;
+    }
+    inst[count - 1].Next = NULL;
+    sxModelPoolList->List = inst;
+}
 
 // 0x8004E070, size 0x308, line 285
 xModelInstance *xModelInstanceAllocReuse(void *object, unsigned short flags, unsigned char boneIndex, unsigned char *boneRemap, xModelInstance *reuse_instance)

@@ -743,6 +743,7 @@ Written by tools/savescripts.py, 29 December 2026. How they work together and wh
 | asn.py | asn.py REGEX : assertions of the debug build (one static `_enabled` each) from the debug map: for inline functions the number and the lengths of condition/file strings; asn.py -s FROM TO : the statics `_enabled$N` / @LOCAL@..@_enabled between two addresses in  |
 | asput.py | asput.py LISTFILE : puts assertions in front of the bodies of inline functions in h/types.h and gmsrc/h/eng.h. Lines of LISTFILE: `N TEXT-OF-THE-DEFINITION-UP-TO-THE-OPENING-PARENTHESIS \| cond ; cond ..` (N = number of definitions to change, normally 1; the te |
 | asu.py | asu.py UNIT(RT00..RT04\|NG00..NG02) REGEX : assertions (statics _enabled / already_asserted / been_here) of ordinary functions in the debug build, from the numbered statics of the debug map. A function's __FUNCTION__ string gives the length of its name, the num |
+| bb.py |  |
 | bcnt.py |  |
 | bigopen.py | bigopen.py [N] [REGEX] : the biggest open functions of the game code: size, debug words, file, name |
 | blk.py | blk.py FUNCNAME : tree of the lexical blocks of a function in the original debug information, with the instruction range of every block (index of the first and last+1 instruction) and its variables |
@@ -839,6 +840,7 @@ Written by tools/savescripts.py, 29 December 2026. How they work together and wh
 | gra.py | gra.py FILE FUNCNAME OUT.pkl : interference graphs of all tries of the register allocator (class CL=4 general, 3 float; GMTEXT=text) into OUT.pkl, and a check of the model: simulate(..) gives the registers of our compile. As a module: load(p) -> list of (a,b,N |
 | gradump.py | gdb script (python): the whole interference graph when the simplifier starts; environment PCFN = function, CL = class (4 general, 3 float), GROUT = output (pickle, list of tries) |
 | grax.py |  |
+| gsc.py |  |
 | gsh.py | gsh.py FILE [REGEX] [-l] [-m MAX] : every open function of a natural game file: original assembly (compact, repeated library blocks cut) and the text that the file has for it. -l = only the list with sizes and differing lines |
 | gt.py | gt.py REGEX : generated text (fin4.pkl, matched) of game functions; '~' = text that does not match (fin4.pkl.nm) |
 | gu.py | gu.py REGEX : which generated texts (fin4.pkl) contain REGEX |
@@ -871,6 +873,7 @@ Written by tools/savescripts.py, 29 December 2026. How they work together and wh
 | meth.py |  |
 | mini.py | mini.py FILE.cpp [REGEX] : compiles a small stand-alone file with the flags of the game code (RT part) and prints the disassembly of the functions that match REGEX. Extra compiler options in OPT. |
 | miniv.py | miniv.py FILE.cpp [REGEX] : like mini.py, but prints the local variables with their registers (DWARF) of the small stand-alone file |
+| mkas.py |  |
 | mkb.py |  |
 | mkctx.py | context for natural game files: /root/ee/ctx.pkl = dict(decl={base name:[(mangled,text)]}, file={game file:(unit,[mangled in line order])}, pool={unit:text}, ut={unit:unit text}, need={mangled:[declaration lines]}) |
 | mkeng.py | inline functions of the engine headers: text of the repositories for every function of the debug map that comes from a header; checked by the size in the debug build. python3 tools/ee/mkeng.py -> gmsrc/h/eng_auto.h (exact ones), /root/ee/eng.pkl {mangled:(stat |
@@ -899,6 +902,7 @@ Written by tools/savescripts.py, 29 December 2026. How they work together and wh
 | onecc.py | onecc.py VARFILE SYMBOL-REGEX WANT-REGEX [FLAGS] [COMPILER]: compiles variants of a small test (VARFILE: base text, then blocks '@@ NAME' with OLD lines / '=>' / NEW lines / '--' next pair) with the work compiler and prints for each variant whether the functio |
 | our.py | our.py FILE REGEX [FROM TO] : our compiled code of a function of a natural file, four instructions per line (ORIG=1 the original) |
 | ourt.py | our release code of a function in columns (like ocol.py for the original) python3 tools/ee/ourt.py FILE MANGLED-REGEX [COLUMNS [FROM TO]] GMTEXT=file: other text, HDIR=copy of the headers |
+| ourtx.py | the complete text that is compiled for a natural file (with everything that is injected) python3 tools/ee/ourtx.py FILE [REGEX [LINES]] (text: /tmp/ourtx_FILE.cpp) GMTEXT, HDIR as in ourt.py |
 | ov.py | ov.py FILE REGEX [TEXTFILE] : local variables + registers of OUR compile of the natural file (-sym dwarf-2) below those of the original (names must be the same) |
 | pc.py | pc.py FILE [REGEX] [-a] [-o OPT,OPT] : decompiled text of the open functions of a game source file with the original line numbers (+N = relative to the function), parameters and locals of the debug info -a = also functions that match already |
 | pcd.py | pcd.py FILE FUNCNAME [ADDR] : PCode of a function of a natural game file as it goes into the register allocator (virtual registers, '!' = defined); result in /tmp/pcd.txt (.2 = second try after spilling). ADDR: other break point, e.g. 5b3560 (before the global |

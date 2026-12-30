@@ -1,6 +1,4 @@
-// Collide.h.cpp: written by hand, 10 of 11 functions match the original (REV0).
-// Not matching yet:
-//   Math::CollKDTree_CollideLine<Q28Graphics17ShadowSimpleCache,Q28Graphics12Renderable3D>
+// Collide.h.cpp: written by hand, 11 of 11 functions match the original (REV0).
 
 // Collide.h: queries on the tree of triangles of a static object
 //
@@ -32,7 +30,32 @@ inline Math::CollKDTree::LineGradient::LineGradient(const Math::Vector &start, c
     dxdz = dx * recip;
     dydz = dy * recip;
 }
-// point of the line in a plane; it stays between the two ends
+// point of the line in a plane
+inline void Math::CollKDTree::LineGradient::PlaneIntersect(Math::Vector &out, const Math::Vector &start, const Math::Vector &end, unsigned int axis, float value) const
+{
+    float delta;
+    switch (axis)    {
+    case 0:
+        delta = value - start.x();
+        out.x() = value;
+        out.y() = start.y() + dydx * delta;
+        out.z() = start.z() + dzdx * delta;
+        break;
+    case 4:
+        delta = value - start.y();
+        out.x() = start.x() + dxdy * delta;
+        out.y() = value;
+        out.z() = start.z() + dzdy * delta;
+        break;
+    case 8:
+        delta = value - start.z();
+        out.x() = start.x() + dxdz * delta;
+        out.y() = start.y() + dydz * delta;
+        out.z() = value;
+        break;
+    }
+}
+// .. it stays between the two ends
 
 
 // 0x8025CB4C, size 0x19C, line 263
@@ -468,6 +491,7 @@ const CollKDTree *CollKDTree_CollideCapsule(const CollKDTree &tree, const Vector
 template const Math::CollKDTree *Math::CollKDTree_CollideBox(const Math::CollKDTree &, const Math::Vector &, const Math::Vector &, Graphics::ProjectShadowView::ShadowCache &, Graphics::Renderable3D *);
 template const Math::CollKDTree *Math::CollKDTree_CollideCapsule(const Math::CollKDTree &, const Math::Vector4 &, const Math::Vector &, const Math::CollKDTree::LineGradient &, Graphics::ProjectShadowView::ShadowCache &, Graphics::Renderable3D *);
 template const Math::CollKDTree *Math::CollKDTree_CollideCapsule(const Math::CollKDTree &, const Math::Vector4 &, const Math::Vector &, const Math::CollKDTree::LineGradient &, StaticReceiverRayCaster &, Graphics::Renderable3D *);
+template const Math::CollKDTree *Math::CollKDTree_CollideLine(const Math::CollKDTree &, const Math::Vector &, const Math::Vector &, const Math::CollKDTree::LineGradient &, Graphics::ShadowSimpleCache &, Graphics::Renderable3D *);
 
 #pragma dont_inline on
 void emit_Collide_NG01(void *mem, const Math::Vector &a, const Math::Vector &b) { new (*(Memory::StackAllocator *)mem, eMemMgrTag_Graphics) Math::CollKDTree::LineGradient(a, b); }

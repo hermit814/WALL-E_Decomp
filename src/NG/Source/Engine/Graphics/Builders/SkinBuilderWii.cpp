@@ -1,219 +1,820 @@
+// SkinBuilderWii.cpp: written by hand, 5 of 5 functions match the original (REV0).
+
+// SkinBuilderWii: the vertices of characters are transformed with paired singles, two at a time; the results go through the write
+// gather pipe into the vertex buffer. (The variable names stand in the debug info; the macro names are not known.)
+
+#define OS_GQR_U8 4
+#define OS_GQR_S8 6
+#define OS_GQR_S16 7
+
+extern "C" {
+static inline void OSSetGQR5(register U32 type, register U32 scale)
+{
+    register U32 val = ((((scale) << 8) | type) << 16) | (((scale) << 8) | type);
+    asm { mtspr GQR5, val }
+}
+static inline void OSSetGQR6(register U32 type, register U32 scale)
+{
+    register U32 val = ((((scale) << 8) | type) << 16) | (((scale) << 8) | type);
+    asm { mtspr GQR6, val }
+}
+static inline void OSSetGQR7(register U32 type, register U32 scale)
+{
+    register U32 val = ((((scale) << 8) | type) << 16) | (((scale) << 8) | type);
+    asm { mtspr GQR7, val }
+}
+}
+
+struct WiiWriteGatherSentry
+{
+    ~WiiWriteGatherSentry() { GXRestoreWriteGatherPipe(); }
+};
+
+// 5 = positions, 6 = weights, 7 = normals
+#define SET_GQRS(sections) OSSetGQR5(OS_GQR_S16, sections[0].wiiGQRPosScale); OSSetGQR6(OS_GQR_U8, 8); OSSetGQR7(OS_GQR_S8, 7)
+
+#define LOAD_POS(cur, posX, posY, posZ)     {         register const short *srcY = (cur)->pos_y;         register const short *srcZ = (cur)->pos_z;         asm { psq_l posX, 0(cur), 0, 5 }         asm { psq_l posY, 0(srcY), 0, 5 }         asm { psq_l posZ, 0(srcZ), 0, 5 }     }
+
+#define LOAD_NORM(cur, normX, normY, normZ)     {         register const signed char *srcX = (cur)->norm_x;         register const signed char *srcY = (cur)->norm_y;         register const signed char *srcZ = (cur)->norm_z;         asm { psq_l normX, 0(srcX), 0, 7 }         asm { psq_l normY, 0(srcY), 0, 7 }         asm { psq_l normZ, 0(srcZ), 0, 7 }     }
+
+#define LOAD_WEIGHT(cur, offset, weight)     {         register const unsigned int *src = (cur)->weight;         asm { psq_l weight, offset(src), 0, 6 }     }
+
+#define STORE_POS(pipe, posX, posY, posZ)     {         register float work0, work1, work2;         asm { ps_merge00 work0, posX, posY }         asm { ps_merge01 work1, posZ, posX }         asm { ps_merge11 work2, posY, posZ }         asm { psq_st work0, 0(pipe), 0, 0 }         asm { psq_st work1, 0(pipe), 0, 0 }         asm { psq_st work2, 0(pipe), 0, 0 }     }
+
+#define STORE_POS_NORM(pipe, posX, posY, posZ, normX, normY, normZ)     {         register float work0, work2;         asm { ps_merge00 work0, posX, posY }         asm { ps_merge00 work2, normX, normY }         asm { psq_st work0, 0(pipe), 0, 0 }         asm { psq_st posZ, 0(pipe), 1, 0 }         asm { psq_st work2, 0(pipe), 0, 7 }         asm { psq_st normZ, 0(pipe), 0, 7 }     }     {         register float work0, work1, work2, work3;         asm { ps_merge11 work0, posX, posY }         asm { ps_merge11 work1, posZ, posZ }         asm { ps_merge11 work2, normX, normY }         asm { ps_merge11 work3, normZ, normZ }         asm { psq_st work0, 0(pipe), 0, 0 }         asm { psq_st work1, 0(pipe), 1, 0 }         asm { psq_st work2, 0(pipe), 0, 7 }         asm { psq_st work3, 0(pipe), 0, 7 }     }
+
+// both vertices with the same matrix
+#define LOAD_MATRIX(mat)     {         register const float *src = (const float *)&(mat);         asm { psq_l matX0, 0(src), 0, 0 }         asm { psq_l matX2, 8(src), 0, 0 }         asm { psq_l matY0, 16(src), 0, 0 }         asm { psq_l matY2, 24(src), 0, 0 }         asm { psq_l matZ0, 32(src), 0, 0 }         asm { psq_l matZ2, 40(src), 0, 0 }     }
+
+// one matrix for each of the two vertices
+#define LOAD_MATRICES(mat0, mat1)     {         register const float *src0 = (const float *)&(mat0);         register const float *src1 = (const float *)&(mat1);         register float work0, work1, work2, work3;         asm { psq_l work0, 0(src0), 0, 0 }         asm { psq_l work1, 0(src1), 0, 0 }         asm { psq_l work2, 8(src0), 0, 0 }         asm { psq_l work3, 8(src1), 0, 0 }         asm { ps_merge00 matX0, work0, work1 }         asm { ps_merge11 matX1, work0, work1 }         asm { ps_merge00 matX2, work2, work3 }         asm { ps_merge11 matX3, work2, work3 }         asm { psq_l work0, 16(src0), 0, 0 }         asm { psq_l work1, 16(src1), 0, 0 }         asm { psq_l work2, 24(src0), 0, 0 }         asm { psq_l work3, 24(src1), 0, 0 }         asm { ps_merge00 matY0, work0, work1 }         asm { ps_merge11 matY1, work0, work1 }         asm { ps_merge00 matY2, work2, work3 }         asm { ps_merge11 matY3, work2, work3 }         asm { psq_l work0, 32(src0), 0, 0 }         asm { psq_l work1, 32(src1), 0, 0 }         asm { psq_l work2, 40(src0), 0, 0 }         asm { psq_l work3, 40(src1), 0, 0 }         asm { ps_merge00 matZ0, work0, work1 }         asm { ps_merge11 matZ1, work0, work1 }         asm { ps_merge00 matZ2, work2, work3 }         asm { ps_merge11 matZ3, work2, work3 }     }
+
+#define TRANSFORM_POS_1(oX, oY, oZ)     {         asm { ps_merge11 oX, matX2, matX2 }         asm { ps_merge11 oY, matY2, matY2 }         asm { ps_merge11 oZ, matZ2, matZ2 }         asm { ps_madds0 oX, iPosX, matX0, oX }         asm { ps_madds0 oY, iPosX, matY0, oY }         asm { ps_madds0 oZ, iPosX, matZ0, oZ }         asm { ps_madds1 oX, iPosY, matX0, oX }         asm { ps_madds1 oY, iPosY, matY0, oY }         asm { ps_madds1 oZ, iPosY, matZ0, oZ }         asm { ps_madds0 oX, iPosZ, matX2, oX }         asm { ps_madds0 oY, iPosZ, matY2, oY }         asm { ps_madds0 oZ, iPosZ, matZ2, oZ }     }
+
+#define TRANSFORM_POS_2(oX, oY, oZ)     {         asm { ps_madd oX, iPosX, matX0, matX3 }         asm { ps_madd oY, iPosX, matY0, matY3 }         asm { ps_madd oZ, iPosX, matZ0, matZ3 }         asm { ps_madd oX, iPosY, matX1, oX }         asm { ps_madd oY, iPosY, matY1, oY }         asm { ps_madd oZ, iPosY, matZ1, oZ }         asm { ps_madd oX, iPosZ, matX2, oX }         asm { ps_madd oY, iPosZ, matY2, oY }         asm { ps_madd oZ, iPosZ, matZ2, oZ }     }
+
+#define TRANSFORM_NORM_1(oX, oY, oZ)     {         asm { ps_muls0 oX, iNormX, matX0 }         asm { ps_muls0 oY, iNormX, matY0 }         asm { ps_muls0 oZ, iNormX, matZ0 }         asm { ps_madds1 oX, iNormY, matX0, oX }         asm { ps_madds1 oY, iNormY, matY0, oY }         asm { ps_madds1 oZ, iNormY, matZ0, oZ }         asm { ps_madds0 oX, iNormZ, matX2, oX }         asm { ps_madds0 oY, iNormZ, matY2, oY }         asm { ps_madds0 oZ, iNormZ, matZ2, oZ }     }
+
+#define TRANSFORM_NORM_2(oX, oY, oZ)     {         asm { ps_mul oX, iNormX, matX0 }         asm { ps_mul oY, iNormX, matY0 }         asm { ps_mul oZ, iNormX, matZ0 }         asm { ps_madd oX, iNormY, matX1, oX }         asm { ps_madd oY, iNormY, matY1, oY }         asm { ps_madd oZ, iNormY, matZ1, oZ }         asm { ps_madd oX, iNormZ, matX2, oX }         asm { ps_madd oY, iNormZ, matY2, oY }         asm { ps_madd oZ, iNormZ, matZ2, oZ }     }
+
+#define SCALE(oX, oY, oZ, weight)     {         asm { ps_mul oX, oX, weight }         asm { ps_mul oY, oY, weight }         asm { ps_mul oZ, oZ, weight }     }
+
+#define ADD_SCALED(oX, oY, oZ, x, y, z, weight)     {         asm { ps_madd oX, x, weight, oX }         asm { ps_madd oY, y, weight, oY }         asm { ps_madd oZ, z, weight, oZ }     }
+
+#define NORM_SCALE 0.9921875f // 127 / 128
+
+#define NORMALIZE(oX, oY, oZ)     {         register float lenRecip, lenSqr, normScale = NORM_SCALE;         asm { ps_mul lenSqr, oX, oX }         asm { ps_madd lenSqr, oY, oY, lenSqr }         asm { ps_madd lenSqr, oZ, oZ, lenSqr }         asm { ps_rsqrte lenRecip, lenSqr }         asm { ps_mul lenRecip, lenRecip, normScale }         asm { ps_mul oX, oX, lenRecip }         asm { ps_mul oY, oY, lenRecip }         asm { ps_mul oZ, oZ, lenRecip }     }
+
+
 // 0x802784B4, size 0x14C, line 455
-// TODO: void SkinIdentityPos::Transform(Graphics::SkinOutputPosition *, const void *, const Graphics::SkinSection *, int)
-//   locals: void *wgPipe; float posX; float posY; float posZ; int sect; WII_P *cur1; WII_WP *curN; int secsize; int idx; s
-//           hort *srcZ; short *srcY; float work2; float work1; float work0
+void SkinIdentityPos::Transform(Graphics::SkinOutputPosition *overtPos,
 
-// 0x80278600, size 0x1A4, line 510
-// TODO: void SkinIdentityPosNorm::Transform(Graphics::SkinOutputPosNorm *, const void *, const Graphics::SkinSection *, int)
-//   locals: void *wgPipe; float posX; float posY; float posZ; float normX; float normY; float normZ; int sect; WII_PN *cur
-//           1; WII_WPN *curN; int secsize; int idx; short *srcZ; short *srcY; signed char *srcZ; signed char *srcY; signed
-//            char *srcX; float work2; float work0; float work3; float work1
+    register const void *ivertPos, const Graphics::SkinSection *sections, int sectionCount)
+{
 
-#ifdef NON_MATCHING
-// 0x802787A4, size 0x38C, line 614. Compiles, but does not match the original code.
-void SkinIdentityPosNormTan::Transform(Graphics::SkinOutputPosNormTan *a0, const void *a1, const Graphics::SkinSection *a2, int a3) {
+
+
+    WiiWriteGatherSentry sentry;
+    register volatile void *wgPipe = GXRedirectWriteGatherPipe(overtPos);
+
+
+
+
+    SET_GQRS(sections);
+    register float posX, posY, posZ;
+
     int sect = 0;
-    PC_WPNT *curN;
-    SkinIdentityPosNormTan *v1 = this;
-    PC_PNT *cur1 = (PC_PNT *)a0;
-    while (true) {
-        PC_WPNT *v13;
-        SkinIdentityPosNormTan *v14;
-        int secsize;
-        if (*(unsigned char *)((char *)a1 + sect * 4 + 0x2) == 1) {
-            secsize = *(unsigned short *)((char *)a1 + sect * 4);
-            PC_WPNT *v11;
-            SkinIdentityPosNormTan *v12;
-            if (secsize > 0) {
-                PC_WPNT *v9;
-                SkinIdentityPosNormTan *v10;
-                if (!((unsigned int)secsize >> 1)) {
-                    SkinIdentityPosNormTan *v7 = v1;
-                    PC_PNT *v8 = cur1;
-                    for (int i1 = 0; i1 < secsize; i1++) {
-                        ((xVec3 *)v7)->assign(v8->pos[0], v8->pos[1], v8->pos[2]);
-                        *(unsigned char *)((char *)v7 + 0xc) = (int)v8->norm[0];
-                        *(unsigned char *)((char *)v7 + 0xd) = (int)v8->norm[1];
-                        *(unsigned char *)((char *)v7 + 0xe) = (int)v8->norm[2];
-                        ((xVec3 *)((char *)v7 + 0x10))->assign(v8->tan[0], v8->tan[1], v8->tan[2]);
-                        *(float *)((char *)v7 + 0x1c) = v8->tan[3];
-                        v7 = (SkinIdentityPosNormTan *)((char *)v7 + 0x20);
-                        v8 = (PC_PNT *)((char *)v8 + 0x2c);
-                    }
-                    v9 = (PC_WPNT *)v8;
-                    v10 = v7;
-                } else {
-                    SkinIdentityPosNormTan *v2 = v1;
-                    curN = (PC_WPNT *)cur1;
-                    for (int i2 = 0; i2 < (unsigned int)secsize >> 1; i2++) {
-                        ((xVec3 *)v2)->assign(curN->pos[0], curN->pos[1], curN->pos[2]);
-                        *(unsigned char *)((char *)v2 + 0xc) = (int)curN->norm[0];
-                        *(unsigned char *)((char *)v2 + 0xd) = (int)curN->norm[1];
-                        *(unsigned char *)((char *)v2 + 0xe) = (int)curN->norm[2];
-                        ((xVec3 *)((char *)v2 + 0x10))->assign(curN->tan[0], curN->tan[1], curN->tan[2]);
-                        *(float *)((char *)v2 + 0x20) = *(int *)((char *)curN + 0x2c);
-                        *(float *)((char *)v2 + 0x24) = *(float *)((char *)curN + 0x30);
-                        *(float *)((char *)v2 + 0x28) = *(float *)((char *)curN + 0x34);
-                        *(unsigned char *)((char *)v2 + 0x2c) = (int)*(float *)((char *)curN + 0x38);
-                        *(unsigned char *)((char *)v2 + 0x2d) = (int)*(float *)((char *)curN + 0x3c);
-                        *(unsigned char *)((char *)v2 + 0x2e) = (int)*(float *)((char *)curN + 0x40);
-                        *(float *)((char *)v2 + 0x1c) = curN->tan[3];
-                        ((xVec3 *)((char *)v2 + 0x30))->assign(*(float *)((char *)curN + 0x44), *(float *)((char *)curN + 0x48), *(float *)((char *)curN + 0x4c));
-                        *(float *)((char *)v2 + 0x3c) = *(float *)((char *)curN + 0x50);
-                        v2 = (SkinIdentityPosNormTan *)((char *)v2 + 0x40);
-                        curN = (PC_WPNT *)((char *)curN + 0x58);
-                    }
-                    secsize &= 1;
-                    PC_WPNT *v5;
-                    SkinIdentityPosNormTan *v6;
-                    if (secsize & 1) {
-                        SkinIdentityPosNormTan *v3 = v2;
-                        PC_WPNT *v4 = curN;
-                        for (int i3 = 0; i3 < secsize; i3++) {
-                            ((xVec3 *)v3)->assign(v4->pos[0], v4->pos[1], v4->pos[2]);
-                            *(unsigned char *)((char *)v3 + 0xc) = (int)v4->norm[0];
-                            *(unsigned char *)((char *)v3 + 0xd) = (int)v4->norm[1];
-                            *(unsigned char *)((char *)v3 + 0xe) = (int)v4->norm[2];
-                            ((xVec3 *)((char *)v3 + 0x10))->assign(v4->tan[0], v4->tan[1], v4->tan[2]);
-                            *(float *)((char *)v3 + 0x1c) = v4->tan[3];
-                            v3 = (SkinIdentityPosNormTan *)((char *)v3 + 0x20);
-                            v4 = (PC_WPNT *)&v4->index;
-                        }
-                        v5 = v4;
-                        v6 = v3;
-                    } else {
-                        v5 = curN;
-                        v6 = v2;
-                    }
-                    v9 = v5;
-                    v10 = v6;
-                }
-                v11 = v9;
-                v12 = v10;
-            } else {
-                v11 = (PC_WPNT *)cur1;
-                v12 = v1;
-            }
-            v13 = v11;
-            v14 = v12;
-            sect++;
-        } else {
-            v13 = (PC_WPNT *)cur1;
-            v14 = v1;
-        }
-        secsize = (int)((char *)a1 + sect * 4);
-        int secsize_2;
-        SkinIdentityPosNormTan *v15 = v14;
-        PC_WPNT *v16;
-        PC_WPNT *v27;
-        SkinIdentityPosNormTan *v28;
-        PC_WPNT *v25;
-        SkinIdentityPosNormTan *v26;
-        SkinIdentityPosNormTan *v23;
-        PC_WPNT *v24;
-        SkinIdentityPosNormTan *v17;
-        PC_WPNT *v18;
-        PC_WPNT *v21;
-        SkinIdentityPosNormTan *v22;
-        SkinIdentityPosNormTan *v19;
-        PC_WPNT *v20;
-        for (v16 = v13; (int)sect < (int)a2 && *(unsigned char *)((char *)secsize + 0x2) != 1; v16 = v27) {
-            secsize_2 = *(unsigned short *)secsize;
-            if (secsize_2 > 0) {
-                if (!((unsigned int)secsize_2 >> 1)) {
-                    v23 = v15;
-                    v24 = v16;
-                    for (int i4 = 0; i4 < secsize_2; i4++) {
-                        ((xVec3 *)v23)->assign(v24->pos[0], v24->pos[1], v24->pos[2]);
-                        *(unsigned char *)((char *)v23 + 0xc) = (int)v24->norm[0];
-                        *(unsigned char *)((char *)v23 + 0xd) = (int)v24->norm[1];
-                        *(unsigned char *)((char *)v23 + 0xe) = (int)v24->norm[2];
-                        ((xVec3 *)((char *)v23 + 0x10))->assign(v24->tan[0], v24->tan[1], v24->tan[2]);
-                        *(float *)((char *)v23 + 0x1c) = v24->tan[3];
-                        v23 = (SkinIdentityPosNormTan *)((char *)v23 + 0x20);
-                        v24 = (PC_WPNT *)((char *)v24 + 0x30);
-                    }
-                    v25 = v24;
-                    v26 = v23;
-                } else {
-                    v17 = v15;
-                    v18 = v16;
-                    for (int i5 = 0; i5 < (unsigned int)secsize_2 >> 1; i5++) {
-                        ((xVec3 *)v17)->assign(v18->pos[0], v18->pos[1], v18->pos[2]);
-                        *(unsigned char *)((char *)v17 + 0xc) = (int)v18->norm[0];
-                        *(unsigned char *)((char *)v17 + 0xd) = (int)v18->norm[1];
-                        *(unsigned char *)((char *)v17 + 0xe) = (int)v18->norm[2];
-                        ((xVec3 *)((char *)v17 + 0x10))->assign(v18->tan[0], v18->tan[1], v18->tan[2]);
-                        *(float *)((char *)v17 + 0x1c) = v18->tan[3];
-                        ((xVec3 *)((char *)v17 + 0x20))->assign(*(float *)((char *)v18 + 0x30), *(float *)((char *)v18 + 0x34), *(float *)((char *)v18 + 0x38));
-                        *(unsigned char *)((char *)v17 + 0x2c) = (int)*(float *)((char *)v18 + 0x3c);
-                        *(unsigned char *)((char *)v17 + 0x2d) = (int)*(float *)((char *)v18 + 0x40);
-                        *(unsigned char *)((char *)v17 + 0x2e) = (int)*(float *)((char *)v18 + 0x44);
-                        ((xVec3 *)((char *)v17 + 0x30))->assign(*(float *)((char *)v18 + 0x48), *(float *)((char *)v18 + 0x4c), *(float *)((char *)v18 + 0x50));
-                        *(float *)((char *)v17 + 0x3c) = *(float *)((char *)v18 + 0x54);
-                        v17 = (SkinIdentityPosNormTan *)((char *)v17 + 0x40);
-                        v18 = (PC_WPNT *)((char *)v18 + 0x60);
-                    }
-                    secsize_2 &= 1;
-                    if (secsize_2 & 1) {
-                        v19 = v17;
-                        v20 = v18;
-                        for (int i6 = 0; i6 < secsize_2; i6++) {
-                            ((xVec3 *)v19)->assign(v20->pos[0], v20->pos[1], v20->pos[2]);
-                            *(unsigned char *)((char *)v19 + 0xc) = (int)v20->norm[0];
-                            *(unsigned char *)((char *)v19 + 0xd) = (int)v20->norm[1];
-                            *(unsigned char *)((char *)v19 + 0xe) = (int)v20->norm[2];
-                            ((xVec3 *)((char *)v19 + 0x10))->assign(v20->tan[0], v20->tan[1], v20->tan[2]);
-                            *(float *)((char *)v19 + 0x1c) = v20->tan[3];
-                            v19 = (SkinIdentityPosNormTan *)((char *)v19 + 0x20);
-                            v20 = (PC_WPNT *)((char *)v20 + 0x30);
-                        }
-                        v21 = v20;
-                        v22 = v19;
-                    } else {
-                        v21 = v18;
-                        v22 = v17;
-                    }
-                    v25 = v21;
-                    v26 = v22;
-                }
-                v27 = v25;
-                v28 = v26;
-            } else {
-                v27 = v16;
-                v28 = v15;
-            }
-            secsize += 4;
-            sect++;
-            v15 = v28;
-        }
-        if ((int)sect >= (int)a2) {
-            v1 = v15;
-            cur1 = (PC_PNT *)v16;
-            break;
-        }
-        v1 = v15;
-        cur1 = (PC_PNT *)v16;
+    register const WII_P *cur1 = (const WII_P *)ivertPos;
+restart:
+    if (sections[sect].influenceCount == 1) {
+        int secsize = sections[sect].size;
+        for (int idx = 0; idx < secsize; idx += 2)
+        {
+
+
+
+
+            LOAD_POS(cur1, posX, posY, posZ)
+            STORE_POS(wgPipe, posX, posY, posZ)
+            cur1++; }
+        sect++;
+    }
+    register const WII_WP *curN = (const WII_WP *)cur1;
+    for (; sect < sectionCount && sections[sect].influenceCount != 1; sect++) {
+        int secsize = sections[sect].size;
+        for (int idx = 0; idx < secsize; idx += 2)
+        {
+
+
+
+
+            LOAD_POS(curN, posX, posY, posZ)
+            STORE_POS(wgPipe, posX, posY, posZ)
+            curN++; }
+    }
+
+
+    if (sect < sectionCount) {
+        cur1 = (const WII_P *)curN;
+        goto restart;
     }
 }
-#endif
+
+// 0x80278600, size 0x1A4, line 510
+void SkinIdentityPosNorm::Transform(Graphics::SkinOutputPosNorm *overtPos,
+
+
+    register const void *ivertPos, const Graphics::SkinSection *sections, int sectionCount)
+{
+
+
+
+
+    WiiWriteGatherSentry sentry;
+    register volatile void *wgPipe = GXRedirectWriteGatherPipe(overtPos);
+
+
+
+    SET_GQRS(sections);
+    register float posX, posY, posZ;
+    register float normX, normY, normZ;
+
+    int sect = 0;
+    register const WII_PN *cur1 = (const WII_PN *)ivertPos;
+restart:
+    if (sections[sect].influenceCount == 1) {
+        int secsize = sections[sect].size;
+        for (int idx = 0; idx < secsize; idx += 2)
+        {
+
+
+
+
+
+
+
+            LOAD_POS(cur1, posX, posY, posZ)
+            LOAD_NORM(cur1, normX, normY, normZ)
+            STORE_POS_NORM(wgPipe, posX, posY, posZ, normX, normY, normZ)
+            cur1++; }
+        sect++;
+    }
+    register const WII_WPN *curN = (const WII_WPN *)cur1;
+    for (; sect < sectionCount && sections[sect].influenceCount != 1; sect++) {
+        int secsize = sections[sect].size;
+        for (int idx = 0; idx < secsize; idx += 2)
+        {
+
+
+
+
+
+
+
+            LOAD_POS(curN, posX, posY, posZ)
+            LOAD_NORM(curN, normX, normY, normZ)
+            STORE_POS_NORM(wgPipe, posX, posY, posZ, normX, normY, normZ)
+            curN++; }
+    }
+
+
+    if (sect < sectionCount) {
+        cur1 = (const WII_PN *)curN;
+        goto restart;
+    }
+}
+
+// 0x802787A4, size 0x38C, line 614
+void SkinIdentityPosNormTan::Transform(Graphics::SkinOutputPosNormTan *overtPos,
+
+    const void *ivertPos,
+    const Graphics::SkinSection *sections, int sectionCount)
+{
+
+
+    int sect = 0;
+    const PC_PNT *cur1 = (const PC_PNT *)ivertPos;
+restart:
+    if (sections[sect].influenceCount == 1) {
+        int secsize = sections[sect].size;
+        for (int idx = 0; idx < secsize; idx++) {
+            overtPos->pos.x = cur1->pos[0]; overtPos->pos.y = cur1->pos[1]; overtPos->pos.z = cur1->pos[2];
+            overtPos->norm.x = (signed char)cur1->norm[0]; overtPos->norm.y = (signed char)cur1->norm[1]; overtPos->norm.z = (signed char)cur1->norm[2];
+            overtPos->tan.x = cur1->tan[0]; overtPos->tan.y = cur1->tan[1]; overtPos->tan.z = cur1->tan[2]; overtPos->tan.w = cur1->tan[3];
+            cur1++, overtPos++; }
+        sect++;
+    }
+    const PC_WPNT *curN = (const PC_WPNT *)cur1;
+    for (; sect < sectionCount && sections[sect].influenceCount != 1; sect++) {
+        int secsize = sections[sect].size;
+        for (int idx = 0; idx < secsize; idx++) {
+            overtPos->pos.x = curN->pos[0]; overtPos->pos.y = curN->pos[1]; overtPos->pos.z = curN->pos[2];
+            overtPos->norm.x = (signed char)curN->norm[0]; overtPos->norm.y = (signed char)curN->norm[1]; overtPos->norm.z = (signed char)curN->norm[2];
+            overtPos->tan.x = curN->tan[0]; overtPos->tan.y = curN->tan[1]; overtPos->tan.z = curN->tan[2]; overtPos->tan.w = curN->tan[3];
+            curN++, overtPos++; }
+    }
+
+
+    if (sect < sectionCount) {
+        cur1 = (const PC_PNT *)curN;
+        goto restart;
+    }
+}
 
 // 0x80278B30, size 0xD20, line 652
-// TODO: void SkinPos::Transform(Graphics::SkinOutputPosition *, const void *, const Math::Matrix43 *, const Math::Matrix33 *, const Graphics::SkinSection *, int)
-//   locals: Graphics::SkinOutputPosition *overtPosEnd; void *wgPipe; float matX0; float matX1; float matX2; float matX3; f
-//           loat matY0; float matY1; float matY2; float matY3; float matZ0; float matZ1; float matZ2; float matZ3; float i
-//           PosX; float iPosY; float iPosZ; float oPosX; float oPosY; float oPosZ; float vecWorkX; float vecWorkY; float v
-//           ecWorkZ; float weight; int sect; WII_P *cur1; WII_WP *curN; unsigned int index1; unsigned int index0; short *s
-//           rcZ; short *srcY; float *src; float work3; float work2; float work1; float work0; float *src1; float *src0; un
-//           signed int indexB; unsigned int indexA; unsigned int *src
+void SkinPos::Transform(Graphics::SkinOutputPosition *overtPos,
+
+    register const void *ivertPos, const Math::Matrix43 *skinMat, const Math::Matrix33 *, const Graphics::SkinSection *sections, int sectionCount)
+{
+
+
+
+    Graphics::SkinOutputPosition *overtPosEnd;
+
+
+    WiiWriteGatherSentry sentry;
+    register volatile void *wgPipe = GXRedirectWriteGatherPipe(overtPos);
+
+
+
+    SET_GQRS(sections);
+    register float matX0, matX1, matX2, matX3, matY0, matY1, matY2, matY3, matZ0, matZ1, matZ2, matZ3;
+    register float iPosX, iPosY, iPosZ;
+    register float oPosX, oPosY, oPosZ;
+    register float vecWorkX, vecWorkY, vecWorkZ;
+    register float weight;
+
+
+
+
+
+    int sect = 0;
+    register const WII_P *cur1 = (const WII_P *)ivertPos;
+restart:
+    if (sections[sect].influenceCount == 1) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+            unsigned int index0 = cur1->index[0];
+            unsigned int index1 = cur1->index[1];
+
+            LOAD_POS(cur1, iPosX, iPosY, iPosZ)
+            if (index0 == index1)
+            {
+                LOAD_MATRIX(skinMat[index0])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[index0], skinMat[index1])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+            }
+            STORE_POS(wgPipe, oPosX, oPosY, oPosZ)
+
+            cur1++, overtPos += 2; }
+        sect++;
+        if (sect >= sectionCount) return;
+    }
+    register const WII_WP *curN = (const WII_WP *)cur1;
+
+    if (sections[sect].influenceCount == 2) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+            LOAD_POS(curN, iPosX, iPosY, iPosZ)
+            unsigned int index0 = curN->index[0];
+            unsigned int index1 = curN->index[1];
+
+
+            unsigned int indexA = index0 & 0xFF;
+            unsigned int indexB = index1 & 0xFF;
+            LOAD_WEIGHT(curN, 0, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight) // (sic: the other branch lacks the weight)
+            }
+
+
+            indexA = index0 >> 8;
+            indexB = index1 >> 8;
+            LOAD_WEIGHT(curN, 2, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+
+            STORE_POS(wgPipe, oPosX, oPosY, oPosZ)
+            curN++, overtPos += 2; }
+        sect++;
+        if (sect >= sectionCount) return;
+    }
+
+    if (sections[sect].influenceCount == 3) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+            LOAD_POS(curN, iPosX, iPosY, iPosZ)
+            unsigned int index0 = curN->index[0];
+            unsigned int index1 = curN->index[1];
+
+
+            unsigned int indexA = index0 & 0xFF;
+            unsigned int indexB = index1 & 0xFF;
+            LOAD_WEIGHT(curN, 0, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+            }
+            SCALE(oPosX, oPosY, oPosZ, weight)
+
+
+            indexA = (index0 >> 8) & 0xFF;
+            indexB = (index1 >> 8) & 0xFF;
+            LOAD_WEIGHT(curN, 2, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+
+
+            indexA = index0 >> 16;
+            indexB = index1 >> 16;
+            LOAD_WEIGHT(curN, 4, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+
+            STORE_POS(wgPipe, oPosX, oPosY, oPosZ)
+            curN++, overtPos += 2; }
+        sect++;
+        if (sect >= sectionCount) return;
+    }
+
+    if (sections[sect].influenceCount == 4) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+            LOAD_POS(curN, iPosX, iPosY, iPosZ)
+            unsigned int index0 = curN->index[0];
+            unsigned int index1 = curN->index[1];
+
+
+            unsigned int indexA = index0 & 0xFF;
+            unsigned int indexB = index1 & 0xFF;
+            LOAD_WEIGHT(curN, 0, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+            }
+            SCALE(oPosX, oPosY, oPosZ, weight)
+
+
+            indexA = (index0 >> 8) & 0xFF;
+            indexB = (index1 >> 8) & 0xFF;
+            LOAD_WEIGHT(curN, 2, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+
+
+            indexA = (index0 >> 16) & 0xFF;
+            indexB = (index1 >> 16) & 0xFF;
+            LOAD_WEIGHT(curN, 4, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+
+
+            indexA = index0 >> 24;
+            indexB = index1 >> 24;
+            LOAD_WEIGHT(curN, 6, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+            }
+            ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+
+            STORE_POS(wgPipe, oPosX, oPosY, oPosZ)
+            curN++, overtPos += 2; }
+        sect++;
+    }
+
+
+    if (sect < sectionCount) {
+        cur1 = (const WII_P *)curN;
+        goto restart;
+    }
+}
 
 // 0x80279850, size 0x12EC, line 917
-// TODO: void SkinPosNorm::Transform(Graphics::SkinOutputPosNorm *, const void *, const Math::Matrix43 *, const Math::Matrix33 *, const Graphics::SkinSection *, int)
-//   locals: Graphics::SkinOutputPosNorm *overtPosEnd; void *wgPipe; float matX0; float matX1; float matX2; float matX3; fl
-//           oat matY0; float matY1; float matY2; float matY3; float matZ0; float matZ1; float matZ2; float matZ3; float iP
-//           osX; float iPosY; float iPosZ; float iNormX; float iNormY; float iNormZ; float oPosX; float oPosY; float oPosZ
-//           ; float oNormX; float oNormY; float oNormZ; float vecWorkX; float vecWorkY; float vecWorkZ; float weight; int 
-//           sect; WII_PN *cur1; WII_WPN *curN; unsigned int index1; unsigned int index0; short *srcZ; short *srcY; signed 
-//           char *srcZ; signed char *srcY; signed char *srcX; float *src; float work3; float work2; float work1; float wor
-//           k0; float *src1; float *src0; float normScale; float lenSqr; float lenRecip; unsigned int indexB; unsigned int
-//            indexA; unsigned int *src
+void SkinPosNorm::Transform(Graphics::SkinOutputPosNorm *overtPos,
+
+
+    register const void *ivertPos, const Math::Matrix43 *skinMat, const Math::Matrix33 *, const Graphics::SkinSection *sections, int sectionCount)
+{
+
+
+
+    Graphics::SkinOutputPosNorm *overtPosEnd;
+
+
+    WiiWriteGatherSentry sentry;
+    register volatile void *wgPipe = GXRedirectWriteGatherPipe(overtPos);
+
+
+
+    SET_GQRS(sections);
+    register float matX0, matX1, matX2, matX3, matY0, matY1, matY2, matY3, matZ0, matZ1, matZ2, matZ3;
+    register float iPosX, iPosY, iPosZ;
+    register float iNormX, iNormY, iNormZ;
+    register float oPosX, oPosY, oPosZ;
+    register float oNormX, oNormY, oNormZ;
+    register float vecWorkX, vecWorkY, vecWorkZ;
+    register float weight;
+
+
+
+
+    int sect = 0;
+    register const WII_PN *cur1 = (const WII_PN *)ivertPos;
+restart:
+    if (sections[sect].influenceCount == 1) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+
+
+
+
+            unsigned int index0 = cur1->index[0];
+            unsigned int index1 = cur1->index[1];
+
+            LOAD_POS(cur1, iPosX, iPosY, iPosZ)
+            LOAD_NORM(cur1, iNormX, iNormY, iNormZ)
+
+            if (index0 == index1)
+            {
+                LOAD_MATRIX(skinMat[index0])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+                TRANSFORM_NORM_1(oNormX, oNormY, oNormZ)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[index0], skinMat[index1])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+                TRANSFORM_NORM_2(oNormX, oNormY, oNormZ)
+            }
+            NORMALIZE(oNormX, oNormY, oNormZ)
+            STORE_POS_NORM(wgPipe, oPosX, oPosY, oPosZ, oNormX, oNormY, oNormZ)
+            cur1++, overtPos += 2; }
+        sect++;
+        if (sect >= sectionCount) return;
+    }
+    register const WII_WPN *curN = (const WII_WPN *)cur1;
+
+    if (sections[sect].influenceCount == 2) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+
+
+
+
+            LOAD_POS(curN, iPosX, iPosY, iPosZ)
+            LOAD_NORM(curN, iNormX, iNormY, iNormZ)
+            unsigned int index0 = curN->index[0];
+            unsigned int index1 = curN->index[1];
+
+
+            unsigned int indexA = index0 & 0xFF;
+            unsigned int indexB = index1 & 0xFF;
+            LOAD_WEIGHT(curN, 0, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight)
+                TRANSFORM_NORM_1(oNormX, oNormY, oNormZ)
+                SCALE(oNormX, oNormY, oNormZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight)
+                TRANSFORM_NORM_2(oNormX, oNormY, oNormZ)
+                SCALE(oNormX, oNormY, oNormZ, weight)
+            }
+
+
+            indexA = index0 >> 8;
+            indexB = index1 >> 8;
+            LOAD_WEIGHT(curN, 2, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            NORMALIZE(oNormX, oNormY, oNormZ)
+            STORE_POS_NORM(wgPipe, oPosX, oPosY, oPosZ, oNormX, oNormY, oNormZ)
+            curN++, overtPos += 2; }
+        sect++;
+        if (sect >= sectionCount) return;
+    }
+
+    if (sections[sect].influenceCount == 3) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+
+
+
+
+            LOAD_POS(curN, iPosX, iPosY, iPosZ)
+            LOAD_NORM(curN, iNormX, iNormY, iNormZ)
+            unsigned int index0 = curN->index[0];
+            unsigned int index1 = curN->index[1];
+
+
+            unsigned int indexA = index0 & 0xFF;
+            unsigned int indexB = index1 & 0xFF;
+            LOAD_WEIGHT(curN, 0, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight)
+                TRANSFORM_NORM_1(oNormX, oNormY, oNormZ)
+                SCALE(oNormX, oNormY, oNormZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight)
+                TRANSFORM_NORM_2(oNormX, oNormY, oNormZ)
+                SCALE(oNormX, oNormY, oNormZ, weight)
+            }
+
+
+            indexA = (index0 >> 8) & 0xFF;
+            indexB = (index1 >> 8) & 0xFF;
+            LOAD_WEIGHT(curN, 2, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+
+
+            indexA = index0 >> 16;
+            indexB = index1 >> 16;
+            LOAD_WEIGHT(curN, 4, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            NORMALIZE(oNormX, oNormY, oNormZ)
+            STORE_POS_NORM(wgPipe, oPosX, oPosY, oPosZ, oNormX, oNormY, oNormZ)
+            curN++, overtPos += 2; }
+        sect++;
+        if (sect >= sectionCount) return;
+    }
+
+    if (sections[sect].influenceCount == 4) {
+        for (overtPosEnd = overtPos + sections[sect].size; overtPos < overtPosEnd; )
+        {
+
+
+
+
+
+
+
+
+            unsigned int index0 = curN->index[0];
+            unsigned int index1 = curN->index[1];
+
+            LOAD_POS(curN, iPosX, iPosY, iPosZ)
+            LOAD_NORM(curN, iNormX, iNormY, iNormZ)
+
+
+            unsigned int indexA = index0 & 0xFF;
+            unsigned int indexB = index1 & 0xFF;
+            LOAD_WEIGHT(curN, 0, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight)
+                TRANSFORM_NORM_1(oNormX, oNormY, oNormZ)
+                SCALE(oNormX, oNormY, oNormZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(oPosX, oPosY, oPosZ)
+                SCALE(oPosX, oPosY, oPosZ, weight)
+                TRANSFORM_NORM_2(oNormX, oNormY, oNormZ)
+                SCALE(oNormX, oNormY, oNormZ, weight)
+            }
+
+
+            indexA = (index0 >> 8) & 0xFF;
+            indexB = (index1 >> 8) & 0xFF;
+            LOAD_WEIGHT(curN, 2, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+
+
+            indexA = (index0 >> 16) & 0xFF;
+            indexB = (index1 >> 16) & 0xFF;
+            LOAD_WEIGHT(curN, 4, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+
+
+            indexA = index0 >> 24;
+            indexB = index1 >> 24;
+            LOAD_WEIGHT(curN, 6, weight)
+            if (indexA == indexB)
+            {
+                LOAD_MATRIX(skinMat[indexA])
+                TRANSFORM_POS_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_1(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            else
+            {
+                LOAD_MATRICES(skinMat[indexA], skinMat[indexB])
+                TRANSFORM_POS_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oPosX, oPosY, oPosZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+                TRANSFORM_NORM_2(vecWorkX, vecWorkY, vecWorkZ)
+                ADD_SCALED(oNormX, oNormY, oNormZ, vecWorkX, vecWorkY, vecWorkZ, weight)
+            }
+            NORMALIZE(oNormX, oNormY, oNormZ)
+            STORE_POS_NORM(wgPipe, oPosX, oPosY, oPosZ, oNormX, oNormY, oNormZ)
+            curN++, overtPos += 2; }
+        sect++;
+    }
+
+
+    if (sect < sectionCount) {
+        cur1 = (const WII_PN *)curN;
+        goto restart;
+    }
+}

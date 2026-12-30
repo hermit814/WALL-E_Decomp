@@ -1867,11 +1867,11 @@ void zScaleform::sendEvent(void *, char *eventName, char *params)
     {
         if (strcmp(params, "true") == 0)
         {
-            zPlayerInputNS::GetPadManager()->SetUpdatePadStatus(true);
+            zPlayerInputNS::GetPadManager()->UpdatePadStatus(true);
         }
         else
         {
-            zPlayerInputNS::GetPadManager()->SetUpdatePadStatus(false);
+            zPlayerInputNS::GetPadManager()->UpdatePadStatus(false);
         }
     }
 
